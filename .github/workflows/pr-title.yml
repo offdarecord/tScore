@@ -29,6 +29,7 @@ jobs:
             chore
             revert
           requireScope: false
-          subjectPattern: ^(?![A-Z]).+$
+          # Dependabot always writes 'Bump …' with a capital; its prefix (ci:, build:) is still checked.
+          subjectPattern: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && '.+' || '^(?![A-Z]).+$' }}
           subjectPatternError: |
             Start the description with a lower-case letter, e.g. "fix: labels skip the last row".

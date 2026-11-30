@@ -16,6 +16,7 @@ import {
   classSummary,
   entryName,
   gapWords,
+  isTestTrialEvent,
   lapColumns,
   lapTotal,
   penaltyPoints,
@@ -34,7 +35,7 @@ import type {
 import { ErrorAlert } from '../ErrorAlert';
 import { LiveScreenButton } from '../live/LiveScreenButton';
 import i18next, { coreT } from '../i18n';
-import { isTestTrialEvent, TestTrialCheckButton } from './TestTrialCheck';
+import { TestTrialCheckButton } from './TestTrialCheck';
 
 type ClassResults = ResultsTypes.ClassResults;
 

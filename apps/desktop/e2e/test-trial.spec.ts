@@ -6,7 +6,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { launchApp, type Launched } from './app';
 
-// The Test trial kit (#81), built as the release builds it. Invented riders only.
+// The Test trial kit (#81), built as the release builds it. Invented riders only; the
+// observers and officials are Australian cricketers (#166).
 
 let run: Launched;
 let window: Page;
@@ -62,6 +63,17 @@ test('a rehearsal with the kit is checked against its answer key', async () => {
   }
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  // It comes with its observers and officials filled in (#166).
+  const people = window.getByRole('region', { name: 'Sections and officials' });
+  await expect(people.getByLabel('Observer of section 1', { exact: true })).toHaveValue(
+    'Pat Cummins',
+  );
+  await expect(people.getByLabel('Observer of section 6', { exact: true })).toHaveValue(
+    'Cameron Green',
+  );
+  await expect(people.getByLabel('Role of official 1')).toHaveValue('Coach');
+  await expect(people.getByLabel('Name of official 1')).toHaveValue('Andrew McDonald');
+  await expect(people.getByLabel('Role of official 2')).toHaveValue('Selector');
 
   // 2. Import the kit's Entryplace entry list.
   await pick(join(kit.dir, 'entry-list.xlsx'));

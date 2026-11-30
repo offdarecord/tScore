@@ -4,9 +4,6 @@ import { useState } from 'react';
 import type { AppError } from '../../../shared/ipc';
 import i18next from '../i18n';
 
-/** Events made from the Test trial kit say so in their name. */
-export const isTestTrialEvent = (name: string) => /test trial/i.test(name);
-
 /**
  * Check a test trial (#81): compare what tScore recorded with the kit's answer key, and say
  * plainly how many cards were read correctly and what to look at for the rest.

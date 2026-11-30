@@ -1,11 +1,21 @@
-/* The big screen: large type and high contrast, read from across the room. */
+/*
+ * The big screen: large type and high contrast, read from across the room.
+ *
+ * It fills the window exactly and never scrolls (#160): the header and the bottom bar take what
+ * they need, and the page area between them gets the rest. LiveScores measures that area and
+ * puts as many rows on a page as really fit. Type follows the window's height (vh), so a laptop
+ * window shows smaller text and a TV larger, with a floor that stays readable from a distance.
+ */
 .live {
   box-sizing: border-box;
-  min-height: 100vh;
-  padding: 28px 40px 96px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
   background: light-dark(#ffffff, #121417);
   color: light-dark(#111418, #f1f3f5);
-  font-size: 34px;
+  font-size: clamp(18px, 3.15vh, 120px);
+  line-height: 1.3;
   cursor: default;
   user-select: none;
 }
@@ -16,19 +26,29 @@
   align-items: baseline;
   gap: 24px;
   flex-wrap: wrap;
+  flex: none;
+  margin: clamp(12px, 2.6vh, 80px) 40px 0;
   border-bottom: 4px solid currentColor;
-  padding-bottom: 12px;
+  padding-bottom: clamp(6px, 1.1vh, 40px);
+}
+
+/* The page area: whatever the header and bottom bar leave. Hides overflow as a safety net. */
+.live-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 40px clamp(8px, 1.2vh, 40px);
 }
 
 .live-event {
   margin: 0;
-  font-size: 48px;
+  font-size: clamp(24px, 4.4vh, 170px);
   font-weight: 800;
 }
 
 .live-status {
   margin: 0;
-  font-size: 30px;
+  font-size: clamp(16px, 2.8vh, 105px);
   font-weight: 800;
   padding: 4px 16px;
   border-radius: 8px;
@@ -45,17 +65,21 @@
 }
 
 .live-wait {
-  font-size: 36px;
+  margin: 0 40px;
+  font-size: clamp(20px, 3.3vh, 125px);
 }
 
 .live-class {
-  margin: 20px 0 8px;
-  font-size: 44px;
+  margin: clamp(8px, 1.8vh, 70px) 0 clamp(4px, 0.7vh, 28px);
+  overflow: hidden;
+  font-size: clamp(22px, 4.1vh, 155px);
   font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .live-page {
-  font-size: 30px;
+  font-size: 0.68em;
   font-weight: 600;
 }
 
@@ -66,15 +90,17 @@
 
 .live-table th {
   text-align: left;
-  font-size: 24px;
+  font-size: 0.7em;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  padding: 4px 12px;
+  padding: 0.15em 12px;
+  white-space: nowrap;
   border-bottom: 2px solid currentColor;
 }
 
+/* One line per row (long names end in "…"), so every row is the same height. */
 .live-table td {
-  height: 62px;
+  height: 1.8em;
   padding: 0 12px;
   border-bottom: 1px solid light-dark(#ced4da, #3a3f44);
   white-space: nowrap;
@@ -95,20 +121,21 @@
 
 .live-total {
   font-weight: 800;
-  font-size: 40px;
+  font-size: 1.18em;
+}
+
+.live-table td.live-total {
+  height: 1.52em;
 }
 
 .live-foot {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
   display: flex;
+  flex: none;
   gap: 16px;
   align-items: center;
-  padding: 16px 40px;
+  padding: clamp(8px, 1.5vh, 56px) 40px;
   background: light-dark(#f1f3f5, #1d2024);
-  font-size: 24px;
+  font-size: clamp(14px, 2.2vh, 84px);
 }
 
 .live-title {
@@ -118,8 +145,8 @@
 }
 
 .live-logo {
-  max-height: 72px;
-  max-width: 220px;
+  max-height: clamp(36px, 6.7vh, 250px);
+  max-width: clamp(110px, 20vh, 760px);
   object-fit: contain;
 }
 
@@ -140,8 +167,8 @@
 }
 
 .live-sponsor {
-  max-height: 44px;
-  max-width: 140px;
+  max-height: clamp(24px, 4.1vh, 160px);
+  max-width: clamp(76px, 13vh, 500px);
   object-fit: contain;
 }
 
@@ -182,16 +209,16 @@
   border-radius: 6px;
   background: #ffffff;
   color: #444444;
-  font-size: 16px;
+  font-size: clamp(11px, 1.5vh, 56px);
   white-space: nowrap;
 }
 
 .live-credit-logo {
-  height: 52px;
+  height: clamp(28px, 4.8vh, 180px);
   width: auto;
 }
 
 .live-credit-qr {
-  width: 48px;
-  height: 48px;
+  width: clamp(40px, 4.4vh, 170px);
+  height: clamp(40px, 4.4vh, 170px);
 }

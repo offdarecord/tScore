@@ -83,3 +83,18 @@ export class Rotation {
     this.timer = undefined;
   }
 }
+
+/** Room for the table rows on a page, in px, and the height of one row. */
+export interface Fit {
+  readonly room: number;
+  readonly row: number;
+}
+
+/**
+ * Rows per page from what's really on screen (#160): as many whole rows as fit, never fewer than
+ * one. A half-pixel of slack absorbs rounding at fractional display scaling.
+ */
+export function rowsThatFit({ room, row }: Fit): number {
+  if (!(row > 0) || !Number.isFinite(room)) return 1;
+  return Math.max(1, Math.floor((room + 0.5) / row));
+}

@@ -4,6 +4,7 @@ import {
   nextSpot,
   pageIndex,
   Rotation,
+  rowsThatFit,
   stepClass,
   type PageLike,
   type Spot,
@@ -113,5 +114,22 @@ describe('jump and restart the timer', () => {
     vi.advanceTimersByTime(12_000);
     expect(s.shown()).toBe('Trial 4');
     s.rotation.stop();
+  });
+});
+
+describe('rows that fit', () => {
+  it('fits whole rows only', () => {
+    expect(rowsThatFit({ room: 800, row: 80 })).toBe(10);
+    expect(rowsThatFit({ room: 799, row: 80 })).toBe(9);
+  });
+
+  it('allows for rounding at fractional scaling', () => {
+    expect(rowsThatFit({ room: 799.6, row: 80 })).toBe(10);
+  });
+
+  it('never goes below one row, even with no room or nothing measured', () => {
+    expect(rowsThatFit({ room: 20, row: 80 })).toBe(1);
+    expect(rowsThatFit({ room: 800, row: 0 })).toBe(1);
+    expect(rowsThatFit({ room: Number.NaN, row: 80 })).toBe(1);
   });
 });

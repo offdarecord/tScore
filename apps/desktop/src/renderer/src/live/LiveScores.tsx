@@ -17,7 +17,15 @@ import {
 } from 'react';
 import i18next, { coreT } from '../i18n';
 import type { LiveScores as LiveData } from '../../../shared/ipc';
-import { firstPageOf, nextSpot, pageIndex, Rotation, stepClass, type Spot } from './liveLogic';
+import {
+  firstPageOf,
+  nextSpot,
+  pageIndex,
+  Rotation,
+  rowsThatFit,
+  stepClass,
+  type Spot,
+} from './liveLogic';
 import './live.css';
 type ClassResults = ResultsTypes.ClassResults;
 type Entry = ResultsTypes.Entry;
@@ -25,9 +33,6 @@ type Entry = ResultsTypes.Entry;
 /** How often the page asks for fresh scores, and how long each class page stays up. */
 const REFRESH_MS = 3_000;
 const PAGE_MS = 12_000;
-const ROW_PX = 64;
-/** Space for the header, the class title and the footer. */
-const CHROME_PX = 300;
 
 interface Page {
   readonly cls: ClassResults;
@@ -103,7 +108,9 @@ export function LiveScores() {
   const [data, setData] = useState<LiveData | null>(null);
   const [noEvent, setNoEvent] = useState(false);
   const [spot, setSpot] = useState<Spot | null>(null);
-  const [height, setHeight] = useState(window.innerHeight);
+  // Rows per page, measured from the screen (#160). The first guess is corrected before it's seen.
+  const [perPage, setPerPage] = useState(8);
+  const [body, setBody] = useState<HTMLElement | null>(null);
   // The rotation and the keys read the latest pages and spot through refs, so the rotation timer
   // is never restarted by a refresh (every 3 s) or a resize: only by a pick, on purpose.
   const pagesRef = useRef<readonly Page[]>([]);
@@ -128,8 +135,6 @@ export function LiveScores() {
     };
     void load();
     const timer = setInterval(() => void load(), REFRESH_MS);
-    const resize = () => setHeight(window.innerHeight);
-    window.addEventListener('resize', resize);
     // F11 toggles full screen; ← / → show the previous / next class. Esc does nothing: it's too
     // easy to hit by accident, so the big screen closes only from the desk (Close live scores) or
     // its window's ✕.
@@ -146,12 +151,10 @@ export function LiveScores() {
     return () => {
       stop = true;
       clearInterval(timer);
-      window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', keys);
     };
   }, [show]);
 
-  const perPage = Math.max(3, Math.floor((height - CHROME_PX) / ROW_PX));
   const pages = useMemo(
     () => (data ? paginate(data.results.classes, perPage) : []),
     [data, perPage],
@@ -161,6 +164,31 @@ export function LiveScores() {
     pagesRef.current = pages;
     spotRef.current = spot;
   });
+
+  // Fit the page to the screen (#160): measure the room the header, class title, table header and
+  // bottom bar really leave, and the height of a row, and put as many rows on a page as fit.
+  // Measured when the page area appears and whenever it changes size: the window resized or
+  // moved to a screen with other display scaling, or the bottom bar's contents changed (tabs
+  // wrapping, logos loading). Rows are one line each, so a row's height doesn't depend on who's
+  // in it, and the page area's size doesn't depend on how many rows there are: it settles at once.
+  useEffect(() => {
+    if (!body) return;
+    const fit = () => {
+      const head = body.querySelector('thead');
+      const rows = body.querySelectorAll('tbody tr');
+      const first = rows[0];
+      const last = rows[rows.length - 1];
+      if (!head || !first || !last) return;
+      const gap = parseFloat(getComputedStyle(body).paddingBottom) || 0;
+      const room = body.getBoundingClientRect().bottom - gap - head.getBoundingClientRect().bottom;
+      const row =
+        (last.getBoundingClientRect().bottom - first.getBoundingClientRect().top) / rows.length;
+      setPerPage(rowsThatFit({ room, row }));
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(body);
+    return () => watch.disconnect();
+  }, [body]);
 
   useEffect(() => {
     const r = new Rotation(PAGE_MS, () => {
@@ -204,7 +232,7 @@ export function LiveScores() {
         </p>
       </header>
       {current && (
-        <section aria-label={current.cls.name}>
+        <section className="live-body" ref={setBody} aria-label={current.cls.name}>
           <h2 className="live-class">
             {current.cls.name}
             {current.pages > 1 && (
@@ -242,6 +270,8 @@ export function LiveScores() {
           </table>
         </section>
       )}
+      {/* Nothing to show yet: keep the bottom bar at the bottom. */}
+      {!current && <div className="live-body" />}
       <footer className="live-foot">
         <div className="live-tabs" role="group" aria-label={i18next.t('live.classes')}>
           {results.classes

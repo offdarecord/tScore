@@ -176,3 +176,60 @@ test('a class tab shows that class at once, then the rotation carries on from it
   await screen.keyboard.press('ArrowRight');
   await expect(showing('Trial 4')).toBeVisible();
 });
+
+test('every page fits the window: no row cut off and no scrollbar, at any size (#160)', async () => {
+  const riders = Array.from({ length: 40 }, (_, i) => `${i + 1},Rider,Number ${i + 1},Trial 4,,`);
+  // A very long name stays on one line and doesn't make its row taller.
+  riders[1] = '2,Maximilian Alexander Bartholomew,Featherstonehaugh-Montgomery-Smythe,Trial 4,,';
+  await eventWithRiders(riders);
+  const screen = await openLive();
+  await expect(screen.getByRole('heading', { name: /^Trial 4/, level: 2 })).toBeVisible();
+
+  for (const [width, height] of [
+    [1366, 768],
+    [1920, 1080],
+    [1024, 600],
+    [800, 480],
+  ] as const) {
+    await run.app.evaluate(
+      ({ BrowserWindow }, size) => {
+        const live = BrowserWindow.getAllWindows().find((w) =>
+          w.webContents.getURL().endsWith('#live'),
+        );
+        live?.setContentSize(size.width, size.height);
+      },
+      { width, height },
+    );
+    // Re-fits within a second of the resize.
+    await expect
+      .poll(
+        () =>
+          screen.evaluate(() => {
+            const body = document.querySelector('.live-body');
+            const rows = [...document.querySelectorAll('.live-table tbody tr')];
+            const last = rows[rows.length - 1]?.getBoundingClientRect();
+            const foot = document.querySelector('.live-foot')?.getBoundingClientRect();
+            const page = document.scrollingElement;
+            if (!body || !last || !foot || !page) return 'not drawn';
+            const heights = new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height)));
+            return {
+              lastRowAboveBar: last.bottom <= foot.top,
+              noPageScroll: page.scrollHeight <= page.clientHeight,
+              nothingClipped: body.scrollHeight <= body.clientHeight,
+              rowsSameHeight: heights.size === 1,
+              severalRows: rows.length > 2,
+            };
+          }),
+        { message: `${width}×${height}`, timeout: 2_000 },
+      )
+      .toEqual({
+        lastRowAboveBar: true,
+        noPageScroll: true,
+        nothingClipped: true,
+        rowsSameHeight: true,
+        severalRows: true,
+      });
+  }
+  // 40 riders don't fit on one page of a small window: the class is split, not cut off.
+  await expect(screen.getByText(/page 1 of \d+/)).toBeVisible();
+});

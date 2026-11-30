@@ -145,9 +145,25 @@
   object-fit: contain;
 }
 
+/* The class tabs are buttons (#159), but look like the plain labels spectators are used to. */
 .live-tab {
   padding: 4px 14px;
+  border: 0;
   border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.live-tab:focus {
+  outline: none;
+}
+
+.live-tab:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
 }
 
 .live-tab-on {

@@ -6,9 +6,18 @@ import {
   RESULTS_CREDIT_URL,
   type ResultsTypes,
 } from '@tscore/core';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from 'react';
 import i18next, { coreT } from '../i18n';
 import type { LiveScores as LiveData } from '../../../shared/ipc';
+import { firstPageOf, nextSpot, pageIndex, Rotation, stepClass, type Spot } from './liveLogic';
 import './live.css';
 type ClassResults = ResultsTypes.ClassResults;
 type Entry = ResultsTypes.Entry;
@@ -85,14 +94,28 @@ function paginate(classes: readonly ClassResults[], perPage: number): Page[] {
 }
 
 /**
- * The big screen: made to be read from across the room, with no controls. Pages through the
- * classes on a timer, and refreshes as cards are saved. Provisional until results are final.
+ * The big screen: made to be read from across the room. Pages through the classes on a timer, and
+ * refreshes as cards are saved. Provisional until results are final. The class tabs along the
+ * bottom are its only controls (#159): a click (or tap) shows that class at once and restarts the
+ * timer from there, and the rotation carries on. There's no pause, so nothing to forget to undo.
  */
 export function LiveScores() {
   const [data, setData] = useState<LiveData | null>(null);
   const [noEvent, setNoEvent] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [spot, setSpot] = useState<Spot | null>(null);
   const [height, setHeight] = useState(window.innerHeight);
+  // The rotation and the keys read the latest pages and spot through refs, so the rotation timer
+  // is never restarted by a refresh (every 3 s) or a resize: only by a pick, on purpose.
+  const pagesRef = useRef<readonly Page[]>([]);
+  const spotRef = useRef<Spot | null>(null);
+  const rotation = useRef<Rotation | null>(null);
+  /** Show a page now, and give it a full PAGE_MS before the rotation moves on. */
+  const show = useCallback((to: Spot | null) => {
+    if (!to) return;
+    spotRef.current = to;
+    setSpot(to);
+    rotation.current?.restart();
+  }, []);
 
   useEffect(() => {
     document.title = 'tScore live scores';
@@ -107,12 +130,16 @@ export function LiveScores() {
     const timer = setInterval(() => void load(), REFRESH_MS);
     const resize = () => setHeight(window.innerHeight);
     window.addEventListener('resize', resize);
-    // No controls on screen. F11 toggles full screen. Esc does nothing: it's too easy to hit by
-    // accident, so the big screen closes only from the desk (Close live scores) or its window's ✕.
+    // F11 toggles full screen; ← / → show the previous / next class. Esc does nothing: it's too
+    // easy to hit by accident, so the big screen closes only from the desk (Close live scores) or
+    // its window's ✕.
     const keys = (e: KeyboardEvent) => {
       if (e.key === 'F11') {
         e.preventDefault();
         void window.tscore.toggleLiveFullScreen();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        show(stepClass(pagesRef.current, spotRef.current, e.key === 'ArrowRight' ? 1 : -1));
       }
     };
     window.addEventListener('keydown', keys);
@@ -122,7 +149,7 @@ export function LiveScores() {
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', keys);
     };
-  }, []);
+  }, [show]);
 
   const perPage = Math.max(3, Math.floor((height - CHROME_PX) / ROW_PX));
   const pages = useMemo(
@@ -130,15 +157,25 @@ export function LiveScores() {
     [data, perPage],
   );
 
+  useLayoutEffect(() => {
+    pagesRef.current = pages;
+    spotRef.current = spot;
+  });
+
   useEffect(() => {
-    if (pages.length < 2) return;
-    const timer = setInterval(() => setIndex((i) => i + 1), PAGE_MS);
-    return () => clearInterval(timer);
-  }, [pages.length]);
+    const r = new Rotation(PAGE_MS, () => {
+      const next = nextSpot(pagesRef.current, spotRef.current);
+      spotRef.current = next;
+      setSpot(next);
+    });
+    rotation.current = r;
+    r.restart();
+    return () => r.stop();
+  }, []);
 
   if (noEvent || !data) {
     return (
-      <main className="live" onDoubleClick={() => void window.tscore.toggleLiveFullScreen()}>
+      <main className="live" onDoubleClick={fullScreen}>
         <h1 className="live-event">{noEvent ? i18next.t('live.title') : ''}</h1>
         {noEvent && <p className="live-wait">{i18next.t('live.waiting')}</p>}
       </main>
@@ -146,10 +183,10 @@ export function LiveScores() {
   }
 
   const { results, missingCards, logos } = data;
-  const current = pages[index % Math.max(1, pages.length)];
+  const current = pages[pageIndex(pages, spot)];
   const final = results.status === 'final';
   return (
-    <main className="live" onDoubleClick={() => void window.tscore.toggleLiveFullScreen()}>
+    <main className="live" onDoubleClick={fullScreen}>
       <header className="live-head">
         <div className="live-title">
           {logos.club && <img className="live-logo live-club-logo" src={logos.club} alt="" />}
@@ -206,17 +243,23 @@ export function LiveScores() {
         </section>
       )}
       <footer className="live-foot">
-        <div className="live-tabs" aria-label={i18next.t('live.classes')}>
+        <div className="live-tabs" role="group" aria-label={i18next.t('live.classes')}>
           {results.classes
             .filter((c) => pages.some((p) => p.cls === c))
-            .map((c) => (
-              <span
-                key={c.name}
-                className={c === current?.cls ? 'live-tab live-tab-on' : 'live-tab'}
-              >
-                {c.name}
-              </span>
-            ))}
+            .map((c) => {
+              const on = c.name === current?.cls.name;
+              return (
+                <button
+                  key={c.name}
+                  type="button"
+                  className={on ? 'live-tab live-tab-on' : 'live-tab'}
+                  aria-current={on ? 'true' : undefined}
+                  onClick={() => show(firstPageOf(pages, c.name))}
+                >
+                  {c.name}
+                </button>
+              );
+            })}
         </div>
         {logos.sponsors.length > 0 && (
           <div className="live-sponsors" aria-label={i18next.t('live.sponsors')}>
@@ -229,6 +272,15 @@ export function LiveScores() {
       </footer>
     </main>
   );
+}
+
+/**
+ * Double-click toggles full screen, except on a class tab: two quick clicks on a tab are two
+ * picks of a class, not a request for full screen.
+ */
+function fullScreen(e: MouseEvent) {
+  if (e.target instanceof Element && e.target.closest('.live-tab')) return;
+  void window.tscore.toggleLiveFullScreen();
 }
 
 /** The link to tScore as a QR code: nobody can click the big screen, but a phone can scan it. */

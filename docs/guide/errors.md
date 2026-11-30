@@ -76,7 +76,7 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **The folder for a new event must be empty.** A new event needs a folder of its own, and the one chosen already has files in it.
 
-**What to do:** Choose a new, empty folder, or let tScore make one in `Documents\tScore`.
+**What to do:** Choose a new, empty folder, or let tScore make one in its events folder (shown at the foot of the home screen).
 
 ### TS-DB-005
 
@@ -98,9 +98,21 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 ### TS-DB-008
 
-**That folder isn't one of this laptop's events.** Manage events only tidies event folders it lists: ones in `Documents\tScore` or on the recent list. The folder may have been moved or deleted since the list was shown.
+**That folder isn't one of this laptop's events.** Manage events only tidies event folders it lists: ones in tScore's events folder or on the recent list. The folder may have been moved or deleted since the list was shown.
 
 **What to do:** Close **Manage events** and open it again to refresh the list.
+
+### TS-DB-009
+
+**Events can't be moved while one is open.** Moving events out of a synced folder (such as OneDrive) copies and checks each event file, so no event may be open while it happens.
+
+**What to do:** Close the event (**← All events**), then choose **Move events** on **Manage events**.
+
+### TS-DB-010
+
+**The events weren't moved.** An event couldn't be copied out of the synced folder, or its copy didn't pass its check (the message says which). Every copy made was removed again, so all the events are still where they were and nothing was lost.
+
+**What to do:** Keep scoring as you are: the events still open from where they were. Try **Move events** on **Manage events** again later (if the synced folder keeps files only online, let them download first). If it keeps failing, send the log to the maintainers (see [Saving and backup](backups.md)).
 
 ## Event setup
 

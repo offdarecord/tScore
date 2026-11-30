@@ -11,7 +11,8 @@ spreadsheet.
 3. Under **Rounds**, add each round's event: pick it from **Add a round from your events**, or
    choose **Add from file…** and find its `event.sqlite`. Rounds are numbered by date.
 
-Series are kept in `Documents\tScore\Series`, one small file each. Removing a round or a series
+Series are kept in the **Series** folder inside tScore's events folder (see
+[Where your events are kept](getting-started.md#where-your-events-are-kept)), one small file each. Removing a round or a series
 never changes the events themselves.
 
 **Rounds run by other clubs?** When clubs share a series, each round is scored on a different

@@ -162,6 +162,9 @@ checks:
 - **Clock**: the laptop's date is an event day. Check its time too: lap times and "overdue"
   depend on it.
 - **Backups**: a second copy is chosen, and the USB stick is plugged in.
+- **Not in a synced folder**: the event isn't saved in OneDrive, Dropbox, Google Drive or
+  iCloud Drive, which can damage an event file while you score (see
+  [Events and OneDrive](backups.md#events-and-onedrive-and-other-synced-folders)).
 
 Each item is ticked, marked **Look at this** or **Fix this**, with a button to the screen that
 fixes it. Choose **Check again** after fixing.

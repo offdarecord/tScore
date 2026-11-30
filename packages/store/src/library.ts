@@ -12,6 +12,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmdirSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -23,6 +24,8 @@ import { DamagedFileError, SetupError, StoreError } from './errors.js';
 import { EVENT_FILE, EventStore, type StoreContext } from './event-store.js';
 import { fullSizeCardPhotos, readManagedEvent, type ManagedEvent } from './manage.js';
 import { packEvent, unpackEvent } from './move.js';
+import { copyEventFolder, eventFoldersIn } from './relocate.js';
+import { SERIES_DIR } from './series.js';
 
 export interface LibraryOptions {
   /** App settings folder (Electron's userData): the station id and recent-events list live here. */
@@ -34,6 +37,24 @@ export interface LibraryOptions {
   readonly now?: () => Date;
   /** Called just before an open event closes (e.g. to back it up). */
   readonly beforeClose?: (store: EventStore) => void;
+  /**
+   * Where events used to be made, still listed by Manage events until they're moved here
+   * (Documents\tScore, when Documents is synced: #168).
+   */
+  readonly oldEventsDir?: string | null;
+}
+
+/** What the one-time move of events did (#168). */
+export interface MovedEvents {
+  /** Each event moved, from its old folder to its new one. */
+  readonly moved: readonly { readonly from: string; readonly to: string }[];
+  /** Series files moved. */
+  readonly series: number;
+  /**
+   * Old folders that couldn't be removed after their copy was checked. The copy is the one in
+   * use; the old folder is safe to delete by hand.
+   */
+  readonly leftBehind: readonly string[];
 }
 
 /** An event in the recent list, with enough to show it without opening its file. */
@@ -67,6 +88,7 @@ export interface TidyPrefs {
 
 export class EventLibrary {
   readonly eventsDir: string;
+  readonly oldEventsDir: string | null;
   readonly #settingsDir: string;
   readonly #appVersion: string;
   readonly #now: () => Date;
@@ -76,6 +98,7 @@ export class EventLibrary {
 
   constructor(options: LibraryOptions) {
     this.eventsDir = options.eventsDir;
+    this.oldEventsDir = options.oldEventsDir ?? null;
     this.#settingsDir = options.settingsDir;
     this.#appVersion = options.appVersion;
     this.#now = options.now ?? (() => new Date());
@@ -194,15 +217,17 @@ export class EventLibrary {
       const info = readManagedEvent(resolve(folder));
       if (info) out.push(info);
     };
-    let names: string[] = [];
-    try {
-      names = readdirSync(this.eventsDir);
-    } catch {
-      // No events folder yet.
-    }
-    for (const n of names) {
-      const folder = join(this.eventsDir, n);
-      if (statSync(folder, { throwIfNoEntry: false })?.isDirectory()) add(folder);
+    for (const dir of [this.eventsDir, ...(this.oldEventsDir ? [this.oldEventsDir] : [])]) {
+      let names: string[] = [];
+      try {
+        names = readdirSync(dir);
+      } catch {
+        // No events folder yet.
+      }
+      for (const n of names) {
+        const folder = join(dir, n);
+        if (statSync(folder, { throwIfNoEntry: false })?.isDirectory()) add(folder);
+      }
     }
     for (const r of this.#readRecent()) add(r.folder);
     return out.sort((a, b) => (b.firstDate ?? '').localeCompare(a.firstDate ?? ''));
@@ -302,6 +327,130 @@ export class EventLibrary {
   remindLater(days = 30): void {
     const at = new Date(this.#now().getTime() + days * 86_400_000).toISOString();
     writeJson(join(this.#settingsDir, TIDY_FILE), { ...this.tidyPrefs(), remindAfter: at });
+  }
+
+  // ---- Moving events out of a synced folder (#168) ----
+
+  /** What's waiting in the old events folder: event folders and series files. */
+  eventsToMove(): { events: number; series: number } {
+    const from = this.oldEventsDir;
+    if (!from || folderKey(from) === folderKey(this.eventsDir)) return { events: 0, series: 0 };
+    return { events: eventFoldersIn(from).length, series: seriesFilesIn(from).length };
+  }
+
+  /**
+   * Move every event and series in the old events folder to the events folder, with no event
+   * open. Each event is copied and its copy checked (see relocate.ts) before anything is
+   * removed; the recent list, series rounds and Manage events' "keep" list then point at the
+   * copies; and only then are the old folders removed, with `remove` (the app's Recycle Bin).
+   *
+   * If any copy or check fails, every copy made is removed again, the lists are put back, and
+   * the events stay exactly where they were: the error says so. An old folder that can't be
+   * removed once its copy is in use is reported in `leftBehind`, not treated as a failure.
+   */
+  async moveOldEvents(remove: (path: string) => Promise<void>): Promise<MovedEvents> {
+    if (this.#current) {
+      throw new StoreError(
+        'STORE_MOVE_WHILE_OPEN',
+        'Close the event first, then move the events.',
+        { key: 'errors.STORE_MOVE_WHILE_OPEN' },
+      );
+    }
+    const from = this.oldEventsDir;
+    const to = this.eventsDir;
+    const nothing: MovedEvents = { moved: [], series: 0, leftBehind: [] };
+    if (!from || folderKey(from) === folderKey(to)) return nothing;
+    const folders = eventFoldersIn(from);
+    const seriesFiles = seriesFilesIn(from);
+    if (folders.length === 0 && seriesFiles.length === 0) return nothing;
+
+    const undo: (() => void)[] = [];
+    const moved: { from: string; to: string }[] = [];
+    const movedSeries: string[] = [];
+    let step = '';
+    try {
+      mkdirSync(to, { recursive: true });
+      // 1. Copy and check every event. Nothing old is touched.
+      for (const folder of folders) {
+        step = basename(folder);
+        const target = freeName(join(to, basename(folder)));
+        undo.push(() => rmSync(target, { recursive: true, force: true }));
+        copyEventFolder(folder, target);
+        moved.push({ from: folder, to: target });
+      }
+      const remap = (f: string) => moved.find((m) => folderKey(m.from) === folderKey(f))?.to ?? f;
+
+      // 2. Series: copied with their rounds pointing at the copies, and any series already in
+      // the new place pointed at them too.
+      step = SERIES_DIR;
+      for (const file of seriesFilesIn(to)) {
+        const before = readFileSync(file, 'utf8');
+        const after = remapSeries(before, remap);
+        if (after === before) continue;
+        undo.push(() => writeFileSync(file, before));
+        writeText(file, after);
+      }
+      for (const file of seriesFiles) {
+        step = `${SERIES_DIR}/${basename(file)}`;
+        mkdirSync(join(to, SERIES_DIR), { recursive: true });
+        const target = freeName(join(to, SERIES_DIR, basename(file)), '.json');
+        undo.push(() => rmSync(target, { force: true }));
+        const text = remapSeries(readFileSync(file, 'utf8'), remap);
+        writeText(target, text);
+        if (readFileSync(target, 'utf8') !== text) throw new Error("the copy doesn't match");
+        movedSeries.push(file);
+      }
+
+      // 3. The recent list and the "keep" list point at the copies.
+      step = 'settings';
+      for (const name of [RECENT_FILE, TIDY_FILE]) {
+        const file = join(this.#settingsDir, name);
+        const before = existsSync(file) ? readFileSync(file, 'utf8') : null;
+        undo.push(() =>
+          before === null ? rmSync(file, { force: true }) : writeFileSync(file, before),
+        );
+      }
+      this.#writeRecent(this.#readRecent().map((r) => ({ ...r, folder: remap(r.folder) })));
+      const prefs = this.tidyPrefs();
+      if (prefs.keep.length) {
+        writeJson(join(this.#settingsDir, TIDY_FILE), {
+          ...prefs,
+          keep: prefs.keep.map((k) => resolve(remap(k))),
+        });
+      }
+    } catch (err) {
+      for (const fn of undo.reverse()) {
+        try {
+          fn();
+        } catch {
+          // Put back as much as can be; the originals were never touched.
+        }
+      }
+      const detail = `${step}: ${(err as Error).message}`;
+      throw new StoreError(
+        'STORE_EVENTS_NOT_MOVED',
+        `The events weren't moved (${detail}). Nothing was changed: they're all still in ${from}.`,
+        { key: 'errors.STORE_EVENTS_NOT_MOVED', values: { detail, from } },
+      );
+    }
+
+    // 4. Every copy is checked and in use: now the old ones go.
+    const leftBehind: string[] = [];
+    for (const old of [...moved.map((m) => m.from), ...movedSeries]) {
+      try {
+        await remove(old);
+      } catch {
+        leftBehind.push(old);
+      }
+    }
+    for (const dir of [join(from, SERIES_DIR), from]) {
+      try {
+        rmdirSync(dir); // Only if empty: anything else in there is left alone.
+      } catch {
+        // Not empty, or already gone.
+      }
+    }
+    return { moved, series: movedSeries.length, leftBehind };
   }
 
   /** A folder Manage events lists, and not the open event: anything else is refused. */
@@ -474,6 +623,48 @@ export class EventLibrary {
   #writeRecent(events: StoredRecent[]): void {
     writeJson(join(this.#settingsDir, RECENT_FILE), { events });
   }
+}
+
+/** `path`, or `path (2)`, `path (3)`… if it's taken (before `ext`, for files). */
+function freeName(path: string, ext = ''): string {
+  const base = ext && path.endsWith(ext) ? path.slice(0, -ext.length) : path;
+  let free = path;
+  for (let n = 2; existsSync(free); n++) free = `${base} (${n})${ext}`;
+  return free;
+}
+
+/** The series files in an events folder's Series folder. */
+function seriesFilesIn(eventsDir: string): string[] {
+  const dir = join(eventsDir, SERIES_DIR);
+  try {
+    return readdirSync(dir)
+      .filter((f) => f.endsWith('.json'))
+      .sort()
+      .map((f) => join(dir, f));
+  } catch {
+    return [];
+  }
+}
+
+/** A series file's text with each round's folder passed through `remap`. Unreadable: as is. */
+function remapSeries(text: string, remap: (folder: string) => string): string {
+  try {
+    const data = JSON.parse(text) as { rounds?: unknown };
+    const old = data.rounds;
+    if (!Array.isArray(old)) return text;
+    const rounds = old.map((r: unknown) => (typeof r === 'string' ? remap(r) : r));
+    if (rounds.every((r, i) => r === old[i])) return text;
+    return JSON.stringify({ ...data, rounds }, null, 2);
+  } catch {
+    return text;
+  }
+}
+
+/** Write via a temporary file and rename. */
+function writeText(file: string, text: string): void {
+  const tmp = `${file}.tmp`;
+  writeFileSync(tmp, text);
+  renameSync(tmp, file);
 }
 
 /** An event code as part of a folder name: no characters Windows refuses. */

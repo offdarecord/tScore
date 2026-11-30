@@ -20,6 +20,7 @@ import { Trans } from 'react-i18next';
 import i18next, { isMac } from '../i18n';
 import type { AppError, ManagedEventInfo, ManageView } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { MoveEventsReminder } from './MoveEvents';
 import { formatDate } from '../format';
 import { formatBytes, totalBytes } from './manageLogic';
 
@@ -97,6 +98,7 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
       </Group>
 
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
+      {view?.moveOffer && <MoveEventsReminder offer={view.moveOffer} onMoved={load} />}
       {done && (
         <Alert color="green" role="status" withCloseButton onClose={() => setDone(null)}>
           {done}

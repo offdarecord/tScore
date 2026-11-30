@@ -1,4 +1,4 @@
-import { Anchor, AppShell, Button, Group, Modal, Stack, Text, Title } from '@mantine/core';
+import { Alert, Anchor, AppShell, Button, Group, Modal, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { newEventSetup } from '@tscore/core';
 import { useEffect, useState } from 'react';
@@ -14,6 +14,7 @@ import { HelpPanel } from './help/HelpPanel';
 import type { HelpTopicName } from './help/topics';
 import { Home } from './Home';
 import { ManageEvents, type ManageAction } from './manage/ManageEvents';
+import { serviceName } from './manage/MoveEvents';
 import { Series } from './series/Series';
 import { SetupForm } from './setup/SetupForm';
 import { SuggestFeature } from './SuggestFeature';
@@ -83,6 +84,8 @@ function Shell() {
   const [aboutOpen, about] = useDisclosure(false);
   const [suggestOpen, suggest] = useDisclosure(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
+  /** Events whose "saved in a synced folder" warning the desk dismissed this session. */
+  const [syncedSeen, setSyncedSeen] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     void window.tscore.getAppInfo().then(setInfo);
@@ -190,6 +193,20 @@ function Shell() {
             onCancel={() => setScreen({ kind: 'home' })}
           />
         )}
+        {screen.kind === 'event' &&
+          screen.event.syncedBy &&
+          !syncedSeen.has(screen.event.folder) && (
+            <Alert
+              color="orange"
+              mb="lg"
+              title={t('eventSynced.title', { service: serviceName(screen.event.syncedBy) })}
+              withCloseButton
+              closeButtonLabel={t('eventSynced.dismiss')}
+              onClose={() => setSyncedSeen((s) => new Set([...s, screen.event.folder]))}
+            >
+              {t('eventSynced.body', { service: serviceName(screen.event.syncedBy) })}
+            </Alert>
+          )}
         {screen.kind === 'event' && (
           <EventMain
             event={screen.event}

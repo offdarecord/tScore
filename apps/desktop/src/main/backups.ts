@@ -8,21 +8,19 @@
  * stick or another drive, so a dead laptop doesn't take the event with it.
  *
  * The second place belongs to this laptop, not the event, so it lives in the app's settings.
+ *
+ * When Documents is synced and events are kept out of it (#168), each backup is also copied to
+ * Documents\tScore backups\<event>: one complete, consistent file, never a live event, so the
+ * sync service only ever uploads whole copies. Card photos go too only if the desk turns that
+ * on (they're the bulk, and they show riders' names).
  */
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { basename, join } from 'node:path';
-import type { EventStore } from '@tscore/store';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BACKUPS_FOLDER, copyBackup, type EventStore } from '@tscore/store';
 import { app } from 'electron';
 import log from 'electron-log/main';
 import { t } from './i18n';
+import { places } from './places';
 import type { BackupStatus } from '../shared/ipc';
 
 const EVERY_MS = 5 * 60_000;
@@ -40,18 +38,43 @@ let last: { at: string; file: string; secondCopy: boolean; problem?: string } | 
 
 const settingsFile = () => join(app.getPath('userData'), 'backup.json');
 
-/** The second place for backups on this laptop, if one is chosen. */
-export function secondPlace(): string | null {
+interface BackupSettings {
+  /** The second place, if chosen. */
+  readonly folder?: string;
+  /** Copy card photos with the backups copied to Documents (#168). */
+  readonly photos?: boolean;
+}
+
+function settings(): BackupSettings {
   try {
-    const data = JSON.parse(readFileSync(settingsFile(), 'utf8')) as { folder?: unknown };
-    return typeof data.folder === 'string' && data.folder ? data.folder : null;
+    const data = JSON.parse(readFileSync(settingsFile(), 'utf8')) as Record<string, unknown>;
+    return {
+      ...(typeof data['folder'] === 'string' && data['folder'] && { folder: data['folder'] }),
+      ...(data['photos'] === true && { photos: true }),
+    };
   } catch {
-    return null;
+    return {};
   }
 }
 
+function saveSettings(next: BackupSettings): void {
+  writeFileSync(settingsFile(), JSON.stringify(next), 'utf8');
+}
+
+/** The second place for backups on this laptop, if one is chosen. */
+export function secondPlace(): string | null {
+  return settings().folder ?? null;
+}
+
 export function setSecondPlace(folder: string | null): void {
-  writeFileSync(settingsFile(), JSON.stringify(folder ? { folder } : {}), 'utf8');
+  const { photos } = settings();
+  saveSettings({ ...(folder && { folder }), ...(photos && { photos }) });
+}
+
+/** Card photos go with the backups copied to Documents (off unless the desk turns it on). */
+export function setBackupPhotos(on: boolean): void {
+  const { folder } = settings();
+  saveSettings({ ...(folder && { folder }), ...(on && { photos: true }) });
 }
 
 /** Copy a backup to the second place, keeping the newest automatic ones there too. */
@@ -62,13 +85,19 @@ function copyToSecondPlace(store: EventStore, file: string): string | undefined 
     return t('errors.BACKUP_PLACE_MISSING', { place });
   }
   try {
-    const dir = join(place, 'tScore backups', basename(store.folder));
-    mkdirSync(dir, { recursive: true });
-    copyFileSync(file, join(dir, basename(file)));
-    const autos = readdirSync(dir)
-      .filter((f) => f.endsWith('-auto.sqlite'))
-      .sort();
-    for (const old of autos.slice(0, Math.max(0, autos.length - KEEP))) rmSync(join(dir, old));
+    copyBackup(join(place, BACKUPS_FOLDER), store.folder, file, { keep: KEEP });
+    return undefined;
+  } catch (err) {
+    return t('errors.BACKUP_COPY_FAILED', { place, problem: (err as Error).message });
+  }
+}
+
+/** Copy a backup to Documents\tScore backups, when events are kept out of a synced Documents. */
+function copyToDocuments(store: EventStore, file: string): string | undefined {
+  const place = places().backupsCopyDir;
+  if (!place) return undefined;
+  try {
+    copyBackup(place, store.folder, file, { keep: KEEP, photos: settings().photos === true });
     return undefined;
   } catch (err) {
     return t('errors.BACKUP_COPY_FAILED', { place, problem: (err as Error).message });
@@ -78,15 +107,17 @@ function copyToSecondPlace(store: EventStore, file: string): string | undefined 
 /** Back up now. `label` "auto" is pruned to the newest 20; any other label is kept. */
 export function backUp(store: EventStore, label = 'auto'): string {
   const file = store.backup(label, KEEP);
-  const problem = copyToSecondPlace(store, file);
+  const secondProblem = copyToSecondPlace(store, file);
+  const documentsProblem = copyToDocuments(store, file);
+  const problem = secondProblem ?? documentsProblem;
   last = {
     at: new Date().toISOString(),
     file,
-    secondCopy: secondPlace() !== null && problem === undefined,
+    secondCopy: secondPlace() !== null && secondProblem === undefined,
     ...(problem !== undefined && { problem }),
   };
   seen = { folder: store.folder, mark: store.changeMark(), at: Date.now() };
-  if (problem) log.warn('backup made, but not copied to the second place', { label });
+  if (problem) log.warn('backup made, but not copied everywhere', { label });
   else log.info('backup made', { label, secondCopy: last.secondCopy });
   return file;
 }
@@ -129,6 +160,7 @@ export function startBackups(current: () => EventStore | null): void {
 
 export function backupStatus(store: EventStore): BackupStatus {
   const place = secondPlace();
+  const { backupsCopyDir, documentsSyncedBy } = places();
   const backups = existsSync(join(store.folder, 'backups'))
     ? readdirSync(join(store.folder, 'backups')).filter((f) => f.endsWith('.sqlite')).length
     : 0;
@@ -138,5 +170,10 @@ export function backupStatus(store: EventStore): BackupStatus {
     ...(last && last.file.startsWith(store.folder) && { lastAt: last.at }),
     ...(place && { secondPlace: place, secondPlaceAvailable: existsSync(place) }),
     ...(last?.problem && last.file.startsWith(store.folder) && { problem: last.problem }),
+    ...(backupsCopyDir && {
+      documentsCopy: backupsCopyDir,
+      documentsCopyPhotos: settings().photos === true,
+      ...(documentsSyncedBy && { documentsCopySyncedBy: documentsSyncedBy }),
+    }),
   };
 }

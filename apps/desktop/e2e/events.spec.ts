@@ -103,7 +103,7 @@ test('a two-day event asks for each day, with the second day following the first
 test('"All events" closes the event and goes back to the start screen', async () => {
   await fillNewEvent(window);
   await window.getByRole('button', { name: 'Create event' }).click();
-  await window.getByRole('button', { name: '← All events' }).click();
+  await window.getByRole('button', { name: 'All events' }).click();
   await expect(window.getByRole('heading', { name: 'Recent events' })).toBeVisible();
   await expect(window).toHaveTitle('tScore');
 });
@@ -111,7 +111,7 @@ test('"All events" closes the event and goes back to the start screen', async ()
 test('"Open event file…" opens an event chosen in the file dialog', async () => {
   await fillNewEvent(window);
   await window.getByRole('button', { name: 'Create event' }).click();
-  await window.getByRole('button', { name: '← All events' }).click();
+  await window.getByRole('button', { name: 'All events' }).click();
 
   // Stand in for the Windows file dialog: the desk picks the event's file.
   const file = eventFile('ECT');

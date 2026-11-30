@@ -6,7 +6,12 @@ import { createTheme, type CSSVariablesResolver } from '@mantine/core';
  */
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { '--mantine-color-dimmed': '#495057' },
+  light: {
+    '--mantine-color-dimmed': '#495057',
+    // A light blue button (Help, All events) darkens to blue 2 on hover by default, and its
+    // blue 9 text is then 4.0:1. Lighten to blue 0 instead: 5.6:1, and still a visible change.
+    '--mantine-color-blue-light-hover': 'var(--mantine-color-blue-0)',
+  },
   // Mantine's dark "dimmed" (#828282) is about 4:1 on the dark background; this is about 7.8:1.
   dark: { '--mantine-color-dimmed': 'var(--mantine-color-dark-1)' },
 });

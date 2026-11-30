@@ -28,6 +28,7 @@ import type {
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { formatDate } from '../format';
+import { BackButton } from '../BackButton';
 
 /**
  * Series points: a tally across the rounds of a series, from each round's final results. Lists
@@ -56,15 +57,11 @@ export function Series({ onBack }: { onBack: () => void }) {
 
   return (
     <Stack gap="lg" maw={900}>
-      <Group justify="space-between" align="flex-start">
-        <div>
-          <Title order={2}>{i18next.t('series.title')}</Title>
-          <Text c="dimmed">{i18next.t('series.intro')}</Text>
-        </div>
-        <Button variant="subtle" color="gray" onClick={onBack}>
-          {i18next.t('series.allEvents')}
-        </Button>
-      </Group>
+      <div>
+        <BackButton onBack={onBack} />
+        <Title order={2}>{i18next.t('series.title')}</Title>
+        <Text c="dimmed">{i18next.t('series.intro')}</Text>
+      </div>
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="series-new">
         <Title order={3} size="h4" id="series-new" mb="sm">
@@ -169,15 +166,11 @@ function SeriesDetail(props: {
 
   return (
     <Stack gap="lg" maw={1300}>
-      <Group justify="space-between" align="flex-start">
-        <div>
-          <Title order={2}>{view.name}</Title>
-          <Text c="dimmed">{i18next.t('series.detailIntro')}</Text>
-        </div>
-        <Button variant="subtle" color="gray" onClick={props.onBack}>
-          {i18next.t('series.allSeries')}
-        </Button>
-      </Group>
+      <div>
+        <BackButton onBack={props.onBack} to={i18next.t('series.allSeries')} />
+        <Title order={2}>{view.name}</Title>
+        <Text c="dimmed">{i18next.t('series.detailIntro')}</Text>
+      </div>
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
 
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="rounds-h">

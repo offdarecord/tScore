@@ -32,6 +32,12 @@ test('every start writes its own line to the log, and About shows the log', asyn
   const dialog = window.getByRole('dialog', { name: 'About tScore' });
   await expect(dialog.getByRole('button', { name: 'Show log folder' })).toBeVisible();
   await expect(dialog.getByText(`Log: ${mainLog}`)).toBeVisible();
+  // Let the box finish fading in: half-faded text fails the contrast check.
+  await window.waitForFunction(() =>
+    [...document.querySelectorAll('.mantine-Modal-content, .mantine-Modal-overlay')].every(
+      (el) => getComputedStyle(el).opacity === '1' || getComputedStyle(el).opacity === '0.6',
+    ),
+  );
 
   const results = await new AxeBuilder({ page: window })
     .setLegacyMode(true)

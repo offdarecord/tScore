@@ -1050,6 +1050,7 @@
     "cantStraighten": "tScore can't tell the card from the mat. Use the black mat, with even light, and take the picture again.",
     "columnFound": "tScore found a black section column on the blank card, so it can find each card by itself.",
     "columnNotFound": "There's no black section column on this card, so the desk marks each card's four corners.",
+    "columnNotMeasured": "tScore found a dark column but couldn't measure it, so the desk marks each card's four corners.",
     "locator": "How tScore finds the card",
     "locatorColumn": "By its black section column",
     "locatorColumnHelp": "tScore finds the card by itself when it's put on the mat.",

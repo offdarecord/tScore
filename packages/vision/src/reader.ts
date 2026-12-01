@@ -7,6 +7,8 @@
  * card sits on a matte black backing, so a hole reads as black.
  *
  * 1. Find the column (on a shrunk copy, for speed), then refine its edges and ends at full size.
+ *    If the column doesn't add up, it is measured again as one whose white section numbers
+ *    reach nearly to its edges (#178).
  * 2. Find the row pitch from the printed row lines beside the column.
  * 3. Measure each value cell's darkness, normalised between the card's paper and the black of
  *    the column, then decide each row with {@link decodeRow}.
@@ -329,10 +331,20 @@ function findColumn(
   };
 }
 
+/**
+ * How the column is measured. `small-numbers` (the regional card): its edges are walked out to
+ * from the centre, and its ends found halfway between the centre and the edges. `large-numbers`:
+ * the section numbers reach nearly to the edges, so walking out from the centre would stop at a
+ * digit; the edges are the dark-to-light crossings nearest the found shape's own edges, and the
+ * ends are found close to the edges, where the digits don't reach (#178).
+ */
+type Measure = 'small-numbers' | 'large-numbers';
+
 /** Refine the column's centre line, width and ends at full resolution. */
 function refine(
   grey: GreyImage,
   axis: Axis,
+  measure: Measure,
 ): { centre: Point; width: number; top: number; bottom: number } {
   const { up } = axis;
   const right = { x: -up.y, y: up.x };
@@ -351,12 +363,28 @@ function refine(
     const light = Math.max(...profile);
     const mid = (dark + light) / 2;
     const centre = Math.floor(profile.length / 2);
+    const leftEdge = (i: number) => (profile[i] ?? 0) <= mid && (profile[i - 1] ?? 0) > mid;
+    const rightEdge = (i: number) => (profile[i] ?? 0) <= mid && (profile[i + 1] ?? 0) > mid;
     let l = centre;
-    while (l > 0 && !((profile[l] ?? 0) <= mid && (profile[l - 1] ?? 0) > mid)) l--;
     let r = centre;
-    while (r < profile.length - 1 && !((profile[r] ?? 0) <= mid && (profile[r + 1] ?? 0) > mid))
-      r++;
-    if (l > 0 && r < profile.length - 1) {
+    if (measure === 'small-numbers') {
+      while (l > 0 && !leftEdge(l)) l--;
+      while (r < profile.length - 1 && !rightEdge(r)) r++;
+    } else {
+      // The crossings nearest where the found shape says the edges are, so neither a digit
+      // inside the column nor the printing beside it is taken for an edge.
+      const nearest = (edge: (i: number) => boolean, expected: number) => {
+        let best = -1;
+        for (let i = 1; i < profile.length - 1; i++) {
+          if (edge(i) && (best < 0 || Math.abs(i - expected) < Math.abs(best - expected))) best = i;
+        }
+        return best;
+      };
+      const half = axis.width / 2 / step;
+      l = nearest(leftEdge, centre - half);
+      r = nearest(rightEdge, centre + half);
+    }
+    if (l > 0 && r > 0 && r < profile.length - 1) {
       lefts.push(-reach + l * step);
       rights.push(-reach + r * step);
     }
@@ -367,12 +395,13 @@ function refine(
   const width = rightEdge - left;
   const offset = (left + rightEdge) / 2;
   const centre = { x: axis.cx + right.x * offset, y: axis.cy + right.y * offset };
-  // Ends: along the column near its edges (section numbers are in the middle), where it turns light.
+  // Ends: along the column near its edges (clear of the section numbers), where it turns light.
+  const [inner, outer] = measure === 'small-numbers' ? [0.33, 0.4] : [0.42, 0.45];
   const along = (u: number) => {
     const p = (v: number) =>
       sample(grey, centre.x + up.x * u + right.x * v, centre.y + up.y * u + right.y * v);
     // Several points near both edges, so camera noise can't end the column early.
-    return (p(-0.4 * width) + p(-0.33 * width) + p(0.33 * width) + p(0.4 * width)) / 4;
+    return (p(-outer * width) + p(-inner * width) + p(inner * width) + p(outer * width)) / 4;
   };
   // Compare with the paper just beside the column (never the mat beyond the card's ends).
   const besides: number[] = [];
@@ -393,10 +422,12 @@ function refine(
   const mid = (median(insides) + median(besides)) / 2;
   const step = Math.max(0.5, width / 40);
   // The end is where it stays light for a few steps, not one noisy sample.
+  // Large numbers can split the found shape, so then the column may reach well beyond it.
+  const limit = axis.length * (measure === 'small-numbers' ? 1 : 3);
   const end = (dir: 1 | -1) => {
     let u = 0;
     let light = 0;
-    while (Math.abs(u) < axis.length) {
+    while (Math.abs(u) < limit) {
       u += dir * step;
       light = along(u) > mid ? light + 1 : 0;
       if (light >= 4) return u - dir * step * 3.5;
@@ -453,13 +484,27 @@ export function readCard(
 ): ReadResult {
   const grey = toGrey(frame, profile.channel);
   let last: ReadResult = { ok: false, reason: 'NO_CARD' };
-  for (const radius of [1, 2, 3]) {
-    const r = readWith(grey, profile, reference, radius);
-    if (r.ok) return r;
-    // Report the most useful reason: cut off, then unsure, then no card.
-    const rank = (x: ReadResult) =>
-      x.ok ? 0 : x.reason === 'CARD_CUT_OFF' ? 3 : x.reason === 'NO_CARD' ? 1 : 2;
-    if (rank(r) > rank(last)) last = r;
+  // Report the most useful reason: cut off, then unsure, then no card.
+  const rank = (x: ReadResult) =>
+    x.ok ? 0 : x.reason === 'CARD_CUT_OFF' ? 3 : x.reason === 'NO_CARD' ? 1 : 2;
+  // Each radius's column is found once and kept for the second measuring.
+  const columns = new Map<number, ReturnType<typeof findColumn>>();
+  const columnAt = (radius: number) => {
+    const found = columns.get(radius) ?? findColumn(grey, radius);
+    columns.set(radius, found);
+    return found;
+  };
+  // The regional card's small section numbers first; then, only if the column didn't add up,
+  // again as a column whose numbers reach nearly to its edges.
+  for (const measure of ['small-numbers', 'large-numbers'] as const) {
+    let unsure = false;
+    for (const radius of [1, 2, 3]) {
+      const r = readWith(grey, profile, reference, columnAt(radius), measure);
+      if (r.ok) return r;
+      if (r.reason === 'UNSURE') unsure = true;
+      if (rank(r) > rank(last)) last = r;
+    }
+    if (!unsure) break;
   }
   return last;
 }
@@ -468,15 +513,15 @@ function readWith(
   grey: GreyImage,
   profile: ReaderProfile,
   reference: BlankReference,
-  radius: number,
+  found: ReturnType<typeof findColumn>,
+  measure: Measure,
 ): ReadResult {
-  const found = findColumn(grey, radius);
   if ('reason' in found) return { ok: false, reason: found.reason };
   const { axis } = found;
   if (Math.abs(axis.up.x) > Math.SQRT1_2) return { ok: false, reason: 'TILTED' };
   if (axis.width < 12) return { ok: false, reason: 'TOO_SMALL' };
 
-  const r = refine(grey, axis);
+  const r = refine(grey, axis, measure);
   const up = axis.up;
   const right = { x: -up.y, y: up.x };
   const bottom = { x: r.centre.x + up.x * r.bottom, y: r.centre.y + up.y * r.bottom };
@@ -494,12 +539,14 @@ function readWith(
       bottom.x + (up.x * u + right.x * v) * r.width,
       bottom.y + (up.y * u + right.y * v) * r.width,
     );
-  // Reference levels: the column's own black, and the paper between the cells mid-row.
+  // Reference levels: the column's own black, and the paper between the cells mid-row. Large
+  // section numbers fill the column mid-row, so then its black is taken between the rows.
   const blacks: number[] = [];
   const papers: number[] = [];
   for (let k = 0; k < profile.rows; k++) {
     const u = (k + 0.5) * pitch;
-    blacks.push(at(u, -0.36), at(u, 0.36));
+    if (measure === 'small-numbers') blacks.push(at(u, -0.36), at(u, 0.36));
+    else blacks.push(at((k + 1) * pitch, -0.25), at((k + 1) * pitch, 0.25));
     papers.push(at(u, -0.61), at(u, 0.61));
   }
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;

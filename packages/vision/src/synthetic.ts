@@ -46,6 +46,12 @@ export interface SyntheticCard {
   readonly paper?: number;
   /** A label's QR modules (true = dark), stuck on the header above the grid. */
   readonly label?: readonly (readonly boolean[])[];
+  /**
+   * How much of the column's width the white section numbers fill (0–1). Unset: the regional
+   * card's small numbers. Set: each number is drawn as large digits, as some clubs' cards have
+   * (#178).
+   */
+  readonly digitWidth?: number;
 }
 
 const { mat: MAT, ink: INK, line: LINE } = PRINT;
@@ -116,7 +122,11 @@ function cardAt(
   if (Math.abs(v) <= 0.5 && u >= 0 && u <= gridTop) {
     const row = Math.floor(u / p);
     const uc = (row + 0.5) * p;
-    if (Math.abs(v) < 0.16 && Math.abs(u - uc) < 0.18) return paper;
+    if (card.digitWidth === undefined || row >= profile.rows) {
+      if (Math.abs(v) < 0.16 && Math.abs(u - uc) < 0.18) return paper;
+    } else if (sectionNumber(profile.rows - row, v, u - uc, card.digitWidth, p)) {
+      return paper;
+    }
     return INK;
   }
   // Printed row lines across the card.
@@ -125,6 +135,53 @@ function cardAt(
     if (Math.abs(u - j * p) < 0.025) return LINE;
   }
   return paper;
+}
+
+/** Which segments each digit lights: top, top right, bottom right, bottom, bottom left, top left, middle. */
+const SEGMENTS = [
+  'abcdef',
+  'bc',
+  'abdeg',
+  'abcdg',
+  'bcfg',
+  'acdfg',
+  'acdefg',
+  'abc',
+  'abcdefg',
+  'abcdfg',
+] as const;
+
+/**
+ * Whether a point (in column widths from the row's centre) is on a large section number: one
+ * or two bold seven-segment digits that together fill `fill` of the column's width.
+ */
+function sectionNumber(section: number, v: number, du: number, fill: number, pitch: number) {
+  const digits = String(section);
+  const gap = 0.08;
+  const w = (fill - (digits.length - 1) * gap) / digits.length;
+  const h = pitch * 0.8;
+  const t = 0.1;
+  const y = du + h / 2;
+  if (y < 0 || y > h) return false;
+  const start = -(digits.length * w + (digits.length - 1) * gap) / 2;
+  for (let i = 0; i < digits.length; i++) {
+    const x = v - (start + i * (w + gap));
+    if (x < 0 || x > w) continue;
+    const lit = SEGMENTS[Number(digits[i])] ?? '';
+    const on = (s: string, hit: boolean) => hit && lit.includes(s);
+    const top = y >= h / 2;
+    if (
+      on('a', y > h - t) ||
+      on('d', y < t) ||
+      on('g', Math.abs(y - h / 2) < t / 2) ||
+      on('f', x < t && top) ||
+      on('e', x < t && !top) ||
+      on('b', x > w - t && top) ||
+      on('c', x > w - t && !top)
+    )
+      return true;
+  }
+  return false;
 }
 
 /** A pen poked through the digit: a small ragged hole, a little off the cell's centre. */

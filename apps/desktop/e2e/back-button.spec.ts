@@ -104,6 +104,21 @@ test('the event sidebar has the same button, and Alt+← closes the event', asyn
   await expect(window.getByRole('heading', { name: 'Recent events' })).toBeVisible();
 });
 
+test('on a short screen the sidebar scrolls, so Results is still in reach', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  // A small laptop screen: the sidebar is taller than the window.
+  await run.app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.setContentSize(1024, 480);
+  });
+  const nav = window.getByRole('navigation', { name: 'Event' });
+  await nav.getByRole('button', { name: 'Results' }).click();
+  await expect(window.getByRole('heading', { name: 'Results', level: 2 })).toBeVisible();
+});
+
 test('the button meets WCAG 2.2 AA in Light and Dark (automated check)', async () => {
   await window.getByRole('button', { name: 'Card types', exact: true }).click();
   await expect(allEvents()).toBeVisible();

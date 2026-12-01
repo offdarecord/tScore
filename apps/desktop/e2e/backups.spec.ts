@@ -62,7 +62,7 @@ test('backups are made, copied to a second place, and restored as a new event', 
   await window.getByRole('button', { name: 'Import from entry list…' }).click();
   await window.getByRole('button', { name: 'Import 1 rider' }).click();
   await expect(window.getByText('1 rider imported.')).toBeVisible();
-  await nav().getByRole('button', { name: '← All events' }).click();
+  await nav().getByRole('button', { name: 'All events' }).click();
   await expect(window.getByRole('heading', { name: 'Recent events' })).toBeVisible();
   await expect
     .poll(

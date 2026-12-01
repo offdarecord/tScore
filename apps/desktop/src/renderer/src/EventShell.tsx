@@ -16,6 +16,7 @@ import { Riders } from './riders/Riders';
 import { BackupCard } from './setup/BackupCard';
 import { LogosCard } from './setup/LogosCard';
 import { SetupForm } from './setup/SetupForm';
+import { BackButton } from './BackButton';
 
 /** The event screens that exist so far. */
 export type EventPage =
@@ -51,9 +52,7 @@ export function EventNav(props: {
   const date = setup.days[0]?.date;
   return (
     <Stack gap={2} component="nav" aria-label={t('nav.label')}>
-      <Button variant="subtle" color="gray" justify="flex-start" onClick={onClose}>
-        {t('nav.allEvents')}
-      </Button>
+      <BackButton onBack={onClose} />
       <div style={{ padding: '10px 12px 4px' }}>
         <Text fw={700} size="lg">
           {setup.event.name}

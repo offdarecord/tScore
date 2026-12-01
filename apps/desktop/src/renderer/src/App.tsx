@@ -1,6 +1,6 @@
 import { Alert, Anchor, AppShell, Button, Group, Modal, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { newEventSetup } from '@tscore/core';
+import { isTestTrialEvent, newEventSetup, withTestTrialPeople } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppInfo, OpenEvent } from '../../shared/ipc';
@@ -136,8 +136,9 @@ function Shell() {
         </Group>
       </AppShell.Header>
 
+      {/* The sidebar scrolls on a short screen, so Results is never out of reach. */}
       {screen.kind === 'event' && (
-        <AppShell.Navbar p="sm">
+        <AppShell.Navbar p="sm" style={{ overflowY: 'auto' }}>
           <EventNav
             event={screen.event}
             page={screen.page}
@@ -185,7 +186,11 @@ function Shell() {
           <SetupForm
             mode="new"
             setup={newEventSetup(today())}
-            onSave={async (setup) => {
+            onSave={async (entered) => {
+              // A Test trial comes with its observers and officials filled in (#166).
+              const setup = isTestTrialEvent(entered.event.name)
+                ? withTestTrialPeople(entered)
+                : entered;
               const r = await window.tscore.createEvent(setup);
               if (r.ok) open(r.value);
               return r;

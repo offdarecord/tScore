@@ -39,7 +39,8 @@ async function typeCard(number: number, lap: number, scores: string) {
   await expect(window.getByText(new RegExp(`Saved rider ${number} lap ${lap}`))).toBeVisible();
 }
 
-test('the big screen shows the class live, follows new cards, and never shows NC scores', async () => {
+/** A new event for today with these riders: `Number,Given name,Family name,Class,Club,Status` rows. */
+async function eventWithRiders(riders: readonly string[]) {
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill(today());
@@ -49,12 +50,7 @@ test('the big screen shows the class live, follows new cards, and never shows NC
   const csv = join(run.userData, 'riders.csv');
   writeFileSync(
     csv,
-    [
-      'Number,Given name,Family name,Class,Club,Competition status',
-      '1,Avery,Stone,Trial 3,,',
-      '2,Blake,River,Trial 3,,',
-      '3,Casey,Hill,Trial 3,,NC',
-    ].join('\r\n'),
+    ['Number,Given name,Family name,Class,Club,Competition status', ...riders].join('\r\n'),
   );
   await run.app.evaluate(({ dialog }, picked) => {
     dialog.showOpenDialog = (() =>
@@ -64,16 +60,30 @@ test('the big screen shows the class live, follows new cards, and never shows NC
     .getByRole('button', { name: /Riders/ })
     .click();
   await window.getByRole('button', { name: 'Import from entry list…' }).click();
-  await window.getByRole('button', { name: 'Import 3 riders' }).click();
-  await expect(window.getByText('3 riders imported.')).toBeVisible();
-  await typeCard(1, 1, '0000000000');
-  await typeCard(3, 1, '5555555555');
+  await window.getByRole('button', { name: `Import ${riders.length} riders` }).click();
+  await expect(window.getByText(`${riders.length} riders imported.`)).toBeVisible();
+}
 
+/** Open the big screen from the Results screen. */
+async function openLive(): Promise<Page> {
   await nav().getByRole('button', { name: 'Results' }).click();
   const opened = run.app.waitForEvent('window');
   await window.getByRole('button', { name: 'Show live scores' }).click();
   const screen = await opened;
   await expect(window.getByRole('button', { name: 'Close live scores' })).toBeVisible();
+  return screen;
+}
+
+test('the big screen shows the class live, follows new cards, and never shows NC scores', async () => {
+  await eventWithRiders([
+    '1,Avery,Stone,Trial 3,,',
+    '2,Blake,River,Trial 3,,',
+    '3,Casey,Hill,Trial 3,,NC',
+  ]);
+  await typeCard(1, 1, '0000000000');
+  await typeCard(3, 1, '5555555555');
+
+  const screen = await openLive();
 
   await expect(screen.getByRole('heading', { name: 'Example Club Trial', level: 1 })).toBeVisible();
   await expect(screen.getByText(/^PROVISIONAL · \d+ cards to come$/)).toBeVisible();
@@ -115,4 +125,111 @@ test('the big screen shows the class live, follows new cards, and never shows NC
   await expect(window.getByRole('button', { name: 'Show live scores' })).toBeVisible({
     timeout: 5_000,
   });
+});
+
+test('a class tab shows that class at once, then the rotation carries on from it (#159)', async () => {
+  await eventWithRiders([
+    '1,Avery,Stone,Trial 1,,',
+    '2,Blake,River,Trial 2,,',
+    '3,Casey,Hill,Trial 3,,',
+    '4,Drew,Lake,Trial 4,,',
+  ]);
+  const screen = await openLive();
+  // Fake time from here: reload so every timer on the page runs on the fake clock.
+  await screen.clock.install();
+  await screen.reload();
+  const showing = (name: string) => screen.getByRole('heading', { name, level: 2 });
+  const tab = (name: string) =>
+    screen.getByRole('group', { name: 'Classes' }).getByRole('button', { name, exact: true });
+  await expect(showing('Trial 1')).toBeVisible();
+
+  // 8 s into Trial 1, a click on Trial 3 shows it at once.
+  await screen.clock.runFor(8_000);
+  await expect(showing('Trial 1')).toBeVisible();
+  await tab('Trial 3').click();
+  await expect(showing('Trial 3')).toBeVisible();
+  await expect(tab('Trial 3')).toHaveAttribute('aria-current', 'true');
+  // It gets a full 12 s from the click (the old timer would have moved on 4 s after it)...
+  await screen.clock.runFor(11_000);
+  await expect(showing('Trial 3')).toBeVisible();
+  // ...then the rotation carries on to the class after it, and keeps going round.
+  await screen.clock.runFor(1_500);
+  await expect(showing('Trial 4')).toBeVisible();
+  await screen.clock.runFor(12_000);
+  await expect(showing('Trial 1')).toBeVisible();
+
+  // Two quick clicks on a tab pick the class; they don't toggle full screen.
+  await tab('Trial 2').dblclick();
+  await expect(showing('Trial 2')).toBeVisible();
+  await screen.waitForTimeout(500);
+  const fullScreen = await run.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows().some((w) => w.isFullScreen()),
+  );
+  expect(fullScreen).toBe(false);
+  await screen.clock.runFor(12_500);
+  await expect(showing('Trial 3')).toBeVisible();
+
+  // ← / → step through the classes too.
+  await screen.keyboard.press('ArrowLeft');
+  await expect(showing('Trial 2')).toBeVisible();
+  await screen.keyboard.press('ArrowRight');
+  await screen.keyboard.press('ArrowRight');
+  await expect(showing('Trial 4')).toBeVisible();
+});
+
+test('every page fits the window: no row cut off and no scrollbar, at any size (#160)', async () => {
+  const riders = Array.from({ length: 40 }, (_, i) => `${i + 1},Rider,Number ${i + 1},Trial 4,,`);
+  // A very long name stays on one line and doesn't make its row taller.
+  riders[1] = '2,Maximilian Alexander Bartholomew,Featherstonehaugh-Montgomery-Smythe,Trial 4,,';
+  await eventWithRiders(riders);
+  const screen = await openLive();
+  await expect(screen.getByRole('heading', { name: /^Trial 4/, level: 2 })).toBeVisible();
+
+  for (const [width, height] of [
+    [1366, 768],
+    [1920, 1080],
+    [1024, 600],
+    [800, 480],
+  ] as const) {
+    await run.app.evaluate(
+      ({ BrowserWindow }, size) => {
+        const live = BrowserWindow.getAllWindows().find((w) =>
+          w.webContents.getURL().endsWith('#live'),
+        );
+        live?.setContentSize(size.width, size.height);
+      },
+      { width, height },
+    );
+    // Re-fits within a second of the resize.
+    await expect
+      .poll(
+        () =>
+          screen.evaluate(() => {
+            const body = document.querySelector('.live-body');
+            const rows = [...document.querySelectorAll('.live-table tbody tr')];
+            const last = rows[rows.length - 1]?.getBoundingClientRect();
+            const foot = document.querySelector('.live-foot')?.getBoundingClientRect();
+            const page = document.scrollingElement;
+            if (!body || !last || !foot || !page) return 'not drawn';
+            const heights = new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height)));
+            return {
+              lastRowAboveBar: last.bottom <= foot.top,
+              noPageScroll: page.scrollHeight <= page.clientHeight,
+              nothingClipped: body.scrollHeight <= body.clientHeight,
+              rowsSameHeight: heights.size === 1,
+              severalRows: rows.length > 2,
+            };
+          }),
+        { message: `${width}×${height}`, timeout: 2_000 },
+      )
+      .toEqual({
+        lastRowAboveBar: true,
+        noPageScroll: true,
+        nothingClipped: true,
+        rowsSameHeight: true,
+        severalRows: true,
+      });
+  }
+  // 40 riders don't fit on one page of a small window: the class is split, not cut off.
+  await expect(screen.getByText(/page 1 of \d+/)).toBeVisible();
 });

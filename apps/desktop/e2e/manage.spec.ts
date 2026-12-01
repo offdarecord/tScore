@@ -32,7 +32,7 @@ async function newEvent(name: string, code: string, date: string): Promise<strin
   await window.getByLabel(/^Date\b/).fill(date);
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
-  await window.getByRole('button', { name: '← All events' }).click();
+  await window.getByRole('button', { name: 'All events' }).click();
   return join(run.eventsDir, `${date} ${code}`);
 }
 
@@ -103,7 +103,7 @@ test('an old event is offered, its card scans removed, then deleted to the Recyc
   expect(existsSync(join(run.eventsDir, `${daysAgo(10)} ERT`))).toBe(true);
 
   // Home: no prompt now, and the deleted event is off the recent list.
-  await window.getByRole('button', { name: '← All events' }).click();
+  await window.getByRole('button', { name: 'All events' }).click();
   await expect(window.getByRole('button', { name: 'Open Example Recent Trial' })).toBeVisible();
   await expect(window.getByRole('button', { name: 'Open Example Autumn Trial' })).toHaveCount(0);
   await expect(window.getByText('over a month old')).toHaveCount(0);

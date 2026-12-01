@@ -3,8 +3,11 @@
  * key. The kit's entry list, printable practice cards and answer key are built from this by
  * `scripts/build-test-trial.mjs`; the app checks a rehearsal against the key.
  *
- * Invented riders and clubs only: no real person, club or card.
+ * Invented riders and clubs only: no real person, club or card. The observers and officials
+ * (#166) are Australian cricketers, used affectionately; they had nothing to do with it.
  */
+
+import type { EventSetup } from './generated/event-setup.js';
 
 export const TEST_TRIAL_KEY_FORMAT = 'tscore.test_trial_key/1';
 
@@ -15,6 +18,95 @@ export const TEST_TRIAL_EVENT = {
   sections: 6,
   laps: 2,
 } as const;
+
+/**
+ * The Test trial's observers, by day, section 1 first (#166): Australian men's Test players on
+ * day 1, Australian women's players on day 2 (for a two-day Test trial). Up to 15 sections a day.
+ */
+export const TEST_TRIAL_OBSERVERS: Readonly<Record<1 | 2, readonly string[]>> = {
+  1: [
+    'Pat Cummins',
+    'Steve Smith',
+    'Travis Head',
+    'Marnus Labuschagne',
+    'Alex Carey',
+    'Cameron Green',
+    'Mitchell Starc',
+    'Nathan Lyon',
+    'Josh Hazlewood',
+    'Scott Boland',
+    'Josh Inglis',
+    'Beau Webster',
+    'Matthew Renshaw',
+    'Sam Konstas',
+    'Jake Weatherald',
+  ],
+  2: [
+    'Alyssa Healy',
+    'Tahlia McGrath',
+    'Beth Mooney',
+    'Ellyse Perry',
+    'Annabel Sutherland',
+    'Ashleigh Gardner',
+    'Phoebe Litchfield',
+    'Alana King',
+    'Megan Schutt',
+    'Darcie Brown',
+    'Kim Garth',
+    'Georgia Voll',
+    'Sophie Molineux',
+    'Georgia Wareham',
+    'Grace Harris',
+  ],
+};
+
+/** The Test trial's officials, for the whole event; the last only for a two-day Test trial. */
+export const TEST_TRIAL_OFFICIALS: readonly { readonly role: string; readonly name: string }[] = [
+  { role: 'Coach', name: 'Andrew McDonald' },
+  { role: 'Selector', name: 'George Bailey' },
+];
+export const TEST_TRIAL_DAY_2_OFFICIALS: readonly {
+  readonly role: string;
+  readonly name: string;
+}[] = [{ role: 'Coach (day 2)', name: 'Shelley Nitschke' }];
+
+/** True for a Test trial event, by its name (e.g. "TEST TRIAL Practice Event"). */
+export const isTestTrialEvent = (name: string): boolean => /test trial/i.test(name);
+
+/**
+ * A Test trial event's setup with its observers and officials filled in: an observer for every
+ * section each day has (day 1 and day 2, up to 15), and the officials. Names the desk has
+ * already entered are kept; it only fills the gaps.
+ */
+export function withTestTrialPeople(setup: EventSetup): EventSetup {
+  const days = setup.days.map((d) => {
+    const list = TEST_TRIAL_OBSERVERS[d.day as 1 | 2] as readonly string[] | undefined;
+    if (!list) return d;
+    const sections = Math.min(
+      list.length,
+      Math.max(0, ...setup.classes.map((c) => c.days[String(d.day)]?.sections ?? 0)),
+    );
+    const details = [...(d.section_details ?? [])];
+    for (let section = 1; section <= sections; section++) {
+      const observer = list[section - 1];
+      if (!observer) continue;
+      const i = details.findIndex((s) => s.section === section);
+      const existing = details[i];
+      if (!existing) details.push({ section, observer });
+      else if (!existing.observer) details[i] = { ...existing, observer };
+    }
+    details.sort((a, b) => a.section - b.section);
+    return details.length ? { ...d, section_details: details } : d;
+  });
+  const officials =
+    setup.officials && setup.officials.length > 0
+      ? setup.officials
+      : [
+          ...TEST_TRIAL_OFFICIALS,
+          ...(setup.days.some((d) => d.day === 2) ? TEST_TRIAL_DAY_2_OFFICIALS : []),
+        ].map((o) => ({ ...o }));
+  return { ...setup, days, officials };
+}
 
 export interface TestTrialRider {
   readonly givenName: string;

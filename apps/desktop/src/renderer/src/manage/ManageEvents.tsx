@@ -22,6 +22,7 @@ import type { AppError, ManagedEventInfo, ManageView } from '../../../shared/ipc
 import { ErrorAlert } from '../ErrorAlert';
 import { formatDate } from '../format';
 import { formatBytes, totalBytes } from './manageLogic';
+import { BackButton } from '../BackButton';
 
 export type ManageAction = 'remove' | 'delete';
 
@@ -82,19 +83,15 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
 
   return (
     <Stack gap="lg" maw={1200} mx="auto" py="lg">
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <div>
-          <Button variant="subtle" px={0} onClick={onBack}>
-            {i18next.t('manage.allEvents')}
-          </Button>
-          <Title order={2}>{i18next.t('manage.title')}</Title>
-          <Text c="dimmed" maw={760}>
-            {i18next.t('manage.intro', {
-              bin: i18next.t(isMac ? 'manage.binMac' : 'manage.binWindows'),
-            })}
-          </Text>
-        </div>
-      </Group>
+      <div>
+        <BackButton onBack={onBack} />
+        <Title order={2}>{i18next.t('manage.title')}</Title>
+        <Text c="dimmed" maw={760}>
+          {i18next.t('manage.intro', {
+            bin: i18next.t(isMac ? 'manage.binMac' : 'manage.binWindows'),
+          })}
+        </Text>
+      </div>
 
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
       {done && (

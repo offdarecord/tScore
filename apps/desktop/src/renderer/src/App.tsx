@@ -133,8 +133,9 @@ function Shell() {
         </Group>
       </AppShell.Header>
 
+      {/* The sidebar scrolls on a short screen, so Results is never out of reach. */}
       {screen.kind === 'event' && (
-        <AppShell.Navbar p="sm">
+        <AppShell.Navbar p="sm" style={{ overflowY: 'auto' }}>
           <EventNav
             event={screen.event}
             page={screen.page}

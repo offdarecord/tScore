@@ -80,7 +80,7 @@ async function round(
     await window.getByRole('dialog').getByRole('button', { name: 'Mark final' }).click();
     await expect(window.getByRole('region', { name: 'Final results' })).toBeVisible();
   }
-  await nav().getByRole('button', { name: '← All events' }).click();
+  await nav().getByRole('button', { name: 'All events' }).click();
 }
 
 test('a series adds up final rounds, leaves out rounds not final, and saves a CSV', async () => {

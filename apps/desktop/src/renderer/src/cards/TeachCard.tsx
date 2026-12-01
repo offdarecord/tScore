@@ -62,6 +62,7 @@ import {
   type LayoutProblem,
 } from './teachLogic';
 import { greyPng, greyUrl, rgbaUrl } from './teachPictures';
+import { BackButton } from '../BackButton';
 
 /** A card photographed (or drawn) for the wizard. */
 interface Picture {
@@ -893,15 +894,11 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
 
   return (
     <Stack gap="lg" maw={1100}>
-      <Group justify="space-between" align="flex-start">
-        <div>
-          <Title order={2}>{t('teach.title')}</Title>
-          <Text c="dimmed">{t('teach.intro')}</Text>
-        </div>
-        <Button variant="subtle" color="gray" onClick={onBack}>
-          {t('teach.cardTypes')}
-        </Button>
-      </Group>
+      <div>
+        <BackButton onBack={onBack} to={t('teach.cardTypes')} />
+        <Title order={2}>{t('teach.title')}</Title>
+        <Text c="dimmed">{t('teach.intro')}</Text>
+      </div>
       <Stepper
         active={active}
         onStepClick={(s) => s < active && !saved && (setMarking(null), setActive(s))}

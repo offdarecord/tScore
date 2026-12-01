@@ -45,9 +45,14 @@
     "close": "Close",
     "whatToDo": "What to do"
   },
+  "common": {
+    "allEvents": "All events",
+    "backTip": "Go back ({{keys}})",
+    "backKey": "Alt+←",
+    "backKeyMac": "Option+←"
+  },
   "nav": {
     "label": "Event",
-    "allEvents": "← All events",
     "before": "Before the event",
     "onTheDay": "On the day",
     "check": "Pre-event check",
@@ -736,7 +741,6 @@
   "series": {
     "title": "Series points",
     "intro": "A points tally across the rounds of a series, worked out from each round's final results.",
-    "allEvents": "← All events",
     "newSeries": "New series",
     "name": "Series name",
     "namePlaceholder": "e.g. Winter Series 2027",
@@ -751,7 +755,7 @@
     "missing": "Not found",
     "unreadable": "Can't be read",
     "detailIntro": "Series points. Only rounds with final results count.",
-    "allSeries": "← All series",
+    "allSeries": "All series",
     "roundsTitle": "Rounds",
     "noRounds": "No rounds yet. Add each round's event.",
     "round": "<strong>Round {{round}}</strong>: {{name}}{{date}}",
@@ -869,7 +873,6 @@
     "describeDay": "Rider {{number}}, day {{day}}, lap {{lap}}"
   },
   "manage": {
-    "allEvents": "← All events",
     "title": "Manage events",
     "intro": "Every event on this laptop and the space it uses. Tidy up old ones: remove their card scans (a small copy of each card is kept), or delete the whole event to the {{bin}}.",
     "binWindows": "Recycle Bin",
@@ -957,7 +960,6 @@
   "cardTypes": {
     "title": "Card types",
     "intro": "The scorecards tScore can read. A club's own card type can be imported from a .tscore-card file, and shared so a later tScore release builds it in.",
-    "allEvents": "← All events",
     "builtIn": "Built into tScore",
     "imported": "Imported on this laptop",
     "importedIntro": "Imported card types are read with help: tScore suggests each card's scores and a person confirms every card.",
@@ -980,7 +982,7 @@
   "teach": {
     "title": "Teach a card",
     "intro": "Describe your club's scorecard so tScore can read it. tScore suggests each card's scores and a person confirms every card.",
-    "cardTypes": "← Card types",
+    "cardTypes": "Card types",
     "stepOf": "Step {{n}} of {{of}}: {{name}}",
     "step": {
       "blank": "Blank card",

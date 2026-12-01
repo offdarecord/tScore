@@ -14,6 +14,7 @@ import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import i18next from '../i18n';
 import { ShareCardDialog } from './ShareCardDialog';
+import { BackButton } from '../BackButton';
 
 /**
  * Card types (issue #108): the scorecards this laptop can read. Built-in ones come with tScore;
@@ -52,15 +53,11 @@ export function CardTypes({ onBack, onTeach }: { onBack: () => void; onTeach: ()
 
   return (
     <Stack gap="lg" maw={900}>
-      <Group justify="space-between" align="flex-start">
-        <div>
-          <Title order={2}>{i18next.t('cardTypes.title')}</Title>
-          <Text c="dimmed">{i18next.t('cardTypes.intro')}</Text>
-        </div>
-        <Button variant="subtle" color="gray" onClick={onBack}>
-          {i18next.t('cardTypes.allEvents')}
-        </Button>
-      </Group>
+      <div>
+        <BackButton onBack={onBack} />
+        <Title order={2}>{i18next.t('cardTypes.title')}</Title>
+        <Text c="dimmed">{i18next.t('cardTypes.intro')}</Text>
+      </div>
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
       {done && (
         <Alert

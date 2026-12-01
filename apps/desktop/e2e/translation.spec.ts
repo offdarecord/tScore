@@ -221,6 +221,7 @@ test('results, labels, series, manage events and the rest show their messages tr
     'manage',
     'check',
     'suggest',
+    'common',
   ];
   await window.getByRole('button', { name: pseudo(en.home.newEvent) }).click();
   await window.getByLabel(pseudo(en.setup.name)).fill('Évént Ñö');
@@ -255,11 +256,11 @@ test('results, labels, series, manage events and the rest show their messages tr
     expect(await englishShown(window, [...sections, 'checkItem', 'core'])).toEqual([]);
   }
 
-  await nav.getByRole('button', { name: pseudo(en.nav.allEvents) }).click();
+  await nav.getByRole('button', { name: pseudo(en.common.allEvents) }).click();
   await window.getByRole('button', { name: pseudo(en.home.series) }).click();
   await expect(window.getByRole('heading', { name: pseudo(en.series.title) })).toBeVisible();
   expect(await englishShown(window, sections)).toEqual([]);
-  await window.getByRole('button', { name: pseudo(en.series.allEvents) }).click();
+  await window.getByRole('button', { name: pseudo(en.common.allEvents) }).click();
   await window.getByRole('button', { name: pseudo(en.home.manage) }).click();
   await expect(window.getByRole('heading', { name: pseudo(en.manage.title) })).toBeVisible();
   expect(await englishShown(window, sections)).toEqual([]);

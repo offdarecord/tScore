@@ -54,13 +54,14 @@ function blankCorners() {
 const status = () => window.getByRole('status').filter({ hasText: /./ }).first();
 const next = () => window.getByRole('button', { name: 'Next', exact: true });
 
-test('a club teaches tScore its card on drawn cards, saves it and shares it', async () => {
+/** Steps 1 to 3: open the wizard, mark the drawn blank card, and describe it. */
+async function toColumns(check = false) {
   await window.getByRole('button', { name: 'Card types' }).click();
   await window.getByRole('button', { name: 'Teach a card…' }).click();
   await expect(window.getByRole('heading', { name: 'Teach a card', level: 2 })).toBeVisible();
   await expect(window.getByRole('heading', { name: 'Step 1 of 9: Blank card' })).toBeVisible();
   await expect(next()).toBeDisabled();
-  await accessible('Blank card');
+  if (check) await accessible('Blank card');
 
   // 1. The blank card, and its corners: three by mouse, the last by keyboard.
   await window.getByRole('button', { name: 'Practise with a drawn card' }).click();
@@ -93,20 +94,69 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await window.getByLabel('Width (mm)').fill('43');
   await window.getByLabel('Height (mm)').fill('173');
   await window.getByLabel('Section rows').fill('16');
-  await accessible('Size and rows');
+  if (check) await accessible('Size and rows');
   await next().click();
 
   // 3. The black column is found, so cards are found by themselves.
   await expect(window.getByText(/found a black section column/)).toBeVisible();
   await expect(window.getByRole('radio', { name: 'By its black section column' })).toBeChecked();
-  await accessible('Finding the card');
+  if (check) await accessible('Finding the card');
   await next().click();
+}
+
+/** Steps 5 and 6: punched holes, corrected by marking all but one. */
+async function toMarkedCards(check = false) {
+  await expect(window.getByRole('radio', { name: 'Punched hole' })).toBeChecked();
+  if (check) await accessible('Marking');
+  await next().click();
+  await expect(
+    window.getByRole('radio', { name: 'Mark every score but the right one' }),
+  ).toBeChecked();
+  await next().click();
+  await expect(window.getByRole('heading', { name: 'Step 7 of 9: Marked cards' })).toBeVisible();
+}
+
+/** Add drawn marked card `n`: the first opens by itself, the rest from the Add card button. */
+async function addCard(n: number) {
+  if (n > 1) {
+    const label = n <= 3 ? `Add card ${n} of at least 3` : `Add card ${n} (up to 10)`;
+    await window.getByRole('button', { name: label }).click();
+  }
+  await window.getByRole('button', { name: 'Add a drawn marked card' }).click();
+  await expect(status()).toHaveText(`Card ${n} read. Check each row against the card.`);
+}
+
+const chip = (n: number) => window.getByRole('button', { name: new RegExp(`^Card ${n},`) });
+
+test('a club teaches tScore its card on drawn cards, saves it and shares it', async () => {
+  await toColumns(true);
 
   // 4. The columns, drawn over the straightened blank card.
   await expect(
-    window.getByRole('img', { name: 'The blank card with the rows and columns drawn on it' }),
+    window.getByRole('group', { name: 'The blank card with the rows and columns drawn on it' }),
   ).toBeVisible();
   await expect(window.getByLabel('Score for column 5')).toHaveValue('5');
+  // Each guide is a slider too: the arrow keys move it, and the numbers follow.
+  const across1 = window.getByLabel('Column 1 from the left (mm)');
+  const at1 = Number(await across1.inputValue());
+  const guide1 = window.getByRole('slider', { name: 'Column 1 guide, score 0' });
+  await guide1.focus();
+  await window.keyboard.press('Shift+ArrowRight');
+  await expect(across1).toHaveValue(String(at1 + 1));
+  await window.keyboard.press('ArrowLeft');
+  await expect(across1).toHaveValue(String(Math.round((at1 + 0.9) * 10) / 10));
+  // And it drags: back to about where it was.
+  await dragGuide(guide1, -0.9);
+  await expect
+    .poll(async () => Math.abs(Number(await across1.inputValue()) - at1))
+    .toBeLessThan(0.35);
+  await across1.fill(String(at1));
+  const bottom = window.getByLabel('Bottom of the last row (mm)');
+  const bottomAt = await bottom.inputValue();
+  await window.getByRole('slider', { name: 'Bottom row guide' }).focus();
+  await window.keyboard.press('ArrowUp');
+  await window.keyboard.press('ArrowDown');
+  await expect(bottom).toHaveValue(bottomAt);
   // Two columns for the same score are refused until put right.
   await window.getByLabel('Score for column 5').fill('3');
   await expect(window.getByText('Each column needs its own score')).toBeVisible();
@@ -116,23 +166,23 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await next().click();
 
   // 5, 6. Punched holes, corrected by marking all but one.
-  await expect(window.getByRole('radio', { name: 'Punched hole' })).toBeChecked();
-  await accessible('Marking');
-  await next().click();
-  await expect(
-    window.getByRole('radio', { name: 'Mark every score but the right one' }),
-  ).toBeChecked();
-  await next().click();
+  await toMarkedCards(true);
 
   // 7. Three marked cards; tScore fills in what it read, the club checks it.
-  await expect(window.getByRole('heading', { name: 'Step 7 of 9: Marked cards' })).toBeVisible();
   for (let n = 1; n <= 3; n++) {
-    await window.getByRole('button', { name: 'Add a drawn marked card' }).click();
-    await expect(status()).toHaveText(`Card ${n} read. Check each row against the card.`);
+    await addCard(n);
     if (n < 3) await expect(next()).toBeDisabled();
   }
   await expect(window.getByLabel('Card 3, section 16 really holds')).toHaveValue('none');
-  await window.getByRole('button', { name: 'Card 1', exact: true }).click();
+  await expect(chip(3)).toHaveAccessibleName('Card 3, every row answered');
+  await expect(chip(3)).toContainText('✓');
+  // The card is shown straightened, as it was read, beside its answers.
+  await expect(
+    window.getByRole('img', {
+      name: 'Card 3 straightened, with the grid and a ring on each mark tScore read',
+    }),
+  ).toBeVisible();
+  await chip(1).click();
   const first = window.getByLabel('Card 1, section 1 really holds');
   const read = await first.inputValue();
   expect(read).toMatch(/^[01235]$/);
@@ -150,11 +200,13 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await expect(window.getByText(/left to a person/)).not.toContainText(' 0 left to a person');
   await window.getByRole('button', { name: "Use tScore's proposal" }).click();
   await expect(window.getByText(/^48 of 48 rows/)).toBeVisible();
+  // The guides line up, so there's no warning.
+  await expect(window.getByText("The guides probably don't line up")).toBeHidden();
   await accessible('How it reads');
 
   // A row the club says holds something else isn't read right, and is shown for checking.
   await window.getByRole('button', { name: 'Back' }).click();
-  await window.getByRole('button', { name: 'Card 1', exact: true }).click();
+  await chip(1).click();
   await first.selectOption(read === '5' ? '0' : '5');
   await next().click();
   await expect(window.getByText(/^47 of 48 rows on 3 cards read right/)).toBeVisible();
@@ -168,6 +220,7 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   // 9. Save: always confirmed by a person, kept with its blank card.
   await expect(window.getByRole('heading', { name: 'Step 9 of 9: Save' })).toBeVisible();
   await expect(window.getByText('example-club-card', { exact: true })).toBeVisible();
+  await expect(window.getByText("The guides probably don't line up")).toBeHidden();
   await accessible('Save');
   await window.getByRole('button', { name: 'Save card type' }).click();
   // Saving draws the blank card's picture and writes it to disk: wait for its outcome, saved or
@@ -209,6 +262,105 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
     'You confirm every card',
   );
 });
+
+test('adding three marked cards is a straight path, and taking one out stays on the step', async () => {
+  await toColumns();
+  await next().click();
+  await toMarkedCards();
+  const step7 = window.getByRole('heading', { name: 'Step 7 of 9: Marked cards' });
+
+  for (let n = 1; n <= 3; n++) await addCard(n);
+  await expect(next()).toBeEnabled();
+  // With enough cards, the next one is still offered, up to ten.
+  await expect(window.getByRole('button', { name: 'Add card 4 (up to 10)' })).toBeVisible();
+
+  // Take card 2 out: the wizard stays on step 7, with two cards.
+  await chip(2).click();
+  await window.getByRole('button', { name: 'Take this card out' }).click();
+  await expect(status()).toHaveText('Card 2 taken out.');
+  await expect(step7).toBeVisible();
+  await expect(chip(3)).toHaveCount(0);
+  await expect(next()).toBeDisabled();
+  await accessible('Card taken out');
+
+  // Undo puts it back where it was.
+  await window.getByRole('button', { name: 'Undo' }).click();
+  await expect(status()).toHaveText('Card 2 put back.');
+  await expect(chip(3)).toBeVisible();
+  await expect(next()).toBeEnabled();
+
+  // Taken out again, the next card to add is card 3 of at least 3.
+  await window.getByRole('button', { name: 'Take this card out' }).click();
+  await expect(step7).toBeVisible();
+  await addCard(3);
+  await expect(step7).toBeVisible();
+  await expect(next()).toBeEnabled();
+});
+
+test('columns half a cell off are caught before saving, and Back to Columns puts them right', async () => {
+  await toColumns();
+  const across = (n: number) => window.getByLabel(`Column ${n} from the left (mm)`);
+  const placed: number[] = [];
+  for (let n = 1; n <= 5; n++) placed.push(Number(await across(n).inputValue()));
+  await next().click();
+  await toMarkedCards();
+  // Three cards read with the guides on the card: what tScore fills in is what they hold.
+  for (let n = 1; n <= 3; n++) await addCard(n);
+
+  // Now the columns go half a cell (2.5 mm) to the right, as on the card in #180.
+  for (let i = 0; i < 3; i++) await window.getByRole('button', { name: 'Back' }).click();
+  await expect(window.getByRole('heading', { name: 'Step 4 of 9: Columns' })).toBeVisible();
+  for (let n = 1; n <= 5; n++) await across(n).fill(String((placed[n - 1] ?? 0) + 2.5));
+  for (let i = 0; i < 3; i++) await next().click();
+
+  // Step 7 shows the card as read: tScore reads it (mostly as no mark), the answers stay.
+  await expect(window.getByRole('heading', { name: 'Step 7 of 9: Marked cards' })).toBeVisible();
+  await expect(
+    window.getByRole('img', { name: /^Card 3 straightened, with the grid/ }),
+  ).toBeVisible();
+  await next().click();
+
+  // How it reads, and Save, both warn; Back to Columns goes straight there.
+  const warning = window
+    .getByRole('alert')
+    .filter({ hasText: "The guides probably don't line up" });
+  await expect(warning).toBeVisible();
+  await expect(warning).toContainText(/Only \d+ of 48 rows read right/);
+  await accessible('Guides off, How it reads');
+  await next().click();
+  await expect(window.getByRole('heading', { name: 'Step 9 of 9: Save' })).toBeVisible();
+  await expect(warning).toBeVisible();
+  await warning.getByRole('button', { name: 'Back to Columns' }).click();
+  await expect(window.getByRole('heading', { name: 'Step 4 of 9: Columns' })).toBeVisible();
+
+  // Put right, the cards read right again and the warning goes.
+  for (let n = 1; n <= 5; n++) await across(n).fill(String(placed[n - 1]));
+  for (let i = 0; i < 4; i++) await next().click();
+  await expect(window.getByRole('heading', { name: 'Step 8 of 9: How it reads' })).toBeVisible();
+  await expect(window.getByText(/^48 of 48 rows/)).toBeVisible();
+  await expect(warning).toBeHidden();
+});
+
+/** Drag a column guide across by `mm` millimetres of the card, with the mouse. */
+async function dragGuide(guide: ReturnType<Page['getByRole']>, mm: number) {
+  const card = await window
+    .getByRole('group', { name: 'The blank card with the rows and columns drawn on it' })
+    .boundingBox();
+  // Grab the guide by its round handle, brought into view: on a short window the card's top
+  // (and so the top of the guide's line) is scrolled out of sight.
+  const handle = guide.locator('circle');
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
+  if (!box || !card) throw new Error('no guide');
+  const pxPerMm = card.width / 43;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await window.mouse.move(x, y);
+  await window.mouse.down();
+  await window.mouse.move(x + (mm * pxPerMm) / 2, y, { steps: 3 });
+  await window.mouse.move(x + mm * pxPerMm, y, { steps: 3 });
+  await window.mouse.up();
+}
 
 interface Pt {
   x: number;

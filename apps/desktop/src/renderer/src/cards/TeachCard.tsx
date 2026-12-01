@@ -22,13 +22,16 @@ import {
   CELL_MM,
   checkThresholds,
   cornersFit,
+  cornersFromPose,
   evenColumns,
   gridFromColumn,
+  guidesLookOff,
   lookForColumnOnBlank,
   practiceCard,
   proposeThresholds,
   readerProfile,
   readTeachCard,
+  rowCentresMm,
   startingColumns,
   startingGrid,
   straightenCard,
@@ -36,6 +39,7 @@ import {
   TEACH_MAX_CARDS,
   TEACH_MIN_CARDS,
   type CardCorners,
+  type CardReading,
   type GreyImage,
   type RgbaImage,
   type RowReading,
@@ -52,6 +56,7 @@ import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { CornerPicker } from '../scan/CornerPicker';
 import { CardCapture } from './CardCapture';
+import { CardGuide, ReadCardView } from './CardGuides';
 import { ShareCardDialog } from './ShareCardDialog';
 import {
   cardTypeId,
@@ -145,6 +150,10 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
   // 7–8. Marked cards, and the thresholds.
   const [marked, setMarked] = useState<Marked[]>([]);
   const [shownCard, setShownCard] = useState(0);
+  // Adding the next card: the camera and drawn-card controls are open.
+  const [adding, setAdding] = useState(false);
+  // The card just taken out, so it can be put back.
+  const [removed, setRemoved] = useState<{ card: Marked; index: number } | null>(null);
   const [thresholds, setThresholds] = useState<{ mark: number; confidence_gap: number } | null>(
     null,
   );
@@ -198,16 +207,32 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     }
   }, [layoutKey, straight]);
 
-  // Each marked card's rows, read against the blank card.
-  const readings = useMemo(
+  // Each marked card, read against the blank card.
+  const reads = useMemo(
     () =>
-      marked.map((m) => {
+      marked.map((m): CardReading | null => {
         if (!draft) return null;
         const r = readTeachCard(m.picture.frame, draft.profile, draft.reference, m.corners);
-        return r.ok ? r.card.rows : null;
+        return r.ok ? r.card : null;
       }),
     [marked, draft],
   );
+  const readings = useMemo(() => reads.map((r) => r?.rows ?? null), [reads]);
+
+  // The card shown at step 7, straightened as it was read (#180).
+  const shownRead = useMemo(() => {
+    const m = marked[shownCard];
+    const read = reads[shownCard];
+    if (!m || !read || !draft) return null;
+    const corners = m.corners ?? cornersFromPose(read.pose, draft.profile);
+    const img = corners && straightenCard(m.picture.frame, corners, draft.profile.card);
+    if (!img) return null;
+    return {
+      url: greyUrl(img),
+      rowCentres: rowCentresMm(read.pose, draft.profile),
+      marks: read.rows.map((r) => r.punched),
+    };
+  }, [marked, reads, shownCard, draft]);
 
   const taught = useMemo(
     () =>
@@ -220,10 +245,11 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
       }),
     [marked, readings],
   );
-  const allAnswered = marked.every((m, i) => {
+  const answered = marked.map((m, i) => {
     const rs = readings[i];
     return !!rs && rs.every((_, k) => m.answers[k] !== undefined);
   });
+  const allAnswered = answered.every(Boolean);
   const proposal = useMemo(
     () =>
       draft && taught.length >= TEACH_MIN_CARDS
@@ -233,6 +259,9 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
   );
   const chosen = thresholds ?? proposal;
   const check = draft && chosen ? checkThresholds(taught, draft.reader, chosen) : null;
+  // Too few rows read right even with the best thresholds: the guides probably don't sit on
+  // the card (#180). Judged on the proposal, so a threshold the club tries can't set it off.
+  const guidesOff = proposal && guidesLookOff(proposal.check) ? proposal.check : null;
 
   // ---- Step changes -------------------------------------------------------------------------
 
@@ -313,6 +342,8 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     const next = [...marked, { picture: p, ...(corners && { corners }), answers }];
     setMarked(next);
     setShownCard(next.length - 1);
+    setAdding(false);
+    setRemoved(null);
     setThresholds(null);
     const unsure = answers.filter((a) => a === undefined).length;
     say(
@@ -344,11 +375,25 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     );
   }
 
+  /** Take a card out. Only the card: the wizard stays on this step (#179). */
   function removeCard(index: number) {
-    setMarked((all) => all.filter((_, i) => i !== index));
-    setShownCard(0);
+    const card = marked[index];
+    if (!card) return;
+    setMarked(marked.filter((_, i) => i !== index));
+    setRemoved({ card, index });
+    setShownCard(Math.max(0, Math.min(index, marked.length - 2)));
     setThresholds(null);
     say(t('teach.cardRemoved', { n: index + 1 }));
+  }
+
+  function undoRemove() {
+    if (!removed) return;
+    const { card, index } = removed;
+    setMarked((all) => [...all.slice(0, index), card, ...all.slice(index)]);
+    setShownCard(index);
+    setRemoved(null);
+    setThresholds(null);
+    say(t('teach.cardBack', { n: index + 1 }));
   }
 
   const id = cardTypeId(name);
@@ -395,14 +440,31 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
   function next() {
     if (step === 'size' && !analyse()) return;
     setStatus('');
+    setRemoved(null);
+    setAdding(false);
     setActive((a) => Math.min(a + 1, STEPS.length - 1));
+  }
+
+  /** Back to Columns, to line the guides up again: the cards and answers are kept. */
+  function backToColumns() {
+    setStatus('');
+    setMarking(null);
+    setRemoved(null);
+    setAdding(false);
+    setThresholds(null);
+    setActive(STEPS.indexOf('columns'));
   }
 
   function back() {
     setStatus('');
     setMarking(null);
+    setRemoved(null);
+    setAdding(false);
     setActive((a) => Math.max(a - 1, 0));
   }
+
+  // The camera and drawn-card controls for the next card: open for the first card, then on asking.
+  const capturing = !marking && marked.length < TEACH_MAX_CARDS && (marked.length === 0 || adding);
 
   const scoreOptions = [
     { value: '', label: t('teach.answerChoose') },
@@ -546,6 +608,8 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
           columns={columns}
           cellMm={cellMm}
           label={t('teach.guideAlt')}
+          onGrid={setGrid}
+          onColumns={setColumns}
         />
         <Stack gap="sm" maw={460}>
           <Text>{t('teach.columnsIntro')}</Text>
@@ -708,28 +772,88 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     cards: (
       <Stack gap="sm">
         <Text>{t('teach.cardsIntro', { min: TEACH_MIN_CARDS, max: TEACH_MAX_CARDS })}</Text>
-        {!marking && marked.length < TEACH_MAX_CARDS && (
-          <CardCapture
-            takeLabel={t('teach.takeMarked')}
-            drawLabel={t('teach.drawMarked')}
-            draw={() =>
-              practiceCard(marked.length + 1, style, rule === 'inverse-all-but-one').frame
-            }
-            onPicture={markedPicture}
-            onStatus={say}
-          />
+        {marked.length > 0 && (
+          <Group gap="sm" align="center">
+            <CardChooser
+              count={marked.length}
+              shown={capturing || marking ? -1 : shownCard}
+              done={answered}
+              onShow={(n) => {
+                setAdding(false);
+                setMarking(null);
+                setShownCard(n);
+              }}
+            />
+            {!capturing && !marking && marked.length < TEACH_MAX_CARDS && (
+              <Button
+                size="xs"
+                variant={canNext.cards ? 'default' : 'filled'}
+                onClick={() => {
+                  setRemoved(null);
+                  setAdding(true);
+                }}
+              >
+                {marked.length < TEACH_MIN_CARDS
+                  ? t('teach.addCardOf', { n: marked.length + 1, min: TEACH_MIN_CARDS })
+                  : t('teach.addCardUpTo', { n: marked.length + 1, max: TEACH_MAX_CARDS })}
+              </Button>
+            )}
+          </Group>
+        )}
+        {removed && (
+          <Group gap="sm">
+            <Text size="sm">{t('teach.cardRemoved', { n: removed.index + 1 })}</Text>
+            <Button size="xs" variant="default" onClick={undoRemove}>
+              {t('teach.undo')}
+            </Button>
+          </Group>
+        )}
+        {capturing && (
+          <Stack gap="xs">
+            <Text fw={600}>{t('teach.addingCard', { n: marked.length + 1 })}</Text>
+            <CardCapture
+              takeLabel={t('teach.takeMarked')}
+              drawLabel={t('teach.drawMarked')}
+              draw={() =>
+                practiceCard(marked.length + 1, style, rule === 'inverse-all-but-one').frame
+              }
+              onPicture={markedPicture}
+              onStatus={say}
+            />
+            {marked.length > 0 && (
+              <Group>
+                <Button size="xs" variant="subtle" color="gray" onClick={() => setAdding(false)}>
+                  {t('teach.stopAdding')}
+                </Button>
+              </Group>
+            )}
+          </Stack>
         )}
         {picker}
-        {marked.length > 0 && (
-          <CardChooser count={marked.length} shown={shownCard} onShow={setShownCard} />
-        )}
-        {marked[shownCard] && (
+        {!capturing && !marking && marked[shownCard] && (
           <Group align="flex-start" gap="lg" wrap="nowrap">
-            <img
-              src={marked[shownCard].picture.url}
-              alt={t('teach.markedAlt', { n: shownCard + 1 })}
-              style={{ maxHeight: 420, maxWidth: 300, objectFit: 'contain' }}
-            />
+            {shownRead ? (
+              <Stack gap={4} maw={320}>
+                <ReadCardView
+                  url={shownRead.url}
+                  card={card}
+                  rowCentres={shownRead.rowCentres}
+                  columns={columns}
+                  cellMm={cellMm}
+                  marks={shownRead.marks}
+                  label={t('teach.readAlt', { n: shownCard + 1 })}
+                />
+                <Text size="xs" c="dimmed">
+                  {t('teach.readKey')}
+                </Text>
+              </Stack>
+            ) : (
+              <img
+                src={marked[shownCard].picture.url}
+                alt={t('teach.markedAlt', { n: shownCard + 1 })}
+                style={{ maxHeight: 420, maxWidth: 300, objectFit: 'contain' }}
+              />
+            )}
             <Stack gap="xs">
               <Text size="sm">{t('teach.answersIntro')}</Text>
               {readings[shownCard] ? (
@@ -762,9 +886,16 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
               ) : (
                 <Text c="red">{t('teach.cardUnreadable')}</Text>
               )}
-              <Button variant="default" size="xs" onClick={() => removeCard(shownCard)}>
-                {t('teach.removeCardN', { n: shownCard + 1 })}
-              </Button>
+              <Group>
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="xs"
+                  onClick={() => removeCard(shownCard)}
+                >
+                  {t('teach.removeCard')}
+                </Button>
+              </Group>
             </Stack>
           </Group>
         )}
@@ -830,6 +961,9 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
           </Text>
           {check.wrong > 0 && <Text size="sm">{t('teach.someWrong')}</Text>}
         </Alert>
+        {guidesOff && (
+          <GuidesOff right={guidesOff.right} rows={guidesOff.rows} onBack={backToColumns} />
+        )}
         <CardChooser count={check.readings.length} shown={shownCard} onShow={setShownCard} />
         {check.readings[shownCard] && (
           <Table maw={620}>
@@ -874,6 +1008,9 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
         <Text size="sm">
           {t('teach.idIs')} <Code>{id}</Code>
         </Text>
+        {guidesOff && !saved && (
+          <GuidesOff right={guidesOff.right} rows={guidesOff.rows} onBack={backToColumns} />
+        )}
         {clash === 'built-in' && !saved && <Alert color="red">{t('teach.clashBuiltIn')}</Alert>}
         {clash === 'replaces' && !saved && <Alert color="yellow">{t('teach.clashReplaces')}</Alert>}
         <List size="sm">
@@ -967,21 +1104,38 @@ function Problems({ list, shown }: { list: readonly LayoutProblem[]; shown: bool
   );
 }
 
-function CardChooser(props: { count: number; shown: number; onShow: (n: number) => void }) {
+/**
+ * The marked cards as chips. With `done`, a tick shows each card whose rows are all answered
+ * (said in words too, for a screen reader).
+ */
+function CardChooser(props: {
+  count: number;
+  shown: number;
+  done?: readonly boolean[];
+  onShow: (n: number) => void;
+}) {
   const { t } = useTranslation();
   return (
     <Group gap="xs" role="group" aria-label={t('teach.cards')}>
-      {Array.from({ length: props.count }, (_, i) => (
-        <Button
-          key={i}
-          size="xs"
-          variant={i === props.shown ? 'filled' : 'default'}
-          aria-pressed={i === props.shown}
-          onClick={() => props.onShow(i)}
-        >
-          {t('teach.cardN', { n: i + 1 })}
-        </Button>
-      ))}
+      {Array.from({ length: props.count }, (_, i) => {
+        const done = props.done?.[i];
+        return (
+          <Button
+            key={i}
+            size="xs"
+            radius="xl"
+            variant={i === props.shown ? 'filled' : 'default'}
+            aria-pressed={i === props.shown}
+            {...(done !== undefined && {
+              'aria-label': t(done ? 'teach.cardNDone' : 'teach.cardNOpen', { n: i + 1 }),
+            })}
+            onClick={() => props.onShow(i)}
+          >
+            {t('teach.cardN', { n: i + 1 })}
+            {done && <span aria-hidden="true">&nbsp;✓</span>}
+          </Button>
+        );
+      })}
     </Group>
   );
 }
@@ -996,59 +1150,23 @@ function Verdict({ verdict }: { verdict: TeachVerdict }) {
   );
 }
 
-/** The straightened blank card with the grid drawn on it, so the club can check the guides. */
-function CardGuide(props: {
-  url: string;
-  card: { width_mm: number; height_mm: number };
-  rows: number;
-  grid: TeachGrid;
-  columns: readonly TeachColumn[];
-  cellMm: number;
-  label: string;
-}) {
-  const { card, grid, rows, columns, cellMm } = props;
-  const W = card.width_mm;
-  const H = card.height_mm;
-  const y = (mm: number) => H - mm;
-  const line = Math.max(W, H) / 400;
-  const lines = Array.from({ length: rows + 1 }, (_, k) => grid.origin_y_mm + k * grid.row_mm);
+/** Too few rows read right: the guides most likely don't line up with the card (#180). */
+function GuidesOff(props: { right: number; rows: number; onBack: () => void }) {
+  const { t } = useTranslation();
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label={props.label}
-      style={{ height: 560, maxWidth: 360, flex: 'none', background: '#000' }}
-    >
-      <image href={props.url} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
-      {lines.map((mm, k) => (
-        <line key={k} x1={0} x2={W} y1={y(mm)} y2={y(mm)} stroke="#1c7ed6" strokeWidth={line} />
-      ))}
-      {columns.map((c, i) => (
-        <g key={i}>
-          <line x1={c.x_mm} x2={c.x_mm} y1={0} y2={H} stroke="#f08c00" strokeWidth={line} />
-          <text
-            x={c.x_mm}
-            y={y(grid.origin_y_mm + rows * grid.row_mm) - line * 4}
-            fontSize={Math.max(2.5, W / 14)}
-            fill="#f08c00"
-            textAnchor="middle"
-            fontWeight={700}
-          >
-            {c.score}
-          </text>
-          {Array.from({ length: rows }, (_, k) => (
-            <circle
-              key={k}
-              cx={c.x_mm}
-              cy={y(grid.origin_y_mm + (k + 0.5) * grid.row_mm)}
-              r={cellMm}
-              fill="none"
-              stroke="#e03131"
-              strokeWidth={line}
-            />
-          ))}
-        </g>
-      ))}
-    </svg>
+    <Alert color="red" title={t('teach.guidesOffTitle')}>
+      <Stack gap="xs" align="flex-start">
+        <Text size="sm">
+          {t('teach.guidesOff', {
+            right: props.right,
+            rows: props.rows,
+            percent: Math.round((props.right / Math.max(props.rows, 1)) * 100),
+          })}
+        </Text>
+        <Button variant="default" size="xs" onClick={props.onBack}>
+          {t('teach.backToColumns')}
+        </Button>
+      </Stack>
+    </Alert>
   );
 }

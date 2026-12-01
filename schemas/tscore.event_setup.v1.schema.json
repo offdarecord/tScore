@@ -105,10 +105,21 @@
           "default": 1
         },
         "card_profile": {
-          "description": "Scorecard design used at this event (a card profile id, e.g. regional-16).",
+          "description": "The event's default card type (a card profile id, e.g. regional-16): the one used when a card matches two accepted card types equally, and on Manual entry until another is chosen.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]*$",
           "default": "regional-16"
+        },
+        "card_profiles": {
+          "description": "Every card type this event accepts (card profile ids), when observers may use more than one card stock. The scan desk reads each card as the accepted type its layout matches. Omit to accept only card_profile, which must be one of these when both are given.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
         }
       }
     },

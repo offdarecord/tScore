@@ -10,6 +10,21 @@ how tScore reads it. Open **Card types** on the home screen to see the ones this
   card's scores and a person confirms every card (**You confirm every card**), whatever the
   file says. Only card types shipped with tScore are ever trusted to save cards by themselves.
 
+## Use a card type at an event
+
+Every card type on this laptop is offered in [Event setup](before-the-event.md#event-setup)
+under **Card types**, and a new event accepts them all to start with. An event can accept more
+than one: the Scan desk reads each card as the type it fits (see
+[Events with more than one card type](event-day.md#events-with-more-than-one-card-type)).
+
+A taught or imported card type is read against its own blank card, and a person confirms every
+card read with it, as the **You confirm every card** label says.
+
+The event file names its card types but doesn't hold them. If you move an event to another
+laptop, import its taught or imported card types there too. Until you do, tScore says which one
+is missing and its cards are typed in on Manual entry (see
+[A card type that isn't on this laptop](event-day.md#a-card-type-that-isnt-on-this-laptop)).
+
 ## Import a card type
 
 When another club sends you a `.tscore-card` file (by email or on a USB stick):
@@ -55,7 +70,8 @@ goes to an earlier one at any time.
    **confidence gap**) from your cards, then shows how many rows it read right, how many it left
    to a person and how many it read wrong, card by card. You can change the settings and see
    the results change; **Use tScore's proposal** puts them back.
-9. **Save.** Choose **Save card type**. It's listed under **Imported on this laptop**.
+9. **Save.** Choose **Save card type**. It's listed under **Imported on this laptop**, and
+   offered in Event setup from then on.
 
 A card type you teach is always read with help: tScore suggests each card's scores and a person
 confirms every card. Only the blank card's picture is kept with it; the marked cards are never

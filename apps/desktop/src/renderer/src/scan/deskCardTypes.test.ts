@@ -1,0 +1,168 @@
+import { cardProfile, checkCardProfile, type CardProfile } from '@tscore/core';
+import {
+  practiceCard,
+  readerProfile,
+  startingColumns,
+  straightenCard,
+  syntheticCard,
+  syntheticCorners,
+  taughtProfile,
+  type TeachGrid,
+} from '@tscore/vision';
+import { describe, expect, it } from 'vitest';
+import type { DeskRider } from '../../../shared/ipc';
+import { chooseReading, deskReader, readAsAccepted, readCornersAsAccepted } from './deskCardTypes';
+import { verdict } from './scanLogic';
+
+// Drawn cards and invented riders only (#150).
+
+const REGIONAL = cardProfile('regional-16') as CardProfile;
+
+/** A second card stock with 15 rows, otherwise like the regional card (as a club might have). */
+const FIFTEEN = checkCardProfile({
+  ...REGIONAL,
+  id: 'example-15',
+  name: 'Example club card, 15 sections',
+  rows: 15,
+  card: { width_mm: 43, height_mm: 165 },
+  trust: 'assisted',
+});
+
+/** The regional card taught as if it were a club's own, from a drawn blank card (#107). */
+function taught(): { profile: CardProfile; blank: ReturnType<typeof straightenCard> } {
+  const onCard = REGIONAL.grid.on_card;
+  if (!onCard) throw new Error('no grid');
+  const grid: TeachGrid = {
+    origin_x_mm: onCard.origin_x_mm,
+    origin_y_mm: onCard.origin_y_mm,
+    unit_mm: onCard.unit_mm,
+    row_mm: REGIONAL.grid.row_pitch * onCard.unit_mm,
+  };
+  const card = { width_mm: 43, height_mm: 173 };
+  const profile = taughtProfile(
+    {
+      id: 'example-club-card',
+      name: 'Example club card',
+      card,
+      rows: 16,
+      locator: 'black-column',
+      grid,
+      columns: startingColumns(grid),
+      cell_mm: 1.5,
+      marking_style: 'punch',
+      correction_rules: 'inverse-all-but-one',
+    },
+    {
+      mark: 0.55,
+      confidence_gap: 0.2,
+      tuned_from: { source: 'synthetic', cards: 3, rows: 48, rows_read: 1, wrong_auto_accepts: 0 },
+    },
+  );
+  const blank = practiceCard(0);
+  return { profile, blank: straightenCard(blank.frame, blank.corners, card) };
+}
+
+const rider: DeskRider = {
+  number: 12,
+  riders: [{ givenName: 'Avery', familyName: 'Stone' }],
+  competitionStatus: 'competitive',
+  status: 'riding',
+  classes: ['Trial 3'],
+  rides: { 1: { sections: 15, laps: 3 } },
+};
+const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
+const SCORES = [0, 1, 2, 3, 5] as const;
+const punches = (rows: number): number[][] =>
+  Array.from({ length: rows }, (_, k) => [SCORES[k % 5] ?? 0]);
+const place = { width: 640, height: 900, columnWidth: 36, angle: 4 } as const;
+
+describe('card types at the scan desk', () => {
+  it('reads each card as the accepted type its rows match', () => {
+    const regional = deskReader(REGIONAL, true, null);
+    const fifteen = deskReader(FIFTEEN, false, null);
+    if (!regional || !fifteen) throw new Error('no reader');
+    const types = [regional, fifteen];
+
+    const sixteenRows = syntheticCard({ ...place, punches: punches(16) });
+    const r16 = readAsAccepted(sixteenRows, types);
+    expect(r16.ok && r16.reading.type.profile.id).toBe('regional-16');
+
+    const fifteenRows = syntheticCard({ ...place, punches: punches(15) }, readerProfile(FIFTEEN));
+    const r15 = readAsAccepted(fifteenRows, types);
+    expect(r15.ok && r15.reading.type.profile.id).toBe('example-15');
+    if (!r15.ok) return;
+    expect(r15.reading.card.rows).toHaveLength(15);
+    expect(r15.reading.card.rows.map((r) => r.value)).toEqual(punches(15).map((p) => p[0]));
+  });
+
+  it('saves a clear regional card by itself, but a person confirms an assisted stock', () => {
+    const types = [deskReader(REGIONAL, true, null), deskReader(FIFTEEN, false, null)].filter(
+      (t) => t !== null,
+    );
+    // Fifteen sections ridden on the regional card: its last row is left blank.
+    const a = readAsAccepted(syntheticCard({ ...place, punches: punches(15) }), types);
+    const b = readAsAccepted(
+      syntheticCard({ ...place, punches: punches(15) }, readerProfile(FIFTEEN)),
+      types,
+    );
+    if (!a.ok || !b.ok) throw new Error('not read');
+    expect(verdict(a.reading.card, id, [rider], [], a.reading.type.profile).kind).toBe('save');
+    expect(verdict(b.reading.card, id, [rider], [], b.reading.type.profile)).toMatchObject({
+      kind: 'review',
+      confirm: true,
+    });
+  });
+
+  it('gives the default card type a card two types match equally', () => {
+    const copy = checkCardProfile({ ...REGIONAL, id: 'regional-copy', trust: 'assisted' });
+    const regional = deskReader(REGIONAL, true, null);
+    const other = deskReader(copy, false, null);
+    if (!regional || !other) throw new Error('no reader');
+    const frame = syntheticCard({ ...place, punches: punches(16) });
+    const first = readAsAccepted(frame, [regional, other]);
+    const second = readAsAccepted(frame, [other, regional]);
+    expect(first.ok && first.reading.type.profile.id).toBe('regional-16');
+    expect(second.ok && second.reading.type.profile.id).toBe('regional-copy');
+    expect(chooseReading([])).toBeNull();
+  });
+
+  it('says why when no accepted type reads the card', () => {
+    const fifteen = deskReader(FIFTEEN, false, null);
+    if (!fifteen) throw new Error('no reader');
+    const r = readAsAccepted(syntheticCard({ ...place, punches: punches(16) }), [fifteen]);
+    expect(r).toEqual({ ok: false, reason: 'UNSURE' });
+  });
+
+  it('reads a taught card against its blank card, and a person confirms every card', () => {
+    const { profile, blank } = taught();
+    // Even a file that says it's trusted is assisted at the desk when it wasn't built in.
+    const type = deskReader({ ...profile, trust: 'trusted' }, false, blank);
+    if (!type) throw new Error('no reader');
+    expect(type.profile.trust).toBe('assisted');
+    const marked = practiceCard(1, 'punch', false);
+    const r = readAsAccepted(marked.frame, [type]);
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.reading.type.profile.id).toBe('example-club-card');
+    const sections = marked.answers.filter((a) => a !== null).length;
+    expect(r.reading.card.rows.slice(0, sections).map((x) => x.value)).toEqual(
+      marked.answers.slice(0, sections),
+    );
+    const v = verdict(
+      r.reading.card,
+      id,
+      [{ ...rider, rides: { 1: { sections, laps: 3 } } }],
+      [],
+      r.reading.type.profile,
+    );
+    expect(v).toMatchObject({ kind: 'review', confirm: true });
+  });
+
+  it('reads a card from its corners as the type whose layout fits', () => {
+    const regional = deskReader(REGIONAL, true, null);
+    const fifteen = deskReader(FIFTEEN, false, null);
+    if (!regional || !fifteen) throw new Error('no reader');
+    const frame = syntheticCard({ ...place, punches: punches(16) });
+    const r = readCornersAsAccepted(frame, syntheticCorners(REGIONAL, place), [fifteen, regional]);
+    expect(r.ok && r.reading.type.profile.id).toBe('regional-16');
+  });
+});

@@ -13,10 +13,10 @@ import {
   Title,
   VisuallyHidden,
 } from '@mantine/core';
-import { suggestEventCode, type EventSetup } from '@tscore/core';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { CARD_PROFILES, suggestEventCode, type CardProfile, type EventSetup } from '@tscore/core';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import type { AppError, OpenEvent, Outcome } from '../../../shared/ipc';
+import type { AppError, CardProfileInfo, OpenEvent, Outcome } from '../../../shared/ipc';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import i18next from '../i18n';
@@ -57,8 +57,28 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
   const [saveError, setSaveError] = useState<AppError | null>(null);
   const [savedAt, setSavedAt] = useState<Draft | null>(mode === 'edit' ? draft : null);
   const summaryRef = useRef<HTMLDivElement>(null);
+  // The card types on this laptop: built in, taught and imported (#150).
+  const [shelf, setShelf] = useState<readonly CardProfileInfo[] | null>(null);
+  useEffect(() => {
+    let stop = false;
+    void window.tscore.cardProfiles().then((r) => {
+      if (stop || !r.ok) return;
+      setShelf(r.value);
+      // A new event accepts every card type on this laptop until the desk says otherwise.
+      if (mode === 'new') {
+        setDraft((d) => ({ ...d, cardTypes: r.value.map((k) => k.profile.id) }));
+      }
+    });
+    return () => {
+      stop = true;
+    };
+  }, [mode]);
+  const laptop = useMemo<readonly CardProfile[]>(
+    () => shelf?.map((k) => k.profile) ?? CARD_PROFILES,
+    [shelf],
+  );
 
-  const problems = useMemo(() => findProblems(draft, base), [draft, base]);
+  const problems = useMemo(() => findProblems(draft, base, laptop), [draft, base, laptop]);
   const serverProblems: Problem[] =
     saveError?.issues?.map((i) => ({ field: i.path, message: i.message })) ?? [];
   const shown = (field: string) => tried || touched.has(field);
@@ -167,12 +187,6 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
             }))}
             onChange={(e) => update(withDayCount(draft, Number(e.currentTarget.value)))}
           />
-          <NativeSelect
-            label={t('setup.scorecard')}
-            data={[{ value: 'regional-16', label: t('setup.regional16') }]}
-            value="regional-16"
-            onChange={() => undefined}
-          />
           <TextInput
             label={t('setup.firstNumber')}
             required
@@ -184,6 +198,12 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
             error={errorFor('event.first_rider_number')}
           />
         </Group>
+        <CardTypesField
+          draft={draft}
+          shelf={shelf}
+          error={errorFor('event.card_profiles')}
+          onChange={(cardTypes, defaultCardType) => update({ cardTypes, defaultCardType })}
+        />
         {draft.days.map((d, i) => (
           <Group key={i} align="flex-start" grow wrap="wrap">
             <TextInput
@@ -421,6 +441,76 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
           </Text>
         )}
       </Group>
+    </Stack>
+  );
+}
+
+/**
+ * The card types the event accepts (#150): every type on this laptop, built in, taught or
+ * imported. One taught or imported is marked: a person confirms every card read with it. A type
+ * the event names that isn't on this laptop stays listed until it's unticked.
+ */
+function CardTypesField(props: {
+  draft: Draft;
+  shelf: readonly CardProfileInfo[] | null;
+  error: string | undefined;
+  onChange: (cardTypes: string[], defaultCardType: string) => void;
+}) {
+  const { t } = useTranslation();
+  const { draft, shelf } = props;
+  if (!shelf) return null;
+  const here = shelf;
+  const options = [
+    ...here.map((k) => ({
+      id: k.profile.id,
+      // The built-in card's name in the desk's language; a club's own card type keeps its name.
+      name: k.builtIn && k.profile.id === 'regional-16' ? t('setup.regional16') : k.profile.name,
+      help: t(
+        k.builtIn && k.profile.trust === 'trusted' ? 'cardTypes.trusted' : 'cardTypes.assisted',
+      ),
+    })),
+    ...draft.cardTypes
+      .filter((id) => !here.some((k) => k.profile.id === id))
+      .map((id) => ({ id, name: id, help: t('setup.notOnLaptop') })),
+  ];
+  const chosen = options.filter((o) => draft.cardTypes.includes(o.id));
+  const preferred = draft.cardTypes.includes(draft.defaultCardType)
+    ? draft.defaultCardType
+    : (chosen[0]?.id ?? draft.defaultCardType);
+  return (
+    <Stack gap="xs">
+      <Checkbox.Group
+        label={t('setup.cardTypes')}
+        description={t('setup.cardTypesHelp')}
+        required
+        data-field="event.card_profiles"
+        value={draft.cardTypes}
+        error={props.error}
+        onChange={(ids) => {
+          // Kept in the order shown.
+          const ordered = options.map((o) => o.id).filter((id) => ids.includes(id));
+          props.onChange(
+            ordered,
+            ordered.includes(preferred) ? preferred : (ordered[0] ?? preferred),
+          );
+        }}
+      >
+        <Stack gap={6} mt={6}>
+          {options.map((o) => (
+            <Checkbox key={o.id} value={o.id} label={o.name} description={o.help} />
+          ))}
+        </Stack>
+      </Checkbox.Group>
+      {chosen.length > 1 && (
+        <NativeSelect
+          label={t('setup.defaultCardType')}
+          description={t('setup.defaultCardTypeHelp')}
+          value={preferred}
+          data={chosen.map((o) => ({ value: o.id, label: o.name }))}
+          onChange={(e) => props.onChange(draft.cardTypes, e.currentTarget.value)}
+          maw={520}
+        />
+      )}
     </Stack>
   );
 }

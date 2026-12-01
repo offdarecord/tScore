@@ -143,6 +143,10 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
   // 7–8. Marked cards, and the thresholds.
   const [marked, setMarked] = useState<Marked[]>([]);
   const [shownCard, setShownCard] = useState(0);
+  // Adding the next card: the camera and drawn-card controls are open.
+  const [adding, setAdding] = useState(false);
+  // The card just taken out, so it can be put back.
+  const [removed, setRemoved] = useState<{ card: Marked; index: number } | null>(null);
   const [thresholds, setThresholds] = useState<{ mark: number; confidence_gap: number } | null>(
     null,
   );
@@ -218,10 +222,11 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
       }),
     [marked, readings],
   );
-  const allAnswered = marked.every((m, i) => {
+  const answered = marked.map((m, i) => {
     const rs = readings[i];
     return !!rs && rs.every((_, k) => m.answers[k] !== undefined);
   });
+  const allAnswered = answered.every(Boolean);
   const proposal = useMemo(
     () =>
       draft && taught.length >= TEACH_MIN_CARDS
@@ -309,6 +314,8 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     const next = [...marked, { picture: p, ...(corners && { corners }), answers }];
     setMarked(next);
     setShownCard(next.length - 1);
+    setAdding(false);
+    setRemoved(null);
     setThresholds(null);
     const unsure = answers.filter((a) => a === undefined).length;
     say(
@@ -340,11 +347,25 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     );
   }
 
+  /** Take a card out. Only the card: the wizard stays on this step (#179). */
   function removeCard(index: number) {
-    setMarked((all) => all.filter((_, i) => i !== index));
-    setShownCard(0);
+    const card = marked[index];
+    if (!card) return;
+    setMarked(marked.filter((_, i) => i !== index));
+    setRemoved({ card, index });
+    setShownCard(Math.max(0, Math.min(index, marked.length - 2)));
     setThresholds(null);
     say(t('teach.cardRemoved', { n: index + 1 }));
+  }
+
+  function undoRemove() {
+    if (!removed) return;
+    const { card, index } = removed;
+    setMarked((all) => [...all.slice(0, index), card, ...all.slice(index)]);
+    setShownCard(index);
+    setRemoved(null);
+    setThresholds(null);
+    say(t('teach.cardBack', { n: index + 1 }));
   }
 
   const id = cardTypeId(name);
@@ -391,14 +412,21 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
   function next() {
     if (step === 'size' && !analyse()) return;
     setStatus('');
+    setRemoved(null);
+    setAdding(false);
     setActive((a) => Math.min(a + 1, STEPS.length - 1));
   }
 
   function back() {
     setStatus('');
     setMarking(null);
+    setRemoved(null);
+    setAdding(false);
     setActive((a) => Math.max(a - 1, 0));
   }
+
+  // The camera and drawn-card controls for the next card: open for the first card, then on asking.
+  const capturing = !marking && marked.length < TEACH_MAX_CARDS && (marked.length === 0 || adding);
 
   const scoreOptions = [
     { value: '', label: t('teach.answerChoose') },
@@ -696,22 +724,65 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     cards: (
       <Stack gap="sm">
         <Text>{t('teach.cardsIntro', { min: TEACH_MIN_CARDS, max: TEACH_MAX_CARDS })}</Text>
-        {!marking && marked.length < TEACH_MAX_CARDS && (
-          <CardCapture
-            takeLabel={t('teach.takeMarked')}
-            drawLabel={t('teach.drawMarked')}
-            draw={() =>
-              practiceCard(marked.length + 1, style, rule === 'inverse-all-but-one').frame
-            }
-            onPicture={markedPicture}
-            onStatus={say}
-          />
+        {marked.length > 0 && (
+          <Group gap="sm" align="center">
+            <CardChooser
+              count={marked.length}
+              shown={capturing || marking ? -1 : shownCard}
+              done={answered}
+              onShow={(n) => {
+                setAdding(false);
+                setMarking(null);
+                setShownCard(n);
+              }}
+            />
+            {!capturing && !marking && marked.length < TEACH_MAX_CARDS && (
+              <Button
+                size="xs"
+                variant={canNext.cards ? 'default' : 'filled'}
+                onClick={() => {
+                  setRemoved(null);
+                  setAdding(true);
+                }}
+              >
+                {marked.length < TEACH_MIN_CARDS
+                  ? t('teach.addCardOf', { n: marked.length + 1, min: TEACH_MIN_CARDS })
+                  : t('teach.addCardUpTo', { n: marked.length + 1, max: TEACH_MAX_CARDS })}
+              </Button>
+            )}
+          </Group>
+        )}
+        {removed && (
+          <Group gap="sm">
+            <Text size="sm">{t('teach.cardRemoved', { n: removed.index + 1 })}</Text>
+            <Button size="xs" variant="default" onClick={undoRemove}>
+              {t('teach.undo')}
+            </Button>
+          </Group>
+        )}
+        {capturing && (
+          <Stack gap="xs">
+            <Text fw={600}>{t('teach.addingCard', { n: marked.length + 1 })}</Text>
+            <CardCapture
+              takeLabel={t('teach.takeMarked')}
+              drawLabel={t('teach.drawMarked')}
+              draw={() =>
+                practiceCard(marked.length + 1, style, rule === 'inverse-all-but-one').frame
+              }
+              onPicture={markedPicture}
+              onStatus={say}
+            />
+            {marked.length > 0 && (
+              <Group>
+                <Button size="xs" variant="subtle" color="gray" onClick={() => setAdding(false)}>
+                  {t('teach.stopAdding')}
+                </Button>
+              </Group>
+            )}
+          </Stack>
         )}
         {picker}
-        {marked.length > 0 && (
-          <CardChooser count={marked.length} shown={shownCard} onShow={setShownCard} />
-        )}
-        {marked[shownCard] && (
+        {!capturing && !marking && marked[shownCard] && (
           <Group align="flex-start" gap="lg" wrap="nowrap">
             <img
               src={marked[shownCard].picture.url}
@@ -750,9 +821,16 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
               ) : (
                 <Text c="red">{t('teach.cardUnreadable')}</Text>
               )}
-              <Button variant="default" size="xs" onClick={() => removeCard(shownCard)}>
-                {t('teach.removeCardN', { n: shownCard + 1 })}
-              </Button>
+              <Group>
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="xs"
+                  onClick={() => removeCard(shownCard)}
+                >
+                  {t('teach.removeCard')}
+                </Button>
+              </Group>
             </Stack>
           </Group>
         )}
@@ -955,21 +1033,38 @@ function Problems({ list, shown }: { list: readonly LayoutProblem[]; shown: bool
   );
 }
 
-function CardChooser(props: { count: number; shown: number; onShow: (n: number) => void }) {
+/**
+ * The marked cards as chips. With `done`, a tick shows each card whose rows are all answered
+ * (said in words too, for a screen reader).
+ */
+function CardChooser(props: {
+  count: number;
+  shown: number;
+  done?: readonly boolean[];
+  onShow: (n: number) => void;
+}) {
   const { t } = useTranslation();
   return (
     <Group gap="xs" role="group" aria-label={t('teach.cards')}>
-      {Array.from({ length: props.count }, (_, i) => (
-        <Button
-          key={i}
-          size="xs"
-          variant={i === props.shown ? 'filled' : 'default'}
-          aria-pressed={i === props.shown}
-          onClick={() => props.onShow(i)}
-        >
-          {t('teach.cardN', { n: i + 1 })}
-        </Button>
-      ))}
+      {Array.from({ length: props.count }, (_, i) => {
+        const done = props.done?.[i];
+        return (
+          <Button
+            key={i}
+            size="xs"
+            radius="xl"
+            variant={i === props.shown ? 'filled' : 'default'}
+            aria-pressed={i === props.shown}
+            {...(done !== undefined && {
+              'aria-label': t(done ? 'teach.cardNDone' : 'teach.cardNOpen', { n: i + 1 }),
+            })}
+            onClick={() => props.onShow(i)}
+          >
+            {t('teach.cardN', { n: i + 1 })}
+            {done && <span aria-hidden="true">&nbsp;✓</span>}
+          </Button>
+        );
+      })}
     </Group>
   );
 }

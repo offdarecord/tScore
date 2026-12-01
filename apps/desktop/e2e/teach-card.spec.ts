@@ -54,13 +54,14 @@ function blankCorners() {
 const status = () => window.getByRole('status').filter({ hasText: /./ }).first();
 const next = () => window.getByRole('button', { name: 'Next', exact: true });
 
-test('a club teaches tScore its card on drawn cards, saves it and shares it', async () => {
+/** Steps 1 to 3: open the wizard, mark the drawn blank card, and describe it. */
+async function toColumns(check = false) {
   await window.getByRole('button', { name: 'Card types' }).click();
   await window.getByRole('button', { name: 'Teach a card…' }).click();
   await expect(window.getByRole('heading', { name: 'Teach a card', level: 2 })).toBeVisible();
   await expect(window.getByRole('heading', { name: 'Step 1 of 9: Blank card' })).toBeVisible();
   await expect(next()).toBeDisabled();
-  await accessible('Blank card');
+  if (check) await accessible('Blank card');
 
   // 1. The blank card, and its corners: three by mouse, the last by keyboard.
   await window.getByRole('button', { name: 'Practise with a drawn card' }).click();
@@ -93,14 +94,42 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await window.getByLabel('Width (mm)').fill('43');
   await window.getByLabel('Height (mm)').fill('173');
   await window.getByLabel('Section rows').fill('16');
-  await accessible('Size and rows');
+  if (check) await accessible('Size and rows');
   await next().click();
 
   // 3. The black column is found, so cards are found by themselves.
   await expect(window.getByText(/found a black section column/)).toBeVisible();
   await expect(window.getByRole('radio', { name: 'By its black section column' })).toBeChecked();
-  await accessible('Finding the card');
+  if (check) await accessible('Finding the card');
   await next().click();
+}
+
+/** Steps 5 and 6: punched holes, corrected by marking all but one. */
+async function toMarkedCards(check = false) {
+  await expect(window.getByRole('radio', { name: 'Punched hole' })).toBeChecked();
+  if (check) await accessible('Marking');
+  await next().click();
+  await expect(
+    window.getByRole('radio', { name: 'Mark every score but the right one' }),
+  ).toBeChecked();
+  await next().click();
+  await expect(window.getByRole('heading', { name: 'Step 7 of 9: Marked cards' })).toBeVisible();
+}
+
+/** Add drawn marked card `n`: the first opens by itself, the rest from the Add card button. */
+async function addCard(n: number) {
+  if (n > 1) {
+    const label = n <= 3 ? `Add card ${n} of at least 3` : `Add card ${n} (up to 10)`;
+    await window.getByRole('button', { name: label }).click();
+  }
+  await window.getByRole('button', { name: 'Add a drawn marked card' }).click();
+  await expect(status()).toHaveText(`Card ${n} read. Check each row against the card.`);
+}
+
+const chip = (n: number) => window.getByRole('button', { name: new RegExp(`^Card ${n},`) });
+
+test('a club teaches tScore its card on drawn cards, saves it and shares it', async () => {
+  await toColumns(true);
 
   // 4. The columns, drawn over the straightened blank card.
   await expect(
@@ -116,23 +145,17 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await next().click();
 
   // 5, 6. Punched holes, corrected by marking all but one.
-  await expect(window.getByRole('radio', { name: 'Punched hole' })).toBeChecked();
-  await accessible('Marking');
-  await next().click();
-  await expect(
-    window.getByRole('radio', { name: 'Mark every score but the right one' }),
-  ).toBeChecked();
-  await next().click();
+  await toMarkedCards(true);
 
   // 7. Three marked cards; tScore fills in what it read, the club checks it.
-  await expect(window.getByRole('heading', { name: 'Step 7 of 9: Marked cards' })).toBeVisible();
   for (let n = 1; n <= 3; n++) {
-    await window.getByRole('button', { name: 'Add a drawn marked card' }).click();
-    await expect(status()).toHaveText(`Card ${n} read. Check each row against the card.`);
+    await addCard(n);
     if (n < 3) await expect(next()).toBeDisabled();
   }
   await expect(window.getByLabel('Card 3, section 16 really holds')).toHaveValue('none');
-  await window.getByRole('button', { name: 'Card 1', exact: true }).click();
+  await expect(chip(3)).toHaveAccessibleName('Card 3, every row answered');
+  await expect(chip(3)).toContainText('✓');
+  await chip(1).click();
   const first = window.getByLabel('Card 1, section 1 really holds');
   const read = await first.inputValue();
   expect(read).toMatch(/^[01235]$/);
@@ -154,7 +177,7 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
 
   // A row the club says holds something else isn't read right, and is shown for checking.
   await window.getByRole('button', { name: 'Back' }).click();
-  await window.getByRole('button', { name: 'Card 1', exact: true }).click();
+  await chip(1).click();
   await first.selectOption(read === '5' ? '0' : '5');
   await next().click();
   await expect(window.getByText(/^47 of 48 rows on 3 cards read right/)).toBeVisible();
@@ -205,6 +228,40 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await expect(window.getByRole('row', { name: /Example club card/ })).toContainText(
     'You confirm every card',
   );
+});
+
+test('adding three marked cards is a straight path, and taking one out stays on the step', async () => {
+  await toColumns();
+  await next().click();
+  await toMarkedCards();
+  const step7 = window.getByRole('heading', { name: 'Step 7 of 9: Marked cards' });
+
+  for (let n = 1; n <= 3; n++) await addCard(n);
+  await expect(next()).toBeEnabled();
+  // With enough cards, the next one is still offered, up to ten.
+  await expect(window.getByRole('button', { name: 'Add card 4 (up to 10)' })).toBeVisible();
+
+  // Take card 2 out: the wizard stays on step 7, with two cards.
+  await chip(2).click();
+  await window.getByRole('button', { name: 'Take this card out' }).click();
+  await expect(status()).toHaveText('Card 2 taken out.');
+  await expect(step7).toBeVisible();
+  await expect(chip(3)).toHaveCount(0);
+  await expect(next()).toBeDisabled();
+  await accessible('Card taken out');
+
+  // Undo puts it back where it was.
+  await window.getByRole('button', { name: 'Undo' }).click();
+  await expect(status()).toHaveText('Card 2 put back.');
+  await expect(chip(3)).toBeVisible();
+  await expect(next()).toBeEnabled();
+
+  // Taken out again, the next card to add is card 3 of at least 3.
+  await window.getByRole('button', { name: 'Take this card out' }).click();
+  await expect(step7).toBeVisible();
+  await addCard(3);
+  await expect(step7).toBeVisible();
+  await expect(next()).toBeEnabled();
 });
 
 interface Pt {

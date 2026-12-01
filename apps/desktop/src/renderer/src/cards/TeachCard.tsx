@@ -23,8 +23,8 @@ import {
   checkThresholds,
   cornersFit,
   evenColumns,
-  findColumnOnBlank,
   gridFromColumn,
+  lookForColumnOnBlank,
   practiceCard,
   proposeThresholds,
   readerProfile,
@@ -132,6 +132,8 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
   // 3–6. Where the grid is, the columns, and how it's marked.
   const [straight, setStraight] = useState<{ img: GreyImage; url: string } | null>(null);
   const [columnFound, setColumnFound] = useState(false);
+  /** A dark column was on the blank card, but it couldn't be measured. */
+  const [columnSeen, setColumnSeen] = useState(false);
   const [analysed, setAnalysed] = useState('');
   const [locator, setLocator] = useState<TeachLayout['locator']>('black-column');
   const [grid, setGrid] = useState<TeachGrid | null>(null);
@@ -267,8 +269,10 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
       return false;
     }
     setStraight({ img, url: greyUrl(img) });
-    const pose = findColumnOnBlank(blank.frame, rowCount);
+    const look = lookForColumnOnBlank(blank.frame, rowCount);
+    const pose = look.pose;
     const fromColumn = pose && gridFromColumn(pose, blankCorners, card);
+    setColumnSeen(pose !== null || look.seen);
     if (fromColumn) {
       setColumnFound(true);
       setLocator('black-column');
@@ -500,7 +504,15 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     ),
     locator: (
       <Stack gap="sm" maw={620}>
-        <Text>{t(columnFound ? 'teach.columnFound' : 'teach.columnNotFound')}</Text>
+        <Text>
+          {t(
+            columnFound
+              ? 'teach.columnFound'
+              : columnSeen
+                ? 'teach.columnNotMeasured'
+                : 'teach.columnNotFound',
+          )}
+        </Text>
         <Radio.Group
           label={t('teach.locator')}
           value={locator}

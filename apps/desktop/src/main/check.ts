@@ -7,6 +7,7 @@ import { validateEventSetup } from '@tscore/core';
 import type { EventStore } from '@tscore/store';
 import type { CheckItem, PreEventCheck } from '../shared/ipc';
 import { backupStatus } from './backups';
+import { cardProfileShelf } from './card-profiles';
 import { t } from './i18n';
 import { labelsView } from './labels';
 import { folderSyncedBy, inOldEventsFolder, places } from './places';
@@ -21,7 +22,7 @@ export function preEventCheck(store: EventStore, now = new Date()): PreEventChec
   const items: CheckItem[] = [];
 
   // 1. Event setup.
-  const valid = validateEventSetup(setup);
+  const valid = validateEventSetup(setup, cardProfileShelf().profiles());
   const undated = setup.days.filter((d) => !d.date).length;
   const riding = setup.classes.filter(
     (c) => c.scored !== false && Object.values(c.days).some((d) => d.laps > 0),

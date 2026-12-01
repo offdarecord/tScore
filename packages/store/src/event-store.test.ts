@@ -397,7 +397,7 @@ describe('cards and scores', () => {
     first.close();
     const db = new DatabaseSync(join(folder, EVENT_FILE));
     db.exec(
-      'DROP TABLE logo; DROP TABLE results_final; ALTER TABLE entry DROP COLUMN machine; ALTER TABLE entry RENAME COLUMN competition_status TO tier; DROP TABLE label_print; ALTER TABLE card DROP COLUMN received_at; PRAGMA user_version = 1',
+      'DROP TABLE logo; DROP TABLE results_final; ALTER TABLE entry DROP COLUMN machine; ALTER TABLE entry RENAME COLUMN competition_status TO tier; DROP TABLE label_print; ALTER TABLE card DROP COLUMN received_at; ALTER TABLE card DROP COLUMN card_profile; PRAGMA user_version = 1',
     );
     db.close();
     const store = track(EventStore.open(folder, testContext()));
@@ -625,5 +625,37 @@ describe('the review queue', () => {
     store.correctScore({ number: 1, day: 1, lap: 1, section: 4, value: 0, source: 'review' });
     expect(store.reviewCards()).toEqual([]);
     expect(store.cardLog()[0]?.scores).toEqual([0, 1, 1, 0]);
+  });
+});
+
+describe('card types (#150)', () => {
+  it('keeps the card type a scanned card was read as, for the desk and the review queue', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, 1, null, 3],
+      source: 'scan',
+      cardProfile: 'club-15',
+    });
+    store.recordCard({ number: 1, day: 1, lap: 2, scores: [0, 0, 0, 0], source: 'manual' });
+    const log = store.cardLog();
+    expect(log.find((c) => c.lap === 1)?.cardProfile).toBe('club-15');
+    expect(log.find((c) => c.lap === 2)).not.toHaveProperty('cardProfile');
+    expect(store.reviewCards()).toMatchObject([{ lap: 1, cardProfile: 'club-15' }]);
+  });
+
+  it('opens an event whose card type is kept on another laptop', () => {
+    const setup = {
+      ...SETUP,
+      event: { ...SETUP.event, card_profiles: ['regional-16', 'taught-elsewhere'] },
+    };
+    const store = EventStore.create(tempFolder(), setup, testContext());
+    const folder = store.folder;
+    store.close();
+    const again = track(EventStore.open(folder, testContext()));
+    expect(again.setup.event.card_profiles).toEqual(['regional-16', 'taught-elsewhere']);
   });
 });

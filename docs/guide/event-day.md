@@ -33,6 +33,32 @@ for a mark. That lets it read cards marked with a pen poked through the number, 
 it, as well as punched ones. Cards marked by pen or ink stay assisted until they have been
 tested on real cards.
 
+### Events with more than one card type
+
+An event can accept more than one card type, for example when a club has two card stocks, one
+with 15 rows and one with 16 (see [Event setup](before-the-event.md#event-setup)). Put any of
+them on the mat: tScore reads each card as the type it fits (its rows, where its score boxes
+are, and its size) and shows **Read as** with the card type's name, on the card and under
+**Last card**. If a card fits two types equally, the event's default card type is used. If it
+fits none, it isn't read: type it in on **Manual entry**.
+
+Each card is still saved by itself only if its own type is trusted. A card of a taught or
+imported type is always confirmed by a person, even at an event that also accepts the regional
+card.
+
+A card type you taught or imported is read against the blank card kept with it, just as in the
+Teach a card wizard.
+
+### A card type that isn't on this laptop
+
+An event set up on one laptop may accept a card type that was taught or imported there. When
+the event is opened on a laptop that doesn't have it, Event setup, Pre-event check, Scan desk,
+Manual entry and Review queue all say so, naming the card type. Until it's imported, its cards
+can't be read with the camera: type them in on **Manual entry** (**Go to Manual entry**), which
+works as usual. To fix it, get the card type's `.tscore-card` file from whoever set up the
+event (they can save one with **Share…** on **Card types**), then choose **Import card type…**
+on the notice.
+
 To try it without a camera, choose **Practice card**: it puts a test card for the first rider on
 the list "under the camera". **Practice card with an unclear row** shows what happens when a
 card needs a look. **Practice card: mark its corners** rehearses marking corners (below).
@@ -53,7 +79,8 @@ Some card types have no feature tScore can find by itself. Those are always read
 
 Scanned cards with a score the reader couldn't decide wait here with their photo. For each,
 check the photo (or the card itself), pick the score for each section listed, and choose
-**Save scores**. Results stay provisional until the queue is empty.
+**Save scores**. Only the scores the card's type can hold are offered; at an event with more
+than one card type, each card says which type it was read as. Results stay provisional until the queue is empty.
 A card that can't be read at all is quicker typed in: **Go to Manual entry**, at the bottom of
 the queue, takes you there.
 
@@ -73,6 +100,10 @@ Type a card in by hand. It's quick with the keyboard alone:
    is ready for the next one.
 
 **Esc** (**Clear**) empties the form without saving.
+
+At an event with more than one card type, choose the **Card type** in your hand before typing
+the scores: the Card preview shows its rows, and only the scores its boxes hold are accepted.
+Editing a scanned card uses the type it was read as.
 
 If that lap is already in, tScore says so: choose **Edit that card instead** to change it.
 

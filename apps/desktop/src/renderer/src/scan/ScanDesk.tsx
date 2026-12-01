@@ -9,26 +9,30 @@ import {
   Title,
   useMantineTheme,
 } from '@mantine/core';
-import { cardProfile, qrMatrix, qrPayload } from '@tscore/core';
+import { qrMatrix, qrPayload } from '@tscore/core';
 import {
-  canReadFromCorners,
   CORNER_ORDER,
-  readCard,
-  readCardFromCorners,
-  readerProfile,
   readLabel,
   syntheticCard,
   type CardCorners,
   type CardReading,
   type RgbaImage,
 } from '@tscore/vision';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type { AppError, CardDesk, OpenEvent } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
+import {
+  loadDeskReaders,
+  readAsAccepted,
+  readCornersAsAccepted,
+  selfFinding,
+  type DeskReader,
+  type TypedReading,
+} from './deskCardTypes';
 import { fromLabel, nextLap, SteadyGate, verdict, type Identity, type Verdict } from './scanLogic';
 
 /** How often a frame is read. */
@@ -51,6 +55,8 @@ interface Still {
 interface Shown {
   readonly id: Identity;
   readonly card: CardReading;
+  /** The card type it was read as (#150). */
+  readonly type: DeskReader;
   readonly verdict: Verdict;
   readonly image: Blob | null;
 }
@@ -84,19 +90,29 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
   const theme = useMantineTheme();
   const big = theme.other['scanDeskFontSize'] as string;
   const [desk, setDesk] = useState<CardDesk | null>(null);
-  // The event's scorecard (#105): how to read it, and whether its cards can save by themselves.
-  const profile = useMemo(() => cardProfile(event.setup.event.card_profile), [event]);
-  const reader = useMemo(() => {
-    try {
-      return profile ? readerProfile(profile) : null;
-    } catch {
-      return null; // A card type the camera can't read yet: Manual entry only.
-    }
-  }, [profile]);
+  // The card types the event accepts that this laptop has (#105, #150): how to read each, its
+  // blank card, and whether its cards can save by themselves. The default first. Null while
+  // they're loading.
+  const [types, setTypes] = useState<readonly DeskReader[] | null>(null);
+  const accepted = desk?.cardTypes
+    .filter((c) => c.onLaptop)
+    .map((c) => c.id)
+    .join(',');
+  const manyTypes = (desk?.cardTypes.length ?? 0) > 1;
+  useEffect(() => {
+    if (accepted === undefined) return;
+    let stop = false;
+    void loadDeskReaders(accepted ? accepted.split(',') : []).then((t) => {
+      if (!stop) setTypes(t);
+    });
+    return () => {
+      stop = true;
+    };
+  }, [accepted]);
   // Cards found by the desk clicking their corners (#106): always for a manual-corners card,
   // and as the fallback for any card whose profile says where its grid sits.
-  const corners = !!profile && !!reader && canReadFromCorners(profile);
-  const cornersOnly = profile?.locator === 'manual-corners';
+  const corners = !!types?.some((t) => t.profile.grid.on_card !== undefined);
+  const cornersOnly = !!types?.length && selfFinding(types).length === 0;
   const [still, setStill] = useState<Still | null>(null);
   const stillRef = useRef<Still | null>(null);
   useEffect(() => {
@@ -222,6 +238,7 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
         confidence: v.confidence,
         reasons: v.kind === 'review' ? v.reasons : v.scores.map(() => null),
         image,
+        cardType: s.type.profile.id,
       });
     } finally {
       saving.current = false;
@@ -233,14 +250,18 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
     }
     setDesk(r.value);
     const undecided = v.scores.filter((x) => x === null).length;
+    const words = undecided
+      ? i18next.t('scan.toReview', { number: s.id.number, lap: s.id.lap, count: undecided })
+      : i18next.t('scan.saved', {
+          number: s.id.number,
+          lap: s.id.lap,
+          scores: v.scores.join(' '),
+        });
+    // With more than one card type, say which this card was read as.
     setLast(
-      undecided
-        ? i18next.t('scan.toReview', { number: s.id.number, lap: s.id.lap, count: undecided })
-        : i18next.t('scan.saved', {
-            number: s.id.number,
-            lap: s.id.lap,
-            scores: v.scores.join(' '),
-          }),
+      r.value.cardTypes.length > 1
+        ? `${words} ${i18next.t('scan.readAs', { name: s.type.profile.name })}`
+        : words,
     );
     beep(undecided === 0);
     setShown(null);
@@ -252,9 +273,9 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
 
   /** A card read (found by itself, or from its corners): who it's for, then save or show it. */
   const take = useCallback(
-    (card: CardReading, got: { frame: RgbaImage; canvas: HTMLCanvasElement }) => {
+    ({ card, type }: TypedReading, got: { frame: RgbaImage; canvas: HTMLCanvasElement }) => {
       const current = deskRef.current;
-      if (!current || !profile) return;
+      if (!current) return;
       const label = readLabel(got.frame, card.pose);
       let id = fromLabel(label, event.setup.event.code);
       if (!id) {
@@ -268,8 +289,9 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
         const day = current.days.length > 1 ? todayDay(current) : 1;
         id = { number: n, day, lap: nextLap(rider, day, current.cards), from: 'typed' };
       }
-      const v = verdict(card, id, current.riders, current.cards, profile);
-      const shownNow: Shown = { id, card, verdict: v, image: null };
+      // A taught or imported card type's readings are always confirmed by a person.
+      const v = verdict(card, id, current.riders, current.cards, type.profile);
+      const shownNow: Shown = { id, card, type, verdict: v, image: null };
       if (v.kind === 'problem') {
         setShown(shownNow);
         setStatus(v.message);
@@ -293,7 +315,7 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
         0.85,
       );
     },
-    [event.setup.event.code, profile, save],
+    [event.setup.event.code, save],
   );
 
   // The reading loop.
@@ -306,7 +328,8 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
         const got = grab();
         const current = deskRef.current;
         if (!current) return;
-        if (!profile || !reader) {
+        if (!types) return;
+        if (types.length === 0) {
           setStatus(i18next.t('scan.cantReadCard'));
           return;
         }
@@ -315,8 +338,10 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
           if (!waitingForLift.current) setStatus(i18next.t('scan.markCornersPrompt'));
           return;
         }
-        const r = got ? readCard(got.frame, reader) : ({ ok: false, reason: 'NO_CARD' } as const);
-        const card = r.ok ? r.card : null;
+        const r = got
+          ? readAsAccepted(got.frame, types)
+          : ({ ok: false, reason: 'NO_CARD' } as const);
+        const card = r.ok ? r.reading.card : null;
         if (waitingForLift.current) {
           if (!card) {
             waitingForLift.current = false;
@@ -340,17 +365,17 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
           );
           return;
         }
-        if (!gate.current.push(r.card)) {
+        if (!gate.current.push(r.reading.card)) {
           setStatus(i18next.t('scan.reading'));
           return;
         }
-        if (got) take(r.card, got);
+        if (got) take(r.reading, got);
       } finally {
         busy.current = false;
       }
     }, EVERY_MS);
     return () => clearInterval(timer);
-  }, [source, grab, take, profile, reader, cornersOnly]);
+  }, [source, grab, take, types, cornersOnly]);
 
   // Enter sends a card that needs a look to review; Esc reads it again.
   useEffect(() => {
@@ -385,8 +410,8 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
 
   function cornersMarked(c: CardCorners) {
     const s = still;
-    if (!s || !profile || !reader) return;
-    const r = readCardFromCorners(s.frame, c, profile, reader);
+    if (!s || !types) return;
+    const r = readCornersAsAccepted(s.frame, c, types);
     if (!r.ok) {
       beep(false);
       setStatus(i18next.t('scan.cornersDontFit'));
@@ -395,7 +420,7 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
     setStill(null);
     waitingForLift.current = false;
     gate.current.reset();
-    take(r.card, s);
+    take(r.reading, s);
   }
 
   function cancelCorners() {
@@ -431,14 +456,19 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
       values[(i * 7 + lap) % values.length] ?? 0,
     ]);
     if (unclear && punches[2]) punches[2] = [values[0] ?? 0, values[1] ?? 1];
-    const frame = syntheticCard({
-      punches,
-      label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap)),
-      width: 640,
-      height: 900,
-      columnWidth: 36,
-      angle: 4,
-    });
+    // Drawn as the event's default card type, when it has a black column as the drawn card does.
+    const first = types?.[0];
+    const frame = syntheticCard(
+      {
+        punches,
+        label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap)),
+        width: 640,
+        height: 900,
+        columnWidth: 36,
+        angle: 4,
+      },
+      ...(first?.profile.locator === 'black-column' ? [first.reader] : []),
+    );
     practice.current = frame;
     const canvas = document.createElement('canvas');
     canvas.width = frame.width;
@@ -601,6 +631,7 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
                 {t('scan.lapLine', { name: riderName(desk, shown.id.number), lap: shown.id.lap })}
                 {shown.id.from === 'typed' ? t('scan.typed') : ''}
               </Text>
+              {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
               <Group gap={6} mt="sm">
                 {shown.card.rows
                   .slice(

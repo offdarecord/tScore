@@ -5,8 +5,12 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import {
+  acceptedCardTypes,
   cardProfile,
+  cardScoreValues,
   classesFromSetup,
+  defaultCardType,
+  validateEventSetup,
   CLUB_MAX,
   MACHINE_MAX,
   NAME_MAX,
@@ -42,6 +46,7 @@ import { t } from './i18n';
 import type {
   AppError,
   CardDesk,
+  DeskCardType,
   DecideScores,
   ReviewItem,
   SaveScan,
@@ -97,6 +102,34 @@ const PENALTY_REASONS: readonly PenaltyReason[] = [
 
 const isWhole = (n: unknown, min = 1): n is number => Number.isInteger(n) && (n as number) >= min;
 
+/**
+ * The card types an event accepts (#150), the default first, as this laptop knows them. A type
+ * set up on another laptop and not imported here is listed with onLaptop false.
+ */
+function deskCardTypes(setup: EventSetup): DeskCardType[] {
+  const values = scoringFromSetup(setup).scoreValues;
+  const known = cardProfileShelf().profiles();
+  const preferred = defaultCardType(setup.event);
+  const ids = acceptedCardTypes(setup.event);
+  const ordered = [preferred, ...ids.filter((id) => id !== preferred)];
+  return ordered.map((id) => {
+    const p = cardProfile(id, known);
+    return {
+      id,
+      name: p?.name ?? id,
+      rows: p?.rows ?? null,
+      scoreValues: cardScoreValues(p, values),
+      onLaptop: !!p,
+    };
+  });
+}
+
+/** A setup's card types checked against this laptop's: every accepted type must fit each class. */
+function checkCardTypes(setup: EventSetup): void {
+  const r = validateEventSetup(setup, cardProfileShelf().profiles());
+  if (!r.ok) throw new SetupError(r.issues);
+}
+
 function cardDesk(store: EventStore): CardDesk {
   const classes = new Map(classesFromSetup(store.setup).map((c) => [c.name, c]));
   const riders: DeskRider[] = store.entries().map((e) => {
@@ -105,9 +138,13 @@ function cardDesk(store: EventStore): CardDesk {
     for (const d of cls?.days ?? []) rides[d.day] = { sections: d.sections, laps: d.laps };
     return { ...rider(e), rides };
   });
+  const cardTypes = deskCardTypes(store.setup);
   return {
     riders,
-    cards: store.cardLog(),
+    cards: store.cardLog().map(({ cardProfile: type, ...c }) => ({
+      ...c,
+      ...(type !== undefined && { cardType: type }),
+    })),
     penalties: store.penaltyList().map((p) => ({
       id: p.id,
       number: p.number,
@@ -119,8 +156,8 @@ function cardDesk(store: EventStore): CardDesk {
       ...(p.lap !== undefined && { lap: p.lap }),
     })),
     scoreValues: scoringFromSetup(store.setup).scoreValues,
-    cardRows:
-      cardProfile(store.setup.event.card_profile, cardProfileShelf().profiles())?.rows ?? 16,
+    cardRows: cardTypes[0]?.rows ?? 16,
+    cardTypes,
     days: store.setup.days.map((d) => ({ day: d.day, ...(d.date ? { date: d.date } : {}) })),
   };
 }
@@ -172,8 +209,12 @@ function checkRules(rules: SeriesRules): void {
 function reviewItems(store: EventStore): ReviewItem[] {
   const riders = new Map(ridersOf(store).map((r) => [r.number, r]));
   const current = new Map(store.cardLog().map((c) => [`${c.number}/${c.day}/${c.lap}`, c.scores]));
+  const types = deskCardTypes(store.setup);
+  const values = scoringFromSetup(store.setup).scoreValues;
   return store.reviewCards().map((c) => {
     const r = riders.get(c.number);
+    // The card type it was read as; the event's default for a card saved before #150.
+    const type = types.find((x) => x.id === c.cardProfile) ?? (c.cardProfile ? null : types[0]);
     return {
       number: c.number,
       day: c.day,
@@ -184,6 +225,12 @@ function reviewItems(store: EventStore): ReviewItem[] {
       receivedAt: c.receivedAt,
       scores: current.get(`${c.number}/${c.day}/${c.lap}`) ?? [],
       sections: c.sections,
+      cardType: type
+        ? { id: type.id, name: type.name }
+        : c.cardProfile
+          ? { id: c.cardProfile, name: c.cardProfile }
+          : null,
+      scoreValues: type?.scoreValues ?? values,
     };
   });
 }
@@ -348,6 +395,7 @@ export const eventHandlers = {
 
   create(setup: EventSetup): Outcome<OpenEvent> {
     return attempt('creating the event', () => {
+      checkCardTypes(setup);
       const store = events().create(setup);
       log.info('event created', { eventId: store.eventId, folder: store.folder });
       return describe(store);
@@ -552,6 +600,7 @@ export const eventHandlers = {
 
   updateSetup(setup: EventSetup): Outcome<OpenEvent> {
     return attempt('saving the event setup', () => {
+      checkCardTypes(setup);
       const store = events().updateSetup(setup);
       log.info('event setup saved', { eventId: store.eventId });
       rememberClubLogo(store);
@@ -847,6 +896,12 @@ export const eventHandlers = {
         Array.isArray(xs)
           ? xs.map((x) => (typeof x === 'number' && x >= 0 && x <= 1 ? x : null))
           : [];
+      // The card type it was read as: only one the event accepts.
+      const cardType =
+        typeof scan.cardType === 'string' &&
+        acceptedCardTypes(store.setup.event).includes(scan.cardType)
+          ? scan.cardType
+          : undefined;
       const stampNow = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
       const name = `${scan.number}-${scan.day}-${scan.lap}-${stampNow}.jpg`;
       const imagePath = `cards/${name}`;
@@ -860,6 +915,7 @@ export const eventHandlers = {
         confidence: nums(scan.confidence),
         reasons: words(scan.reasons),
         imagePath,
+        ...(cardType !== undefined && { cardProfile: cardType }),
       });
       const undecided = scan.scores.filter((s) => s === null).length;
       log.info('card scanned', {

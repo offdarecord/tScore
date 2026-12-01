@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  CARD_PROFILES,
   CLUB_MAX,
   MACHINE_MAX,
   NAME_MAX,
@@ -86,6 +87,8 @@ export interface RecordCard {
   readonly reasons?: readonly (string | null)[];
   /** The card photo, relative to the event folder (e.g. `cards/12-1-2.jpg`). */
   readonly imagePath?: string;
+  /** The card type it was read as (a card profile id, #150), when scanned. */
+  readonly cardProfile?: string;
   /**
    * When the desk got the card (ISO 8601). Defaults to now; the desk changes it only for a card
    * handed in earlier. Lap times are worked out from it.
@@ -113,6 +116,8 @@ export interface CardSummary {
   readonly source: ScoreSource;
   /** Any score changed since. */
   readonly edited: boolean;
+  /** The card type it was read as, when scanned (#150). */
+  readonly cardProfile?: string;
 }
 
 /** A scanned card with sections still to decide (the review queue). */
@@ -122,6 +127,8 @@ export interface ReviewCard {
   readonly lap: number;
   /** The card photo, relative to the event folder. */
   readonly imagePath: string | null;
+  /** The card type it was read as (#150); null when not known (the event's default). */
+  readonly cardProfile: string | null;
   readonly receivedAt: string;
   readonly sections: readonly { readonly section: number; readonly reason: string | null }[];
 }
@@ -542,7 +549,7 @@ export class EventStore {
         this.#db
           .prepare(
             `INSERT INTO card (id, number, day, lap, image_path, station_id, operator, created_at,
-               received_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               received_at, card_profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .run(
             cardId,
@@ -554,6 +561,7 @@ export class EventStore {
             this.#ctx.operator ?? null,
             now,
             receivedAt,
+            card.cardProfile ?? null,
           );
       } catch (err) {
         if (String(err).includes('UNIQUE')) {
@@ -590,6 +598,7 @@ export class EventStore {
         scores: card.scores,
         source: card.source,
         ...(receivedAt !== now && { receivedAt }),
+        ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
       });
     });
     return cardId;
@@ -602,8 +611,8 @@ export class EventStore {
   reviewCards(): ReviewCard[] {
     const rows = this.#db
       .prepare(
-        `SELECT c.number, c.day, c.lap, c.image_path, coalesce(c.received_at, c.created_at) AS received_at,
-                s.section, s.reason
+        `SELECT c.number, c.day, c.lap, c.image_path, c.card_profile,
+                coalesce(c.received_at, c.created_at) AS received_at, s.section, s.reason
            FROM card c JOIN score_version s ON s.card_id = c.id
           WHERE s.superseded_by IS NULL AND s.value IS NULL
           ORDER BY c.rowid, s.section`,
@@ -613,6 +622,7 @@ export class EventStore {
       day: number;
       lap: number;
       image_path: string | null;
+      card_profile: string | null;
       received_at: string;
       section: number;
       reason: string | null;
@@ -630,6 +640,7 @@ export class EventStore {
           day: r.day,
           lap: r.lap,
           imagePath: r.image_path,
+          cardProfile: r.card_profile,
           receivedAt: r.received_at,
           sections: [],
         };
@@ -725,7 +736,7 @@ export class EventStore {
     const rows = this.#db
       .prepare(
         `SELECT c.id, c.number, c.day, c.lap, coalesce(c.received_at, c.created_at) AS received_at,
-                s.section, s.value, s.superseded_by,
+                c.card_profile, s.section, s.value, s.superseded_by,
                 (SELECT f.source FROM score_version f WHERE f.card_id = c.id
                   ORDER BY f.rowid LIMIT 1) AS first_source
            FROM card c JOIN score_version s ON s.card_id = c.id
@@ -737,6 +748,7 @@ export class EventStore {
       day: number;
       lap: number;
       received_at: string;
+      card_profile: string | null;
       section: number;
       value: number | null;
       superseded_by: string | null;
@@ -764,6 +776,7 @@ export class EventStore {
       receivedAt: first.received_at,
       source: first.first_source,
       edited,
+      ...(first.card_profile !== null && { cardProfile: first.card_profile }),
     }));
   }
 
@@ -1417,7 +1430,9 @@ function toEntry(r: EntryRow, penalties: PenaltyInput[] | undefined): EntryInput
 }
 
 function checkSetup(setup: unknown): EventSetup {
-  const r = validateEventSetup(setup);
+  // An event may accept card types taught or imported on another laptop (#150): the event file
+  // stays valid wherever it's opened, and the desk is told when one isn't on this laptop.
+  const r = validateEventSetup(setup, CARD_PROFILES);
   if (!r.ok) throw new SetupError(r.issues);
   return r.value;
 }

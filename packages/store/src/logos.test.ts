@@ -108,6 +108,7 @@ describe('the club logo (#111)', () => {
       INSERT INTO logo_old SELECT * FROM logo;
       DROP TABLE logo;
       ALTER TABLE logo_old RENAME TO logo;
+      ALTER TABLE card DROP COLUMN card_profile;
       PRAGMA user_version = 7;
     `);
     db.close();

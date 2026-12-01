@@ -89,9 +89,16 @@ export interface Event {
    */
   first_rider_number?: number;
   /**
-   * Scorecard design used at this event (a card profile id, e.g. regional-16).
+   * The event's default card type (a card profile id, e.g. regional-16): the one used when a card matches two accepted card types equally, and on Manual entry until another is chosen.
    */
   card_profile?: string;
+  /**
+   * Every card type this event accepts (card profile ids), when observers may use more than one card stock. The scan desk reads each card as the accepted type its layout matches. Omit to accept only card_profile, which must be one of these when both are given.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  card_profiles?: string[];
 }
 /**
  * Scoring rules. Omit to use the default ruleset.

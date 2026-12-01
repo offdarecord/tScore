@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.8.2](https://github.com/offdarecord/tScore/compare/v0.8.1...v0.8.2) (2026-12-01)
+
+
+### Added
+
+* a magnifier when clicking a card's corners ([#182](https://github.com/offdarecord/tScore/issues/182)) ([1f3a0e3](https://github.com/offdarecord/tScore/commit/1f3a0e3c2343d868bd1428580832d2d92f31f309))
+* make DNF and DNS riders stand out on the Riders screen ([#172](https://github.com/offdarecord/tScore/issues/172)) ([de382ad](https://github.com/offdarecord/tScore/commit/de382ad638008d3bb25c9fe030e1ccd00dd2370b))
+* pick a rider from the match list with the arrow keys ([#171](https://github.com/offdarecord/tScore/issues/171)) ([d5a4fea](https://github.com/offdarecord/tScore/commit/d5a4fea8ff0d8e193517ca77b8b24b00c1cfb551))
+* set up a new card type from one photo of a blank card ([#190](https://github.com/offdarecord/tScore/issues/190)) ([f08fba7](https://github.com/offdarecord/tScore/commit/f08fba726c1bd86617a5d2abca4d81ff9023059d))
+* taught and imported card types can be used at the scan desk, several per event ([#188](https://github.com/offdarecord/tScore/issues/188)) ([4504e51](https://github.com/offdarecord/tScore/commit/4504e514f6ff0d5f99fa7db858302bfca52c916b))
+* the Test trial kit comes with observers and officials filled in ([#170](https://github.com/offdarecord/tScore/issues/170)) ([7183f5a](https://github.com/offdarecord/tScore/commit/7183f5a4c9074a62302a55fd86cba2289b786523))
+
+
+### Fixed
+
+* find a black column whose section numbers are large ([#184](https://github.com/offdarecord/tScore/issues/184)) ([ada659d](https://github.com/offdarecord/tScore/commit/ada659d49a37becb6b8fc01ff67f07000c6ee584))
+* keep live event files out of OneDrive and other synced folders ([#176](https://github.com/offdarecord/tScore/issues/176)) ([23f6bed](https://github.com/offdarecord/tScore/commit/23f6bedb7b66a9dff6e98c76619cd6fb4aa7a63b))
+* line the teach-a-card guides up on the card, and warn when they don't ([#185](https://github.com/offdarecord/tScore/issues/185)) ([6941a38](https://github.com/offdarecord/tScore/commit/6941a384393e5634b30ccc515168253f5b27a9c2))
+* live scores class tabs switch class, and every page fits the screen ([#175](https://github.com/offdarecord/tScore/issues/175)) ([19a21d3](https://github.com/offdarecord/tScore/commit/19a21d3621e66ffc35bd4526fe044378044eb8c8))
+* make adding marked cards a straight path, and keep taking one out on step 7 ([#183](https://github.com/offdarecord/tScore/issues/183)) ([bcc552c](https://github.com/offdarecord/tScore/commit/bcc552cd65a8d5b860f89da1ad95a17facd4386e))
+* make the All events back button look and sit the same on every screen ([#173](https://github.com/offdarecord/tScore/issues/173)) ([89407f2](https://github.com/offdarecord/tScore/commit/89407f21ad986530dff2133ce066cc14ec7efd54))
+
 ## [0.8.1](https://github.com/offdarecord/tScore/compare/v0.8.0...v0.8.1) (2026-11-27)
 
 

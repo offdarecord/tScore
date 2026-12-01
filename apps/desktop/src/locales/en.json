@@ -563,7 +563,15 @@
     "cornersHelp": "Click each corner in turn, starting top-left and going round clockwise. Or move the cross with the arrow keys (hold Shift for small steps) and press Enter at each corner. A magnifier shows the picture close up. Ctrl (Cmd on a Mac) with an arrow moves the last corner by one pixel. Backspace takes the last corner back; Esc stops.",
     "undoCorner": "Take the last corner back (Backspace)",
     "cancelCorners": "Stop marking (Esc)",
-    "cornersDontFit": "Those corners don't fit this card. Mark them again, starting top-left."
+    "cornersDontFit": "Those corners don't fit this card. Mark them again, starting top-left.",
+    "unknownTitle": "A card tScore doesn't recognise",
+    "unknownBody": "This card has a black section column, but it isn't one of the card types this event accepts. If it's a new card type, set it up from one photo of a blank card, then tick it under Card types in Event setup.",
+    "unknownSetUp": "Add a card type from one photo…",
+    "notNow": "Not now",
+    "trustTitle": "Trust {{name}}?",
+    "trustBody": "The last {{count}} cards of this type were each confirmed with no change, every row read clearly. Trust it to save clear cards by itself on this laptop? Cards with an unclear row still go to the Review queue.",
+    "trustIt": "Trust it",
+    "trusted": "{{name}} is now trusted on this laptop: its clear cards save by themselves."
   },
   "review": {
     "noPunch": "No hole found",
@@ -1018,7 +1026,10 @@
     "shareNamed": "Share {{name}}…",
     "updated": "Updated {{name}}. tScore suggests each reading and a person confirms every card.",
     "teach": "Teach a card…",
-    "teachIntro": "Is your club's card not here? Teach tScore your card in about ten minutes: photograph a blank card and a few marked ones, and say what they hold."
+    "teachIntro": "Is your club's card not here? Teach tScore your card in about ten minutes: photograph a blank card and a few marked ones, and say what they hold.",
+    "photoTitle": "Add a card type from one photo",
+    "photo": "Add a card type from one photo…",
+    "photoIntro": "The quickest way: show tScore one blank card. It reads the rows and score boxes from the print, and you check them on one screen. If it can't, Teach a card takes over with what it found."
   },
   "missingCardType": {
     "title_one": "This event's card type isn't on this laptop",
@@ -1206,7 +1217,17 @@
     "savedReplaced": "Replaced {{name}}. tScore suggests each reading and a person confirms every card.",
     "shareIntro": "Share it with the tScore maintainers, so a later release builds your card in for every club: save the file and email it to them.",
     "share": "Share with the maintainers…",
-    "done": "Back to card types"
+    "done": "Back to card types",
+    "fromPhoto": "From the photo of the blank card",
+    "notQuite": "Teach a card has opened with what tScore found on the blank card. Check each step and change what isn’t right.",
+    "incomplete": "The card type wasn't saved: {{what}} is missing.",
+    "missing": {
+      "blank": "the blank card's picture (step 1)",
+      "columns": "the rows and score columns (step 4)",
+      "cards": "the marked cards' reading settings (steps 7 and 8)",
+      "name": "its name (step 9)"
+    },
+    "pictureFailed": "The card type wasn't saved: the blank card's picture couldn't be turned into a file to keep with it."
   },
   "shareCard": {
     "title": "Share {{name}}",
@@ -1529,5 +1550,48 @@
     "STORE_DAMAGED": "The event file failed its integrity check ({{detail}}). Restore it from a backup.",
     "STORE_MOVE_WHILE_OPEN": "Close the event first, then move the events.",
     "STORE_EVENTS_NOT_MOVED": "The events weren't moved ({{detail}}). Nothing was changed: they're all still in {{from}}."
+  },
+  "photo": {
+    "title": "Add a card type from one photo",
+    "intro": "Lay a blank card on the black mat, header at the top, and take a picture of it. tScore reads the layout from the print: the rows, the score boxes and the card’s size.",
+    "take": "Take a picture of the blank card",
+    "draw": "Practise with a drawn card",
+    "reading": "Reading the card's layout…",
+    "found": "tScore found the card's layout. Check it against the picture.",
+    "summary": "{{rows}} sections · scores {{scores}} · {{style}}. Is this right?",
+    "styleWord": {
+      "punch": "punched",
+      "pen-hole": "pen holes",
+      "ink": "inked"
+    },
+    "size": "The card is about {{width}} × {{height}} mm.",
+    "pictureAlt": "The blank card with the rows and score boxes tScore found drawn on it",
+    "name": "Card type name",
+    "defaultName": "Club card, {{rows}} sections",
+    "scores": "Scores, left to right",
+    "scoreOf": "Score for box {{n}}",
+    "notPattern": "The score boxes don't match the regional card's (0 1 | 2 3 5), so these scores are a guess. Check each one.",
+    "marking": "How observers mark a score",
+    "corrections": "How observers correct a mistake",
+    "yes": "Yes, save it",
+    "notQuite": "Not quite",
+    "again": "Take another picture",
+    "sameScore": "Two boxes have the same score, or a score isn’t a whole number from 0 to 99. Give each box its own score.",
+    "noName": "Type a name for the card type.",
+    "saved": "Saved {{name}}. A person confirms every card it reads at the scan desk; after {{count}} cards in a row confirmed with no change, tScore offers to trust it.",
+    "savedReplaced": "Saved {{name}}, replacing the card type of that name. A person confirms every card it reads at the scan desk; after {{count}} cards in a row confirmed with no change, tScore offers to trust it.",
+    "assisted": "A card type set up this way is read with help: a person confirms every card it reads.",
+    "share": "Share with the maintainers…",
+    "done": "Done",
+    "problem": {
+      "NO_CARD": "tScore can't see a card in the picture. Lay the card on the black mat, all of it in view, and take the picture again.",
+      "CARD_CUT_OFF": "Part of the card is out of the picture. Move it to the middle of the mat and take the picture again.",
+      "TOO_SMALL": "The card is too small in the picture. Move the camera closer, or zoom in, and take the picture again.",
+      "TILTED": "The card is turned too far. Lay it upright, header at the top, and take the picture again.",
+      "NO_COLUMN": "This card has no black section column, so tScore can't read its layout from one photo. Teach a card has opened with the card's corners found: describe the card there.",
+      "NO_ROWS": "tScore found the black column but couldn't count the card's rows from the photo. Teach a card has opened with what it found: check each step.",
+      "NO_SCORES": "tScore found the card's rows but not its score boxes. Teach a card has opened with the rows filled in: set the score boxes on step 4."
+    },
+    "backToScanDesk": "Scan desk"
   }
 }

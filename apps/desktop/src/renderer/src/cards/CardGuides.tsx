@@ -363,3 +363,79 @@ export function ReadCardView(props: {
     </svg>
   );
 }
+
+/**
+ * A blank card with the layout tScore found on it drawn over it (#186): each row's lines, a
+ * circle on every score box, and each box's score above its column.
+ */
+export function FoundLayoutView(props: {
+  url: string;
+  card: CardSize;
+  rows: number;
+  grid: TeachGrid;
+  columns: readonly TeachColumn[];
+  cellMm: number;
+  label: string;
+}) {
+  const { card, rows, grid, columns, cellMm } = props;
+  const W = card.width_mm;
+  const H = card.height_mm;
+  const y = (mm: number) => H - mm;
+  const line = Math.max(W, H) / 500;
+  const top = grid.origin_y_mm + rows * grid.row_mm;
+  const shown = Math.min(MAX_HEIGHT, H * PX_PER_MM);
+  const knob = Math.max(W, H) / 70;
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={props.label}
+      width={(W * shown) / H}
+      height={shown}
+      style={{ display: 'block', flex: 'none', background: '#000' }}
+    >
+      <image href={props.url} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
+      {Array.from({ length: rows + 1 }, (_, k) => grid.origin_y_mm + k * grid.row_mm).map(
+        (mm, k) => (
+          <line
+            key={k}
+            x1={0}
+            x2={W}
+            y1={y(mm)}
+            y2={y(mm)}
+            stroke={ROW}
+            strokeWidth={line}
+            strokeOpacity={0.7}
+          />
+        ),
+      )}
+      {columns.map((c, i) => (
+        <g key={i}>
+          {Array.from({ length: rows }, (_, k) => (
+            <circle
+              key={k}
+              cx={c.x_mm}
+              cy={y(grid.origin_y_mm + (k + 0.5) * grid.row_mm)}
+              r={cellMm}
+              fill="none"
+              stroke={CELL}
+              strokeWidth={line * 1.5}
+            />
+          ))}
+          <circle cx={c.x_mm} cy={y(top) - knob * 1.6} r={knob} fill={COLUMN} />
+          <text
+            x={c.x_mm}
+            y={y(top) - knob * 1.6}
+            dy="0.35em"
+            fontSize={knob * 1.3}
+            fill="#000"
+            textAnchor="middle"
+            fontWeight={700}
+          >
+            {c.score}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}

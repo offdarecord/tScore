@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppInfo, OpenEvent } from '../../shared/ipc';
 import { CardTypes } from './cards/CardTypes';
-import { TeachCard } from './cards/TeachCard';
+import { CardFromPhoto } from './cards/CardFromPhoto';
+import { TeachCard, type TeachStart } from './cards/TeachCard';
 import { ColorSchemeSwitch } from './ColorSchemeSwitch';
 import { EventMain, EventNav, type EventPage } from './EventShell';
 import { today } from './format';
@@ -25,7 +26,9 @@ type Screen =
   | { kind: 'new' }
   | { kind: 'series' }
   | { kind: 'cardTypes' }
-  | { kind: 'teachCard' }
+  | { kind: 'teachCard'; start?: TeachStart; back?: Screen }
+  /** A card type from one photo (#186); back to Card types, or to the event it was offered from. */
+  | { kind: 'cardFromPhoto'; back?: Screen }
   | { kind: 'manage'; preselect?: string[]; action?: ManageAction }
   | { kind: 'event'; event: OpenEvent; page: EventPage };
 
@@ -64,7 +67,9 @@ const screenName = (s: Screen) =>
             ? 'Card types'
             : s.kind === 'teachCard'
               ? 'Teach a card'
-              : SCREEN_NAMES[s.page.name];
+              : s.kind === 'cardFromPhoto'
+                ? 'Card type from a photo'
+                : SCREEN_NAMES[s.page.name];
 
 /** The guide page for the screen in front of the desk. */
 function topicFor(screen: Screen): HelpTopicName {
@@ -74,6 +79,7 @@ function topicFor(screen: Screen): HelpTopicName {
   if (screen.kind === 'manage') return 'home';
   if (screen.kind === 'cardTypes') return 'cardTypes';
   if (screen.kind === 'teachCard') return 'teachCard';
+  if (screen.kind === 'cardFromPhoto') return 'cardTypes';
   return screen.page.name;
 }
 
@@ -170,10 +176,24 @@ function Shell() {
           <CardTypes
             onBack={() => setScreen({ kind: 'home' })}
             onTeach={() => setScreen({ kind: 'teachCard' })}
+            onPhoto={() => setScreen({ kind: 'cardFromPhoto' })}
           />
         )}
         {screen.kind === 'teachCard' && (
-          <TeachCard onBack={() => setScreen({ kind: 'cardTypes' })} />
+          <TeachCard
+            key={screen.start ? 'from-photo' : 'new'}
+            onBack={() => setScreen(screen.back ?? { kind: 'cardTypes' })}
+            {...(screen.start && { start: screen.start })}
+          />
+        )}
+        {screen.kind === 'cardFromPhoto' && (
+          <CardFromPhoto
+            onBack={() => setScreen(screen.back ?? { kind: 'cardTypes' })}
+            {...(screen.back?.kind === 'event' && { backTo: t('photo.backToScanDesk') })}
+            onTeach={(start) =>
+              setScreen({ kind: 'teachCard', start, ...(screen.back && { back: screen.back }) })
+            }
+          />
         )}
         {screen.kind === 'manage' && (
           <ManageEvents
@@ -218,6 +238,7 @@ function Shell() {
             page={screen.page}
             onChange={open}
             onNavigate={navigate}
+            onSetUpCard={() => setScreen({ kind: 'cardFromPhoto', back: screen })}
           />
         )}
       </AppShell.Main>

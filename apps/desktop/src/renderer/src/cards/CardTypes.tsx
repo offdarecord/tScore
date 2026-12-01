@@ -21,7 +21,16 @@ import { BackButton } from '../BackButton';
  * a club's own card type can be imported from a `.tscore-card` file, and shared with the
  * maintainers so a later release builds it in.
  */
-export function CardTypes({ onBack, onTeach }: { onBack: () => void; onTeach: () => void }) {
+export function CardTypes({
+  onBack,
+  onTeach,
+  onPhoto,
+}: {
+  onBack: () => void;
+  onTeach: () => void;
+  /** Add a card type from one photo of a blank card (#186): the main route, the wizard its fallback. */
+  onPhoto: () => void;
+}) {
   const [list, setList] = useState<CardProfileInfo[] | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -101,12 +110,26 @@ export function CardTypes({ onBack, onTeach }: { onBack: () => void; onTeach: ()
         )}
       </Paper>
 
+      <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="card-types-photo">
+        <Group justify="space-between" mb="sm">
+          <Title order={3} size="h4" id="card-types-photo">
+            {i18next.t('cardTypes.photoTitle')}
+          </Title>
+          <Button onClick={onPhoto}>{i18next.t('cardTypes.photo')}</Button>
+        </Group>
+        <Text size="sm" c="dimmed">
+          {i18next.t('cardTypes.photoIntro')}
+        </Text>
+      </Paper>
+
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="card-types-teach">
         <Group justify="space-between" mb="sm">
           <Title order={3} size="h4" id="card-types-teach">
             {i18next.t('teach.title')}
           </Title>
-          <Button onClick={onTeach}>{i18next.t('cardTypes.teach')}</Button>
+          <Button variant="default" onClick={onTeach}>
+            {i18next.t('cardTypes.teach')}
+          </Button>
         </Group>
         <Text size="sm" c="dimmed">
           {i18next.t('cardTypes.teachIntro')}

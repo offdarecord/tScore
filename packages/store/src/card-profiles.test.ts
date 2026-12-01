@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CARD_PROFILES, type CardProfile } from '@tscore/core';
+import { CARD_PROFILES, TRUST_RUN, type CardProfile } from '@tscore/core';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { CardProfileShelf, packCardShare, type BlankImage } from './card-profiles.js';
@@ -190,5 +190,44 @@ describe('card profiles on this laptop', () => {
         .filter((k) => !k.builtIn)
         .map((k) => k.profile.id),
     ).toEqual([CLUB_CARD.id]);
+  });
+});
+
+describe('trusting a card type added on this laptop (#186)', () => {
+  it('offers trust only after a full run of clean confirmed cards, and never trusts by itself', () => {
+    const { shelf } = laptop();
+    shelf.save(CLUB_CARD, PNG);
+    for (let n = 1; n < TRUST_RUN; n++)
+      expect(shelf.cardRead(CLUB_CARD.id, true)).toEqual({ run: n, offer: false });
+    expect(shelf.cardRead(CLUB_CARD.id, true)).toEqual({ run: TRUST_RUN, offer: true });
+    // Offered, not trusted: still a person confirms every card.
+    expect(shelf.get(CLUB_CARD.id)?.profile.trust).toBe('assisted');
+    const trusted = shelf.trust(CLUB_CARD.id, '2027-02-06');
+    expect(trusted).toMatchObject({ profile: { trust: 'trusted' }, trustedHere: true });
+    expect(shelf.cardRead(CLUB_CARD.id, true)).toEqual({ run: 0, offer: false });
+  });
+
+  it('starts the run over on a card that needed a look, on Not now, and when saved again', () => {
+    const { shelf } = laptop();
+    shelf.save(CLUB_CARD, PNG);
+    for (let n = 0; n < 5; n++) shelf.cardRead(CLUB_CARD.id, true);
+    expect(shelf.cardRead(CLUB_CARD.id, false)).toEqual({ run: 0, offer: false });
+    for (let n = 0; n < TRUST_RUN; n++) shelf.cardRead(CLUB_CARD.id, true);
+    shelf.notNow(CLUB_CARD.id);
+    expect(code(() => shelf.trust(CLUB_CARD.id, '2027-02-06'))).toBe('CARD_SHARE_BAD_FILE');
+    for (let n = 0; n < TRUST_RUN; n++) shelf.cardRead(CLUB_CARD.id, true);
+    shelf.trust(CLUB_CARD.id, '2027-02-06');
+    shelf.save(CLUB_CARD, PNG);
+    expect(shelf.get(CLUB_CARD.id)?.profile.trust).toBe('assisted');
+  });
+
+  it('never offers to trust a built-in card type, or one the profile rules keep assisted', () => {
+    const { shelf } = laptop();
+    expect(shelf.cardRead('regional-16', true)).toEqual({ run: 0, offer: false });
+    const inked = { ...CLUB_CARD, id: 'example-ink', marking_style: 'ink' as const };
+    shelf.save(inked, null);
+    let last = { run: 0, offer: false };
+    for (let n = 0; n < TRUST_RUN; n++) last = shelf.cardRead(inked.id, true);
+    expect(last).toEqual({ run: TRUST_RUN, offer: false });
   });
 });

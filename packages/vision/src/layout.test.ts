@@ -1,0 +1,175 @@
+import { checkCardProfile } from '@tscore/core';
+import { describe, expect, it } from 'vitest';
+import {
+  COLUMN_MM,
+  proposeScores,
+  profileFromBlank,
+  readBlankLayout,
+  retakePhoto,
+  type BlankLayout,
+} from './layout.js';
+import { readCard, readerProfile, REGIONAL_16, type ReaderProfile } from './reader.js';
+import { REGIONAL_EDGES, syntheticCard, type SyntheticCard } from './synthetic.js';
+import { blankReferenceFromStraight } from './teach.js';
+
+// A new card type from one photo of a blank card (#186). Drawn cards only, never photos.
+
+const FIFTEEN: ReaderProfile = { ...REGIONAL_16, rows: 15 };
+
+/** The edges of a card `height_mm` tall, of the regional design with `rows` rows. */
+function tall(height_mm: number, rows: number) {
+  const above = height_mm / COLUMN_MM - REGIONAL_EDGES.below - (rows + 1) * REGIONAL_16.pitch;
+  return { ...REGIONAL_EDGES, above };
+}
+
+function layoutOf(card: SyntheticCard, profile: ReaderProfile = REGIONAL_16): BlankLayout {
+  const r = readBlankLayout(syntheticCard(card, profile));
+  if (!r.ok) throw new Error(`layout not read: ${r.problem}`);
+  return r.layout;
+}
+
+/** Each column's place across the card, in (true) column widths from the column's centre. */
+const across = (l: BlankLayout) => l.columns.map((c) => (c.x_mm - l.grid.origin_x_mm) / COLUMN_MM);
+
+/** Within 0.06 column widths (about half a millimetre) of where the cells are drawn. */
+function expectNear(found: readonly number[], drawn: readonly number[]) {
+  expect(found).toHaveLength(drawn.length);
+  found.forEach((v, i) => expect(Math.abs(v - (drawn[i] ?? 0))).toBeLessThan(0.06));
+}
+
+describe('a card type from one photo of a blank card', () => {
+  it('reads the 16-row regional card: rows, size, cells and the regional scores', () => {
+    const l = layoutOf({ punches: [] });
+    expect(l.rows).toBe(16);
+    expect(l.card).toEqual({ width_mm: 43, height_mm: 173 });
+    expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
+    expect(l.pattern).toBe(true);
+    expectNear(across(l), REGIONAL_16.cellOffsets);
+    expect(l.straight.width).toBeGreaterThan(0);
+  });
+
+  it('reads a 15-row card whose section numbers fill the column (#178)', () => {
+    for (const placed of [{}, { angle: 9, columnWidth: 60, width: 1000, height: 1300 }]) {
+      const l = layoutOf({ punches: [], digitWidth: 0.8, ...placed }, FIFTEEN);
+      expect(l.rows).toBe(15);
+      expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
+      expectNear(across(l), FIFTEEN.cellOffsets);
+    }
+  }, 60_000);
+
+  it('measures a 150 mm card, 15 or 16 rows', () => {
+    for (const profile of [REGIONAL_16, FIFTEEN]) {
+      const l = layoutOf({ punches: [], edges: tall(150, profile.rows) }, profile);
+      expect(l.rows).toBe(profile.rows);
+      expect(l.card).toEqual({ width_mm: 43, height_mm: 150 });
+      expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
+    }
+  }, 60_000);
+
+  it('finds cells where they are printed, not where the regional card has them', () => {
+    const shifted = { ...REGIONAL_16, cellOffsets: [-1.7, -1.1, 1.05, 1.6, 2.15] };
+    const l = layoutOf(
+      { punches: [], edges: { left: 2.1, right: 2.6, below: 1.6, above: 3 } },
+      shifted,
+    );
+    expectNear(across(l), shifted.cellOffsets);
+    expect(l.card.width_mm).toBe(46);
+  });
+
+  it('copes with a turned card, uneven light, dull paper and camera noise', () => {
+    for (const placed of [
+      { angle: -12, columnWidth: 40 },
+      { angle: 20, columnWidth: 36, width: 900, height: 900 },
+      { shade: 0.5, paper: 200, noise: 18, seed: 7, angle: -6 },
+    ]) {
+      const l = layoutOf({ punches: [], ...placed });
+      expect(l.rows).toBe(16);
+      expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
+      expectNear(across(l), REGIONAL_16.cellOffsets);
+      expect(Math.abs(l.card.height_mm - 173)).toBeLessThanOrEqual(1);
+    }
+  }, 60_000);
+
+  it('makes a profile that reads marked cards of the same design, with no marked cards taught', () => {
+    for (const profile of [REGIONAL_16, FIFTEEN]) {
+      const edges = tall(150, profile.rows);
+      const blank = layoutOf({ punches: [], edges }, profile);
+      const made = profileFromBlank(
+        blank,
+        {
+          id: 'example-150',
+          name: 'Example 150 mm card',
+          columns: blank.columns,
+          marking_style: 'punch',
+          correction_rules: 'inverse-all-but-one',
+        },
+        { drawn: true, date: '2026-12-01' },
+      );
+      expect(checkCardProfile(made)).toMatchObject({ trust: 'assisted', rows: profile.rows });
+      const reader = readerProfile(made);
+      const reference = blankReferenceFromStraight(blank.straight, made, reader);
+      const scores = [0, 1, 2, 3, 3, 0, 0, 1, 5, 3, 2, 0, 1, 0, 0, 2].slice(0, profile.rows);
+      const punches = scores.map((s) => [s]);
+      punches[4] = [0, 1, 2, 5]; // an all-but-one correction: 3
+      const r = readCard(
+        syntheticCard({ punches, edges, angle: 5, columnWidth: 40, seed: 3, noise: 6 }, profile),
+        reader,
+        reference,
+      );
+      if (!r.ok) throw new Error(r.reason);
+      expect(r.card.rows.map((row) => row.value)).toEqual(scores);
+      expect(r.card.rows[4]).toMatchObject({ value: 3, inverse: true });
+    }
+  }, 60_000);
+
+  it("proposes the regional pattern's scores only when the cells match it", () => {
+    expect(proposeScores([-1.5, -1, 1, 1.5, 2])).toEqual({
+      scores: [0, 1, 2, 3, 5],
+      pattern: true,
+    });
+    expect(proposeScores([-1, 1, 1.5, 2])).toEqual({ scores: [0, 1, 2, 3], pattern: false });
+    expect(proposeScores([1, 1.5, 2, 2.5, 3, 3.5])).toMatchObject({ pattern: false });
+  });
+
+  it('says what it found when the layout can’t be read, for Teach a card to start from', () => {
+    // No score cells printed: the rows and size are found, the cells aren't.
+    const bare = readBlankLayout(
+      syntheticCard({ punches: [] }, { ...REGIONAL_16, values: [], cellOffsets: [] }),
+    );
+    expect(bare).toMatchObject({ ok: false, problem: 'NO_SCORES', found: { rows: 16 } });
+    if (!bare.ok) {
+      expect(bare.found.card).toEqual({ width_mm: 43, height_mm: 173 });
+      expect(bare.found.corners).toBeDefined();
+      expect(retakePhoto(bare.problem)).toBe(false);
+    }
+
+    // A plain card with no black column: found by its edges.
+    const width = 600;
+    const height = 800;
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const g = x > 200 && x < 400 && y > 100 && y < 700 ? 235 : 20;
+        data.fill(g, i, i + 3);
+        data[i + 3] = 255;
+      }
+    }
+    const plain = readBlankLayout({ width, height, data });
+    expect(plain).toMatchObject({ ok: false, problem: 'NO_COLUMN' });
+    if (!plain.ok) {
+      const c = plain.found.corners;
+      expect(c).toBeDefined();
+      expect(Math.abs((c?.topLeft.x ?? 0) - 200)).toBeLessThan(6);
+      expect(Math.abs((c?.bottomRight.y ?? 0) - 700)).toBeLessThan(6);
+      expect(retakePhoto(plain.problem)).toBe(false);
+    }
+
+    // No card at all, or a card cut off: take the photo again.
+    const none = readBlankLayout(syntheticCard({ punches: [], at: { x: 5, y: 5 } }));
+    expect(none).toMatchObject({ ok: false, problem: 'NO_CARD' });
+    const cut = readBlankLayout(syntheticCard({ punches: [], at: { x: 0.5, y: 0.12 } }));
+    expect(cut.ok).toBe(false);
+    if (!cut.ok) expect(retakePhoto(cut.problem)).toBe(true);
+  }, 60_000);
+});

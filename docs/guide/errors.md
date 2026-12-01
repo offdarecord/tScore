@@ -308,6 +308,18 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Nothing to do: choose the built-in card type. If its readings look wrong, tell the maintainers.
 
+### TS-CARD-011
+
+**The card type isn't finished.** Something the card type needs is missing, so it was not saved. The message says what is missing.
+
+**What to do:** Go back to the step the message names, fill it in, then save again.
+
+### TS-CARD-012
+
+**The blank card's picture couldn't be kept.** tScore couldn't turn the blank card's picture into a file to keep with the card type, so the card type was not saved.
+
+**What to do:** Choose save again. If it happens again, take the picture of the blank card again, or close tScore, open it again and start the card type again.
+
 ## Results and penalties
 
 ### TS-RES-001

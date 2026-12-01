@@ -79,6 +79,51 @@ describe('reading a regional card', () => {
     }
   }, 60_000);
 
+  it('reads the row count from the card: a 15-row card with the 16-row profile (#186)', () => {
+    const fifteen = { ...REGIONAL_16, rows: 15 };
+    const truth = scores.slice(0, 15);
+    for (const placed of [{}, { digitWidth: 0.8 }, { angle: -7, columnWidth: 50, noise: 8 }]) {
+      const frame = syntheticCard(scored(truth, placed), fifteen);
+      const r = readCard(frame);
+      if (!r.ok) throw new Error(`no card: ${r.reason}`);
+      expect(values(r.card)).toEqual(truth);
+      // Only the profile's own count, when asked.
+      expect(readCard(frame, REGIONAL_16, undefined, { rowsFromCard: false }).ok).toBe(false);
+    }
+  }, 60_000);
+
+  it('never reads a wrong score from cards with fewer rows (the ground rule)', () => {
+    let wrong = 0;
+    let read = 0;
+    for (let seed = 1; seed <= 16; seed++) {
+      let s = seed * 4517;
+      const next = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+      const rows = [13, 14, 15][seed % 3] ?? 15;
+      const truth = Array.from({ length: rows }, () => VALUES[Math.floor(next() * VALUES.length)]!);
+      const r = readCard(
+        syntheticCard(
+          scored(truth, {
+            angle: (next() - 0.5) * 30,
+            columnWidth: 34 + next() * 30,
+            noise: next() * 15,
+            seed,
+            width: 900,
+            height: 1400,
+          }),
+          { ...REGIONAL_16, rows },
+        ),
+      );
+      if (!r.ok) continue;
+      read++;
+      expect(r.card.rows).toHaveLength(rows);
+      r.card.rows.forEach((row, i) => {
+        if (row.value !== null && row.value !== truth[i]) wrong++;
+      });
+    }
+    expect(wrong).toBe(0);
+    expect(read).toBeGreaterThanOrEqual(14);
+  }, 120_000);
+
   it('says why when there is no card, or it is cut off', () => {
     const blank = syntheticCard({ punches: [], at: { x: 5, y: 5 } });
     expect(readCard(blank)).toEqual({ ok: false, reason: 'NO_CARD' });

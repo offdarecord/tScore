@@ -52,7 +52,24 @@ export interface SyntheticCard {
    * (#178).
    */
   readonly digitWidth?: number;
+  /**
+   * Where the card's edges are, in column widths: left and right of the column's centre, below
+   * the grid's bottom and above its top (the header row's top). Unset: the regional card's
+   * (#186: other card sizes).
+   */
+  readonly edges?: CardEdges;
 }
+
+/** A drawn card's edges, in column widths from its grid (see {@link SyntheticCard.edges}). */
+export interface CardEdges {
+  readonly left: number;
+  readonly right: number;
+  readonly below: number;
+  readonly above: number;
+}
+
+/** The regional card's edges: 43 × 173 mm around its grid. */
+export const REGIONAL_EDGES: CardEdges = { left: 1.95, right: 2.45, below: 1.6, above: 4.6 };
 
 const { mat: MAT, ink: INK, line: LINE } = PRINT;
 
@@ -83,7 +100,8 @@ function cardAt(
   const p = profile.pitch;
   const gridTop = (profile.rows + 1) * p; // 16 rows plus the header row
   // The card: from the Total box below the grid to the header area above it.
-  if (v < -1.95 || v > 2.45 || u < -1.6 || u > gridTop + 4.6) return MAT;
+  const e = card.edges ?? REGIONAL_EDGES;
+  if (v < -e.left || v > e.right || u < -e.below || u > gridTop + e.above) return MAT;
   // The label's QR, about 3.4 column widths square, with a white quiet zone.
   if (card.label && u > gridTop + 0.4 && u < gridTop + 4.4 && v > -1.7 && v < 2.3) {
     const n = card.label.length;

@@ -153,7 +153,7 @@ export function lookForColumnOnBlank(frame: RgbaImage, rows: number): BlankColum
   let seen = false;
   for (const pitch of PITCHES) {
     const reader: ReaderProfile = { ...REGIONAL_16, id: 'teach', rows, pitch };
-    const r = readCard(frame, reader);
+    const r = readCard(frame, reader, undefined, { rowsFromCard: false });
     if (r.ok) return { pose: r.card.pose };
     if (r.reason === 'UNSURE' || r.reason === 'TOO_SMALL' || r.reason === 'TILTED') seen = true;
   }
@@ -479,7 +479,7 @@ export function readTeachCard(
   const reader = readerProfile(profile);
   if (corners) return readCardFromCorners(frame, corners, profile, reader, reference);
   if (profile.locator === 'manual-corners') return { ok: false, reason: 'NO_CARD' };
-  return readCard(frame, reader, reference);
+  return readCard(frame, reader, reference, { rowsFromCard: false });
 }
 
 /**

@@ -80,17 +80,21 @@ export type Verdict =
     }
   | { readonly kind: 'problem'; readonly message: string };
 
+/** The reason given for a section the card has no row for. */
+export const NO_ROW = 'NO_ROW';
+
 /**
  * What to do with a steady reading for a rider: save it straight away only when every section
  * the class rides is read clearly, nothing is punched past them (architecture §5.4), and the
- * card's profile is trusted (#105). An assisted profile's cards are always confirmed by a person.
+ * card's profile is trusted (#105). An assisted profile's cards are always confirmed by a person,
+ * and so is a card read with another number of rows than its profile has (#186).
  */
 export function verdict(
   card: CardReading,
   id: Identity,
   riders: readonly DeskRider[],
   cards: readonly CardRow[],
-  profile: Pick<CardProfile, 'trust'>,
+  profile: Pick<CardProfile, 'trust'> & Partial<Pick<CardProfile, 'rows'>>,
 ): Verdict {
   const rider = riders.find((r) => r.number === id.number);
   if (!rider)
@@ -120,8 +124,13 @@ export function verdict(
     .slice(ride.sections)
     .filter((r) => r.punched.some(Boolean))
     .map((r) => r.section);
-  const clear = active.every((r) => r.value !== null && !r.flag);
-  if (clear && extraRows.length === 0 && canAutoAccept(profile)) {
+  // A card with fewer rows than the class rides (#186): the sections it hasn't got are left to
+  // a person, never scored.
+  const missing = Math.max(0, ride.sections - active.length);
+  const clear = missing === 0 && active.every((r) => r.value !== null && !r.flag);
+  // A card read with another row count than its profile's (#186) is always confirmed.
+  const sameRows = profile.rows === undefined || card.rows.length === profile.rows;
+  if (clear && extraRows.length === 0 && sameRows && canAutoAccept(profile)) {
     return {
       kind: 'save',
       scores: active.map((r) => r.value ?? 0),
@@ -129,11 +138,12 @@ export function verdict(
       inverse: active.filter((r) => r.inverse).map((r) => r.section),
     };
   }
+  const none = Array.from({ length: missing }, () => null);
   return {
     kind: 'review',
-    scores: active.map((r) => (r.flag ? null : r.value)),
-    confidence: active.map((r) => r.margin),
-    reasons: active.map((r) => r.flag ?? null),
+    scores: [...active.map((r) => (r.flag ? null : r.value)), ...none],
+    confidence: [...active.map((r) => r.margin), ...none],
+    reasons: [...active.map((r) => r.flag ?? null), ...none.map(() => NO_ROW)],
     extraRows,
     confirm: clear && extraRows.length === 0,
   };

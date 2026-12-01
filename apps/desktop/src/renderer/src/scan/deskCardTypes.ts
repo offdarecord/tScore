@@ -24,6 +24,8 @@ import {
 /** A card type the desk can read: its profile, the reader's view of it, and its blank card. */
 export interface DeskReader {
   readonly profile: CardProfile;
+  /** Shipped with tScore. Otherwise added on this laptop, and assisted until trusted here. */
+  readonly builtIn: boolean;
   readonly reader: ReaderProfile;
   readonly reference: BlankReference;
 }
@@ -38,7 +40,8 @@ export type TypedResult =
   { readonly ok: true; readonly reading: TypedReading } | Extract<ReadResult, { ok: false }>;
 
 /**
- * The desk's view of a card type. A type taught or imported on a laptop is always assisted,
+ * The desk's view of a card type. A type taught or imported on a laptop is assisted (unless the
+ * desk chose to trust it here after a run of confirmed cards, #186),
  * whatever its file says: a person confirms every card read with it. Its cells are read against
  * its blank card when it has one (`blank`, the straightened picture kept with it); a built-in
  * type against its drawn blank. Null when the camera can't read this type.
@@ -47,8 +50,10 @@ export function deskReader(
   profile: CardProfile,
   builtIn: boolean,
   blank: GreyImage | null,
+  /** Added on this laptop and trusted here after a run of confirmed cards (#186). */
+  trustedHere = false,
 ): DeskReader | null {
-  const p: CardProfile = builtIn ? profile : { ...profile, trust: 'assisted' };
+  const p: CardProfile = builtIn || trustedHere ? profile : { ...profile, trust: 'assisted' };
   let reader: ReaderProfile;
   try {
     reader = readerProfile(p);
@@ -63,27 +68,35 @@ export function deskReader(
       // A picture that can't be used: read against plain paper, and a person confirms anyway.
     }
   }
-  return { profile: p, reader, reference };
+  return { profile: p, builtIn, reader, reference };
 }
 
 /**
  * How well a reading fits its card type: the share of its rows read cleanly (a score, or plainly
  * empty). A card read with the wrong layout has printing and lines where the cells should be, so
- * fewer of its rows read cleanly. (A card with the wrong number of rows isn't read at all: its
- * black column doesn't span them.)
+ * fewer of its rows read cleanly. (A card with another number of rows is read with its own count,
+ * and loses to a type with that count: see {@link chooseReading}.)
  */
 export function fit(card: CardReading): number {
   const clean = card.rows.filter((r) => r.flag === undefined || r.flag === 'NO_PUNCH').length;
   return card.rows.length ? clean / card.rows.length : 0;
 }
 
+/** Whether a card was read with its type's own number of rows, not another read from the card. */
+export function ownRows(r: TypedReading): boolean {
+  return r.card.rows.length === r.type.profile.rows;
+}
+
 /**
- * The best reading: the one that fits its type best; when two fit equally, the earlier type in
- * the list (the desk lists the event's default first).
+ * The best reading: one read with its type's own number of rows before one whose row count was
+ * read from the card (#186), then the one that fits its type best; when two are equal, the
+ * earlier type in the list (the desk lists the event's default first).
  */
 export function chooseReading(readings: readonly TypedReading[]): TypedReading | null {
   let best: TypedReading | null = null;
-  for (const r of readings) if (!best || fit(r.card) > fit(best.card)) best = r;
+  const better = (r: TypedReading, b: TypedReading) =>
+    ownRows(r) !== ownRows(b) ? ownRows(r) : fit(r.card) > fit(b.card);
+  for (const r of readings) if (!best || better(r, best)) best = r;
   return best;
 }
 
@@ -106,7 +119,7 @@ function pick(types: readonly DeskReader[], read: (type: DeskReader) => ReadResu
   for (const type of types) {
     const result = read(type);
     results.push({ result, type });
-    if (result.ok && fit(result.card) === 1) break;
+    if (result.ok && fit(result.card) === 1 && ownRows({ card: result.card, type })) break;
   }
   const readings = results.flatMap(({ result, type }) =>
     result.ok ? [{ card: result.card, type }] : [],
@@ -177,7 +190,7 @@ export async function loadDeskReaders(ids: readonly string[]): Promise<DeskReade
       const image = await window.tscore.cardProfileImage(id);
       if (image.ok && image.value) blank = await greyFromUrl(image.value.url);
     }
-    const reader = deskReader(known.profile, known.builtIn, blank);
+    const reader = deskReader(known.profile, known.builtIn, blank, known.trustedHere === true);
     if (reader) out.push(reader);
   }
   return out;

@@ -12,9 +12,12 @@ export { validateEventSetup, CARD_PROFILE_ROWS, DEFAULT_CARD_PROFILE } from './s
 export { validateResults } from './results-validation.js';
 // Card profiles (#105; presets in presets/card-profiles/).
 export {
+  acceptedCardTypes,
   CARD_PROFILES,
   canAutoAccept,
   cardProfile,
+  cardScoreValues,
+  defaultCardType,
   checkCardProfile,
   MARKING_STYLE_THRESHOLDS,
   type CardColumn,
@@ -22,6 +25,7 @@ export {
   type CardProfile,
   type CardThresholds,
   type CardTunedFrom,
+  type EventCardTypes,
 } from './card-profiles.js';
 // Sharing card profiles as .tscore-card files (#108).
 export {

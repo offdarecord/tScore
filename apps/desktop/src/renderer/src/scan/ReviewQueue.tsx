@@ -1,4 +1,5 @@
 import { Button, Group, Paper, SegmentedControl, Stack, Text, Title } from '@mantine/core';
+import { acceptedCardTypes } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError, OpenEvent, ReviewItem } from '../../../shared/ipc';
@@ -13,6 +14,7 @@ const REASONS: Record<string, 'review.noPunch' | 'review.multiPunch' | 'review.l
 /**
  * Review queue: scanned cards with sections the reader couldn't decide. Look at the photo (or
  * the card itself), pick each score, and save. Results stay provisional until the queue is empty.
+ * Each card offers the scores its card type can hold (#150).
  */
 export function ReviewQueue({
   event,
@@ -26,13 +28,11 @@ export function ReviewQueue({
 }) {
   const { t } = useTranslation();
   const [items, setItems] = useState<ReviewItem[] | null>(null);
-  const [values, setValues] = useState<readonly number[]>(scoreValues ?? [0, 1, 2, 3, 5]);
   const [error, setError] = useState<AppError | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 
   useEffect(() => {
     void window.tscore.reviewQueue().then((r) => (r.ok ? setItems(r.value) : setError(r.error)));
-    void window.tscore.cardDesk().then((r) => r.ok && setValues(r.value.scoreValues));
   }, [event]);
 
   if (!items) return error ? <ErrorAlert error={error} /> : null;
@@ -56,7 +56,8 @@ export function ReviewQueue({
           <ReviewCard
             key={`${item.number}-${item.day}-${item.lap}`}
             item={item}
-            values={values}
+            values={scoreValues ?? item.scoreValues}
+            showType={acceptedCardTypes(event.setup.event).length > 1}
             onSaved={(next, words) => {
               setItems(next);
               setSaved(words);
@@ -80,6 +81,8 @@ export function ReviewQueue({
 function ReviewCard(props: {
   item: ReviewItem;
   values: readonly number[];
+  /** Say which card type it was read as (the event accepts more than one). */
+  showType: boolean;
   onSaved: (items: ReviewItem[], words: string) => void;
   onError: (e: AppError) => void;
 }) {
@@ -126,6 +129,9 @@ function ReviewCard(props: {
           <Title order={3} size="h4">
             {label}
           </Title>
+          {props.showType && item.cardType && (
+            <Text>{t('scan.readAs', { name: item.cardType.name })}</Text>
+          )}
           <Text>
             {t('review.readSoFar')}{' '}
             {item.scores.map((s, i) => (

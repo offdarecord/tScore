@@ -95,3 +95,39 @@ export function cardProfile(
 export function canAutoAccept(profile: Pick<CardProfile, 'trust'>): boolean {
   return profile.trust === 'trusted';
 }
+
+/** The part of an event's setup that says which card types it accepts. */
+export interface EventCardTypes {
+  readonly card_profile?: string;
+  readonly card_profiles?: readonly string[];
+}
+
+/**
+ * The card types an event accepts (#150): its list when observers may use more than one card
+ * stock, or else just its one card type. In the order the setup gives them.
+ */
+export function acceptedCardTypes(event: EventCardTypes): string[] {
+  return event.card_profiles?.length
+    ? [...event.card_profiles]
+    : [event.card_profile ?? DEFAULT_CARD_PROFILE];
+}
+
+/** The event's default card type: it wins when a card matches two accepted types equally. */
+export function defaultCardType(event: EventCardTypes): string {
+  return event.card_profile ?? acceptedCardTypes(event)[0] ?? DEFAULT_CARD_PROFILE;
+}
+
+/**
+ * The scores a card of this type can hold, among the event's score values (in their order): what
+ * Manual entry and the review queue offer for it. All the event's values when the card's columns
+ * match none of them.
+ */
+export function cardScoreValues(
+  profile: Pick<CardProfile, 'columns'> | undefined,
+  eventValues: readonly number[],
+): number[] {
+  if (!profile) return [...eventValues];
+  const onCard = new Set(profile.columns.map((c) => c.score));
+  const values = eventValues.filter((v) => onCard.has(v));
+  return values.length ? values : [...eventValues];
+}

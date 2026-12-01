@@ -4,10 +4,16 @@
  * everything the form doesn't show (event id, tie-breaks, labels, aliases …) from the original.
  */
 import {
+  acceptedCardTypes,
+  CARD_PROFILES,
+  cardProfile,
+  DEFAULT_CARD_PROFILE,
   DEFAULT_OVERDUE_MARGIN_MINUTES,
+  defaultCardType,
   isEventCode,
   isJuniorClassName,
   validateEventSetup,
+  type CardProfile,
   type EventSetup,
   type EventSetupTypes,
   type ValidationIssue,
@@ -67,6 +73,10 @@ export interface Draft {
   officials: DraftOfficial[];
   /** Print the thank-you block on the results PDF. */
   thanks: boolean;
+  /** The card types the event accepts (#150): profile ids, in the order shown. */
+  cardTypes: string[];
+  /** The default card type: it wins when a card matches two types equally. */
+  defaultCardType: string;
 }
 
 export const MAX_DAYS = 3;
@@ -107,6 +117,8 @@ export function toDraft(setup: EventSetup): Draft {
     })),
     officials: (setup.officials ?? []).map((o) => ({ key: newKey(), role: o.role, name: o.name })),
     thanks: setup.thanks_on_results ?? true,
+    cardTypes: acceptedCardTypes(setup.event),
+    defaultCardType: defaultCardType(setup.event),
   };
 }
 
@@ -173,6 +185,15 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
   };
   if (club) event.club = club;
   else delete event.club;
+  // One card type is kept as before (card_profile alone); more than one are listed (#150).
+  const preferred = draft.cardTypes.includes(draft.defaultCardType)
+    ? draft.defaultCardType
+    : (draft.cardTypes[0] ?? DEFAULT_CARD_PROFILE);
+  if (preferred !== DEFAULT_CARD_PROFILE || base.event.card_profile !== undefined) {
+    event.card_profile = preferred;
+  }
+  if (draft.cardTypes.length > 1) event.card_profiles = [...draft.cardTypes];
+  else delete event.card_profiles;
 
   const scoring: NonNullable<EventSetup['scoring']> = { ...base.scoring };
   if (draft.direction === 'high_wins') scoring.direction = 'high_wins';
@@ -246,7 +267,12 @@ export interface Problem {
  * Everything wrong with the draft, in plain words. The form's own checks come first (they speak
  * the form's language); then whatever else the full setup validation finds.
  */
-export function problems(draft: Draft, base: EventSetup): Problem[] {
+export function problems(
+  draft: Draft,
+  base: EventSetup,
+  /** The card types on this laptop (#150). */
+  laptop: readonly CardProfile[] = CARD_PROFILES,
+): Problem[] {
   const out: Problem[] = [];
   const add = (field: string, message: string) => out.push({ field, message });
   const t = i18next.t;
@@ -269,6 +295,18 @@ export function problems(draft: Draft, base: EventSetup): Problem[] {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.startTime))
       add(`days[${i}].start_time`, t('setupProblems.start'));
   });
+  if (draft.cardTypes.length === 0) add('event.card_profiles', t('setupProblems.noCardType'));
+  // Every card type the event accepts must have a row for each section: the smallest decides.
+  let smallest: CardProfile | undefined;
+  for (const id of draft.cardTypes) {
+    const p = cardProfile(id, laptop);
+    if (p && (!smallest || p.rows < smallest.rows)) smallest = p;
+  }
+  const rows = smallest?.rows ?? 16;
+  const card =
+    !smallest || smallest.id === DEFAULT_CARD_PROFILE
+      ? t('setupProblems.regionalCard')
+      : t('setupProblems.namedCard', { name: smallest.name });
   if (draft.classes.length === 0) add('classes', t('setupProblems.noClasses'));
   const seen = new Set<string>();
   draft.classes.forEach((c, i) => {
@@ -289,10 +327,10 @@ export function problems(draft: Draft, base: EventSetup): Problem[] {
           `classes[${i}].days.${j + 1}.sections`,
           t('setupProblems.noSections', { label, laps, day }),
         );
-      else if (laps > 0 && sections > 16)
+      else if (laps > 0 && sections > rows)
         add(
           `classes[${i}].days.${j + 1}.sections`,
-          t('setupProblems.tooMany', { label, sections, day }),
+          t('setupProblems.tooMany', { label, sections, day, card, rows }),
         );
     });
   });
@@ -305,7 +343,7 @@ export function problems(draft: Draft, base: EventSetup): Problem[] {
   if (out.length) return out;
 
   // Anything else (rare: rules the form doesn't check itself).
-  const r = validateEventSetup(toSetup(draft, base));
+  const r = validateEventSetup(toSetup(draft, base), laptop);
   return r.ok
     ? []
     : r.issues.map((i: ValidationIssue) => ({ field: i.path, message: sentence(i.message) }));

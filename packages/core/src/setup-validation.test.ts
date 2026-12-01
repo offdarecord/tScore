@@ -1,5 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import {
+  acceptedCardTypes,
+  cardProfile,
+  cardScoreValues,
+  checkCardProfile,
+  defaultCardType,
+  type CardProfile,
+} from './card-profiles.js';
 import { validateEventSetup } from './setup-validation.js';
 
 const example = (name: string): Record<string, unknown> =>
@@ -116,5 +124,64 @@ describe('validateEventSetup', () => {
       }),
     );
     expect(m).toHaveLength(2);
+  });
+});
+
+describe('card types an event accepts (#150)', () => {
+  const regional = cardProfile('regional-16') as CardProfile;
+  const eleven = checkCardProfile({ ...regional, id: 'club-11', rows: 11, trust: 'assisted' });
+  const laptop = [regional, eleven];
+  const check = (data: unknown, known?: readonly CardProfile[]) => {
+    const r = validateEventSetup(data, known);
+    return r.ok ? [] : r.issues.map((i) => `${i.path}: ${i.message}`);
+  };
+
+  it('accepts more than one card type, with the default among them', () => {
+    const s = twoDay((x) => (x.event.card_profiles = ['regional-16', 'club-11']));
+    expect(check(s, laptop)).toEqual([
+      'classes[0].days.2.sections: class "Trial 1" has 12 sections on day 2, but the club-11 card has only 11 rows',
+      'classes[1].days.2.sections: class "Trial 4 Plus" has 12 sections on day 2, but the club-11 card has only 11 rows',
+      'classes[2].days.2.sections: class "Juniors" has 12 sections on day 2, but the club-11 card has only 11 rows',
+      'classes[4].days.2.sections: class "Sidecar" has 12 sections on day 2, but the club-11 card has only 11 rows',
+    ]);
+    expect(
+      check(
+        twoDay((x) => {
+          x.event.card_profiles = ['club-11', 'regional-16'];
+          x.event.card_profile = 'nsw-20';
+        }),
+        laptop,
+      ),
+    ).toContain('event.card_profile: the default card type "nsw-20" isn\'t one the event accepts');
+  });
+
+  it("allows a card type that isn't on this laptop, which may be on another", () => {
+    const s = twoDay((x) => (x.event.card_profiles = ['regional-16', 'other-laptop']));
+    expect(check(s, laptop)).toEqual([]);
+    expect(check(s)).toEqual(['event.card_profiles[1]: unknown card profile "other-laptop"']);
+    expect(
+      check(
+        twoDay((x) => (x.event.card_profile = 'other-laptop')),
+        laptop,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('acceptedCardTypes', () => {
+  it('is the list when given, else the one card type, else the regional card', () => {
+    expect(acceptedCardTypes({})).toEqual(['regional-16']);
+    expect(acceptedCardTypes({ card_profile: 'club-11' })).toEqual(['club-11']);
+    expect(acceptedCardTypes({ card_profile: 'a', card_profiles: ['b', 'a'] })).toEqual(['b', 'a']);
+    expect(defaultCardType({ card_profiles: ['b', 'a'] })).toBe('b');
+    expect(defaultCardType({ card_profile: 'a', card_profiles: ['b', 'a'] })).toBe('a');
+  });
+
+  it("offers the scores a card type's columns hold, among the event's", () => {
+    const regional = cardProfile('regional-16') as CardProfile;
+    const noFive = { columns: regional.columns.filter((c) => c.score !== 5) };
+    expect(cardScoreValues(regional, [0, 1, 2, 3, 5])).toEqual([0, 1, 2, 3, 5]);
+    expect(cardScoreValues(noFive, [0, 1, 2, 3, 5])).toEqual([0, 1, 2, 3]);
+    expect(cardScoreValues(undefined, [0, 1, 2, 3, 5])).toEqual([0, 1, 2, 3, 5]);
   });
 });

@@ -110,6 +110,8 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
   const [flash, setFlash] = useState('');
   const [error, setError] = useState<AppError | null>(null);
   const [penaltyOpen, setPenaltyOpen] = useState(false);
+  // The card type in hand, when the event accepts more than one (#150); null = the default.
+  const [cardTypeId, setCardTypeId] = useState<string | null>(null);
   const riderRef = useRef<HTMLInputElement>(null);
   const scoresRef = useRef<HTMLInputElement>(null);
 
@@ -120,7 +122,10 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
   const rider = desk?.riders.find((r) => r.number === sel) ?? null;
   const rides = rider?.rides[day];
   const sections = rides?.sections ?? 0;
-  const scoreValues = desk?.scoreValues ?? [0, 1, 2, 3, 5];
+  const cardType = desk?.cardTypes.find((c) => c.id === cardTypeId) ?? desk?.cardTypes[0];
+  // The card type's rows and scores: what its cards can hold.
+  const scoreValues = cardType?.scoreValues ?? desk?.scoreValues ?? [0, 1, 2, 3, 5];
+  const cardRows = Math.max(cardType?.rows ?? desk?.cardRows ?? 16, sections);
   const typed = readTypedScores(text, sections, scoreValues);
   const cardsFor = (w: Pick<Where, 'number'>) =>
     desk?.cards.filter((c) => c.number === w.number) ?? [];
@@ -171,7 +176,11 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
     setQuery(`${c.number} ${riderName(r)}`);
     setDay(c.day);
     setLap(c.lap);
-    setText(c.scores.map((s) => s ?? '?').join(singleDigitScores(scoreValues) ? '' : ' '));
+    // A scanned card is edited as the card type it was read as.
+    const type = desk?.cardTypes.find((x) => x.id === c.cardType);
+    if (type) setCardTypeId(type.id);
+    const values = type?.scoreValues ?? scoreValues;
+    setText(c.scores.map((s) => s ?? '?').join(singleDigitScores(values) ? '' : ' '));
     setFlash('');
     setError(null);
     setTimeout(() => scoresRef.current?.focus(), 0);
@@ -290,6 +299,17 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
                       value: String(d.day),
                       label: t('manual.dayN', { day: d.day }),
                     }))}
+                />
+              )}
+              {desk.cardTypes.length > 1 && (
+                <NativeSelect
+                  label={t('manual.cardType')}
+                  size="md"
+                  w={260}
+                  value={cardType?.id ?? ''}
+                  disabled={editing !== null}
+                  onChange={(e) => setCardTypeId(e.currentTarget.value)}
+                  data={desk.cardTypes.map((c) => ({ value: c.id, label: c.name }))}
                 />
               )}
               <NativeSelect
@@ -473,7 +493,7 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
               </Text>
             </div>
             <CardPreview
-              rows={desk.cardRows}
+              rows={cardRows}
               sections={rider && rides ? sections : 0}
               tokens={typed.tokens}
               scores={typed.scores}

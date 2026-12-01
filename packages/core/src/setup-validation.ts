@@ -1,4 +1,10 @@
-import { CARD_PROFILES, cardProfile, DEFAULT_CARD_PROFILE } from './card-profiles.js';
+import {
+  acceptedCardTypes,
+  CARD_PROFILES,
+  cardProfile,
+  DEFAULT_CARD_PROFILE,
+  type CardProfile,
+} from './card-profiles.js';
 import type { EventSetup } from './generated/event-setup.js';
 import { validateEventSetupSchema } from './generated/validators.js';
 import {
@@ -21,16 +27,24 @@ export { DEFAULT_CARD_PROFILE };
 /**
  * Validate an event setup (`tscore.event_setup/1`): first against the schema, then the rules
  * that span fields. Returns every problem found, not just the first.
+ *
+ * `laptop`: the card types on this laptop (built in, taught and imported, #150). A card type the
+ * setup names that isn't among them is allowed, as it may be kept on another laptop; the scan
+ * desk says so when the event is opened here. Without it, only the built-in card types are known
+ * and any other is a problem.
  */
-export function validateEventSetup(data: unknown): ValidationResult<EventSetup> {
+export function validateEventSetup(
+  data: unknown,
+  laptop?: readonly CardProfile[],
+): ValidationResult<EventSetup> {
   const schema = checkSchema<EventSetup>(validateEventSetupSchema, data);
   if (!schema.ok) return schema;
 
-  const issues = checkSetupRules(schema.value);
+  const issues = checkSetupRules(schema.value, laptop);
   return issues.length ? { ok: false, issues } : schema;
 }
 
-function checkSetupRules(setup: EventSetup): ValidationIssue[] {
+function checkSetupRules(setup: EventSetup, laptop?: readonly CardProfile[]): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const add = (path: string, message: string) => issues.push({ path, message });
 
@@ -45,12 +59,30 @@ function checkSetupRules(setup: EventSetup): ValidationIssue[] {
   });
   const days = new Set(dayNumbers);
 
-  // The scorecard limits sections per lap.
-  const profile = setup.event.card_profile ?? DEFAULT_CARD_PROFILE;
-  const cardRows = cardProfile(profile)?.rows;
-  if (cardRows === undefined) {
-    add('event.card_profile', `unknown card profile "${profile}"`);
+  // The scorecard limits sections per lap: every card type the event accepts must fit them, so
+  // the smallest known one decides (#150).
+  const accepted = acceptedCardTypes(setup.event);
+  const defaultType = setup.event.card_profile ?? DEFAULT_CARD_PROFILE;
+  if (setup.event.card_profiles && !accepted.includes(defaultType)) {
+    add('event.card_profile', `the default card type "${defaultType}" isn't one the event accepts`);
   }
+  let profile = defaultType;
+  let cardRows: number | undefined;
+  accepted.forEach((id, i) => {
+    const known = cardProfile(id, laptop ?? CARD_PROFILES);
+    if (!known) {
+      if (laptop) return;
+      add(
+        setup.event.card_profiles ? `event.card_profiles[${i}]` : 'event.card_profile',
+        `unknown card profile "${id}"`,
+      );
+      return;
+    }
+    if (cardRows === undefined || known.rows < cardRows) {
+      cardRows = known.rows;
+      profile = id;
+    }
+  });
 
   // Score values used by tie-breaks must exist.
   const scoreValues = new Set(setup.scoring?.score_values ?? [0, 1, 2, 3, 5]);

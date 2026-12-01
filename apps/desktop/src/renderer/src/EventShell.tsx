@@ -1,8 +1,10 @@
 import { Button, Stack, Text } from '@mantine/core';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from './i18n';
 import type { EntryListFile, OpenEvent } from '../../shared/ipc';
 import { ManualEntry } from './cards/ManualEntry';
+import { MissingCardTypes } from './cards/MissingCardTypes';
 import { PreEventCheck } from './check/PreEventCheck';
 import { OnCourse } from './course/OnCourse';
 import { Progress } from './course/Progress';
@@ -179,8 +181,30 @@ function NavLink(props: { label: string; current: boolean; count?: number; onCli
   );
 }
 
+/** Pages that say when a card type the event accepts isn't on this laptop (#150). */
+const CARD_PAGES: readonly EventPage['name'][] = ['setup', 'check', 'scan', 'manual', 'review'];
+
 /** The open event's main area. */
-export function EventMain({ event, page, onChange, onNavigate }: Props) {
+export function EventMain(props: Props) {
+  const { event, page, onNavigate } = props;
+  // A card type imported from the notice: the page below loads the card types again.
+  const [imported, setImported] = useState(0);
+  if (!CARD_PAGES.includes(page.name)) return <EventPageMain {...props} />;
+  return (
+    <>
+      <MissingCardTypes
+        event={event}
+        onImported={() => setImported((n) => n + 1)}
+        {...(page.name !== 'manual' && { onManualEntry: () => onNavigate({ name: 'manual' }) })}
+      />
+      <Fragment key={imported}>
+        <EventPageMain {...props} />
+      </Fragment>
+    </>
+  );
+}
+
+function EventPageMain({ event, page, onChange, onNavigate }: Props) {
   if (page.name === 'manual') return <ManualEntry event={event} />;
   if (page.name === 'scan') return <ScanDesk event={event} />;
   if (page.name === 'review') {

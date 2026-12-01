@@ -19,7 +19,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { validateEventSetup, type EventSetup } from '@tscore/core';
+import { CARD_PROFILES, validateEventSetup, type EventSetup } from '@tscore/core';
 import { DamagedFileError, SetupError, StoreError } from './errors.js';
 import { EVENT_FILE, EventStore, type StoreContext } from './event-store.js';
 import { fullSizeCardPhotos, readManagedEvent, type ManagedEvent } from './manage.js';
@@ -486,7 +486,8 @@ export class EventLibrary {
 
   /** Make a new event and open it (closing any open event). */
   create(setup: unknown): EventStore {
-    const r = validateEventSetup(setup);
+    // Card types taught or imported on a laptop are allowed (#150), as when it's opened.
+    const r = validateEventSetup(setup, CARD_PROFILES);
     if (!r.ok) throw new SetupError(r.issues);
     mkdirSync(this.eventsDir, { recursive: true });
     const store = this.#use(EventStore.create(this.folderFor(r.value), r.value, this.context()));

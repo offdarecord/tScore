@@ -176,6 +176,11 @@ export const MIGRATIONS: readonly string[] = [
   DROP TABLE logo;
   ALTER TABLE logo_new RENAME TO logo;
   `,
+  // 9: the card type a scanned card was read as (#150), when an event accepts more than one.
+  // NULL for typed cards and cards saved before this migration: the event's default card type.
+  `
+  ALTER TABLE card ADD COLUMN card_profile TEXT;
+  `,
 ];
 
 /** The schema version a fresh event file gets, and the newest this build can open. */

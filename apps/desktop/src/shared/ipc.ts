@@ -563,6 +563,22 @@ export interface CardRow {
   /** How it was first entered. */
   readonly source: CardSource;
   readonly edited: boolean;
+  /** The card type it was read as, when scanned (#150). */
+  readonly cardType?: string;
+}
+
+/** A card type an event accepts, as the desk needs it (#150). */
+export interface DeskCardType {
+  /** The card profile id. */
+  readonly id: string;
+  /** Its name; the id when it isn't on this laptop. */
+  readonly name: string;
+  /** Section rows on the card; null when it isn't on this laptop. */
+  readonly rows: number | null;
+  /** The scores its cards can hold, among the event's score values. */
+  readonly scoreValues: readonly number[];
+  /** Kept on this laptop (built in, taught or imported). */
+  readonly onLaptop: boolean;
 }
 
 export type PenaltyReason = 'time' | 'dissent' | 'outside_assistance' | 'course_cutting' | 'other';
@@ -585,8 +601,10 @@ export interface CardDesk {
   readonly cards: readonly CardRow[];
   readonly penalties: readonly PenaltyRow[];
   readonly scoreValues: readonly number[];
-  /** Rows on the event's scorecard (16 on the regional card). */
+  /** Rows on the event's default scorecard (16 on the regional card). */
   readonly cardRows: number;
+  /** Every card type the event accepts (#150), the default first. */
+  readonly cardTypes: readonly DeskCardType[];
   readonly days: readonly { readonly day: number; readonly date?: string }[];
 }
 
@@ -611,6 +629,8 @@ export interface SaveScan {
   readonly reasons: readonly (string | null)[];
   /** The frame the card was read from, as a JPEG. */
   readonly image: Uint8Array;
+  /** The card type it was read as (#150). */
+  readonly cardType?: string;
 }
 
 /** A scanned card waiting for a person (the Review queue). */
@@ -624,6 +644,9 @@ export interface ReviewItem {
   readonly receivedAt: string;
   /** Every section's current score; null = undecided. */
   readonly scores: readonly (number | null)[];
+  /** The card type it was read as (#150): its name, and the scores its cards can hold. */
+  readonly cardType: { readonly id: string; readonly name: string } | null;
+  readonly scoreValues: readonly number[];
   /** The undecided sections and why. */
   readonly sections: readonly { readonly section: number; readonly reason: string | null }[];
 }

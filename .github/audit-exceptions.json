@@ -1,4 +1,10 @@
 {
   "_about": "High or critical npm audit advisories that are known not to reach users. Each needs the advisory id (GHSA-…), the reason, and an expiry date (YYYY-MM-DD) after which CI fails again. See docs/maintainers/security-checks.md.",
-  "exceptions": []
+  "exceptions": [
+    {
+      "id": "GHSA-ghv9-86vm-4v8m",
+      "reason": "cross-spawn is only used by build and lint tools (eslint, electron-builder), never shipped in the app (npm ls --omit=dev finds none), so the Windows batch-file injection cannot reach users. The fixed 7.1.x versions were released 28-29 Nov 2026; tScore takes dependency versions at least two weeks old, so update via Dependabot once that age is reached.",
+      "until": "2026-12-14"
+    }
+  ]
 }

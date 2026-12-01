@@ -1,0 +1,210 @@
+/**
+ * The card types the scan desk reads (#150): every type the event accepts that this laptop has,
+ * each with the blank card its cells are read against. Each card is read as the accepted type
+ * its layout matches; when two match equally, the event's default wins.
+ *
+ * Kept apart from the screen so it can be tested on drawn cards.
+ */
+import type { CardProfile } from '@tscore/core';
+import {
+  blankReferenceFor,
+  blankReferenceFromStraight,
+  readCard,
+  readCardFromCorners,
+  readerProfile,
+  type BlankReference,
+  type CardCorners,
+  type CardReading,
+  type GreyImage,
+  type ReaderProfile,
+  type ReadResult,
+  type RgbaImage,
+} from '@tscore/vision';
+
+/** A card type the desk can read: its profile, the reader's view of it, and its blank card. */
+export interface DeskReader {
+  readonly profile: CardProfile;
+  readonly reader: ReaderProfile;
+  readonly reference: BlankReference;
+}
+
+/** A reading, and the card type it was read as. */
+export interface TypedReading {
+  readonly card: CardReading;
+  readonly type: DeskReader;
+}
+
+export type TypedResult =
+  { readonly ok: true; readonly reading: TypedReading } | Extract<ReadResult, { ok: false }>;
+
+/**
+ * The desk's view of a card type. A type taught or imported on a laptop is always assisted,
+ * whatever its file says: a person confirms every card read with it. Its cells are read against
+ * its blank card when it has one (`blank`, the straightened picture kept with it); a built-in
+ * type against its drawn blank. Null when the camera can't read this type.
+ */
+export function deskReader(
+  profile: CardProfile,
+  builtIn: boolean,
+  blank: GreyImage | null,
+): DeskReader | null {
+  const p: CardProfile = builtIn ? profile : { ...profile, trust: 'assisted' };
+  let reader: ReaderProfile;
+  try {
+    reader = readerProfile(p);
+  } catch {
+    return null; // A locator the camera can't use yet: Manual entry only.
+  }
+  let reference = blankReferenceFor(reader);
+  if (!builtIn && blank && p.grid.on_card) {
+    try {
+      reference = blankReferenceFromStraight(blank, p, reader);
+    } catch {
+      // A picture that can't be used: read against plain paper, and a person confirms anyway.
+    }
+  }
+  return { profile: p, reader, reference };
+}
+
+/**
+ * How well a reading fits its card type: the share of its rows read cleanly (a score, or plainly
+ * empty). A card read with the wrong layout has printing and lines where the cells should be, so
+ * fewer of its rows read cleanly. (A card with the wrong number of rows isn't read at all: its
+ * black column doesn't span them.)
+ */
+export function fit(card: CardReading): number {
+  const clean = card.rows.filter((r) => r.flag === undefined || r.flag === 'NO_PUNCH').length;
+  return card.rows.length ? clean / card.rows.length : 0;
+}
+
+/**
+ * The best reading: the one that fits its type best; when two fit equally, the earlier type in
+ * the list (the desk lists the event's default first).
+ */
+export function chooseReading(readings: readonly TypedReading[]): TypedReading | null {
+  let best: TypedReading | null = null;
+  for (const r of readings) if (!best || fit(r.card) > fit(best.card)) best = r;
+  return best;
+}
+
+/** The most useful reason a card wasn't read, as the reader ranks them. */
+const RANK: Record<Extract<ReadResult, { ok: false }>['reason'], number> = {
+  NO_CARD: 1,
+  TOO_SMALL: 2,
+  TILTED: 2,
+  UNSURE: 2,
+  CARD_CUT_OFF: 3,
+};
+
+/**
+ * Read as each type in turn and keep the best. A reading that fits its type perfectly can't be
+ * beaten, and the earlier type wins a tie, so the rest aren't tried: a card of the event's default
+ * type costs one read, as when the event had one card type.
+ */
+function pick(types: readonly DeskReader[], read: (type: DeskReader) => ReadResult): TypedResult {
+  const results: { result: ReadResult; type: DeskReader }[] = [];
+  for (const type of types) {
+    const result = read(type);
+    results.push({ result, type });
+    if (result.ok && fit(result.card) === 1) break;
+  }
+  const readings = results.flatMap(({ result, type }) =>
+    result.ok ? [{ card: result.card, type }] : [],
+  );
+  const best = chooseReading(readings);
+  if (best) return { ok: true, reading: best };
+  let worst: TypedResult = { ok: false, reason: 'NO_CARD' };
+  for (const { result } of results) {
+    if (!result.ok && RANK[result.reason] > RANK[worst.ok ? 'NO_CARD' : worst.reason]) {
+      worst = result;
+    }
+  }
+  return worst;
+}
+
+/** The card types a card can be found by itself with: those with a black section column. */
+export function selfFinding(types: readonly DeskReader[]): DeskReader[] {
+  return types.filter((t) => t.profile.locator === 'black-column');
+}
+
+/** Read a frame as each card type found by its black column, and keep the best fit. */
+export function readAsAccepted(frame: RgbaImage, types: readonly DeskReader[]): TypedResult {
+  return pick(selfFinding(types), (type) => readCard(frame, type.reader, type.reference));
+}
+
+/** Read a card from the corners the desk marked, as each card type that can be, and keep the best. */
+export function readCornersAsAccepted(
+  frame: RgbaImage,
+  corners: CardCorners,
+  types: readonly DeskReader[],
+): TypedResult {
+  // Corners place the grid by the card's edges, so the card's shape tells the types apart: the
+  // types whose size is nearest the marked card's are tried first (the default first among equals).
+  const side = (p: { x: number; y: number }, q: { x: number; y: number }) =>
+    Math.hypot(p.x - q.x, p.y - q.y);
+  const shape =
+    (side(corners.topLeft, corners.bottomLeft) + side(corners.topRight, corners.bottomRight)) /
+    (side(corners.topLeft, corners.topRight) + side(corners.bottomLeft, corners.bottomRight));
+  const off = (t: DeskReader) =>
+    Math.round(
+      Math.abs(Math.log(shape / (t.profile.card.height_mm / t.profile.card.width_mm))) * 50,
+    );
+  const nearest = types
+    .filter((t) => t.profile.grid.on_card !== undefined)
+    .map((t, i) => ({ t, i, off: off(t) }))
+    .sort((a, b) => a.off - b.off || a.i - b.i)
+    .map((x) => x.t);
+  return pick(nearest, (type) =>
+    readCardFromCorners(frame, corners, type.profile, type.reader, type.reference),
+  );
+}
+
+/**
+ * The desk's readers for these card types (ids, the default first), from the card types on this
+ * laptop, each with its blank card's picture loaded. A type not on this laptop, or one the camera
+ * can't read, is left out.
+ */
+export async function loadDeskReaders(ids: readonly string[]): Promise<DeskReader[]> {
+  if (ids.length === 0) return [];
+  const shelf = await window.tscore.cardProfiles();
+  if (!shelf.ok) return [];
+  const out: DeskReader[] = [];
+  for (const id of ids) {
+    const known = shelf.value.find((k) => k.profile.id === id);
+    if (!known) continue;
+    let blank: GreyImage | null = null;
+    if (!known.builtIn && known.profile.blank_image) {
+      const image = await window.tscore.cardProfileImage(id);
+      if (image.ok && image.value) blank = await greyFromUrl(image.value.url);
+    }
+    const reader = deskReader(known.profile, known.builtIn, blank);
+    if (reader) out.push(reader);
+  }
+  return out;
+}
+
+/** A blank card's picture (a data URL) as the grey picture it was kept as. */
+export async function greyFromUrl(url: string): Promise<GreyImage | null> {
+  const img = new Image();
+  img.src = url;
+  try {
+    await img.decode();
+  } catch {
+    return null;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx || !canvas.width || !canvas.height) return null;
+  ctx.drawImage(img, 0, 0);
+  const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const data = new Uint8Array(canvas.width * canvas.height);
+  for (let i = 0; i < data.length; i++) {
+    // Kept grey, so any channel will do; luma in case a picture was saved in colour.
+    data[i] = Math.round(
+      0.299 * (rgba[i * 4] ?? 0) + 0.587 * (rgba[i * 4 + 1] ?? 0) + 0.114 * (rgba[i * 4 + 2] ?? 0),
+    );
+  }
+  return { width: canvas.width, height: canvas.height, data };
+}

@@ -467,6 +467,52 @@ export function readTeachCard(
   return readCard(frame, reader, reference);
 }
 
+/**
+ * At least this share of the marked cards' rows should read right, by what the club says they
+ * hold. Fewer, and the guides set on the blank card most likely don't sit on the card's printed
+ * cells (#180): a grid half a cell off reads between the digits, so marked rows mostly read as
+ * no mark, and no thresholds put that right.
+ */
+export const TEACH_READ_RIGHT_SHARE = 0.8;
+
+/** Whether the guides probably don't line up: too few rows read right with these thresholds. */
+export function guidesLookOff(check: Pick<TeachCheck, 'rows' | 'right'>): boolean {
+  return check.rows > 0 && check.right / check.rows < TEACH_READ_RIGHT_SHARE;
+}
+
+/**
+ * Where a read card's corners are in its picture, from the pose the reader found and where the
+ * profile's grid sits on the card: so the card can be straightened and shown as it was read.
+ */
+export function cornersFromPose(pose: CardPose, profile: CardProfile): CardCorners | null {
+  const onCard = profile.grid.on_card;
+  if (!onCard || !(onCard.unit_mm > 0) || !(pose.width > 0)) return null;
+  const px = pose.width / onCard.unit_mm;
+  const at = (x: number, y: number): Point => {
+    const dx = (x - onCard.origin_x_mm) * px;
+    const dy = (y - onCard.origin_y_mm) * px;
+    return {
+      x: pose.bottom.x + pose.right.x * dx + pose.up.x * dy,
+      y: pose.bottom.y + pose.right.y * dx + pose.up.y * dy,
+    };
+  };
+  const { width_mm: W, height_mm: H } = profile.card;
+  return { topLeft: at(0, H), topRight: at(W, H), bottomRight: at(W, 0), bottomLeft: at(0, 0) };
+}
+
+/**
+ * Each row's centre as the reader placed it, in millimetres up from the card's bottom edge,
+ * section 1 first: the rows follow the pitch the reader found, from the grid's bottom.
+ */
+export function rowCentresMm(pose: CardPose, profile: CardProfile): number[] {
+  const onCard = profile.grid.on_card;
+  if (!onCard) return [];
+  return Array.from(
+    { length: profile.rows },
+    (_, k) => onCard.origin_y_mm + (profile.rows - k - 0.5) * pose.pitch * onCard.unit_mm,
+  );
+}
+
 /** Where a drawn practice card lies in its picture. */
 const PRACTICE_PLACE = { width: 640, height: 900, columnWidth: 34, angle: 3 } as const;
 

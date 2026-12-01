@@ -22,13 +22,16 @@ import {
   CELL_MM,
   checkThresholds,
   cornersFit,
+  cornersFromPose,
   evenColumns,
   findColumnOnBlank,
   gridFromColumn,
+  guidesLookOff,
   practiceCard,
   proposeThresholds,
   readerProfile,
   readTeachCard,
+  rowCentresMm,
   startingColumns,
   startingGrid,
   straightenCard,
@@ -36,6 +39,7 @@ import {
   TEACH_MAX_CARDS,
   TEACH_MIN_CARDS,
   type CardCorners,
+  type CardReading,
   type GreyImage,
   type RgbaImage,
   type RowReading,
@@ -52,6 +56,7 @@ import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { CornerPicker } from '../scan/CornerPicker';
 import { CardCapture } from './CardCapture';
+import { CardGuide, ReadCardView } from './CardGuides';
 import { ShareCardDialog } from './ShareCardDialog';
 import {
   cardTypeId,
@@ -200,16 +205,32 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     }
   }, [layoutKey, straight]);
 
-  // Each marked card's rows, read against the blank card.
-  const readings = useMemo(
+  // Each marked card, read against the blank card.
+  const reads = useMemo(
     () =>
-      marked.map((m) => {
+      marked.map((m): CardReading | null => {
         if (!draft) return null;
         const r = readTeachCard(m.picture.frame, draft.profile, draft.reference, m.corners);
-        return r.ok ? r.card.rows : null;
+        return r.ok ? r.card : null;
       }),
     [marked, draft],
   );
+  const readings = useMemo(() => reads.map((r) => r?.rows ?? null), [reads]);
+
+  // The card shown at step 7, straightened as it was read (#180).
+  const shownRead = useMemo(() => {
+    const m = marked[shownCard];
+    const read = reads[shownCard];
+    if (!m || !read || !draft) return null;
+    const corners = m.corners ?? cornersFromPose(read.pose, draft.profile);
+    const img = corners && straightenCard(m.picture.frame, corners, draft.profile.card);
+    if (!img) return null;
+    return {
+      url: greyUrl(img),
+      rowCentres: rowCentresMm(read.pose, draft.profile),
+      marks: read.rows.map((r) => r.punched),
+    };
+  }, [marked, reads, shownCard, draft]);
 
   const taught = useMemo(
     () =>
@@ -236,6 +257,9 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
   );
   const chosen = thresholds ?? proposal;
   const check = draft && chosen ? checkThresholds(taught, draft.reader, chosen) : null;
+  // Too few rows read right even with the best thresholds: the guides probably don't sit on
+  // the card (#180). Judged on the proposal, so a threshold the club tries can't set it off.
+  const guidesOff = proposal && guidesLookOff(proposal.check) ? proposal.check : null;
 
   // ---- Step changes -------------------------------------------------------------------------
 
@@ -417,6 +441,16 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
     setActive((a) => Math.min(a + 1, STEPS.length - 1));
   }
 
+  /** Back to Columns, to line the guides up again: the cards and answers are kept. */
+  function backToColumns() {
+    setStatus('');
+    setMarking(null);
+    setRemoved(null);
+    setAdding(false);
+    setThresholds(null);
+    setActive(STEPS.indexOf('columns'));
+  }
+
   function back() {
     setStatus('');
     setMarking(null);
@@ -562,6 +596,8 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
           columns={columns}
           cellMm={cellMm}
           label={t('teach.guideAlt')}
+          onGrid={setGrid}
+          onColumns={setColumns}
         />
         <Stack gap="sm" maw={460}>
           <Text>{t('teach.columnsIntro')}</Text>
@@ -784,11 +820,28 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
         {picker}
         {!capturing && !marking && marked[shownCard] && (
           <Group align="flex-start" gap="lg" wrap="nowrap">
-            <img
-              src={marked[shownCard].picture.url}
-              alt={t('teach.markedAlt', { n: shownCard + 1 })}
-              style={{ maxHeight: 420, maxWidth: 300, objectFit: 'contain' }}
-            />
+            {shownRead ? (
+              <Stack gap={4} maw={320}>
+                <ReadCardView
+                  url={shownRead.url}
+                  card={card}
+                  rowCentres={shownRead.rowCentres}
+                  columns={columns}
+                  cellMm={cellMm}
+                  marks={shownRead.marks}
+                  label={t('teach.readAlt', { n: shownCard + 1 })}
+                />
+                <Text size="xs" c="dimmed">
+                  {t('teach.readKey')}
+                </Text>
+              </Stack>
+            ) : (
+              <img
+                src={marked[shownCard].picture.url}
+                alt={t('teach.markedAlt', { n: shownCard + 1 })}
+                style={{ maxHeight: 420, maxWidth: 300, objectFit: 'contain' }}
+              />
+            )}
             <Stack gap="xs">
               <Text size="sm">{t('teach.answersIntro')}</Text>
               {readings[shownCard] ? (
@@ -896,6 +949,9 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
           </Text>
           {check.wrong > 0 && <Text size="sm">{t('teach.someWrong')}</Text>}
         </Alert>
+        {guidesOff && (
+          <GuidesOff right={guidesOff.right} rows={guidesOff.rows} onBack={backToColumns} />
+        )}
         <CardChooser count={check.readings.length} shown={shownCard} onShow={setShownCard} />
         {check.readings[shownCard] && (
           <Table maw={620}>
@@ -940,6 +996,9 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
         <Text size="sm">
           {t('teach.idIs')} <Code>{id}</Code>
         </Text>
+        {guidesOff && !saved && (
+          <GuidesOff right={guidesOff.right} rows={guidesOff.rows} onBack={backToColumns} />
+        )}
         {clash === 'built-in' && !saved && <Alert color="red">{t('teach.clashBuiltIn')}</Alert>}
         {clash === 'replaces' && !saved && <Alert color="yellow">{t('teach.clashReplaces')}</Alert>}
         <List size="sm">
@@ -1079,59 +1138,23 @@ function Verdict({ verdict }: { verdict: TeachVerdict }) {
   );
 }
 
-/** The straightened blank card with the grid drawn on it, so the club can check the guides. */
-function CardGuide(props: {
-  url: string;
-  card: { width_mm: number; height_mm: number };
-  rows: number;
-  grid: TeachGrid;
-  columns: readonly TeachColumn[];
-  cellMm: number;
-  label: string;
-}) {
-  const { card, grid, rows, columns, cellMm } = props;
-  const W = card.width_mm;
-  const H = card.height_mm;
-  const y = (mm: number) => H - mm;
-  const line = Math.max(W, H) / 400;
-  const lines = Array.from({ length: rows + 1 }, (_, k) => grid.origin_y_mm + k * grid.row_mm);
+/** Too few rows read right: the guides most likely don't line up with the card (#180). */
+function GuidesOff(props: { right: number; rows: number; onBack: () => void }) {
+  const { t } = useTranslation();
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label={props.label}
-      style={{ height: 560, maxWidth: 360, flex: 'none', background: '#000' }}
-    >
-      <image href={props.url} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
-      {lines.map((mm, k) => (
-        <line key={k} x1={0} x2={W} y1={y(mm)} y2={y(mm)} stroke="#1c7ed6" strokeWidth={line} />
-      ))}
-      {columns.map((c, i) => (
-        <g key={i}>
-          <line x1={c.x_mm} x2={c.x_mm} y1={0} y2={H} stroke="#f08c00" strokeWidth={line} />
-          <text
-            x={c.x_mm}
-            y={y(grid.origin_y_mm + rows * grid.row_mm) - line * 4}
-            fontSize={Math.max(2.5, W / 14)}
-            fill="#f08c00"
-            textAnchor="middle"
-            fontWeight={700}
-          >
-            {c.score}
-          </text>
-          {Array.from({ length: rows }, (_, k) => (
-            <circle
-              key={k}
-              cx={c.x_mm}
-              cy={y(grid.origin_y_mm + (k + 0.5) * grid.row_mm)}
-              r={cellMm}
-              fill="none"
-              stroke="#e03131"
-              strokeWidth={line}
-            />
-          ))}
-        </g>
-      ))}
-    </svg>
+    <Alert color="red" title={t('teach.guidesOffTitle')}>
+      <Stack gap="xs" align="flex-start">
+        <Text size="sm">
+          {t('teach.guidesOff', {
+            right: props.right,
+            rows: props.rows,
+            percent: Math.round((props.right / Math.max(props.rows, 1)) * 100),
+          })}
+        </Text>
+        <Button variant="default" size="xs" onClick={props.onBack}>
+          {t('teach.backToColumns')}
+        </Button>
+      </Stack>
+    </Alert>
   );
 }

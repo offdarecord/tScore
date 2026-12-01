@@ -65,6 +65,20 @@ describe('reading a regional card', () => {
     expect(card.rows[3]!.value === 3 && !card.rows[3]!.flag).toBe(false);
   });
 
+  it('reads a card whose section numbers fill most of the column (#178)', () => {
+    const card = { ...REGIONAL_16, rows: 15 };
+    const fifteen = scores.slice(0, 15);
+    for (const placed of [{}, { angle: 9, columnWidth: 60, width: 1000, height: 1300 }]) {
+      const r = readCard(
+        syntheticCard(scored(fifteen, { digitWidth: 0.8, ...placed }), card),
+        card,
+      );
+      if (!r.ok) throw new Error(`no card: ${r.reason}`);
+      expect(values(r.card)).toEqual(fifteen);
+      expect(r.card.rows.every((row) => !row.flag)).toBe(true);
+    }
+  }, 60_000);
+
   it('says why when there is no card, or it is cut off', () => {
     const blank = syntheticCard({ punches: [], at: { x: 5, y: 5 } });
     expect(readCard(blank)).toEqual({ ok: false, reason: 'NO_CARD' });

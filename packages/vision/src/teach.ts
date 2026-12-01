@@ -141,17 +141,32 @@ const CORNERS_UNIT_MM = 10;
 const PITCHES = [0.45, 0.55, 0.675, 0.82, 1, 1.2];
 
 /**
+ * What looking for a black section column on the blank card found: the column, or none. `seen`
+ * says a dark column was there but couldn't be measured (it didn't span `rows` rows and a
+ * header row, or was too small or tilted in the picture), so the wizard can say so (#178).
+ */
+export type BlankColumn =
+  { readonly pose: CardPose } | { readonly pose: null; readonly seen: boolean };
+
+/** Look for a black section column on the blank card, as the black-column locator would read it. */
+export function lookForColumnOnBlank(frame: RgbaImage, rows: number): BlankColumn {
+  let seen = false;
+  for (const pitch of PITCHES) {
+    const reader: ReaderProfile = { ...REGIONAL_16, id: 'teach', rows, pitch };
+    const r = readCard(frame, reader);
+    if (r.ok) return { pose: r.card.pose };
+    if (r.reason === 'UNSURE' || r.reason === 'TOO_SMALL' || r.reason === 'TILTED') seen = true;
+  }
+  return { pose: null, seen };
+}
+
+/**
  * Look for a black section column on the blank card, as the black-column locator would read
  * it. Null when there isn't one (or it doesn't span `rows` rows and a header row): then the card
  * is read from its corners.
  */
 export function findColumnOnBlank(frame: RgbaImage, rows: number): CardPose | null {
-  for (const pitch of PITCHES) {
-    const reader: ReaderProfile = { ...REGIONAL_16, id: 'teach', rows, pitch };
-    const r = readCard(frame, reader);
-    if (r.ok) return r.card.pose;
-  }
-  return null;
+  return lookForColumnOnBlank(frame, rows).pose;
 }
 
 /** Where the black column found on the blank card puts the grid, in the card's millimetres. */

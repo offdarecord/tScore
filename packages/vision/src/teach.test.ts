@@ -1,6 +1,7 @@
 import { checkCardProfile, MARKING_STYLE_THRESHOLDS, type MarkingStyle } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
-import { readerProfile } from './reader.js';
+import { readerProfile, REGIONAL_16 } from './reader.js';
+import { syntheticCard } from './synthetic.js';
 import {
   blankReferenceFromStraight,
   checkThresholds,
@@ -9,6 +10,7 @@ import {
   findColumnOnBlank,
   gridFromColumn,
   guidesLookOff,
+  lookForColumnOnBlank,
   practiceCard,
   proposeThresholds,
   readTeachCard,
@@ -80,6 +82,30 @@ describe('teach a card', () => {
     expect(grid.unit_mm).toBeLessThan(10.3);
     expect(grid.row_mm / grid.unit_mm).toBeCloseTo(0.675, 1);
   });
+
+  it('finds and measures a black column whose section numbers fill most of its width (#178)', () => {
+    // 15 sections, like a club card whose white numbers are almost as wide as the column.
+    const card = { ...REGIONAL_16, rows: 15 };
+    for (const placed of [{}, { angle: -7, columnWidth: 52, width: 900, height: 1100 }]) {
+      const columnWidth = placed.columnWidth ?? 44;
+      const blank = syntheticCard({ punches: [], digitWidth: 0.8, ...placed }, card);
+      const pose = findColumnOnBlank(blank, 15);
+      expect(pose).not.toBeNull();
+      expect(pose!.width).toBeGreaterThan(columnWidth * 0.95);
+      expect(pose!.width).toBeLessThan(columnWidth * 1.05);
+      // The column spans the 15 rows and the header.
+      expect(pose!.length / (16 * 0.675 * columnWidth)).toBeCloseTo(1, 1);
+      expect(pose!.pitch).toBeCloseTo(0.675, 1);
+    }
+  }, 60_000);
+
+  it('says when a dark column was there but could not be measured', () => {
+    const blank = practiceCard(0, 'punch').frame;
+    // The column is there, but it can't span 6 rows and a header.
+    expect(lookForColumnOnBlank(blank, 6)).toEqual({ pose: null, seen: true });
+    const empty = syntheticCard({ punches: [], at: { x: 5, y: 5 } });
+    expect(lookForColumnOnBlank(empty, 16)).toEqual({ pose: null, seen: false });
+  }, 60_000);
 
   for (const style of ['punch', 'pen-hole', 'ink'] as const) {
     it(`proposes thresholds that read every ${style} card right`, () => {

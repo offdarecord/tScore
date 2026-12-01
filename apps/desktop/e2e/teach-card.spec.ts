@@ -133,9 +133,30 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
 
   // 4. The columns, drawn over the straightened blank card.
   await expect(
-    window.getByRole('img', { name: 'The blank card with the rows and columns drawn on it' }),
+    window.getByRole('group', { name: 'The blank card with the rows and columns drawn on it' }),
   ).toBeVisible();
   await expect(window.getByLabel('Score for column 5')).toHaveValue('5');
+  // Each guide is a slider too: the arrow keys move it, and the numbers follow.
+  const across1 = window.getByLabel('Column 1 from the left (mm)');
+  const at1 = Number(await across1.inputValue());
+  const guide1 = window.getByRole('slider', { name: 'Column 1 guide, score 0' });
+  await guide1.focus();
+  await window.keyboard.press('Shift+ArrowRight');
+  await expect(across1).toHaveValue(String(at1 + 1));
+  await window.keyboard.press('ArrowLeft');
+  await expect(across1).toHaveValue(String(Math.round((at1 + 0.9) * 10) / 10));
+  // And it drags: back to about where it was.
+  await dragGuide(guide1, -0.9);
+  await expect
+    .poll(async () => Math.abs(Number(await across1.inputValue()) - at1))
+    .toBeLessThan(0.35);
+  await across1.fill(String(at1));
+  const bottom = window.getByLabel('Bottom of the last row (mm)');
+  const bottomAt = await bottom.inputValue();
+  await window.getByRole('slider', { name: 'Bottom row guide' }).focus();
+  await window.keyboard.press('ArrowUp');
+  await window.keyboard.press('ArrowDown');
+  await expect(bottom).toHaveValue(bottomAt);
   // Two columns for the same score are refused until put right.
   await window.getByLabel('Score for column 5').fill('3');
   await expect(window.getByText('Each column needs its own score')).toBeVisible();
@@ -155,6 +176,12 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await expect(window.getByLabel('Card 3, section 16 really holds')).toHaveValue('none');
   await expect(chip(3)).toHaveAccessibleName('Card 3, every row answered');
   await expect(chip(3)).toContainText('✓');
+  // The card is shown straightened, as it was read, beside its answers.
+  await expect(
+    window.getByRole('img', {
+      name: 'Card 3 straightened, with the grid and a ring on each mark tScore read',
+    }),
+  ).toBeVisible();
   await chip(1).click();
   const first = window.getByLabel('Card 1, section 1 really holds');
   const read = await first.inputValue();
@@ -173,6 +200,8 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await expect(window.getByText(/left to a person/)).not.toContainText(' 0 left to a person');
   await window.getByRole('button', { name: "Use tScore's proposal" }).click();
   await expect(window.getByText(/^48 of 48 rows/)).toBeVisible();
+  // The guides line up, so there's no warning.
+  await expect(window.getByText("The guides probably don't line up")).toBeHidden();
   await accessible('How it reads');
 
   // A row the club says holds something else isn't read right, and is shown for checking.
@@ -191,10 +220,14 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   // 9. Save: always confirmed by a person, kept with its blank card.
   await expect(window.getByRole('heading', { name: 'Step 9 of 9: Save' })).toBeVisible();
   await expect(window.getByText('example-club-card', { exact: true })).toBeVisible();
+  await expect(window.getByText("The guides probably don't line up")).toBeHidden();
   await accessible('Save');
   await window.getByRole('button', { name: 'Save card type' }).click();
-  await expect(status()).toHaveText(
+  // Saving draws the blank card's picture and writes it to disk: wait for its outcome, saved or
+  // refused, so a refusal fails here with its own words.
+  await expect(status().or(window.getByRole('alert')).first()).toHaveText(
     'Saved Example club card. tScore suggests each reading and a person confirms every card.',
+    { timeout: 15_000 },
   );
   const dir = join(run.userData, 'card-profiles');
   const kept = JSON.parse(readFileSync(join(dir, 'example-club-card.json'), 'utf8')) as {
@@ -264,6 +297,71 @@ test('adding three marked cards is a straight path, and taking one out stays on 
   await expect(next()).toBeEnabled();
 });
 
+test('columns half a cell off are caught before saving, and Back to Columns puts them right', async () => {
+  await toColumns();
+  const across = (n: number) => window.getByLabel(`Column ${n} from the left (mm)`);
+  const placed: number[] = [];
+  for (let n = 1; n <= 5; n++) placed.push(Number(await across(n).inputValue()));
+  await next().click();
+  await toMarkedCards();
+  // Three cards read with the guides on the card: what tScore fills in is what they hold.
+  for (let n = 1; n <= 3; n++) await addCard(n);
+
+  // Now the columns go half a cell (2.5 mm) to the right, as on the card in #180.
+  for (let i = 0; i < 3; i++) await window.getByRole('button', { name: 'Back' }).click();
+  await expect(window.getByRole('heading', { name: 'Step 4 of 9: Columns' })).toBeVisible();
+  for (let n = 1; n <= 5; n++) await across(n).fill(String((placed[n - 1] ?? 0) + 2.5));
+  for (let i = 0; i < 3; i++) await next().click();
+
+  // Step 7 shows the card as read: tScore reads it (mostly as no mark), the answers stay.
+  await expect(window.getByRole('heading', { name: 'Step 7 of 9: Marked cards' })).toBeVisible();
+  await expect(
+    window.getByRole('img', { name: /^Card 3 straightened, with the grid/ }),
+  ).toBeVisible();
+  await next().click();
+
+  // How it reads, and Save, both warn; Back to Columns goes straight there.
+  const warning = window
+    .getByRole('alert')
+    .filter({ hasText: "The guides probably don't line up" });
+  await expect(warning).toBeVisible();
+  await expect(warning).toContainText(/Only \d+ of 48 rows read right/);
+  await accessible('Guides off, How it reads');
+  await next().click();
+  await expect(window.getByRole('heading', { name: 'Step 9 of 9: Save' })).toBeVisible();
+  await expect(warning).toBeVisible();
+  await warning.getByRole('button', { name: 'Back to Columns' }).click();
+  await expect(window.getByRole('heading', { name: 'Step 4 of 9: Columns' })).toBeVisible();
+
+  // Put right, the cards read right again and the warning goes.
+  for (let n = 1; n <= 5; n++) await across(n).fill(String(placed[n - 1]));
+  for (let i = 0; i < 4; i++) await next().click();
+  await expect(window.getByRole('heading', { name: 'Step 8 of 9: How it reads' })).toBeVisible();
+  await expect(window.getByText(/^48 of 48 rows/)).toBeVisible();
+  await expect(warning).toBeHidden();
+});
+
+/** Drag a column guide across by `mm` millimetres of the card, with the mouse. */
+async function dragGuide(guide: ReturnType<Page['getByRole']>, mm: number) {
+  const card = await window
+    .getByRole('group', { name: 'The blank card with the rows and columns drawn on it' })
+    .boundingBox();
+  // Grab the guide by its round handle, brought into view: on a short window the card's top
+  // (and so the top of the guide's line) is scrolled out of sight.
+  const handle = guide.locator('circle');
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
+  if (!box || !card) throw new Error('no guide');
+  const pxPerMm = card.width / 43;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await window.mouse.move(x, y);
+  await window.mouse.down();
+  await window.mouse.move(x + (mm * pxPerMm) / 2, y, { steps: 3 });
+  await window.mouse.move(x + mm * pxPerMm, y, { steps: 3 });
+  await window.mouse.up();
+}
+
 interface Pt {
   x: number;
   y: number;
@@ -279,3 +377,73 @@ async function moveCross(d: number, less: string, more: string) {
   const small = Math.round((Math.abs(d) - coarse * step) / fine);
   for (let i = 0; i < small; i++) await window.keyboard.press(`Shift+${key}`);
 }
+
+test('a loupe magnifies the picture while marking corners, and Ctrl+arrows nudge the last corner', async () => {
+  // In Dark, so the loupe is checked on both themes (the test above runs in Light).
+  await window
+    .getByRole('radiogroup', { name: 'Colour scheme' })
+    .getByText('Dark', { exact: true })
+    .click();
+  await expect(window.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark');
+  await window.getByRole('button', { name: 'Card types' }).click();
+  await window.getByRole('button', { name: 'Teach a card…' }).click();
+  await window.getByRole('button', { name: 'Practise with a drawn card' }).click();
+  const picture = window.getByRole('application', { name: 'Card picture: mark its corners' });
+  await expect(picture).toBeFocused();
+  const loupe = picture.getByTestId('corner-loupe');
+  await expect(loupe).toHaveCount(0);
+
+  const box = await picture.locator('svg').boundingBox();
+  if (!box) throw new Error('no picture');
+  const scale = Math.min(box.width / 640, box.height / 900);
+  const screen = (p: Pt) => ({
+    x: box.x + (box.width - 640 * scale) / 2 + p.x * scale,
+    y: box.y + (box.height - 900 * scale) / 2 + p.y * scale,
+  });
+  const [topLeft] = blankCorners() as [Pt];
+
+  // Hovering shows the loupe beside the pointer, never over it, and it doesn't take the click.
+  const at = screen(topLeft);
+  await window.mouse.move(at.x, at.y);
+  await expect(loupe).toBeVisible();
+  await expect(loupe).toHaveAttribute('aria-hidden', 'true');
+  const lens = await loupe.boundingBox();
+  if (!lens) throw new Error('no loupe');
+  const covers =
+    at.x >= lens.x && at.x <= lens.x + lens.width && at.y >= lens.y && at.y <= lens.y + lens.height;
+  expect(covers).toBe(false);
+  await accessible('Loupe shown');
+
+  // Near the right edge it flips to the pointer's left.
+  const right = screen({ x: 630, y: 450 });
+  await window.mouse.move(right.x, right.y);
+  const flipped = await loupe.boundingBox();
+  if (!flipped) throw new Error('no loupe');
+  expect(flipped.x + flipped.width).toBeLessThan(right.x);
+
+  // The click goes through the loupe to the picture.
+  await window.mouse.click(at.x, at.y);
+  await expect(status()).toHaveText("Mark the card's top-right corner (2 of 4).");
+  const corner = picture.locator('[data-corner="1"]');
+  const cx = Number(await corner.getAttribute('cx'));
+  const cy = Number(await corner.getAttribute('cy'));
+  expect(Math.abs(cx - topLeft.x)).toBeLessThan(2); // a screen pixel is ~1.4 picture pixels
+
+  // Ctrl+arrows move the corner just placed by one pixel of the picture.
+  await window.keyboard.press('Control+ArrowRight');
+  await window.keyboard.press('Control+ArrowRight');
+  await window.keyboard.press('Control+ArrowUp');
+  const at1 = (n: number, axis: 'cx' | 'cy') => async () =>
+    Number(await picture.locator(`[data-corner="${n}"]`).getAttribute(axis));
+  await expect.poll(at1(1, 'cx')).toBeCloseTo(cx + 2, 6);
+  await expect.poll(at1(1, 'cy')).toBeCloseTo(cy - 1, 6);
+  await expect(status()).toHaveText("Mark the card's top-right corner (2 of 4).");
+
+  // Plain arrows still move the cross from there, and Enter still marks the next corner.
+  await window.keyboard.press('ArrowRight');
+  await window.keyboard.press('Enter');
+  await expect(status()).toHaveText("Mark the card's bottom-right corner (3 of 4).");
+  await expect.poll(at1(1, 'cx')).toBeCloseTo(cx + 2, 6);
+  await expect.poll(at1(2, 'cx')).toBeCloseTo(cx + 2 + 0.02 * 900, 6);
+  await expect.poll(at1(2, 'cy')).toBeCloseTo(cy - 1, 6);
+});

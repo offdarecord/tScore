@@ -474,6 +474,262 @@ function findPitch(grey: GreyImage, pose: Omit<CardPose, 'pitch'>, profile: Read
 }
 
 /**
+ * The column's width in the reader's own units (its measured width): the reader finds the
+ * column's edges to the nearest sample inside them, so it measures the column a little narrow.
+ * Millimetres need the true width, found here to a fraction of a pixel where the column's edges
+ * cross halfway between its black and the paper, just beside the row lines (#186). Null when it
+ * can't be measured, or isn't within a tenth of the measured width: then the column wasn't
+ * measured at its edges.
+ */
+export function trueColumnWidth(
+  grey: GreyImage,
+  pose: CardPose,
+  rows: number,
+  levels: { readonly paper: number; readonly black: number },
+): number | null {
+  const mid = (levels.paper + levels.black) / 2;
+  const at = (u: number, v: number) =>
+    sample(
+      grey,
+      pose.bottom.x + (pose.up.x * u + pose.right.x * v) * pose.width,
+      pose.bottom.y + (pose.up.y * u + pose.right.y * v) * pose.width,
+    );
+  // Where the brightness crosses the halfway level, going across from one place to another.
+  const crossing = (u: number, from: number, to: number) => {
+    const step = (to - from) / 60;
+    let prev = at(u, from);
+    for (let k = 1; k <= 60; k++) {
+      const v = from + step * k;
+      const g = at(u, v);
+      if (prev > mid && g <= mid) return v - step + (step * (prev - mid)) / (prev - g);
+      prev = g;
+    }
+    return null;
+  };
+  const widths: number[] = [];
+  for (let j = 1; j < rows; j++) {
+    for (const off of [-0.05, 0.05]) {
+      const u = j * pose.pitch + off;
+      const left = crossing(u, -0.65, -0.35);
+      const right = crossing(u, 0.65, 0.35);
+      if (left !== null && right !== null) widths.push(right - left);
+    }
+  }
+  const w = [...widths].sort((a, b) => a - b)[Math.floor(widths.length / 2)] ?? 0;
+  return widths.length >= rows && w > 0.9 && w < 1.1 ? w : null;
+}
+
+/** How much darker the printed row lines are than the paper between them, for this row height. */
+function lineContrast(
+  grey: GreyImage,
+  pose: Omit<CardPose, 'pitch'>,
+  rows: number,
+  p: number,
+): number {
+  const { bottom, up, right, width } = pose;
+  const strip = (u: number) => {
+    let sum = 0;
+    for (const v of [-0.6, -0.56, 0.56, 0.6]) {
+      sum += sample(
+        grey,
+        bottom.x + up.x * u * width + right.x * v * width,
+        bottom.y + up.y * u * width + right.y * v * width,
+      );
+    }
+    return sum / 4;
+  };
+  let lines = 0;
+  let mids = 0;
+  for (let j = 0; j <= rows; j++) {
+    lines += Math.min(strip(j * p - 0.01), strip(j * p), strip(j * p + 0.01));
+    if (j < rows) mids += strip((j + 0.5) * p);
+  }
+  return mids / rows - lines / (rows + 1);
+}
+
+/**
+ * Whether the column fits another row count (one or two more or fewer) better than the
+ * profile's: it spans that count's rows too, and their row lines stand out more clearly.
+ */
+function otherCountFits(
+  grey: GreyImage,
+  base: Omit<CardPose, 'pitch'>,
+  profile: ReaderProfile,
+  pitch: number,
+): boolean {
+  const own = lineContrast(grey, base, profile.rows, pitch);
+  for (const n of [profile.rows - 2, profile.rows - 1, profile.rows + 1, profile.rows + 2]) {
+    if (n < 1) continue;
+    const p = findPitch(grey, base, { ...profile, rows: n });
+    if (Math.abs(base.length / base.width / p - (n + 1)) > 0.45) continue;
+    if (lineContrast(grey, base, n, p) > own) return true;
+  }
+  return false;
+}
+
+/**
+ * The fewest and most rows looked for when the count isn't known, and the row heights (in column
+ * widths) a card's rows can have.
+ */
+const FIND_ROWS = { min: 5, max: 40, pitch: [0.25, 1.3] } as const;
+/**
+ * The printed row lines must be at least this much darker than the paper between them (as a
+ * share of the paper's difference from the column's black) for rows to count as found.
+ */
+const ROW_LINE_CONTRAST = 0.08;
+
+/** What looking for a card's rows found, with no row count to go on (#186). */
+export type FoundRows =
+  | {
+      readonly ok: true;
+      /** Where the column is, with the row height found. */
+      readonly pose: CardPose;
+      readonly rows: number;
+      /** The card's levels: its paper and the column's black, in grey levels. */
+      readonly paper: number;
+      readonly black: number;
+    }
+  | { readonly ok: false; readonly reason: Exclude<ReadResult, { ok: true }>['reason'] };
+
+/**
+ * Find a card's black column and count its rows, without knowing the card (#186): the column
+ * spans a header row and every score row, so its length is (rows + 1) row heights, and the
+ * printed row lines beside it fall on every row boundary. Each row count's row height is tried,
+ * and the count whose row lines stand out most clearly from the paper between them is taken.
+ */
+export function findRows(frame: RgbaImage, channel: Channel = 'luma'): FoundRows {
+  const grey = toGrey(frame, channel);
+  let last: FoundRows = { ok: false, reason: 'NO_CARD' };
+  const rank = (x: FoundRows) =>
+    x.ok ? 0 : x.reason === 'CARD_CUT_OFF' ? 3 : x.reason === 'NO_CARD' ? 1 : 2;
+  const columns = new Map<number, ReturnType<typeof findColumn>>();
+  for (const measure of ['small-numbers', 'large-numbers'] as const) {
+    for (const radius of [1, 2, 3]) {
+      const found = columns.get(radius) ?? findColumn(grey, radius);
+      columns.set(radius, found);
+      const r = rowsWith(grey, found, measure);
+      if (r.ok) return r;
+      if (rank(r) > rank(last)) last = r;
+    }
+  }
+  return last;
+}
+
+function rowsWith(
+  grey: GreyImage,
+  found: ReturnType<typeof findColumn>,
+  measure: Measure,
+): FoundRows {
+  if ('reason' in found) return { ok: false, reason: found.reason };
+  const { axis } = found;
+  if (Math.abs(axis.up.x) > Math.SQRT1_2) return { ok: false, reason: 'TILTED' };
+  if (axis.width < 12) return { ok: false, reason: 'TOO_SMALL' };
+  const r = refine(grey, axis, measure);
+  const up = axis.up;
+  const right = { x: -up.y, y: up.x };
+  const bottom = { x: r.centre.x + up.x * r.bottom, y: r.centre.y + up.y * r.bottom };
+  const width = r.width;
+  const length = r.top - r.bottom;
+  if (!(width > 0) || !(length > 0)) return { ok: false, reason: 'UNSURE' };
+  const at = (u: number, v: number) =>
+    sample(
+      grey,
+      bottom.x + (up.x * u + right.x * v) * width,
+      bottom.y + (up.y * u + right.y * v) * width,
+    );
+  const span = length / width;
+  // The strip beside the column, sampled once along its length (and a little beyond its ends).
+  const STEP = 0.005;
+  const from = -0.3;
+  const strips = Float32Array.from({ length: Math.ceil((span + 0.6) / STEP) + 1 }, (_, i) => {
+    const u = from + i * STEP;
+    return (at(u, -0.6) + at(u, -0.56) + at(u, 0.56) + at(u, 0.6)) / 4;
+  });
+  const strip = (u: number) => strips[Math.round((u - from) / STEP)] ?? 0;
+  const line = (u: number) => Math.min(strip(u - 0.01), strip(u), strip(u + 0.01));
+  // The column must end where it was measured: beyond each end, its edges turn to paper. A
+  // column measured short (a piece of it, split by its numbers) goes on being black there.
+  const edges = (u: number) => (at(u, -0.42) + at(u, 0.42)) / 2;
+  const sorted = (xs: Iterable<number>) => [...xs].sort((x, y) => x - y);
+  const inColumn = sorted(Array.from({ length: 20 }, (_, i) => edges(((i + 0.5) / 20) * span)));
+  const besideLevel = sorted(strips)[Math.floor(strips.length / 2)] ?? 0;
+  const half = ((inColumn[Math.floor(inColumn.length / 2)] ?? 0) + besideLevel) / 2;
+  if (edges(-0.25) <= half || edges(span + 0.25) <= half) return { ok: false, reason: 'UNSURE' };
+  // How much darker the printed row lines are than the paper between them, for rows of height p
+  // with a line o from the column's bottom, along the whole column.
+  const score = (p: number, o: number) => {
+    let lines = 0;
+    let mids = 0;
+    let n = 0;
+    for (let u = o; u + p <= span + 0.1; u += p) {
+      lines += line(u);
+      mids += strip(u + p / 2);
+      n++;
+    }
+    return n ? (mids - lines) / n : -Infinity;
+  };
+  // The row height whose lines stand out most. Three rows' height fits the same lines (its
+  // lines fall on every third, the paper between on a row's middle), so of the heights that fit
+  // about as well as the best, the smallest.
+  const fits: { pitch: number; score: number }[] = [];
+  for (let p = FIND_ROWS.pitch[0]; p <= FIND_ROWS.pitch[1]; p *= 1.002) {
+    let best = -Infinity;
+    for (let o = -0.1; o < p - 0.1; o += 0.01) best = Math.max(best, score(p, o));
+    fits.push({ pitch: p, score: best });
+  }
+  const top = Math.max(...fits.map((x) => x.score));
+  const fit = fits.find((x) => x.score >= top * 0.9);
+  if (!fit) return { ok: false, reason: 'UNSURE' };
+  // The column spans the header row and every score row: (rows + 1) row heights.
+  const rows = Math.round(span / fit.pitch) - 1;
+  if (
+    rows < FIND_ROWS.min ||
+    rows > FIND_ROWS.max ||
+    Math.abs(span / fit.pitch - (rows + 1)) > 0.45
+  ) {
+    return { ok: false, reason: 'UNSURE' };
+  }
+  const pitch = fit.pitch;
+  const best = { score: fit.score };
+
+  const blacks: number[] = [];
+  const papers: number[] = [];
+  for (let k = 0; k < rows; k++) {
+    const u = (k + 0.5) * pitch;
+    if (measure === 'small-numbers') blacks.push(at(u, -0.36), at(u, 0.36));
+    else blacks.push(at((k + 1) * pitch, -0.25), at((k + 1) * pitch, 0.25));
+    papers.push(at(u, -0.61), at(u, 0.61));
+  }
+  const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
+  const black = median(blacks);
+  const paper = median(papers);
+  if (paper - black < 40) return { ok: false, reason: 'NO_CARD' };
+  if (best.score < ROW_LINE_CONTRAST * (paper - black)) return { ok: false, reason: 'UNSURE' };
+  const pose = { bottom, up, right, width, length, pitch };
+  // The column's edges must be where they were measured: a column measured across its large
+  // section numbers (or the small ones) is narrower or wider than its true edges.
+  if (trueColumnWidth(grey, pose, rows, { paper, black }) === null) {
+    return { ok: false, reason: 'UNSURE' };
+  }
+  return { ok: true, pose, rows, paper, black };
+}
+
+/** How {@link readCard} reads a card. */
+export interface ReadOptions {
+  /**
+   * Read the number of rows from the card when it isn't the profile's (default true), so a
+   * 15-row card of a 16-row card's design reads the same way (#186). The profile's own count is
+   * always tried first, and a card read with another count has fewer or more rows in its
+   * reading: the scan desk has a person confirm it. False: only the profile's count, as the
+   * Teach a card wizard needs.
+   */
+  readonly rowsFromCard?: boolean;
+}
+
+/** A card's row count read from the card may differ from its profile's by at most this. */
+export const ROWS_FROM_CARD_RANGE = 4;
+
+/**
  * Read the card in a frame. The column's white section numbers can split it into pieces when
  * the card is small in the frame, so finding it is tried with a growing clean-up radius.
  */
@@ -481,6 +737,7 @@ export function readCard(
   frame: RgbaImage,
   profile: ReaderProfile = REGIONAL_16,
   reference: BlankReference = blankReferenceFor(profile),
+  options: ReadOptions = {},
 ): ReadResult {
   const grey = toGrey(frame, profile.channel);
   let last: ReadResult = { ok: false, reason: 'NO_CARD' };
@@ -506,7 +763,37 @@ export function readCard(
     }
     if (!unsure) break;
   }
+  // Only when the column didn't span the profile's rows: is it a card of the same design with
+  // another number of rows? The profile's own count always comes first, so every card that
+  // reads with it reads exactly as before.
+  if (options.rowsFromCard === false || last.ok || last.reason !== 'UNSURE') return last;
+  for (const measure of ['small-numbers', 'large-numbers'] as const) {
+    for (const radius of [1, 2, 3]) {
+      const r = readWith(grey, profile, reference, columnAt(radius), measure, true);
+      if (r.ok) return r;
+    }
+  }
   return last;
+}
+
+/**
+ * A reference for a card with `rows` rows, from one made for another count: each section's
+ * cells as that section's on the reference card, and the last section's for any beyond it. A
+ * card of the same design prints the same cells in every row.
+ */
+function referenceForRows(
+  reference: BlankReference,
+  profile: ReaderProfile,
+  rows: number,
+): BlankReference {
+  const perRow = profile.cellOffsets.length * reference.points.length;
+  const have = Math.floor(reference.levels.length / Math.max(1, perRow));
+  const levels = new Float32Array(rows * perRow);
+  for (let k = 0; k < rows; k++) {
+    const from = Math.max(0, Math.min(k, have - 1));
+    levels.set(reference.levels.subarray(from * perRow, (from + 1) * perRow), k * perRow);
+  }
+  return { ...reference, levels };
 }
 
 function readWith(
@@ -515,6 +802,8 @@ function readWith(
   reference: BlankReference,
   found: ReturnType<typeof findColumn>,
   measure: Measure,
+  /** true: read the row count from the card. null: the profile's count, with no check. */
+  rowsFromCard: boolean | null = false,
 ): ReadResult {
   if ('reason' in found) return { ok: false, reason: found.reason };
   const { axis } = found;
@@ -526,12 +815,39 @@ function readWith(
   const right = { x: -up.y, y: up.x };
   const bottom = { x: r.centre.x + up.x * r.bottom, y: r.centre.y + up.y * r.bottom };
   const base = { bottom, up, right, width: r.width, length: r.top - r.bottom };
-  const pitch = findPitch(grey, base, profile);
+  let pitch: number;
+  if (rowsFromCard !== true) {
+    pitch = findPitch(grey, base, profile);
+    // Self-check: the column spans the header row and every score row, so its length must be
+    // rows + 1 pitches. If not, the grid would be shifted: refuse rather than misread.
+    const rowsSpanned = base.length / r.width / pitch;
+    if (Math.abs(rowsSpanned - (profile.rows + 1)) > 0.45) return { ok: false, reason: 'UNSURE' };
+    // A card with a row or two more or fewer can pass that check with a row height stretched
+    // to fit (#186). Its printed row lines then fit its own count better: refuse, and read it
+    // with that count below, rather than misread every row.
+    if (rowsFromCard !== null && otherCountFits(grey, base, profile, pitch)) {
+      return { ok: false, reason: 'UNSURE' };
+    }
+  } else {
+    // Another row count of the same design: the same row height, so the column's length says
+    // how many rows it spans. The same self-check then holds for that count.
+    const guess = Math.round(base.length / r.width / profile.pitch) - 1;
+    const counts = [guess, guess - 1, guess + 1].filter(
+      (n) => n >= 1 && n !== profile.rows && Math.abs(n - profile.rows) <= ROWS_FROM_CARD_RANGE,
+    );
+    const fits = counts.flatMap((n) => {
+      const p = findPitch(grey, base, { ...profile, rows: n });
+      const off = Math.abs(base.length / r.width / p - (n + 1));
+      return off <= 0.45 ? [{ n, p, off }] : [];
+    });
+    fits.sort((a, b) => a.off - b.off);
+    const fit = fits[0];
+    if (!fit) return { ok: false, reason: 'UNSURE' };
+    pitch = fit.p;
+    reference = referenceForRows(reference, profile, fit.n);
+    profile = { ...profile, rows: fit.n };
+  }
   const pose: CardPose = { ...base, pitch };
-  // Self-check: the column spans the header row and every score row, so its length must be
-  // rows + 1 pitches. If not, the grid would be shifted: refuse rather than misread.
-  const rowsSpanned = base.length / r.width / pitch;
-  if (Math.abs(rowsSpanned - (profile.rows + 1)) > 0.45) return { ok: false, reason: 'UNSURE' };
 
   const at = (u: number, v: number) =>
     sample(

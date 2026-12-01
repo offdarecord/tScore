@@ -31,6 +31,7 @@ import type {
   RiderInfo,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { StatusBadge, statusBar, statusRow } from './RiderStatus';
 
 export const COMPETITION_STATUS_LABEL = {
   competitive: 'riders.competitive',
@@ -106,6 +107,8 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
   }
 
   const count = riders?.length ?? 0;
+  const dns = riders?.filter((r) => r.status === 'dns').length ?? 0;
+  const dnf = riders?.filter((r) => r.status === 'dnf').length ?? 0;
   return (
     <Stack gap="lg" maw={1100}>
       <Group justify="space-between" wrap="wrap" align="flex-start">
@@ -199,6 +202,7 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
               onChange={(e) => setFind(e.currentTarget.value)}
               maw={320}
             />
+            {(dns > 0 || dnf > 0) && <Text fw={600}>{t('riders.outCount', { dns, dnf })}</Text>}
             <Table.ScrollContainer minWidth={640}>
               <Table verticalSpacing="xs" striped>
                 <Table.Thead>
@@ -216,8 +220,10 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
                 </Table.Thead>
                 <Table.Tbody>
                   {shown.map((r) => (
-                    <Table.Tr key={r.number}>
-                      <Table.Td fw={700}>{r.number}</Table.Td>
+                    <Table.Tr key={r.number} {...statusRow(r.status)}>
+                      <Table.Td fw={700} style={statusBar(r.status)}>
+                        {r.number}
+                      </Table.Td>
                       <Table.Td>
                         {riderName(r)}{' '}
                         {short(r.competitionStatus) && (
@@ -241,7 +247,9 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
                       </Table.Td>
                       <Table.Td>{r.club ?? ''}</Table.Td>
                       <Table.Td>{r.machine ?? ''}</Table.Td>
-                      <Table.Td>{r.status === 'riding' ? '' : t(STATUS_LABEL[r.status])}</Table.Td>
+                      <Table.Td>
+                        <StatusBadge status={r.status} />
+                      </Table.Td>
                       <Table.Td ta="right">
                         <Button
                           variant="default"

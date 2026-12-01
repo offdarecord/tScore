@@ -15,6 +15,7 @@ import i18next from '../i18n';
 import type { CourseLap, OpenEvent } from '../../../shared/ipc';
 import { DayPicker, MarkDnf, minutes, useCourse, useDnf } from './shared';
 import { ErrorAlert } from '../ErrorAlert';
+import { StatusBadge, statusBar, statusRow } from '../riders/RiderStatus';
 
 type Filter = 'all' | 'missing' | 'overdue';
 
@@ -219,9 +220,13 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
             </Table.Thead>
             <Table.Tbody>
               {rows.map((r) => (
-                <Table.Tr key={r.number}>
-                  <Table.Td fw={700}>{r.number}</Table.Td>
-                  <Table.Td>{r.name}</Table.Td>
+                <Table.Tr key={r.number} {...statusRow(r.state)}>
+                  <Table.Td fw={700} style={statusBar(r.state)}>
+                    {r.number}
+                  </Table.Td>
+                  <Table.Td>
+                    {r.name} <StatusBadge status={r.state} short />
+                  </Table.Td>
                   <Table.Td>{r.className}</Table.Td>
                   {r.lapStates.map((l, i) => (
                     <Table.Td key={i}>

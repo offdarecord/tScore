@@ -103,6 +103,11 @@ On **Riders**, choose **Change** and set **Riding status** to **Did not finish**
 not start** (DNS). You can also mark a rider DNF from **Progress** or **Still on course**, with
 **Undo** straight after. Every change is logged.
 
+DNF and DNS riders stand out wherever riders are listed (Riders, Progress and Still on course):
+the row is tinted, with a bar down its left edge and the status in a badge. **Amber** is Did not
+finish; **slate** is Did not start. Above the rider list, Riders counts them, e.g. "2 did not
+start, 1 did not finish."
+
 ## Progress
 
 Which cards are in, for every rider and lap, updated as cards are saved and every 30 seconds.

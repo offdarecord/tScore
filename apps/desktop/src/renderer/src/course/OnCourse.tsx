@@ -3,6 +3,7 @@ import { Button, Group, Paper, Stack, Table, Text, Title, VisuallyHidden } from 
 import type { CourseView, OpenEvent } from '../../../shared/ipc';
 import { clock, DayPicker, MarkDnf, minutes, useCourse, useDnf } from './shared';
 import { ErrorAlert } from '../ErrorAlert';
+import { isOut, statusTile } from '../riders/RiderStatus';
 
 type Rider = CourseView['riders'][number];
 
@@ -214,7 +215,7 @@ export function OnCourse({
         >
           {board.map((r) => (
             <li key={r.number}>
-              <Tile number={r.number} look={LOOK[r.state]} />
+              <Tile number={r.number} look={LOOK[r.state]} state={r.state} />
             </li>
           ))}
         </ul>
@@ -223,12 +224,20 @@ export function OnCourse({
   );
 }
 
-function Tile(props: { number: number; look: (typeof LOOK)[keyof typeof LOOK]; small?: boolean }) {
-  const { look } = props;
+function Tile(props: {
+  number: number;
+  look: (typeof LOOK)[keyof typeof LOOK];
+  /** DNF and DNS tiles take the shared DNF/DNS look (#162). */
+  state?: Rider['state'];
+  small?: boolean;
+}) {
+  const { look, state } = props;
+  const out = state !== undefined && isOut(state) ? state : null;
   return (
     <div
       aria-label={i18next.t('course.tile', { number: props.number, words: i18next.t(look.words) })}
       role="img"
+      {...(out && { 'data-rider-status': out })}
       style={{
         width: props.small ? 56 : 76,
         height: props.small ? 44 : 64,
@@ -242,6 +251,7 @@ function Tile(props: { number: number; look: (typeof LOOK)[keyof typeof LOOK]; s
         lineHeight: 1.1,
         background: look.bg,
         color: look.fg,
+        ...(out && statusTile(out)),
       }}
     >
       {props.number}

@@ -27,6 +27,39 @@ back.
 
 **Back up now** makes a backup at once, for example just before you change something big.
 
+## Events and OneDrive and other synced folders
+
+An open event is a database that is three files working together: `event.sqlite`, and while
+it's open `event.sqlite-wal` (the newest cards) and `event.sqlite-shm`. A sync service such as
+OneDrive, Dropbox, Google Drive or iCloud Drive uploads each file on its own timing, so:
+
+- the copy in the cloud can be a mix of two moments, and may not open;
+- two laptops signed in to one account (a shared club login) can overwrite each other's cards;
+- an upload can hold a file just as tScore saves a card;
+- riders' names and card photos go to whichever account the laptop is signed in to.
+
+So tScore keeps live events out of synced folders:
+
+- **Where events are saved.** On many new Windows laptops, OneDrive's "back up your folders"
+  puts Documents in OneDrive. When Documents is synced, tScore saves events in a **tScore**
+  folder in your home folder instead (for example `C:\Users\Sam\tScore`), which OneDrive
+  doesn't touch. When Documents isn't synced, events stay in Documents, as before.
+- **Backups still reach the cloud.** Each backup is one complete, consistent file, so it's safe
+  to sync. When events are kept out of Documents, every backup is also copied to
+  **tScore backups** in Documents, where OneDrive (or iCloud Drive) keeps an off-laptop copy.
+  Card photos aren't copied unless you tick **Copy card photos too** under
+  **Saving and backup**: they take the most space and show riders' names.
+- **Moving events you already have.** The first time tScore starts with events still in
+  Documents, it asks to move them. Choose **Move events** (no event can be open). Each event
+  is copied, the copy is checked, and only then is the old one removed (to the Recycle Bin, or
+  the Bin on a Mac). The recent list and your series follow them. If anything goes wrong,
+  nothing is moved and tScore says so: your events stay exactly where they were. **Not now** is
+  remembered; **Manage events** still offers **Move events** whenever you're ready.
+- **An event in a synced folder still opens**, with a warning, and the
+  [Pre-event check](before-the-event.md#pre-event-check) flags it. To keep it on this laptop,
+  close it, move its folder into tScore's events folder (shown at the foot of the home screen),
+  and open it from there with **Open event file…**.
+
 ## Restore an event from a backup
 
 Use this if the event file is damaged, the laptop has died, or you need to go back to an

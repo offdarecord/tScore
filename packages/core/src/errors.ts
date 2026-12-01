@@ -130,7 +130,7 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     code: 'TS-DB-004',
     title: 'The folder for a new event must be empty',
     meaning: 'A new event needs a folder of its own, and the one chosen already has files in it.',
-    fix: 'Choose a new, empty folder, or let tScore make one in `Documents\\tScore`.',
+    fix: 'Choose a new, empty folder, or let tScore make one in its events folder (shown at the foot of the home screen).',
     internal: ['STORE_FOLDER_NOT_EMPTY'],
   },
   {
@@ -161,9 +161,25 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     code: 'TS-DB-008',
     title: "That folder isn't one of this laptop's events",
     meaning:
-      'Manage events only tidies event folders it lists: ones in `Documents\\tScore` or on the recent list. The folder may have been moved or deleted since the list was shown.',
+      "Manage events only tidies event folders it lists: ones in tScore's events folder or on the recent list. The folder may have been moved or deleted since the list was shown.",
     fix: 'Close **Manage events** and open it again to refresh the list.',
     internal: ['STORE_NOT_MANAGED'],
+  },
+  {
+    code: 'TS-DB-009',
+    title: "Events can't be moved while one is open",
+    meaning:
+      'Moving events out of a synced folder (such as OneDrive) copies and checks each event file, so no event may be open while it happens.',
+    fix: 'Close the event (**← All events**), then choose **Move events** on **Manage events**.',
+    internal: ['STORE_MOVE_WHILE_OPEN'],
+  },
+  {
+    code: 'TS-DB-010',
+    title: "The events weren't moved",
+    meaning:
+      "An event couldn't be copied out of the synced folder, or its copy didn't pass its check (the message says which). Every copy made was removed again, so all the events are still where they were and nothing was lost.",
+    fix: 'Keep scoring as you are: the events still open from where they were. Try **Move events** on **Manage events** again later (if the synced folder keeps files only online, let them download first). If it keeps failing, send the log to the maintainers (see [Saving and backup](backups.md)).',
+    internal: ['STORE_EVENTS_NOT_MOVED'],
   },
 
   // Event setup

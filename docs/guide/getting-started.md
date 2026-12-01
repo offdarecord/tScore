@@ -26,7 +26,7 @@ signed by Apple yet, so macOS asks you to confirm it the first time.
 
 macOS remembers your choice, so this is only the first time. The Mac version doesn't update
 itself yet: download each new version and drag it into Applications again. Your events are
-kept, in **Documents → tScore**.
+kept, in the **tScore** folder (see [Where your events are kept](#where-your-events-are-kept)).
 
 Install and try tScore at home, with internet, well before the event. On the day it needs no
 internet at all.
@@ -116,9 +116,14 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
 
 ## Where your events are kept
 
-Each event has its own folder in `Documents\tScore`, named with its date and event code. The
+Each event has its own folder in a **tScore** folder, named with its date and event code. The
 event is one file in it, `event.sqlite`, saved as each change is made: there is no **Save**
 button, and nothing is lost if the laptop goes flat.
+
+The **tScore** folder is in **Documents**, unless Documents is synced to the cloud (OneDrive,
+iCloud Drive and the like): then it's in your home folder, beside Documents. The foot of the
+home screen shows where. See
+[Events and OneDrive](backups.md#events-and-onedrive-and-other-synced-folders) for why.
 
 Backups go in the event's `backups` folder, and to a USB stick if you choose one. See
 [Backups and restore](backups.md).

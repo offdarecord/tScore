@@ -48,6 +48,9 @@ export const IPC = {
   openEventFile: 'events:open-file',
   openRecentEvent: 'events:open-recent',
   forgetEvent: 'events:forget',
+  moveOffer: 'events:move-offer',
+  moveEvents: 'events:move',
+  moveNotNow: 'events:move-not-now',
   manageEvents: 'manage:list',
   removeCardScans: 'manage:remove-scans',
   deleteEvents: 'manage:delete',
@@ -80,6 +83,7 @@ export const IPC = {
   backupNow: 'backup:now',
   chooseBackupPlace: 'backup:choose-place',
   clearBackupPlace: 'backup:clear-place',
+  setBackupPhotos: 'backup:photos',
   restoreFromBackup: 'backup:restore',
   saveForMove: 'event:save-for-move',
   preEventCheck: 'check:pre-event',
@@ -212,7 +216,7 @@ export type { LabelLayoutChoice };
 
 /** One line of the pre-event check. */
 export interface CheckItem {
-  readonly id: 'setup' | 'riders' | 'labels' | 'clock' | 'backups';
+  readonly id: 'setup' | 'riders' | 'labels' | 'clock' | 'backups' | 'synced';
   readonly state: 'ok' | 'warning' | 'problem' | 'info';
   readonly title: string;
   readonly detail: string;
@@ -242,6 +246,37 @@ export interface BackupStatus {
   readonly secondPlaceAvailable?: boolean;
   /** The last backup couldn't be copied there. */
   readonly problem?: string;
+  /**
+   * When Documents is synced and events are kept out of it (#168): each backup is also copied
+   * to this folder (Documents	Score backups), which the sync service keeps off this laptop.
+   */
+  readonly documentsCopy?: string;
+  readonly documentsCopySyncedBy?: SyncService;
+  /** The card photos are copied there too (off unless the desk turns it on). */
+  readonly documentsCopyPhotos?: boolean;
+}
+
+/** A service that keeps a folder in the cloud. */
+export type SyncService = 'onedrive' | 'dropbox' | 'googleDrive' | 'icloud';
+
+/** The one-time offer to move events out of a synced Documents folder (#168). */
+export interface MoveOffer {
+  /** Where they are now (Documents	Score). */
+  readonly from: string;
+  /** Where they'd go: where new events are saved. */
+  readonly to: string;
+  readonly events: number;
+  readonly series: number;
+  readonly syncedBy: SyncService;
+}
+
+/** What moving the events did. */
+export interface MovedEventsInfo {
+  readonly events: number;
+  readonly series: number;
+  readonly to: string;
+  /** Old folders that couldn't be removed once their copy was in use: safe to delete. */
+  readonly leftBehind: readonly string[];
 }
 
 export type ExportKind = 'pdf' | 'csv';
@@ -446,6 +481,8 @@ export interface ManageView {
   readonly remindAfter?: string;
   /** A second place for backups is chosen on this laptop. */
   readonly secondPlaceChosen: boolean;
+  /** Events still in a synced Documents folder, ready to move (even after "Not now"). */
+  readonly moveOffer?: MoveOffer;
 }
 
 /** The open event, as the screens need it. */
@@ -456,6 +493,8 @@ export interface OpenEvent {
   readonly ridersByClass: Readonly<Record<string, number>>;
   readonly riders: number;
   readonly cards: number;
+  /** The event's folder is synced to the cloud (#168): scoring works, but the desk is warned. */
+  readonly syncedBy?: SyncService;
 }
 
 /** A rider (or sidecar crew), as the screens show them. Licence numbers stay in the main process. */
@@ -667,6 +706,15 @@ export interface TscoreApi {
   openEventFile(): Promise<Outcome<OpenEvent | null>>;
   openRecentEvent(folder: string): Promise<Outcome<OpenEvent>>;
   forgetEvent(folder: string): Promise<void>;
+  /**
+   * The offer to move events out of a synced Documents folder, if there are any to move, no
+   * event is open, and the desk hasn't said "Not now".
+   */
+  moveOffer(): Promise<MoveOffer | null>;
+  /** Move them: each copied and checked before the original goes. Only with no event open. */
+  moveEvents(): Promise<Outcome<MovedEventsInfo>>;
+  /** Don't offer to move them again at start-up. */
+  moveNotNow(): Promise<void>;
   /** Every event folder on this laptop, for Manage events. */
   manageEvents(): Promise<Outcome<ManageView>>;
   /** Shrink these events' card photos to small copies. */
@@ -719,6 +767,8 @@ export interface TscoreApi {
   /** Shows a folder dialog for the second place. `null` if the desk cancels. */
   chooseBackupPlace(): Promise<Outcome<BackupStatus | null>>;
   clearBackupPlace(): Promise<Outcome<BackupStatus>>;
+  /** Copy card photos with the backups copied to Documents, or stop. */
+  setBackupPhotos(on: boolean): Promise<Outcome<BackupStatus>>;
   /** Shows the open dialog, then opens the backup as a new event folder. `null` if cancelled. */
   /**
    * Shows the save dialog, then saves the whole event as one `.tscore` file to carry to another

@@ -98,6 +98,34 @@
     "deleteEvent": "Delete event…",
     "offline": "Works offline. New events are saved in {{folder}}."
   },
+  "places": {
+    "onedrive": "OneDrive",
+    "dropbox": "Dropbox",
+    "googleDrive": "Google Drive",
+    "icloud": "iCloud Drive"
+  },
+  "moveEvents": {
+    "title": "Move your events out of {{service}}?",
+    "body": "Your events are in {{service}}, which can damage an event file while you're scoring. Move them to {{to}}? Backups will still go to {{service}}.",
+    "what_one": "1 event",
+    "what_other": "{{count}} events",
+    "whatSeries": "{{events}} and the series",
+    "how": "{{what}} to move. Each event is copied and checked before the old copy is removed. If anything goes wrong, nothing is moved.",
+    "move": "Move events",
+    "notNow": "Not now",
+    "finish": "Done",
+    "moving": "Moving your events…",
+    "done": "Moved {{what}} to {{to}}. New events are saved there too.",
+    "leftBehind": "These old folders couldn't be removed, but their copies are the ones in use, so they're safe to delete: {{folders}}",
+    "failed": "Your events weren't moved",
+    "manageTitle": "{{what}} still in {{service}}",
+    "manageBody": "{{service}} can damage an event file while you're scoring. Move them to {{to}}, where new events are saved. Backups will still go to {{service}}."
+  },
+  "eventSynced": {
+    "title": "This event is saved in {{service}}",
+    "body": "{{service}} can damage an event file while you're scoring. Scoring still works. The Pre-event check says how to keep it on this laptop.",
+    "dismiss": "Dismiss"
+  },
   "help": {
     "button": "Help",
     "panel": "Help",
@@ -187,6 +215,10 @@
     "chooseSecond": "Choose second copy…",
     "noSecondDone": "No second copy.",
     "noSecond": "No second copy",
+    "documents": "Copy in {{service}}",
+    "documentsTo": "Every backup is also copied to {{place}}, which {{service}} keeps off this laptop. The event itself is saved on this laptop only, so a sync can never damage it.",
+    "photos": "Copy card photos too",
+    "photosHelp": "They take the most space, and they show riders' names.",
     "move": "Move to another laptop",
     "moveHelp": "Saves the whole event, card photos included, as one file to copy to a USB stick. The other laptop checks it's complete as it opens it. Then carry on scoring on that laptop only.",
     "moved": "Saved and checked: {{file}} ({{mb}} MB). On the other laptop, choose Open event file… on Home and pick this file.",
@@ -1291,6 +1323,7 @@
     "labels": "Card labels",
     "clock": "Clock",
     "backups": "Backups",
+    "synced": "Not in a synced folder",
     "problems_one": "The setup has 1 problem: {{first}}",
     "problems_other": "The setup has {{count}} problems: {{first}}",
     "undated": "A day has no date.",
@@ -1321,7 +1354,10 @@
     "thing_other": "{{count}} things",
     "toFix": "{{things}} to fix before the first card.",
     "toLook": "Ready, with {{things}} to look at.",
-    "ready": "Ready for the first card."
+    "ready": "Ready for the first card.",
+    "syncedOk": "Saved on this laptop, in a folder nothing syncs to the cloud.",
+    "syncedMove": "Saved in {{service}}, which can damage an event file while you're scoring. Close the event, then choose Move events on Manage events to keep it on this laptop.",
+    "syncedElsewhere": "Saved in {{service}}, which can damage an event file while you're scoring. Close the event, move its folder to {{folder}}, then open it from there with Open event file…"
   },
   "dialog": {
     "openEvent": "Open an event",
@@ -1451,6 +1487,8 @@
     "CARD_SHARE_BAD_FILE": "That isn't a card profile tScore can use: {{detail}}. Nothing was changed.",
     "CARD_SHARE_BUILT_IN": "\"{{name}}\" is already built into tScore, so it can't be replaced by a file. Nothing was changed.",
     "STORE_NEWER_FILE": "This event was saved by a newer version of tScore (file version {{fileVersion}}; this version reads up to {{supportedVersion}}). Update tScore to open it.",
-    "STORE_DAMAGED": "The event file failed its integrity check ({{detail}}). Restore it from a backup."
+    "STORE_DAMAGED": "The event file failed its integrity check ({{detail}}). Restore it from a backup.",
+    "STORE_MOVE_WHILE_OPEN": "Close the event first, then move the events.",
+    "STORE_EVENTS_NOT_MOVED": "The events weren't moved ({{detail}}). Nothing was changed: they're all still in {{from}}."
   }
 }

@@ -2,7 +2,7 @@
  * Events in the main process: the one EventLibrary, and the IPC handlers the event screens use.
  * The renderer never touches files; it asks for these and shows the outcome.
  */
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import {
   cardProfile,
@@ -30,11 +30,12 @@ import {
   LOGO_MAX_BYTES,
   MOVE_EXTENSION,
   readEntryFile,
+  SERIES_DIR,
   SetupError,
   StoreError,
   type EventStore,
 } from '@tscore/store';
-import { app, dialog, type BrowserWindow } from 'electron';
+import { app, dialog, shell, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import { cardProfileShelf } from './card-profiles';
 import { t } from './i18n';
@@ -56,6 +57,8 @@ import type {
   LabelsView,
   LiveScores,
   LogoView,
+  MovedEventsInfo,
+  MoveOffer,
   NewPenalty,
   OpenEvent,
   Outcome,
@@ -69,8 +72,9 @@ import type {
   RiderInfo,
   SaveCard,
 } from '../shared/ipc';
-import { backUp, backupStatus, beforeClose, setSecondPlace } from './backups';
+import { backUp, backupStatus, beforeClose, setBackupPhotos, setSecondPlace } from './backups';
 import { preEventCheck } from './check';
+import { folderSyncedBy, movedNotNow, places, rememberNotNow } from './places';
 import { courseView } from './course';
 import { labelsView, saveLabels, saveLabelTestPage, setLabelOffset } from './labels';
 import {
@@ -207,21 +211,41 @@ function openStore(): EventStore {
   return store;
 }
 
-/** Events are saved in Documents\tScore. Tests point this elsewhere. */
+/**
+ * Events are saved in Documents\tScore, or the home folder's tScore folder when Documents is
+ * synced (#168, see places.ts). Tests point this elsewhere.
+ */
 export function eventsDir(): string {
-  const testDir = process.env['TSCORE_TEST_EVENTS_DIR'];
-  if (testDir && !app.isPackaged) return testDir;
-  return join(app.getPath('documents'), 'tScore');
+  return places().eventsDir;
+}
+
+/**
+ * Series files live beside the events, in a Series folder: the old one in Documents until the
+ * events (and series) are moved, so after "Not now" every series is still found.
+ */
+function seriesDir(): string {
+  const { eventsDir: dir, oldEventsDir: old } = places();
+  return old && !existsSync(join(dir, SERIES_DIR)) && existsSync(join(old, SERIES_DIR)) ? old : dir;
 }
 
 export function events(): EventLibrary {
   library ??= new EventLibrary({
     settingsDir: app.getPath('userData'),
     eventsDir: eventsDir(),
+    oldEventsDir: places().oldEventsDir,
     appVersion: app.getVersion(),
     beforeClose,
   });
   return library;
+}
+
+/** Events still in a synced Documents folder, ready to move; null if there are none. */
+export function moveOffer(): MoveOffer | null {
+  const { oldEventsDir: from, eventsDir: to, documentsSyncedBy } = places();
+  if (!from || !documentsSyncedBy) return null;
+  const waiting = events().eventsToMove();
+  if (waiting.events === 0 && waiting.series === 0) return null;
+  return { from, to, ...waiting, syncedBy: documentsSyncedBy };
 }
 
 /** The open event, if any (for the backup timer). */
@@ -249,7 +273,14 @@ function describe(store: EventStore): OpenEvent {
     ridersByClass,
     riders: entries.length,
     cards: store.cards().length,
+    ...syncedField(store.folder),
   };
+}
+
+/** An event in a synced folder is warned about (#168), but still opens. */
+function syncedField(folder: string): Pick<OpenEvent, 'syncedBy'> {
+  const service = folderSyncedBy(folder);
+  return service ? { syncedBy: service } : {};
 }
 
 /** A file's size in bytes, or null if it can't be read. */
@@ -395,7 +426,9 @@ export const eventHandlers = {
     return attempt('opening the event', () => {
       const store = events().open(folder);
       log.info('event opened', { eventId: store.eventId, folder: store.folder });
-      return describe(store);
+      const event = describe(store);
+      if (event.syncedBy) log.warn('event opened in a synced folder', { syncedBy: event.syncedBy });
+      return event;
     });
   },
 
@@ -433,6 +466,14 @@ export const eventHandlers = {
     });
   },
 
+  setBackupPhotos(on: boolean): Outcome<BackupStatus> {
+    return attempt('changing the backup copies', () => {
+      setBackupPhotos(on === true);
+      log.info('card photos with the backups in Documents', { on: on === true });
+      return backupStatus(openStore());
+    });
+  },
+
   clearBackupPlace(): Outcome<BackupStatus> {
     return attempt('clearing the backup place', () => {
       setSecondPlace(null);
@@ -463,6 +504,45 @@ export const eventHandlers = {
 
   forget(folder: string): void {
     if (typeof folder === 'string') events().forget(folder);
+  },
+
+  /** Offered at start-up with no event open, until the desk moves them or says "Not now". */
+  moveOffer(): MoveOffer | null {
+    if (isEventOpen() || movedNotNow()) return null;
+    return moveOffer();
+  },
+
+  moveEvents(): Promise<Outcome<MovedEventsInfo>> {
+    return attemptAsync('moving the events', async () => {
+      const offer = moveOffer();
+      log.info('moving events out of a synced folder', {
+        syncedBy: offer?.syncedBy,
+        events: offer?.events ?? 0,
+        series: offer?.series ?? 0,
+      });
+      // Old folders go to the Recycle Bin (or the Mac's Bin), never deleted outright, and only
+      // once their checked copies are in use.
+      const r = await events().moveOldEvents((path) => shell.trashItem(path));
+      for (const m of r.moved) {
+        log.info('event moved', { from: basename(m.from), to: basename(m.to) });
+      }
+      if (r.leftBehind.length) {
+        log.warn('events moved, but some old copies could not be removed', {
+          leftBehind: r.leftBehind.map((f) => basename(f)),
+        });
+      }
+      return {
+        events: r.moved.length,
+        series: r.series,
+        to: eventsDir(),
+        leftBehind: r.leftBehind,
+      };
+    });
+  },
+
+  moveNotNow(): void {
+    rememberNotNow();
+    log.info('moving events out of a synced folder: not now');
   },
 
   current(): OpenEvent | null {
@@ -948,18 +1028,18 @@ export const eventHandlers = {
   },
 
   listSeries(): Outcome<SeriesSummary[]> {
-    return attempt('listing series', () => seriesSummaries(eventsDir()));
+    return attempt('listing series', () => seriesSummaries(seriesDir()));
   },
 
   newSeries(name: string): Outcome<SeriesView> {
     return attempt('making the series', () => {
-      const file = newSeries(eventsDir(), typeof name === 'string' ? name : '');
-      return seriesView(eventsDir(), file);
+      const file = newSeries(seriesDir(), typeof name === 'string' ? name : '');
+      return seriesView(seriesDir(), file);
     });
   },
 
   seriesView(file: string): Outcome<SeriesView> {
-    return attempt('working out series points', () => seriesView(eventsDir(), String(file)));
+    return attempt('working out series points', () => seriesView(seriesDir(), String(file)));
   },
 
   updateSeries(file: string, change: SeriesChange): Outcome<SeriesView> {
@@ -970,13 +1050,13 @@ export const eventHandlers = {
         });
       }
       if (change?.rules) checkRules(change.rules);
-      updateSeries(eventsDir(), String(file), {
+      updateSeries(seriesDir(), String(file), {
         ...(typeof change?.name === 'string' && { name: change.name }),
         ...(change?.rules && { rules: change.rules }),
         ...(typeof change?.addRound === 'string' && { addRound: change.addRound }),
         ...(typeof change?.removeRound === 'string' && { removeRound: change.removeRound }),
       });
-      return seriesView(eventsDir(), String(file));
+      return seriesView(seriesDir(), String(file));
     });
   },
 
@@ -996,15 +1076,15 @@ export const eventHandlers = {
     const chosen = picked.filePaths[0];
     if (picked.canceled || !chosen) return { ok: true, value: null };
     return attempt('adding the round', () => {
-      updateSeries(eventsDir(), String(file), { addRound: dirname(chosen) });
-      return seriesView(eventsDir(), String(file));
+      updateSeries(seriesDir(), String(file), { addRound: dirname(chosen) });
+      return seriesView(seriesDir(), String(file));
     });
   },
 
   deleteSeries(file: string): Outcome<SeriesSummary[]> {
     return attempt('deleting the series', () => {
-      removeSeries(eventsDir(), String(file));
-      return seriesSummaries(eventsDir());
+      removeSeries(seriesDir(), String(file));
+      return seriesSummaries(seriesDir());
     });
   },
 
@@ -1019,7 +1099,7 @@ export const eventHandlers = {
         throw new StoreError('APP_BAD_REQUEST', 'Choose PDF or CSV.', {
           key: 'errors.APP_BAD_REQUEST_22',
         });
-      return exportSeries(eventsDir(), String(file), kind, juniorInitials === true, win);
+      return exportSeries(seriesDir(), String(file), kind, juniorInitials === true, win);
     });
   },
 

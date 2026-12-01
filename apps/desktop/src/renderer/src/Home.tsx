@@ -18,6 +18,7 @@ import type {
   AppError,
   AppInfo,
   ManagedEventInfo,
+  MoveOffer,
   OpenEvent,
   Outcome,
   RecentEventInfo,
@@ -25,6 +26,7 @@ import type {
 import { formatDate, today } from './format';
 import type { ManageAction } from './manage/ManageEvents';
 import { formatBytes, oldEvents, totalBytes } from './manage/manageLogic';
+import { MoveEventsDialog } from './manage/MoveEvents';
 import { ErrorAlert } from './ErrorAlert';
 import { UpdateNotice } from './Updates';
 
@@ -38,6 +40,9 @@ interface Props {
   readonly onOpened: (event: OpenEvent) => void;
 }
 
+/** The move offer has been looked for this start (it's asked at most once a start). */
+let moveAsked = false;
+
 /** The start screen: no event open. New event, open one, or pick up a recent one. */
 export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }: Props) {
   const { t } = useTranslation();
@@ -45,6 +50,14 @@ export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }:
   const [error, setError] = useState<AppError | null>(null);
 
   const [old, setOld] = useState<ManagedEventInfo[]>([]);
+  // Events still in a synced Documents folder: offered once each start, with no event open
+  // (#168). "Not now" is remembered for good; Manage events still offers it.
+  const [offer, setOffer] = useState<MoveOffer | null>(null);
+  useEffect(() => {
+    if (moveAsked) return;
+    moveAsked = true;
+    void window.tscore.moveOffer().then(setOffer);
+  }, []);
 
   const refresh = () => {
     void window.tscore.recentEvents().then(setRecent);
@@ -96,6 +109,17 @@ export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }:
       </Group>
 
       <UpdateNotice version={info?.version} />
+
+      {offer && (
+        <MoveEventsDialog
+          offer={offer}
+          asked
+          onClose={(moved) => {
+            setOffer(null);
+            if (moved) refresh();
+          }}
+        />
+      )}
 
       {error && (
         <ErrorAlert error={error} title={t('home.didntOpen')} onClose={() => setError(null)} />
@@ -217,7 +241,7 @@ export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }:
       </Paper>
 
       <Text size="sm" c="dimmed">
-        {t('home.offline', { folder: info?.eventsDir ?? 'Documents\\tScore' })}
+        {t('home.offline', { folder: info?.eventsDir ?? '…' })}
       </Text>
     </Stack>
   );

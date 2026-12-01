@@ -106,6 +106,9 @@ function registerIpc(): void {
   handle(IPC.openEventFile, (e) => eventHandlers.openFile(BrowserWindow.fromWebContents(e.sender)));
   handle(IPC.openRecentEvent, (_e, folder: string) => eventHandlers.openRecent(folder));
   handle(IPC.forgetEvent, (_e, folder: string) => eventHandlers.forget(folder));
+  handle(IPC.moveOffer, () => eventHandlers.moveOffer());
+  handle(IPC.moveEvents, () => eventHandlers.moveEvents());
+  handle(IPC.moveNotNow, () => eventHandlers.moveNotNow());
   handle(IPC.checkTestTrial, (e) =>
     eventHandlers.checkTestTrial(BrowserWindow.fromWebContents(e.sender)),
   );
@@ -166,6 +169,7 @@ function registerIpc(): void {
     eventHandlers.chooseBackupPlace(BrowserWindow.fromWebContents(e.sender)),
   );
   handle(IPC.clearBackupPlace, () => eventHandlers.clearBackupPlace());
+  handle(IPC.setBackupPhotos, (_e, on: boolean) => eventHandlers.setBackupPhotos(on));
   handle(IPC.preEventCheck, () => eventHandlers.preEventCheck());
   handle(IPC.restoreFromBackup, (e) =>
     eventHandlers.restoreFromBackup(BrowserWindow.fromWebContents(e.sender)),

@@ -1,8 +1,9 @@
-import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Checkbox, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError, BackupStatus, OpenEvent, Outcome } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { serviceName } from '../manage/MoveEvents';
 
 const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString('en-AU', {
@@ -49,7 +50,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
     if (!r.ok) setError(r.error);
     else if (r.value) {
       setStatus(r.value);
-      setNote(done);
+      setNote(done || null);
     }
   }
 
@@ -86,6 +87,32 @@ export function BackupCard({ event }: { event: OpenEvent }) {
               : t('backup.secondNone')}
           </Text>
         </div>
+        {status.documentsCopy && (
+          <div>
+            <Text fw={600}>
+              {t('backup.documents', {
+                service: status.documentsCopySyncedBy
+                  ? serviceName(status.documentsCopySyncedBy)
+                  : '',
+              })}
+            </Text>
+            <Text style={{ wordBreak: 'break-word' }}>
+              {t('backup.documentsTo', {
+                place: status.documentsCopy,
+                service: status.documentsCopySyncedBy
+                  ? serviceName(status.documentsCopySyncedBy)
+                  : '',
+              })}
+            </Text>
+            <Checkbox
+              mt="xs"
+              label={t('backup.photos')}
+              description={t('backup.photosHelp')}
+              checked={status.documentsCopyPhotos === true}
+              onChange={(e) => void run(window.tscore.setBackupPhotos(e.currentTarget.checked), '')}
+            />
+          </div>
+        )}
         {missing && (
           <Alert color="red" role="alert">
             {t('backup.secondMissing', { place: status.secondPlace })}

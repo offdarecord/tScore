@@ -9,7 +9,7 @@ import { app, BrowserWindow, dialog, nativeImage, shell } from 'electron';
 import { EVENT_FILE, MOVE_EXTENSION, type ManagedEvent } from '@tscore/store';
 import type { ManageView, ManagedEventInfo, Outcome } from '../shared/ipc';
 import { secondPlace } from './backups';
-import { attempt, attemptAsync, events } from './events';
+import { attempt, attemptAsync, events, moveOffer } from './events';
 import { t } from './i18n';
 import log from 'electron-log/main';
 
@@ -60,10 +60,12 @@ export const manageHandlers = {
       const lib = events();
       const prefs = lib.tidyPrefs();
       const keep = new Set(prefs.keep.map(key));
+      const offer = moveOffer();
       return {
         events: lib.manageList().map((e) => info(e, keep)),
         ...(prefs.remindAfter !== undefined && { remindAfter: prefs.remindAfter }),
         secondPlaceChosen: secondPlace() !== null,
+        ...(offer && { moveOffer: offer }),
       };
     });
   },

@@ -9,6 +9,7 @@ import type { CheckItem, PreEventCheck } from '../shared/ipc';
 import { backupStatus } from './backups';
 import { t } from './i18n';
 import { labelsView } from './labels';
+import { folderSyncedBy, inOldEventsFolder, places } from './places';
 
 function todayIso(now: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
@@ -168,6 +169,29 @@ export function preEventCheck(store: EventStore, now = new Date()): PreEventChec
             detail: t('checkItem.backupMissing', { place: backup.secondPlace }),
             fix: 'backup',
           },
+  );
+
+  // 6. Not in a synced folder (#168): a sync can damage a live event file. The desk decides.
+  const service = folderSyncedBy(store.folder);
+  items.push(
+    service
+      ? {
+          id: 'synced',
+          state: 'warning',
+          title: t('checkItem.synced'),
+          detail: inOldEventsFolder(store.folder)
+            ? t('checkItem.syncedMove', { service: t(`places.${service}`) })
+            : t('checkItem.syncedElsewhere', {
+                service: t(`places.${service}`),
+                folder: places().eventsDir,
+              }),
+        }
+      : {
+          id: 'synced',
+          state: 'ok',
+          title: t('checkItem.synced'),
+          detail: t('checkItem.syncedOk'),
+        },
   );
 
   const problems = items.filter((i) => i.state === 'problem').length;

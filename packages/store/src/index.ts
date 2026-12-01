@@ -27,13 +27,20 @@ export {
   SetupError,
   type MessageRef,
 } from './errors.js';
-export { EventLibrary, type LibraryOptions, type RecentEvent, type TidyPrefs } from './library.js';
+export {
+  EventLibrary,
+  type LibraryOptions,
+  type MovedEvents,
+  type RecentEvent,
+  type TidyPrefs,
+} from './library.js';
 export { SCANS_REMOVED, SMALL_COPY_MAX_BYTES, type ManagedEvent } from './manage.js';
 export {
   deleteSeries,
   listSeries,
   readSeriesRound,
   saveSeries,
+  SERIES_DIR,
   SERIES_FORMAT,
   type SeriesRoundInfo,
   type SeriesSetup,
@@ -49,3 +56,17 @@ export {
   type KnownCardProfile,
   type SharedCard,
 } from './card-profiles.js';
+export {
+  BACKUPS_FOLDER,
+  eventPlaces,
+  EVENTS_FOLDER,
+  isInside,
+  ONEDRIVE_VARIABLES,
+  oneDriveFolders,
+  parseOneDriveRegistry,
+  syncedBy,
+  type EventPlaces,
+  type SyncEnvironment,
+  type SyncService,
+} from './places.js';
+export { copyBackup, type BackupCopyOptions } from './backup-copy.js';

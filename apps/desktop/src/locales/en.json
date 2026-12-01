@@ -551,7 +551,7 @@
     "corner3": "Mark the card's bottom-right corner (3 of 4).",
     "corner4": "Mark the card's bottom-left corner (4 of 4).",
     "cornersPicture": "Card picture: mark its corners",
-    "cornersHelp": "Click each corner in turn, starting top-left and going round clockwise. Or move the cross with the arrow keys (hold Shift for small steps) and press Enter at each corner. Backspace takes the last corner back; Esc stops.",
+    "cornersHelp": "Click each corner in turn, starting top-left and going round clockwise. Or move the cross with the arrow keys (hold Shift for small steps) and press Enter at each corner. A magnifier shows the picture close up. Ctrl (Cmd on a Mac) with an arrow moves the last corner by one pixel. Backspace takes the last corner back; Esc stops.",
     "undoCorner": "Take the last corner back (Backspace)",
     "cancelCorners": "Stop marking (Esc)",
     "cornersDontFit": "Those corners don't fit this card. Mark them again, starting top-left."

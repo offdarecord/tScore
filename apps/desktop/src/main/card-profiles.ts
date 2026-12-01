@@ -14,7 +14,13 @@ import {
 } from '@tscore/core';
 import { CardProfileShelf } from '@tscore/store';
 import { app, clipboard, dialog, shell, type BrowserWindow } from 'electron';
-import type { BlankImageView, CardProfileInfo, CardShareSaved, Outcome } from '../shared/ipc';
+import type {
+  BlankImageView,
+  CardProfileInfo,
+  CardShareSaved,
+  Outcome,
+  TrustRun,
+} from '../shared/ipc';
 import { attempt, attemptAsync } from './events';
 import { t } from './i18n';
 
@@ -93,6 +99,32 @@ export const cardProfileHandlers = {
     return attempt('keep a taught card type', () => {
       const bytes = blank instanceof Uint8Array ? blank : null;
       return cardProfileShelf().save(profile, bytes && { type: 'png', bytes });
+    });
+  },
+
+  /** A card of a type added here saved at the scan desk: counts its trust run (#186). */
+  cardRead(id: unknown, clean: unknown): Outcome<TrustRun> {
+    return attempt('count a card type trust run', () =>
+      isText(id, 60) ? cardProfileShelf().cardRead(id, clean === true) : { run: 0, offer: false },
+    );
+  },
+
+  /** Trust a card type added here, as the desk chose after the run (#186). */
+  trust(id: unknown): Outcome<CardProfileInfo> {
+    return attempt('trust a card type', () => {
+      if (!isText(id, 60)) throw new Error('No card type was named.');
+      const d = new Date();
+      const p = (n: number) => String(n).padStart(2, '0');
+      return cardProfileShelf().trust(
+        id,
+        `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`,
+      );
+    });
+  },
+
+  notNow(id: unknown): Outcome<void> {
+    return attempt('start a trust run over', () => {
+      if (isText(id, 60)) cardProfileShelf().notNow(id);
     });
   },
 

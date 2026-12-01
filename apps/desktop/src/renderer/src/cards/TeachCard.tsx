@@ -66,7 +66,8 @@ import {
   tunedFrom,
   type LayoutProblem,
 } from './teachLogic';
-import { greyPng, greyUrl, rgbaUrl } from './teachPictures';
+import { greyUrl, rgbaUrl } from './teachPictures';
+import { keepCardType, type Missing } from './keepCardType';
 import { BackButton } from '../BackButton';
 
 /** A card photographed (or drawn) for the wizard. */
@@ -87,6 +88,32 @@ interface Marked {
 }
 
 type Rule = CardProfile['correction_rules'];
+
+/**
+ * What the wizard starts from when the one-photo route (#186) couldn't finish, or the person
+ * said Not quite: the blank card's picture and everything found on it so far.
+ */
+export interface TeachStart {
+  readonly frame: RgbaImage;
+  readonly drawn: boolean;
+  readonly corners?: CardCorners;
+  readonly name?: string;
+  readonly card?: { readonly width_mm: number; readonly height_mm: number };
+  readonly rows?: number;
+  readonly grid?: TeachGrid;
+  readonly columns?: readonly TeachColumn[];
+  readonly style?: MarkingStyle;
+  readonly rule?: Rule;
+  /** Why the wizard opened, shown at its top. */
+  readonly notice: string;
+}
+
+/** The step to start on: the columns when the grid was found, the size when only the corners. */
+function startStep(start: TeachStart | undefined): number {
+  if (!start?.corners) return 0;
+  if (start.card && start.rows && start.grid) return 3;
+  return 1;
+}
 
 const STEPS = [
   'blank',
@@ -116,36 +143,54 @@ const answerFrom = (v: string): TeachAnswer | undefined =>
  * type is saved `assisted` (a person confirms every card) and can be shared with the
  * maintainers.
  */
-export function TeachCard({ onBack }: { onBack: () => void }) {
+export function TeachCard({ onBack, start }: { onBack: () => void; start?: TeachStart }) {
   const { t } = useTranslation();
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(() => startStep(start));
   const step: Step = STEPS[active] ?? 'blank';
   const [status, setStatus] = useState('');
   const [error, setError] = useState<AppError | null>(null);
 
   // 1. The blank card.
-  const [blank, setBlank] = useState<Picture | null>(null);
-  const [blankCorners, setBlankCorners] = useState<CardCorners | null>(null);
-  const [marking, setMarking] = useState<Picture | null>(null);
+  // Started from the one-photo route (#186): the picture, and what was found on it.
+  const [startPicture] = useState<Picture | null>(() =>
+    start ? { frame: start.frame, url: rgbaUrl(start.frame), drawn: start.drawn } : null,
+  );
+  const [blank, setBlank] = useState<Picture | null>(() => (start?.corners ? startPicture : null));
+  const [blankCorners, setBlankCorners] = useState<CardCorners | null>(start?.corners ?? null);
+  // A picture with no corners found: mark them on it.
+  const [marking, setMarking] = useState<Picture | null>(() =>
+    start && !start.corners ? startPicture : null,
+  );
 
   // 2. Its size and rows.
-  const [name, setName] = useState('');
-  const [width, setWidth] = useState<number | string>('');
-  const [height, setHeight] = useState<number | string>('');
-  const [rows, setRows] = useState<number | string>('');
+  const [name, setName] = useState(start?.name ?? '');
+  const [width, setWidth] = useState<number | string>(start?.card?.width_mm ?? '');
+  const [height, setHeight] = useState<number | string>(start?.card?.height_mm ?? '');
+  const [rows, setRows] = useState<number | string>(start?.rows ?? '');
 
   // 3–6. Where the grid is, the columns, and how it's marked.
-  const [straight, setStraight] = useState<{ img: GreyImage; url: string } | null>(null);
-  const [columnFound, setColumnFound] = useState(false);
+  const [straight, setStraight] = useState<{ img: GreyImage; url: string } | null>(() => {
+    if (!start?.corners || !start.card || !start.grid) return null;
+    const img = straightenCard(start.frame, start.corners, start.card);
+    return img && { img, url: greyUrl(img) };
+  });
+  const [found] = useState(() => !!start?.grid && !!straight);
+  const [columnFound, setColumnFound] = useState(found);
   /** A dark column was on the blank card, but it couldn't be measured. */
-  const [columnSeen, setColumnSeen] = useState(false);
-  const [analysed, setAnalysed] = useState('');
+  const [columnSeen, setColumnSeen] = useState(found);
+  // What was found counts as analysed, so Next keeps it rather than starting the grid again.
+  const [analysed, setAnalysed] = useState(() =>
+    found && start ? JSON.stringify([start.card, start.rows, start.corners]) : '',
+  );
   const [locator, setLocator] = useState<TeachLayout['locator']>('black-column');
-  const [grid, setGrid] = useState<TeachGrid | null>(null);
-  const [columns, setColumns] = useState<TeachColumn[]>([]);
-  const [cellMm, setCellMm] = useState<number>(CELL_MM.punch);
-  const [style, setStyle] = useState<MarkingStyle>('punch');
-  const [rule, setRule] = useState<Rule>('inverse-all-but-one');
+  const [grid, setGrid] = useState<TeachGrid | null>(() => (found ? (start?.grid ?? null) : null));
+  const [columns, setColumns] = useState<TeachColumn[]>(() => {
+    if (!found || !start?.grid) return [];
+    return start.columns?.length ? [...start.columns] : startingColumns(start.grid);
+  });
+  const [style, setStyle] = useState<MarkingStyle>(start?.style ?? 'punch');
+  const [cellMm, setCellMm] = useState<number>(CELL_MM[start?.style ?? 'punch']);
+  const [rule, setRule] = useState<Rule>(start?.rule ?? 'inverse-all-but-one');
 
   // 7–8. Marked cards, and the thresholds.
   const [marked, setMarked] = useState<Marked[]>([]);
@@ -400,17 +445,32 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
   const clash = idClash(id, known);
 
   async function save() {
-    if (!draft || !chosen || !check || !straight) return;
     setError(null);
+    // Never quietly nothing (#186): say what's missing, and if the picture can't be kept.
+    const missing: Missing | null = !straight
+      ? 'blank'
+      : !layout || !draft
+        ? 'columns'
+        : !chosen || !check
+          ? 'cards'
+          : !name.trim()
+            ? 'name'
+            : null;
     const today = new Date().toISOString().slice(0, 10);
     const drawn = marked.every((m) => m.picture.drawn) && !!blank?.drawn;
-    const profile = taughtProfile(layout as TeachLayout, {
-      mark: chosen.mark,
-      confidence_gap: chosen.confidence_gap,
-      tuned_from: tunedFrom(check, drawn, today),
-    });
-    const r = await window.tscore.saveTaughtCard(profile, await greyPng(straight.img));
-    if (!r.ok) return setError(r.error);
+    const profile =
+      layout && chosen && check
+        ? taughtProfile(layout, {
+            mark: chosen.mark,
+            confidence_gap: chosen.confidence_gap,
+            tuned_from: tunedFrom(check, drawn, today),
+          })
+        : null;
+    const r = await keepCardType(profile, straight?.img ?? null, missing);
+    if (!r.ok) {
+      setError(r.error);
+      return;
+    }
     setSaved({ profile: r.value.profile, builtIn: false });
     say(
       t(r.value.replaced ? 'teach.savedReplaced' : 'teach.saved', { name: r.value.profile.name }),
@@ -1048,6 +1108,11 @@ export function TeachCard({ onBack }: { onBack: () => void }) {
         <Title order={2}>{t('teach.title')}</Title>
         <Text c="dimmed">{t('teach.intro')}</Text>
       </div>
+      {start && (
+        <Alert color="blue" title={t('teach.fromPhoto')}>
+          {start.notice}
+        </Alert>
+      )}
       <Stepper
         active={active}
         onStepClick={(s) => s < active && !saved && (setMarking(null), setActive(s))}

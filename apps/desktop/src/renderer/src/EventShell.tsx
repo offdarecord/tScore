@@ -39,6 +39,8 @@ interface Props {
   readonly page: EventPage;
   readonly onChange: (event: OpenEvent) => void;
   readonly onNavigate: (page: EventPage) => void;
+  /** Set up a new card type from one photo (#186), offered by the scan desk. */
+  readonly onSetUpCard?: () => void;
 }
 
 /** The event's side navigation, for the AppShell navbar. */
@@ -204,9 +206,11 @@ export function EventMain(props: Props) {
   );
 }
 
-function EventPageMain({ event, page, onChange, onNavigate }: Props) {
+function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props) {
   if (page.name === 'manual') return <ManualEntry event={event} />;
-  if (page.name === 'scan') return <ScanDesk event={event} />;
+  if (page.name === 'scan') {
+    return <ScanDesk event={event} {...(onSetUpCard && { onSetUpCard })} />;
+  }
   if (page.name === 'review') {
     return <ReviewQueue event={event} onManualEntry={() => onNavigate({ name: 'manual' })} />;
   }

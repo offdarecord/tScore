@@ -25,20 +25,41 @@ import {
   badCardFile,
   blankImageName,
   blankImageType,
+  canBeTrusted,
   importedCardProfile,
   sharedCardProfile,
   type BlankImageType,
   type CardCredit,
   type CardProfile,
+  TRUST_RUN,
 } from '@tscore/core';
 import { strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 
 const FOLDER = 'card-profiles';
+/** Each card type's trust run and whether this laptop trusts it (#186): not a .json profile. */
+const TRUST_FILE = 'card-trust.state';
+
+/** What this laptop keeps about trusting the card types added on it (#186). */
+interface TrustState {
+  /** Cards in a row confirmed at the scan desk with no change and clear margins. */
+  readonly runs: Record<string, number>;
+  /** Card types the desk chose to trust, with the date. */
+  readonly trusted: Record<string, string>;
+}
+
+/** Where a card type added on this laptop stands on being trusted. */
+export interface TrustRun {
+  readonly run: number;
+  /** The run is long enough, the type isn't trusted yet and can be: offer to trust it. */
+  readonly offer: boolean;
+}
 
 /** A profile, and whether it came with tScore or was added on this laptop. */
 export interface KnownCardProfile {
   readonly profile: CardProfile;
   readonly builtIn: boolean;
+  /** Added on this laptop and trusted here after a run of confirmed cards (#186). */
+  readonly trustedHere?: boolean;
 }
 
 /** A blank card's picture. */
@@ -149,10 +170,81 @@ export class CardProfileShelf {
       }
     }
     imported.sort((a, b) => a.name.localeCompare(b.name));
+    const { trusted } = this.#trust();
     return [
       ...this.#builtIn.map((profile) => ({ profile, builtIn: true })),
-      ...imported.map((profile) => ({ profile, builtIn: false })),
+      ...imported.map((profile) =>
+        trusted[profile.id] && canBeTrusted(profile)
+          ? {
+              profile: { ...profile, trust: 'trusted' as const },
+              builtIn: false,
+              trustedHere: true,
+            }
+          : { profile, builtIn: false },
+      ),
     ];
+  }
+
+  /**
+   * A card of a type added on this laptop, read at the scan desk and saved by a person (#186).
+   * `clean`: confirmed with no change, every row read with a clear margin; the run grows.
+   * Otherwise (a row left to a person, or read again) the run starts over. Built-in and trusted
+   * types have no run.
+   */
+  cardRead(id: string, clean: boolean): TrustRun {
+    const known = this.get(id);
+    if (!known || known.builtIn || known.trustedHere) return { run: 0, offer: false };
+    const state = this.#trust();
+    const run = clean ? (state.runs[id] ?? 0) + 1 : 0;
+    this.#writeTrust({ ...state, runs: { ...state.runs, [id]: run } });
+    return { run, offer: run >= TRUST_RUN && canBeTrusted(known.profile) };
+  }
+
+  /**
+   * Trust a card type added on this laptop, as the desk chose when offered: its clear cards
+   * then save by themselves here. Only after the run; never by itself.
+   */
+  trust(id: string, today: string): KnownCardProfile {
+    const known = this.get(id);
+    const state = this.#trust();
+    if (
+      !known ||
+      known.builtIn ||
+      (state.runs[id] ?? 0) < TRUST_RUN ||
+      !canBeTrusted(known.profile)
+    ) {
+      throw badCardFile("that card type can't be trusted yet");
+    }
+    this.#writeTrust({ runs: state.runs, trusted: { ...state.trusted, [id]: today } });
+    return this.get(id) ?? known;
+  }
+
+  /** Not now: the run starts over, so tScore offers again after another full run. */
+  notNow(id: string): void {
+    const state = this.#trust();
+    this.#writeTrust({ ...state, runs: { ...state.runs, [id]: 0 } });
+  }
+
+  #trust(): TrustState {
+    try {
+      const raw = JSON.parse(
+        readFileSync(join(this.#dir, TRUST_FILE), 'utf8'),
+      ) as Partial<TrustState>;
+      const numbers = Object.entries(raw.runs ?? {}).filter(
+        (e): e is [string, number] => Number.isInteger(e[1]) && (e[1] as number) >= 0,
+      );
+      const dates = Object.entries(raw.trusted ?? {}).filter(
+        (e): e is [string, string] => typeof e[1] === 'string',
+      );
+      return { runs: Object.fromEntries(numbers), trusted: Object.fromEntries(dates) };
+    } catch {
+      return { runs: {}, trusted: {} };
+    }
+  }
+
+  #writeTrust(state: TrustState): void {
+    mkdirSync(this.#dir, { recursive: true });
+    writeWhole(join(this.#dir, TRUST_FILE), JSON.stringify(state, null, 2) + '\n');
   }
 
   /** Every profile, for code that only needs the profiles themselves. */
@@ -204,6 +296,13 @@ export class CardProfileShelf {
     }
     if (image && imageName) writeWhole(join(this.#dir, imageName), image.bytes);
     writeWhole(jsonFile, JSON.stringify(profile, null, 2) + '\n');
+    // A card type saved again (taught again, or a newer file) earns trust again from the start.
+    const state = this.#trust();
+    if (state.runs[checked.id] !== undefined || state.trusted[checked.id] !== undefined) {
+      const without = <T>(r: Record<string, T>) =>
+        Object.fromEntries(Object.entries(r).filter(([k]) => k !== checked.id));
+      this.#writeTrust({ runs: without(state.runs), trusted: without(state.trusted) });
+    }
     return { profile, replaced };
   }
 

@@ -24,7 +24,12 @@ export {
   MIN_MARGIN,
   PUNCH_THRESHOLD,
   decideRow,
+  findRows,
   readCard,
+  ROWS_FROM_CARD_RANGE,
+  trueColumnWidth,
+  type FoundRows,
+  type ReadOptions,
   readCells,
   readerProfile,
   REGIONAL_16,
@@ -35,6 +40,20 @@ export {
   type ReadResult,
   type RowReading,
 } from './reader.js';
+export {
+  cardByEdges,
+  COLUMN_MM,
+  LAYOUT_COLUMNS,
+  profileFromBlank,
+  proposeScores,
+  readBlankLayout,
+  REGIONAL_PATTERN,
+  retakePhoto,
+  type BlankChoice,
+  type BlankLayout,
+  type BlankLayoutProblem,
+  type BlankLayoutResult,
+} from './layout.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,

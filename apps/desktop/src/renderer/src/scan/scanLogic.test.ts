@@ -1,8 +1,8 @@
 import { cardProfile, checkCardProfile, type CardProfile } from '@tscore/core';
-import { readCard, syntheticCard, type CardReading } from '@tscore/vision';
+import { readCard, REGIONAL_16, syntheticCard, type CardReading } from '@tscore/vision';
 import { describe, expect, it } from 'vitest';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
-import { fromLabel, nextLap, SteadyGate, verdict } from './scanLogic';
+import { fromLabel, nextLap, NO_ROW, SteadyGate, verdict } from './scanLogic';
 
 // Invented riders only.
 
@@ -145,5 +145,40 @@ describe('the scan desk', () => {
       lap: 2,
     });
     expect(fromLabel({ event: 'OTHER', number: 12, day: 1, lap: 2 }, 'WR1')).toBeNull();
+  });
+});
+
+describe('a card read with its own number of rows (#186)', () => {
+  const fifteenRows = (sections: number) => {
+    const r = readCard(
+      syntheticCard(
+        {
+          punches: Array.from({ length: 15 }, (_, i) => (i < 10 ? [1] : [])),
+          width: 600,
+          height: 860,
+          columnWidth: 34,
+        },
+        { ...REGIONAL_16, rows: 15 },
+      ),
+    );
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.card.rows).toHaveLength(15);
+    const ride: DeskRider = { ...rider, rides: { 1: { sections, laps: 3 } } };
+    return verdict(r.card, { number: 12, day: 1, lap: 1, from: 'label' }, [ride], [], REGIONAL);
+  };
+
+  it('is confirmed by a person, never saved by itself, even with a trusted profile', () => {
+    const v = fifteenRows(10);
+    expect(v).toMatchObject({ kind: 'review', confirm: true });
+  });
+
+  it('leaves the sections it has no row for to a person', () => {
+    const v = fifteenRows(16);
+    expect(v).toMatchObject({ kind: 'review', confirm: false });
+    if (v.kind === 'review') {
+      expect(v.scores).toHaveLength(16);
+      expect(v.scores[15]).toBeNull();
+      expect(v.reasons[15]).toBe(NO_ROW);
+    }
   });
 });

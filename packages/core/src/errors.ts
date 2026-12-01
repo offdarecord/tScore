@@ -418,6 +418,22 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Nothing to do: choose the built-in card type. If its readings look wrong, tell the maintainers.',
     internal: ['CARD_SHARE_BUILT_IN'],
   },
+  {
+    code: 'TS-CARD-011',
+    title: "The card type isn't finished",
+    meaning:
+      'Something the card type needs is missing, so it was not saved. The message says what is missing.',
+    fix: 'Go back to the step the message names, fill it in, then save again.',
+    internal: ['APP_CARD_TYPE_INCOMPLETE'],
+  },
+  {
+    code: 'TS-CARD-012',
+    title: "The blank card's picture couldn't be kept",
+    meaning:
+      "tScore couldn't turn the blank card's picture into a file to keep with the card type, so the card type was not saved.",
+    fix: 'Choose save again. If it happens again, take the picture of the blank card again, or close tScore, open it again and start the card type again.',
+    internal: ['APP_BLANK_PICTURE'],
+  },
 
   // Results and penalties
   {

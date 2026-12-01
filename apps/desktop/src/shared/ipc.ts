@@ -39,6 +39,9 @@ export const IPC = {
   cardProfileImage: 'card-profiles:image',
   importCardProfile: 'card-profiles:import',
   saveTaughtCard: 'card-profiles:teach-save',
+  cardTypeRead: 'card-profiles:card-read',
+  trustCardType: 'card-profiles:trust',
+  notNowTrust: 'card-profiles:not-now',
   saveCardShare: 'card-profiles:share-save',
   emailCardShare: 'card-profiles:share-email',
   showCardShareFile: 'card-profiles:share-show',
@@ -351,8 +354,18 @@ export interface SeriesChange {
 /** A card profile this laptop knows (issue #108). */
 export interface CardProfileInfo {
   readonly profile: CardProfile;
-  /** Shipped with tScore; otherwise imported on this laptop (and always assisted). */
+  /** Shipped with tScore; otherwise imported on this laptop (and assisted until trusted here). */
   readonly builtIn: boolean;
+  /** Added on this laptop and trusted here after a run of confirmed cards (#186). */
+  readonly trustedHere?: boolean;
+}
+
+/** Where a card type added on this laptop stands on being trusted (#186). */
+export interface TrustRun {
+  /** Cards in a row confirmed at the desk with no change, every row clear. */
+  readonly run: number;
+  /** Long enough: offer to trust it (never done by itself). */
+  readonly offer: boolean;
 }
 
 /** A blank card's picture, ready to show. */
@@ -716,6 +729,15 @@ export interface TscoreApi {
     profile: CardProfile,
     blank: Uint8Array,
   ): Promise<Outcome<{ readonly profile: CardProfile; readonly replaced: boolean }>>;
+  /**
+   * A card of a type added on this laptop was saved at the scan desk (#186): `clean` when a
+   * person confirmed the reading with no change and every row was clear. Counts the trust run.
+   */
+  cardTypeRead(id: string, clean: boolean): Promise<Outcome<TrustRun>>;
+  /** Trust a card type added on this laptop, after the run, as the desk chose. */
+  trustCardType(id: string): Promise<Outcome<CardProfileInfo>>;
+  /** Not now: the trust run starts over. */
+  notNowTrust(id: string): Promise<Outcome<void>>;
   /** Shows the save dialog, then saves the profile as a `.tscore-card` file. */
   saveCardShare(id: string, credit: CardCredit): Promise<Outcome<CardShareSaved | null>>;
   /** Opens the mail app, addressed to the maintainers, saying which saved file to attach. */

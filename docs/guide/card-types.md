@@ -6,9 +6,11 @@ how tScore reads it. Open **Card types** on the home screen to see the ones this
 
 - **Built into tScore**: card types that come with tScore. Where they've been tested on enough
   cards, tScore saves a clearly read card by itself (**Reads by itself**).
-- **Imported on this laptop**: card types from a `.tscore-card` file. tScore suggests each
-  card's scores and a person confirms every card (**You confirm every card**), whatever the
-  file says. Only card types shipped with tScore are ever trusted to save cards by themselves.
+- **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
+  tScore suggests each card's scores and a person confirms every card (**You confirm every
+  card**), whatever a file says. After a run of cards confirmed with no change, tScore offers to
+  trust one on this laptop (see [Trusting a card type](#trusting-a-card-type)); it never does so
+  by itself.
 
 ## Use a card type at an event
 
@@ -40,11 +42,62 @@ type, or that has been damaged or changed, is refused and nothing changes (see
 Imported card types are kept in tScore's settings on this laptop, so import the file on each
 laptop that reads cards.
 
-## Teach tScore your card
+## Add a card type from one photo
 
 If your club's card isn't built into tScore and no other club has sent you a `.tscore-card` file,
-teach tScore your card yourself. It takes about ten minutes and needs a blank card, 5 to 10
-marked cards (invented scores are fine), a ruler and the document camera on its black mat.
+set it up from one photo of a blank card. Most of what tScore needs is printed on the card, so it
+reads it from the print: the black section column, how many rows there are, where the score
+boxes are on each row, and the card's size. It takes a minute.
+
+1. Open **Card types**, then choose **Add a card type from one photo…**. (The Scan desk also
+   offers this, once, when it sees a card with a black column that the event's card types don't
+   fit.)
+2. Lay a blank card on the black mat, header at the top, and choose **Take a picture of the blank
+   card**.
+3. tScore shows the card with what it found drawn on it (the rows in blue, a red circle on each
+   score box, each box's score above it) and a line such as _15 sections · scores 0 1 | 2 3 5 ·
+   punched. Is this right?_ Check it against the card:
+   - **Card type name**: change it to your card's name.
+   - **Scores, left to right**: tScore proposes the regional card's scores, 0 and 1 left of the
+     column and 2, 3 and 5 right of it. If your card's boxes stand for other scores, type them
+     in. tScore doesn't read the printed digits, so it says when the boxes don't match the
+     regional card and its scores are a guess.
+   - **How observers mark a score** (punched hole, hole made with a pen, or ink) and **How
+     observers correct a mistake**: one click each.
+4. Choose **Yes, save it**. The card type is listed under **Imported on this laptop**. Or choose
+   **Not quite** to open [Teach a card](#teach-tscore-your-card) with everything found so far
+   filled in, and change what isn't right there.
+
+The millimetres shown are worked out from the regional card's black column, so a card whose
+column is a different width shows a slightly different size. tScore measures everything it reads
+in column widths, so this never changes how cards are read.
+
+A card with a few more or fewer rows of the same design (for example a 15-row and a 16-row card)
+is read with its own number of rows, and a person confirms every card read that way.
+
+If the picture shows no card, or the card is cut off, too small or turned too far, tScore says so:
+take the picture again. If tScore can see the card but can't read its layout (it has no black
+column, or the rows or score boxes can't be found), Teach a card opens with what it found. Nothing
+is ever saved without you choosing to save it.
+
+## Trusting a card type
+
+A card type set up on this laptop, or imported, starts with a person confirming every card. At
+the Scan desk, tScore counts the cards of that type confirmed in a row with no change, each with
+every row read clearly. After 20, it asks **Trust …?**: choose **Trust it** to let its clearly
+read cards save by themselves on this laptop, as built-in card types do, or **Not now** to start
+the count again. A card that needs a look, or that you read again, also starts the count again.
+
+tScore never trusts a card type by itself. Card types marked with a pen or ink stay confirmed by
+a person until they are tuned on real cards. Saving the card type again (taught again, or a newer
+file) starts it over.
+
+## Teach tScore your card
+
+**Teach a card** is the step-by-step way, for a card that one photo can't describe (for example a
+card without a black section column), or to change what the photo found. It takes about ten
+minutes and needs a blank card, 5 to 10 marked cards (invented scores are fine), a ruler and the
+document camera on its black mat.
 
 Open **Card types**, then choose **Teach a card…**. The wizard has nine short steps; **Back**
 goes to an earlier one at any time.

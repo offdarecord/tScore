@@ -24,6 +24,8 @@ import {
 /** A card type the desk can read: its profile, the reader's view of it, and its blank card. */
 export interface DeskReader {
   readonly profile: CardProfile;
+  /** Shipped with tScore. Otherwise added on this laptop, and assisted until trusted here. */
+  readonly builtIn: boolean;
   readonly reader: ReaderProfile;
   readonly reference: BlankReference;
 }
@@ -38,7 +40,8 @@ export type TypedResult =
   { readonly ok: true; readonly reading: TypedReading } | Extract<ReadResult, { ok: false }>;
 
 /**
- * The desk's view of a card type. A type taught or imported on a laptop is always assisted,
+ * The desk's view of a card type. A type taught or imported on a laptop is assisted (unless the
+ * desk chose to trust it here after a run of confirmed cards, #186),
  * whatever its file says: a person confirms every card read with it. Its cells are read against
  * its blank card when it has one (`blank`, the straightened picture kept with it); a built-in
  * type against its drawn blank. Null when the camera can't read this type.
@@ -47,8 +50,10 @@ export function deskReader(
   profile: CardProfile,
   builtIn: boolean,
   blank: GreyImage | null,
+  /** Added on this laptop and trusted here after a run of confirmed cards (#186). */
+  trustedHere = false,
 ): DeskReader | null {
-  const p: CardProfile = builtIn ? profile : { ...profile, trust: 'assisted' };
+  const p: CardProfile = builtIn || trustedHere ? profile : { ...profile, trust: 'assisted' };
   let reader: ReaderProfile;
   try {
     reader = readerProfile(p);
@@ -63,7 +68,7 @@ export function deskReader(
       // A picture that can't be used: read against plain paper, and a person confirms anyway.
     }
   }
-  return { profile: p, reader, reference };
+  return { profile: p, builtIn, reader, reference };
 }
 
 /**
@@ -185,7 +190,7 @@ export async function loadDeskReaders(ids: readonly string[]): Promise<DeskReade
       const image = await window.tscore.cardProfileImage(id);
       if (image.ok && image.value) blank = await greyFromUrl(image.value.url);
     }
-    const reader = deskReader(known.profile, known.builtIn, blank);
+    const reader = deskReader(known.profile, known.builtIn, blank, known.trustedHere === true);
     if (reader) out.push(reader);
   }
   return out;

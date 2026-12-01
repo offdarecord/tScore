@@ -131,3 +131,38 @@ export function cardScoreValues(
   const values = eventValues.filter((v) => onCard.has(v));
   return values.length ? values : [...eventValues];
 }
+
+/**
+ * Cards in a row a person confirmed at the scan desk with no change, every row read with a
+ * clear margin, before tScore offers to trust a card type set up on this laptop (#186). Set on
+ * real cards as they come in.
+ */
+export const TRUST_RUN = 20;
+
+/**
+ * A row's margin counts as clear for the trust run when it is at least this many times the
+ * profile's confidence gap (the least margin a row is read with at all).
+ */
+export const TRUST_MARGIN_TIMES = 1.5;
+
+/** Whether a reading's rows all have a clear margin for the trust run. */
+export function clearForTrust(
+  margins: readonly number[],
+  profile: Pick<CardProfile, 'thresholds'>,
+): boolean {
+  const least = profile.thresholds.confidence_gap * TRUST_MARGIN_TIMES;
+  return margins.length > 0 && margins.every((m) => m >= least);
+}
+
+/**
+ * Whether a card type could be trusted to save clear cards by itself: the profile rules allow
+ * it (it never read a wrong score where it was tuned, and pen and ink marks need real cards).
+ */
+export function canBeTrusted(profile: CardProfile): boolean {
+  try {
+    checkCardProfile({ ...profile, trust: 'trusted' });
+    return true;
+  } catch {
+    return false;
+  }
+}

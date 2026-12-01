@@ -9,7 +9,7 @@ import {
   Title,
   useMantineTheme,
 } from '@mantine/core';
-import { qrMatrix, qrPayload } from '@tscore/core';
+import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
 import {
   CORNER_ORDER,
   readLabel,
@@ -34,6 +34,14 @@ import {
   type TypedReading,
 } from './deskCardTypes';
 import { fromLabel, nextLap, SteadyGate, verdict, type Identity, type Verdict } from './scanLogic';
+
+/**
+ * A card that shows a black column but matches no accepted card type, this many frames running
+ * (about three seconds), is one tScore doesn't recognise (#186).
+ */
+const UNKNOWN_FRAMES = 12;
+/** The scan desk offers to set up a card it doesn't recognise once a session (#186). */
+let unknownOffered = false;
 
 /** How often a frame is read. */
 const EVERY_MS = 250;
@@ -61,6 +69,28 @@ interface Shown {
   readonly image: Blob | null;
 }
 
+/**
+ * A card of a type added on this laptop was saved: count its trust run (#186). It grows when a
+ * person confirmed the reading as it was and every row read with a clear margin, and starts over
+ * otherwise. After a full run, the desk is offered to trust the type; it is never trusted by
+ * itself.
+ */
+function countTrustRun(s: Shown, offer: (type: DeskReader) => void) {
+  const { type, verdict: v } = s;
+  if (type.builtIn || type.profile.trust === 'trusted' || v.kind === 'problem') return;
+  const margins = (v.confidence as readonly (number | null)[]).filter(
+    (m): m is number => m !== null,
+  );
+  const clean =
+    v.kind === 'review' &&
+    v.confirm &&
+    margins.length === v.confidence.length &&
+    clearForTrust(margins, type.profile);
+  void window.tscore.cardTypeRead(type.profile.id, clean).then((r) => {
+    if (r.ok && r.value.offer) offer(type);
+  });
+}
+
 /** A short tone: high for saved, low for "needs a look". */
 function beep(ok: boolean) {
   try {
@@ -85,7 +115,14 @@ const CAMERA_KEY = 'tscore.scan.camera';
  * been steady for a moment, saved straight away when every section is clear, or sent to the
  * Review queue with its photo when a person needs to look. Then lift it off for the next.
  */
-export function ScanDesk({ event }: { event: OpenEvent }) {
+export function ScanDesk({
+  event,
+  onSetUpCard,
+}: {
+  event: OpenEvent;
+  /** Set up a new card type from one photo (#186): offered once for a card not recognised. */
+  onSetUpCard?: () => void;
+}) {
   const { t } = useTranslation();
   const theme = useMantineTheme();
   const big = theme.other['scanDeskFontSize'] as string;
@@ -131,6 +168,11 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
   const video = useRef<HTMLVideoElement>(null);
   const practice = useRef<RgbaImage | null>(null);
   const gate = useRef(new SteadyGate());
+  // Frames running that showed a card no accepted type matches, and the offer to set it up.
+  const unknownRun = useRef(0);
+  const [unknownCard, setUnknownCard] = useState(false);
+  // A card type added on this laptop whose run of confirmed cards earned the offer to trust it.
+  const [trustOffer, setTrustOffer] = useState<DeskReader | null>(null);
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
@@ -249,6 +291,7 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
       return;
     }
     setDesk(r.value);
+    countTrustRun(s, setTrustOffer);
     const undecided = v.scores.filter((x) => x === null).length;
     const words = undecided
       ? i18next.t('scan.toReview', { number: s.id.number, lap: s.id.lap, count: undecided })
@@ -350,6 +393,12 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
           }
           return;
         }
+        // A card tScore doesn't recognise: a black column that no accepted type fits.
+        unknownRun.current = !r.ok && r.reason === 'UNSURE' ? unknownRun.current + 1 : 0;
+        if (unknownRun.current >= UNKNOWN_FRAMES && onSetUpCard && !unknownOffered) {
+          unknownOffered = true;
+          setUnknownCard(true);
+        }
         if (!r.ok) {
           gate.current.push(null);
           setStatus(
@@ -375,7 +424,7 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
       }
     }, EVERY_MS);
     return () => clearInterval(timer);
-  }, [source, grab, take, types, cornersOnly]);
+  }, [source, grab, take, types, cornersOnly, onSetUpCard]);
 
   // Enter sends a card that needs a look to review; Esc reads it again.
   useEffect(() => {
@@ -385,9 +434,7 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
         e.preventDefault();
         void save(shown);
       } else if (e.key === 'Escape') {
-        setShown(null);
-        gate.current.reset();
-        waitingForLift.current = false;
+        readAgain(shown);
       }
     };
     window.addEventListener('keydown', keys);
@@ -444,7 +491,15 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
 
   function startPractice(unclear: boolean, byCorners = false) {
     const d = deskRef.current;
-    const rider = d?.riders.find((r) => r.status !== 'dns' && r.rides[1]);
+    // The first rider still owed a card on day 1, so practice cards go round the riders.
+    const riding = d?.riders.filter((r) => r.status !== 'dns' && r.rides[1]) ?? [];
+    const rider =
+      riding.find(
+        (r) =>
+          !d?.cards.some(
+            (c) => c.number === r.number && c.day === 1 && c.lap === nextLap(r, 1, d.cards),
+          ),
+      ) ?? riding[0];
     if (!d || !rider) {
       setStatus(i18next.t('scan.importFirst'));
       return;
@@ -499,6 +554,31 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
     setStill(null);
   }
 
+  /** Read a card shown again: the person didn't take the reading as it was. */
+  function readAgain(s: Shown) {
+    if (!s.type.builtIn && s.type.profile.trust !== 'trusted') {
+      void window.tscore.cardTypeRead(s.type.profile.id, false);
+    }
+    setShown(null);
+    gate.current.reset();
+    waitingForLift.current = false;
+  }
+
+  async function trustIt(type: DeskReader) {
+    const r = await window.tscore.trustCardType(type.profile.id);
+    setTrustOffer(null);
+    if (!r.ok) return setError(r.error);
+    setLast(t('scan.trusted', { name: type.profile.name }));
+    if (accepted !== undefined)
+      setTypes(await loadDeskReaders(accepted ? accepted.split(',') : []));
+  }
+
+  async function notNow(type: DeskReader) {
+    setTrustOffer(null);
+    const r = await window.tscore.notNowTrust(type.profile.id);
+    if (!r.ok) setError(r.error);
+  }
+
   return (
     <Stack gap="lg" maw={1300}>
       <div>
@@ -506,6 +586,42 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
         <Text c="dimmed">{t('scan.intro')}</Text>
       </div>
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
+      {unknownCard && onSetUpCard && (
+        <Alert
+          color="blue"
+          title={t('scan.unknownTitle')}
+          withCloseButton
+          closeButtonLabel={t('errorAlert.close')}
+          onClose={() => setUnknownCard(false)}
+        >
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">{t('scan.unknownBody')}</Text>
+            <Group gap="xs">
+              <Button size="xs" onClick={onSetUpCard}>
+                {t('scan.unknownSetUp')}
+              </Button>
+              <Button size="xs" variant="default" onClick={() => setUnknownCard(false)}>
+                {t('scan.notNow')}
+              </Button>
+            </Group>
+          </Stack>
+        </Alert>
+      )}
+      {trustOffer && (
+        <Alert color="green" title={t('scan.trustTitle', { name: trustOffer.profile.name })}>
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">{t('scan.trustBody', { count: TRUST_RUN })}</Text>
+            <Group gap="xs">
+              <Button size="xs" onClick={() => void trustIt(trustOffer)}>
+                {t('scan.trustIt')}
+              </Button>
+              <Button size="xs" variant="default" onClick={() => void notNow(trustOffer)}>
+                {t('scan.notNow')}
+              </Button>
+            </Group>
+          </Stack>
+        </Alert>
+      )}
       <Group align="flex-end" gap="sm">
         <NativeSelect
           label={t('scan.camera')}
@@ -666,9 +782,7 @@ export function ScanDesk({ event }: { event: OpenEvent }) {
                   <Button
                     variant="default"
                     onClick={() => {
-                      setShown(null);
-                      gate.current.reset();
-                      waitingForLift.current = false;
+                      readAgain(shown);
                     }}
                   >
                     {t('scan.readAgain')}

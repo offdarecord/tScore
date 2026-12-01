@@ -222,3 +222,73 @@ async function moveCross(d: number, less: string, more: string) {
   const small = Math.round((Math.abs(d) - coarse * step) / fine);
   for (let i = 0; i < small; i++) await window.keyboard.press(`Shift+${key}`);
 }
+
+test('a loupe magnifies the picture while marking corners, and Ctrl+arrows nudge the last corner', async () => {
+  // In Dark, so the loupe is checked on both themes (the test above runs in Light).
+  await window
+    .getByRole('radiogroup', { name: 'Colour scheme' })
+    .getByText('Dark', { exact: true })
+    .click();
+  await expect(window.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark');
+  await window.getByRole('button', { name: 'Card types' }).click();
+  await window.getByRole('button', { name: 'Teach a card…' }).click();
+  await window.getByRole('button', { name: 'Practise with a drawn card' }).click();
+  const picture = window.getByRole('application', { name: 'Card picture: mark its corners' });
+  await expect(picture).toBeFocused();
+  const loupe = picture.getByTestId('corner-loupe');
+  await expect(loupe).toHaveCount(0);
+
+  const box = await picture.locator('svg').boundingBox();
+  if (!box) throw new Error('no picture');
+  const scale = Math.min(box.width / 640, box.height / 900);
+  const screen = (p: Pt) => ({
+    x: box.x + (box.width - 640 * scale) / 2 + p.x * scale,
+    y: box.y + (box.height - 900 * scale) / 2 + p.y * scale,
+  });
+  const [topLeft] = blankCorners() as [Pt];
+
+  // Hovering shows the loupe beside the pointer, never over it, and it doesn't take the click.
+  const at = screen(topLeft);
+  await window.mouse.move(at.x, at.y);
+  await expect(loupe).toBeVisible();
+  await expect(loupe).toHaveAttribute('aria-hidden', 'true');
+  const lens = await loupe.boundingBox();
+  if (!lens) throw new Error('no loupe');
+  const covers =
+    at.x >= lens.x && at.x <= lens.x + lens.width && at.y >= lens.y && at.y <= lens.y + lens.height;
+  expect(covers).toBe(false);
+  await accessible('Loupe shown');
+
+  // Near the right edge it flips to the pointer's left.
+  const right = screen({ x: 630, y: 450 });
+  await window.mouse.move(right.x, right.y);
+  const flipped = await loupe.boundingBox();
+  if (!flipped) throw new Error('no loupe');
+  expect(flipped.x + flipped.width).toBeLessThan(right.x);
+
+  // The click goes through the loupe to the picture.
+  await window.mouse.click(at.x, at.y);
+  await expect(status()).toHaveText("Mark the card's top-right corner (2 of 4).");
+  const corner = picture.locator('[data-corner="1"]');
+  const cx = Number(await corner.getAttribute('cx'));
+  const cy = Number(await corner.getAttribute('cy'));
+  expect(Math.abs(cx - topLeft.x)).toBeLessThan(2); // a screen pixel is ~1.4 picture pixels
+
+  // Ctrl+arrows move the corner just placed by one pixel of the picture.
+  await window.keyboard.press('Control+ArrowRight');
+  await window.keyboard.press('Control+ArrowRight');
+  await window.keyboard.press('Control+ArrowUp');
+  const at1 = (n: number, axis: 'cx' | 'cy') => async () =>
+    Number(await picture.locator(`[data-corner="${n}"]`).getAttribute(axis));
+  await expect.poll(at1(1, 'cx')).toBeCloseTo(cx + 2, 6);
+  await expect.poll(at1(1, 'cy')).toBeCloseTo(cy - 1, 6);
+  await expect(status()).toHaveText("Mark the card's top-right corner (2 of 4).");
+
+  // Plain arrows still move the cross from there, and Enter still marks the next corner.
+  await window.keyboard.press('ArrowRight');
+  await window.keyboard.press('Enter');
+  await expect(status()).toHaveText("Mark the card's bottom-right corner (3 of 4).");
+  await expect.poll(at1(1, 'cx')).toBeCloseTo(cx + 2, 6);
+  await expect.poll(at1(2, 'cx')).toBeCloseTo(cx + 2 + 0.02 * 900, 6);
+  await expect.poll(at1(2, 'cy')).toBeCloseTo(cy - 1, 6);
+});

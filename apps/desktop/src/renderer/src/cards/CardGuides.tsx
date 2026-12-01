@@ -27,6 +27,8 @@ const sameGuide = (a: Guide | null, b: Guide) =>
 
 const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
 const tenth = (x: number) => Math.round(x * 10) / 10;
+/** Row guides keep hundredths, as their number boxes do, so a nudge never snaps them. */
+const hundredth = (x: number) => Math.round(x * 100) / 100;
 
 /** A larger picture: this many pixels a millimetre at most, then twice that zoomed in. */
 const PX_PER_MM = 4;
@@ -68,7 +70,7 @@ export function CardGuide(props: {
   // Moving a guide: the bottom keeps the row height, the top changes it, a column moves across.
   function moveTo(g: Guide, mm: number) {
     if (g.kind === 'bottom') {
-      props.onGrid({ ...grid, origin_y_mm: tenth(clamp(mm, 0, H - rows * grid.row_mm)) });
+      props.onGrid({ ...grid, origin_y_mm: hundredth(clamp(mm, 0, H - rows * grid.row_mm)) });
     } else if (g.kind === 'top') {
       const row = (clamp(mm, grid.origin_y_mm + rows * 0.5, H) - grid.origin_y_mm) / rows;
       props.onGrid({ ...grid, row_mm: Math.round(row * 100) / 100 });
@@ -125,10 +127,10 @@ export function CardGuide(props: {
       role: 'slider',
       tabIndex: 0,
       'aria-label': name,
-      'aria-valuemin': tenth(min),
-      'aria-valuemax': tenth(max),
-      'aria-valuenow': tenth(value),
-      'aria-valuetext': t('teach.guideMm', { mm: value.toFixed(1) }),
+      'aria-valuemin': hundredth(min),
+      'aria-valuemax': hundredth(max),
+      'aria-valuenow': hundredth(value),
+      'aria-valuetext': t('teach.guideMm', { mm: value.toFixed(g.kind === 'column' ? 1 : 2) }),
       'aria-orientation': g.kind === 'column' ? ('horizontal' as const) : ('vertical' as const),
       style: { cursor: g.kind === 'column' ? 'ew-resize' : 'ns-resize', outline: 'none' },
       onPointerDown: (e: PointerEvent<SVGGElement>) => start(g, e),

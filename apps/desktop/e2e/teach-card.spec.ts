@@ -340,18 +340,18 @@ test('columns half a cell off are caught before saving, and Back to Columns puts
 
 /** Drag a column guide across by `mm` millimetres of the card, with the mouse. */
 async function dragGuide(guide: ReturnType<Page['getByRole']>, mm: number) {
-  await window
-    .getByRole('group', { name: 'The blank card with the rows and columns drawn on it' })
-    .scrollIntoViewIfNeeded();
-  const box = await guide.boundingBox();
   const card = await window
     .getByRole('group', { name: 'The blank card with the rows and columns drawn on it' })
     .boundingBox();
+  // Grab the guide by its round handle, brought into view: on a short window the card's top
+  // (and so the top of the guide's line) is scrolled out of sight.
+  const handle = guide.locator('circle');
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
   if (!box || !card) throw new Error('no guide');
   const pxPerMm = card.width / 43;
-  // The guide's round handle, above the rows.
   const x = box.x + box.width / 2;
-  const y = box.y + 8;
+  const y = box.y + box.height / 2;
   await window.mouse.move(x, y);
   await window.mouse.down();
   await window.mouse.move(x + (mm * pxPerMm) / 2, y, { steps: 3 });

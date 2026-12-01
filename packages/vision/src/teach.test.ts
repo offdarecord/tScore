@@ -6,12 +6,15 @@ import {
   blankReferenceFromStraight,
   checkThresholds,
   CELL_MM,
+  cornersFromPose,
   findColumnOnBlank,
   gridFromColumn,
+  guidesLookOff,
   lookForColumnOnBlank,
   practiceCard,
   proposeThresholds,
   readTeachCard,
+  rowCentresMm,
   startingColumns,
   straightenCard,
   taughtProfile,
@@ -24,7 +27,12 @@ import {
 
 const CARD = { width_mm: 43, height_mm: 173 };
 
-function teach(style: MarkingStyle, locator: TeachLayout['locator'] = 'black-column') {
+/** Teach the drawn card; `off` moves the guides (columns across, rows up) by that many mm. */
+function teach(
+  style: MarkingStyle,
+  locator: TeachLayout['locator'] = 'black-column',
+  off: { x_mm?: number; y_mm?: number } = {},
+) {
   const blank = practiceCard(0, style);
   const pose = findColumnOnBlank(blank.frame, 16);
   expect(pose).not.toBeNull();
@@ -38,8 +46,8 @@ function teach(style: MarkingStyle, locator: TeachLayout['locator'] = 'black-col
     card: CARD,
     rows: 16,
     locator,
-    grid: grid!,
-    columns: startingColumns(grid!),
+    grid: { ...grid!, origin_y_mm: grid!.origin_y_mm + (off.y_mm ?? 0) },
+    columns: startingColumns(grid!).map((c) => ({ ...c, x_mm: c.x_mm + (off.x_mm ?? 0) })),
     cell_mm: CELL_MM[style],
     marking_style: style,
     correction_rules: 'inverse-all-but-one',
@@ -164,5 +172,70 @@ describe('teach a card', () => {
       verdictOf({ ...empty, value: null, inverse: false, flag: 'LOW_CONF', margin: 0 }, null),
     ).toBe('person');
     expect(verdictOf({ ...empty, value: 2, inverse: false, margin: 1 }, null)).toBe('wrong');
+  });
+
+  describe('when the guides are off the card (#180)', () => {
+    // The gap between the drawn card's 0 and 1 columns.
+    const GAP_MM = 5;
+
+    /** Whether tScore warns, with thresholds proposed from the drawn cards' real answers. */
+    const warns = (...args: Parameters<typeof teach>) => {
+      const { cards, reader } = teach(...args);
+      return guidesLookOff(proposeThresholds(cards, reader, args[0]).check);
+    };
+
+    it("doesn't warn when the guides sit on the card", () => {
+      expect(warns('punch', 'black-column')).toBe(false);
+      expect(warns('punch', 'manual-corners')).toBe(false);
+    }, 30_000);
+
+    for (const locator of ['black-column', 'manual-corners'] as const) {
+      for (const way of [1, -1]) {
+        it(`warns when the columns are half a cell ${way > 0 ? 'right' : 'left'}, read by ${locator}`, () => {
+          // Half a cell: half the gap between the 0 and 1 columns, about 2.5 mm on this card.
+          expect(warns('punch', locator, { x_mm: way * GAP_MM * 0.5 })).toBe(true);
+        }, 30_000);
+      }
+    }
+
+    it('warns when the rows are half a row off on a card read from its corners', () => {
+      // A row on the drawn card is about 6.6 mm.
+      expect(warns('punch', 'manual-corners', { y_mm: 3.3 })).toBe(true);
+    }, 30_000);
+
+    it('warns at exactly the share it says', () => {
+      expect(guidesLookOff({ rows: 80, right: 64 })).toBe(false);
+      expect(guidesLookOff({ rows: 80, right: 63 })).toBe(true);
+      expect(guidesLookOff({ rows: 0, right: 0 })).toBe(false);
+    });
+
+    it('places a read card and its rows where the reader looked', () => {
+      const { draft } = teach('punch');
+      const c = practiceCard(1);
+      const r = readTeachCard(
+        c.frame,
+        draft,
+        blankReferenceFromStraight(
+          straightenCard(practiceCard(0).frame, practiceCard(0).corners, CARD)!,
+          draft,
+        ),
+      );
+      if (!r.ok) throw new Error(r.reason);
+      const corners = cornersFromPose(r.card.pose, draft);
+      expect(corners).not.toBeNull();
+      for (const k of ['topLeft', 'topRight', 'bottomRight', 'bottomLeft'] as const) {
+        expect(
+          Math.hypot(corners![k].x - c.corners[k].x, corners![k].y - c.corners[k].y),
+        ).toBeLessThan(6);
+      }
+      const rows = rowCentresMm(r.card.pose, draft);
+      expect(rows).toHaveLength(16);
+      const onCard = draft.grid.on_card!;
+      expect(rows[15]).toBeCloseTo(
+        onCard.origin_y_mm + 0.5 * r.card.pose.pitch * onCard.unit_mm,
+        5,
+      );
+      expect(rows[0]).toBeGreaterThan(rows[15]!);
+    });
   });
 });

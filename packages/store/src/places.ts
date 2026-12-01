@@ -73,9 +73,15 @@ export function oneDriveFolders(e: SyncEnvironment): string[] {
  * output: one `UserFolder    REG_SZ    C:\Users\…\OneDrive` line per signed-in account.
  */
 export function parseOneDriveRegistry(output: string): string[] {
+  // Trim first and take the folder as the rest of the line, so no pattern can backtrack over
+  // long runs of spaces (CodeQL: slow regular expression on registry output).
   return output
     .split(/\r?\n/)
-    .map((line) => /^\s*UserFolder\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/i.exec(line)?.[1])
+    .map((line) => {
+      const text = line.trim();
+      const head = /^UserFolder[ \t]+REG_(?:EXPAND_)?SZ[ \t]+/i.exec(text);
+      return head ? text.slice(head[0].length) : undefined;
+    })
     .filter((f): f is string => f !== undefined && f !== '');
 }
 

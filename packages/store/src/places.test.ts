@@ -66,6 +66,15 @@ describe('finding OneDrive', () => {
       [],
     );
   });
+
+  it('reads odd registry lines quickly, however many spaces they have', () => {
+    const spaces = ' '.repeat(50_000);
+    const started = performance.now();
+    expect(parseOneDriveRegistry(`userfolder reg_sz ${spaces}x`)).toEqual(['x']);
+    expect(parseOneDriveRegistry(`userfolder reg_sz a${spaces}`)).toEqual(['a']);
+    expect(parseOneDriveRegistry(`UserFolder${spaces}REG_SZ${spaces}`)).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });
 
 describe('is a folder synced?', () => {

@@ -47,7 +47,7 @@ laptop that reads cards.
 If your club's card isn't built into tScore and no other club has sent you a `.tscore-card` file,
 set it up from one photo of a blank card. Most of what tScore needs is printed on the card, so it
 reads it from the print: the black section column, how many rows there are, where the score
-boxes are on each row, and the card's size. It takes a minute.
+boxes are on each row, and the card's shape. It takes a minute.
 
 1. Open **Card types**, then choose **Add a card type from one photo…**. (The Scan desk also
    offers this, once, when it sees a card with a black column that the event's card types don't
@@ -68,9 +68,19 @@ boxes are on each row, and the card's size. It takes a minute.
    **Not quite** to open [Teach a card](#teach-tscore-your-card) with everything found so far
    filled in, and change what isn't right there.
 
-The millimetres shown are worked out from the regional card's black column, so a card whose
-column is a different width shows a slightly different size. tScore measures everything it reads
-in column widths, so this never changes how cards are read.
+A photo can't measure millimetres, so tScore shows the card's shape (how many times as tall as it
+is wide) rather than a size. It measures everything it reads in widths of the card's black
+column, so the card's size never changes how cards are read. If you want the card type to hold
+the card's real size, choose **Not quite** and type it in Teach a card, measured with a ruler.
+
+tScore places the rows on the printed lines between them, so it copes with:
+
+- **Section numbers that fill the column**, such as a two-digit 15 right across it.
+- **A header row shorter or taller than a score row**, from about 0.4 to 1.2 rows high.
+- **A camera that isn't square to the card**: tScore allows for rows that look up to about a fifth
+  shorter at one end of the card than the other (the card a little narrower at that end), as a
+  document camera tilted about 15° from straight down shows them. Beyond that, set the camera
+  square over the mat and take the picture again. The same allowance applies at the Scan desk.
 
 A card with a few more or fewer rows of the same design (for example a 15-row and a 16-row card)
 is read with its own number of rows, and a person confirms every card read that way.

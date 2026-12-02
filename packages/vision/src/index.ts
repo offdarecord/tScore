@@ -25,6 +25,8 @@ export {
   PUNCH_THRESHOLD,
   decideRow,
   findRows,
+  poseAt,
+  poseSpan,
   readCard,
   ROWS_FROM_CARD_RANGE,
   trueColumnWidth,

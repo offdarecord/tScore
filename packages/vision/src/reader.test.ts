@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readCard, REGIONAL_16, type CardReading } from './reader.js';
-import { syntheticCard, type SyntheticCard } from './synthetic.js';
+import { leanFor, syntheticCard, type SyntheticCard } from './synthetic.js';
 
 // Synthetic cards only (invented scores). Real card photos are checked locally, never committed.
 
@@ -37,6 +37,13 @@ describe('reading a regional card', () => {
     expect(values(read(scored(scores, placed)))).toEqual(scores);
   });
 
+  it('reads it from a camera that is not square to the card (#194)', () => {
+    for (const change of [0.9, 1.1]) {
+      const card = read(scored(scores, { lean: leanFor(change, 16), angle: 4, noise: 6, seed: 5 }));
+      expect(values(card)).toEqual(scores);
+    }
+  });
+
   it('copes with uneven light, dull paper and camera noise', () => {
     const card = read(scored(scores, { shade: 0.5, paper: 200, noise: 18, seed: 7, angle: -6 }));
     expect(values(card)).toEqual(scores);
@@ -64,6 +71,36 @@ describe('reading a regional card', () => {
     // Row 4 has a clean 3 and a torn, partly open 0: unclear, so a person looks at it.
     expect(card.rows[3]!.value === 3 && !card.rows[3]!.flag).toBe(false);
   });
+
+  it('reads a 15-row card with large numbers and a short header, photographed at an angle (#194)', () => {
+    // Two-digit section numbers right across the column, a header row 0.7 of a row high, a
+    // Total box below, and the top row 7% or 15% shorter than the bottom one in the picture (or
+    // 12% taller).
+    const card = { ...REGIONAL_16, rows: 15 };
+    const fifteen = scores.slice(0, 15);
+    for (const change of [0.93, 0.85, 1.12]) {
+      for (const placed of [{}, { angle: -7, columnWidth: 56, width: 1000, height: 1300 }]) {
+        const r = readCard(
+          syntheticCard(
+            scored(fifteen, {
+              digitWidth: 1,
+              narrowSingles: true,
+              header: 0.7,
+              footerLine: 1.5,
+              lean: leanFor(change, 15),
+              ...placed,
+            }),
+            card,
+          ),
+          card,
+        );
+        if (!r.ok) throw new Error(`no card: ${r.reason}`);
+        expect(values(r.card)).toEqual(fifteen);
+        expect(r.card.rows.every((row) => !row.flag)).toBe(true);
+        expect(Math.sign(r.card.pose.lean ?? 0)).toBe(change < 1 ? 1 : -1);
+      }
+    }
+  }, 60_000);
 
   it('reads a card whose section numbers fill most of the column (#178)', () => {
     const card = { ...REGIONAL_16, rows: 15 };

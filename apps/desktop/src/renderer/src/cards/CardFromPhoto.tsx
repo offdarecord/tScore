@@ -50,7 +50,8 @@ interface Found {
 
 /**
  * Add a card type from one photo of a blank card (#186). tScore reads the layout from the print
- * (rows, score boxes, the card's size) and shows it on one screen to confirm. Yes saves it,
+ * (rows, score boxes, the card's shape: a photo can't measure millimetres, #194) and shows it on
+ * one screen to confirm. Yes saves it,
  * always assisted; Not quite, or a card whose layout can't be read, opens Teach a card with
  * everything found so far.
  */
@@ -225,7 +226,7 @@ export function CardFromPhoto(props: {
                 })}
               </Title>
               <Text size="sm">
-                {t('photo.size', { width: l.card.width_mm, height: l.card.height_mm })}
+                {t('photo.size', { ratio: (l.card.height_mm / l.card.width_mm).toFixed(1) })}
               </Text>
               {!l.pattern && <Alert color="yellow">{t('photo.notPattern')}</Alert>}
               <TextInput

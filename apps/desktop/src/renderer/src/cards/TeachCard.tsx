@@ -68,6 +68,7 @@ import {
 } from './teachLogic';
 import { greyUrl, rgbaUrl } from './teachPictures';
 import { keepCardType, type Missing } from './keepCardType';
+import { SaveSetupPhoto } from './setupPhoto';
 import { BackButton } from '../BackButton';
 
 /** A card photographed (or drawn) for the wizard. */
@@ -106,6 +107,8 @@ export interface TeachStart {
   readonly rule?: Rule;
   /** Why the wizard opened, shown at its top. */
   readonly notice: string;
+  /** The kept setup photo it couldn't read (#193), offered to save beside the notice. */
+  readonly photo?: string;
 }
 
 /** The step to start on: the columns when the grid was found, the size when only the corners. */
@@ -1111,6 +1114,7 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
       {start && (
         <Alert color="blue" title={t('teach.fromPhoto')}>
           {start.notice}
+          {start.photo && <SaveSetupPhoto name={start.photo} />}
         </Alert>
       )}
       <Stepper

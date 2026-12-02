@@ -24,6 +24,21 @@ export function rgbaUrl(frame: RgbaImage): string {
   return canvas.toDataURL('image/png');
 }
 
+/** A colour picture as PNG bytes, to keep (#193). */
+export async function rgbaPng(frame: RgbaImage): Promise<Uint8Array> {
+  const canvas = canvasOf(frame.width, frame.height);
+  canvas
+    .getContext('2d')
+    ?.putImageData(
+      new ImageData(new Uint8ClampedArray(frame.data), frame.width, frame.height),
+      0,
+      0,
+    );
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+  if (!blob) throw new Error("The picture couldn't be made.");
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
 function greyCanvas(img: GreyImage) {
   const canvas = canvasOf(img.width, img.height);
   const rgba = new Uint8ClampedArray(img.width * img.height * 4);

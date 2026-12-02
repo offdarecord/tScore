@@ -46,6 +46,9 @@ export const IPC = {
   emailCardShare: 'card-profiles:share-email',
   showCardShareFile: 'card-profiles:share-show',
   copyContactEmail: 'card-profiles:copy-address',
+  keepSetupPhoto: 'card-setup:keep',
+  saveSetupPhoto: 'card-setup:save',
+  saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
   createEvent: 'events:create',
   openEventFile: 'events:open-file',
@@ -382,6 +385,22 @@ export interface CardShareSaved {
 }
 
 /** How a suggestion left tScore (never sent by tScore itself). */
+/** What the card setup found on one photo (#193), kept in the JSON beside it. */
+export interface CardSetupReadingInfo {
+  /** `ok`, or the problem's code, such as `NO_ROWS`. */
+  readonly result: string;
+  readonly drawn: boolean;
+  readonly camera: string | null;
+  readonly resolution: { readonly width: number; readonly height: number };
+  readonly found: {
+    readonly rows?: number;
+    readonly corners?: readonly { readonly x: number; readonly y: number }[];
+    readonly card?: { readonly width_mm: number; readonly height_mm: number };
+    readonly columns?: number;
+    readonly pattern?: boolean;
+  };
+}
+
 export interface SuggestionSent {
   readonly via: 'email' | 'email-and-clipboard' | 'clipboard' | 'file' | 'none';
   readonly file?: string;
@@ -745,6 +764,19 @@ export interface TscoreApi {
   /** Shows a file this session saved to share in Explorer or Finder. */
   showCardShareFile(file: string): Promise<Outcome<void>>;
   copyContactEmail(): Promise<Outcome<string>>;
+  /**
+   * Keeps a photo read when setting up a card type from one photo (#193), as a PNG, with what
+   * was found on it, in the app's data folder (the latest 20). Logs the result. The photo's
+   * name, or `null` if it couldn't be kept.
+   */
+  keepSetupPhoto(png: Uint8Array, reading: CardSetupReadingInfo): Promise<Outcome<string | null>>;
+  /** Shows the save dialog, then saves a kept setup photo's PNG. The path, or `null`. */
+  saveSetupPhoto(name: string): Promise<Outcome<string | null>>;
+  /**
+   * Report a problem: shows the save dialog, then saves a zip of the logs and versions, with the
+   * card setup photos only when `withSetupPhotos`. The path, or `null` if cancelled.
+   */
+  saveProblemReport(withSetupPhotos: boolean): Promise<Outcome<string | null>>;
   recentEvents(): Promise<RecentEventInfo[]>;
   createEvent(setup: EventSetup): Promise<Outcome<OpenEvent>>;
   /** Shows the open dialog. `null` if the desk cancels. */

@@ -70,3 +70,14 @@ export {
   type SyncService,
 } from './places.js';
 export { copyBackup, type BackupCopyOptions } from './backup-copy.js';
+export {
+  CARD_SETUP_FOLDER,
+  CARD_SETUP_KEEP,
+  CardSetupPhotos,
+  isSetupPhotoName,
+  setupPhotoName,
+  setupReadingOf,
+  type CardSetupReading,
+  type CardSetupRecord,
+} from './card-setup.js';
+export { packProblemReport, problemReportName, type ProblemReportParts } from './problem-report.js';

@@ -90,6 +90,13 @@ take the picture again. If tScore can see the card but can't read its layout (it
 column, or the rows or score boxes can't be found), Teach a card opens with what it found. Nothing
 is ever saved without you choosing to save it.
 
+tScore keeps every photo it reads this way, whether the reading worked or not, so a problem can
+be looked at without taking the photo again. It keeps the latest 20, in the `card-setup` folder
+in tScore's data folder (beside the `logs` folder), each with a note of what was found. When a
+reading fails, **Save this photo…** saves the photo where you choose, to send with a problem
+report. To send them all, tick **Include card setup photos** in
+[Report a problem](troubleshooting.md#get-help).
+
 ## Trusting a card type
 
 A card type set up on this laptop, or imported, starts with a person confirming every card. At

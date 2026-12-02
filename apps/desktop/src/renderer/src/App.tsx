@@ -18,6 +18,7 @@ import { ManageEvents, type ManageAction } from './manage/ManageEvents';
 import { serviceName } from './manage/MoveEvents';
 import { Series } from './series/Series';
 import { SetupForm } from './setup/SetupForm';
+import { ReportProblem } from './ReportProblem';
 import { SuggestFeature } from './SuggestFeature';
 import { UpdateAbout } from './Updates';
 
@@ -89,6 +90,7 @@ function Shell() {
   const { t } = useTranslation();
   const [aboutOpen, about] = useDisclosure(false);
   const [suggestOpen, suggest] = useDisclosure(false);
+  const [reportOpen, report] = useDisclosure(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   /** Events whose "saved in a synced folder" warning the desk dismissed this session. */
   const [syncedSeen, setSyncedSeen] = useState<ReadonlySet<string>>(new Set());
@@ -293,9 +295,20 @@ function Shell() {
             >
               {t('app.suggest')}
             </Button>
+            <Button
+              variant="default"
+              onClick={() => {
+                about.close();
+                report.open();
+              }}
+            >
+              {t('report.open')}
+            </Button>
           </Group>
         </Stack>
       </Modal>
+
+      <ReportProblem opened={reportOpen} onClose={report.close} />
 
       <SuggestFeature
         opened={suggestOpen}

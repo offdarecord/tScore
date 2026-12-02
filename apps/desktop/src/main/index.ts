@@ -19,6 +19,7 @@ import { uiLanguage } from './locale';
 import { logFolder, startLogging } from './logging';
 import { copySuggestion, emailSuggestion, saveSuggestion } from './suggestion';
 import { cardProfileHandlers } from './card-profiles';
+import { cardSetupHandlers } from './card-setup';
 import { manageHandlers } from './manage';
 import { saveSampleRiderList } from './rider-list-sample';
 import { checkForUpdates, startUpdates, updateStatus } from './updates';
@@ -91,6 +92,15 @@ function registerIpc(): void {
   handle(IPC.emailCardShare, (_e, file: string) => cardProfileHandlers.email(file));
   handle(IPC.showCardShareFile, (_e, file: string) => cardProfileHandlers.show(file));
   handle(IPC.copyContactEmail, () => cardProfileHandlers.copyAddress());
+  handle(IPC.keepSetupPhoto, (_e, png: unknown, reading: unknown) =>
+    cardSetupHandlers.keep(png, reading),
+  );
+  handle(IPC.saveSetupPhoto, (e, name: unknown) =>
+    cardSetupHandlers.saveOne(name, BrowserWindow.fromWebContents(e.sender)),
+  );
+  handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
+    cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
+  );
   handle(IPC.recentEvents, () => eventHandlers.recent());
   handle(IPC.listSeries, () => eventHandlers.listSeries());
   handle(IPC.newSeries, (_e, name: string) => eventHandlers.newSeries(name));

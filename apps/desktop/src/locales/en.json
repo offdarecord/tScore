@@ -1451,6 +1451,10 @@
     "seriesPdf": "Save series points as PDF",
     "seriesCsv": "Save series points as CSV",
     "saveSuggestion": "Save the suggestion",
+    "saveSetupPhoto": "Save the card setup photo",
+    "png": "PNG picture",
+    "saveReport": "Save the problem report",
+    "zip": "Zip file",
     "text": "Text",
     "produced": "Produced by tScore {{version}} on {{when}}.",
     "markedFinal": " Marked final {{when}}."
@@ -1593,5 +1597,19 @@
       "NO_SCORES": "tScore found the card's rows but not its score boxes. Teach a card has opened with the rows filled in: set the score boxes on step 4."
     },
     "backToScanDesk": "Scan desk"
+  },
+  "setupPhoto": {
+    "save": "Save this photo…",
+    "saved": "Saved the photo: {{file}}"
+  },
+  "report": {
+    "open": "Report a problem…",
+    "title": "Report a problem",
+    "intro": "Save a file to send to the tScore maintainers with a description of the problem. It holds tScore's log (rider numbers, never names) and the versions of tScore and the computer. Nothing is sent from tScore: you send the file.",
+    "photos": "Include card setup photos",
+    "photosHelp": "The last 20 photos read when setting up a card type from one photo. A photo can show a rider's name, so they're left out unless you tick this.",
+    "save": "Save the report…",
+    "saved": "Saved the report: {{file}}",
+    "close": "Close"
   }
 }

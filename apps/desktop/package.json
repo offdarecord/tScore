@@ -1,7 +1,7 @@
 {
   "name": "tscore",
   "productName": "tScore",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "description": "Scoring for motorcycle trials, with punched-card scanning.",
   "author": "tScore contributors",

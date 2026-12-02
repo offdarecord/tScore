@@ -9,7 +9,7 @@ import {
   type BlankLayout,
 } from './layout.js';
 import { readCard, readerProfile, REGIONAL_16, type ReaderProfile } from './reader.js';
-import { REGIONAL_EDGES, syntheticCard, type SyntheticCard } from './synthetic.js';
+import { leanFor, REGIONAL_EDGES, syntheticCard, type SyntheticCard } from './synthetic.js';
 import { blankReferenceFromStraight } from './teach.js';
 
 // A new card type from one photo of a blank card (#186). Drawn cards only, never photos.
@@ -56,6 +56,65 @@ describe('a card type from one photo of a blank card', () => {
       expectNear(across(l), FIFTEEN.cellOffsets);
     }
   }, 60_000);
+
+  it('sets up a 15-row card with large numbers and a short header, photographed at an angle (#194)', () => {
+    // As some clubs print them: two-digit section numbers right across the column, a header
+    // row 0.7 of a row high, and a Total box below; the camera leans so the top row looks 7%,
+    // 15% or 20% shorter than the bottom one.
+    for (const change of [0.93, 0.85, 0.8]) {
+      const design: SyntheticCard = {
+        punches: [],
+        digitWidth: 1,
+        narrowSingles: true,
+        header: 0.7,
+        footerLine: 1.5,
+        lean: leanFor(change, 15),
+      };
+      for (const placed of [
+        {},
+        { angle: 6, columnWidth: 50, width: 900, height: 1200 },
+        { noise: 12, seed: 4, angle: -4 },
+      ]) {
+        const l = layoutOf({ ...design, ...placed }, FIFTEEN);
+        expect(l.rows).toBe(15);
+        expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
+        expect(l.pattern).toBe(true);
+        expectNear(across(l), FIFTEEN.cellOffsets);
+      }
+
+      // The card type it makes reads marked cards of the design, square on or leaning.
+      const blank = layoutOf(design, FIFTEEN);
+      const made = profileFromBlank(
+        blank,
+        {
+          id: 'example-15',
+          name: 'Example 15-row card',
+          columns: blank.columns,
+          marking_style: 'punch',
+          correction_rules: 'inverse-all-but-one',
+        },
+        { drawn: true, date: '2026-12-02' },
+      );
+      const reader = readerProfile(made);
+      const reference = blankReferenceFromStraight(blank.straight, made, reader);
+      const scores = [0, 1, 2, 3, 3, 0, 0, 1, 5, 3, 2, 0, 1, 0, 5];
+      const punches = scores.map((s) => [s]);
+      punches[4] = [0, 1, 2, 5]; // an all-but-one correction: 3
+      for (const placed of [
+        { angle: 3, columnWidth: 44, noise: 6, seed: 9 },
+        { angle: -5, columnWidth: 50, width: 900, height: 1200, noise: 6, seed: 2, lean: 0 },
+      ]) {
+        const r = readCard(
+          syntheticCard({ ...design, ...placed, punches }, FIFTEEN),
+          reader,
+          reference,
+        );
+        if (!r.ok) throw new Error(r.reason);
+        expect(r.card.rows.map((row) => row.value)).toEqual(scores);
+        expect(r.card.rows[4]).toMatchObject({ value: 3, inverse: true });
+      }
+    }
+  }, 120_000);
 
   it('measures a 150 mm card, 15 or 16 rows', () => {
     for (const profile of [REGIONAL_16, FIFTEEN]) {

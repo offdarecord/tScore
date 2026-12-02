@@ -32,6 +32,7 @@ import {
 import { sample, toGrey, type GreyImage, type RgbaImage } from './image.js';
 import {
   decideRow,
+  poseAt,
   readCard,
   readerProfile,
   REGIONAL_16,
@@ -503,7 +504,15 @@ export function cornersFromPose(pose: CardPose, profile: CardProfile): CardCorne
   const onCard = profile.grid.on_card;
   if (!onCard || !(onCard.unit_mm > 0) || !(pose.width > 0)) return null;
   const px = pose.width / onCard.unit_mm;
+  // With a camera not square to the card (#194), the card is a trapezoid in the picture.
+  const leaned = poseAt(pose);
   const at = (x: number, y: number): Point => {
+    if (pose.lean) {
+      return leaned(
+        (y - onCard.origin_y_mm) / onCard.unit_mm,
+        (x - onCard.origin_x_mm) / onCard.unit_mm,
+      );
+    }
     const dx = (x - onCard.origin_x_mm) * px;
     const dy = (y - onCard.origin_y_mm) * px;
     return {

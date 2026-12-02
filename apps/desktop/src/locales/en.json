@@ -1557,7 +1557,7 @@
   },
   "photo": {
     "title": "Add a card type from one photo",
-    "intro": "Lay a blank card on the black mat, header at the top, and take a picture of it. tScore reads the layout from the print: the rows, the score boxes and the card’s size.",
+    "intro": "Lay a blank card on the black mat, header at the top, and take a picture of it. tScore reads the layout from the print: the rows, the score boxes and the card’s shape.",
     "take": "Take a picture of the blank card",
     "draw": "Practise with a drawn card",
     "reading": "Reading the card's layout…",
@@ -1568,7 +1568,7 @@
       "pen-hole": "pen holes",
       "ink": "inked"
     },
-    "size": "The card is about {{width}} × {{height}} mm.",
+    "size": "The card is about {{ratio}} times as tall as it is wide. A photo can’t measure millimetres, so tScore measures the card by its black column.",
     "pictureAlt": "The blank card with the rows and score boxes tScore found drawn on it",
     "name": "Card type name",
     "defaultName": "Club card, {{rows}} sections",

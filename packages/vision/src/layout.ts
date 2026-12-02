@@ -2,8 +2,9 @@
  * A new card type from one photo of a blank card (#186). Most of what Teach a card asks for is
  * printed on the card, so tScore reads it from the print's positions. No digit is read (no OCR):
  *
- * 1. Find the black section column and count the rows beside it ({@link findRows}), then check
- *    the reader finds the card the same way with that count and row height.
+ * 1. Find the black section column and count the rows beside it ({@link findRows}). Its rows
+ *    are placed from the printed row lines, allowing for a camera that isn't square to the card,
+ *    and everything below is measured on that grid: the column isn't measured again (#194).
  * 2. Find the card's edges by walking out from the column to the black mat: the card's size,
  *    and its corners in the picture.
  * 3. Find the printed score cells: compact printed marks (a digit, or a digit's ring) centred in
@@ -13,9 +14,10 @@
  *    unseen.
  * 5. Straighten the card, to keep as its blank reference.
  *
- * A photo can't say how big a millimetre is, so the card is measured in column widths and turned
- * into millimetres with the regional card's printed column ({@link COLUMN_MM}). Everything tScore
- * reads is measured in column widths, so a different column only changes the millimetres shown.
+ * A photo can't say how big a millimetre is, so the card is measured in column widths and kept
+ * in millimetres of the regional card's printed column ({@link COLUMN_MM}). Everything tScore
+ * reads is measured in column widths, so a different column never changes how cards are read;
+ * the size isn't shown as measured, only the card's shape (#194).
  */
 import {
   cardProfile,
@@ -27,8 +29,8 @@ import type { CardCorners } from './corners.js';
 import { otsu, sample, shrink, toGrey, type GreyImage, type RgbaImage } from './image.js';
 import {
   findRows,
-  readCard,
-  REGIONAL_16,
+  poseAt,
+  poseSpan,
   trueColumnWidth,
   type CardPose,
   type Point,
@@ -163,11 +165,8 @@ function edgesOf(
   rows: number,
   black: number,
 ): Edges | 'cut' | null {
-  const at = (u: number, v: number): Point => ({
-    x: pose.bottom.x + (pose.up.x * u + pose.right.x * v) * pose.width,
-    y: pose.bottom.y + (pose.up.y * u + pose.right.y * v) * pose.width,
-  });
-  const span = pose.length / pose.width;
+  const at = poseAt(pose);
+  const span = poseSpan(pose);
   const limit = span * 1.5 + 4;
   const sideAt = Array.from({ length: Math.min(rows, 6) }, (_, i) =>
     Math.floor(((i + 0.5) * rows) / Math.min(rows, 6)),
@@ -187,7 +186,6 @@ function edgesOf(
   // printing (a logo, a label) or glare, not the edge.
   for (const side of Object.values(found)) {
     if (counted(side).length * 2 <= side.length) {
-      console.log('DBG side', JSON.stringify(found));
       return side.some((x) => x === 'cut') || all.some((x) => x === 'cut') ? 'cut' : null;
     }
   }
@@ -234,12 +232,11 @@ function printedMarks(
 ): Mark[] {
   const marks: Mark[] = [];
   const p = pose.pitch;
-  const at = (u: number, v: number) =>
-    sample(
-      grey,
-      pose.bottom.x + (pose.up.x * u + pose.right.x * v) * pose.width,
-      pose.bottom.y + (pose.up.y * u + pose.right.y * v) * pose.width,
-    );
+  const point = poseAt(pose);
+  const at = (u: number, v: number) => {
+    const q = point(u, v);
+    return sample(grey, q.x, q.y);
+  };
   const v0 = edges.left + 0.1;
   const w = Math.max(1, Math.floor((edges.right - 0.1 - v0) * CELL_RES));
   const h = Math.max(1, Math.floor(p * CELL_RES));
@@ -344,10 +341,8 @@ export function proposeScores(across: readonly number[]): { scores: number[]; pa
 
 /** The card's corners in the picture, from its edges around the column. */
 function cornersOf(pose: CardPose, e: Edges): CardCorners {
-  const at = (u: number, v: number): Point => ({
-    x: pose.bottom.x + (pose.up.x * u + pose.right.x * v) * pose.width,
-    y: pose.bottom.y + (pose.up.y * u + pose.right.y * v) * pose.width,
-  });
+  // With a camera not square to the card, its corners make a trapezoid in the picture.
+  const at = poseAt(pose);
   return {
     topLeft: at(e.top, e.left),
     topRight: at(e.top, e.right),
@@ -457,23 +452,17 @@ export function readBlankLayout(frame: RgbaImage): BlankLayoutResult {
     if (counted.reason === 'UNSURE') return byEdges('NO_ROWS');
     return { ok: false, problem: counted.reason, found: {} };
   }
-  const { rows } = counted;
-  // The reader must find the card the same way with this count and row height.
-  const reader = { ...REGIONAL_16, id: 'blank-layout', rows, pitch: counted.pose.pitch };
-  const read = readCard(frame, reader, undefined, { rowsFromCard: false });
-  if (!read.ok) return byEdges('NO_ROWS');
-  const pose = read.card.pose;
+  // The column, its rows and the camera's lean as findRows placed them from the printed row
+  // lines: measuring the column again could end it inside a large section number (#194).
+  const { rows, pose } = counted;
   const grey = toGrey(frame, 'luma');
-  const edges = edgesOf(grey, pose, rows, read.card.black);
+  const edges = edgesOf(grey, pose, rows, counted.black);
   if (edges === 'cut') return { ok: false, problem: 'CARD_CUT_OFF', found: { rows } };
-  if (!edges) {
-    console.log('DBG no edges');
-    return byEdges('NO_ROWS');
-  }
+  if (!edges) return byEdges('NO_ROWS');
 
   // Millimetres, the card's size rounded to whole ones. The grid stays in the reader's own
   // units, so it reads marked cards of this design the way it read the blank one.
-  const unit = COLUMN_MM / (trueColumnWidth(grey, pose, rows, read.card) ?? 1);
+  const unit = COLUMN_MM / (trueColumnWidth(grey, pose, rows, counted) ?? 1);
   const card = {
     width_mm: Math.max(1, Math.round((edges.right - edges.left) * unit)),
     height_mm: Math.max(1, Math.round((edges.top - edges.bottom) * unit)),
@@ -494,7 +483,7 @@ export function readBlankLayout(frame: RgbaImage): BlankLayoutResult {
   if (!straight) return { ok: false, problem: 'NO_ROWS', found: { rows, corners, card } };
   const found = { rows, corners, card, grid, straight };
 
-  const across = cellPlaces(printedMarks(grey, pose, rows, sized, read.card.black), rows);
+  const across = cellPlaces(printedMarks(grey, pose, rows, sized, counted.black), rows);
   if (across.length < LAYOUT_COLUMNS.min || across.length > LAYOUT_COLUMNS.max) {
     return { ok: false, problem: 'NO_SCORES', found };
   }

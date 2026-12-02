@@ -58,6 +58,32 @@ export interface SyntheticCard {
    * (#186: other card sizes).
    */
   readonly edges?: CardEdges;
+  /**
+   * Draw single-digit section numbers as wide as each digit of a two-digit one, centred, so
+   * only the two-digit numbers fill `digitWidth` (as some clubs' cards print them, #194).
+   */
+  readonly narrowSingles?: boolean;
+  /** The header row's height (the column above the top row), in rows. Unset: a full row. */
+  readonly header?: number;
+  /**
+   * A printed line across the card this many rows below the grid's bottom (a Total box's
+   * bottom edge, #194). Unset: none.
+   */
+  readonly footerLine?: number;
+  /**
+   * A camera that isn't square to the card (#194), leaning along the column as the reader's
+   * `CardPose.lean` does: the card's scale across falls by this share per column width up the
+   * picture from the grid's bottom, and its rows' heights by about twice that. Unset: square on.
+   */
+  readonly lean?: number;
+}
+
+/**
+ * The lean that makes the top row of a card with `rows` rows this share of the bottom row's
+ * height in the picture (for example 0.93: 7% shorter), with the regional row height.
+ */
+export function leanFor(change: number, rows: number, pitch = REGIONAL_16.pitch): number {
+  return (1 / Math.sqrt(change) - 1) / (rows * pitch);
 }
 
 /** A drawn card's edges, in column widths from its grid (see {@link SyntheticCard.edges}). */
@@ -98,7 +124,7 @@ function cardAt(
   tint: { value: Tint | null },
 ): number {
   const p = profile.pitch;
-  const gridTop = (profile.rows + 1) * p; // 16 rows plus the header row
+  const gridTop = (profile.rows + (card.header ?? 1)) * p; // the rows plus the header row
   // The card: from the Total box below the grid to the header area above it.
   const e = card.edges ?? REGIONAL_EDGES;
   if (v < -e.left || v > e.right || u < -e.below || u > gridTop + e.above) return MAT;
@@ -139,10 +165,12 @@ function cardAt(
   // The black section column (with the header cell), white numbers in it.
   if (Math.abs(v) <= 0.5 && u >= 0 && u <= gridTop) {
     const row = Math.floor(u / p);
-    const uc = (row + 0.5) * p;
+    const uc = row >= profile.rows ? (profile.rows + (card.header ?? 1) / 2) * p : (row + 0.5) * p;
     if (card.digitWidth === undefined || row >= profile.rows) {
       if (Math.abs(v) < 0.16 && Math.abs(u - uc) < 0.18) return paper;
-    } else if (sectionNumber(profile.rows - row, v, u - uc, card.digitWidth, p)) {
+    } else if (
+      sectionNumber(profile.rows - row, v, u - uc, card.digitWidth, p, card.narrowSingles)
+    ) {
       return paper;
     }
     return INK;
@@ -150,8 +178,11 @@ function cardAt(
   // Printed row lines across the card.
   if (u >= -0.02 && u <= gridTop + 0.02) {
     const j = Math.round(u / p);
-    if (Math.abs(u - j * p) < 0.025) return LINE;
+    if ((j <= profile.rows && Math.abs(u - j * p) < 0.025) || Math.abs(u - gridTop) < 0.025) {
+      return LINE;
+    }
   }
+  if (card.footerLine !== undefined && Math.abs(u + card.footerLine * p) < 0.025) return LINE;
   return paper;
 }
 
@@ -173,10 +204,17 @@ const SEGMENTS = [
  * Whether a point (in column widths from the row's centre) is on a large section number: one
  * or two bold seven-segment digits that together fill `fill` of the column's width.
  */
-function sectionNumber(section: number, v: number, du: number, fill: number, pitch: number) {
+function sectionNumber(
+  section: number,
+  v: number,
+  du: number,
+  fill: number,
+  pitch: number,
+  narrowSingles = false,
+) {
   const digits = String(section);
   const gap = 0.08;
-  const w = (fill - (digits.length - 1) * gap) / digits.length;
+  const w = narrowSingles ? (fill - gap) / 2 : (fill - (digits.length - 1) * gap) / digits.length;
   const h = pitch * 0.8;
   const t = 0.1;
   const y = du + h / 2;
@@ -235,7 +273,10 @@ export function syntheticCard(
   const rand = random(card.seed ?? 1);
   // Column bottom-centre position: the column's middle sits at `at`.
   const mid = { x: (card.at?.x ?? 0.5) * width, y: (card.at?.y ?? 0.55) * height };
-  const half = ((profile.rows + 1) * profile.pitch * W) / 2;
+  // The column's length in the picture: its top is nearer the bottom with a lean.
+  const lean = card.lean ?? 0;
+  const top = (profile.rows + (card.header ?? 1)) * profile.pitch;
+  const half = ((top / (1 + lean * top)) * W) / 2;
   const up = { x: Math.sin(angle), y: -Math.cos(angle) };
   const right = { x: -up.y, y: up.x };
   const bottom = { x: mid.x - up.x * half, y: mid.y - up.y * half };
@@ -254,10 +295,13 @@ export function syntheticCard(
       ] as const) {
         const dx = x + ox - bottom.x;
         const dy = y + oy - bottom.y;
-        const u = (dx * up.x + dy * up.y) / W;
-        const v = (dx * right.x + dy * right.y) / W;
+        // The picture's place, then the card's (allowing for the camera's lean).
+        const along = (dx * up.x + dy * up.y) / W;
+        const scale = 1 - lean * along;
+        const u = along / scale;
+        const v = (dx * right.x + dy * right.y) / W / scale;
         const tint: { value: Tint | null } = { value: null };
-        const g = cardAt(u, v, card, profile, paper, tint);
+        const g = scale > 0 ? cardAt(u, v, card, profile, paper, tint) : MAT;
         for (let ch = 0; ch < 3; ch++) sum[ch] = (sum[ch] ?? 0) + g * (tint.value?.[ch] ?? 1);
       }
       const light = 1 - shade * (x / width) * 0.6 - shade * (y / height) * 0.4;

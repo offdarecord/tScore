@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.3](https://github.com/offdarecord/tScore/compare/v0.8.2...v0.8.3) (2026-12-02)
+
+
+### Added
+
+* keep the photos read when setting up a card type ([#195](https://github.com/offdarecord/tScore/issues/195)) ([26a5c84](https://github.com/offdarecord/tScore/commit/26a5c84ede5895bedff58c5d05d481bba514c918))
+
+
+### Fixed
+
+* card setup counts the rows of a 15-row tasmanian card ([#197](https://github.com/offdarecord/tScore/issues/197)) ([68b2b89](https://github.com/offdarecord/tScore/commit/68b2b89dd3f5d3eb3a08857436dfe35cb2de9831))
+
 ## [0.8.2](https://github.com/offdarecord/tScore/compare/v0.8.1...v0.8.2) (2026-12-01)
 
 

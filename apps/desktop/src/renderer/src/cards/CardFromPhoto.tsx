@@ -22,7 +22,7 @@ import {
   type BlankLayoutProblem,
   type RgbaImage,
 } from '@tscore/vision';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { BackButton } from '../BackButton';
@@ -30,6 +30,7 @@ import { ErrorAlert } from '../ErrorAlert';
 import { CardCapture } from './CardCapture';
 import { FoundLayoutView } from './CardGuides';
 import { keepCardType } from './keepCardType';
+import { keepSetupPhoto, SaveSetupPhoto, setupReading } from './setupPhoto';
 import { ShareCardDialog } from './ShareCardDialog';
 import type { TeachStart } from './TeachCard';
 import { cardTypeId, idClash } from './teachLogic';
@@ -74,6 +75,10 @@ export function CardFromPhoto(props: {
   const [saved, setSaved] = useState<{ info: CardProfileInfo; replaced: boolean } | null>(null);
   const [sharing, setSharing] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** The kept photo the problem shown was read from (#193). */
+  const [photo, setPhoto] = useState<string | null>(null);
+  /** Counts pictures, so a photo kept late never shows against a newer one. */
+  const taken = useRef(0);
 
   useEffect(() => {
     void window.tscore.cardProfiles().then((r) => r.ok && setKnown(r.value));
@@ -81,14 +86,18 @@ export function CardFromPhoto(props: {
 
   const say = useCallback((text: string) => setStatus(text), []);
 
-  function picture(frame: RgbaImage, drawn: boolean) {
+  function picture(frame: RgbaImage, drawn: boolean, camera: string | null) {
     setError(null);
     setProblem(null);
+    setPhoto(null);
     setFound(null);
     setStatus(t('photo.reading'));
+    const n = ++taken.current;
     // Let the words show before the reading, which takes a moment.
     setTimeout(() => {
       const r = readBlankLayout(frame);
+      // Every photo read is kept, whether the reading worked or not (#193).
+      const kept = keepSetupPhoto(frame, setupReading(frame, drawn, camera, r));
       if (r.ok) {
         const l = r.layout;
         setFound({ frame, drawn, layout: l, url: greyUrl(l.straight) });
@@ -97,20 +106,27 @@ export function CardFromPhoto(props: {
         setStatus(t('photo.found'));
         return;
       }
-      setStatus('');
       if (retakePhoto(r.problem)) {
+        setStatus('');
         setProblem(r.problem);
+        void kept.then((name) => n === taken.current && setPhoto(name));
         return;
       }
-      // The layout can't be read: Teach a card takes over with what was found.
-      onTeach({
-        frame,
-        drawn,
-        ...(r.found.corners && { corners: r.found.corners }),
-        ...(r.found.card && { card: r.found.card }),
-        ...(r.found.rows && { rows: r.found.rows }),
-        ...(r.found.grid && { grid: r.found.grid }),
-        notice: t(`photo.problem.${r.problem}`),
+      // The layout can't be read: Teach a card takes over with what was found, once the photo
+      // is kept, so it can offer to save it.
+      void kept.then((name) => {
+        if (n !== taken.current) return;
+        setStatus('');
+        onTeach({
+          frame,
+          drawn,
+          ...(r.found.corners && { corners: r.found.corners }),
+          ...(r.found.card && { card: r.found.card }),
+          ...(r.found.rows && { rows: r.found.rows }),
+          ...(r.found.grid && { grid: r.found.grid }),
+          notice: t(`photo.problem.${r.problem}`),
+          ...(name && { photo: name }),
+        });
       });
     }, 30);
   }
@@ -202,6 +218,7 @@ export function CardFromPhoto(props: {
       {problem && (
         <Alert color="yellow" role="alert">
           {t(`photo.problem.${problem}`)}
+          {photo && <SaveSetupPhoto name={photo} />}
         </Alert>
       )}
       {l && found && (

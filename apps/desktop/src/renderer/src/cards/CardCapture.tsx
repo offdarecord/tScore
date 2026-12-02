@@ -14,7 +14,8 @@ const CAMERA_KEY = 'tscore.scan.camera';
 export function CardCapture(props: {
   readonly takeLabel: string;
   readonly drawLabel: string;
-  readonly onPicture: (frame: RgbaImage, drawn: boolean) => void;
+  /** `camera` is the camera's name, when the picture came from one. */
+  readonly onPicture: (frame: RgbaImage, drawn: boolean, camera: string | null) => void;
   readonly draw: () => RgbaImage;
   readonly onStatus: (text: string) => void;
 }) {
@@ -73,7 +74,9 @@ export function CardCapture(props: {
 
   function take() {
     const frame = grabVideo(video.current);
-    if (frame) props.onPicture(frame, false);
+    const i = cameras.findIndex((c) => c.deviceId === camera);
+    const name = cameras[i]?.label || (i >= 0 ? t('scan.cameraN', { n: i + 1 }) : null);
+    if (frame) props.onPicture(frame, false, name);
     else onStatus(t('teach.cameraNotReady'));
   }
 
@@ -104,7 +107,7 @@ export function CardCapture(props: {
         <Button onClick={take} disabled={!live}>
           {props.takeLabel}
         </Button>
-        <Button variant="default" onClick={() => props.onPicture(props.draw(), true)}>
+        <Button variant="default" onClick={() => props.onPicture(props.draw(), true, null)}>
           {props.drawLabel}
         </Button>
       </Group>

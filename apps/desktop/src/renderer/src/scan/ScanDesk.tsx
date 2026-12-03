@@ -31,9 +31,20 @@ import {
   readCornersAsAccepted,
   selfFinding,
   type DeskReader,
+  type Tried,
   type TypedReading,
 } from './deskCardTypes';
-import { fromLabel, nextLap, SteadyGate, verdict, type Identity, type Verdict } from './scanLogic';
+import {
+  fromLabel,
+  nextLap,
+  somethingOnMat,
+  SteadyGate,
+  UnreadWatch,
+  verdict,
+  type Identity,
+  type Unread,
+  type Verdict,
+} from './scanLogic';
 
 /**
  * A card that shows a black column but matches no accepted card type, this many frames running
@@ -168,6 +179,8 @@ export function ScanDesk({
   const video = useRef<HTMLVideoElement>(null);
   const practice = useRef<RgbaImage | null>(null);
   const gate = useRef(new SteadyGate());
+  // A card lying there that the reader can't place: its frame is kept once (#203).
+  const unread = useRef(new UnreadWatch());
   // Frames running that showed a card no accepted type matches, and the offer to set it up.
   const unknownRun = useRef(0);
   const [unknownCard, setUnknownCard] = useState(false);
@@ -314,6 +327,49 @@ export function ScanDesk({
     setStatus(i18next.t('scan.lift'));
   }, []);
 
+  /**
+   * Keep the frame of a card the desk couldn't read (#203), at the size it was read, with a
+   * full-resolution frame from the camera when it's bigger, and what the desk knew about it.
+   */
+  const keepUnread = useCallback(
+    (got: { frame: RgbaImage; canvas: HTMLCanvasElement }, reason: Unread, tried: Tried) => {
+      const label = readLabel(got.frame);
+      let full: HTMLCanvasElement | null = null;
+      const v = video.current;
+      if (source?.kind === 'camera' && v && v.videoWidth > got.frame.width) {
+        full = document.createElement('canvas');
+        full.width = v.videoWidth;
+        full.height = v.videoHeight;
+        full.getContext('2d')?.drawImage(v, 0, 0);
+      }
+      const camera =
+        source?.kind === 'camera'
+          ? (cameras.find((c) => c.deviceId === source.deviceId)?.label ?? null)
+          : null;
+      const jpeg = (c: HTMLCanvasElement) =>
+        new Promise<Uint8Array | null>((done) =>
+          c.toBlob(
+            (b) => (b ? void b.arrayBuffer().then((a) => done(new Uint8Array(a))) : done(null)),
+            'image/jpeg',
+            0.9,
+          ),
+        );
+      void (async () => {
+        const [small, big] = await Promise.all([jpeg(got.canvas), full ? jpeg(full) : null]);
+        if (!small) return;
+        await window.tscore.keepUnreadCard(small, big, {
+          reason,
+          tried,
+          label,
+          camera,
+          resolution: { width: got.frame.width, height: got.frame.height },
+          fullResolution: full && big ? { width: full.width, height: full.height } : null,
+        });
+      })();
+    },
+    [source, cameras],
+  );
+
   /** A card read (found by itself, or from its corners): who it's for, then save or show it. */
   const take = useCallback(
     ({ card, type }: TypedReading, got: { frame: RgbaImage; canvas: HTMLCanvasElement }) => {
@@ -389,6 +445,7 @@ export function ScanDesk({
           if (!card) {
             waitingForLift.current = false;
             gate.current.reset();
+            unread.current.reset();
             setStatus(i18next.t('scan.placeNext'));
           }
           return;
@@ -398,6 +455,11 @@ export function ScanDesk({
         if (unknownRun.current >= UNKNOWN_FRAMES && onSetUpCard && !unknownOffered) {
           unknownOffered = true;
           setUnknownCard(true);
+        }
+        // A card there that can't be read: keep its frame, once (#203).
+        const there = !r.ok && (r.reason !== 'NO_CARD' || (!!got && somethingOnMat(got.frame)));
+        if (unread.current.push(r.ok || there, r.ok) && got && !r.ok) {
+          keepUnread(got, r.reason, r.tried ?? []);
         }
         if (!r.ok) {
           gate.current.push(null);
@@ -424,7 +486,7 @@ export function ScanDesk({
       }
     }, EVERY_MS);
     return () => clearInterval(timer);
-  }, [source, grab, take, types, cornersOnly, onSetUpCard]);
+  }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread]);
 
   // Enter sends a card that needs a look to review; Esc reads it again.
   useEffect(() => {

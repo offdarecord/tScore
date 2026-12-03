@@ -22,6 +22,9 @@ A correction punched as every value except the right one is read as that value. 
 guesses: anything unclear goes to a person. A card already in, an unknown rider or a lap the
 class doesn't ride is refused with the reason; use **Manual entry** for those.
 
+When a card lies on the mat and tScore can't read it, the photo is kept in the event folder, under
+`cards/unread`, with a note of why (the latest 200), so the problem can be looked at later.
+
 Each scorecard design has a card profile. The regional card's profile is **trusted**, so clear
 cards save by themselves as above. A card type that is new to tScore starts as **assisted**:
 tScore shows its reading of every card, and a person checks it against the card and presses

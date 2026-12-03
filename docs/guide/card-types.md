@@ -94,7 +94,7 @@ tScore keeps every photo it reads this way, whether the reading worked or not, s
 be looked at without taking the photo again. It keeps the latest 20, in the `card-setup` folder
 in tScore's data folder (beside the `logs` folder), each with a note of what was found. When a
 reading fails, **Save this photo…** saves the photo where you choose, to send with a problem
-report. To send them all, tick **Include card setup photos** in
+report. To send them all, tick **Include card photos** in
 [Report a problem](troubleshooting.md#get-help).
 
 ## Trusting a card type

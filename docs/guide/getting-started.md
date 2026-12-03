@@ -137,7 +137,8 @@ Card photos take most of the space. After a season, **Manage events** on the hom
 lists every event on this laptop with the space its card photos and everything else use, whether
 its results are final, and when it last reached the second backup place (USB). Tick events, then:
 
-- **Remove card scans…** shrinks each card photo to a small copy. Riders, every score, the audit
+- **Remove card scans…** shrinks each card photo to a small copy, and removes the photos of cards
+  the scan desk couldn't read. Riders, every score, the audit
   log, results and backups stay, and results can still be reopened. If a result is questioned
   later, you'll only have the small copy to look at, so mark results final first.
 - **Delete event…** moves the whole event folder to the Windows **Recycle Bin**, where it can be

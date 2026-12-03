@@ -37,6 +37,8 @@ import {
   SERIES_DIR,
   SetupError,
   StoreError,
+  UnreadCards,
+  unreadReadingOf,
   type EventStore,
 } from '@tscore/store';
 import { app, dialog, shell, type BrowserWindow } from 'electron';
@@ -926,6 +928,39 @@ export const eventHandlers = {
         undecided,
       });
       return cardDesk(store);
+    });
+  },
+
+  /**
+   * Keep a frame the desk couldn't read (#203), and log the reason with its file name. The
+   * frame's name, or null if it couldn't be kept (logged: the desk carries on regardless).
+   */
+  keepUnreadCard(jpeg: unknown, full: unknown, info: unknown): Outcome<string | null> {
+    return attempt('keeping a card the desk could not read', () => {
+      const store = openStore();
+      const { reason, label } = unreadReadingOf(info);
+      try {
+        const name = new UnreadCards(store.folder).keep(
+          jpeg as Uint8Array,
+          full instanceof Uint8Array ? full : null,
+          info,
+          app.getVersion(),
+          new Date(),
+        );
+        log.info('card not read', {
+          eventId: store.eventId,
+          reason,
+          ...(label && { number: label.number, day: label.day, lap: label.lap }),
+          file: `cards/unread/${name}.jpg`,
+        });
+        return name;
+      } catch (err) {
+        log.warn('card not read: the frame could not be kept', {
+          reason,
+          problem: (err as Error).message,
+        });
+        return null;
+      }
     });
   },
 

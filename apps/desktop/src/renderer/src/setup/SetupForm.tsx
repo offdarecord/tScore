@@ -14,12 +14,14 @@ import {
   VisuallyHidden,
 } from '@mantine/core';
 import { CARD_PROFILES, suggestEventCode, type CardProfile, type EventSetup } from '@tscore/core';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { AppError, CardProfileInfo, OpenEvent, Outcome } from '../../../shared/ipc';
+import { cantFindItself, NotSelfFinding } from '../cards/NotSelfFinding';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import i18next from '../i18n';
+import { useUnsavedChanges } from '../unsaved';
 import { SectionsCard } from './SectionsCard';
 import {
   MAX_DAYS,
@@ -44,9 +46,18 @@ interface Props {
   readonly ridersByClass?: Readonly<Record<string, number>>;
   readonly onSave: (setup: EventSetup) => Promise<Outcome<OpenEvent>>;
   readonly onCancel?: () => void;
+  /** Set a card type up again from one photo of a blank card (#186, #204). */
+  readonly onSetUpCard?: () => void;
 }
 
-export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }: Props) {
+export function SetupForm({
+  setup,
+  mode,
+  ridersByClass = {},
+  onSave,
+  onCancel,
+  onSetUpCard,
+}: Props) {
   const { t } = useTranslation();
   const [base, setBase] = useState(setup);
   const [draft, setDraft] = useState<Draft>(() => toDraft(setup));
@@ -56,6 +67,8 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<AppError | null>(null);
   const [savedAt, setSavedAt] = useState<Draft | null>(mode === 'edit' ? draft : null);
+  // A new event's form as it first showed: typed into since then, it has unsaved changes (#152).
+  const [pristine, setPristine] = useState<Draft>(draft);
   const summaryRef = useRef<HTMLDivElement>(null);
   // The card types on this laptop: built in, taught and imported (#150).
   const [shelf, setShelf] = useState<readonly CardProfileInfo[] | null>(null);
@@ -66,7 +79,9 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
       setShelf(r.value);
       // A new event accepts every card type on this laptop until the desk says otherwise.
       if (mode === 'new') {
-        setDraft((d) => ({ ...d, cardTypes: r.value.map((k) => k.profile.id) }));
+        const cardTypes = r.value.map((k) => k.profile.id);
+        setDraft((d) => ({ ...d, cardTypes }));
+        setPristine((d) => ({ ...d, cardTypes }));
       }
     });
     return () => {
@@ -87,6 +102,11 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
   const touch = (field: string) => () =>
     setTouched((t) => (t.has(field) ? t : new Set(t).add(field)));
   const dirty = savedAt !== draft;
+  // Leaving with these asks first (#152): edits since the last save, or a new event typed into.
+  const unsaved = useMemo(() => {
+    const from = mode === 'edit' ? savedAt : pristine;
+    return from !== draft && JSON.stringify(from) !== JSON.stringify(draft);
+  }, [mode, savedAt, pristine, draft]);
   const riders = Object.values(ridersByClass).reduce((a, b) => a + b, 0);
   const anyRiders = riders > 0;
 
@@ -101,11 +121,11 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
       days: (draft.classes[i]?.days ?? []).map((d, j) => (j === day ? { ...d, ...change } : d)),
     });
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setTried(true);
     if (problems.length) {
       summaryRef.current?.focus();
-      return;
+      return false;
     }
     setSaving(true);
     const next = toSetup(draft, base);
@@ -115,11 +135,13 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
       setBase(outcome.value.setup);
       setSavedAt(draft);
       setSaveError(null);
-    } else {
-      setSaveError(outcome.error);
-      summaryRef.current?.focus();
+      return true;
     }
+    setSaveError(outcome.error);
+    summaryRef.current?.focus();
+    return false;
   }
+  useUnsavedChanges(unsaved, mode === 'new' ? t('setup.newEvent') : t('setup.title'), save);
 
   const listed = tried ? [...problems, ...serverProblems] : [];
   const days = draft.days.length;
@@ -203,6 +225,7 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
           shelf={shelf}
           error={errorFor('event.card_profiles')}
           onChange={(cardTypes, defaultCardType) => update({ cardTypes, defaultCardType })}
+          {...(onSetUpCard && { onSetUp: onSetUpCard })}
         />
         {draft.days.map((d, i) => (
           <Group key={i} align="flex-start" grow wrap="wrap">
@@ -435,6 +458,11 @@ export function SetupForm({ setup, mode, ridersByClass = {}, onSave, onCancel }:
             {t('setup.cancel')}
           </Button>
         )}
+        {unsaved && (
+          <Text c="dimmed" fw={700}>
+            {t('unsaved.changes')}
+          </Text>
+        )}
         {mode === 'edit' && !dirty && savedAt && tried && (
           <Text c="light-dark(#2b8a3e, #8ce99a)" role="status">
             {t('setup.saved')}
@@ -455,6 +483,7 @@ function CardTypesField(props: {
   shelf: readonly CardProfileInfo[] | null;
   error: string | undefined;
   onChange: (cardTypes: string[], defaultCardType: string) => void;
+  onSetUp?: () => void;
 }) {
   const { t } = useTranslation();
   const { draft, shelf } = props;
@@ -468,10 +497,11 @@ function CardTypesField(props: {
       help: t(
         k.builtIn && k.profile.trust === 'trusted' ? 'cardTypes.trusted' : 'cardTypes.assisted',
       ),
+      cantFind: cantFindItself(k.profile),
     })),
     ...draft.cardTypes
       .filter((id) => !here.some((k) => k.profile.id === id))
-      .map((id) => ({ id, name: id, help: t('setup.notOnLaptop') })),
+      .map((id) => ({ id, name: id, help: t('setup.notOnLaptop'), cantFind: false })),
   ];
   const chosen = options.filter((o) => draft.cardTypes.includes(o.id));
   const preferred = draft.cardTypes.includes(draft.defaultCardType)
@@ -497,7 +527,13 @@ function CardTypesField(props: {
       >
         <Stack gap={6} mt={6}>
           {options.map((o) => (
-            <Checkbox key={o.id} value={o.id} label={o.name} description={o.help} />
+            <Fragment key={o.id}>
+              <Checkbox value={o.id} label={o.name} description={o.help} />
+              {/* An accepted type the desk would never try: its cards are read as another (#204). */}
+              {o.cantFind && draft.cardTypes.includes(o.id) && (
+                <NotSelfFinding name={o.name} {...(props.onSetUp && { onSetUp: props.onSetUp })} />
+              )}
+            </Fragment>
           ))}
         </Stack>
       </Checkbox.Group>

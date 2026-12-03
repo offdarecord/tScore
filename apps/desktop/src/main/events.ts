@@ -37,6 +37,9 @@ import {
   SERIES_DIR,
   SetupError,
   StoreError,
+  UNREAD_REASON,
+  UnreadCards,
+  unreadReadingOf,
   type EventStore,
 } from '@tscore/store';
 import { app, dialog, shell, type BrowserWindow } from 'electron';
@@ -231,6 +234,7 @@ function reviewItems(store: EventStore): ReviewItem[] {
           ? { id: c.cardProfile, name: c.cardProfile }
           : null,
       scoreValues: type?.scoreValues ?? values,
+      unread: c.sections.every((s) => s.reason === UNREAD_REASON),
     };
   });
 }
@@ -906,7 +910,9 @@ export const eventHandlers = {
       const name = `${scan.number}-${scan.day}-${scan.lap}-${stampNow}.jpg`;
       const imagePath = `cards/${name}`;
       writeFileSync(join(store.folder, 'cards', name), image);
-      store.recordCard({
+      // A card in as one the desk couldn't read is replaced by this scan (#207).
+      const rescan = store.isUnreadCard(scan.number, scan.day, scan.lap);
+      (rescan ? store.rescanCard.bind(store) : store.recordCard.bind(store))({
         number: scan.number,
         day: scan.day,
         lap: scan.lap,
@@ -918,14 +924,50 @@ export const eventHandlers = {
         ...(cardType !== undefined && { cardProfile: cardType }),
       });
       const undecided = scan.scores.filter((s) => s === null).length;
-      log.info('card scanned', {
+      const unread =
+        scan.scores.length > 0 && words(scan.reasons).every((r) => r === UNREAD_REASON);
+      log.info(unread ? 'card not read: sent to review' : 'card scanned', {
         eventId: store.eventId,
         number: scan.number,
         day: scan.day,
         lap: scan.lap,
         undecided,
+        ...(rescan && { replaced: 'unread' }),
       });
       return cardDesk(store);
+    });
+  },
+
+  /**
+   * Keep a frame the desk couldn't read (#203), and log the reason with its file name. The
+   * frame's name, or null if it couldn't be kept (logged: the desk carries on regardless).
+   */
+  keepUnreadCard(jpeg: unknown, full: unknown, info: unknown): Outcome<string | null> {
+    return attempt('keeping a card the desk could not read', () => {
+      const store = openStore();
+      const { reason, label } = unreadReadingOf(info);
+      try {
+        const name = new UnreadCards(store.folder).keep(
+          jpeg as Uint8Array,
+          full instanceof Uint8Array ? full : null,
+          info,
+          app.getVersion(),
+          new Date(),
+        );
+        log.info('card not read', {
+          eventId: store.eventId,
+          reason,
+          ...(label && { number: label.number, day: label.day, lap: label.lap }),
+          file: `cards/unread/${name}.jpg`,
+        });
+        return name;
+      } catch (err) {
+        log.warn('card not read: the frame could not be kept', {
+          reason,
+          problem: (err as Error).message,
+        });
+        return null;
+      }
     });
   },
 

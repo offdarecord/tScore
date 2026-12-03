@@ -18,8 +18,16 @@ export {
   type CardCorners,
   type CornerName,
 } from './corners.js';
+export { cardOutline, checkFrame, otherCardInView, type FrameCheck } from './frame-checks.js';
 export { toGrey, type Channel, type GreyImage, type RgbaImage } from './image.js';
-export { parseLabel, readLabel, type LabelId } from './label.js';
+export {
+  findLabels,
+  locateLabel,
+  parseLabel,
+  readLabel,
+  type FoundLabel,
+  type LabelId,
+} from './label.js';
 export {
   MIN_MARGIN,
   PUNCH_THRESHOLD,
@@ -28,9 +36,11 @@ export {
   poseAt,
   poseSpan,
   readCard,
-  ROWS_FROM_CARD_RANGE,
+  smallInFrame,
+  SMALL_COLUMN,
   trueColumnWidth,
   type FoundRows,
+  type FrameBox,
   type ReadOptions,
   readCells,
   readerProfile,
@@ -56,6 +66,7 @@ export {
   type BlankLayoutProblem,
   type BlankLayoutResult,
 } from './layout.js';
+export { emptyMat, matAround, type MatCheck, type ViewSide } from './mat.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,

@@ -76,6 +76,7 @@ export const IPC = {
   cardDesk: 'cards:desk',
   saveCard: 'cards:save',
   saveScan: 'scan:save',
+  keepUnreadCard: 'scan:keep-unread',
   reviewQueue: 'scan:review',
   cardImage: 'scan:image',
   decideScores: 'scan:decide',
@@ -112,11 +113,20 @@ export const IPC = {
   checkForUpdates: 'updates:check',
   /** Main → renderer: the update status changed. */
   updateStatusChanged: 'updates:changed',
+  /** A screen has unsaved changes, so closing the window asks first (#152). */
+  setUnsaved: 'window:set-unsaved',
+  /** Close the desk window after the unsaved-changes question was answered. */
+  closeWindow: 'window:close',
+  /** Main → renderer: the window is being closed while a screen has unsaved changes. */
+  closeRequested: 'window:close-requested',
+  /** Main → renderer: how many cards wait in the open event's Review queue (#201). */
+  reviewCountChanged: 'scan:review-count',
 } as const;
 
 /** One lap on the Progress grid. */
 export type CourseLap =
-  | { readonly kind: 'in'; readonly total: number | null }
+  /** unscored: in as a card the scan desk couldn't read, no score entered yet (#207). */
+  | { readonly kind: 'in'; readonly total: number | null; readonly unscored?: true }
   | { readonly kind: 'due' | 'overdue' | 'dnf' | 'dns' | 'not_ridden' };
 
 /** Progress and Still on course for one day, at the laptop's time. */
@@ -401,6 +411,27 @@ export interface CardSetupReadingInfo {
   };
 }
 
+/** What the scan desk knew about a frame it couldn't read (#203), kept beside it. */
+export interface UnreadCardInfo {
+  /** The reader's reason, such as `NO_CARD` or `UNSURE`. */
+  readonly reason: string;
+  /** Every card type tried, with its result (`ok` or a reason). */
+  readonly tried: readonly { readonly cardType: string; readonly result: string }[];
+  /** The label's QR, when one was read. */
+  readonly label: LabelKeyInfo | null;
+  readonly camera: string | null;
+  readonly resolution: { readonly width: number; readonly height: number };
+  readonly fullResolution: { readonly width: number; readonly height: number } | null;
+}
+
+/** A label's QR as read: the event's code, rider, day and lap. */
+export interface LabelKeyInfo {
+  readonly event: string;
+  readonly number: number;
+  readonly day: number;
+  readonly lap: number;
+}
+
 export interface SuggestionSent {
   readonly via: 'email' | 'email-and-clipboard' | 'clipboard' | 'file' | 'none';
   readonly file?: string;
@@ -597,6 +628,8 @@ export interface CardRow {
   readonly edited: boolean;
   /** The card type it was read as, when scanned (#150). */
   readonly cardType?: string;
+  /** A card the scan desk couldn't read (#207): in, with no score entered yet. */
+  readonly unread?: true;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */
@@ -681,6 +714,8 @@ export interface ReviewItem {
   readonly scoreValues: readonly number[];
   /** The undecided sections and why. */
   readonly sections: readonly { readonly section: number; readonly reason: string | null }[];
+  /** A card the scan desk couldn't read (#207): every score is entered by hand. */
+  readonly unread: boolean;
 }
 
 export interface DecideScores {
@@ -774,7 +809,8 @@ export interface TscoreApi {
   saveSetupPhoto(name: string): Promise<Outcome<string | null>>;
   /**
    * Report a problem: shows the save dialog, then saves a zip of the logs and versions, with the
-   * card setup photos only when `withSetupPhotos`. The path, or `null` if cancelled.
+   * card setup photos and the open event's unread scan desk frames (#203) only when
+   * `withSetupPhotos`. The path, or `null` if cancelled.
    */
   saveProblemReport(withSetupPhotos: boolean): Promise<Outcome<string | null>>;
   recentEvents(): Promise<RecentEventInfo[]>;
@@ -825,6 +861,16 @@ export interface TscoreApi {
   addPenalty(penalty: NewPenalty): Promise<Outcome<CardDesk>>;
   /** Save a card read on the Scan desk, with its photo. */
   saveScan(scan: SaveScan): Promise<Outcome<CardDesk>>;
+  /**
+   * Keeps a frame the scan desk couldn't read (#203), with the full-resolution frame if there is
+   * one, in the open event's `cards/unread/` (the latest 200), and logs the reason and file. The
+   * frame's name, or `null` if it couldn't be kept.
+   */
+  keepUnreadCard(
+    jpeg: Uint8Array,
+    full: Uint8Array | null,
+    info: UnreadCardInfo,
+  ): Promise<Outcome<string | null>>;
   reviewQueue(): Promise<Outcome<ReviewItem[]>>;
   /** A card photo (from the review queue) as a data URI. */
   cardImage(path: string): Promise<Outcome<string>>;
@@ -889,4 +935,15 @@ export interface TscoreApi {
   checkForUpdates(): Promise<UpdateStatus>;
   /** Calls back whenever the update status changes. Returns a function that stops it. */
   onUpdateStatus(listener: (status: UpdateStatus) => void): () => void;
+  /** Whether a screen has unsaved changes: closing the window then asks first (#152). */
+  setUnsaved(unsaved: boolean): Promise<void>;
+  /** Close the window, the unsaved-changes question answered. */
+  closeWindow(): Promise<void>;
+  /** Calls back when the window is closed with unsaved changes. Returns a function that stops it. */
+  onCloseRequested(listener: () => void): () => void;
+  /**
+   * Calls back whenever the number of cards waiting in the Review queue may have changed (#201).
+   * Returns a function that stops it.
+   */
+  onReviewCount(listener: (count: number) => void): () => void;
 }

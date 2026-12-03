@@ -190,6 +190,8 @@ const WORK_SIZE = 320;
 interface Blob {
   readonly pixels: number[];
   readonly touchesEdge: boolean;
+  /** The longer side of the box it fits in, in pixels. */
+  readonly extent: number;
 }
 
 /** Dark connected regions of a thresholded image (4-connected). */
@@ -202,28 +204,33 @@ function darkBlobs(img: GreyImage, threshold: number, minArea: number): Blob[] {
     if (seen[start] || (data[start] ?? 0) > threshold) continue;
     const pixels: number[] = [];
     let touchesEdge = false;
+    let [x0, x1, y0, y1] = [w, 0, h, 0];
     stack.push(start);
     seen[start] = 1;
+    const visit = (n: number) => {
+      if (!seen[n] && (data[n] ?? 0) <= threshold) {
+        seen[n] = 1;
+        stack.push(n);
+      }
+    };
     while (stack.length) {
       const p = stack.pop() ?? 0;
       pixels.push(p);
       const x = p % w;
       const y = (p - x) / w;
       if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touchesEdge = true;
-      const next = [
-        x > 0 ? p - 1 : -1,
-        x < w - 1 ? p + 1 : -1,
-        y > 0 ? p - w : -1,
-        y < h - 1 ? p + w : -1,
-      ];
-      for (const n of next) {
-        if (n >= 0 && !seen[n] && (data[n] ?? 0) <= threshold) {
-          seen[n] = 1;
-          stack.push(n);
-        }
-      }
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      if (x > 0) visit(p - 1);
+      if (x < w - 1) visit(p + 1);
+      if (y > 0) visit(p - w);
+      if (y < h - 1) visit(p + w);
     }
-    if (pixels.length >= minArea) blobs.push({ pixels, touchesEdge });
+    if (pixels.length >= minArea) {
+      blobs.push({ pixels, touchesEdge, extent: Math.max(x1 - x0, y1 - y0) + 1 });
+    }
   }
   return blobs;
 }
@@ -233,33 +240,51 @@ function open(img: GreyImage, threshold: number, r: number): GreyImage {
   const { width: w, height: h } = img;
   let dark = new Uint8Array(w * h);
   for (let i = 0; i < dark.length; i++) dark[i] = (img.data[i] ?? 0) <= threshold ? 1 : 0;
-  const pass = (src: Uint8Array, keep: (count: number, size: number) => boolean) => {
-    const out = new Uint8Array(w * h);
+  // Each pixel's count of dark pixels within r: summed along each row, then down each column.
+  // `grow`: dark where any is (dilate); otherwise dark where all are (erode).
+  const rowSums = new Uint16Array(w * h);
+  const columnSums = new Uint16Array(w);
+  const pass = (src: Uint8Array, grow: boolean) => {
     for (let y = 0; y < h; y++) {
+      const o = y * w;
+      let sum = 0;
+      for (let x = 0; x < Math.min(r, w); x++) sum += src[o + x] ?? 0;
       for (let x = 0; x < w; x++) {
-        let count = 0;
-        let size = 0;
-        for (let dy = -r; dy <= r; dy++) {
-          const yy = y + dy;
-          if (yy < 0 || yy >= h) continue;
-          for (let dx = -r; dx <= r; dx++) {
-            const xx = x + dx;
-            if (xx < 0 || xx >= w) continue;
-            size++;
-            count += src[yy * w + xx] ?? 0;
-          }
-        }
-        out[y * w + x] = keep(count, size) ? 1 : 0;
+        if (x + r < w) sum += src[o + x + r] ?? 0;
+        if (x - r - 1 >= 0) sum -= src[o + x - r - 1] ?? 0;
+        rowSums[o + x] = sum;
+      }
+    }
+    const out = new Uint8Array(w * h);
+    columnSums.fill(0);
+    for (let y = 0; y < Math.min(r, h); y++) {
+      for (let x = 0; x < w; x++) columnSums[x] = (columnSums[x] ?? 0) + (rowSums[y * w + x] ?? 0);
+    }
+    for (let y = 0; y < h; y++) {
+      if (y + r < h) {
+        const o = (y + r) * w;
+        for (let x = 0; x < w; x++) columnSums[x] = (columnSums[x] ?? 0) + (rowSums[o + x] ?? 0);
+      }
+      if (y - r - 1 >= 0) {
+        const o = (y - r - 1) * w;
+        for (let x = 0; x < w; x++) columnSums[x] = (columnSums[x] ?? 0) - (rowSums[o + x] ?? 0);
+      }
+      const down = Math.min(h, y + r + 1) - Math.max(0, y - r);
+      const o = y * w;
+      for (let x = 0; x < w; x++) {
+        const count = columnSums[x] ?? 0;
+        const size = (Math.min(w, x + r + 1) - Math.max(0, x - r)) * down;
+        out[o + x] = (grow ? count > 0 : count === size) ? 1 : 0;
       }
     }
     return out;
   };
   // Close first (dilate, erode): fills the white section numbers, so the column stays whole.
-  dark = pass(dark, (c) => c > 0);
-  dark = pass(dark, (c, n) => c === n);
+  dark = pass(dark, true);
+  dark = pass(dark, false);
   // Then open (erode, dilate): removes thin printed lines.
-  dark = pass(dark, (c, n) => c === n);
-  dark = pass(dark, (c) => c > 0);
+  dark = pass(dark, false);
+  dark = pass(dark, true);
   const data = new Uint8Array(w * h);
   for (let i = 0; i < data.length; i++) data[i] = dark[i] ? 0 : 255;
   return { width: w, height: h, data };
@@ -318,24 +343,131 @@ function axisOf(blob: Blob, w: number): Axis {
   };
 }
 
-/** Find the section column: long, straight, thick, and wholly inside the frame. */
-function findColumn(
-  grey: GreyImage,
-  radius: number,
-): { axis: Axis; scale: number } | { reason: 'NO_CARD' | 'CARD_CUT_OFF' } {
+/**
+ * How the column is looked for on the shrunk picture: shrunk by averaging, or keeping each
+ * patch's darker pixels (so white section numbers don't lighten a column that prints dark grey
+ * on camera, #208); and the dark cut-off, as a share of the way from the picture's black (the
+ * mat) to Otsu's split between dark and light.
+ */
+interface Look {
+  readonly shrink: 'mean' | 'dark';
+  readonly share: number;
+}
+
+/**
+ * The ways the column is looked for, in turn until a card is read. The first is how it always
+ * was, so every card that read before reads exactly as it did. Some cards' black column prints
+ * dark grey on camera, about 60 to the mat's 5: at the first cut-off it breaks into pieces or
+ * vanishes, so it is looked for again on a dark-favouring shrink and at higher cut-offs (#208).
+ */
+const LOOKS: readonly Look[] = [
+  { shrink: 'mean', share: 0.6 },
+  { shrink: 'dark', share: 0.6 },
+  { shrink: 'dark', share: 0.8 },
+  { shrink: 'mean', share: 0.8 },
+  { shrink: 'mean', share: 0.95 },
+];
+
+type FoundColumn = { axis: Axis; scale: number } | { reason: 'NO_CARD' | 'CARD_CUT_OFF' };
+
+/**
+ * A finder for the section column in a picture: long, straight, thick, and wholly inside the
+ * frame. Each look's shrunk picture is made once.
+ */
+function columnFinder(grey: GreyImage): (radius: number, look: Look) => FoundColumn {
   const scale = Math.max(1, Math.floor(Math.max(grey.width, grey.height) / WORK_SIZE));
-  const small = shrink(grey, scale);
-  // Near-black only: the column and the mat are black, printed rings and lines mid-grey.
-  const sorted = Uint8Array.from(small.data).sort();
-  const blackLevel = sorted[Math.floor(sorted.length * 0.02)] ?? 0;
-  const threshold = blackLevel + (otsu(small) - blackLevel) * 0.6;
+  const smalls = new Map<
+    Look['shrink'],
+    { small: GreyImage; black: number; light: number; bright: number }
+  >();
+  const found = new Map<string, FoundColumn>();
+  return (radius, look) => {
+    const key = `${radius} ${look.shrink} ${look.share}`;
+    const known = found.get(key);
+    if (known) return known;
+    let shrunk = smalls.get(look.shrink);
+    if (!shrunk) {
+      const small = look.shrink === 'mean' ? shrink(grey, scale) : shrinkDark(grey, scale);
+      // Near-black only: the column and the mat are black, printed rings and lines mid-grey.
+      const sorted = Uint8Array.from(small.data).sort();
+      shrunk = {
+        small,
+        black: sorted[Math.floor(sorted.length * 0.02)] ?? 0,
+        light: otsu(small),
+        bright: sorted[Math.floor(sorted.length * 0.98)] ?? 0,
+      };
+      smalls.set(look.shrink, shrunk);
+    }
+    const { small, black, light, bright } = shrunk;
+    // Looking again is only worth it when there is paper in the picture: not on the bare mat.
+    if (look !== LOOKS[0] && bright - black < 40) return { reason: 'NO_CARD' };
+    const threshold = black + (light - black) * look.share;
+    const minArea = (small.width * small.height) / 2000;
+    const at = columnAt(small, threshold, radius, minArea);
+    const result: FoundColumn =
+      'axis' in at
+        ? {
+            axis: {
+              cx: at.axis.cx * scale + scale / 2,
+              cy: at.axis.cy * scale + scale / 2,
+              up: at.axis.up,
+              length: at.axis.length * scale,
+              width: at.axis.width * scale,
+            },
+            scale,
+          }
+        : { reason: at.cutOff ? 'CARD_CUT_OFF' : 'NO_CARD' };
+    found.set(key, result);
+    return result;
+  };
+}
+
+/**
+ * A smaller copy keeping each patch's darker pixels (its fourth darkest of every sixteen, at a
+ * shrink of four), so thin white strokes inside a dark area don't lighten it, while one dark
+ * speck of camera noise doesn't darken the paper (#208).
+ */
+function shrinkDark(img: GreyImage, factor: number): GreyImage {
+  if (factor <= 1) return img;
+  const f = Math.floor(factor);
+  const w = Math.floor(img.width / f);
+  const h = Math.floor(img.height / f);
+  const out = new Uint8Array(w * h);
+  const patch = new Uint8Array(f * f);
+  const k = Math.floor((f * f) / 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let n = 0;
+      for (let dy = 0; dy < f; dy++) {
+        const row = (y * f + dy) * img.width + x * f;
+        for (let dx = 0; dx < f; dx++) patch[n++] = img.data[row + dx] ?? 0;
+      }
+      patch.sort();
+      out[y * w + x] = patch[k] ?? 0;
+    }
+  }
+  return { width: w, height: h, data: out };
+}
+
+/** The column in the shrunk picture, at one dark cut-off. */
+function columnAt(
+  small: GreyImage,
+  threshold: number,
+  radius: number,
+  minArea: number,
+): { axis: Axis } | { cutOff: boolean } {
   // Opening (erode then dilate the dark areas) removes thin printed lines, which would
   // otherwise join the column to the card's edge and the mat.
   const opened = open(small, threshold, radius);
-  const minArea = (small.width * small.height) / 2000;
   let best: { axis: Axis; score: number } | null = null;
   let cutOff = false;
+  // No column (about 11 times as long as it is wide, inside the picture) covers a quarter of
+  // it: larger dark areas are the mat, and measuring them is slow.
+  const maxArea = (small.width * small.height) / 4;
   for (const blob of darkBlobs(opened, 127, minArea)) {
+    // Nor is it shorter than 6 times its least width of 3 (holes, digits, lines): the box it
+    // fits in is then at least 18 / √2 pixels on its longer side.
+    if (blob.pixels.length > maxArea || blob.extent < 12) continue;
     const axis = axisOf(blob, small.width);
     const aspect = axis.length / Math.max(1, axis.width);
     // The column is about 11 times as long as it is wide; holes, digits and lines are not.
@@ -350,18 +482,7 @@ function findColumn(
     const score = blob.pixels.length;
     if (!best || score > best.score) best = { axis, score };
   }
-  if (!best) return { reason: cutOff ? 'CARD_CUT_OFF' : 'NO_CARD' };
-  const a = best.axis;
-  return {
-    axis: {
-      cx: a.cx * scale + scale / 2,
-      cy: a.cy * scale + scale / 2,
-      up: a.up,
-      length: a.length * scale,
-      width: a.width * scale,
-    },
-    scale,
-  };
+  return best ? { axis: best.axis } : { cutOff };
 }
 
 /**
@@ -632,6 +753,21 @@ const ROW_LINES = {
   header: [0.4, 1.2],
 } as const;
 
+/**
+ * The header's height (in rows) when reading a card of a known type: a rider's label stuck on
+ * the header can cover most of it, leaving a short stub of column above the top row line (#206).
+ * Not so short that the column's own top end could be taken for a row line (then the header
+ * would read as nothing).
+ */
+const READ_HEADER = [0.15, 1.2] as const;
+
+/**
+ * How far a card's row height (in its column's widths) may be from its profile's, as a share:
+ * a camera at an angle or a column measured a little narrow changes it by a few hundredths; a
+ * card of another design read with this profile changes it more (#204).
+ */
+const ROW_STRETCH = 0.1;
+
 /** The rows placed from the printed row lines. */
 interface RowLines {
   /** The grid, from the last row line up, allowing for the camera's lean. */
@@ -648,13 +784,14 @@ interface RowLines {
  * section number, and a camera that isn't square to the card makes the rows shorter towards one
  * end. The lines must be found one after another, `rows + 1` of them, each spaced as a camera's
  * lean allows; the last row line is the grid's bottom, and the column above the top one is the
- * header, 0.4 to 1.2 rows high. Null when they aren't.
+ * header, 0.4 to 1.2 rows high (or `header`). Null when they aren't.
  */
 function rowLines(
   grey: GreyImage,
   base: Omit<CardPose, 'pitch'>,
   rows: number,
   pitch: number,
+  header: readonly [number, number] = ROW_LINES.header,
 ): RowLines | null {
   const { bottom, up, right, width } = base;
   const span = base.length / width;
@@ -743,7 +880,7 @@ function rowLines(
       }
       if (chain.length < rows + 1) continue;
       const lines = chain.map((c) => c.u);
-      const pose = placeRows(lines, span, base);
+      const pose = placeRows(lines, span, base, header);
       if (!pose) continue;
       const contrast = chain.reduce((sum, c) => sum + c.depth, 0) / chain.length;
       if (!best || contrast > best.contrast) best = { pose, lines, contrast };
@@ -756,12 +893,13 @@ function rowLines(
  * The grid placed on row lines found at `lines` (bottom first, in the measured column's widths
  * from its measured bottom), allowing for the camera's lean: the lines of a card's evenly spaced
  * rows, seen by a camera leaning along the column, sit at u = a + j q / (1 + μ j q). Null when
- * they don't, or the header above them isn't 0.4 to 1.2 rows high (#194).
+ * they don't, or the header above them isn't `headerRange` rows high (#194).
  */
 function placeRows(
   lines: readonly number[],
   span: number,
   base: Omit<CardPose, 'pitch'>,
+  headerRange: readonly [number, number],
 ): CardPose | null {
   const n = lines.length - 1;
   // Least squares for u_j = (A j + B) / (C j + 1), written as u_j = A j + B - C j u_j.
@@ -798,7 +936,7 @@ function placeRows(
   if (change < ROW_LINES.change[0] || change > ROW_LINES.change[1]) return null;
   // The header: the column above the top row line.
   const header = (span - place(n)) / last;
-  if (header < ROW_LINES.header[0] || header > ROW_LINES.header[1]) return null;
+  if (header < headerRange[0] || header > headerRange[1]) return null;
   // The column's width was measured across its middle: at the grid's bottom it is wider (or
   // narrower) by the lean.
   const atBottom = 1 / (1 - mu * (span / 2 - B));
@@ -903,24 +1041,20 @@ export function findRows(frame: RgbaImage, channel: Channel = 'luma'): FoundRows
   let last: FoundRows = { ok: false, reason: 'NO_CARD' };
   const rank = (x: FoundRows) =>
     x.ok ? 0 : x.reason === 'CARD_CUT_OFF' ? 3 : x.reason === 'NO_CARD' ? 1 : 2;
-  const columns = new Map<number, ReturnType<typeof findColumn>>();
-  for (const measure of ['small-numbers', 'large-numbers'] as const) {
-    for (const radius of [1, 2, 3]) {
-      const found = columns.get(radius) ?? findColumn(grey, radius);
-      columns.set(radius, found);
-      const r = rowsWith(grey, found, measure);
-      if (r.ok) return r;
-      if (rank(r) > rank(last)) last = r;
+  const columnAt = columnFinder(grey);
+  for (const look of LOOKS) {
+    for (const measure of ['small-numbers', 'large-numbers'] as const) {
+      for (const radius of [1, 2, 3]) {
+        const r = rowsWith(grey, columnAt(radius, look), measure);
+        if (r.ok) return r;
+        if (rank(r) > rank(last)) last = r;
+      }
     }
   }
   return last;
 }
 
-function rowsWith(
-  grey: GreyImage,
-  found: ReturnType<typeof findColumn>,
-  measure: Measure,
-): FoundRows {
+function rowsWith(grey: GreyImage, found: FoundColumn, measure: Measure): FoundRows {
   if ('reason' in found) return { ok: false, reason: found.reason };
   const { axis } = found;
   if (Math.abs(axis.up.x) > Math.SQRT1_2) return { ok: false, reason: 'TILTED' };
@@ -1039,24 +1173,43 @@ function rowsWith(
   return { ok: true, pose, rows, paper, black };
 }
 
+/** A part of a frame, in its pixels. */
+export interface FrameBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 /** How {@link readCard} reads a card. */
 export interface ReadOptions {
   /**
-   * Read the number of rows from the card when it isn't the profile's (default true), so a
-   * 15-row card of a 16-row card's design reads the same way (#186). The profile's own count is
-   * always tried first, and a card read with another count has fewer or more rows in its
-   * reading: the scan desk has a person confirm it. False: only the profile's count, as the
-   * Teach a card wizard needs.
+   * The same picture at the camera's full resolution, cut to a part of the frame (#206): the
+   * part in the frame's pixels, returned at the higher resolution (or null when there is none).
+   * When the card is small in the frame, it is read again from this, so its holes are sharper.
    */
-  readonly rowsFromCard?: boolean;
+  readonly fullResolution?: (box: FrameBox) => RgbaImage | null;
 }
 
-/** A card's row count read from the card may differ from its profile's by at most this. */
-export const ROWS_FROM_CARD_RANGE = 4;
+/**
+ * Below this column width in the frame (pixels), a card is read again from the full-resolution
+ * picture when there is one (#206). At the desk's 1280-pixel frames a column under 30 pixels is
+ * a card about 280 pixels wide: its holes are a couple of dozen pixels across.
+ */
+export const SMALL_COLUMN = 30;
+
+/**
+ * Whether a card read is small in its frame (#206): the scan desk and the camera check then
+ * suggest moving the camera closer or zooming in.
+ */
+export function smallInFrame(pose: CardPose): boolean {
+  return pose.width < SMALL_COLUMN;
+}
 
 /**
  * Read the card in a frame. The column's white section numbers can split it into pieces when
- * the card is small in the frame, so finding it is tried with a growing clean-up radius.
+ * the card is small in the frame, so finding it is tried with a growing clean-up radius. A card
+ * small in the frame is read again from the full-resolution picture, when there is one (#206).
  */
 export function readCard(
   frame: RgbaImage,
@@ -1065,70 +1218,111 @@ export function readCard(
   options: ReadOptions = {},
 ): ReadResult {
   const grey = toGrey(frame, profile.channel);
+  const { result, seen } = readGrey(grey, profile, reference);
+  const full = options.fullResolution;
+  // Where the card is, and how wide its column: as read, or as last seen.
+  const column = result.ok
+    ? {
+        x: result.card.pose.bottom.x + (result.card.pose.up.x * result.card.pose.length) / 2,
+        y: result.card.pose.bottom.y + (result.card.pose.up.y * result.card.pose.length) / 2,
+        width: result.card.pose.width,
+        length: result.card.pose.length,
+      }
+    : seen && { x: seen.cx, y: seen.cy, width: seen.width, length: seen.length };
+  if (!full || !column || column.width >= SMALL_COLUMN) return result;
+  // The card is all within half its column's length and six column widths of its middle (its
+  // header and label above, its Total box below), however it lies.
+  const reach = column.length / 2 + 6 * column.width;
+  const x0 = Math.max(0, Math.floor(column.x - reach));
+  const y0 = Math.max(0, Math.floor(column.y - reach));
+  const x1 = Math.min(frame.width, Math.ceil(column.x + reach));
+  const y1 = Math.min(frame.height, Math.ceil(column.y + reach));
+  const box = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+  if (box.width <= 0 || box.height <= 0) return result;
+  const picture = full(box);
+  if (!picture || picture.width <= box.width) return result;
+  const sharper = readGrey(toGrey(picture, profile.channel), profile, reference).result;
+  if (!sharper.ok) return result;
+  // Both read: keep the clearer reading (more rows decided, then the larger least margin).
+  if (result.ok && clarity(result.card) >= clarity(sharper.card)) return result;
+  // Back into the frame's pixels: the grid is in column widths, so only the place and size change.
+  const f = picture.width / box.width;
+  const pose = sharper.card.pose;
+  return {
+    ok: true,
+    card: {
+      ...sharper.card,
+      pose: {
+        ...pose,
+        bottom: { x: box.x + pose.bottom.x / f, y: box.y + pose.bottom.y / f },
+        width: pose.width / f,
+        length: pose.length / f,
+      },
+    },
+  };
+}
+
+/** How clearly a card read: its rows decided, then (as a fraction) its least margin. */
+function clarity(card: CardReading): number {
+  const decided = card.rows.filter((r) => r.value !== null).length;
+  return decided + Math.max(0, Math.min(0.999, ...card.rows.map((r) => r.margin)));
+}
+
+/** Read the card in a grey picture, and the column last seen, if any. */
+function readGrey(
+  grey: GreyImage,
+  profile: ReaderProfile,
+  reference: BlankReference,
+): { result: ReadResult; seen: Axis | null } {
   let last: ReadResult = { ok: false, reason: 'NO_CARD' };
   // Report the most useful reason: cut off, then unsure, then no card.
   const rank = (x: ReadResult) =>
     x.ok ? 0 : x.reason === 'CARD_CUT_OFF' ? 3 : x.reason === 'NO_CARD' ? 1 : 2;
-  // Each radius's column is found once and kept for the second measuring.
-  const columns = new Map<number, ReturnType<typeof findColumn>>();
-  const columnAt = (radius: number) => {
-    const found = columns.get(radius) ?? findColumn(grey, radius);
-    columns.set(radius, found);
-    return found;
+  // Each column found is kept for the second measuring.
+  const columnAt = columnFinder(grey);
+  // A column found again by another look, where it was found before, reads as it did.
+  const tried: { axis: Axis; measure: Measure; result: ReadResult }[] = [];
+  const readOnce = (found: FoundColumn, measure: Measure): ReadResult => {
+    if ('reason' in found) return { ok: false, reason: found.reason };
+    const { axis } = found;
+    const near = (a: Axis) =>
+      Math.hypot(a.cx - axis.cx, a.cy - axis.cy) <= found.scale / 2 &&
+      Math.abs(a.width - axis.width) <= found.scale / 2 &&
+      Math.abs(a.length - axis.length) <= found.scale &&
+      a.up.x * axis.up.x + a.up.y * axis.up.y > 0.9999;
+    const before = tried.find((t) => t.measure === measure && near(t.axis));
+    if (before) return before.result;
+    const result = readWith(grey, profile, reference, found, measure);
+    tried.push({ axis, measure, result });
+    return result;
   };
-  // The regional card's small section numbers first; then, only if the column didn't add up,
-  // again as a column whose numbers reach nearly to its edges.
-  for (const measure of ['small-numbers', 'large-numbers'] as const) {
-    let unsure = false;
-    for (const radius of [1, 2, 3]) {
-      const r = readWith(grey, profile, reference, columnAt(radius), measure);
-      if (r.ok) return r;
-      if (r.reason === 'UNSURE') unsure = true;
-      if (rank(r) > rank(last)) last = r;
-    }
-    if (!unsure) break;
-  }
-  // Only when the column didn't span the profile's rows: is it a card of the same design with
-  // another number of rows? The profile's own count always comes first, so every card that
-  // reads with it reads exactly as before.
-  if (options.rowsFromCard === false || last.ok || last.reason !== 'UNSURE') return last;
-  for (const measure of ['small-numbers', 'large-numbers'] as const) {
-    for (const radius of [1, 2, 3]) {
-      const r = readWith(grey, profile, reference, columnAt(radius), measure, true);
-      if (r.ok) return r;
+  // Each way of looking for the column in turn (#208). With each, the regional card's small
+  // section numbers first; then, only if the column didn't add up, again as a column whose
+  // numbers reach nearly to its edges.
+  for (const look of LOOKS) {
+    for (const measure of ['small-numbers', 'large-numbers'] as const) {
+      let unsure = false;
+      for (const radius of [1, 2, 3]) {
+        const r = readOnce(columnAt(radius, look), measure);
+        if (r.ok) return { result: r, seen: null };
+        if (r.reason === 'UNSURE') unsure = true;
+        if (rank(r) > rank(last)) last = r;
+      }
+      if (!unsure) break;
     }
   }
-  return last;
-}
-
-/**
- * A reference for a card with `rows` rows, from one made for another count: each section's
- * cells as that section's on the reference card, and the last section's for any beyond it. A
- * card of the same design prints the same cells in every row.
- */
-function referenceForRows(
-  reference: BlankReference,
-  profile: ReaderProfile,
-  rows: number,
-): BlankReference {
-  const perRow = profile.cellOffsets.length * reference.points.length;
-  const have = Math.floor(reference.levels.length / Math.max(1, perRow));
-  const levels = new Float32Array(rows * perRow);
-  for (let k = 0; k < rows; k++) {
-    const from = Math.max(0, Math.min(k, have - 1));
-    levels.set(reference.levels.subarray(from * perRow, (from + 1) * perRow), k * perRow);
-  }
-  return { ...reference, levels };
+  // The longest column seen, so a small card can be looked at more closely.
+  let seen: Axis | null = null;
+  for (const t of tried) if (!seen || t.axis.length > seen.length) seen = t.axis;
+  return { result: last, seen };
 }
 
 function readWith(
   grey: GreyImage,
   profile: ReaderProfile,
   reference: BlankReference,
-  found: ReturnType<typeof findColumn>,
+  found: FoundColumn,
   measure: Measure,
-  /** true: read the row count from the card. null: the profile's count, with no check. */
-  rowsFromCard: boolean | null = false,
 ): ReadResult {
   if ('reason' in found) return { ok: false, reason: found.reason };
   const { axis } = found;
@@ -1139,66 +1333,60 @@ function readWith(
   const up = axis.up;
   const right = { x: -up.y, y: up.x };
   const bottom = { x: r.centre.x + up.x * r.bottom, y: r.centre.y + up.y * r.bottom };
-  const base = { bottom, up, right, width: r.width, length: r.top - r.bottom };
+  return readPosed(
+    grey,
+    profile,
+    reference,
+    { bottom, up, right, width: r.width, length: r.top - r.bottom },
+    measure,
+    true,
+  );
+}
+
+/**
+ * Read the card from its column's place and width. `again`: when the column's edges, measured
+ * to a fraction of a pixel beside the row lines, put its width a little off the one measured
+ * (a column printed dark grey, or holes beside it, can move the first measuring's edges by a
+ * pixel or two), read once more with that width (#208).
+ */
+function readPosed(
+  grey: GreyImage,
+  profile: ReaderProfile,
+  reference: BlankReference,
+  base: Omit<CardPose, 'pitch'>,
+  measure: Measure,
+  again: boolean,
+): ReadResult {
   const span = base.length / base.width;
   if (!endsWhereMeasured(grey, base)) return { ok: false, reason: 'UNSURE' };
   // Rows placed from the printed row lines must have about the profile's row height.
   const lined = (rows: number, guess: number) => {
-    const lines = rowLines(grey, base, rows, guess);
-    return lines && Math.abs(lines.pose.pitch / profile.pitch - 1) <= 0.15 ? lines : null;
+    const lines = rowLines(grey, base, rows, guess, READ_HEADER);
+    return lines && Math.abs(lines.pose.pitch / profile.pitch - 1) <= ROW_STRETCH ? lines : null;
   };
-  let pose: CardPose;
-  if (rowsFromCard !== true) {
-    const pitch = findPitch(grey, base, profile);
-    // Self-check: the column spans the header row and every score row, so its length must be
-    // rows + 1 pitches. If not, the grid would be shifted: then the rows are placed from the
-    // printed row lines (#194), or refused rather than misread.
-    const spans = Math.abs(span / pitch - (profile.rows + 1)) <= 0.45;
-    // A card with a row or two more or fewer can pass that check with a row height stretched
-    // to fit (#186). Its printed row lines then fit its own count better: refuse, and read it
-    // with that count below, rather than misread every row.
-    if (spans && rowsFromCard !== null && otherCountFits(grey, base, profile, pitch)) {
-      return { ok: false, reason: 'UNSURE' };
-    }
-    const lines = lined(profile.rows, pitch);
-    if (spans) pose = lines && !evenFits(lines, pitch) ? lines.pose : { ...base, pitch };
-    else if (lines) pose = lines.pose;
-    else return { ok: false, reason: 'UNSURE' };
-  } else {
-    // Another row count of the same design: the same row height, so the column's length says
-    // how many rows it spans. The same self-check then holds for that count.
-    const counted = (n: number) =>
-      n >= 1 && n !== profile.rows && Math.abs(n - profile.rows) <= ROWS_FROM_CARD_RANGE;
-    const guess = Math.round(span / profile.pitch) - 1;
-    const counts = [guess, guess - 1, guess + 1].filter(counted);
-    const fits = counts.flatMap((n) => {
-      const p = findPitch(grey, base, { ...profile, rows: n });
-      const off = Math.abs(span / p - (n + 1));
-      return off <= 0.45 ? [{ n, pose: { ...base, pitch: p }, off }] : [];
-    });
-    fits.sort((x, y) => x.off - y.off);
-    let fit: { n: number; pose: CardPose } | undefined = fits[0];
-    if (!fit) {
-      // Or the count whose printed row lines are found, with a header above them (#194).
-      let contrast = -Infinity;
-      for (
-        let n = Math.floor(span / profile.pitch - 1.6);
-        n <= Math.ceil(span / profile.pitch);
-        n++
-      ) {
-        if (!counted(n)) continue;
-        const lines = lined(n, profile.pitch);
-        if (lines && lines.contrast > contrast) {
-          contrast = lines.contrast;
-          fit = { n, pose: lines.pose };
-        }
-      }
-    }
-    if (!fit) return { ok: false, reason: 'UNSURE' };
-    pose = fit.pose;
-    reference = referenceForRows(reference, profile, fit.n);
-    profile = { ...profile, rows: fit.n };
-  }
+  // Only the profile's own row count: a card that doesn't fit it is refused, never read as
+  // another count (#210). Counting a card's rows is for setting up a card type from a blank
+  // card (findRows, #186).
+  const pitch0 = findPitch(grey, base, profile);
+  // Self-check: the column spans the header row and every score row, so its length must be
+  // rows + 1 pitches. If not, the grid would be shifted: then the rows are placed from the
+  // printed row lines (#194), or refused rather than misread.
+  const spans = Math.abs(span / pitch0 - (profile.rows + 1)) <= 0.45;
+  // A card with a row or two more or fewer can pass that check with a row height stretched
+  // to fit (#186). Its printed row lines then fit its own count better: refuse rather than
+  // misread every row.
+  if (spans && otherCountFits(grey, base, profile, pitch0)) return { ok: false, reason: 'UNSURE' };
+  // The printed row lines must be found, exactly the profile's rows + 1 of them, evenly spaced
+  // (allowing for a camera at an angle), with a header of a plausible height above them and the
+  // row height within a tenth of the profile's. A card of another design, such as a 15-row card
+  // with a short header read as a 16-row card, can stretch an even grid over its column; its
+  // row lines can't be found that way (#204).
+  const lines = lined(profile.rows, pitch0);
+  if (!lines) return { ok: false, reason: 'UNSURE' };
+  const pose: CardPose =
+    spans && evenFits(lines, pitch0) && Math.abs(pitch0 / profile.pitch - 1) <= ROW_STRETCH
+      ? { ...base, pitch: pitch0 }
+      : lines.pose;
   const { pitch } = pose;
   const point = poseAt(pose);
   const at = (u: number, v: number) => {
@@ -1224,6 +1412,10 @@ function readWith(
   // hasn't its edges where they were measured. Refuse, so it's measured as such a column (#194).
   const truly = columnWidths(grey, pose, profile.rows, { paper, black });
   if (truly.measured < profile.rows || Math.abs(truly.width - 1) > 0.05) {
+    if (again && truly.measured >= profile.rows && Math.abs(truly.width - 1) <= 0.15) {
+      const width = base.width * truly.width;
+      return readPosed(grey, profile, reference, { ...base, width }, measure, false);
+    }
     return { ok: false, reason: 'UNSURE' };
   }
 

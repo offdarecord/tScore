@@ -17,6 +17,7 @@ import {
   type CardReading,
   type GreyImage,
   type ReaderProfile,
+  type ReadOptions,
   type ReadResult,
   type RgbaImage,
 } from '@tscore/vision';
@@ -36,8 +37,12 @@ export interface TypedReading {
   readonly type: DeskReader;
 }
 
+/** Each card type tried on a frame, with its result: `ok` or the reason (#203). */
+export type Tried = readonly { readonly cardType: string; readonly result: string }[];
+
 export type TypedResult =
-  { readonly ok: true; readonly reading: TypedReading } | Extract<ReadResult, { ok: false }>;
+  | { readonly ok: true; readonly reading: TypedReading }
+  | (Extract<ReadResult, { ok: false }> & { readonly tried?: Tried });
 
 /**
  * The desk's view of a card type. A type taught or imported on a laptop is assisted (unless the
@@ -126,13 +131,15 @@ function pick(types: readonly DeskReader[], read: (type: DeskReader) => ReadResu
   );
   const best = chooseReading(readings);
   if (best) return { ok: true, reading: best };
-  let worst: TypedResult = { ok: false, reason: 'NO_CARD' };
+  let worst: Extract<ReadResult, { ok: false }>['reason'] = 'NO_CARD';
   for (const { result } of results) {
-    if (!result.ok && RANK[result.reason] > RANK[worst.ok ? 'NO_CARD' : worst.reason]) {
-      worst = result;
-    }
+    if (!result.ok && RANK[result.reason] > RANK[worst]) worst = result.reason;
   }
-  return worst;
+  const tried = results.map(({ result, type }) => ({
+    cardType: type.profile.id,
+    result: result.ok ? 'ok' : result.reason,
+  }));
+  return { ok: false, reason: worst, tried };
 }
 
 /** The card types a card can be found by itself with: those with a black section column. */
@@ -140,9 +147,16 @@ export function selfFinding(types: readonly DeskReader[]): DeskReader[] {
   return types.filter((t) => t.profile.locator === 'black-column');
 }
 
-/** Read a frame as each card type found by its black column, and keep the best fit. */
-export function readAsAccepted(frame: RgbaImage, types: readonly DeskReader[]): TypedResult {
-  return pick(selfFinding(types), (type) => readCard(frame, type.reader, type.reference));
+/**
+ * Read a frame as each card type found by its black column, and keep the best fit. `options`:
+ * the full-resolution picture, for a card small in the frame (#206).
+ */
+export function readAsAccepted(
+  frame: RgbaImage,
+  types: readonly DeskReader[],
+  options: ReadOptions = {},
+): TypedResult {
+  return pick(selfFinding(types), (type) => readCard(frame, type.reader, type.reference, options));
 }
 
 /** Read a card from the corners the desk marked, as each card type that can be, and keep the best. */

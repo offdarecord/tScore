@@ -5,10 +5,15 @@ hand in their cards, enter each one. The screens under **On the day** are for th
 
 ## Scan desk
 
-Read cards with a USB document camera pointing down at a matte black mat.
+Read cards with a USB document camera pointing down at a matte black mat. tScore reads a hole as
+the mat showing through, so the area round each card must be the dark mat: on a light, coloured or
+patterned surface, or with part of the view off a small mat, the desk says **Put the card on the
+black mat**.
 
 1. On **Scan desk**, choose the camera. tScore remembers it on this laptop.
-2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment.
+2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment. Keep other
+   cards out of the camera's view: with two cards, or two labels, in view, tScore says **One card
+   at a time** and reads neither, so a card is never saved under another card's label.
 3. tScore reads the card. A card with a printed label is matched to the rider by the label's
    QR code. For a card with no label, find the rider first: type their number or part of their
    name, as on the Riders screen, and pick them from the list. The lap is the next one not in yet.
@@ -18,9 +23,22 @@ Read cards with a USB document camera pointing down at a matte black mat.
    again (for example after straightening it).
 5. Lift the card off, and put the next one on.
 
+If the cards keep coming out small in the picture, the Scan desk suggests moving the camera closer
+or zooming in. tScore reads a small card again from the camera's full picture, but a card that
+fills more of the picture reads its holes more surely.
+
 A correction punched as every value except the right one is read as that value. tScore never
 guesses: anything unclear goes to a person. A card already in, an unknown rider or a lap the
 class doesn't ride is refused with the reason; use **Manual entry** for those.
+
+When a card lies on the mat and tScore can't read it, the desk says **A card is there but it
+can't be read** (it says **Place a card on the mat** only when the mat is empty): hold the card
+still, flat and square to the camera. After a couple of seconds the photo is kept in the event
+folder, under `cards/unread`, with a note of why (the latest 200), so the problem can be looked
+at later. The card isn't lost either: if its label reads, it goes to the Review queue as **Couldn't read: enter
+by hand**, with its photo, and Progress shows it as in but not scored. If the label doesn't read
+either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
+this way and then scanned again and read replaces the item.
 
 Each scorecard design has a card profile. The regional card's profile is **trusted**, so clear
 cards save by themselves as above. A card type that is new to tScore starts as **assisted**:
@@ -77,12 +95,15 @@ Some card types have no feature tScore can find by itself. Those are always read
 
 ## Review queue
 
-Scanned cards with a score the reader couldn't decide wait here with their photo. For each,
+Scanned cards with a score the reader couldn't decide wait here with their photo. While any
+are waiting, a red count shows on **Review queue** in the side menu and beside the scan desk's
+last message, so you can see them piling up without leaving the desk. For each,
 check the photo (or the card itself), pick the score for each section listed, and choose
 **Save scores**. Only the scores the card's type can hold are offered; at an event with more
 than one card type, each card says which type it was read as. Results stay provisional until the queue is empty.
 A card that can't be read at all is quicker typed in: **Go to Manual entry**, at the bottom of
-the queue, takes you there.
+the queue, takes you there. A card the scan desk couldn't read shows its photo and **Enter by
+hand**, which opens that card on Manual entry; saving its scores there clears it from the queue.
 
 ## Manual entry
 

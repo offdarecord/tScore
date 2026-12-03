@@ -32,7 +32,9 @@ export function courseView(store: EventStore, requestedDay?: number, now = new D
   const start = localTime(setupDay?.date, setupDay?.start_time);
   const margin = setup.overdue_margin_minutes ?? DEFAULT_OVERDUE_MARGIN_MINUTES;
 
-  const cards: CourseCard[] = store.cardLog().map((c) => ({
+  const log = store.cardLog();
+  const unscored = new Set(log.filter((c) => c.unread).map((c) => `${c.number}/${c.day}/${c.lap}`));
+  const cards: CourseCard[] = log.map((c) => ({
     number: c.number,
     day: c.day,
     lap: c.lap,
@@ -74,8 +76,14 @@ export function courseView(store: EventStore, requestedDay?: number, now = new D
         state: r.state,
         laps: r.laps,
         total: r.total,
-        lapStates: r.lapStates.map((l) =>
-          l.kind === 'in' ? { kind: 'in' as const, total: l.total } : { kind: l.kind },
+        lapStates: r.lapStates.map((l, i) =>
+          l.kind === 'in'
+            ? {
+                kind: 'in' as const,
+                total: l.total,
+                ...(unscored.has(`${r.number}/${day}/${i + 1}`) && { unscored: true as const }),
+              }
+            : { kind: l.kind },
         ),
         ...(r.lastCard && {
           lastCard: { lap: r.lastCard.lap, at: new Date(r.lastCard.at).toISOString() },

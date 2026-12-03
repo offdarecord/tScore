@@ -1,8 +1,25 @@
 import { cardProfile, checkCardProfile, type CardProfile } from '@tscore/core';
-import { readCard, REGIONAL_16, syntheticCard, type CardReading } from '@tscore/vision';
+import {
+  readCard,
+  REGIONAL_16,
+  syntheticCard,
+  type CardReading,
+  type RgbaImage,
+} from '@tscore/vision';
 import { describe, expect, it } from 'vitest';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
-import { fromLabel, nextLap, NO_ROW, SteadyGate, verdict } from './scanLogic';
+import {
+  fromLabel,
+  identityProblem,
+  nextLap,
+  NO_ROW,
+  readingKey,
+  somethingOnMat,
+  SteadyGate,
+  UNREAD_FRAMES,
+  UnreadWatch,
+  verdict,
+} from './scanLogic';
 
 // Invented riders only.
 
@@ -37,13 +54,13 @@ const card = (lap: number): CardRow => ({
 });
 
 describe('the scan desk', () => {
-  it('waits for the same reading three frames running', () => {
+  it('waits for the card to lie still three frames running', () => {
     const gate = new SteadyGate();
     const a = reading(ten(0));
-    expect(gate.push(a)).toBe(false);
-    expect(gate.push(a)).toBe(false);
-    expect(gate.push(a)).toBe(true);
-    expect(gate.push(null)).toBe(false);
+    expect(gate.push(a)).toBeNull();
+    expect(gate.push(a)).toBeNull();
+    expect(readingKey(gate.push(a) as CardReading)).toBe(readingKey(a));
+    expect(gate.push(null)).toBeNull();
   });
 
   it('saves a clear card straight away, scores for the class’s sections only', () => {
@@ -148,7 +165,9 @@ describe('the scan desk', () => {
   });
 });
 
-describe('a card read with its own number of rows (#186)', () => {
+describe('a card read with another number of rows than its type (#186)', () => {
+  // The reader reads a card only with its type's own row count (#210); a reading of another
+  // count is made here by reading the 15-row card as a 15-row type.
   const fifteenRows = (sections: number) => {
     const r = readCard(
       syntheticCard(
@@ -160,6 +179,7 @@ describe('a card read with its own number of rows (#186)', () => {
         },
         { ...REGIONAL_16, rows: 15 },
       ),
+      { ...REGIONAL_16, rows: 15 },
     );
     if (!r.ok) throw new Error(r.reason);
     expect(r.card.rows).toHaveLength(15);
@@ -179,6 +199,142 @@ describe('a card read with its own number of rows (#186)', () => {
       expect(v.scores).toHaveLength(16);
       expect(v.scores[15]).toBeNull();
       expect(v.reasons[15]).toBe(NO_ROW);
+    }
+  });
+});
+
+describe('a card there but not read (#203)', () => {
+  const mat = (card: boolean): RgbaImage => {
+    const width = 320;
+    const height = 180;
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const light = card && x >= 130 && x < 175 && y >= 30 && y < 155;
+        const g = light ? 240 : 26;
+        data.set([g, g, g, 255], (y * width + x) * 4);
+      }
+    }
+    return { width, height, data };
+  };
+
+  it('tells an empty mat from one with a card on it', () => {
+    expect(somethingOnMat(mat(false))).toBe(false);
+    expect(somethingOnMat(mat(true))).toBe(true);
+    const drawn = syntheticCard({ punches: ten(0), width: 600, height: 860, columnWidth: 34 });
+    expect(somethingOnMat(drawn)).toBe(true);
+  });
+
+  it('keeps one frame once a card has lain there unread for a while, until the mat is empty', () => {
+    const watch = new UnreadWatch();
+    const kept = () => Array.from({ length: 20 }, () => watch.push(true, false)).filter(Boolean);
+    expect(kept()).toHaveLength(1);
+    expect(watch.run).toBe(20);
+    expect(watch.push(true, true)).toBe(false);
+    expect(kept()).toHaveLength(0);
+    watch.push(false, false);
+    expect(kept()).toHaveLength(1);
+  });
+
+  it('waits the full run before keeping one', () => {
+    const watch = new UnreadWatch();
+    for (let i = 1; i < UNREAD_FRAMES; i++) expect(watch.push(true, false)).toBe(false);
+    expect(watch.push(true, false)).toBe(true);
+  });
+});
+
+describe('a card the desk couldn’t read, in the review queue (#207)', () => {
+  const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
+
+  it('is replaced by a reading of the same card, never refused as already in', () => {
+    const unread: CardRow = { ...card(1), scores: Array(10).fill(null), unread: true };
+    expect(identityProblem(id, [rider], [unread])).toBeNull();
+    expect(verdict(reading(ten(1)), id, [rider], [unread], REGIONAL).kind).toBe('save');
+    expect(identityProblem(id, [rider], [card(1)])).toContain('already in');
+  });
+
+  it('refuses a rider not listed or a lap not ridden', () => {
+    expect(identityProblem({ ...id, number: 99 }, [rider], [])).not.toBeNull();
+    expect(identityProblem({ ...id, lap: 4 }, [rider], [])).not.toBeNull();
+  });
+});
+
+describe('combining a still card’s frames row by row (#209)', () => {
+  const still = reading(ten(3));
+  /** The same frame with one row read another way. */
+  const withRow = (card: CardReading, i: number, row: Partial<CardReading['rows'][number]>) => ({
+    ...card,
+    rows: card.rows.map((r, j) => (j === i ? { ...r, ...row } : r)),
+  });
+  const flicker = withRow(still, 4, { value: null, flag: 'LOW_CONF', margin: 0.05 });
+
+  it('saves a card whose edge punch flickers to LOW_CONF, with that row’s score', () => {
+    const gate = new SteadyGate();
+    expect(gate.push(still)).toBeNull();
+    expect(gate.push(flicker)).toBeNull();
+    const got = gate.push(still);
+    expect(got).not.toBeNull();
+    expect(got?.rows[4]).toMatchObject({ value: 3 });
+    expect(got?.rows[4]?.flag).toBeUndefined();
+  });
+
+  it('waits one more frame (within a second) when the row reads clearly only once so far', () => {
+    const gate = new SteadyGate();
+    expect(gate.push(flicker)).toBeNull();
+    expect(gate.push(still)).toBeNull();
+    expect(gate.push(flicker)).toBeNull();
+    const got = gate.push(still);
+    expect(got?.rows[4]).toMatchObject({ value: 3 });
+  });
+
+  it('flags a row read clearly in only one of four frames for a person', () => {
+    const gate = new SteadyGate();
+    for (const f of [flicker, flicker, still]) expect(gate.push(f)).toBeNull();
+    const got = gate.push(flicker);
+    expect(got?.rows[4]).toMatchObject({ value: null, flag: 'LOW_CONF' });
+  });
+
+  it('never picks a score when one frame reads a confident row differently', () => {
+    const gate = new SteadyGate();
+    gate.push(still);
+    gate.push(withRow(still, 2, { value: 5 }));
+    const got = gate.push(still);
+    expect(got?.rows[2]).toMatchObject({ value: null, flag: 'LOW_CONF' });
+    expect(
+      verdict(
+        got as CardReading,
+        { number: 12, day: 1, lap: 1, from: 'label' },
+        [rider],
+        [],
+        REGIONAL,
+      ).kind,
+    ).toBe('review');
+  });
+
+  it('keeps a row every frame flags (two holes) for review', () => {
+    const punches = ten(0);
+    punches[3] = [1, 2];
+    const multi = reading(punches);
+    const gate = new SteadyGate();
+    gate.push(multi);
+    gate.push(multi);
+    expect(gate.push(multi)?.rows[3]).toMatchObject({ value: null, flag: 'MULTI_PUNCH' });
+  });
+
+  it('never saves a card that is moving', () => {
+    const gate = new SteadyGate();
+    for (let i = 0; i < 8; i++) {
+      const r = readCard(
+        syntheticCard({
+          punches: ten(1),
+          width: 600,
+          height: 860,
+          columnWidth: 34,
+          at: { x: 0.3 + i * 0.04, y: 0.5 },
+        }),
+      );
+      if (!r.ok) throw new Error(r.reason);
+      expect(gate.push(r.card)).toBeNull();
     }
   });
 });

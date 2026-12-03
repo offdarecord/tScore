@@ -19,6 +19,7 @@ export {
   type ScoreSource,
   type ScoreVersion,
   type StoreContext,
+  UNREAD_REASON,
 } from './event-store.js';
 export {
   StoreError,
@@ -80,4 +81,12 @@ export {
   type CardSetupReading,
   type CardSetupRecord,
 } from './card-setup.js';
+export {
+  UNREAD_FOLDER,
+  UNREAD_KEEP,
+  UnreadCards,
+  unreadReadingOf,
+  type UnreadReading,
+  type UnreadRecord,
+} from './unread-cards.js';
 export { packProblemReport, problemReportName, type ProblemReportParts } from './problem-report.js';

@@ -224,7 +224,7 @@ test('a problem report has the setup photos only when ticked', async () => {
     .getByRole('button', { name: 'Report a problem…' })
     .click();
   const dialog = window.getByRole('dialog', { name: 'Report a problem' });
-  const photos = dialog.getByRole('checkbox', { name: 'Include card setup photos' });
+  const photos = dialog.getByRole('checkbox', { name: 'Include card photos' });
   await expect(photos).not.toBeChecked();
   await accessible('Report a problem');
 

@@ -45,6 +45,27 @@ function isTrustedSender(event: IpcMainInvokeEvent): boolean {
   return url.startsWith('file://');
 }
 
+/** The Review queue count last told to the windows (#201). */
+let toldReviewCount: number | null = null;
+
+/**
+ * Tell the windows how many cards wait in the Review queue, when it has changed. Checked after
+ * every call, so a card scanned, reviewed, typed in or amended, by any screen, shows at once.
+ */
+function tellReviewCount(): void {
+  let count: number;
+  try {
+    count = currentStore()?.reviewCards().length ?? 0;
+  } catch {
+    return;
+  }
+  if (count === toldReviewCount) return;
+  toldReviewCount = count;
+  for (const w of BrowserWindow.getAllWindows()) {
+    if (!w.isDestroyed()) w.webContents.send(IPC.reviewCountChanged, count);
+  }
+}
+
 /** Register a channel that only the app's own window may call. */
 function handle<A extends unknown[], R>(
   channel: string,
@@ -52,9 +73,16 @@ function handle<A extends unknown[], R>(
 ): void {
   ipcMain.handle(channel, (event, ...args) => {
     if (!isTrustedSender(event)) throw new Error('Untrusted IPC sender');
-    return fn(event, ...(args as A));
+    const result = fn(event, ...(args as A));
+    void Promise.resolve(result).then(tellReviewCount, tellReviewCount);
+    return result;
   });
 }
+
+/** A screen on the desk has unsaved changes: closing the window asks first (#152). */
+let unsaved = false;
+/** tScore is quitting after the question was answered (or nothing was unsaved). */
+let quitting = false;
 
 function registerIpc(): void {
   handle(IPC.appInfo, (): AppInfo => ({
@@ -166,6 +194,9 @@ function registerIpc(): void {
     eventHandlers.saveCard(card),
   );
   handle(IPC.saveScan, (_e, scan: SaveScan) => eventHandlers.saveScan(scan));
+  handle(IPC.keepUnreadCard, (_e, jpeg: unknown, full: unknown, info: unknown) =>
+    eventHandlers.keepUnreadCard(jpeg, full, info),
+  );
   handle(IPC.reviewQueue, () => eventHandlers.reviewQueue());
   handle(IPC.cardImage, (_e, path: string) => eventHandlers.cardImage(path));
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));
@@ -215,6 +246,13 @@ function registerIpc(): void {
   handle(IPC.toggleLiveFullScreen, () => toggleLiveFullScreen());
   handle(IPC.updateStatus, () => updateStatus());
   handle(IPC.checkForUpdates, () => checkForUpdates());
+  handle(IPC.setUnsaved, (_e, on: unknown) => {
+    unsaved = on === true;
+  });
+  handle(IPC.closeWindow, () => {
+    unsaved = false;
+    desk?.close();
+  });
 }
 
 /** The desk window (the big screen is another window, see live.ts). */
@@ -243,6 +281,12 @@ function createWindow(): void {
   desk = win;
   win.once('ready-to-show', () => win.show());
   // The big screen goes when the desk does, so closing the desk still quits tScore.
+  // Unsaved changes: the desk asks Save / Don't save / Keep editing, then closes (or not).
+  win.on('close', (event) => {
+    if (!unsaved || quitting) return;
+    event.preventDefault();
+    win.webContents.send(IPC.closeRequested);
+  });
   win.on('closed', () => {
     desk = null;
     closeLiveWindow();
@@ -292,6 +336,16 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on('window-all-closed', () => app.quit());
+  // Quitting (e.g. from the menu) with unsaved changes asks the same question as closing the
+  // window. Automated tests quit at the end of each test whatever is on screen.
+  app.on('before-quit', (event) => {
+    if (unsaved && desk && !(testUserData && !app.isPackaged)) {
+      event.preventDefault();
+      desk.webContents.send(IPC.closeRequested);
+      return;
+    }
+    quitting = true;
+  });
   // Close the event file cleanly. (A crash is safe too: every save is already committed.)
   app.on('will-quit', () => {
     closeEvents();

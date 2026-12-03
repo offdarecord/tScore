@@ -22,6 +22,12 @@ than one: the Scan desk reads each card as the type it fits (see
 A taught or imported card type is read against its own blank card, and a person confirms every
 card read with it, as the **You confirm every card** label says.
 
+The Scan desk finds cards by their black column. A card type set up another way (for example
+by marking its corners, as some taught card types were) is never tried by the
+desk, so its cards may be read as a different type. Event setup and Card types say so beside
+it: _"The camera can't find this card type by itself."_ Choose **Set it up again** and take one
+photo of a blank card (see [Add a card type from one photo](#add-a-card-type-from-one-photo)).
+
 The event file names its card types but doesn't hold them. If you move an event to another
 laptop, import its taught or imported card types there too. Until you do, tScore says which one
 is missing and its cards are typed in on Manual entry (see
@@ -53,7 +59,9 @@ boxes are on each row, and the card's shape. It takes a minute.
    offers this, once, when it sees a card with a black column that the event's card types don't
    fit.)
 2. Lay a blank card on the black mat, header at the top, and choose **Take a picture of the blank
-   card**.
+   card**. If the area round the card isn't the dark mat, tScore says **Put the card on the black
+   mat**; on a light table or paper it doesn't use the photo, as a light background spoils the
+   blank card's picture.
 3. tScore shows the card with what it found drawn on it (the rows in blue, a red circle on each
    score box, each box's score above it) and a line such as _15 sections · scores 0 1 | 2 3 5 ·
    punched. Is this right?_ Check it against the card:
@@ -76,14 +84,17 @@ the card's real size, choose **Not quite** and type it in Teach a card, measured
 tScore places the rows on the printed lines between them, so it copes with:
 
 - **Section numbers that fill the column**, such as a two-digit 15 right across it.
-- **A header row shorter or taller than a score row**, from about 0.4 to 1.2 rows high.
+- **A header row shorter or taller than a score row**, from about 0.4 to 1.2 rows high. At the
+  Scan desk a rider's label can cover most of the header, as long as the top row's line shows.
+- **A black column that prints dark grey** on camera.
 - **A camera that isn't square to the card**: tScore allows for rows that look up to about a fifth
   shorter at one end of the card than the other (the card a little narrower at that end), as a
   document camera tilted about 15° from straight down shows them. Beyond that, set the camera
   square over the mat and take the picture again. The same allowance applies at the Scan desk.
 
-A card with a few more or fewer rows of the same design (for example a 15-row and a 16-row card)
-is read with its own number of rows, and a person confirms every card read that way.
+A card type is read only with its own number of rows. A card with more or fewer rows (for example
+a 15-row card under a 16-row card type) isn't read as that type at all: set up a card type for it
+from a blank card.
 
 If the picture shows no card, or the card is cut off, too small or turned too far, tScore says so:
 take the picture again. If tScore can see the card but can't read its layout (it has no black
@@ -94,7 +105,7 @@ tScore keeps every photo it reads this way, whether the reading worked or not, s
 be looked at without taking the photo again. It keeps the latest 20, in the `card-setup` folder
 in tScore's data folder (beside the `logs` folder), each with a note of what was found. When a
 reading fails, **Save this photo…** saves the photo where you choose, to send with a problem
-report. To send them all, tick **Include card setup photos** in
+report. To send them all, tick **Include card photos** in
 [Report a problem](troubleshooting.md#get-help).
 
 ## Trusting a card type

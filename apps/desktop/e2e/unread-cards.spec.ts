@@ -243,9 +243,14 @@ test('a card not read is replaced when it’s scanned again and read', async () 
   await expect(window.getByText('Nothing to review.')).toBeVisible();
 });
 
-test('a card with no label read offers to type the rider number, then send it', async () => {
+test('a card with no label read says so, then offers to type the rider number and send it', async () => {
   await deskWithOneRider();
   await scanDesk(matFrame(true));
+  // Not "Place a card": the desk says it sees a card it can't read (#211).
+  await expect(window.getByRole('status').first()).toHaveText(
+    "A card is there but it can't be read. Hold it still, flat and square to the camera.",
+    { timeout: 5_000 },
+  );
   const offer = window.getByRole('region', { name: 'Card not read' });
   await expect(offer).toBeVisible({ timeout: 10_000 });
   const send = offer.getByRole('button', { name: 'Send to the review queue' });
@@ -259,4 +264,17 @@ test('a card with no label read offers to type the rider number, then send it', 
   await expect(offer).toHaveCount(0);
   await nav().getByRole('button', { name: 'Review queue' }).click();
   await expect(window.getByText("Couldn't read: enter by hand")).toBeVisible();
+});
+
+test('an empty mat still says to place a card, and nothing is kept or offered', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(false));
+  await expect(window.getByRole('status').first()).toHaveText('Place a card on the mat.', {
+    timeout: 5_000,
+  });
+  await window.waitForTimeout(3_000);
+  await expect(window.getByRole('status').first()).toHaveText('Place a card on the mat.');
+  await expect(window.getByRole('region', { name: 'Card not read' })).toHaveCount(0);
+  expect(unread()).toEqual([]);
+  await accessible('Scan desk with an empty mat');
 });

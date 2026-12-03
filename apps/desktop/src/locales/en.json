@@ -507,6 +507,7 @@
   "scan": {
     "start": "Choose a camera, or practise with a test card.",
     "place": "Place a card on the mat.",
+    "cardThere": "A card is there but it can't be read. Hold it still, flat and square to the camera.",
     "noCamera": "Couldn't start that camera. Is it plugged in, or used by another program?",
     "sentUnread": "Rider {{number}} lap {{lap}}: couldn't read the card. Sent to the Review queue with its photo, to enter by hand.",
     "unreadTitle": "Card not read",

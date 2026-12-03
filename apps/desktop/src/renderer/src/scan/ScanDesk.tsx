@@ -544,7 +544,10 @@ export function ScanDesk({
                   ? i18next.t('scan.tooSmall')
                   : r.reason === 'UNSURE'
                     ? i18next.t('scan.unsure')
-                    : i18next.t('scan.place'),
+                    : // Something on the mat the reader can't place (#211): not an empty mat.
+                      there
+                      ? i18next.t('scan.cardThere')
+                      : i18next.t('scan.place'),
           );
           return;
         }

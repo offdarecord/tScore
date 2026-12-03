@@ -22,9 +22,11 @@ A correction punched as every value except the right one is read as that value. 
 guesses: anything unclear goes to a person. A card already in, an unknown rider or a lap the
 class doesn't ride is refused with the reason; use **Manual entry** for those.
 
-When a card lies on the mat and tScore can't read it, the photo is kept in the event folder, under
-`cards/unread`, with a note of why (the latest 200), so the problem can be looked at later. The
-card isn't lost either: if its label reads, it goes to the Review queue as **Couldn't read: enter
+When a card lies on the mat and tScore can't read it, the desk says **A card is there but it
+can't be read** (it says **Place a card on the mat** only when the mat is empty): hold the card
+still, flat and square to the camera. After a couple of seconds the photo is kept in the event
+folder, under `cards/unread`, with a note of why (the latest 200), so the problem can be looked
+at later. The card isn't lost either: if its label reads, it goes to the Review queue as **Couldn't read: enter
 by hand**, with its photo, and Progress shows it as in but not scored. If the label doesn't read
 either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
 this way and then scanned again and read replaces the item.

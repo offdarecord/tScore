@@ -11,13 +11,7 @@ import {
 } from '@tscore/vision';
 import { describe, expect, it } from 'vitest';
 import type { DeskRider } from '../../../shared/ipc';
-import {
-  chooseReading,
-  deskReader,
-  ownRows,
-  readAsAccepted,
-  readCornersAsAccepted,
-} from './deskCardTypes';
+import { chooseReading, deskReader, readAsAccepted, readCornersAsAccepted } from './deskCardTypes';
 import { verdict } from './scanLogic';
 
 // Drawn cards and invented riders only (#150).
@@ -132,13 +126,11 @@ describe('card types at the scan desk', () => {
     expect(chooseReading([])).toBeNull();
   });
 
-  it('reads a card of another row count with its own count, never as the type’s (#186)', () => {
+  it('never reads a card of another row count as the type (#210)', () => {
     const fifteen = deskReader(FIFTEEN, false, null);
     if (!fifteen) throw new Error('no reader');
     const r = readAsAccepted(syntheticCard({ ...place, punches: punches(16) }), [fifteen]);
-    if (!r.ok) throw new Error(r.reason);
-    expect(r.reading.card.rows).toHaveLength(16);
-    expect(ownRows(r.reading)).toBe(false);
+    expect(r).toMatchObject({ ok: false, reason: 'UNSURE' });
   });
 
   it('says why when no accepted type reads the card', () => {

@@ -3,9 +3,9 @@
  * D=<day>;L=<lap>`. It gives identity only; the grid comes from the card itself, because labels
  * are stuck on by hand a few millimetres differently every time.
  */
-import jsQR from 'jsqr';
+import jsQR, { type QRCode } from 'jsqr';
 import type { RgbaImage } from './image.js';
-import type { CardPose } from './reader.js';
+import type { CardPose, Point } from './reader.js';
 
 export interface LabelId {
   readonly event: string;
@@ -28,6 +28,17 @@ export function parseLabel(text: string): LabelId | null {
  * frame if no pose is given. Null if there isn't a readable tScore label.
  */
 export function readLabel(frame: RgbaImage, pose?: CardPose): LabelId | null {
+  return locateLabel(frame, pose)?.id ?? null;
+}
+
+/** A tScore label found in the frame, and where its QR code lies (its four corners). */
+export interface FoundLabel {
+  readonly id: LabelId;
+  readonly corners: readonly Point[];
+}
+
+/** As {@link readLabel}, with where the QR code lies in the frame. */
+export function locateLabel(frame: RgbaImage, pose?: CardPose): FoundLabel | null {
   let x0 = 0;
   let y0 = 0;
   let x1 = frame.width;
@@ -58,5 +69,42 @@ export function readLabel(frame: RgbaImage, pose?: CardPose): LabelId | null {
     crop.set(frame.data.subarray(from, from + w * 4), y * w * 4);
   }
   const found = jsQR(crop, w, h, { inversionAttempts: 'dontInvert' });
-  return found ? parseLabel(found.data) : null;
+  const id = found && parseLabel(found.data);
+  return found && id ? { id, corners: cornersOf(found, x0, y0) } : null;
+}
+
+/** A QR code's four corners in the frame, from where it lay in a crop at (x0, y0). */
+function cornersOf(found: QRCode, x0: number, y0: number): Point[] {
+  const l = found.location;
+  return [l.topLeftCorner, l.topRightCorner, l.bottomRightCorner, l.bottomLeftCorner].map((c) => ({
+    x: c.x + x0,
+    y: c.y + y0,
+  }));
+}
+
+/**
+ * Every tScore label in the frame, up to `most` (#202): each one found is painted out and the
+ * frame looked at again, so a second label is never missed for the first.
+ */
+export function findLabels(frame: RgbaImage, most = 3): FoundLabel[] {
+  const { width: w, height: h } = frame;
+  const data = new Uint8ClampedArray(frame.data);
+  const out: FoundLabel[] = [];
+  for (let i = 0; i < most; i++) {
+    const found = jsQR(data, w, h, { inversionAttempts: 'dontInvert' });
+    if (!found) break;
+    const corners = cornersOf(found, 0, 0);
+    const id = parseLabel(found.data);
+    if (id) out.push({ id, corners });
+    // Paint the code out, with a little to spare, so the next look finds another.
+    const xs = corners.map((c) => c.x);
+    const ys = corners.map((c) => c.y);
+    const spare = 0.15 * (Math.max(...xs) - Math.min(...xs));
+    const x0 = Math.max(0, Math.floor(Math.min(...xs) - spare));
+    const x1 = Math.min(w, Math.ceil(Math.max(...xs) + spare));
+    const y0 = Math.max(0, Math.floor(Math.min(...ys) - spare));
+    const y1 = Math.min(h, Math.ceil(Math.max(...ys) + spare));
+    for (let y = y0; y < y1; y++) data.fill(255, (y * w + x0) * 4, (y * w + x1) * 4);
+  }
+  return out;
 }

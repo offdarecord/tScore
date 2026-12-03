@@ -117,7 +117,8 @@ export const IPC = {
 
 /** One lap on the Progress grid. */
 export type CourseLap =
-  | { readonly kind: 'in'; readonly total: number | null }
+  /** unscored: in as a card the scan desk couldn't read, no score entered yet (#207). */
+  | { readonly kind: 'in'; readonly total: number | null; readonly unscored?: true }
   | { readonly kind: 'due' | 'overdue' | 'dnf' | 'dns' | 'not_ridden' };
 
 /** Progress and Still on course for one day, at the laptop's time. */
@@ -619,6 +620,8 @@ export interface CardRow {
   readonly edited: boolean;
   /** The card type it was read as, when scanned (#150). */
   readonly cardType?: string;
+  /** A card the scan desk couldn't read (#207): in, with no score entered yet. */
+  readonly unread?: true;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */
@@ -703,6 +706,8 @@ export interface ReviewItem {
   readonly scoreValues: readonly number[];
   /** The undecided sections and why. */
   readonly sections: readonly { readonly section: number; readonly reason: string | null }[];
+  /** A card the scan desk couldn't read (#207): every score is entered by hand. */
+  readonly unread: boolean;
 }
 
 export interface DecideScores {

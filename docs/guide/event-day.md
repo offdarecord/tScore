@@ -23,7 +23,11 @@ guesses: anything unclear goes to a person. A card already in, an unknown rider 
 class doesn't ride is refused with the reason; use **Manual entry** for those.
 
 When a card lies on the mat and tScore can't read it, the photo is kept in the event folder, under
-`cards/unread`, with a note of why (the latest 200), so the problem can be looked at later.
+`cards/unread`, with a note of why (the latest 200), so the problem can be looked at later. The
+card isn't lost either: if its label reads, it goes to the Review queue as **Couldn't read: enter
+by hand**, with its photo, and Progress shows it as in but not scored. If the label doesn't read
+either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
+this way and then scanned again and read replaces the item.
 
 Each scorecard design has a card profile. The regional card's profile is **trusted**, so clear
 cards save by themselves as above. A card type that is new to tScore starts as **assisted**:
@@ -85,7 +89,8 @@ check the photo (or the card itself), pick the score for each section listed, an
 **Save scores**. Only the scores the card's type can hold are offered; at an event with more
 than one card type, each card says which type it was read as. Results stay provisional until the queue is empty.
 A card that can't be read at all is quicker typed in: **Go to Manual entry**, at the bottom of
-the queue, takes you there.
+the queue, takes you there. A card the scan desk couldn't read shows its photo and **Enter by
+hand**, which opens that card on Manual entry; saving its scores there clears it from the queue.
 
 ## Manual entry
 

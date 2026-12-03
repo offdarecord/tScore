@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
 import {
   fromLabel,
+  identityProblem,
   nextLap,
   NO_ROW,
   somethingOnMat,
@@ -235,5 +236,21 @@ describe('a card there but not read (#203)', () => {
     const watch = new UnreadWatch();
     for (let i = 1; i < UNREAD_FRAMES; i++) expect(watch.push(true, false)).toBe(false);
     expect(watch.push(true, false)).toBe(true);
+  });
+});
+
+describe('a card the desk couldn’t read, in the review queue (#207)', () => {
+  const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
+
+  it('is replaced by a reading of the same card, never refused as already in', () => {
+    const unread: CardRow = { ...card(1), scores: Array(10).fill(null), unread: true };
+    expect(identityProblem(id, [rider], [unread])).toBeNull();
+    expect(verdict(reading(ten(1)), id, [rider], [unread], REGIONAL).kind).toBe('save');
+    expect(identityProblem(id, [rider], [card(1)])).toContain('already in');
+  });
+
+  it('refuses a rider not listed or a lap not ridden', () => {
+    expect(identityProblem({ ...id, number: 99 }, [rider], [])).not.toBeNull();
+    expect(identityProblem({ ...id, lap: 4 }, [rider], [])).not.toBeNull();
   });
 });

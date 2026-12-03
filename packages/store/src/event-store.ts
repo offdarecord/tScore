@@ -74,6 +74,12 @@ export interface StoreContext {
 /** Where a score came from: the scanner, the review queue, typed in, amended, or imported. */
 export type ScoreSource = 'scan' | 'review' | 'manual' | 'amend' | 'import';
 
+/**
+ * The reason on every section of a card the scan desk couldn't read (#207): its photo and whose
+ * card it is are kept, and a person enters the scores by hand.
+ */
+export const UNREAD_REASON = 'UNREAD';
+
 export interface RecordCard {
   readonly number: number;
   readonly day: number;
@@ -118,6 +124,8 @@ export interface CardSummary {
   readonly edited: boolean;
   /** The card type it was read as, when scanned (#150). */
   readonly cardProfile?: string;
+  /** A card the scan desk couldn't read (#207): in, but no score entered yet. */
+  readonly unread?: true;
 }
 
 /** A scanned card with sections still to decide (the review queue). */
@@ -736,7 +744,7 @@ export class EventStore {
     const rows = this.#db
       .prepare(
         `SELECT c.id, c.number, c.day, c.lap, coalesce(c.received_at, c.created_at) AS received_at,
-                c.card_profile, s.section, s.value, s.superseded_by,
+                c.card_profile, s.section, s.value, s.reason, s.superseded_by,
                 (SELECT f.source FROM score_version f WHERE f.card_id = c.id
                   ORDER BY f.rowid LIMIT 1) AS first_source
            FROM card c JOIN score_version s ON s.card_id = c.id
@@ -751,24 +759,32 @@ export class EventStore {
       card_profile: string | null;
       section: number;
       value: number | null;
+      reason: string | null;
       superseded_by: string | null;
       first_source: ScoreSource;
     }[];
     // Rows arrive grouped by card (newest card first); Map keeps that order.
     const byCard = new Map<
       string,
-      { first: (typeof rows)[number]; scores: (number | null)[]; edited: boolean }
+      {
+        first: (typeof rows)[number];
+        scores: (number | null)[];
+        edited: boolean;
+        unread: boolean;
+      }
     >();
     for (const r of rows) {
       let c = byCard.get(r.id);
       if (!c) {
-        c = { first: r, scores: [], edited: false };
+        c = { first: r, scores: [], edited: false, unread: true };
         byCard.set(r.id, c);
       }
-      if (r.superseded_by === null) c.scores[r.section - 1] = r.value;
-      else c.edited = true;
+      if (r.superseded_by === null) {
+        c.scores[r.section - 1] = r.value;
+        if (r.value !== null || r.reason !== UNREAD_REASON) c.unread = false;
+      } else c.edited = true;
     }
-    return [...byCard.values()].map(({ first, scores, edited }) => ({
+    return [...byCard.values()].map(({ first, scores, edited, unread }) => ({
       number: first.number,
       day: first.day,
       lap: first.lap,
@@ -777,7 +793,96 @@ export class EventStore {
       source: first.first_source,
       edited,
       ...(first.card_profile !== null && { cardProfile: first.card_profile }),
+      ...(unread && { unread: true as const }),
     }));
+  }
+
+  /** Whether a card is in as one the scan desk couldn't read, with no score entered yet (#207). */
+  isUnreadCard(number: number, day: number, lap: number): boolean {
+    const rows = this.#db
+      .prepare(
+        `SELECT s.value, s.reason FROM card c
+           JOIN score_version s ON s.card_id = c.id AND s.superseded_by IS NULL
+          WHERE c.number = ? AND c.day = ? AND c.lap = ?`,
+      )
+      .all(number, day, lap) as { value: number | null; reason: string | null }[];
+    return rows.length > 0 && rows.every((r) => r.value === null && r.reason === UNREAD_REASON);
+  }
+
+  /**
+   * A card the scan desk couldn't read, scanned again and read this time (#207): the reading
+   * replaces it, every section a new version (the old ones are kept), with the new photo and card
+   * type. Throws unless the card is in as unread with no score entered yet.
+   */
+  rescanCard(card: RecordCard): void {
+    this.#assertOpen();
+    if (!this.isUnreadCard(card.number, card.day, card.lap)) {
+      throw new StoreError(
+        'STORE_DUPLICATE_CARD',
+        `The card for rider ${card.number}, day ${card.day} lap ${card.lap} is already in.`,
+        {
+          key: 'errors.STORE_DUPLICATE_CARD',
+          values: { number: card.number, day: card.day, lap: card.lap },
+        },
+      );
+    }
+    const cardId = this.#cardId(card.number, card.day, card.lap);
+    const sections = this.#sectionsFor(card.number, card.day, card.lap);
+    if (card.scores.length !== sections) {
+      throw new StoreError(
+        'STORE_WRONG_SECTION_COUNT',
+        `Rider ${card.number}, day ${card.day} lap ${card.lap}: ${card.scores.length} scores, but the class rides ${sections} sections.`,
+        {
+          key: 'errors.STORE_WRONG_SECTION_COUNT',
+          values: {
+            number: card.number,
+            day: card.day,
+            lap: card.lap,
+            card: card.scores.length,
+            sections,
+          },
+        },
+      );
+    }
+    card.scores.forEach((v, i) => this.#checkScore(v, card, i + 1));
+    const current = this.#db
+      .prepare('SELECT id, section FROM score_version WHERE card_id = ? AND superseded_by IS NULL')
+      .all(cardId) as { id: string; section: number }[];
+    const now = stamp(this.#ctx);
+    this.#tx(() => {
+      for (const c of current) {
+        const i = c.section - 1;
+        const id = newId(this.#ctx);
+        this.#db.prepare('UPDATE score_version SET superseded_by = ? WHERE id = ?').run(id, c.id);
+        this.#db
+          .prepare(
+            `INSERT INTO score_version (id, card_id, section, value, source, confidence, reason,
+               station_id, operator, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run(
+            id,
+            cardId,
+            c.section,
+            card.scores[i] ?? null,
+            card.source,
+            card.confidence?.[i] ?? null,
+            card.reasons?.[i] ?? null,
+            this.#ctx.stationId,
+            this.#ctx.operator ?? null,
+            now,
+          );
+      }
+      this.#db
+        .prepare(
+          'UPDATE card SET image_path = coalesce(?, image_path), card_profile = ? WHERE id = ?',
+        )
+        .run(card.imagePath ?? null, card.cardProfile ?? null, cardId);
+      this.#audit('card.rescan', `rider ${card.number} day ${card.day} lap ${card.lap}`, {
+        scores: card.scores,
+        source: card.source,
+        ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
+      });
+    });
   }
 
   /** The current version of every card. */

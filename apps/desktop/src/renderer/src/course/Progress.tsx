@@ -52,7 +52,11 @@ const LAP_LOOK = {
   },
 } as const satisfies Record<CourseLap['kind'], { bg: string; fg: string; title: string }>;
 
+/** A card in that the scan desk couldn't read, no score entered yet (#207). */
+const UNSCORED = { ...LAP_LOOK.due, title: 'course.inNotScored' } as const;
+
 function lapText(l: CourseLap): string {
+  if (l.kind === 'in' && l.unscored) return i18next.t('course.inShort');
   if (l.kind === 'in') return l.total === null ? '…' : String(l.total);
   if (l.kind === 'overdue') return i18next.t('course.late');
   if (l.kind === 'dnf') return i18next.t('course.dnfShort');
@@ -255,7 +259,8 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
 }
 
 function LapChip({ lap }: { lap: CourseLap }) {
-  const look = LAP_LOOK[lap.kind];
+  const unscored = lap.kind === 'in' && lap.unscored === true;
+  const look = unscored ? UNSCORED : LAP_LOOK[lap.kind];
   return (
     <span
       title={i18next.t(look.title)}
@@ -272,7 +277,7 @@ function LapChip({ lap }: { lap: CourseLap }) {
       }}
     >
       {lapText(lap)}
-      {(lap.kind === 'due' || lap.kind === 'not_ridden') && (
+      {(lap.kind === 'due' || lap.kind === 'not_ridden' || unscored) && (
         <VisuallyHidden>{i18next.t(look.title)}</VisuallyHidden>
       )}
     </span>

@@ -154,6 +154,35 @@ export type Verdict =
     }
   | { readonly kind: 'problem'; readonly message: string };
 
+/** The reason on every section of a card the desk couldn't read (#207), as the store has it. */
+export const UNREAD_REASON = 'UNREAD';
+
+/**
+ * Why a card can't be taken for this rider, day and lap, or null if it can: an unknown rider,
+ * one who didn't start, a day or lap their class doesn't ride, or a card already in. A card in as
+ * one the desk couldn't read (#207) can be: it's replaced.
+ */
+export function identityProblem(
+  id: Identity,
+  riders: readonly DeskRider[],
+  cards: readonly CardRow[],
+): string | null {
+  const rider = riders.find((r) => r.number === id.number);
+  if (!rider) return i18next.t('scan.notListed', { number: id.number });
+  if (rider.status === 'dns') return i18next.t('scan.dns', { number: id.number });
+  const ride = rider.rides[id.day];
+  if (!ride) return i18next.t('scan.notThatDay', { number: id.number, day: id.day });
+  if (id.lap < 1 || id.lap > ride.laps) {
+    return i18next.t('scan.laps', { number: id.number, laps: ride.laps, day: id.day });
+  }
+  if (
+    cards.some((c) => c.number === id.number && c.day === id.day && c.lap === id.lap && !c.unread)
+  ) {
+    return i18next.t('scan.alreadyIn', { number: id.number, lap: id.lap });
+  }
+  return null;
+}
+
 /** The reason given for a section the card has no row for. */
 export const NO_ROW = 'NO_ROW';
 
@@ -170,29 +199,10 @@ export function verdict(
   cards: readonly CardRow[],
   profile: Pick<CardProfile, 'trust'> & Partial<Pick<CardProfile, 'rows'>>,
 ): Verdict {
-  const rider = riders.find((r) => r.number === id.number);
-  if (!rider)
-    return { kind: 'problem', message: i18next.t('scan.notListed', { number: id.number }) };
-  if (rider.status === 'dns')
-    return { kind: 'problem', message: i18next.t('scan.dns', { number: id.number }) };
-  const ride = rider.rides[id.day];
-  if (!ride)
-    return {
-      kind: 'problem',
-      message: i18next.t('scan.notThatDay', { number: id.number, day: id.day }),
-    };
-  if (id.lap < 1 || id.lap > ride.laps) {
-    return {
-      kind: 'problem',
-      message: i18next.t('scan.laps', { number: id.number, laps: ride.laps, day: id.day }),
-    };
-  }
-  if (cards.some((c) => c.number === id.number && c.day === id.day && c.lap === id.lap)) {
-    return {
-      kind: 'problem',
-      message: i18next.t('scan.alreadyIn', { number: id.number, lap: id.lap }),
-    };
-  }
+  const problem = identityProblem(id, riders, cards);
+  if (problem !== null) return { kind: 'problem', message: problem };
+  const ride = riders.find((r) => r.number === id.number)?.rides[id.day];
+  if (!ride) return { kind: 'problem', message: '' };
   const active = card.rows.slice(0, ride.sections);
   const extraRows = card.rows
     .slice(ride.sections)

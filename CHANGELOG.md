@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.8.4](https://github.com/offdarecord/tScore/compare/v0.8.3...v0.8.4) (2026-12-03)
+
+
+### Added
+
+* a camera and mat step in the pre-event check ([#219](https://github.com/offdarecord/tScore/issues/219)) ([2408cbf](https://github.com/offdarecord/tScore/commit/2408cbf2e8fec7deb8a982a890704bfa67eff788))
+* ask to save event setup changes before leaving the page ([#221](https://github.com/offdarecord/tScore/issues/221)) ([b043477](https://github.com/offdarecord/tScore/commit/b04347784370ba192ae598f37dc7539e2c18318b))
+* keep the photos the scan desk couldn't read ([#215](https://github.com/offdarecord/tScore/issues/215)) ([b68ed54](https://github.com/offdarecord/tScore/commit/b68ed5417584675274b0ded84b5c117ffc6e43c6))
+* send a card the desk can't read to the review queue, and say when one is there ([#220](https://github.com/offdarecord/tScore/issues/220)) ([567d779](https://github.com/offdarecord/tScore/commit/567d779bb0ab7104f0fa1dba1298e0307aa1a8d2))
+* warn when the card isn't on the black mat ([#218](https://github.com/offdarecord/tScore/issues/218)) ([18a06a1](https://github.com/offdarecord/tScore/commit/18a06a1b0edfd801f419d62d6414e5b85fd2a5c2))
+
+
+### Fixed
+
+* find grey columns, read only a card type's own rows, and read small cards at full resolution ([#223](https://github.com/offdarecord/tScore/issues/223)) ([fe77fd6](https://github.com/offdarecord/tScore/commit/fe77fd6694a0783aae5d82b8a009b58a88e813e6))
+* refuse a scan with two cards in view, or a label that isn't on the card read ([#216](https://github.com/offdarecord/tScore/issues/216)) ([412a9e9](https://github.com/offdarecord/tScore/commit/412a9e99ac04dd84d16b59e403caf493a1dbb88b))
+* save a still card when one row flickers, by combining frames row by row ([#212](https://github.com/offdarecord/tScore/issues/212)) ([7524d31](https://github.com/offdarecord/tScore/commit/7524d31f5a370b67501f145dc894c9cf9946b5f0))
+* show how many cards are waiting in the review queue ([#214](https://github.com/offdarecord/tScore/issues/214)) ([22c8460](https://github.com/offdarecord/tScore/commit/22c8460a7c13e23e87a1842d19ce9c86368d05a6))
+* warn when the camera can't find a card type by itself ([#217](https://github.com/offdarecord/tScore/issues/217)) ([c96c10d](https://github.com/offdarecord/tScore/commit/c96c10dfdd2c8b4ee533b8510d989d9dc70970e8))
+
 ## [0.8.3](https://github.com/offdarecord/tScore/compare/v0.8.2...v0.8.3) (2026-12-02)
 
 

@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import i18next from '../i18n';
+import { cantFindItself, NotSelfFinding } from './NotSelfFinding';
 import { ShareCardDialog } from './ShareCardDialog';
 import { BackButton } from '../BackButton';
 
@@ -84,7 +85,7 @@ export function CardTypes({
         <Title order={3} size="h4" id="card-types-built-in" mb="sm">
           {i18next.t('cardTypes.builtIn')}
         </Title>
-        <CardTable cards={builtIn} />
+        <CardTable cards={builtIn} onSetUp={onPhoto} />
       </section>
 
       <Paper
@@ -106,7 +107,7 @@ export function CardTypes({
         {list && imported.length === 0 ? (
           <Text>{i18next.t('cardTypes.noneImported')}</Text>
         ) : (
-          <CardTable cards={imported} onShare={setSharing} />
+          <CardTable cards={imported} onShare={setSharing} onSetUp={onPhoto} />
         )}
       </Paper>
 
@@ -144,6 +145,8 @@ export function CardTypes({
 function CardTable(props: {
   cards: readonly CardProfileInfo[];
   onShare?: (card: CardProfileInfo) => void;
+  /** Set a card type up again from one photo, when the camera can't find it by itself (#204). */
+  onSetUp: () => void;
 }) {
   if (props.cards.length === 0) return null;
   return (
@@ -164,7 +167,12 @@ function CardTable(props: {
       <Table.Tbody>
         {props.cards.map(({ profile, builtIn }) => (
           <Table.Tr key={profile.id}>
-            <Table.Td>{profile.name}</Table.Td>
+            <Table.Td>
+              {profile.name}
+              {cantFindItself(profile) && (
+                <NotSelfFinding name={profile.name} onSetUp={props.onSetUp} />
+              )}
+            </Table.Td>
             <Table.Td>{profile.rows}</Table.Td>
             <Table.Td>
               {i18next.t(profile.trust === 'trusted' ? 'cardTypes.trusted' : 'cardTypes.assisted')}

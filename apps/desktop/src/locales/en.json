@@ -1040,6 +1040,9 @@
   },
   "cardTypes": {
     "title": "Card types",
+    "cantFindItself": "The camera can't find this card type by itself. Set it up again from a blank card.",
+    "setUpAgain": "Set it up again",
+    "setUpAgainNamed": "Set it up again: {{name}}",
     "intro": "The scorecards tScore can read. A club's own card type can be imported from a .tscore-card file, and shared so a later tScore release builds it in.",
     "builtIn": "Built into tScore",
     "imported": "Imported on this laptop",
@@ -1629,7 +1632,8 @@
       "NO_ROWS": "tScore found the black column but couldn't count the card's rows from the photo. Teach a card has opened with what it found: check each step.",
       "NO_SCORES": "tScore found the card's rows but not its score boxes. Teach a card has opened with the rows filled in: set the score boxes on step 4."
     },
-    "backToScanDesk": "Scan desk"
+    "backToScanDesk": "Scan desk",
+    "backToSetup": "Event setup"
   },
   "setupPhoto": {
     "save": "Save this photo…",

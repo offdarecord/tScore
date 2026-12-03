@@ -99,6 +99,13 @@ const api: TscoreApi = {
     ipcRenderer.on(IPC.updateStatusChanged, relay);
     return () => void ipcRenderer.removeListener(IPC.updateStatusChanged, relay);
   },
+  setUnsaved: call(IPC.setUnsaved),
+  closeWindow: call(IPC.closeWindow),
+  onCloseRequested: (listener) => {
+    const relay = () => listener();
+    ipcRenderer.on(IPC.closeRequested, relay);
+    return () => void ipcRenderer.removeListener(IPC.closeRequested, relay);
+  },
 };
 
 contextBridge.exposeInMainWorld('tscore', api);

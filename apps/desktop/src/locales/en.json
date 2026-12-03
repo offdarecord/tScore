@@ -1611,5 +1611,13 @@
     "save": "Save the report…",
     "saved": "Saved the report: {{file}}",
     "close": "Close"
+  },
+  "unsaved": {
+    "title": "Save your changes to {{screen}}?",
+    "body": "You've changed something on this page that isn't saved yet.",
+    "save": "Save",
+    "dontSave": "Don't save",
+    "keepEditing": "Keep editing",
+    "changes": "Unsaved changes"
   }
 }

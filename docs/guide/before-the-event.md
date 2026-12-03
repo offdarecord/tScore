@@ -41,6 +41,12 @@ show those riders' surnames as an initial (see
 Choose **Create event** (or **Save changes**). If something is missing, a red box lists each
 problem, and the box concerned is marked.
 
+Changes are kept only when you save. While there are changes not saved yet, **Unsaved changes**
+shows beside the button. If you leave the page (another screen in the side menu, **← All
+events**, or closing tScore), tScore asks first: **Save** saves and goes on, **Don't save**
+throws the changes away, and **Keep editing** (or Esc) stays with everything as typed. If
+something isn't right yet, **Save** stays on the page and shows what to fix.
+
 ### Sections and officials
 
 Optional. Under **Sections and officials**, give each section a short name or place ("Creek bed")

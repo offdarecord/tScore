@@ -112,6 +112,12 @@ export const IPC = {
   checkForUpdates: 'updates:check',
   /** Main → renderer: the update status changed. */
   updateStatusChanged: 'updates:changed',
+  /** A screen has unsaved changes, so closing the window asks first (#152). */
+  setUnsaved: 'window:set-unsaved',
+  /** Close the desk window after the unsaved-changes question was answered. */
+  closeWindow: 'window:close',
+  /** Main → renderer: the window is being closed while a screen has unsaved changes. */
+  closeRequested: 'window:close-requested',
 } as const;
 
 /** One lap on the Progress grid. */
@@ -889,4 +895,10 @@ export interface TscoreApi {
   checkForUpdates(): Promise<UpdateStatus>;
   /** Calls back whenever the update status changes. Returns a function that stops it. */
   onUpdateStatus(listener: (status: UpdateStatus) => void): () => void;
+  /** Whether a screen has unsaved changes: closing the window then asks first (#152). */
+  setUnsaved(unsaved: boolean): Promise<void>;
+  /** Close the window, the unsaved-changes question answered. */
+  closeWindow(): Promise<void>;
+  /** Calls back when the window is closed with unsaved changes. Returns a function that stops it. */
+  onCloseRequested(listener: () => void): () => void;
 }

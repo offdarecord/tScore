@@ -18,6 +18,10 @@ Read cards with a USB document camera pointing down at a matte black mat.
    again (for example after straightening it).
 5. Lift the card off, and put the next one on.
 
+If the cards keep coming out small in the picture, the Scan desk suggests moving the camera closer
+or zooming in. tScore reads a small card again from the camera's full picture, but a card that
+fills more of the picture reads its holes more surely.
+
 A correction punched as every value except the right one is read as that value. tScore never
 guesses: anything unclear goes to a person. A card already in, an unknown rider or a lap the
 class doesn't ride is refused with the reason; use **Manual entry** for those.

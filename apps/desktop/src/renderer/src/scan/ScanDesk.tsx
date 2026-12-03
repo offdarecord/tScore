@@ -13,9 +13,11 @@ import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
 import {
   CORNER_ORDER,
   readLabel,
+  smallInFrame,
   syntheticCard,
   type CardCorners,
   type CardReading,
+  type FrameBox,
   type RgbaImage,
 } from '@tscore/vision';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -47,6 +49,11 @@ let unknownOffered = false;
 const EVERY_MS = 250;
 /** Frames are read at most this wide, which keeps each read well under the interval. */
 const READ_WIDTH = 1280;
+/**
+ * Cards read small in the frame this many frames running (about three seconds) suggest moving
+ * the camera closer (#206).
+ */
+const SMALL_FRAMES = 12;
 
 type Source =
   | { kind: 'camera'; deviceId: string }
@@ -173,6 +180,10 @@ export function ScanDesk({
   const [unknownCard, setUnknownCard] = useState(false);
   // A card type added on this laptop whose run of confirmed cards earned the offer to trust it.
   const [trustOffer, setTrustOffer] = useState<DeskReader | null>(null);
+  /** Cards keep reading small in the picture: suggest moving the camera closer (#206). */
+  const [smallCard, setSmallCard] = useState(false);
+  const smallRun = useRef(0);
+  const smallOffered = useRef(false);
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
@@ -242,8 +253,15 @@ export function ScanDesk({
     };
   }, [source]);
 
-  /** The current frame, scaled to READ_WIDTH. */
-  const grab = useCallback((): { frame: RgbaImage; canvas: HTMLCanvasElement } | null => {
+  /**
+   * The current frame, scaled to READ_WIDTH, and (from a camera with more pixels) a way to cut
+   * part of it from the camera's full-resolution picture (#206).
+   */
+  const grab = useCallback((): {
+    frame: RgbaImage;
+    canvas: HTMLCanvasElement;
+    full?: (box: FrameBox) => RgbaImage | null;
+  } | null => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
@@ -262,7 +280,29 @@ export function ScanDesk({
     canvas.height = Math.round(v.videoHeight * scale);
     ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    return { frame: { width: data.width, height: data.height, data: data.data }, canvas };
+    const frame = { width: data.width, height: data.height, data: data.data };
+    if (scale >= 1) return { frame, canvas };
+    const full = (box: FrameBox): RgbaImage | null => {
+      const part = document.createElement('canvas');
+      part.width = Math.round(box.width / scale);
+      part.height = Math.round(box.height / scale);
+      const c = part.getContext('2d', { willReadFrequently: true });
+      if (!c || !part.width || !part.height) return null;
+      c.drawImage(
+        v,
+        box.x / scale,
+        box.y / scale,
+        part.width,
+        part.height,
+        0,
+        0,
+        part.width,
+        part.height,
+      );
+      const d = c.getImageData(0, 0, part.width, part.height);
+      return { width: d.width, height: d.height, data: d.data };
+    };
+    return { frame, canvas, full };
   }, [source]);
 
   const save = useCallback(async (s: Shown) => {
@@ -382,9 +422,16 @@ export function ScanDesk({
           return;
         }
         const r = got
-          ? readAsAccepted(got.frame, types)
+          ? readAsAccepted(got.frame, types, got.full ? { fullResolution: got.full } : {})
           : ({ ok: false, reason: 'NO_CARD' } as const);
         const card = r.ok ? r.reading.card : null;
+        if (card) {
+          smallRun.current = smallInFrame(card.pose) ? smallRun.current + 1 : 0;
+          if (smallRun.current >= SMALL_FRAMES && !smallOffered.current) {
+            smallOffered.current = true;
+            setSmallCard(true);
+          }
+        }
         if (waitingForLift.current) {
           if (!card) {
             waitingForLift.current = false;
@@ -605,6 +652,17 @@ export function ScanDesk({
               </Button>
             </Group>
           </Stack>
+        </Alert>
+      )}
+      {smallCard && (
+        <Alert
+          color="blue"
+          title={t('scan.smallTitle')}
+          withCloseButton
+          closeButtonLabel={t('errorAlert.close')}
+          onClose={() => setSmallCard(false)}
+        >
+          <Text size="sm">{t('scan.smallBody')}</Text>
         </Alert>
       )}
       {trustOffer && (

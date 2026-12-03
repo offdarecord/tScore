@@ -17,6 +17,7 @@ import {
   type CardReading,
   type GreyImage,
   type ReaderProfile,
+  type ReadOptions,
   type ReadResult,
   type RgbaImage,
 } from '@tscore/vision';
@@ -146,9 +147,16 @@ export function selfFinding(types: readonly DeskReader[]): DeskReader[] {
   return types.filter((t) => t.profile.locator === 'black-column');
 }
 
-/** Read a frame as each card type found by its black column, and keep the best fit. */
-export function readAsAccepted(frame: RgbaImage, types: readonly DeskReader[]): TypedResult {
-  return pick(selfFinding(types), (type) => readCard(frame, type.reader, type.reference));
+/**
+ * Read a frame as each card type found by its black column, and keep the best fit. `options`:
+ * the full-resolution picture, for a card small in the frame (#206).
+ */
+export function readAsAccepted(
+  frame: RgbaImage,
+  types: readonly DeskReader[],
+  options: ReadOptions = {},
+): TypedResult {
+  return pick(selfFinding(types), (type) => readCard(frame, type.reader, type.reference, options));
 }
 
 /** Read a card from the corners the desk marked, as each card type that can be, and keep the best. */

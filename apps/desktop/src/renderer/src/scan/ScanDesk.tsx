@@ -461,11 +461,13 @@ export function ScanDesk({
           );
           return;
         }
-        if (!gate.current.push(r.reading.card)) {
+        // The card's frames combined row by row once it has lain still (#209).
+        const steady = gate.current.push(r.reading.card);
+        if (!steady) {
           setStatus(i18next.t('scan.reading'));
           return;
         }
-        if (got) take(r.reading, got);
+        if (got) take({ ...r.reading, card: steady }, got);
       } finally {
         busy.current = false;
       }

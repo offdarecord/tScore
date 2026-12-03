@@ -76,6 +76,11 @@ export interface SyntheticCard {
    * picture from the grid's bottom, and its rows' heights by about twice that. Unset: square on.
    */
   readonly lean?: number;
+  /**
+   * What the card lies on, as red, green and blue at a point of the picture (in pixels), seen
+   * round the card and through its holes (#205). Unset: the black mat.
+   */
+  readonly background?: (x: number, y: number) => readonly [number, number, number];
 }
 
 /**
@@ -302,7 +307,10 @@ export function syntheticCard(
         const v = (dx * right.x + dy * right.y) / W / scale;
         const tint: { value: Tint | null } = { value: null };
         const g = scale > 0 ? cardAt(u, v, card, profile, paper, tint) : MAT;
-        for (let ch = 0; ch < 3; ch++) sum[ch] = (sum[ch] ?? 0) + g * (tint.value?.[ch] ?? 1);
+        const under = g === MAT && card.background ? card.background(x + ox, y + oy) : null;
+        for (let ch = 0; ch < 3; ch++) {
+          sum[ch] = (sum[ch] ?? 0) + (under ? (under[ch] ?? 0) : g * (tint.value?.[ch] ?? 1));
+        }
       }
       const light = 1 - shade * (x / width) * 0.6 - shade * (y / height) * 0.4;
       const grain = (rand() - 0.5) * 2 * noise;

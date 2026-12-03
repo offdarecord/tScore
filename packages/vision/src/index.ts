@@ -56,6 +56,7 @@ export {
   type BlankLayoutProblem,
   type BlankLayoutResult,
 } from './layout.js';
+export { emptyMat, matAround, type MatCheck, type ViewSide } from './mat.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,

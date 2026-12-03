@@ -5,7 +5,10 @@ hand in their cards, enter each one. The screens under **On the day** are for th
 
 ## Scan desk
 
-Read cards with a USB document camera pointing down at a matte black mat.
+Read cards with a USB document camera pointing down at a matte black mat. tScore reads a hole as
+the mat showing through, so the area round each card must be the dark mat: on a light, coloured or
+patterned surface, or with part of the view off a small mat, the desk says **Put the card on the
+black mat**.
 
 1. On **Scan desk**, choose the camera. tScore remembers it on this laptop.
 2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment.

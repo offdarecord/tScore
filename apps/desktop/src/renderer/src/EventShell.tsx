@@ -3,7 +3,7 @@ import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from './i18n';
 import type { EntryListFile, OpenEvent } from '../../shared/ipc';
-import { ManualEntry } from './cards/ManualEntry';
+import { ManualEntry, type CardToEnter } from './cards/ManualEntry';
 import { MissingCardTypes } from './cards/MissingCardTypes';
 import { PreEventCheck } from './check/PreEventCheck';
 import { OnCourse } from './course/OnCourse';
@@ -29,7 +29,8 @@ export type EventPage =
   | { readonly name: 'check' }
   | { readonly name: 'labels' }
   | { readonly name: 'scan' }
-  | { readonly name: 'manual' }
+  /** card: open one on Manual entry, as the Review queue does for a card not read (#207). */
+  | { readonly name: 'manual'; readonly card?: CardToEnter }
   | { readonly name: 'review' }
   | { readonly name: 'progress' }
   | { readonly name: 'course' }
@@ -242,12 +243,19 @@ export function EventMain(props: Props) {
 }
 
 function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props) {
-  if (page.name === 'manual') return <ManualEntry event={event} />;
+  if (page.name === 'manual') {
+    return <ManualEntry event={event} {...(page.card && { open: page.card })} />;
+  }
   if (page.name === 'scan') {
     return <ScanDesk event={event} {...(onSetUpCard && { onSetUpCard })} />;
   }
   if (page.name === 'review') {
-    return <ReviewQueue event={event} onManualEntry={() => onNavigate({ name: 'manual' })} />;
+    return (
+      <ReviewQueue
+        event={event}
+        onManualEntry={(card) => onNavigate(card ? { name: 'manual', card } : { name: 'manual' })}
+      />
+    );
   }
   if (page.name === 'labels') return <CardLabels event={event} />;
   if (page.name === 'check') {

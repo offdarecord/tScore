@@ -1,7 +1,8 @@
 /**
  * Report a problem (ADR 0012): one zip to send the maintainers, made offline. It holds the
  * diagnostic logs (rider numbers, never names) and a short note of the versions. The card setup
- * photos (#193) go in only when the person ticks the box: a photo can show a rider's name.
+ * photos (#193) and the scan desk's unread frames (#203) go in only when the person ticks the
+ * box: a photo can show a rider's name.
  *
  * Kept free of Electron so it can be tested with plain Node; the app passes in its folders.
  */
@@ -19,6 +20,11 @@ export interface ProblemReportParts {
   readonly logs: string;
   /** The card setup photos and their JSON, when the person chose to include them. */
   readonly setupPhotos?: readonly { readonly name: string; readonly path: string }[];
+  /**
+   * The open event's frames the scan desk couldn't read (#203) and their JSON, when the person
+   * chose to include card photos.
+   */
+  readonly unreadCards?: readonly { readonly name: string; readonly path: string }[];
 }
 
 /** The file name a report is offered under, by the date, e.g. `tScore problem report 2026-12-02.zip`. */
@@ -44,6 +50,13 @@ export function packProblemReport(parts: ProblemReportParts): Uint8Array {
     files[`card-setup/${f.name}`] = [
       readFileSync(f.path),
       { level: f.name.endsWith('.png') ? 0 : 6 },
+    ];
+  }
+  for (const f of parts.unreadCards ?? []) {
+    // JPEGs are compressed already.
+    files[`unread-cards/${f.name}`] = [
+      readFileSync(f.path),
+      { level: f.name.endsWith('.jpg') ? 0 : 6 },
     ];
   }
   return zipSync(files, { level: 6 });

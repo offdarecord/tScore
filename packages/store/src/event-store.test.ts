@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { computeResults, DEFAULT_SCORING, type EntryInput, type EventInput } from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NewerFileError, SetupError, StoreError } from './errors.js';
-import { EVENT_FILE, EventStore } from './event-store.js';
+import { EVENT_FILE, EventStore, UNREAD_REASON } from './event-store.js';
 import { SCHEMA_VERSION } from './migrations.js';
 import { SETUP, tempFolder, testContext } from './test-support.js';
 
@@ -625,6 +625,61 @@ describe('the review queue', () => {
     store.correctScore({ number: 1, day: 1, lap: 1, section: 4, value: 0, source: 'review' });
     expect(store.reviewCards()).toEqual([]);
     expect(store.cardLog()[0]?.scores).toEqual([0, 1, 1, 0]);
+  });
+});
+
+describe('a card the scan desk could not read (#207)', () => {
+  const unread = {
+    number: 1,
+    day: 1,
+    lap: 1,
+    scores: [null, null, null, null],
+    source: 'scan' as const,
+    reasons: Array(4).fill(UNREAD_REASON),
+    imagePath: 'cards/1-1-1-a.jpg',
+  };
+
+  it('is in, unscored, and waits in the review queue until its scores are typed', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(unread);
+    expect(store.isUnreadCard(1, 1, 1)).toBe(true);
+    expect(store.cardLog()[0]).toMatchObject({ unread: true, scores: [null, null, null, null] });
+    expect(store.reviewCards()).toMatchObject([
+      { number: 1, imagePath: 'cards/1-1-1-a.jpg', sections: Array(4).fill(expect.anything()) },
+    ]);
+    store.amendCard({ number: 1, day: 1, lap: 1, scores: [0, 1, 2, 3], source: 'amend' });
+    expect(store.isUnreadCard(1, 1, 1)).toBe(false);
+    expect(store.cardLog()[0]).not.toHaveProperty('unread');
+    expect(store.reviewCards()).toEqual([]);
+  });
+
+  it('is replaced by the card scanned again and read, with its photo and card type', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(unread);
+    store.rescanCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, null, 2, 3],
+      source: 'scan',
+      confidence: [0.9, 0.1, 0.8, 0.9],
+      reasons: [null, 'LOW_CONF', null, null],
+      imagePath: 'cards/1-1-1-b.jpg',
+      cardProfile: 'regional-16',
+    });
+    expect(store.cardLog()[0]).toMatchObject({
+      scores: [0, null, 2, 3],
+      cardProfile: 'regional-16',
+    });
+    expect(store.reviewCards()).toMatchObject([
+      { imagePath: 'cards/1-1-1-b.jpg', sections: [{ section: 2, reason: 'LOW_CONF' }] },
+    ]);
+    // The old versions are kept.
+    expect(store.scoreHistory(1, 1, 1, 1)).toHaveLength(2);
+    // A card already read is never replaced: the usual duplicate rule.
+    expect(code(() => store.rescanCard({ ...unread }))).toBe('STORE_DUPLICATE_CARD');
   });
 });
 

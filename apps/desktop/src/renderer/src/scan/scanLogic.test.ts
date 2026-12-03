@@ -1,8 +1,25 @@
 import { cardProfile, checkCardProfile, type CardProfile } from '@tscore/core';
-import { readCard, REGIONAL_16, syntheticCard, type CardReading } from '@tscore/vision';
+import {
+  readCard,
+  REGIONAL_16,
+  syntheticCard,
+  type CardReading,
+  type RgbaImage,
+} from '@tscore/vision';
 import { describe, expect, it } from 'vitest';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
-import { fromLabel, nextLap, NO_ROW, readingKey, SteadyGate, verdict } from './scanLogic';
+import {
+  fromLabel,
+  identityProblem,
+  nextLap,
+  NO_ROW,
+  readingKey,
+  somethingOnMat,
+  SteadyGate,
+  UNREAD_FRAMES,
+  UnreadWatch,
+  verdict,
+} from './scanLogic';
 
 // Invented riders only.
 
@@ -183,6 +200,62 @@ describe('a card read with another number of rows than its type (#186)', () => {
       expect(v.scores[15]).toBeNull();
       expect(v.reasons[15]).toBe(NO_ROW);
     }
+  });
+});
+
+describe('a card there but not read (#203)', () => {
+  const mat = (card: boolean): RgbaImage => {
+    const width = 320;
+    const height = 180;
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const light = card && x >= 130 && x < 175 && y >= 30 && y < 155;
+        const g = light ? 240 : 26;
+        data.set([g, g, g, 255], (y * width + x) * 4);
+      }
+    }
+    return { width, height, data };
+  };
+
+  it('tells an empty mat from one with a card on it', () => {
+    expect(somethingOnMat(mat(false))).toBe(false);
+    expect(somethingOnMat(mat(true))).toBe(true);
+    const drawn = syntheticCard({ punches: ten(0), width: 600, height: 860, columnWidth: 34 });
+    expect(somethingOnMat(drawn)).toBe(true);
+  });
+
+  it('keeps one frame once a card has lain there unread for a while, until the mat is empty', () => {
+    const watch = new UnreadWatch();
+    const kept = () => Array.from({ length: 20 }, () => watch.push(true, false)).filter(Boolean);
+    expect(kept()).toHaveLength(1);
+    expect(watch.run).toBe(20);
+    expect(watch.push(true, true)).toBe(false);
+    expect(kept()).toHaveLength(0);
+    watch.push(false, false);
+    expect(kept()).toHaveLength(1);
+  });
+
+  it('waits the full run before keeping one', () => {
+    const watch = new UnreadWatch();
+    for (let i = 1; i < UNREAD_FRAMES; i++) expect(watch.push(true, false)).toBe(false);
+    expect(watch.push(true, false)).toBe(true);
+  });
+});
+
+describe('a card the desk couldn’t read, in the review queue (#207)', () => {
+  const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
+
+  it('is replaced by a reading of the same card, never refused as already in', () => {
+    const unread: CardRow = { ...card(1), scores: Array(10).fill(null), unread: true };
+    expect(identityProblem(id, [rider], [unread])).toBeNull();
+    expect(verdict(reading(ten(1)), id, [rider], [unread], REGIONAL).kind).toBe('save');
+    expect(identityProblem(id, [rider], [card(1)])).toContain('already in');
+  });
+
+  it('refuses a rider not listed or a lap not ridden', () => {
+    expect(identityProblem({ ...id, number: 99 }, [rider], [])).not.toBeNull();
+    expect(identityProblem({ ...id, lap: 4 }, [rider], [])).not.toBeNull();
   });
 });
 

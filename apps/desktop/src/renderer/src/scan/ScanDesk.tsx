@@ -12,7 +12,10 @@ import {
 import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
 import {
   checkFrame,
+  cornersFromPose,
   CORNER_ORDER,
+  matAround,
+  readLabel,
   smallInFrame,
   syntheticCard,
   type CardCorners,
@@ -34,9 +37,22 @@ import {
   readCornersAsAccepted,
   selfFinding,
   type DeskReader,
+  type Tried,
   type TypedReading,
 } from './deskCardTypes';
-import { fromLabel, nextLap, SteadyGate, verdict, type Identity, type Verdict } from './scanLogic';
+import {
+  fromLabel,
+  identityProblem,
+  nextLap,
+  somethingOnMat,
+  SteadyGate,
+  UNREAD_REASON,
+  UnreadWatch,
+  verdict,
+  type Identity,
+  type Unread,
+  type Verdict,
+} from './scanLogic';
 
 /**
  * A card that shows a black column but matches no accepted card type, this many frames running
@@ -66,6 +82,12 @@ interface Still {
   readonly frame: RgbaImage;
   readonly canvas: HTMLCanvasElement;
   readonly image: string;
+}
+
+/** A card the desk couldn't read and whose label didn't read: offered to the Review queue (#207). */
+interface Unreadable {
+  /** The frame, as a JPEG. */
+  readonly jpeg: Uint8Array;
 }
 
 interface Shown {
@@ -176,6 +198,11 @@ export function ScanDesk({
   const video = useRef<HTMLVideoElement>(null);
   const practice = useRef<RgbaImage | null>(null);
   const gate = useRef(new SteadyGate());
+  // A card lying there that the reader can't place: its frame is kept once (#203).
+  const unread = useRef(new UnreadWatch());
+  // Such a card with no label read: offered to the Review queue for a rider typed (#207).
+  const [unreadable, setUnreadable] = useState<Unreadable | null>(null);
+  const riderInput = useRef<HTMLInputElement>(null);
   // Frames running that showed a card no accepted type matches, and the offer to set it up.
   const unknownRun = useRef(0);
   const [unknownCard, setUnknownCard] = useState(false);
@@ -188,6 +215,9 @@ export function ScanDesk({
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
+  // Frames running whose card wasn't on the black mat (#205), and whether to say so.
+  const offMatRun = useRef(0);
+  const [offMat, setOffMat] = useState(false);
   // "One card at a time" has been said (and beeped) for the cards in view now (#202).
   const oneCardSaid = useRef(false);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
@@ -357,11 +387,115 @@ export function ScanDesk({
     setStatus(i18next.t('scan.lift'));
   }, []);
 
+  /**
+   * A card the desk couldn't read goes to the Review queue for this rider, day and lap (#207),
+   * with its photo, flagged to be entered by hand. Results stay provisional until it is.
+   */
+  const sendUnread = useCallback(async (id: Identity, jpeg: Uint8Array) => {
+    const current = deskRef.current;
+    if (!current || saving.current) return;
+    const problem = identityProblem(id, current.riders, current.cards);
+    const sections = current.riders.find((r) => r.number === id.number)?.rides[id.day]?.sections;
+    if (problem !== null || !sections) {
+      setStatus(problem ?? '');
+      beep(false);
+      return;
+    }
+    saving.current = true;
+    let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
+    try {
+      r = await window.tscore.saveScan({
+        number: id.number,
+        day: id.day,
+        lap: id.lap,
+        scores: Array.from({ length: sections }, () => null),
+        confidence: Array.from({ length: sections }, () => null),
+        reasons: Array.from({ length: sections }, () => UNREAD_REASON),
+        image: jpeg,
+      });
+    } finally {
+      saving.current = false;
+    }
+    if (!r.ok) {
+      setError(r.error);
+      beep(false);
+      return;
+    }
+    setDesk(r.value);
+    setUnreadable(null);
+    setQuery('');
+    setPicked(null);
+    setLast(i18next.t('scan.sentUnread', { number: id.number, lap: id.lap }));
+    beep(false);
+  }, []);
+
+  /** Send the card not read to the Review queue for the rider typed (#207). */
+  function sendTyped() {
+    const current = deskRef.current;
+    const n = Number(typedRef.current);
+    const rider = current?.riders.find((x) => x.number === n);
+    if (!current || !rider || !unreadable) return;
+    const day = current.days.length > 1 ? todayDay(current) : 1;
+    void sendUnread(
+      { number: n, day, lap: nextLap(rider, day, current.cards), from: 'typed' },
+      unreadable.jpeg,
+    );
+  }
+
+  /**
+   * Keep the frame of a card the desk couldn't read (#203), at the size it was read, with a
+   * full-resolution frame from the camera when it's bigger, and what the desk knew about it.
+   */
+  const keepUnread = useCallback(
+    (got: { frame: RgbaImage; canvas: HTMLCanvasElement }, reason: Unread, tried: Tried) => {
+      const label = readLabel(got.frame);
+      let full: HTMLCanvasElement | null = null;
+      const v = video.current;
+      if (source?.kind === 'camera' && v && v.videoWidth > got.frame.width) {
+        full = document.createElement('canvas');
+        full.width = v.videoWidth;
+        full.height = v.videoHeight;
+        full.getContext('2d')?.drawImage(v, 0, 0);
+      }
+      const camera =
+        source?.kind === 'camera'
+          ? (cameras.find((c) => c.deviceId === source.deviceId)?.label ?? null)
+          : null;
+      const jpeg = (c: HTMLCanvasElement) =>
+        new Promise<Uint8Array | null>((done) =>
+          c.toBlob(
+            (b) => (b ? void b.arrayBuffer().then((a) => done(new Uint8Array(a))) : done(null)),
+            'image/jpeg',
+            0.9,
+          ),
+        );
+      void (async () => {
+        const [small, big] = await Promise.all([jpeg(got.canvas), full ? jpeg(full) : null]);
+        if (!small) return;
+        await window.tscore.keepUnreadCard(small, big, {
+          reason,
+          tried,
+          label,
+          camera,
+          resolution: { width: got.frame.width, height: got.frame.height },
+          fullResolution: full && big ? { width: full.width, height: full.height } : null,
+        });
+        // Its label read: it goes to the Review queue to be entered by hand (#207). If not,
+        // the desk offers to send it for a rider typed.
+        const id = fromLabel(label, event.setup.event.code);
+        if (id) await sendUnread(id, small);
+        else setUnreadable({ jpeg: small });
+      })();
+    },
+    [source, cameras, event.setup.event.code, sendUnread],
+  );
+
   /** A card read (found by itself, or from its corners): who it's for, then save or show it. */
   const take = useCallback(
     ({ card, type }: TypedReading, got: { frame: RgbaImage; canvas: HTMLCanvasElement }) => {
       const current = deskRef.current;
       if (!current) return;
+      setUnreadable(null);
       // One card at a time (#202): another card in view, two labels, or a label not on this
       // card, and nothing is read, so a reading never takes another card's identity.
       const framed = checkFrame(got.frame, card, type.profile);
@@ -439,6 +573,17 @@ export function ScanDesk({
           ? readAsAccepted(got.frame, types, got.full ? { fullResolution: got.full } : {})
           : ({ ok: false, reason: 'NO_CARD' } as const);
         const card = r.ok ? r.reading.card : null;
+        // The area round the card must be the dark, even mat (#205): said after a few frames
+        // running, so a passing hand doesn't make it flicker.
+        if (got) {
+          const c = r.ok ? cornersFromPose(r.reading.card.pose, r.reading.type.profile) : null;
+          const mat = matAround(
+            got.frame,
+            c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft],
+          );
+          offMatRun.current = mat.onMat ? 0 : offMatRun.current + 1;
+          setOffMat(offMatRun.current >= 3);
+        }
         if (card) {
           smallRun.current = smallInFrame(card.pose) ? smallRun.current + 1 : 0;
           if (smallRun.current >= SMALL_FRAMES && !smallOffered.current) {
@@ -450,6 +595,7 @@ export function ScanDesk({
           if (!card) {
             waitingForLift.current = false;
             gate.current.reset();
+            unread.current.reset();
             setStatus(i18next.t('scan.placeNext'));
           }
           return;
@@ -459,6 +605,11 @@ export function ScanDesk({
         if (unknownRun.current >= UNKNOWN_FRAMES && onSetUpCard && !unknownOffered) {
           unknownOffered = true;
           setUnknownCard(true);
+        }
+        // A card there that can't be read: keep its frame, once (#203).
+        const there = !r.ok && (r.reason !== 'NO_CARD' || (!!got && somethingOnMat(got.frame)));
+        if (unread.current.push(r.ok || there, r.ok) && got && !r.ok) {
+          keepUnread(got, r.reason, r.tried ?? []);
         }
         if (!r.ok) {
           oneCardSaid.current = false;
@@ -472,7 +623,10 @@ export function ScanDesk({
                   ? i18next.t('scan.tooSmall')
                   : r.reason === 'UNSURE'
                     ? i18next.t('scan.unsure')
-                    : i18next.t('scan.place'),
+                    : // Something on the mat the reader can't place (#211): not an empty mat.
+                      there
+                      ? i18next.t('scan.cardThere')
+                      : i18next.t('scan.place'),
           );
           return;
         }
@@ -488,7 +642,7 @@ export function ScanDesk({
       }
     }, EVERY_MS);
     return () => clearInterval(timer);
-  }, [source, grab, take, types, cornersOnly, onSetUpCard]);
+  }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread]);
 
   // Enter sends a card that needs a look to review; Esc reads it again.
   useEffect(() => {
@@ -781,6 +935,13 @@ export function ScanDesk({
           <Text role="status" fz="xl" fw={700}>
             {status}
           </Text>
+          {offMat && (
+            <Alert color="yellow" role="alert">
+              <Text fz="lg" fw={700}>
+                {t('scan.offMat')}
+              </Text>
+            </Alert>
+          )}
           {corners && source && !still && (
             <Group>
               <Button variant="default" onClick={markCorners}>
@@ -792,6 +953,7 @@ export function ScanDesk({
             </Group>
           )}
           <RiderPicker
+            ref={riderInput}
             label={t('scan.noLabelRider')}
             placeholder={t('scan.riderPlaceholder')}
             riders={desk?.riders}
@@ -807,6 +969,36 @@ export function ScanDesk({
             }}
             maw={420}
           />
+          {unreadable && (
+            <Paper
+              withBorder
+              radius="md"
+              p="md"
+              component="section"
+              aria-label={t('scan.unreadTitle')}
+            >
+              <Stack gap="xs" align="flex-start">
+                <Text fw={700}>{t('scan.unreadTitle')}</Text>
+                <Text size="sm">{t('scan.unreadBody')}</Text>
+                <Group gap="xs">
+                  <Button
+                    variant="default"
+                    onClick={() => {
+                      riderInput.current?.focus();
+                    }}
+                  >
+                    {t('scan.typeRider')}
+                  </Button>
+                  <Button disabled={!typed} onClick={sendTyped}>
+                    {t('scan.sendUnread')}
+                  </Button>
+                  <Button variant="subtle" color="gray" onClick={() => setUnreadable(null)}>
+                    {t('scan.notNow')}
+                  </Button>
+                </Group>
+              </Stack>
+            </Paper>
+          )}
           {shown && (
             <Paper
               withBorder

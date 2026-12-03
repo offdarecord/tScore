@@ -14,6 +14,7 @@ import {
 import { TRUST_RUN, type CardProfile, type MarkingStyle } from '@tscore/core';
 import {
   CELL_MM,
+  matAround,
   practiceCard,
   profileFromBlank,
   readBlankLayout,
@@ -66,6 +67,8 @@ export function CardFromPhoto(props: {
   const { t } = useTranslation();
   const [status, setStatus] = useState('');
   const [problem, setProblem] = useState<BlankLayoutProblem | null>(null);
+  // Not on the black mat (#205): too light to use the photo, or only said.
+  const [offMat, setOffMat] = useState<'refused' | 'warned' | null>(null);
   const [found, setFound] = useState<Found | null>(null);
   const [name, setName] = useState('');
   const [scores, setScores] = useState<(number | string)[]>([]);
@@ -90,6 +93,7 @@ export function CardFromPhoto(props: {
   function picture(frame: RgbaImage, drawn: boolean, camera: string | null) {
     setError(null);
     setProblem(null);
+    setOffMat(null);
     setPhoto(null);
     setFound(null);
     setStatus(t('photo.reading'));
@@ -99,6 +103,17 @@ export function CardFromPhoto(props: {
       const r = readBlankLayout(frame);
       // Every photo read is kept, whether the reading worked or not (#193).
       const kept = keepSetupPhoto(frame, setupReading(frame, drawn, camera, r));
+      // The area round the card must be the dark mat (#205). Too light, and the blank card's
+      // picture would be spoiled: take it again.
+      const c = r.ok ? r.layout.corners : r.found.corners;
+      const mat = matAround(frame, c ? [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft] : null);
+      if (mat.light) {
+        setStatus('');
+        setOffMat('refused');
+        void kept.then((name) => n === taken.current && setPhoto(name));
+        return;
+      }
+      if (!mat.onMat) setOffMat('warned');
       if (r.ok) {
         const l = r.layout;
         setFound({ frame, drawn, layout: l, url: greyUrl(l.straight) });
@@ -215,6 +230,13 @@ export function CardFromPhoto(props: {
             onStatus={say}
           />
         </Paper>
+      )}
+      {offMat && (
+        <Alert color="yellow" role="alert">
+          {t('scan.offMat')}
+          {offMat === 'refused' && ` ${t('photo.offMatAgain')}`}
+          {offMat === 'refused' && photo && <SaveSetupPhoto name={photo} />}
+        </Alert>
       )}
       {problem && (
         <Alert color="yellow" role="alert">

@@ -37,8 +37,12 @@ export interface TypedReading {
   readonly type: DeskReader;
 }
 
+/** Each card type tried on a frame, with its result: `ok` or the reason (#203). */
+export type Tried = readonly { readonly cardType: string; readonly result: string }[];
+
 export type TypedResult =
-  { readonly ok: true; readonly reading: TypedReading } | Extract<ReadResult, { ok: false }>;
+  | { readonly ok: true; readonly reading: TypedReading }
+  | (Extract<ReadResult, { ok: false }> & { readonly tried?: Tried });
 
 /**
  * The desk's view of a card type. A type taught or imported on a laptop is assisted (unless the
@@ -127,13 +131,15 @@ function pick(types: readonly DeskReader[], read: (type: DeskReader) => ReadResu
   );
   const best = chooseReading(readings);
   if (best) return { ok: true, reading: best };
-  let worst: TypedResult = { ok: false, reason: 'NO_CARD' };
+  let worst: Extract<ReadResult, { ok: false }>['reason'] = 'NO_CARD';
   for (const { result } of results) {
-    if (!result.ok && RANK[result.reason] > RANK[worst.ok ? 'NO_CARD' : worst.reason]) {
-      worst = result;
-    }
+    if (!result.ok && RANK[result.reason] > RANK[worst]) worst = result.reason;
   }
-  return worst;
+  const tried = results.map(({ result, type }) => ({
+    cardType: type.profile.id,
+    result: result.ok ? 'ok' : result.reason,
+  }));
+  return { ok: false, reason: worst, tried };
 }
 
 /** The card types a card can be found by itself with: those with a black section column. */

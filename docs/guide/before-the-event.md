@@ -174,3 +174,8 @@ checks:
 
 Each item is ticked, marked **Look at this** or **Fix this**, with a button to the screen that
 fixes it. Choose **Check again** after fixing.
+
+**Camera and mat**: clear the mat, choose the document camera and choose **Look at the empty
+mat**. The dark mat should fill the camera's whole view, as tScore reads a hole as the mat
+showing through. If part of the view sees past the mat, tScore says which side: use a larger
+mat, or move the camera lower.

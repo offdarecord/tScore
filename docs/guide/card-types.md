@@ -53,7 +53,9 @@ boxes are on each row, and the card's shape. It takes a minute.
    offers this, once, when it sees a card with a black column that the event's card types don't
    fit.)
 2. Lay a blank card on the black mat, header at the top, and choose **Take a picture of the blank
-   card**.
+   card**. If the area round the card isn't the dark mat, tScore says **Put the card on the black
+   mat**; on a light table or paper it doesn't use the photo, as a light background spoils the
+   blank card's picture.
 3. tScore shows the card with what it found drawn on it (the rows in blue, a red circle on each
    score box, each box's score above it) and a line such as _15 sections · scores 0 1 | 2 3 5 ·
    punched. Is this right?_ Check it against the card:

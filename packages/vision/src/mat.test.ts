@@ -1,0 +1,115 @@
+import { readFileSync } from 'node:fs';
+import type { CardProfile } from '@tscore/core';
+import { describe, expect, it } from 'vitest';
+import type { RgbaImage } from './image.js';
+import { emptyMat, matAround } from './mat.js';
+import { readCard, type Point } from './reader.js';
+import { syntheticCard, type SyntheticCard } from './synthetic.js';
+import { cornersFromPose } from './teach.js';
+
+// Synthetic frames only: invented scores, drawn in code (#205).
+
+const REGIONAL = JSON.parse(
+  readFileSync(new URL('../../../presets/card-profiles/regional-16.json', import.meta.url), 'utf8'),
+) as CardProfile;
+const scores = [0, 1, 2, 3, 5, 0, 0, 1, 5, 3, 2, 0, 1, 0, 0, 2];
+
+type Rgb = readonly [number, number, number];
+const BACKGROUNDS: Record<string, (x: number, y: number) => Rgb> = {
+  'a white table': () => [215, 212, 205],
+  'a wooden table': (x) => [165 + 15 * Math.sin(x / 9), 120 + 10 * Math.sin(x / 9), 80],
+  'a red placemat': () => [185, 40, 45],
+  'a patterned cloth': (x, y) =>
+    (Math.floor(x / 24) + Math.floor(y / 24)) % 2 ? [30, 30, 34] : [150, 150, 140],
+  'a dark blue cloth': () => [25, 40, 110],
+};
+
+/** A background by name. */
+function bg(name: string): (x: number, y: number) => Rgb {
+  const b = BACKGROUNDS[name];
+  if (!b) throw new Error(`no background ${name}`);
+  return b;
+}
+
+function frameOf(extra: Partial<SyntheticCard> = {}): RgbaImage {
+  return syntheticCard({ punches: scores.map((s) => [s]), ...extra });
+}
+
+/** The card's outline as the desk places it: from where the reader found its grid. */
+function outline(frame: RgbaImage): readonly Point[] | null {
+  const r = readCard(frame);
+  if (!r.ok) return null;
+  const c = cornersFromPose(r.card.pose, REGIONAL);
+  return c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft];
+}
+
+describe('the card on the black mat (#205)', () => {
+  it.each([
+    {},
+    { angle: 12, at: { x: 0.4, y: 0.5 } },
+    { shade: 0.5, paper: 200, noise: 18, seed: 7, angle: -6 },
+    { lean: 0.004, angle: 3, noise: 6, seed: 5 },
+    { columnWidth: 34, width: 1280, height: 720, at: { x: 0.6, y: 0.55 } },
+  ])('never warns for a card on the black mat: %o', (placed) => {
+    const frame = frameOf(placed);
+    const around = outline(frame);
+    expect(around).not.toBeNull();
+    expect(matAround(frame, around)).toMatchObject({ onMat: true, light: false });
+    // Nor when the card isn't found: the edge of the view is mat.
+    expect(matAround(frame, null)).toMatchObject({ onMat: true, light: false });
+  });
+
+  it.each(Object.keys(BACKGROUNDS))('warns for a card on %s', (name) => {
+    const frame = frameOf({ background: bg(name), angle: 4 });
+    const around = outline(frame);
+    // Read or not, the area round it isn't the mat.
+    expect(matAround(frame, around).onMat).toBe(false);
+    expect(matAround(frame, null).onMat).toBe(false);
+  });
+
+  it('finds a light background too light to set up a card type on, and a dark one not', () => {
+    const light = frameOf({ background: bg('a white table') });
+    expect(matAround(light, outline(light)).light).toBe(true);
+    const wood = frameOf({ background: bg('a wooden table') });
+    expect(matAround(wood, outline(wood)).light).toBe(true);
+    const blue = frameOf({ background: bg('a dark blue cloth') });
+    expect(matAround(blue, outline(blue)).light).toBe(false);
+  });
+
+  it('warns when a card lies on a small mat, with the table round it in view', () => {
+    // The mat covers the middle of the view only.
+    const frame = frameOf({
+      background: (x, y) =>
+        x > 150 && x < 570 && y > 60 && y < 900 ? [22, 22, 22] : [200, 190, 175],
+    });
+    expect(matAround(frame, outline(frame)).onMat).toBe(false);
+  });
+});
+
+/** The camera's view of the empty mat: `mat` says where the mat is. */
+function emptyView(mat: (x: number, y: number) => boolean, noise = 0): RgbaImage {
+  const width = 1280;
+  const height = 720;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const grain = noise * Math.sin(x * 12.9898 + y * 78.233);
+      const v: Rgb = mat(x, y) ? [24, 24, 26] : [190, 170, 140];
+      data.set([v[0] + grain, v[1] + grain, v[2] + grain, 255], (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+}
+
+describe('the empty mat, before the event (#205)', () => {
+  it('is fine when the mat fills the view', () => {
+    expect(emptyMat(emptyView(() => true, 8))).toMatchObject({ onMat: true, short: [] });
+  });
+
+  it('says which side of the view sees past the mat', () => {
+    const r = emptyMat(emptyView((x) => x < 1150));
+    expect(r.onMat).toBe(false);
+    expect(r.short).toEqual(['right']);
+    expect(emptyMat(emptyView((x, y) => y > 60 && x > 90)).short).toEqual(['top', 'left']);
+  });
+});

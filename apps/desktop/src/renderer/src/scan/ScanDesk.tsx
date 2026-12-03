@@ -12,7 +12,9 @@ import {
 import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
 import {
   checkFrame,
+  cornersFromPose,
   CORNER_ORDER,
+  matAround,
   readLabel,
   smallInFrame,
   syntheticCard,
@@ -201,6 +203,9 @@ export function ScanDesk({
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
+  // Frames running whose card wasn't on the black mat (#205), and whether to say so.
+  const offMatRun = useRef(0);
+  const [offMat, setOffMat] = useState(false);
   // "One card at a time" has been said (and beeped) for the cards in view now (#202).
   const oneCardSaid = useRef(false);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
@@ -495,6 +500,17 @@ export function ScanDesk({
           ? readAsAccepted(got.frame, types, got.full ? { fullResolution: got.full } : {})
           : ({ ok: false, reason: 'NO_CARD' } as const);
         const card = r.ok ? r.reading.card : null;
+        // The area round the card must be the dark, even mat (#205): said after a few frames
+        // running, so a passing hand doesn't make it flicker.
+        if (got) {
+          const c = r.ok ? cornersFromPose(r.reading.card.pose, r.reading.type.profile) : null;
+          const mat = matAround(
+            got.frame,
+            c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft],
+          );
+          offMatRun.current = mat.onMat ? 0 : offMatRun.current + 1;
+          setOffMat(offMatRun.current >= 3);
+        }
         if (card) {
           smallRun.current = smallInFrame(card.pose) ? smallRun.current + 1 : 0;
           if (smallRun.current >= SMALL_FRAMES && !smallOffered.current) {
@@ -843,6 +859,13 @@ export function ScanDesk({
           <Text role="status" fz="xl" fw={700}>
             {status}
           </Text>
+          {offMat && (
+            <Alert color="yellow" role="alert">
+              <Text fz="lg" fw={700}>
+                {t('scan.offMat')}
+              </Text>
+            </Alert>
+          )}
           {corners && source && !still && (
             <Group>
               <Button variant="default" onClick={markCorners}>

@@ -2,6 +2,7 @@ import { Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { useCallback, useEffect, useState } from 'react';
 import type { AppError, CheckItem, OpenEvent, PreEventCheck as Check } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { CameraAndMat } from './CameraAndMat';
 import i18next from '../i18n';
 
 const LOOK = {
@@ -153,12 +154,10 @@ export function PreEventCheck(props: {
                 {i18next.t('check.again')}
               </Button>
             </Group>
-            <Text size="sm" c="dimmed">
-              {i18next.t('check.camera')}
-            </Text>
           </Stack>
         </Paper>
       )}
+      {check && <CameraAndMat />}
     </Stack>
   );
 }

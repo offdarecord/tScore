@@ -22,6 +22,12 @@ than one: the Scan desk reads each card as the type it fits (see
 A taught or imported card type is read against its own blank card, and a person confirms every
 card read with it, as the **You confirm every card** label says.
 
+The Scan desk finds cards by their black column. A card type set up another way (for example
+by marking its corners, as some taught card types were) is never tried by the
+desk, so its cards may be read as a different type. Event setup and Card types say so beside
+it: _"The camera can't find this card type by itself."_ Choose **Set it up again** and take one
+photo of a blank card (see [Add a card type from one photo](#add-a-card-type-from-one-photo)).
+
 The event file names its card types but doesn't hold them. If you move an event to another
 laptop, import its taught or imported card types there too. Until you do, tScore says which one
 is missing and its cards are typed in on Manual entry (see

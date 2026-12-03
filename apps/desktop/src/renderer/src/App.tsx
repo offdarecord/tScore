@@ -191,7 +191,11 @@ function Shell() {
         {screen.kind === 'cardFromPhoto' && (
           <CardFromPhoto
             onBack={() => setScreen(screen.back ?? { kind: 'cardTypes' })}
-            {...(screen.back?.kind === 'event' && { backTo: t('photo.backToScanDesk') })}
+            {...(screen.back?.kind === 'event' && {
+              backTo: t(
+                screen.back.page.name === 'setup' ? 'photo.backToSetup' : 'photo.backToScanDesk',
+              ),
+            })}
             onTeach={(start) =>
               setScreen({ kind: 'teachCard', start, ...(screen.back && { back: screen.back }) })
             }

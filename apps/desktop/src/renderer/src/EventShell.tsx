@@ -271,6 +271,7 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props
           if (r.ok) onChange(r.value);
           return r;
         }}
+        {...(onSetUpCard && { onSetUpCard })}
       />
       <LogosCard event={event} />
       <BackupCard event={event} />

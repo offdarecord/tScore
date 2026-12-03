@@ -148,7 +148,9 @@ describe('the scan desk', () => {
   });
 });
 
-describe('a card read with its own number of rows (#186)', () => {
+describe('a card read with another number of rows than its type (#186)', () => {
+  // The reader reads a card only with its type's own row count (#210); a reading of another
+  // count is made here by reading the 15-row card as a 15-row type.
   const fifteenRows = (sections: number) => {
     const r = readCard(
       syntheticCard(
@@ -160,6 +162,7 @@ describe('a card read with its own number of rows (#186)', () => {
         },
         { ...REGIONAL_16, rows: 15 },
       ),
+      { ...REGIONAL_16, rows: 15 },
     );
     if (!r.ok) throw new Error(r.reason);
     expect(r.card.rows).toHaveLength(15);

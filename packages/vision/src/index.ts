@@ -18,8 +18,16 @@ export {
   type CardCorners,
   type CornerName,
 } from './corners.js';
+export { cardOutline, checkFrame, otherCardInView, type FrameCheck } from './frame-checks.js';
 export { toGrey, type Channel, type GreyImage, type RgbaImage } from './image.js';
-export { parseLabel, readLabel, type LabelId } from './label.js';
+export {
+  findLabels,
+  locateLabel,
+  parseLabel,
+  readLabel,
+  type FoundLabel,
+  type LabelId,
+} from './label.js';
 export {
   MIN_MARGIN,
   PUNCH_THRESHOLD,

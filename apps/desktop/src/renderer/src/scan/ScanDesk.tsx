@@ -11,8 +11,8 @@ import {
 } from '@mantine/core';
 import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
 import {
+  checkFrame,
   CORNER_ORDER,
-  readLabel,
   syntheticCard,
   type CardCorners,
   type CardReading,
@@ -176,6 +176,8 @@ export function ScanDesk({
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
+  // "One card at a time" has been said (and beeped) for the cards in view now (#202).
+  const oneCardSaid = useRef(false);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
   const saving = useRef(false);
   const deskRef = useRef<CardDesk | null>(null);
@@ -319,8 +321,19 @@ export function ScanDesk({
     ({ card, type }: TypedReading, got: { frame: RgbaImage; canvas: HTMLCanvasElement }) => {
       const current = deskRef.current;
       if (!current) return;
-      const label = readLabel(got.frame, card.pose);
-      let id = fromLabel(label, event.setup.event.code);
+      // One card at a time (#202): another card in view, two labels, or a label not on this
+      // card, and nothing is read, so a reading never takes another card's identity.
+      const framed = checkFrame(got.frame, card, type.profile);
+      if (!framed.ok) {
+        setShown(null);
+        setStatus(i18next.t('scan.oneCard'));
+        gate.current.reset();
+        if (!oneCardSaid.current) beep(false);
+        oneCardSaid.current = true;
+        return;
+      }
+      oneCardSaid.current = false;
+      let id = fromLabel(framed.label, event.setup.event.code);
       if (!id) {
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
@@ -400,6 +413,7 @@ export function ScanDesk({
           setUnknownCard(true);
         }
         if (!r.ok) {
+          oneCardSaid.current = false;
           gate.current.push(null);
           setStatus(
             r.reason === 'CARD_CUT_OFF'

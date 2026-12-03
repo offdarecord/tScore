@@ -8,7 +8,9 @@ hand in their cards, enter each one. The screens under **On the day** are for th
 Read cards with a USB document camera pointing down at a matte black mat.
 
 1. On **Scan desk**, choose the camera. tScore remembers it on this laptop.
-2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment.
+2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment. Keep other
+   cards out of the camera's view: with two cards, or two labels, in view, tScore says **One card
+   at a time** and reads neither, so a card is never saved under another card's label.
 3. tScore reads the card. A card with a printed label is matched to the rider by the label's
    QR code. For a card with no label, find the rider first: type their number or part of their
    name, as on the Riders screen, and pick them from the list. The lap is the next one not in yet.

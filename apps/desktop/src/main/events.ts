@@ -37,6 +37,7 @@ import {
   SERIES_DIR,
   SetupError,
   StoreError,
+  UNREAD_REASON,
   UnreadCards,
   unreadReadingOf,
   type EventStore,
@@ -233,6 +234,7 @@ function reviewItems(store: EventStore): ReviewItem[] {
           ? { id: c.cardProfile, name: c.cardProfile }
           : null,
       scoreValues: type?.scoreValues ?? values,
+      unread: c.sections.every((s) => s.reason === UNREAD_REASON),
     };
   });
 }
@@ -908,7 +910,9 @@ export const eventHandlers = {
       const name = `${scan.number}-${scan.day}-${scan.lap}-${stampNow}.jpg`;
       const imagePath = `cards/${name}`;
       writeFileSync(join(store.folder, 'cards', name), image);
-      store.recordCard({
+      // A card in as one the desk couldn't read is replaced by this scan (#207).
+      const rescan = store.isUnreadCard(scan.number, scan.day, scan.lap);
+      (rescan ? store.rescanCard.bind(store) : store.recordCard.bind(store))({
         number: scan.number,
         day: scan.day,
         lap: scan.lap,
@@ -920,12 +924,15 @@ export const eventHandlers = {
         ...(cardType !== undefined && { cardProfile: cardType }),
       });
       const undecided = scan.scores.filter((s) => s === null).length;
-      log.info('card scanned', {
+      const unread =
+        scan.scores.length > 0 && words(scan.reasons).every((r) => r === UNREAD_REASON);
+      log.info(unread ? 'card not read: sent to review' : 'card scanned', {
         eventId: store.eventId,
         number: scan.number,
         day: scan.day,
         lap: scan.lap,
         undecided,
+        ...(rescan && { replaced: 'unread' }),
       });
       return cardDesk(store);
     });

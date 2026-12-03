@@ -92,12 +92,25 @@ interface Where {
   readonly lap: number;
 }
 
+/** A card to open on Manual entry: one the scan desk couldn't read, with its photo (#207). */
+export interface CardToEnter extends Where {
+  /** The card's photo, relative to the event folder. */
+  readonly imagePath: string | null;
+}
+
 /**
  * Manual entry: type a card in by hand when it won't scan, there's no camera, or the desk would
  * rather type. Keyboard first: number, Enter, scores, Enter. Also where earlier cards are edited
  * and where the rare penalties are added (agreed with the scorer, 24 Nov).
  */
-export function ManualEntry({ event }: { readonly event: OpenEvent }) {
+export function ManualEntry({
+  event,
+  open,
+}: {
+  readonly event: OpenEvent;
+  /** Open this card for typing in, with its photo (#207). */
+  readonly open?: CardToEnter;
+}) {
   const { t } = useTranslation();
   const [desk, setDesk] = useState<CardDesk | null>(null);
   const [query, setQuery] = useState('');
@@ -114,10 +127,8 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
   const [cardTypeId, setCardTypeId] = useState<string | null>(null);
   const riderRef = useRef<HTMLInputElement>(null);
   const scoresRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    void window.tscore.cardDesk().then((r) => (r.ok ? setDesk(r.value) : setError(r.error)));
-  }, [event]);
+  // The photo of the card opened from the Review queue (#207), while it's being typed in.
+  const [photo, setPhoto] = useState<{ where: Where; url: string } | null>(null);
 
   const rider = desk?.riders.find((r) => r.number === sel) ?? null;
   const rides = rider?.rides[day];
@@ -168,8 +179,8 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
     setTimeout(() => scoresRef.current?.focus(), 0);
   }
 
-  function edit(c: CardRow) {
-    const r = desk?.riders.find((x) => x.number === c.number);
+  function edit(c: CardRow, d = desk) {
+    const r = d?.riders.find((x) => x.number === c.number);
     if (!r) return;
     setEditing({ number: c.number, day: c.day, lap: c.lap });
     setSel(c.number);
@@ -177,14 +188,36 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
     setDay(c.day);
     setLap(c.lap);
     // A scanned card is edited as the card type it was read as.
-    const type = desk?.cardTypes.find((x) => x.id === c.cardType);
+    const type = d?.cardTypes.find((x) => x.id === c.cardType);
     if (type) setCardTypeId(type.id);
     const values = type?.scoreValues ?? scoreValues;
-    setText(c.scores.map((s) => s ?? '?').join(singleDigitScores(values) ? '' : ' '));
+    // A card the desk couldn't read has no scores yet: typed from scratch (#207).
+    setText(
+      c.unread ? '' : c.scores.map((s) => s ?? '?').join(singleDigitScores(values) ? '' : ' '),
+    );
     setFlash('');
     setError(null);
     setTimeout(() => scoresRef.current?.focus(), 0);
   }
+
+  // The cards; then the card asked for, opened for typing in with its photo (#207).
+  useEffect(() => {
+    void window.tscore.cardDesk().then((r) => {
+      if (!r.ok) return setError(r.error);
+      setDesk(r.value);
+      if (!open) return;
+      const c = r.value.cards.find(
+        (x) => x.number === open.number && x.day === open.day && x.lap === open.lap,
+      );
+      if (c) edit(c, r.value);
+      if (open.imagePath) {
+        void window.tscore.cardImage(open.imagePath).then((p) => {
+          if (p.ok) setPhoto({ where: open, url: p.value });
+        });
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `edit` changes every render
+  }, [event, open]);
 
   async function save() {
     if (!rider || !typed.complete) return;
@@ -261,6 +294,19 @@ export function ManualEntry({ event }: { readonly event: OpenEvent }) {
               <Alert color="blue" role="status">
                 {t('manual.editing', { number: editing.number, lap: editing.lap })}
               </Alert>
+            )}
+            {editing && photo && sameCard(photo.where, editing) && (
+              <img
+                src={photo.url}
+                alt={t('review.photoAlt', { number: editing.number })}
+                style={{
+                  maxWidth: 360,
+                  maxHeight: 300,
+                  objectFit: 'contain',
+                  background: '#000',
+                  borderRadius: 8,
+                }}
+              />
             )}
 
             <Group align="flex-start" gap="md" wrap="wrap">
@@ -763,3 +809,6 @@ function PenaltyList(props: {
     </Stack>
   );
 }
+
+const sameCard = (a: Where, b: Where) =>
+  a.number === b.number && a.day === b.day && a.lap === b.lap;

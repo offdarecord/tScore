@@ -41,9 +41,11 @@ import {
 } from './deskCardTypes';
 import {
   fromLabel,
+  identityProblem,
   nextLap,
   somethingOnMat,
   SteadyGate,
+  UNREAD_REASON,
   UnreadWatch,
   verdict,
   type Identity,
@@ -79,6 +81,12 @@ interface Still {
   readonly frame: RgbaImage;
   readonly canvas: HTMLCanvasElement;
   readonly image: string;
+}
+
+/** A card the desk couldn't read and whose label didn't read: offered to the Review queue (#207). */
+interface Unreadable {
+  /** The frame, as a JPEG. */
+  readonly jpeg: Uint8Array;
 }
 
 interface Shown {
@@ -191,6 +199,9 @@ export function ScanDesk({
   const gate = useRef(new SteadyGate());
   // A card lying there that the reader can't place: its frame is kept once (#203).
   const unread = useRef(new UnreadWatch());
+  // Such a card with no label read: offered to the Review queue for a rider typed (#207).
+  const [unreadable, setUnreadable] = useState<Unreadable | null>(null);
+  const riderInput = useRef<HTMLInputElement>(null);
   // Frames running that showed a card no accepted type matches, and the offer to set it up.
   const unknownRun = useRef(0);
   const [unknownCard, setUnknownCard] = useState(false);
@@ -376,6 +387,61 @@ export function ScanDesk({
   }, []);
 
   /**
+   * A card the desk couldn't read goes to the Review queue for this rider, day and lap (#207),
+   * with its photo, flagged to be entered by hand. Results stay provisional until it is.
+   */
+  const sendUnread = useCallback(async (id: Identity, jpeg: Uint8Array) => {
+    const current = deskRef.current;
+    if (!current || saving.current) return;
+    const problem = identityProblem(id, current.riders, current.cards);
+    const sections = current.riders.find((r) => r.number === id.number)?.rides[id.day]?.sections;
+    if (problem !== null || !sections) {
+      setStatus(problem ?? '');
+      beep(false);
+      return;
+    }
+    saving.current = true;
+    let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
+    try {
+      r = await window.tscore.saveScan({
+        number: id.number,
+        day: id.day,
+        lap: id.lap,
+        scores: Array.from({ length: sections }, () => null),
+        confidence: Array.from({ length: sections }, () => null),
+        reasons: Array.from({ length: sections }, () => UNREAD_REASON),
+        image: jpeg,
+      });
+    } finally {
+      saving.current = false;
+    }
+    if (!r.ok) {
+      setError(r.error);
+      beep(false);
+      return;
+    }
+    setDesk(r.value);
+    setUnreadable(null);
+    setQuery('');
+    setPicked(null);
+    setLast(i18next.t('scan.sentUnread', { number: id.number, lap: id.lap }));
+    beep(false);
+  }, []);
+
+  /** Send the card not read to the Review queue for the rider typed (#207). */
+  function sendTyped() {
+    const current = deskRef.current;
+    const n = Number(typedRef.current);
+    const rider = current?.riders.find((x) => x.number === n);
+    if (!current || !rider || !unreadable) return;
+    const day = current.days.length > 1 ? todayDay(current) : 1;
+    void sendUnread(
+      { number: n, day, lap: nextLap(rider, day, current.cards), from: 'typed' },
+      unreadable.jpeg,
+    );
+  }
+
+  /**
    * Keep the frame of a card the desk couldn't read (#203), at the size it was read, with a
    * full-resolution frame from the camera when it's bigger, and what the desk knew about it.
    */
@@ -413,9 +479,14 @@ export function ScanDesk({
           resolution: { width: got.frame.width, height: got.frame.height },
           fullResolution: full && big ? { width: full.width, height: full.height } : null,
         });
+        // Its label read: it goes to the Review queue to be entered by hand (#207). If not,
+        // the desk offers to send it for a rider typed.
+        const id = fromLabel(label, event.setup.event.code);
+        if (id) await sendUnread(id, small);
+        else setUnreadable({ jpeg: small });
       })();
     },
-    [source, cameras],
+    [source, cameras, event.setup.event.code, sendUnread],
   );
 
   /** A card read (found by itself, or from its corners): who it's for, then save or show it. */
@@ -423,6 +494,7 @@ export function ScanDesk({
     ({ card, type }: TypedReading, got: { frame: RgbaImage; canvas: HTMLCanvasElement }) => {
       const current = deskRef.current;
       if (!current) return;
+      setUnreadable(null);
       // One card at a time (#202): another card in view, two labels, or a label not on this
       // card, and nothing is read, so a reading never takes another card's identity.
       const framed = checkFrame(got.frame, card, type.profile);
@@ -550,7 +622,10 @@ export function ScanDesk({
                   ? i18next.t('scan.tooSmall')
                   : r.reason === 'UNSURE'
                     ? i18next.t('scan.unsure')
-                    : i18next.t('scan.place'),
+                    : // Something on the mat the reader can't place (#211): not an empty mat.
+                      there
+                      ? i18next.t('scan.cardThere')
+                      : i18next.t('scan.place'),
           );
           return;
         }
@@ -877,6 +952,7 @@ export function ScanDesk({
             </Group>
           )}
           <RiderPicker
+            ref={riderInput}
             label={t('scan.noLabelRider')}
             placeholder={t('scan.riderPlaceholder')}
             riders={desk?.riders}
@@ -892,6 +968,36 @@ export function ScanDesk({
             }}
             maw={420}
           />
+          {unreadable && (
+            <Paper
+              withBorder
+              radius="md"
+              p="md"
+              component="section"
+              aria-label={t('scan.unreadTitle')}
+            >
+              <Stack gap="xs" align="flex-start">
+                <Text fw={700}>{t('scan.unreadTitle')}</Text>
+                <Text size="sm">{t('scan.unreadBody')}</Text>
+                <Group gap="xs">
+                  <Button
+                    variant="default"
+                    onClick={() => {
+                      riderInput.current?.focus();
+                    }}
+                  >
+                    {t('scan.typeRider')}
+                  </Button>
+                  <Button disabled={!typed} onClick={sendTyped}>
+                    {t('scan.sendUnread')}
+                  </Button>
+                  <Button variant="subtle" color="gray" onClick={() => setUnreadable(null)}>
+                    {t('scan.notNow')}
+                  </Button>
+                </Group>
+              </Stack>
+            </Paper>
+          )}
           {shown && (
             <Paper
               withBorder

@@ -1,9 +1,13 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { qrMatrix, qrPayload } from '@tscore/core';
+import { syntheticCard } from '@tscore/vision';
+import type { TscoreApi } from '../src/shared/ipc';
 import { launchApp, type Launched } from './app';
 
-// A card the scan desk can't read (#203). Invented riders only; every picture is drawn by the
+// A card the scan desk can't read: its photo kept (#203), and sent to the Review queue (#207). Invented riders only; every picture is drawn by the
 // test: no real cards.
 
 let run: Launched;
@@ -19,6 +23,32 @@ test.afterEach(async () => {
 });
 
 const nav = () => window.getByRole('navigation', { name: 'Event' });
+const lastCard = () => window.getByRole('log', { name: 'Last card' });
+
+async function accessible(when: string) {
+  await window.mouse.move(700, 20);
+  await window.waitForTimeout(300);
+  const axe = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+    when,
+  ).toEqual([]);
+}
+
+/** Rider 7's label for day 1, lap 1, as printed. */
+const label = () => qrMatrix(qrPayload('ECT', 7, 1, 1));
+
+/** How many sections rider 7 rides on day 1. */
+async function sections(): Promise<number> {
+  return window.evaluate(async () => {
+    const r = await (window as unknown as { tscore: TscoreApi }).tscore.cardDesk();
+    if (!r.ok) throw new Error(r.error.message);
+    return r.value.riders.find((x) => x.number === 7)?.rides[1]?.sections ?? 0;
+  });
+}
 const DATE = '2027-02-06';
 const eventFolder = () => join(run.eventsDir, `${DATE} ECT`);
 const unreadDir = () => join(eventFolder(), 'cards', 'unread');
@@ -48,26 +78,60 @@ async function deskWithOneRider() {
   await expect(window.getByText('1 rider imported.')).toBeVisible();
 }
 
-/**
- * A pretend camera showing the dark mat, with a plain white card on it (no black column, so the
- * reader can't place it) while `window.__card` is true.
- */
-async function fakeCamera() {
+/** A frame drawn by the test: RGBA pixels. */
+interface Frame {
+  readonly width: number;
+  readonly height: number;
+  readonly data: Uint8Array | Uint8ClampedArray;
+}
+
+/** The dark mat, maybe with a plain white card on it, and maybe a label's QR on the card. */
+function matFrame(card: boolean, qr?: readonly (readonly boolean[])[]): Frame {
+  const width = 640;
+  const height = 900;
+  const data = new Uint8Array(width * height * 4);
+  const grey = (x: number, y: number) => {
+    if (!card || x < 200 || x >= 440 || y < 100 || y >= 820) return 26;
+    if (qr) {
+      const m = 6;
+      const qx = Math.floor((x - 230) / m);
+      const qy = Math.floor((y - 130) / m);
+      if (qr[qy]?.[qx]) return 20;
+    }
+    return 240;
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const g = grey(x, y);
+      data.set([g, g, g, 255], (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+}
+
+/** Show a frame on the pretend camera, until the next. */
+async function show(frame: Frame) {
+  await window.evaluate(
+    ({ width, height, b64 }) => {
+      const bytes = Uint8ClampedArray.from(atob(b64), (c) => c.charCodeAt(0));
+      (window as unknown as { __frame: ImageData }).__frame = new ImageData(bytes, width, height);
+    },
+    { width: frame.width, height: frame.height, b64: Buffer.from(frame.data).toString('base64') },
+  );
+}
+
+/** A pretend camera, showing the frames the test draws (see `show`). */
+async function fakeCamera(first: Frame) {
+  await show(first);
   await window.evaluate(() => {
-    const w = window as unknown as { __card: boolean };
-    w.__card = true;
+    const w = window as unknown as { __frame: ImageData };
     const canvas = document.createElement('canvas');
-    canvas.width = 1280;
-    canvas.height = 720;
     const ctx = canvas.getContext('2d');
     const paint = () => {
       if (!ctx) return;
-      ctx.fillStyle = '#1a1a1a';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (w.__card) {
-        ctx.fillStyle = '#f4f4f0';
-        ctx.fillRect(560, 110, 180, 500);
-      }
+      canvas.width = w.__frame.width;
+      canvas.height = w.__frame.height;
+      ctx.putImageData(w.__frame, 0, 0);
     };
     paint();
     // A canvas stream only sends a frame when it changes: keep painting.
@@ -85,11 +149,15 @@ async function fakeCamera() {
   });
 }
 
-test('the frame of a card the desk can’t read is kept in the event folder, with a JSON', async () => {
-  await deskWithOneRider();
-  await fakeCamera();
+async function scanDesk(first: Frame) {
+  await fakeCamera(first);
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByLabel('Camera').selectOption('example-camera');
+}
+
+test('the frame of a card the desk can’t read is kept in the event folder, with a JSON', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(true));
 
   // After a couple of seconds of a card lying there unread, its frame is kept: once.
   await expect.poll(unread, { timeout: 10_000 }).toHaveLength(2);
@@ -105,9 +173,108 @@ test('the frame of a card the desk can’t read is kept in the event folder, wit
     tried: [{ cardType: 'regional-16', result: 'NO_CARD' }],
     label: null,
     camera: 'Example document camera',
-    resolution: { width: 1280, height: 720 },
+    resolution: { width: 640, height: 900 },
     file: jpg,
   });
   await window.waitForTimeout(1500);
   expect(unread()).toHaveLength(2);
+});
+
+test('a card whose label reads but whose grid doesn’t goes to the Review queue, entered by hand', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(true, label()));
+  await expect(lastCard()).toContainText(
+    "Rider 7 lap 1: couldn't read the card. Sent to the Review queue",
+    { timeout: 10_000 },
+  );
+
+  // In the Review queue, with its photo, flagged to enter by hand.
+  await nav().getByRole('button', { name: 'Review queue' }).click();
+  const item = window.getByRole('region', {
+    name: /Rider 7 \(Avery Stone\), Trial 3, day 1 lap 1/,
+  });
+  await expect(item).toContainText("Couldn't read: enter by hand");
+  await expect(item.getByRole('img', { name: "Photo of rider 7's card" })).toBeVisible();
+  await accessible('Review queue with a card not read');
+
+  // Progress: in, not scored. Results: provisional.
+  await nav().getByRole('button', { name: 'Progress' }).click();
+  await expect(window.getByTitle(/In, not scored/).first()).toBeVisible();
+  await nav().getByRole('button', { name: 'Results' }).click();
+  await expect(window.getByText('PROVISIONAL').first()).toBeVisible();
+
+  // Opening it goes to Manual entry for that card, with its photo; saving clears it.
+  await nav().getByRole('button', { name: 'Review queue' }).click();
+  await item.getByRole('button', { name: 'Enter by hand' }).click();
+  await expect(window.getByRole('heading', { name: 'Manual entry', level: 2 })).toBeVisible();
+  await expect(window.getByText('Editing an earlier card: rider 7, lap 1.')).toBeVisible();
+  await expect(window.getByRole('img', { name: "Photo of rider 7's card" })).toBeVisible();
+  await accessible('Manual entry for a card not read');
+  const count = await sections();
+  await window.getByLabel(/Scores, section 1 onwards/).fill('1'.repeat(count));
+  await window.keyboard.press('Enter');
+  await expect(window.getByText(/Changed rider 7 lap 1: total now/)).toBeVisible();
+  await nav().getByRole('button', { name: 'Review queue' }).click();
+  await expect(window.getByText('Nothing to review.')).toBeVisible();
+});
+
+test('a card not read is replaced when it’s scanned again and read', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(true, label()));
+  await expect(lastCard()).toContainText("Rider 7 lap 1: couldn't read the card.", {
+    timeout: 10_000,
+  });
+  // Lifted off, then put back flat: read this time, and saved over the item.
+  await show(matFrame(false));
+  await expect(window.getByRole('status').first()).toHaveText(/Place/, { timeout: 5_000 });
+  const count = await sections();
+  await show(
+    syntheticCard({
+      punches: Array.from({ length: count }, () => [2]),
+      label: label(),
+      width: 640,
+      height: 900,
+      columnWidth: 36,
+      angle: 4,
+    }),
+  );
+  await expect(lastCard()).toContainText('Saved rider 7 lap 1:', { timeout: 10_000 });
+  await nav().getByRole('button', { name: 'Review queue' }).click();
+  await expect(window.getByText('Nothing to review.')).toBeVisible();
+});
+
+test('a card with no label read says so, then offers to type the rider number and send it', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(true));
+  // Not "Place a card": the desk says it sees a card it can't read (#211).
+  await expect(window.getByRole('status').first()).toHaveText(
+    "A card is there but it can't be read. Hold it still, flat and square to the camera.",
+    { timeout: 5_000 },
+  );
+  const offer = window.getByRole('region', { name: 'Card not read' });
+  await expect(offer).toBeVisible({ timeout: 10_000 });
+  const send = offer.getByRole('button', { name: 'Send to the review queue' });
+  await expect(send).toBeDisabled();
+  await accessible('Scan desk offering to send a card not read');
+  await offer.getByRole('button', { name: 'Type the rider number' }).click();
+  await expect(window.getByLabel('Rider for a card with no label: number or name')).toBeFocused();
+  await window.keyboard.type('7');
+  await send.click();
+  await expect(lastCard()).toContainText("Rider 7 lap 1: couldn't read the card.");
+  await expect(offer).toHaveCount(0);
+  await nav().getByRole('button', { name: 'Review queue' }).click();
+  await expect(window.getByText("Couldn't read: enter by hand")).toBeVisible();
+});
+
+test('an empty mat still says to place a card, and nothing is kept or offered', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(false));
+  await expect(window.getByRole('status').first()).toHaveText('Place a card on the mat.', {
+    timeout: 5_000,
+  });
+  await window.waitForTimeout(3_000);
+  await expect(window.getByRole('status').first()).toHaveText('Place a card on the mat.');
+  await expect(window.getByRole('region', { name: 'Card not read' })).toHaveCount(0);
+  expect(unread()).toEqual([]);
+  await accessible('Scan desk with an empty mat');
 });

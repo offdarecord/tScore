@@ -3,6 +3,7 @@ import { acceptedCardTypes } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError, OpenEvent, ReviewItem } from '../../../shared/ipc';
+import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
 
 const REASONS: Record<string, 'review.noPunch' | 'review.multiPunch' | 'review.lowConf'> = {
@@ -23,8 +24,11 @@ export function ReviewQueue({
 }: {
   event: OpenEvent;
   scoreValues?: readonly number[];
-  /** Go to Manual entry, for a card that's easier typed in than decided here. */
-  onManualEntry?: () => void;
+  /**
+   * Go to Manual entry, for a card that's easier typed in than decided here: with the card, for
+   * one the scan desk couldn't read (#207).
+   */
+  onManualEntry?: (card?: CardToEnter) => void;
 }) {
   const { t } = useTranslation();
   const [items, setItems] = useState<ReviewItem[] | null>(null);
@@ -52,29 +56,112 @@ export function ReviewQueue({
       {items.length === 0 ? (
         <Text fz="lg">{t('review.nothing')}</Text>
       ) : (
-        items.map((item) => (
-          <ReviewCard
-            key={`${item.number}-${item.day}-${item.lap}`}
-            item={item}
-            values={scoreValues ?? item.scoreValues}
-            showType={acceptedCardTypes(event.setup.event).length > 1}
-            onSaved={(next, words) => {
-              setItems(next);
-              setSaved(words);
-            }}
-            onError={setError}
-          />
-        ))
+        items.map((item) =>
+          item.unread ? (
+            <UnreadCard
+              key={`${item.number}-${item.day}-${item.lap}`}
+              item={item}
+              {...(onManualEntry && { onEnter: onManualEntry })}
+            />
+          ) : (
+            <ReviewCard
+              key={`${item.number}-${item.day}-${item.lap}`}
+              item={item}
+              values={scoreValues ?? item.scoreValues}
+              showType={acceptedCardTypes(event.setup.event).length > 1}
+              onSaved={(next, words) => {
+                setItems(next);
+                setSaved(words);
+              }}
+              onError={setError}
+            />
+          ),
+        )
       )}
       {onManualEntry && (
         <Group gap="sm">
           <Text c="dimmed">{t('review.cantRead')}</Text>
-          <Button variant="default" onClick={onManualEntry}>
+          <Button variant="default" onClick={() => onManualEntry()}>
             {t('review.goManual')}
           </Button>
         </Group>
       )}
     </Stack>
+  );
+}
+
+/** The card's photo, or "No photo." */
+function Photo({ item }: { item: ReviewItem }) {
+  const { t } = useTranslation();
+  const [photo, setPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    if (!item.imagePath) return;
+    void window.tscore.cardImage(item.imagePath).then((r) => r.ok && setPhoto(r.value));
+  }, [item.imagePath]);
+  return photo ? (
+    <img
+      src={photo}
+      alt={t('review.photoAlt', { number: item.number })}
+      style={{
+        width: 300,
+        maxHeight: 420,
+        objectFit: 'contain',
+        background: '#000',
+        borderRadius: 8,
+      }}
+    />
+  ) : (
+    <Text c="dimmed" w={300}>
+      {t('review.noPhoto')}
+    </Text>
+  );
+}
+
+/**
+ * A card the scan desk couldn't read (#207): its photo, and Enter by hand, which opens it on
+ * Manual entry. Saving its scores there clears it from the queue.
+ */
+function UnreadCard(props: { item: ReviewItem; onEnter?: (card: CardToEnter) => void }) {
+  const { t } = useTranslation();
+  const { item } = props;
+  const label = t('review.label', {
+    number: item.number,
+    name: item.name ? t('review.labelName', { name: item.name }) : '',
+    class: item.className,
+    day: item.day,
+    lap: item.lap,
+  });
+  return (
+    <Paper withBorder radius="md" p="lg" component="section" aria-label={label}>
+      <Group align="flex-start" gap="lg" wrap="nowrap">
+        <Photo item={item} />
+        <Stack gap="sm" style={{ flex: 1 }}>
+          <Title order={3} size="h4">
+            {label}
+          </Title>
+          <Text fw={700} c="light-dark(#a51111, #ffa8a8)">
+            {t('review.unread')}
+          </Text>
+          <Text>{t('review.unreadHelp')}</Text>
+          {props.onEnter && (
+            <Group>
+              <Button
+                onClick={() =>
+                  props.onEnter?.({
+                    number: item.number,
+                    day: item.day,
+                    lap: item.lap,
+                    imagePath: item.imagePath,
+                  })
+                }
+              >
+                {t('review.enterByHand')}
+              </Button>
+            </Group>
+          )}
+        </Stack>
+      </Group>
+    </Paper>
   );
 }
 
@@ -88,13 +175,7 @@ function ReviewCard(props: {
 }) {
   const { t } = useTranslation();
   const { item } = props;
-  const [photo, setPhoto] = useState<string | null>(null);
   const [picked, setPicked] = useState<Record<number, string>>({});
-
-  useEffect(() => {
-    if (!item.imagePath) return;
-    void window.tscore.cardImage(item.imagePath).then((r) => r.ok && setPhoto(r.value));
-  }, [item.imagePath]);
 
   const ready = item.sections.every((s) => picked[s.section] !== undefined);
   const label = t('review.label', {
@@ -108,23 +189,7 @@ function ReviewCard(props: {
   return (
     <Paper withBorder radius="md" p="lg" component="section" aria-label={label}>
       <Group align="flex-start" gap="lg" wrap="nowrap">
-        {photo ? (
-          <img
-            src={photo}
-            alt={t('review.photoAlt', { number: item.number })}
-            style={{
-              width: 300,
-              maxHeight: 420,
-              objectFit: 'contain',
-              background: '#000',
-              borderRadius: 8,
-            }}
-          />
-        ) : (
-          <Text c="dimmed" w={300}>
-            {t('review.noPhoto')}
-          </Text>
-        )}
+        <Photo item={item} />
         <Stack gap="sm" style={{ flex: 1 }}>
           <Title order={3} size="h4">
             {label}

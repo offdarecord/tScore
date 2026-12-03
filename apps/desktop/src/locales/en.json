@@ -521,6 +521,7 @@
     "unsure": "Hold the card still…",
     "reading": "Reading…",
     "noLabel": "No label: find the rider by number or name.",
+    "oneCard": "One card at a time: take the other cards out of view.",
     "needsLook": "Needs a look: press Enter to send it to the Review queue, or Esc to read it again.",
     "confirm": "Check the reading against the card: a person confirms every card of this type. Press Enter to save it, or Esc to read it again.",
     "cantReadCard": "tScore can't read this event's scorecards with the camera yet. Type them in on Manual entry.",

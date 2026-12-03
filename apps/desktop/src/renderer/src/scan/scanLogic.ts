@@ -5,7 +5,7 @@
  */
 import i18next from '../i18n';
 import { canAutoAccept, type CardProfile } from '@tscore/core';
-import type { CardReading, LabelId } from '@tscore/vision';
+import type { CardReading, LabelId, ReadResult, RgbaImage } from '@tscore/vision';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
 
 /**
@@ -117,6 +117,80 @@ export class SteadyGate {
     this.#frames = [];
   }
 }
+
+/** The share of the frame a card covers at the least (a card fills about a fifth of it). */
+const ON_MAT_SHARE = 0.03;
+
+/**
+ * Whether something lies on the mat (#203, #211): a large light area on the dark mat, such as a
+ * card the reader can't place. The mat is the frame's usual brightness; a point is light when it
+ * is well above that and bright in itself. An empty mat, or one with a little glare, is not.
+ */
+export function somethingOnMat(frame: RgbaImage): boolean {
+  const step = Math.max(2, Math.round(Math.max(frame.width, frame.height) / 160));
+  const greys: number[] = [];
+  for (let y = step >> 1; y < frame.height; y += step) {
+    for (let x = step >> 1; x < frame.width; x += step) {
+      const i = (y * frame.width + x) * 4;
+      greys.push(
+        0.299 * (frame.data[i] ?? 0) +
+          0.587 * (frame.data[i + 1] ?? 0) +
+          0.114 * (frame.data[i + 2] ?? 0),
+      );
+    }
+  }
+  if (greys.length === 0) return false;
+  const mat = [...greys].sort((a, b) => a - b)[Math.floor(greys.length / 2)] ?? 0;
+  const light = greys.filter((g) => g > 110 && g > mat + 60).length;
+  return light / greys.length >= ON_MAT_SHARE;
+}
+
+/**
+ * A card there but not read this many frames running (about two seconds) before its frame is
+ * kept (#203).
+ */
+export const UNREAD_FRAMES = 8;
+
+/**
+ * Watches the frames the reader fails on (#203): says when a card has lain there unread long
+ * enough for its frame to be kept, once, until the mat is empty again.
+ */
+export class UnreadWatch {
+  #run = 0;
+  #kept = false;
+  /**
+   * Add a frame: `there` is whether a card is on the mat, `read` whether the reader placed it.
+   * True when this frame should be kept.
+   */
+  push(there: boolean, read: boolean): boolean {
+    if (!there) {
+      this.#run = 0;
+      this.#kept = false;
+      return false;
+    }
+    if (read) {
+      this.#run = 0;
+      return false;
+    }
+    this.#run++;
+    if (this.#run >= UNREAD_FRAMES && !this.#kept) {
+      this.#kept = true;
+      return true;
+    }
+    return false;
+  }
+  /** Frames running a card has lain there unread. */
+  get run(): number {
+    return this.#run;
+  }
+  reset(): void {
+    this.#run = 0;
+    this.#kept = false;
+  }
+}
+
+/** Why a frame wasn't read, as the reader said. */
+export type Unread = Extract<ReadResult, { ok: false }>['reason'];
 
 export interface Identity {
   readonly number: number;

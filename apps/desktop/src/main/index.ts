@@ -166,6 +166,9 @@ function registerIpc(): void {
     eventHandlers.saveCard(card),
   );
   handle(IPC.saveScan, (_e, scan: SaveScan) => eventHandlers.saveScan(scan));
+  handle(IPC.keepUnreadCard, (_e, jpeg: unknown, full: unknown, info: unknown) =>
+    eventHandlers.keepUnreadCard(jpeg, full, info),
+  );
   handle(IPC.reviewQueue, () => eventHandlers.reviewQueue());
   handle(IPC.cardImage, (_e, path: string) => eventHandlers.cardImage(path));
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));

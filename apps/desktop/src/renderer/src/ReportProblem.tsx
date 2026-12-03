@@ -7,8 +7,8 @@ import { ErrorAlert } from './ErrorAlert';
 
 /**
  * About → Report a problem (ADR 0012): saves one file for the maintainers, made offline, with
- * the log and versions. The card setup photos (#193) go in only when ticked: a photo can show a
- * rider's name. tScore never sends it; the person does.
+ * the log and versions. The card setup photos (#193) and the scan desk's unread frames (#203) go
+ * in only when ticked: a photo can show a rider's name. tScore never sends it; the person does.
  */
 export function ReportProblem(props: { opened: boolean; onClose: () => void }) {
   const { t } = useTranslation();

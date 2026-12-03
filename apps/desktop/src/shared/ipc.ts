@@ -76,6 +76,7 @@ export const IPC = {
   cardDesk: 'cards:desk',
   saveCard: 'cards:save',
   saveScan: 'scan:save',
+  keepUnreadCard: 'scan:keep-unread',
   reviewQueue: 'scan:review',
   cardImage: 'scan:image',
   decideScores: 'scan:decide',
@@ -399,6 +400,27 @@ export interface CardSetupReadingInfo {
     readonly columns?: number;
     readonly pattern?: boolean;
   };
+}
+
+/** What the scan desk knew about a frame it couldn't read (#203), kept beside it. */
+export interface UnreadCardInfo {
+  /** The reader's reason, such as `NO_CARD` or `UNSURE`. */
+  readonly reason: string;
+  /** Every card type tried, with its result (`ok` or a reason). */
+  readonly tried: readonly { readonly cardType: string; readonly result: string }[];
+  /** The label's QR, when one was read. */
+  readonly label: LabelKeyInfo | null;
+  readonly camera: string | null;
+  readonly resolution: { readonly width: number; readonly height: number };
+  readonly fullResolution: { readonly width: number; readonly height: number } | null;
+}
+
+/** A label's QR as read: the event's code, rider, day and lap. */
+export interface LabelKeyInfo {
+  readonly event: string;
+  readonly number: number;
+  readonly day: number;
+  readonly lap: number;
 }
 
 export interface SuggestionSent {
@@ -774,7 +796,8 @@ export interface TscoreApi {
   saveSetupPhoto(name: string): Promise<Outcome<string | null>>;
   /**
    * Report a problem: shows the save dialog, then saves a zip of the logs and versions, with the
-   * card setup photos only when `withSetupPhotos`. The path, or `null` if cancelled.
+   * card setup photos and the open event's unread scan desk frames (#203) only when
+   * `withSetupPhotos`. The path, or `null` if cancelled.
    */
   saveProblemReport(withSetupPhotos: boolean): Promise<Outcome<string | null>>;
   recentEvents(): Promise<RecentEventInfo[]>;
@@ -825,6 +848,16 @@ export interface TscoreApi {
   addPenalty(penalty: NewPenalty): Promise<Outcome<CardDesk>>;
   /** Save a card read on the Scan desk, with its photo. */
   saveScan(scan: SaveScan): Promise<Outcome<CardDesk>>;
+  /**
+   * Keeps a frame the scan desk couldn't read (#203), with the full-resolution frame if there is
+   * one, in the open event's `cards/unread/` (the latest 200), and logs the reason and file. The
+   * frame's name, or `null` if it couldn't be kept.
+   */
+  keepUnreadCard(
+    jpeg: Uint8Array,
+    full: Uint8Array | null,
+    info: UnreadCardInfo,
+  ): Promise<Outcome<string | null>>;
   reviewQueue(): Promise<Outcome<ReviewItem[]>>;
   /** A card photo (from the review queue) as a data URI. */
   cardImage(path: string): Promise<Outcome<string>>;

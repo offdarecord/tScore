@@ -1626,8 +1626,8 @@
     "open": "Report a problem…",
     "title": "Report a problem",
     "intro": "Save a file to send to the tScore maintainers with a description of the problem. It holds tScore's log (rider numbers, never names) and the versions of tScore and the computer. Nothing is sent from tScore: you send the file.",
-    "photos": "Include card setup photos",
-    "photosHelp": "The last 20 photos read when setting up a card type from one photo. A photo can show a rider's name, so they're left out unless you tick this.",
+    "photos": "Include card photos",
+    "photosHelp": "The last 20 photos read when setting up a card type from one photo, and the open event's cards the scan desk couldn't read. A photo can show a rider's name, so they're left out unless you tick this.",
     "save": "Save the report…",
     "saved": "Saved the report: {{file}}",
     "close": "Close"

@@ -26,6 +26,7 @@ import { fullSizeCardPhotos, readManagedEvent, type ManagedEvent } from './manag
 import { packEvent, unpackEvent } from './move.js';
 import { copyEventFolder, eventFoldersIn } from './relocate.js';
 import { SERIES_DIR } from './series.js';
+import { UnreadCards } from './unread-cards.js';
 
 export interface LibraryOptions {
   /** App settings folder (Electron's userData): the station id and recent-events list live here. */
@@ -240,7 +241,8 @@ export class EventLibrary {
 
   /**
    * Shrink an event's card photos to small copies (`shrink` makes one from a full-size photo),
-   * keeping the event file, results and backups. Recorded in the event's audit log.
+   * and remove the frames the scan desk couldn't read, keeping the event file, results and
+   * backups. Recorded in the event's audit log.
    */
   removeCardScans(
     folder: string,
@@ -259,9 +261,12 @@ export class EventLibrary {
       images++;
       bytesFreed += before - small.length;
     }
+    // The frames the scan desk couldn't read (#203) go altogether.
+    const unread = new UnreadCards(info.folder).removeAll();
+    bytesFreed += unread.bytes;
     const store = EventStore.open(info.folder, this.context());
     try {
-      store.noteScansRemoved(images, bytesFreed);
+      store.noteScansRemoved(images, bytesFreed, unread.files);
     } finally {
       store.close();
     }

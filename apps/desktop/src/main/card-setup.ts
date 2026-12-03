@@ -12,10 +12,12 @@ import {
   packProblemReport,
   problemReportName,
   setupReadingOf,
+  UnreadCards,
 } from '@tscore/store';
 import { app, dialog, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import type { Outcome } from '../shared/ipc';
+import { currentStore } from './events';
 import { t } from './i18n';
 import { logFolder } from './logging';
 
@@ -82,8 +84,8 @@ export const cardSetupHandlers = {
   },
 
   /**
-   * Report a problem: save one zip of the logs and versions, with the card setup photos only
-   * when `withPhotos`. The saved path, or null if cancelled.
+   * Report a problem: save one zip of the logs and versions, with the card setup photos and the
+   * open event's unread scan desk frames (#203) only when `withPhotos`. The saved path, or null if cancelled.
    */
   async saveReport(
     withPhotos: unknown,
@@ -96,19 +98,23 @@ export const cardSetupHandlers = {
       filters: [{ name: t('dialog.zip'), extensions: ['zip'] }],
     });
     if (picked.canceled || !picked.filePath) return { ok: true, value: null };
+    const store = currentStore();
+    const unread = store ? new UnreadCards(store.folder) : null;
     try {
       const about = [
         `tScore ${app.getVersion()}`,
         `Electron ${process.versions.electron}`,
         `${process.platform} ${process.arch}, ${os.version()} (${os.release()})`,
         `Made ${new Date().toISOString()}`,
-        `Card setup photos: ${include ? 'included' : 'not included'}`,
+        `Card photos: ${include ? 'included' : 'not included'}`,
         '',
       ].join('\n');
       const zip = packProblemReport({
         about,
         logs: logFolder(),
         ...(include && { setupPhotos: cardSetupPhotos().files() }),
+        // The open event's frames the scan desk couldn't read (#203).
+        ...(include && unread && { unreadCards: unread.files() }),
       });
       writeFileSync(picked.filePath, zip);
     } catch (err) {

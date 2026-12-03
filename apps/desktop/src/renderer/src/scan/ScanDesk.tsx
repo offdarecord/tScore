@@ -11,13 +11,15 @@ import {
 } from '@mantine/core';
 import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
 import {
+  checkFrame,
   cornersFromPose,
   CORNER_ORDER,
   matAround,
-  readLabel,
+  smallInFrame,
   syntheticCard,
   type CardCorners,
   type CardReading,
+  type FrameBox,
   type RgbaImage,
 } from '@tscore/vision';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -49,6 +51,11 @@ let unknownOffered = false;
 const EVERY_MS = 250;
 /** Frames are read at most this wide, which keeps each read well under the interval. */
 const READ_WIDTH = 1280;
+/**
+ * Cards read small in the frame this many frames running (about three seconds) suggest moving
+ * the camera closer (#206).
+ */
+const SMALL_FRAMES = 12;
 
 type Source =
   | { kind: 'camera'; deviceId: string }
@@ -175,12 +182,18 @@ export function ScanDesk({
   const [unknownCard, setUnknownCard] = useState(false);
   // A card type added on this laptop whose run of confirmed cards earned the offer to trust it.
   const [trustOffer, setTrustOffer] = useState<DeskReader | null>(null);
+  /** Cards keep reading small in the picture: suggest moving the camera closer (#206). */
+  const [smallCard, setSmallCard] = useState(false);
+  const smallRun = useRef(0);
+  const smallOffered = useRef(false);
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
   // Frames running whose card wasn't on the black mat (#205), and whether to say so.
   const offMatRun = useRef(0);
   const [offMat, setOffMat] = useState(false);
+  // "One card at a time" has been said (and beeped) for the cards in view now (#202).
+  const oneCardSaid = useRef(false);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
   const saving = useRef(false);
   const deskRef = useRef<CardDesk | null>(null);
@@ -247,8 +260,15 @@ export function ScanDesk({
     };
   }, [source]);
 
-  /** The current frame, scaled to READ_WIDTH. */
-  const grab = useCallback((): { frame: RgbaImage; canvas: HTMLCanvasElement } | null => {
+  /**
+   * The current frame, scaled to READ_WIDTH, and (from a camera with more pixels) a way to cut
+   * part of it from the camera's full-resolution picture (#206).
+   */
+  const grab = useCallback((): {
+    frame: RgbaImage;
+    canvas: HTMLCanvasElement;
+    full?: (box: FrameBox) => RgbaImage | null;
+  } | null => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
@@ -267,7 +287,29 @@ export function ScanDesk({
     canvas.height = Math.round(v.videoHeight * scale);
     ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    return { frame: { width: data.width, height: data.height, data: data.data }, canvas };
+    const frame = { width: data.width, height: data.height, data: data.data };
+    if (scale >= 1) return { frame, canvas };
+    const full = (box: FrameBox): RgbaImage | null => {
+      const part = document.createElement('canvas');
+      part.width = Math.round(box.width / scale);
+      part.height = Math.round(box.height / scale);
+      const c = part.getContext('2d', { willReadFrequently: true });
+      if (!c || !part.width || !part.height) return null;
+      c.drawImage(
+        v,
+        box.x / scale,
+        box.y / scale,
+        part.width,
+        part.height,
+        0,
+        0,
+        part.width,
+        part.height,
+      );
+      const d = c.getImageData(0, 0, part.width, part.height);
+      return { width: d.width, height: d.height, data: d.data };
+    };
+    return { frame, canvas, full };
   }, [source]);
 
   const save = useCallback(async (s: Shown) => {
@@ -324,8 +366,19 @@ export function ScanDesk({
     ({ card, type }: TypedReading, got: { frame: RgbaImage; canvas: HTMLCanvasElement }) => {
       const current = deskRef.current;
       if (!current) return;
-      const label = readLabel(got.frame, card.pose);
-      let id = fromLabel(label, event.setup.event.code);
+      // One card at a time (#202): another card in view, two labels, or a label not on this
+      // card, and nothing is read, so a reading never takes another card's identity.
+      const framed = checkFrame(got.frame, card, type.profile);
+      if (!framed.ok) {
+        setShown(null);
+        setStatus(i18next.t('scan.oneCard'));
+        gate.current.reset();
+        if (!oneCardSaid.current) beep(false);
+        oneCardSaid.current = true;
+        return;
+      }
+      oneCardSaid.current = false;
+      let id = fromLabel(framed.label, event.setup.event.code);
       if (!id) {
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
@@ -387,7 +440,7 @@ export function ScanDesk({
           return;
         }
         const r = got
-          ? readAsAccepted(got.frame, types)
+          ? readAsAccepted(got.frame, types, got.full ? { fullResolution: got.full } : {})
           : ({ ok: false, reason: 'NO_CARD' } as const);
         const card = r.ok ? r.reading.card : null;
         // The area round the card must be the dark, even mat (#205): said after a few frames
@@ -400,6 +453,13 @@ export function ScanDesk({
           );
           offMatRun.current = mat.onMat ? 0 : offMatRun.current + 1;
           setOffMat(offMatRun.current >= 3);
+        }
+        if (card) {
+          smallRun.current = smallInFrame(card.pose) ? smallRun.current + 1 : 0;
+          if (smallRun.current >= SMALL_FRAMES && !smallOffered.current) {
+            smallOffered.current = true;
+            setSmallCard(true);
+          }
         }
         if (waitingForLift.current) {
           if (!card) {
@@ -416,6 +476,7 @@ export function ScanDesk({
           setUnknownCard(true);
         }
         if (!r.ok) {
+          oneCardSaid.current = false;
           gate.current.push(null);
           setStatus(
             r.reason === 'CARD_CUT_OFF'
@@ -430,11 +491,13 @@ export function ScanDesk({
           );
           return;
         }
-        if (!gate.current.push(r.reading.card)) {
+        // The card's frames combined row by row once it has lain still (#209).
+        const steady = gate.current.push(r.reading.card);
+        if (!steady) {
           setStatus(i18next.t('scan.reading'));
           return;
         }
-        if (got) take(r.reading, got);
+        if (got) take({ ...r.reading, card: steady }, got);
       } finally {
         busy.current = false;
       }
@@ -621,6 +684,17 @@ export function ScanDesk({
               </Button>
             </Group>
           </Stack>
+        </Alert>
+      )}
+      {smallCard && (
+        <Alert
+          color="blue"
+          title={t('scan.smallTitle')}
+          withCloseButton
+          closeButtonLabel={t('errorAlert.close')}
+          onClose={() => setSmallCard(false)}
+        >
+          <Text size="sm">{t('scan.smallBody')}</Text>
         </Alert>
       )}
       {trustOffer && (

@@ -1005,7 +1005,22 @@
     "checks": "Checks",
     "state": "({{words}})",
     "again": "Check again",
-    "camera": "The camera check comes with scanning."
+    "mat": {
+      "title": "Camera and mat",
+      "intro": "Clear the mat, choose the document camera, and look at the empty mat. The dark mat should fill the camera's whole view.",
+      "look": "Look at the empty mat",
+      "ok": "The black mat fills the camera's view.",
+      "short": "Part of the camera's view isn't on the black mat ({{sides}}). Use a larger mat, or move the camera lower.",
+      "clear": "The camera sees something on the mat that isn't the black mat. Clear the mat, then look again.",
+      "light": "The camera sees something light, not the black mat. Clear the mat, and check the camera points down at it.",
+      "sides": {
+        "top": "at the top",
+        "bottom": "at the bottom",
+        "left": "on the left",
+        "right": "on the right"
+      },
+      "and": " and "
+    }
   },
   "cardTypes": {
     "title": "Card types",

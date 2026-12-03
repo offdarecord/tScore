@@ -100,3 +100,76 @@ test('the pre-event check meets WCAG 2.2 AA (automated check)', async () => {
     ),
   ).toEqual([]);
 });
+
+/**
+ * A pretend document camera looking down at the mat: the dark mat covers the view up to `matTo`
+ * (a share of its width), and a light table shows beyond it.
+ */
+async function fakeCamera(matTo: number) {
+  await window.evaluate((start) => {
+    let to = start;
+    (globalThis as { matTo?: (share: number) => void }).matTo = (share) => {
+      to = share;
+    };
+    const canvas = document.createElement('canvas');
+    canvas.width = 1280;
+    canvas.height = 720;
+    const ctx = canvas.getContext('2d');
+    const paint = () => {
+      if (!ctx) return;
+      ctx.fillStyle = '#c8b89c';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(0, 0, canvas.width * to, canvas.height);
+    };
+    paint();
+    // A canvas stream only sends a frame when it changes: keep painting.
+    setInterval(paint, 100);
+    const stream = canvas.captureStream(10);
+    const camera = {
+      kind: 'videoinput',
+      deviceId: 'example-camera',
+      groupId: 'example',
+      label: 'Example document camera',
+      toJSON: () => ({}),
+    } as MediaDeviceInfo;
+    navigator.mediaDevices.enumerateDevices = () => Promise.resolve([camera]);
+    navigator.mediaDevices.getUserMedia = () => Promise.resolve(stream);
+  }, matTo);
+}
+
+test('the camera and mat step looks at the empty mat, and says where it falls short', async () => {
+  await newEvent();
+  await fakeCamera(0.85);
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  const step = window.getByRole('region', { name: 'Camera and mat' });
+  await step.getByLabel('Camera', { exact: true }).selectOption({
+    label: 'Example document camera',
+  });
+  const look = step.getByRole('button', { name: 'Look at the empty mat' });
+  await expect(look).toBeEnabled({ timeout: 10_000 });
+  // The first frames can be blank: give the stream a moment.
+  await window.waitForTimeout(500);
+  await look.click();
+  await expect(step.getByRole('alert')).toHaveText(
+    "Part of the camera's view isn't on the black mat (on the right). Use a larger mat, or move the camera lower.",
+  );
+  await window.mouse.move(700, 20);
+  await window.waitForTimeout(300);
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map(
+      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
+    ),
+  ).toEqual([]);
+
+  // A larger mat: it fills the view.
+  await window.evaluate(() => (globalThis as { matTo?: (share: number) => void }).matTo?.(1));
+  await window.waitForTimeout(500);
+  await look.click();
+  await expect(step.getByRole('alert')).toHaveCount(0);
+  await expect(step.getByRole('status')).toHaveText("The black mat fills the camera's view.");
+});

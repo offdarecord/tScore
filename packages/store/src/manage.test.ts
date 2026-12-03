@@ -7,6 +7,7 @@ import type { StoreError } from './errors.js';
 import { EventStore } from './event-store.js';
 import { EventLibrary } from './library.js';
 import { SCANS_REMOVED } from './manage.js';
+import { UnreadCards } from './unread-cards.js';
 
 // Invented events only.
 
@@ -80,6 +81,26 @@ describe('Manage events', () => {
     }
     // The event still opens, with its scores.
     expect(lib.open(folder).setup.event.code).toBe('AAA');
+  });
+
+  it('removes the frames the scan desk could not read (#203) with the card scans', () => {
+    const { lib } = library();
+    const folder = eventWithPhotos(lib, 'AAA', '2027-01-10');
+    const unread = new UnreadCards(folder);
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, ...Array<number>(997).fill(7)]);
+    unread.keep(jpeg, jpeg, { reason: 'NO_CARD' }, '1', new Date(2027, 0, 10, 10));
+    unread.keep(jpeg, null, { reason: 'UNSURE' }, '1', new Date(2027, 0, 10, 11));
+    expect(unread.list()).toHaveLength(2);
+    const r = lib.removeCardScans(folder, shrink);
+    expect(unread.list()).toEqual([]);
+    expect(r.bytesFreed).toBeGreaterThan(340_000 + 3_000);
+    const store = EventStore.open(folder, lib.context());
+    try {
+      const entry = store.auditLog().find((e) => e.kind === SCANS_REMOVED);
+      expect(entry?.detail).toMatchObject({ images: 2, unreadFiles: 5 });
+    } finally {
+      store.close();
+    }
   });
 
   it("won't tidy the open event, or a folder that isn't an event", () => {

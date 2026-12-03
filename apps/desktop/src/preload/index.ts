@@ -60,6 +60,7 @@ const api: TscoreApi = {
   cardDesk: call(IPC.cardDesk),
   saveCard: call(IPC.saveCard),
   saveScan: call(IPC.saveScan),
+  keepUnreadCard: call(IPC.keepUnreadCard),
   reviewQueue: call(IPC.reviewQueue),
   cardImage: call(IPC.cardImage),
   decideScores: call(IPC.decideScores),
@@ -98,6 +99,11 @@ const api: TscoreApi = {
     const relay = (_e: Electron.IpcRendererEvent, status: UpdateStatus) => listener(status);
     ipcRenderer.on(IPC.updateStatusChanged, relay);
     return () => void ipcRenderer.removeListener(IPC.updateStatusChanged, relay);
+  },
+  onReviewCount: (listener) => {
+    const relay = (_e: Electron.IpcRendererEvent, count: number) => listener(count);
+    ipcRenderer.on(IPC.reviewCountChanged, relay);
+    return () => void ipcRenderer.removeListener(IPC.reviewCountChanged, relay);
   },
 };
 

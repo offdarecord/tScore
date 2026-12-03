@@ -113,6 +113,8 @@ export const IPC = {
   checkForUpdates: 'updates:check',
   /** Main → renderer: the update status changed. */
   updateStatusChanged: 'updates:changed',
+  /** Main → renderer: how many cards wait in the open event's Review queue (#201). */
+  reviewCountChanged: 'scan:review-count',
 } as const;
 
 /** One lap on the Progress grid. */
@@ -927,4 +929,9 @@ export interface TscoreApi {
   checkForUpdates(): Promise<UpdateStatus>;
   /** Calls back whenever the update status changes. Returns a function that stops it. */
   onUpdateStatus(listener: (status: UpdateStatus) => void): () => void;
+  /**
+   * Calls back whenever the number of cards waiting in the Review queue may have changed (#201).
+   * Returns a function that stops it.
+   */
+  onReviewCount(listener: (count: number) => void): () => void;
 }

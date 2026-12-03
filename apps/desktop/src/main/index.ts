@@ -45,6 +45,27 @@ function isTrustedSender(event: IpcMainInvokeEvent): boolean {
   return url.startsWith('file://');
 }
 
+/** The Review queue count last told to the windows (#201). */
+let toldReviewCount: number | null = null;
+
+/**
+ * Tell the windows how many cards wait in the Review queue, when it has changed. Checked after
+ * every call, so a card scanned, reviewed, typed in or amended, by any screen, shows at once.
+ */
+function tellReviewCount(): void {
+  let count: number;
+  try {
+    count = currentStore()?.reviewCards().length ?? 0;
+  } catch {
+    return;
+  }
+  if (count === toldReviewCount) return;
+  toldReviewCount = count;
+  for (const w of BrowserWindow.getAllWindows()) {
+    if (!w.isDestroyed()) w.webContents.send(IPC.reviewCountChanged, count);
+  }
+}
+
 /** Register a channel that only the app's own window may call. */
 function handle<A extends unknown[], R>(
   channel: string,
@@ -52,7 +73,9 @@ function handle<A extends unknown[], R>(
 ): void {
   ipcMain.handle(channel, (event, ...args) => {
     if (!isTrustedSender(event)) throw new Error('Untrusted IPC sender');
-    return fn(event, ...(args as A));
+    const result = fn(event, ...(args as A));
+    void Promise.resolve(result).then(tellReviewCount, tellReviewCount);
+    return result;
   });
 }
 

@@ -100,6 +100,11 @@ const api: TscoreApi = {
     ipcRenderer.on(IPC.updateStatusChanged, relay);
     return () => void ipcRenderer.removeListener(IPC.updateStatusChanged, relay);
   },
+  onReviewCount: (listener) => {
+    const relay = (_e: Electron.IpcRendererEvent, count: number) => listener(count);
+    ipcRenderer.on(IPC.reviewCountChanged, relay);
+    return () => void ipcRenderer.removeListener(IPC.reviewCountChanged, relay);
+  },
 };
 
 contextBridge.exposeInMainWorld('tscore', api);

@@ -30,6 +30,7 @@ import type { AppError, CardDesk, OpenEvent } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
+import { ReviewCountBadge, useReviewCount } from './ReviewCount';
 import {
   loadDeskReaders,
   readAsAccepted,
@@ -1067,6 +1068,7 @@ export function ScanDesk({
               <Text fz="lg" fw={700}>
                 {last}
               </Text>
+              <ReviewWaiting event={event} />
             </Alert>
           )}
         </Stack>
@@ -1086,4 +1088,17 @@ function todayDay(desk: CardDesk): number {
   const p = (n: number) => String(n).padStart(2, '0');
   const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   return desk.days.find((x) => x.date === today)?.day ?? 1;
+}
+
+/** How many cards wait in the Review queue, beside the last card's message (#201). */
+function ReviewWaiting({ event }: { event: OpenEvent }) {
+  const { t } = useTranslation();
+  const count = useReviewCount(event);
+  if (count <= 0) return null;
+  return (
+    <Group gap="xs" mt="xs">
+      <ReviewCountBadge count={count} />
+      <Text>{t('scan.reviewWaiting', { count })}</Text>
+    </Group>
+  );
 }

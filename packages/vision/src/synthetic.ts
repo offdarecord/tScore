@@ -47,6 +47,11 @@ export interface SyntheticCard {
   /** A label's QR modules (true = dark), stuck on the header above the grid. */
   readonly label?: readonly (readonly boolean[])[];
   /**
+   * How far the label's white edge reaches down over the header (the column above the top row
+   * line), in column widths. Unset: it sits wholly above the header (#206).
+   */
+  readonly labelOver?: number;
+  /**
    * How much of the column's width the white section numbers fill (0–1). Unset: the regional
    * card's small numbers. Set: each number is drawn as large digits, as some clubs' cards have
    * (#178).
@@ -71,11 +76,25 @@ export interface SyntheticCard {
    */
   readonly footerLine?: number;
   /**
+   * A line across the card this many rows above the header's top (a printed or handwritten
+   * "Grade / Lap" line, #210). Unset: none.
+   */
+  readonly headerLine?: number;
+  /** How far each punched hole is from its cell's centre, in column widths (#206). */
+  readonly holeOffset?: { readonly du: number; readonly dv: number };
+  /**
    * A camera that isn't square to the card (#194), leaning along the column as the reader's
    * `CardPose.lean` does: the card's scale across falls by this share per column width up the
    * picture from the grid's bottom, and its rows' heights by about twice that. Unset: square on.
    */
   readonly lean?: number;
+  /** The mat's grey level (default: the drawn mat's). A black mat can read near 5 on camera (#208). */
+  readonly mat?: number;
+  /**
+   * The section column's grey level (default: the printing's black). Some cards' black column
+   * reads as dark grey on camera, about 60 (#208).
+   */
+  readonly columnInk?: number;
 }
 
 /**
@@ -127,9 +146,11 @@ function cardAt(
   const gridTop = (profile.rows + (card.header ?? 1)) * p; // the rows plus the header row
   // The card: from the Total box below the grid to the header area above it.
   const e = card.edges ?? REGIONAL_EDGES;
-  if (v < -e.left || v > e.right || u < -e.below || u > gridTop + e.above) return MAT;
+  const mat = card.mat ?? MAT;
+  if (v < -e.left || v > e.right || u < -e.below || u > gridTop + e.above) return mat;
   // The label's QR, about 3.4 column widths square, with a white quiet zone.
-  if (card.label && u > gridTop + 0.4 && u < gridTop + 4.4 && v > -1.7 && v < 2.3) {
+  const labelFrom = gridTop + 0.4 - (card.labelOver === undefined ? 0 : 0.4 + card.labelOver);
+  if (card.label && u > labelFrom && u < gridTop + 4.4 && v > -1.7 && v < 2.3) {
     const n = card.label.length;
     const size = 3.4;
     const mx = Math.floor(((v + 1.4) / size) * n);
@@ -146,14 +167,16 @@ function cardAt(
       const value = profile.values[c] ?? 0;
       const dx = v - (profile.cellOffsets[c] ?? 0);
       const dy = u - uc;
-      const r2 = dx * dx + dy * dy;
+      const hx = dx - (card.holeOffset?.dv ?? 0);
+      const hy = dy - (card.holeOffset?.du ?? 0);
+      const r2 = hx * hx + hy * hy;
       const punched = card.punches[k]?.includes(value);
       const torn = card.torn?.[k]?.includes(value);
       const marking = card.marking ?? 'punch';
-      if (punched && marking === 'punch' && r2 < 0.2 * 0.2) return MAT;
+      if (punched && marking === 'punch' && r2 < 0.2 * 0.2) return mat;
       // A torn hole: only a sliver is open.
-      if (torn && r2 < 0.2 * 0.2 && dx > 0.06) return MAT;
-      if (punched && marking === 'pen-hole' && penHole(dx, dy, k * 7 + c)) return MAT;
+      if (torn && r2 < 0.2 * 0.2 && dx > 0.06) return mat;
+      if (punched && marking === 'pen-hole' && penHole(dx, dy, k * 7 + c)) return mat;
       const printed = printedCell(dx, dy);
       if (punched && marking === 'ink' && inked(dx, dy, k * 7 + c)) {
         const [r, g, b] = INK_COLOURS[card.ink ?? 'black'];
@@ -173,7 +196,7 @@ function cardAt(
     ) {
       return paper;
     }
-    return INK;
+    return card.columnInk ?? INK;
   }
   // Printed row lines across the card.
   if (u >= -0.02 && u <= gridTop + 0.02) {
@@ -183,6 +206,9 @@ function cardAt(
     }
   }
   if (card.footerLine !== undefined && Math.abs(u + card.footerLine * p) < 0.025) return LINE;
+  if (card.headerLine !== undefined && Math.abs(u - gridTop - card.headerLine * p) < 0.025) {
+    return LINE;
+  }
   return paper;
 }
 
@@ -301,7 +327,7 @@ export function syntheticCard(
         const u = along / scale;
         const v = (dx * right.x + dy * right.y) / W / scale;
         const tint: { value: Tint | null } = { value: null };
-        const g = scale > 0 ? cardAt(u, v, card, profile, paper, tint) : MAT;
+        const g = scale > 0 ? cardAt(u, v, card, profile, paper, tint) : (card.mat ?? MAT);
         for (let ch = 0; ch < 3; ch++) sum[ch] = (sum[ch] ?? 0) + g * (tint.value?.[ch] ?? 1);
       }
       const light = 1 - shade * (x / width) * 0.6 - shade * (y / height) * 0.4;

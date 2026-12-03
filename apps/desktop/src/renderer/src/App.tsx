@@ -20,6 +20,7 @@ import { Series } from './series/Series';
 import { SetupForm } from './setup/SetupForm';
 import { ReportProblem } from './ReportProblem';
 import { SuggestFeature } from './SuggestFeature';
+import { UnsavedProvider, useLeave } from './unsaved';
 import { UpdateAbout } from './Updates';
 
 type Screen =
@@ -36,7 +37,9 @@ type Screen =
 export function App() {
   return (
     <HelpProvider>
-      <Shell />
+      <UnsavedProvider>
+        <Shell />
+      </UnsavedProvider>
     </HelpProvider>
   );
 }
@@ -115,8 +118,16 @@ function Shell() {
       event,
       page: s.kind === 'event' && s.event.folder === event.folder ? s.page : { name: 'setup' },
     }));
-  const navigate = (page: EventPage) => setScreen((s) => (s.kind === 'event' ? { ...s, page } : s));
-  const closeEvent = () => void window.tscore.closeEvent().then(() => setScreen({ kind: 'home' }));
+  // Leaving a screen with unsaved changes asks first (#152).
+  const leave = useLeave();
+  const navigate = (page: EventPage) => {
+    const go = () => setScreen((s) => (s.kind === 'event' ? { ...s, page } : s));
+    // The page already shown isn't left.
+    if (screen.kind === 'event' && screen.page.name === page.name) go();
+    else leave(go);
+  };
+  const toHome = () => void window.tscore.closeEvent().then(() => setScreen({ kind: 'home' }));
+  const closeEvent = () => leave(toHome);
 
   return (
     <AppShell
@@ -221,7 +232,8 @@ function Shell() {
               if (r.ok) open(r.value);
               return r;
             }}
-            onCancel={() => setScreen({ kind: 'home' })}
+            // Saved from the question, the new event is created, then closed as asked.
+            onCancel={() => leave(toHome)}
           />
         )}
         {screen.kind === 'event' &&
@@ -244,7 +256,7 @@ function Shell() {
             page={screen.page}
             onChange={open}
             onNavigate={navigate}
-            onSetUpCard={() => setScreen({ kind: 'cardFromPhoto', back: screen })}
+            onSetUpCard={() => leave(() => setScreen({ kind: 'cardFromPhoto', back: screen }))}
           />
         )}
       </AppShell.Main>

@@ -79,6 +79,11 @@ function handle<A extends unknown[], R>(
   });
 }
 
+/** A screen on the desk has unsaved changes: closing the window asks first (#152). */
+let unsaved = false;
+/** tScore is quitting after the question was answered (or nothing was unsaved). */
+let quitting = false;
+
 function registerIpc(): void {
   handle(IPC.appInfo, (): AppInfo => ({
     name: app.getName(),
@@ -241,6 +246,13 @@ function registerIpc(): void {
   handle(IPC.toggleLiveFullScreen, () => toggleLiveFullScreen());
   handle(IPC.updateStatus, () => updateStatus());
   handle(IPC.checkForUpdates, () => checkForUpdates());
+  handle(IPC.setUnsaved, (_e, on: unknown) => {
+    unsaved = on === true;
+  });
+  handle(IPC.closeWindow, () => {
+    unsaved = false;
+    desk?.close();
+  });
 }
 
 /** The desk window (the big screen is another window, see live.ts). */
@@ -269,6 +281,12 @@ function createWindow(): void {
   desk = win;
   win.once('ready-to-show', () => win.show());
   // The big screen goes when the desk does, so closing the desk still quits tScore.
+  // Unsaved changes: the desk asks Save / Don't save / Keep editing, then closes (or not).
+  win.on('close', (event) => {
+    if (!unsaved || quitting) return;
+    event.preventDefault();
+    win.webContents.send(IPC.closeRequested);
+  });
   win.on('closed', () => {
     desk = null;
     closeLiveWindow();
@@ -318,6 +336,16 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on('window-all-closed', () => app.quit());
+  // Quitting (e.g. from the menu) with unsaved changes asks the same question as closing the
+  // window. Automated tests quit at the end of each test whatever is on screen.
+  app.on('before-quit', (event) => {
+    if (unsaved && desk && !(testUserData && !app.isPackaged)) {
+      event.preventDefault();
+      desk.webContents.send(IPC.closeRequested);
+      return;
+    }
+    quitting = true;
+  });
   // Close the event file cleanly. (A crash is safe too: every save is already committed.)
   app.on('will-quit', () => {
     closeEvents();

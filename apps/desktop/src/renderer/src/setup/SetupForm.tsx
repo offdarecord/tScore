@@ -21,6 +21,7 @@ import { cantFindItself, NotSelfFinding } from '../cards/NotSelfFinding';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import i18next from '../i18n';
+import { useUnsavedChanges } from '../unsaved';
 import { SectionsCard } from './SectionsCard';
 import {
   MAX_DAYS,
@@ -66,6 +67,8 @@ export function SetupForm({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<AppError | null>(null);
   const [savedAt, setSavedAt] = useState<Draft | null>(mode === 'edit' ? draft : null);
+  // A new event's form as it first showed: typed into since then, it has unsaved changes (#152).
+  const [pristine, setPristine] = useState<Draft>(draft);
   const summaryRef = useRef<HTMLDivElement>(null);
   // The card types on this laptop: built in, taught and imported (#150).
   const [shelf, setShelf] = useState<readonly CardProfileInfo[] | null>(null);
@@ -76,7 +79,9 @@ export function SetupForm({
       setShelf(r.value);
       // A new event accepts every card type on this laptop until the desk says otherwise.
       if (mode === 'new') {
-        setDraft((d) => ({ ...d, cardTypes: r.value.map((k) => k.profile.id) }));
+        const cardTypes = r.value.map((k) => k.profile.id);
+        setDraft((d) => ({ ...d, cardTypes }));
+        setPristine((d) => ({ ...d, cardTypes }));
       }
     });
     return () => {
@@ -97,6 +102,11 @@ export function SetupForm({
   const touch = (field: string) => () =>
     setTouched((t) => (t.has(field) ? t : new Set(t).add(field)));
   const dirty = savedAt !== draft;
+  // Leaving with these asks first (#152): edits since the last save, or a new event typed into.
+  const unsaved = useMemo(() => {
+    const from = mode === 'edit' ? savedAt : pristine;
+    return from !== draft && JSON.stringify(from) !== JSON.stringify(draft);
+  }, [mode, savedAt, pristine, draft]);
   const riders = Object.values(ridersByClass).reduce((a, b) => a + b, 0);
   const anyRiders = riders > 0;
 
@@ -111,11 +121,11 @@ export function SetupForm({
       days: (draft.classes[i]?.days ?? []).map((d, j) => (j === day ? { ...d, ...change } : d)),
     });
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setTried(true);
     if (problems.length) {
       summaryRef.current?.focus();
-      return;
+      return false;
     }
     setSaving(true);
     const next = toSetup(draft, base);
@@ -125,11 +135,13 @@ export function SetupForm({
       setBase(outcome.value.setup);
       setSavedAt(draft);
       setSaveError(null);
-    } else {
-      setSaveError(outcome.error);
-      summaryRef.current?.focus();
+      return true;
     }
+    setSaveError(outcome.error);
+    summaryRef.current?.focus();
+    return false;
   }
+  useUnsavedChanges(unsaved, mode === 'new' ? t('setup.newEvent') : t('setup.title'), save);
 
   const listed = tried ? [...problems, ...serverProblems] : [];
   const days = draft.days.length;
@@ -445,6 +457,11 @@ export function SetupForm({
           <Button size="md" variant="default" onClick={onCancel}>
             {t('setup.cancel')}
           </Button>
+        )}
+        {unsaved && (
+          <Text c="dimmed" fw={700}>
+            {t('unsaved.changes')}
+          </Text>
         )}
         {mode === 'edit' && !dirty && savedAt && tried && (
           <Text c="light-dark(#2b8a3e, #8ce99a)" role="status">

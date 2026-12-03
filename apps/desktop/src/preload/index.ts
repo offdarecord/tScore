@@ -100,6 +100,13 @@ const api: TscoreApi = {
     ipcRenderer.on(IPC.updateStatusChanged, relay);
     return () => void ipcRenderer.removeListener(IPC.updateStatusChanged, relay);
   },
+  setUnsaved: call(IPC.setUnsaved),
+  closeWindow: call(IPC.closeWindow),
+  onCloseRequested: (listener) => {
+    const relay = () => listener();
+    ipcRenderer.on(IPC.closeRequested, relay);
+    return () => void ipcRenderer.removeListener(IPC.closeRequested, relay);
+  },
   onReviewCount: (listener) => {
     const relay = (_e: Electron.IpcRendererEvent, count: number) => listener(count);
     ipcRenderer.on(IPC.reviewCountChanged, relay);

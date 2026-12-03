@@ -85,7 +85,18 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await window.keyboard.press('Enter');
   await expect(lastCard).toContainText('Rider 7 lap 2: sent to Review queue (1 to check).');
 
-  await nav().getByRole('button', { name: 'Review queue' }).click();
+  // The Review queue link shows a red count at once, and the desk says the same (#201).
+  const reviewLink = nav().getByRole('button', { name: 'Review queue, 1 waiting' });
+  await expect(reviewLink).toBeVisible();
+  await expect(lastCard).toContainText('1waiting in the Review queue');
+  await accessible('Scan desk with a card waiting');
+  await window.screenshot({ path: test.info().outputPath('review-badge-light.png') });
+  const scheme = window.getByRole('radiogroup', { name: 'Colour scheme' });
+  await scheme.getByText('Dark', { exact: true }).click();
+  await accessible('Scan desk with a card waiting, in Dark');
+  await window.screenshot({ path: test.info().outputPath('review-badge-dark.png') });
+  await scheme.getByText('Light', { exact: true }).click();
+  await reviewLink.click();
   const item = window.getByRole('region', {
     name: /Rider 7 \(Avery Stone\), Trial 3, day 1 lap 2/,
   });
@@ -95,6 +106,9 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await item.getByText('1', { exact: true }).last().click();
   await item.getByRole('button', { name: 'Save scores' }).click();
   await expect(window.getByText('Nothing to review.')).toBeVisible();
+  // Nothing waiting: no badge, not even a 0.
+  await expect(nav().getByRole('button', { name: 'Review queue', exact: true })).toBeVisible();
+  await expect(nav().getByText('0', { exact: true })).toHaveCount(0);
 
   // The link at the bottom goes to Manual entry.
   await window.getByRole('button', { name: 'Go to Manual entry' }).click();

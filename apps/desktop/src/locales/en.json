@@ -62,6 +62,7 @@
     "scan": "Scan desk",
     "manual": "Manual entry",
     "review": "Review queue",
+    "reviewWaiting": "Review queue, {{count}} waiting",
     "progress": "Progress",
     "course": "Still on course",
     "results": "Results"
@@ -507,7 +508,13 @@
   "scan": {
     "start": "Choose a camera, or practise with a test card.",
     "place": "Place a card on the mat.",
+    "cardThere": "A card is there but it can't be read. Hold it still, flat and square to the camera.",
     "noCamera": "Couldn't start that camera. Is it plugged in, or used by another program?",
+    "sentUnread": "Rider {{number}} lap {{lap}}: couldn't read the card. Sent to the Review queue with its photo, to enter by hand.",
+    "unreadTitle": "Card not read",
+    "unreadBody": "The desk couldn't read this card or its label. Type the rider number, then send it to the Review queue with its photo, to enter by hand.",
+    "typeRider": "Type the rider number",
+    "sendUnread": "Send to the review queue",
     "toReview_one": "Rider {{number}} lap {{lap}}: sent to Review queue (1 to check).",
     "toReview_other": "Rider {{number}} lap {{lap}}: sent to Review queue ({{count}} to check).",
     "saved": "Saved rider {{number}} lap {{lap}}: {{scores}}.",
@@ -521,6 +528,7 @@
     "unsure": "Hold the card still…",
     "reading": "Reading…",
     "noLabel": "No label: find the rider by number or name.",
+    "offMat": "Put the card on the black mat.",
     "oneCard": "One card at a time: take the other cards out of view.",
     "needsLook": "Needs a look: press Enter to send it to the Review queue, or Esc to read it again.",
     "confirm": "Check the reading against the card: a person confirms every card of this type. Press Enter to save it, or Esc to read it again.",
@@ -544,6 +552,7 @@
     "lapLine": "{{name}} · lap {{lap}}",
     "typed": " (typed)",
     "sendToReview": "Send to Review queue (Enter)",
+    "reviewWaiting": "waiting in the Review queue",
     "saveReading": "Save this reading (Enter)",
     "readAgain": "Read again (Esc)",
     "extraRows": "Punched past the class's sections (row {{rows}}). Check the card and the class.",
@@ -594,10 +603,15 @@
     "section": "Section {{section}}: {{reason}}",
     "scoreFor": "Score for section {{section}}",
     "saved": "Saved rider {{number}} lap {{lap}}.",
-    "save": "Save scores"
+    "save": "Save scores",
+    "unread": "Couldn't read: enter by hand",
+    "unreadHelp": "The scan desk couldn't read this card. Look at the photo or the card itself, and type its scores on Manual entry.",
+    "enterByHand": "Enter by hand"
   },
   "course": {
     "cardIn": "Card in",
+    "inNotScored": "In, not scored: enter it by hand from the Review queue",
+    "inShort": "In",
     "notInYet": "Not in yet",
     "overdue": "Overdue",
     "dnf": "Did not finish",
@@ -629,7 +643,7 @@
     "totalSoFar": "Total so far",
     "noRiders": "No riders yet. Import the entry list on the Riders screen.",
     "noFilter": "No riders to show with this filter.",
-    "key": "Key: number = lap total · … = a section still undecided · Late = overdue (margin set in Event setup) · DNF = did not finish · DNS = did not start · blank = not in yet · grey = not ridden by this class.",
+    "key": "Key: number = lap total · … = a section still undecided · In = in, not scored (the scan desk couldn't read it) · Late = overdue (margin set in Event setup) · DNF = did not finish · DNS = did not start · blank = not in yet · grey = not ridden by this class.",
     "of": "of {{n}}",
     "day": "Day",
     "dayN": "Day {{day}}",
@@ -1007,7 +1021,22 @@
     "checks": "Checks",
     "state": "({{words}})",
     "again": "Check again",
-    "camera": "The camera check comes with scanning."
+    "mat": {
+      "title": "Camera and mat",
+      "intro": "Clear the mat, choose the document camera, and look at the empty mat. The dark mat should fill the camera's whole view.",
+      "look": "Look at the empty mat",
+      "ok": "The black mat fills the camera's view.",
+      "short": "Part of the camera's view isn't on the black mat ({{sides}}). Use a larger mat, or move the camera lower.",
+      "clear": "The camera sees something on the mat that isn't the black mat. Clear the mat, then look again.",
+      "light": "The camera sees something light, not the black mat. Clear the mat, and check the camera points down at it.",
+      "sides": {
+        "top": "at the top",
+        "bottom": "at the bottom",
+        "left": "on the left",
+        "right": "on the right"
+      },
+      "and": " and "
+    }
   },
   "cardTypes": {
     "title": "Card types",
@@ -1562,6 +1591,7 @@
     "title": "Add a card type from one photo",
     "intro": "Lay a blank card on the black mat, header at the top, and take a picture of it. tScore reads the layout from the print: the rows, the score boxes and the card’s shape.",
     "take": "Take a picture of the blank card",
+    "offMatAgain": "Its background is too light to set the card up from: take the picture again.",
     "draw": "Practise with a drawn card",
     "reading": "Reading the card's layout…",
     "found": "tScore found the card's layout. Check it against the picture.",
@@ -1609,8 +1639,8 @@
     "open": "Report a problem…",
     "title": "Report a problem",
     "intro": "Save a file to send to the tScore maintainers with a description of the problem. It holds tScore's log (rider numbers, never names) and the versions of tScore and the computer. Nothing is sent from tScore: you send the file.",
-    "photos": "Include card setup photos",
-    "photosHelp": "The last 20 photos read when setting up a card type from one photo. A photo can show a rider's name, so they're left out unless you tick this.",
+    "photos": "Include card photos",
+    "photosHelp": "The last 20 photos read when setting up a card type from one photo, and the open event's cards the scan desk couldn't read. A photo can show a rider's name, so they're left out unless you tick this.",
     "save": "Save the report…",
     "saved": "Saved the report: {{file}}",
     "close": "Close"

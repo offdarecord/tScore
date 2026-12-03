@@ -9,14 +9,15 @@ const CAMERA_KEY = 'tscore.scan.camera';
 
 /**
  * Take a picture of a card for the Teach a card wizard (#107): from the document camera, or a
- * card tScore draws, to practise with.
+ * card tScore draws, to practise with. Also the pre-event check's picture of the empty mat
+ * (#205), with nothing drawn to practise with.
  */
 export function CardCapture(props: {
   readonly takeLabel: string;
-  readonly drawLabel: string;
+  readonly drawLabel?: string;
   /** `camera` is the camera's name, when the picture came from one. */
   readonly onPicture: (frame: RgbaImage, drawn: boolean, camera: string | null) => void;
-  readonly draw: () => RgbaImage;
+  readonly draw?: () => RgbaImage;
   readonly onStatus: (text: string) => void;
 }) {
   const { t } = useTranslation();
@@ -107,9 +108,14 @@ export function CardCapture(props: {
         <Button onClick={take} disabled={!live}>
           {props.takeLabel}
         </Button>
-        <Button variant="default" onClick={() => props.onPicture(props.draw(), true, null)}>
-          {props.drawLabel}
-        </Button>
+        {props.draw && props.drawLabel && (
+          <Button
+            variant="default"
+            onClick={() => props.draw && props.onPicture(props.draw(), true, null)}
+          >
+            {props.drawLabel}
+          </Button>
+        )}
       </Group>
       {camera && (
         <Paper

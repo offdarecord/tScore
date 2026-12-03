@@ -1,9 +1,9 @@
-import { Button, Stack, Text } from '@mantine/core';
+import { Box, Button, Stack, Text } from '@mantine/core';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from './i18n';
 import type { EntryListFile, OpenEvent } from '../../shared/ipc';
-import { ManualEntry } from './cards/ManualEntry';
+import { ManualEntry, type CardToEnter } from './cards/ManualEntry';
 import { MissingCardTypes } from './cards/MissingCardTypes';
 import { PreEventCheck } from './check/PreEventCheck';
 import { OnCourse } from './course/OnCourse';
@@ -11,6 +11,7 @@ import { Progress } from './course/Progress';
 import { CardLabels } from './labels/CardLabels';
 import { Results } from './results/Results';
 import { ReviewQueue } from './scan/ReviewQueue';
+import { ReviewCountBadge, useReviewCount } from './scan/ReviewCount';
 import { ScanDesk } from './scan/ScanDesk';
 import { formatDate } from './format';
 import { ImportRiders } from './riders/ImportRiders';
@@ -28,7 +29,8 @@ export type EventPage =
   | { readonly name: 'check' }
   | { readonly name: 'labels' }
   | { readonly name: 'scan' }
-  | { readonly name: 'manual' }
+  /** card: open one on Manual entry, as the Review queue does for a card not read (#207). */
+  | { readonly name: 'manual'; readonly card?: CardToEnter }
   | { readonly name: 'review' }
   | { readonly name: 'progress' }
   | { readonly name: 'course' }
@@ -54,6 +56,7 @@ export function EventNav(props: {
   const { setup } = event;
   const { t } = useTranslation();
   const date = setup.days[0]?.date;
+  const waiting = useReviewCount(event);
   return (
     <Stack gap={2} component="nav" aria-label={t('nav.label')}>
       <BackButton onBack={onClose} />
@@ -104,6 +107,10 @@ export function EventNav(props: {
         />
         <NavLink
           label={t('nav.review')}
+          {...(waiting > 0 && {
+            name: t('nav.reviewWaiting', { count: waiting }),
+            badge: <ReviewCountBadge count={waiting} />,
+          })}
           current={page.name === 'review'}
           onClick={() => onNavigate({ name: 'review' })}
         />
@@ -161,14 +168,24 @@ function NavGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
-function NavLink(props: { label: string; current: boolean; count?: number; onClick: () => void }) {
-  return (
+function NavLink(props: {
+  label: string;
+  current: boolean;
+  count?: number;
+  /** The link's full name for a screen reader, when it shows a badge. */
+  name?: string;
+  /** Drawn at the link's right instead of the count, e.g. the Review queue's red count. */
+  badge?: React.ReactNode;
+  onClick: () => void;
+}) {
+  const button = (
     <Button
       variant={props.current ? 'light' : 'subtle'}
       {...(!props.current && { color: 'dark' })}
       justify="space-between"
       fullWidth
       {...(props.current && { 'aria-current': 'page' as const })}
+      {...(props.name && { 'aria-label': props.name })}
       rightSection={
         props.count ? (
           <Text size="sm" c="dimmed">
@@ -180,6 +197,25 @@ function NavLink(props: { label: string; current: boolean; count?: number; onCli
     >
       {props.label}
     </Button>
+  );
+  // The badge sits over the link, not inside it: the link's name ("Review queue, 21 waiting")
+  // then holds all its visible words, and a click on the badge still reaches the link. The
+  // wrapper is always there, so the link isn't rebuilt (and loses focus) when the count shows.
+  return (
+    <Box pos="relative">
+      {button}
+      {props.badge && (
+        <Box
+          aria-hidden
+          pos="absolute"
+          right={10}
+          top="50%"
+          style={{ transform: 'translateY(-50%)', pointerEvents: 'none' }}
+        >
+          {props.badge}
+        </Box>
+      )}
+    </Box>
   );
 }
 
@@ -207,12 +243,19 @@ export function EventMain(props: Props) {
 }
 
 function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props) {
-  if (page.name === 'manual') return <ManualEntry event={event} />;
+  if (page.name === 'manual') {
+    return <ManualEntry event={event} {...(page.card && { open: page.card })} />;
+  }
   if (page.name === 'scan') {
     return <ScanDesk event={event} {...(onSetUpCard && { onSetUpCard })} />;
   }
   if (page.name === 'review') {
-    return <ReviewQueue event={event} onManualEntry={() => onNavigate({ name: 'manual' })} />;
+    return (
+      <ReviewQueue
+        event={event}
+        onManualEntry={(card) => onNavigate(card ? { name: 'manual', card } : { name: 'manual' })}
+      />
+    );
   }
   if (page.name === 'labels') return <CardLabels event={event} />;
   if (page.name === 'check') {

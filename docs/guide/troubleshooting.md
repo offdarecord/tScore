@@ -66,8 +66,9 @@ tScore is free software looked after by volunteers. To report a problem or ask a
 1. Note the error code, and what you were doing when it happened.
 2. Choose **About → Report a problem…**, then **Save the report…**. It saves one file holding
    tScore's log (rider numbers, never names) and the versions of tScore and the computer. Tick
-   **Include card setup photos** only for a problem setting up a card type from one photo: a
-   photo can show a rider's name. (To see the log itself, **About → Show log folder** opens its
+   **Include card photos** only for a problem reading cards: it adds the photos read when setting
+   up a card type from one photo, and the open event's cards the scan desk couldn't read. A photo
+   can show a rider's name. (To see the log itself, **About → Show log folder** opens its
    folder, or in File Explorer type `%APPDATA%\tScore\logs` in the address bar.)
 3. Open an issue at <https://github.com/offdarecord/tScore/issues> with the code, what happened,
    and the report attached.

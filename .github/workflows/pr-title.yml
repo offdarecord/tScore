@@ -1,9 +1,10 @@
 name: PR title
 
 # PR titles become changelog lines (squash merge), so they must follow Conventional Commits.
-# pull_request_target is safe here: the job never checks out or runs the PR's code.
+# Uses pull_request (GitHub now blocks pull_request_target on public repos by default); the job only
+# reads the PR title, never checks out or runs the PR's code, so a read-only token is enough.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:

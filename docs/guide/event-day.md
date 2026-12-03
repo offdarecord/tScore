@@ -77,7 +77,9 @@ Some card types have no feature tScore can find by itself. Those are always read
 
 ## Review queue
 
-Scanned cards with a score the reader couldn't decide wait here with their photo. For each,
+Scanned cards with a score the reader couldn't decide wait here with their photo. While any
+are waiting, a red count shows on **Review queue** in the side menu and beside the scan desk's
+last message, so you can see them piling up without leaving the desk. For each,
 check the photo (or the card itself), pick the score for each section listed, and choose
 **Save scores**. Only the scores the card's type can hold are offered; at an event with more
 than one card type, each card says which type it was read as. Results stay provisional until the queue is empty.

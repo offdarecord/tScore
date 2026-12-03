@@ -174,7 +174,10 @@ test('the event-day screens show no English in the pseudo-language', async () =>
   });
   expect(await plainWords(window, data)).toEqual([]);
   await window.keyboard.press('Enter');
-  await go(en.nav.review);
+  // The link now shows how many cards wait (#201).
+  await nav
+    .getByRole('button', { name: pseudo(en.nav.reviewWaiting).replace('{{count}}', '1') })
+    .click();
   await expect(window.getByRole('button', { name: pseudo(en.review.save) })).toBeVisible();
   expect(await plainWords(window, data)).toEqual([]);
 

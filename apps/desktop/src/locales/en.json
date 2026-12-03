@@ -62,6 +62,7 @@
     "scan": "Scan desk",
     "manual": "Manual entry",
     "review": "Review queue",
+    "reviewWaiting": "Review queue, {{count}} waiting",
     "progress": "Progress",
     "course": "Still on course",
     "results": "Results"
@@ -541,6 +542,7 @@
     "lapLine": "{{name}} · lap {{lap}}",
     "typed": " (typed)",
     "sendToReview": "Send to Review queue (Enter)",
+    "reviewWaiting": "waiting in the Review queue",
     "saveReading": "Save this reading (Enter)",
     "readAgain": "Read again (Esc)",
     "extraRows": "Punched past the class's sections (row {{rows}}). Check the card and the class.",

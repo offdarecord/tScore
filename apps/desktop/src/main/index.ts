@@ -5,6 +5,8 @@ import log from 'electron-log/main';
 import {
   IPC,
   type AppInfo,
+  type BackupFolder,
+  type ClassNoteUpdate,
   type ExportKind,
   type LabelOffset,
   type LabelRequest,
@@ -167,8 +169,16 @@ function registerIpc(): void {
   handle(IPC.keepEvent, (_e, folder: string) => manageHandlers.keep(folder));
   handle(IPC.remindTidyLater, () => manageHandlers.remindLater());
   handle(IPC.currentEvent, () => eventHandlers.current());
-  handle(IPC.updateSetup, (_e, setup: Parameters<typeof eventHandlers.updateSetup>[0]) =>
-    eventHandlers.updateSetup(setup),
+  handle(
+    IPC.updateSetup,
+    (
+      _e,
+      setup: Parameters<typeof eventHandlers.updateSetup>[0],
+      shorten?: Parameters<typeof eventHandlers.updateSetup>[1],
+    ) => eventHandlers.updateSetup(setup, shorten),
+  );
+  handle(IPC.setupChanges, (_e, setup: Parameters<typeof eventHandlers.setupChanges>[0]) =>
+    eventHandlers.setupChanges(setup),
   );
   handle(IPC.closeEvent, () => eventHandlers.close());
   handle(IPC.riders, () => eventHandlers.riders());
@@ -210,6 +220,7 @@ function registerIpc(): void {
   );
   handle(IPC.openExport, () => eventHandlers.openExport());
   handle(IPC.backupStatus, () => eventHandlers.backupStatus());
+  handle(IPC.openBackupFolder, (_e, which: BackupFolder) => eventHandlers.openBackupFolder(which));
   handle(IPC.backupNow, () => eventHandlers.backupNow());
   handle(IPC.chooseBackupPlace, (e) =>
     eventHandlers.chooseBackupPlace(BrowserWindow.fromWebContents(e.sender)),
@@ -225,6 +236,12 @@ function registerIpc(): void {
   );
   handle(IPC.markFinal, () => eventHandlers.markFinal());
   handle(IPC.reopenResults, (_e, reason: string) => eventHandlers.reopenResults(reason));
+  handle(IPC.setClassNote, (_e, className: string, change: ClassNoteUpdate) =>
+    eventHandlers.setClassNote(className, change),
+  );
+  handle(IPC.setCalledEarly, (_e, className: string, calledEarly: boolean) =>
+    eventHandlers.setCalledEarly(className, calledEarly),
+  );
   handle(IPC.labels, (_e, request: LabelRequest) => eventHandlers.labels(request));
   handle(IPC.saveLabels, (e, request: LabelRequest) =>
     eventHandlers.saveLabels(request, BrowserWindow.fromWebContents(e.sender)),

@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -142,4 +142,38 @@ test('an event saved for another laptop opens there with its riders, as a new fo
   await window.getByRole('button', { name: 'Open event file…' }).click();
   await expect(nav().getByRole('button', { name: /Riders/ })).toHaveText('Riders1');
   expect(readdirSync(run.eventsDir)).toEqual(['2027-02-06 ECT']);
+});
+
+test('Open folder opens the event folder and its backups, and says when a folder has gone', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const folder = join(run.eventsDir, '2027-02-06 ECT');
+  await run.app.evaluate(({ shell }) => {
+    const g = globalThis as { opened?: string[] };
+    g.opened = [];
+    shell.showItemInFolder = ((path: string) => {
+      g.opened?.push(path);
+    }) as typeof shell.showItemInFolder;
+    shell.openPath = ((path: string) => {
+      g.opened?.push(path);
+      return Promise.resolve('');
+    }) as typeof shell.openPath;
+  });
+  const opened = () => run.app.evaluate(() => (globalThis as { opened?: string[] }).opened ?? []);
+
+  const card = window.getByRole('region', { name: 'Saving and backup' });
+  await card.getByRole('button', { name: 'Open folder: the event' }).click();
+  await expect.poll(opened).toEqual([join(folder, 'event.sqlite')]);
+
+  await card.getByRole('button', { name: 'Back up now' }).click();
+  await card.getByRole('button', { name: 'Open folder: Automatic backups' }).click();
+  await expect.poll(opened).toEqual([join(folder, 'event.sqlite'), join(folder, 'backups')]);
+
+  // The backups folder deleted outside tScore: a message, not silence.
+  rmSync(join(folder, 'backups'), { recursive: true, force: true });
+  await card.getByRole('button', { name: 'Open folder: Automatic backups' }).click();
+  await expect(card.getByRole('alert')).toContainText("isn't there any more");
+  expect(await opened()).toHaveLength(2);
 });

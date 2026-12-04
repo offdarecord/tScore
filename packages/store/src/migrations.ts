@@ -181,6 +181,29 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE card ADD COLUMN card_profile TEXT;
   `,
+  // 10: calling an event early (#164) and class notes on the results (#165). A class and day
+  // whose laps were lowered after its first card was in, and the desk's edits to each class's
+  // note. Cards for the cancelled laps stay in the card table, not counted.
+  `
+  CREATE TABLE class_shortening (
+    class_name   TEXT NOT NULL,
+    day          INTEGER NOT NULL CHECK (day >= 1),
+    from_laps    INTEGER NOT NULL,
+    to_laps      INTEGER NOT NULL,
+    called_early INTEGER NOT NULL CHECK (called_early IN (0, 1)),
+    reason       TEXT,
+    at           TEXT NOT NULL,
+    PRIMARY KEY (class_name, day)
+  ) STRICT;
+
+  CREATE TABLE class_note (
+    class_name TEXT PRIMARY KEY,
+    text       TEXT,
+    basis      TEXT,
+    marker     INTEGER NOT NULL DEFAULT 1 CHECK (marker IN (0, 1)),
+    updated_at TEXT NOT NULL
+  ) STRICT;
+  `,
 ];
 
 /** The schema version a fresh event file gets, and the newest this build can open. */

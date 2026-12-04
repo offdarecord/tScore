@@ -1,6 +1,7 @@
 import {
   acceptedCardTypes,
   CARD_PROFILES,
+  canonicalCardType,
   cardProfile,
   DEFAULT_CARD_PROFILE,
   type CardProfile,
@@ -62,7 +63,7 @@ function checkSetupRules(setup: EventSetup, laptop?: readonly CardProfile[]): Va
   // The scorecard limits sections per lap: every card type the event accepts must fit them, so
   // the smallest known one decides (#150).
   const accepted = acceptedCardTypes(setup.event);
-  const defaultType = setup.event.card_profile ?? DEFAULT_CARD_PROFILE;
+  const defaultType = canonicalCardType(setup.event.card_profile ?? DEFAULT_CARD_PROFILE);
   if (setup.event.card_profiles && !accepted.includes(defaultType)) {
     add('event.card_profile', `the default card type "${defaultType}" isn't one the event accepts`);
   }

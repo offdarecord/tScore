@@ -35,6 +35,20 @@ export function placeLabels(entries: readonly Entry[], t: Translate = english): 
   });
 }
 
+/**
+ * A rider with no card in yet (provisional results only): no place, no total, listed after
+ * everyone with scores (#161).
+ */
+export function noCardYet(e: Entry): boolean {
+  return (
+    e.status === 'finished' &&
+    e.position === null &&
+    e.rank_in_competition_status === null &&
+    e.days !== undefined &&
+    e.days.every((d) => d.laps.every((l) => l.sections === null))
+  );
+}
+
 export interface LapColumn {
   readonly day: number;
   readonly lap: number;
@@ -78,7 +92,10 @@ export function classSummary(cls: ClassResults, t: Translate = english): string 
         ? '{{sections}} sections × {{count}} lap'
         : '{{sections}} sections × {{count}} laps',
       { sections: d.sections, count: d.laps },
-    );
+    ) +
+    (d.shortened_from !== undefined
+      ? t('core.shortenedFrom', ' (shortened from {{from}})', { from: d.shortened_from })
+      : '');
   if (cls.days.length === 1 && cls.days[0]) return one(cls.days[0]);
   return cls.days
     .map((d) => t('core.onDay', 'Day {{day}}: {{what}}', { day: d.day, what: one(d) }))
@@ -173,6 +190,8 @@ export function resultsCsv(results: Results): string {
   ];
   const rows: (string | number | null)[][] = [head];
   for (const cls of results.classes) {
+    // The class's note (#165), on its own line before its riders.
+    if (cls.note) rows.push([cls.name, 'Notes', cls.note]);
     const cols = lapColumns(cls);
     const places = placeLabels(cls.entries);
     cls.entries.forEach((e, i) => {
@@ -186,10 +205,10 @@ export function resultsCsv(results: Results): string {
         places[i] ?? '',
         entryName(e),
         e.club ?? '',
-        e.status === 'finished' ? '' : e.status.toUpperCase(),
+        e.status !== 'finished' ? e.status.toUpperCase() : noCardYet(e) ? 'No card in yet' : '',
         ...laps,
         published && penaltyPoints(e) ? penaltyPoints(e) : null,
-        e.total,
+        noCardYet(e) ? null : e.total,
         ...values.map((v) => (e.status === 'dns' ? null : (e.counts?.[String(v)] ?? 0))),
       ]);
     });
@@ -493,7 +512,8 @@ function classHtml(
   };
 
   const blocks = cls.entries.map((e, i) => {
-    const muted = e.competition_status !== 'competitive' || e.status !== 'finished';
+    const noCard = noCardYet(e);
+    const muted = e.competition_status !== 'competitive' || e.status !== 'finished' || noCard;
     const pen = penaltyPoints(e);
     const lines = (e.days ?? []).flatMap((d: EntryDay) =>
       d.laps.map((lap, k) => ({ d, lap, firstOfDay: k === 0 })),
@@ -507,7 +527,8 @@ function classHtml(
     ].join('');
     const tail = [
       `<td class="n"${rs}>${pen ? pen : ''}</td>`,
-      `<td class="n total"${rs}>${esc(e.total)}</td>`,
+      // No card in yet: each lap line already says so, and there's no total to show.
+      `<td class="n total"${rs}>${noCard ? '' : esc(e.total)}</td>`,
       ...values.map(
         (v) =>
           `<td class="n count"${rs}>${e.status === 'dns' ? '' : (e.counts?.[String(v)] ?? 0)}</td>`,
@@ -574,7 +595,7 @@ function classHtml(
   );
   return `
 <section>
-  <h2>${esc(cls.name)}<span> · ${esc(classSummary(cls, t))} · ${esc(entries)}</span></h2>
+  <h2>${esc(cls.name)}<span> · ${esc(classSummary(cls, t))} · ${esc(entries)}</span></h2>${classNoteHtml(cls)}
   <table class="scores${w.size}">
     <colgroup>${col(w.place)}<col>${col(w.lap)}${Array.from({ length: n }, () => col(w.section)).join('')}${col(w.lapTotal)}${multiDay ? col(w.day) : ''}${col(w.pen)}${col(w.total)}${values.map(() => col(w.count)).join('')}</colgroup>
     <thead><tr>${head(t('core.headPlace', 'Place'))}${head(t('core.headRider', 'Rider'))}${head(t('core.headLap', 'Lap'))}${Array.from(
@@ -661,6 +682,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   .sponsors div { display: flex; flex-wrap: wrap; gap: 8mm; align-items: center; }
   .sponsor-logo { max-height: 14mm; max-width: 40mm; object-fit: contain; }
   tbody.muted td { color: #555; }
+  .class-note { color: #444; background: #f2f2f2; padding: 4px 6px; margin: 2px 0 6px; font-size: 8.5pt; }
   .thanks { margin-top: 14px; break-inside: avoid; }
   .thanks ul { margin: 2px 0 6px; padding: 0; list-style: none; columns: 2; column-gap: 10mm; }
   .thanks li { break-inside: avoid; padding: 1px 0; }
@@ -680,6 +702,22 @@ ${sponsorsHtml(opts.logos?.sponsors, t)}
 <footer>${esc(tieBreakWords(results, t))} ${esc(t('core.footnote', 'NA = No award (scored, not placed). NC = Non-competitive (counts only; scores are not published). DNF = did not finish. DNS = did not start.'))}<br>${esc(opts.footer)}</footer>
 ${creditHtml(t)}
 </body></html>`;
+}
+
+/**
+ * The note under a class heading (#165), in grey. tScore's own wording has its first sentence in
+ * bold; the desk's is printed as typed. Plain text only: lines kept, nothing else.
+ */
+export function classNoteHtml(cls: ClassResults): string {
+  const text = cls.note?.trim();
+  if (!text) return '';
+  const lines = (s: string) => esc(s).split('\n').join('<br>');
+  const cut = cls.note_from_tscore ? text.indexOf('. ') : -1;
+  const body =
+    cut > 0
+      ? `<strong>${lines(text.slice(0, cut + 1))}</strong>${lines(text.slice(cut + 1))}`
+      : lines(text);
+  return `<div class="class-note">${body}</div>`;
 }
 
 /**

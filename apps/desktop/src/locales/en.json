@@ -73,6 +73,7 @@
     "newEvent": "New event",
     "openFile": "Open event file…",
     "restore": "Restore from backup…",
+    "importResults": "Import a results file…",
     "series": "Series points",
     "manage": "Manage events",
     "cardTypes": "Card types",
@@ -98,6 +99,15 @@
     "removeScans": "Remove card scans…",
     "deleteEvent": "Delete event…",
     "offline": "Works offline. New events are saved in {{folder}}."
+  },
+  "resultsFile": {
+    "title": "{{name}} imported",
+    "final": "The results file is now an event, with its results marked final. Print or save them on Results.",
+    "provisional": "The results file is now an event. Some scores are missing, so its results stay provisional.",
+    "differences_one": "1 place or total differs from the file",
+    "differences_other": "{{count}} places or totals differ from the file",
+    "notes": "What tScore left out or changed",
+    "open": "Open the event"
   },
   "places": {
     "onedrive": "OneDrive",
@@ -1469,6 +1479,8 @@
     "entryList": "Entry list",
     "answerKey": "Choose the Test trial answer key",
     "answerKeyType": "Test trial answer key",
+    "resultsFile": "Choose a results file to import",
+    "resultsFileType": "Trial Result Protocol results",
     "eventLogo": "Choose the event logo",
     "clubLogo": "Choose the club logo",
     "sponsorLogo": "Add a sponsor logo",
@@ -1578,6 +1590,8 @@
     "STORE_BAD_NAME_ONE": "Give one name.",
     "IMPORT_OTHER_EXPORT_ridernet_1": "This is Ridernet's entry questions export (its file name starts eventRiderQuestions). Choose the riders export instead: the file whose name starts eventRiders.",
     "IMPORT_UNKNOWN_FORMAT": "tScore doesn't recognise this file. It reads Entryplace and Ridernet exports as they come, and any other list saved in the tScore rider-list format.",
+    "IMPORT_NOT_RESULTS_FILE": "This isn't a Trial Result Protocol results file. {{problems}}",
+    "IMPORT_RESULTS_FILE": "This results file can't be imported. {{problems}}",
     "IMPORT_MISSING_COLUMN": "This {{list}} has no {{columns}} column.",
     "APP_UNEXPECTED": "Something went wrong ({{what}}). The details are in tScore's log.",
     "BACKUP_PLACE_MISSING": "{{place}} isn't available (is the USB stick plugged in?). Scoring still works, but there's no second copy.",

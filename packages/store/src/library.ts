@@ -19,7 +19,13 @@ import {
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { CARD_PROFILES, validateEventSetup, type EventSetup } from '@tscore/core';
+import {
+  CARD_PROFILES,
+  validateEventSetup,
+  type CardInput,
+  type EntryInput,
+  type EventSetup,
+} from '@tscore/core';
 import { DamagedFileError, SetupError, StoreError } from './errors.js';
 import { EVENT_FILE, EventStore, type StoreContext } from './event-store.js';
 import { fullSizeCardPhotos, readManagedEvent, type ManagedEvent } from './manage.js';
@@ -27,6 +33,14 @@ import { packEvent, unpackEvent } from './move.js';
 import { copyEventFolder, eventFoldersIn } from './relocate.js';
 import { SERIES_DIR } from './series.js';
 import { UnreadCards } from './unread-cards.js';
+
+/** An event read from a results file (`importResultsFile` in core), ready to save. */
+export interface ImportedResults {
+  readonly setup: EventSetup;
+  /** Riders, with their penalties. */
+  readonly entries: readonly EntryInput[];
+  readonly cards: readonly CardInput[];
+}
 
 export interface LibraryOptions {
   /** App settings folder (Electron's userData): the station id and recent-events list live here. */
@@ -507,6 +521,30 @@ export class EventLibrary {
       }
     }
     return store;
+  }
+
+  /**
+   * Make a new event from an imported results file (#146) and open it: its riders, every card
+   * (as source `import`) and penalties. All of it goes in, or the new folder is removed again.
+   */
+  createFromResults(imported: ImportedResults, source: string): EventStore {
+    const r = validateEventSetup(imported.setup, CARD_PROFILES);
+    if (!r.ok) throw new SetupError(r.issues);
+    mkdirSync(this.eventsDir, { recursive: true });
+    const store = EventStore.create(this.folderFor(r.value), r.value, this.context());
+    try {
+      // Penalties go in with addPenalty, each with its own id and audit entry.
+      store.importEntries(imported.entries, [], source);
+      for (const card of imported.cards) store.recordCard({ ...card, source: 'import' });
+      for (const e of imported.entries) {
+        for (const p of e.penalties ?? []) store.addPenalty(e.number, p);
+      }
+    } catch (err) {
+      store.close();
+      rmSync(store.folder, { recursive: true, force: true });
+      throw err;
+    }
+    return this.#use(store);
   }
 
   /** The logo last chosen for this club on this laptop, if any (#111). */

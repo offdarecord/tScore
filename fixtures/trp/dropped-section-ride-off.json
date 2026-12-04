@@ -1,0 +1,405 @@
+{
+  "protocol": "trials-result/0.1",
+  "document": {
+    "title": "Example Winter Trial",
+    "status": "provisional",
+    "detail_level": "sections"
+  },
+  "event": {
+    "name": "Example Winter Trial",
+    "organiser": "Example Ridge Trials Club",
+    "start_date": "2026-07-19"
+  },
+  "rule_sets": [
+    {
+      "id": "rs",
+      "basis": "marks-lost",
+      "direction": "low",
+      "tie_breaks": ["most-cleans", "most-ones", "most-twos", "most-threes", "ride-off"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "The Creek"
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "Rock Step"
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "Gully"
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "Log Pile"
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "Bank",
+      "cancelled": {
+        "scope": "all",
+        "reason": "Washed out before lap 3"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "l1",
+      "kind": "lap",
+      "order": 1
+    },
+    {
+      "id": "l2",
+      "kind": "lap",
+      "order": 2
+    },
+    {
+      "id": "l3",
+      "kind": "lap",
+      "order": 3
+    }
+  ],
+  "classes": [
+    {
+      "id": "cl",
+      "name": "Clubman"
+    },
+    {
+      "id": "o40",
+      "name": "Over 40"
+    }
+  ],
+  "entries": [
+    {
+      "id": "r7",
+      "number": 7,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Rae",
+              "family": "Example",
+              "as_printed": "Rae EXAMPLE"
+            }
+          }
+        }
+      ],
+      "classes": ["cl"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 0, 1, 0, 0]
+        },
+        {
+          "part": "l2",
+          "values": [0, 0, 0, 0, 1]
+        },
+        {
+          "part": "l3",
+          "values": [0, 1, 0, 0, null]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 1
+        },
+        {
+          "part": "l2",
+          "total": 1
+        },
+        {
+          "part": "l3",
+          "total": 1
+        },
+        {
+          "part": null,
+          "observation": 3,
+          "total": 3,
+          "unit": "marks",
+          "counts": {
+            "0": 11,
+            "1": 3,
+            "2": 0,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "number": 8,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Sam",
+              "family": "Placeholder",
+              "as_printed": "Sam PLACEHOLDER"
+            }
+          }
+        }
+      ],
+      "classes": ["cl", "o40"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 0, 0, 0, 1]
+        },
+        {
+          "part": "l2",
+          "values": [0, 1, 0, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [0, 0, 0, 1]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 1
+        },
+        {
+          "part": "l2",
+          "total": 1
+        },
+        {
+          "part": "l3",
+          "total": 1
+        },
+        {
+          "part": null,
+          "observation": 3,
+          "total": 3,
+          "unit": "marks",
+          "counts": {
+            "0": 11,
+            "1": 3,
+            "2": 0,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "id": "r-tay",
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Tay",
+              "family": "Mock",
+              "as_printed": "Tay MOCK"
+            }
+          }
+        }
+      ],
+      "classes": ["cl"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [2, 1, 0, 0, 3]
+        },
+        {
+          "part": "l2",
+          "values": [1, 1, 1, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [0, 0, 5, 0, null]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 6
+        },
+        {
+          "part": "l2",
+          "total": 3
+        },
+        {
+          "part": "l3",
+          "total": 5
+        },
+        {
+          "part": null,
+          "observation": 14,
+          "time_marks": 2,
+          "total": 16,
+          "unit": "marks",
+          "counts": {
+            "0": 7,
+            "1": 4,
+            "2": 1,
+            "3": 1,
+            "5": 1
+          },
+          "status": "classified",
+          "rank": 3
+        }
+      ]
+    },
+    {
+      "id": "r-uma",
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Uma",
+              "family": "Fiction",
+              "as_printed": "Uma FICTION"
+            }
+          }
+        }
+      ],
+      "classes": ["o40"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l2",
+          "values": [0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [0, 0, 0, 0, null]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 0
+        },
+        {
+          "part": "l2",
+          "total": 0
+        },
+        {
+          "part": "l3",
+          "total": 0
+        },
+        {
+          "part": null,
+          "total": null,
+          "unit": "marks",
+          "counts": {
+            "0": 14,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "5": 0
+          },
+          "status": "over-time"
+        }
+      ]
+    }
+  ],
+  "classifications": [
+    {
+      "id": "k-cl",
+      "kind": "class",
+      "classes": ["cl"],
+      "rows": [
+        {
+          "entry": "r8",
+          "rank": 1,
+          "value": 3,
+          "unit": "marks",
+          "status": "classified",
+          "tie_break": {
+            "rule": "ride-off",
+            "label": "Won ride-off"
+          }
+        },
+        {
+          "entry": "r7",
+          "rank": 2,
+          "value": 3,
+          "unit": "marks",
+          "status": "classified",
+          "tie_break": {
+            "rule": "ride-off",
+            "label": "Second in ride-off"
+          }
+        },
+        {
+          "entry": "r-tay",
+          "rank": 3,
+          "value": 16,
+          "unit": "marks",
+          "status": "classified"
+        }
+      ]
+    },
+    {
+      "id": "k-o40",
+      "kind": "class",
+      "classes": ["o40"],
+      "rows": [
+        {
+          "entry": "r8",
+          "rank": 1,
+          "value": 3,
+          "unit": "marks",
+          "status": "classified"
+        },
+        {
+          "entry": "r-uma",
+          "rank": null,
+          "value": null,
+          "unit": "marks",
+          "status": "over-time",
+          "rank_as_printed": "OT"
+        }
+      ]
+    }
+  ],
+  "officials": [
+    {
+      "role": "Clerk of course",
+      "name": "Vic Example"
+    },
+    {
+      "role": "observer",
+      "name": "Wren Sample",
+      "section": "s1"
+    }
+  ]
+}

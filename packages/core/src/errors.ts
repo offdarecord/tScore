@@ -344,6 +344,22 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'On **Riders**, choose **Import from entry list…** and pick the file again.',
     internal: ['APP_NO_ENTRY_LIST'],
   },
+  {
+    code: 'TS-IMP-010',
+    title: "That isn't a results file",
+    meaning:
+      "**Import a results file…** reads results saved in the Trial Result Protocol (a JSON file whose protocol is `trials-result/0.1`). This file isn't one, or couldn't be read.",
+    fix: 'Choose the results file again. Results sheets saved as PDF or spreadsheets need converting to the protocol first.',
+    internal: ['IMPORT_NOT_RESULTS_FILE'],
+  },
+  {
+    code: 'TS-IMP-011',
+    title: "That results file can't be imported",
+    meaning:
+      "The results file holds something tScore can't keep as an event, such as totals without each section's score, timed tests, teams, or a missed section for a finisher. The message lists each problem.",
+    fix: 'Nothing was saved. If the file can be corrected, correct it and import it again. See [Import a results file](results.md#import-a-results-file).',
+    internal: ['IMPORT_RESULTS_FILE'],
+  },
 
   // Cards and scores
   {

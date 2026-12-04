@@ -75,6 +75,24 @@ If a mistake turns up after results are final:
    shows which places have changed since the last revision.
 3. Mark the results final again. They become the next revision.
 
+## Import a results file
+
+A past event's results, saved in the
+[Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (a `.json` file
+whose protocol is `trials-result/0.1`), can become a tScore event, so its results can be kept,
+checked and printed the tScore way.
+
+1. On the start screen, choose **Import a results file…** and pick the file.
+2. tScore makes a new event from it: its days, classes, laps and sections, riders, every
+   section's score and any penalties. The cards are marked as imported.
+3. If every score is in, the results are marked final. tScore then lists anything it left out
+   (for example route colours, times or championship points) and any rider whose place or
+   total in tScore differs from the file, such as when the event used a tie-break tScore doesn't
+   have.
+
+A file that holds only totals or placings, timed tests, teams, or a finisher with a section left
+unscored can't be imported: tScore says why, and nothing is saved.
+
 ## Closing the event
 
 When [Still on course](event-day.md#still-on-course) shows everyone accounted for and the

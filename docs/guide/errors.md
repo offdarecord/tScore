@@ -246,6 +246,18 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** On **Riders**, choose **Import from entry list…** and pick the file again.
 
+### TS-IMP-010
+
+**That isn't a results file.** **Import a results file…** reads results saved in the Trial Result Protocol (a JSON file whose protocol is `trials-result/0.1`). This file isn't one, or couldn't be read.
+
+**What to do:** Choose the results file again. Results sheets saved as PDF or spreadsheets need converting to the protocol first.
+
+### TS-IMP-011
+
+**That results file can't be imported.** The results file holds something tScore can't keep as an event, such as totals without each section's score, timed tests, teams, or a missed section for a finisher. The message lists each problem.
+
+**What to do:** Nothing was saved. If the file can be corrected, correct it and import it again. See [Import a results file](results.md#import-a-results-file).
+
 ## Cards and scores
 
 ### TS-CARD-001

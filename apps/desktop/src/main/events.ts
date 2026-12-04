@@ -28,6 +28,9 @@ import {
   checkTestTrial,
   isTestTrialKey,
   type TestTrialCheck,
+  importResultsFile,
+  publishedDifferences,
+  ResultsFileError,
 } from '@tscore/core';
 import {
   EventLibrary,
@@ -68,6 +71,7 @@ import type {
   MovedEventsInfo,
   MoveOffer,
   NewPenalty,
+  ImportedResultsInfo,
   OpenEvent,
   Outcome,
   PenaltyReason,
@@ -94,6 +98,9 @@ import {
   updateSeries,
 } from './series';
 import { exportResults, liveScores, markFinal, openLastExport, resultsView } from './results';
+
+/** The largest results file read (#146): far more than any real event's. */
+const RESULTS_FILE_MAX_BYTES = 20_000_000;
 
 const PENALTY_REASONS: readonly PenaltyReason[] = [
   'time',
@@ -375,6 +382,7 @@ function failed(what: string, err: unknown): { ok: false; error: AppError } {
   } else if (
     err instanceof StoreError ||
     err instanceof ImportError ||
+    err instanceof ResultsFileError ||
     err instanceof CardShareError
   ) {
     // The English is the fallback, so a message missing from the laptop's language still reads.
@@ -551,6 +559,52 @@ export const eventHandlers = {
       const store = events().restore(file);
       log.info('event restored from a backup', { eventId: store.eventId, folder: store.folder });
       return { event: describe(store), from: basename(file) };
+    });
+  },
+
+  /**
+   * Import a Trial Result Protocol results file as a new event (#146): a past event, with its
+   * results marked final when every card is in. Its notes say what the file held that tScore
+   * left out, and its differences where tScore's places differ from the printed ones.
+   */
+  async importResultsFile(win: BrowserWindow | null): Promise<Outcome<ImportedResultsInfo | null>> {
+    const options: Electron.OpenDialogOptions = {
+      title: t('dialog.resultsFile'),
+      properties: ['openFile'],
+      filters: [{ name: t('dialog.resultsFileType'), extensions: ['json'] }],
+    };
+    const picked = win
+      ? await dialog.showOpenDialog(win, options)
+      : await dialog.showOpenDialog(options);
+    const file = picked.filePaths[0];
+    if (picked.canceled || !file) return { ok: true, value: null };
+    return attempt('importing a results file', () => {
+      let data: unknown;
+      try {
+        if (statSync(file).size > RESULTS_FILE_MAX_BYTES) throw new Error('too big');
+        data = JSON.parse(readFileSync(file, 'utf8'));
+      } catch {
+        throw new ResultsFileError('IMPORT_NOT_RESULTS_FILE', []);
+      }
+      const imported = importResultsFile(data);
+      const store = events().createFromResults(imported, `results file ${basename(file)}`);
+      let final = true;
+      try {
+        markFinal(store);
+      } catch (err) {
+        if (!(err instanceof StoreError && err.code === 'APP_RESULTS_INCOMPLETE')) throw err;
+        final = false;
+      }
+      const differences = publishedDifferences(resultsView(store).results, imported.published);
+      log.info('results file imported', {
+        eventId: store.eventId,
+        riders: imported.entries.length,
+        cards: imported.cards.length,
+        notes: imported.notes.length,
+        differences: differences.length,
+        final,
+      });
+      return { event: describe(store), notes: [...imported.notes], differences, final };
     });
   },
 

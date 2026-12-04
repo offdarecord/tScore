@@ -278,3 +278,46 @@ test('an empty mat still says to place a card, and nothing is kept or offered', 
   expect(unread()).toEqual([]);
   await accessible('Scan desk with an empty mat');
 });
+
+test('a message holds for a moment before it changes, so a passing card doesn’t flicker (#233)', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(false));
+  const status = window.getByRole('status').first();
+  await expect(status).toHaveText('Place a card on the mat.', { timeout: 5_000 });
+  // Note every message the status line shows from now on.
+  await window.evaluate(() => {
+    const w = window as unknown as { __said: string[] };
+    w.__said = [];
+    const line = document.querySelector('[role="status"]');
+    if (!line) throw new Error('no status line');
+    new MutationObserver(() => {
+      const text = line.textContent ?? '';
+      if (w.__said[w.__said.length - 1] !== text) w.__said.push(text);
+    }).observe(line, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  });
+  const said = () =>
+    window.evaluate(() => (window as unknown as { __said: string[] }).__said.join(' | '));
+
+  // A card in view for a moment, then gone: the message doesn't change.
+  await show(matFrame(true));
+  await window.waitForTimeout(150);
+  await show(matFrame(false));
+  await window.waitForTimeout(2_000);
+  expect(await said()).toBe('');
+  await expect(status).toHaveText('Place a card on the mat.');
+
+  // A card left there: the message changes once it has held, and only once.
+  await show(matFrame(true));
+  await expect(status).toHaveText(
+    "A card is there but it can't be read. Hold it still, flat and square to the camera.",
+    { timeout: 5_000 },
+  );
+  await window.waitForTimeout(1_000);
+  expect(await said()).toBe(
+    "A card is there but it can't be read. Hold it still, flat and square to the camera.",
+  );
+});

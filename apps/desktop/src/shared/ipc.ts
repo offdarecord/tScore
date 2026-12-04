@@ -42,6 +42,7 @@ export const IPC = {
   cardTypeRead: 'card-profiles:card-read',
   trustCardType: 'card-profiles:trust',
   notNowTrust: 'card-profiles:not-now',
+  renameCardType: 'card-profiles:rename',
   saveCardShare: 'card-profiles:share-save',
   emailCardShare: 'card-profiles:share-email',
   showCardShareFile: 'card-profiles:share-show',
@@ -792,6 +793,8 @@ export interface TscoreApi {
   trustCardType(id: string): Promise<Outcome<CardProfileInfo>>;
   /** Not now: the trust run starts over. */
   notNowTrust(id: string): Promise<Outcome<void>>;
+  /** Rename a card type added on this laptop (#153): its name only. */
+  renameCardType(id: string, name: string): Promise<Outcome<CardProfile>>;
   /** Shows the save dialog, then saves the profile as a `.tscore-card` file. */
   saveCardShare(id: string, credit: CardCredit): Promise<Outcome<CardShareSaved | null>>;
   /** Opens the mail app, addressed to the maintainers, saying which saved file to attach. */

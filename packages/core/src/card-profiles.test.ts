@@ -5,6 +5,7 @@ import {
   CARD_PROFILES,
   canAutoAccept,
   cardProfile,
+  cardTypeNameProblem,
   checkCardProfile,
   DEFAULT_CARD_PROFILE,
   type CardProfile,
@@ -256,6 +257,18 @@ describe('card profiles', () => {
   it('auto-accepts only for a trusted profile', () => {
     expect(canAutoAccept(regional)).toBe(true);
     expect(canAutoAccept(EVERY_FIELD)).toBe(false);
+  });
+
+  it('checks a new card type name (#153): non-empty, short enough, not taken', () => {
+    const known = [
+      { profile: { id: 'regional-16', name: 'VIC 16 sections' } },
+      { profile: { id: 'example-12', name: 'Example card' } },
+    ];
+    expect(cardTypeNameProblem('Our card', known, 'example-12')).toBeNull();
+    expect(cardTypeNameProblem(' Example card ', known, 'example-12')).toBeNull();
+    expect(cardTypeNameProblem('  ', known, 'example-12')).toBe('empty');
+    expect(cardTypeNameProblem('x'.repeat(121), known, 'example-12')).toBe('tooLong');
+    expect(cardTypeNameProblem('vic 16 SECTIONS', known, 'example-12')).toBe('taken');
   });
 
   it('finds no profile for an unknown id', () => {

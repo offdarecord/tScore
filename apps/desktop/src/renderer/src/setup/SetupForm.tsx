@@ -492,8 +492,8 @@ function CardTypesField(props: {
   const options = [
     ...here.map((k) => ({
       id: k.profile.id,
-      // The built-in card's name in the desk's language; a club's own card type keeps its name.
-      name: k.builtIn && k.profile.id === 'regional-16' ? t('setup.regional16') : k.profile.name,
+      // Each card type's own name, as Card types shows it (#153).
+      name: k.profile.name,
       help: t(
         k.builtIn && k.profile.trust === 'trusted' ? 'cardTypes.trusted' : 'cardTypes.assisted',
       ),

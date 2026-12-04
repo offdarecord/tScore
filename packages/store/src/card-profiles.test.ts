@@ -231,3 +231,52 @@ describe('trusting a card type added on this laptop (#186)', () => {
     expect(last).toEqual({ run: TRUST_RUN, offer: false });
   });
 });
+
+describe('renaming a card type added on this laptop (#153)', () => {
+  it('changes only its name: its id, picture and trust stay', () => {
+    const { shelf } = laptop();
+    shelf.save(CLUB_CARD, PNG);
+    for (let n = 0; n < TRUST_RUN; n++) shelf.cardRead(CLUB_CARD.id, true);
+    shelf.trust(CLUB_CARD.id, '2027-02-06');
+    const renamed = shelf.rename(CLUB_CARD.id, '  Example club, Saturday stock  ');
+    expect(renamed.name).toBe('Example club, Saturday stock');
+    const known = shelf.get(CLUB_CARD.id);
+    expect(known?.trustedHere).toBe(true);
+    expect(known?.profile).toEqual({
+      ...CLUB_CARD,
+      name: 'Example club, Saturday stock',
+      blank_image: 'example-club-10.blank.png',
+      trust: 'trusted',
+    });
+    expect(shelf.blankImage(CLUB_CARD.id)?.bytes).toEqual(PNG.bytes);
+  });
+
+  it("refuses an empty name, another card type's name, and a built-in card type", () => {
+    const { shelf } = laptop();
+    shelf.save(CLUB_CARD, null);
+    shelf.save({ ...CLUB_CARD, id: 'example-other', name: 'Example other card' }, null);
+    expect(() => shelf.rename(CLUB_CARD.id, '   ')).toThrow(/empty/);
+    expect(() => shelf.rename(CLUB_CARD.id, 'example OTHER card')).toThrow(/taken/);
+    expect(() => shelf.rename(CLUB_CARD.id, CARD_PROFILES[0]?.name ?? '')).toThrow(/taken/);
+    expect(() => shelf.rename('regional-16', 'Our card')).toThrow(/rename/);
+    expect(() => shelf.rename('nothing-here', 'Our card')).toThrow(/rename/);
+    expect(shelf.get(CLUB_CARD.id)?.profile.name).toBe(CLUB_CARD.name);
+    // Its own name, in other letters, is fine.
+    expect(shelf.rename(CLUB_CARD.id, CLUB_CARD.name.toUpperCase()).name).toBe(
+      CLUB_CARD.name.toUpperCase(),
+    );
+  });
+
+  it('keeps the name given here when a newer file for the same card type is imported', () => {
+    const one = laptop();
+    one.shelf.save({ ...CLUB_CARD, rows: 12 }, null);
+    const file = join(one.settings, 'newer.tscore-card');
+    one.shelf.exportFile(CLUB_CARD.id, file);
+    const two = laptop();
+    two.shelf.save(CLUB_CARD, null);
+    two.shelf.rename(CLUB_CARD.id, 'Our card');
+    const { profile, replaced } = two.shelf.importFile(file);
+    expect(replaced).toBe(true);
+    expect([profile.name, profile.rows]).toEqual(['Our card', 12]);
+  });
+});

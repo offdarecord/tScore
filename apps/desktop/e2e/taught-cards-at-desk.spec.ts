@@ -156,7 +156,7 @@ async function eventWithTaughtCard() {
   await window.getByLabel('Laps for Trial 3').fill('2');
   const types = window.getByRole('group', { name: /Card types/ });
   const taught = types.getByRole('checkbox', { name: 'Example club card' });
-  const regional = types.getByRole('checkbox', { name: /^Regional card/ });
+  const regional = types.getByRole('checkbox', { name: /^VIC 16 sections/ });
   // Every card type on this laptop to start with; the taught one is marked as confirmed by a person.
   await expect(taught).toBeChecked();
   await expect(regional).toBeChecked();

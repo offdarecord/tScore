@@ -40,11 +40,13 @@ by hand**, with its photo, and Progress shows it as in but not scored. If the la
 either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
 this way and then scanned again and read replaces the item.
 
-Each scorecard design has a card profile. The regional card's profile is **trusted**, so clear
-cards save by themselves as above. A card type that is new to tScore starts as **assisted**:
-tScore shows its reading of every card, and a person checks it against the card and presses
-**Enter** to save it (or **Esc** to read it again). No card of an assisted type is ever saved
-by itself.
+Each scorecard design has a card profile. The regional card's profile is **trusted** (**Saves
+clear cards automatically**), so clear cards save by themselves as above. A card type that is
+new to tScore starts as **assisted** (**You confirm every card, even clear ones**): tScore shows
+its reading of every card, and a person checks it against the card and presses **Save this
+reading** (Enter) to save it (or **Esc** to read it again). No card of an assisted type is ever saved
+by itself. [What happens when a card is read](card-types.md#what-happens-when-a-card-is-read) sets
+it out in a table.
 
 tScore compares each box with how the card looks blank, so the printed number is never taken
 for a mark. That lets it read cards marked with a pen poked through the number, or ink over

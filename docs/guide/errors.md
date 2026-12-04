@@ -344,6 +344,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Keep the paper card for the clerk. If the lap should count, set the laps back in **Event setup**.
 
+### TS-CARD-014
+
+**That card isn't waiting in the Review queue.** Only a card with a section still to decide can be discarded and scanned again. This one has every score, so it is settled.
+
+**What to do:** To change a settled card, open it on **Manual entry** and edit it.
+
 ## Results and penalties
 
 ### TS-RES-001

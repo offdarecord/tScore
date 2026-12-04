@@ -68,6 +68,7 @@ const api: TscoreApi = {
   reviewQueue: call(IPC.reviewQueue),
   cardImage: call(IPC.cardImage),
   decideScores: call(IPC.decideScores),
+  discardCard: call(IPC.discardCard),
   addPenalty: call(IPC.addPenalty),
   removePenalty: call(IPC.removePenalty),
   results: call(IPC.results),

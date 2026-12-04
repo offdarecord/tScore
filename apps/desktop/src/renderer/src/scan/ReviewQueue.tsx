@@ -75,6 +75,11 @@ export function ReviewQueue({
               key={`${item.number}-${item.day}-${item.lap}`}
               item={item}
               {...(onManualEntry && { onEnter: onManualEntry })}
+              onDiscarded={(next, words) => {
+                setItems(next);
+                setSaved(words);
+              }}
+              onError={setError}
             />
           ) : (
             <ReviewCard
@@ -253,7 +258,12 @@ function CardPicture(props: {
  * A card the scan desk couldn't read (#207): its photo, and Enter by hand, which opens it on
  * Manual entry. Saving its scores there clears it from the queue.
  */
-function UnreadCard(props: { item: ReviewItem; onEnter?: (card: CardToEnter) => void }) {
+function UnreadCard(props: {
+  item: ReviewItem;
+  onEnter?: (card: CardToEnter) => void;
+  onDiscarded: (items: ReviewItem[], words: string) => void;
+  onError: (e: AppError) => void;
+}) {
   const { t } = useTranslation();
   const { item } = props;
   const label = t('review.label', {
@@ -275,8 +285,8 @@ function UnreadCard(props: { item: ReviewItem; onEnter?: (card: CardToEnter) => 
             {t('review.unread')}
           </Text>
           <Text>{t('review.unreadHelp')}</Text>
-          {props.onEnter && (
-            <Group>
+          <Group>
+            {props.onEnter && (
               <Button
                 onClick={() =>
                   props.onEnter?.({
@@ -289,8 +299,9 @@ function UnreadCard(props: { item: ReviewItem; onEnter?: (card: CardToEnter) => 
               >
                 {t('review.enterByHand')}
               </Button>
-            </Group>
-          )}
+            )}
+            <DiscardButton item={item} onDiscarded={props.onDiscarded} onError={props.onError} />
+          </Group>
         </Stack>
       </Group>
     </Paper>
@@ -379,9 +390,60 @@ function ReviewCard(props: {
             >
               {t('review.save')}
             </Button>
+            <DiscardButton item={item} onDiscarded={props.onSaved} onError={props.onError} />
           </Group>
         </Stack>
       </Group>
     </Paper>
+  );
+}
+
+/**
+ * Discard and re-scan (#228): after a confirmation, the card's scores are set aside (kept as
+ * history, with an audit record) and it leaves the queue. Its photo stays. The scan desk then
+ * takes that rider, day and lap as a new card.
+ */
+function DiscardButton(props: {
+  item: ReviewItem;
+  onDiscarded: (items: ReviewItem[], words: string) => void;
+  onError: (e: AppError) => void;
+}) {
+  const { t } = useTranslation();
+  const { item } = props;
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const where = { number: item.number, day: item.day, lap: item.lap };
+  async function discard() {
+    setBusy(true);
+    const r = await window.tscore.discardCard(where);
+    setBusy(false);
+    setAsking(false);
+    if (r.ok) props.onDiscarded(r.value, t('review.discarded', where));
+    else props.onError(r.error);
+  }
+  return (
+    <>
+      <Button variant="default" onClick={() => setAsking(true)}>
+        {t('review.discard')}
+      </Button>
+      <Modal
+        opened={asking}
+        onClose={() => setAsking(false)}
+        title={t('review.discardTitle', where)}
+        closeButtonProps={{ 'aria-label': t('review.discardClose') }}
+      >
+        <Stack gap="md">
+          <Text>{t('review.discardWarning', where)}</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setAsking(false)}>
+              {t('review.discardCancel')}
+            </Button>
+            <Button color="red" loading={busy} onClick={() => void discard()}>
+              {t('review.discardConfirm')}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </>
   );
 }

@@ -83,6 +83,13 @@ export type ScoreSource = 'scan' | 'review' | 'manual' | 'amend' | 'import';
  */
 export const UNREAD_REASON = 'UNREAD';
 
+/**
+ * The reason on every section of a card discarded from the review queue to be scanned again
+ * (#228). Its photo and score history are kept; the desk takes the next scan of that lap as a new
+ * card, and until then the card is not in.
+ */
+export const DISCARDED_REASON = 'DISCARDED';
+
 export interface RecordCard {
   readonly number: number;
   readonly day: number;
@@ -798,6 +805,11 @@ export class EventStore {
    */
   recordCard(card: RecordCard): string {
     this.#assertOpen();
+    // A card discarded from the review queue (#228) is replaced by the new one.
+    if (this.isDiscardedCard(card.number, card.day, card.lap)) {
+      this.#replaceCard(card, 'card.rescan');
+      return this.#cardId(card.number, card.day, card.lap);
+    }
     const sections = this.#sectionsFor(card.number, card.day, card.lap);
     if (card.scores.length !== sections) {
       throw new StoreError(
@@ -890,6 +902,7 @@ export class EventStore {
                 coalesce(c.received_at, c.created_at) AS received_at, s.section, s.reason
            FROM card c JOIN score_version s ON s.card_id = c.id
           WHERE s.superseded_by IS NULL AND s.value IS NULL
+            AND s.reason IS NOT '${DISCARDED_REASON}'
           ORDER BY c.rowid, s.section`,
       )
       .all() as {
@@ -929,7 +942,7 @@ export class EventStore {
   /** Change one section's score. The old score is kept as history, never overwritten. */
   correctScore(change: CorrectScore): void {
     this.#assertOpen();
-    const card = this.#cardId(change.number, change.day, change.lap);
+    const card = this.#liveCardId(change.number, change.day, change.lap);
     this.#checkScore(change.value, change, change.section);
     const current = this.#db
       .prepare(
@@ -965,7 +978,7 @@ export class EventStore {
    */
   amendCard(change: AmendCard): number {
     this.#assertOpen();
-    const card = this.#cardId(change.number, change.day, change.lap);
+    const card = this.#liveCardId(change.number, change.day, change.lap);
     const sections = this.#sectionsFor(change.number, change.day, change.lap);
     if (change.scores.length !== sections) {
       throw new StoreError(
@@ -1038,17 +1051,19 @@ export class EventStore {
         scores: (number | null)[];
         edited: boolean;
         unread: boolean;
+        discarded: boolean;
       }
     >();
     for (const r of rows) {
       let c = byCard.get(r.id);
       if (!c) {
-        c = { first: r, scores: [], edited: false, unread: true };
+        c = { first: r, scores: [], edited: false, unread: true, discarded: true };
         byCard.set(r.id, c);
       }
       if (r.superseded_by === null) {
         c.scores[r.section - 1] = r.value;
         if (r.value !== null || r.reason !== UNREAD_REASON) c.unread = false;
+        if (r.value !== null || r.reason !== DISCARDED_REASON) c.discarded = false;
       } else c.edited = true;
     }
     const classes = this.#classes();
@@ -1057,7 +1072,9 @@ export class EventStore {
       const laps = classes.get(firstClass.get(number) ?? '')?.days.find((d) => d.day === day)?.laps;
       return laps !== undefined && lap <= laps;
     };
-    return [...byCard.values()].map(({ first, scores, edited, unread }) => ({
+    // A card discarded to be scanned again (#228) isn't in.
+    const kept = [...byCard.values()].filter((c) => !c.discarded);
+    return kept.map(({ first, scores, edited, unread }) => ({
       ...(!counted(first.number, first.day, first.lap) && { notCounted: true as const }),
       number: first.number,
       day: first.day,
@@ -1073,6 +1090,16 @@ export class EventStore {
 
   /** Whether a card is in as one the scan desk couldn't read, with no score entered yet (#207). */
   isUnreadCard(number: number, day: number, lap: number): boolean {
+    return this.#allSections(number, day, lap, UNREAD_REASON);
+  }
+
+  /** Whether a card was discarded from the review queue to be scanned again (#228). */
+  isDiscardedCard(number: number, day: number, lap: number): boolean {
+    return this.#allSections(number, day, lap, DISCARDED_REASON);
+  }
+
+  /** Whether a card is in and every section of it is undecided for this reason. */
+  #allSections(number: number, day: number, lap: number, reason: string): boolean {
     const rows = this.#db
       .prepare(
         `SELECT s.value, s.reason FROM card c
@@ -1080,7 +1107,44 @@ export class EventStore {
           WHERE c.number = ? AND c.day = ? AND c.lap = ?`,
       )
       .all(number, day, lap) as { value: number | null; reason: string | null }[];
-    return rows.length > 0 && rows.every((r) => r.value === null && r.reason === UNREAD_REASON);
+    return rows.length > 0 && rows.every((r) => r.value === null && r.reason === reason);
+  }
+
+  /**
+   * Discard a card still in the review queue, so it can be scanned again (#228). What was read is
+   * kept as history (every section gets a new, discarded version) and the audit log records it,
+   * with the photo, which stays on disk. The card is then not in, and the next scan or typed card
+   * for that lap replaces it. Throws unless the card has a section still to decide.
+   */
+  discardCard(number: number, day: number, lap: number): void {
+    this.#assertOpen();
+    const cardId = this.#liveCardId(number, day, lap);
+    const current = this.#db
+      .prepare(
+        `SELECT id, section, value, reason FROM score_version
+          WHERE card_id = ? AND superseded_by IS NULL ORDER BY section`,
+      )
+      .all(cardId) as { id: string; section: number; value: number | null; reason: string }[];
+    if (!current.some((c) => c.value === null)) {
+      throw new StoreError(
+        'STORE_NOT_IN_REVIEW',
+        `The card for rider ${number}, day ${day} lap ${lap} isn't waiting in the Review queue, so it can't be discarded. Change it on Manual entry.`,
+        { key: 'errors.STORE_NOT_IN_REVIEW', values: { number, day, lap } },
+      );
+    }
+    const photo = this.#db.prepare('SELECT image_path FROM card WHERE id = ?').get(cardId) as {
+      image_path: string | null;
+    };
+    this.#tx(() => {
+      for (const c of current) {
+        this.#supersede(cardId, c.section, c.id, null, 'review', DISCARDED_REASON);
+      }
+      this.#audit('card.discard', `rider ${number} day ${day} lap ${lap}`, {
+        scores: current.map((c) => c.value),
+        reasons: current.map((c) => c.reason),
+        imagePath: photo.image_path,
+      });
+    });
   }
 
   /**
@@ -1090,7 +1154,10 @@ export class EventStore {
    */
   rescanCard(card: RecordCard): void {
     this.#assertOpen();
-    if (!this.isUnreadCard(card.number, card.day, card.lap)) {
+    if (
+      !this.isUnreadCard(card.number, card.day, card.lap) &&
+      !this.isDiscardedCard(card.number, card.day, card.lap)
+    ) {
       throw new StoreError(
         'STORE_DUPLICATE_CARD',
         `The card for rider ${card.number}, day ${card.day} lap ${card.lap} is already in.`,
@@ -1100,6 +1167,11 @@ export class EventStore {
         },
       );
     }
+    this.#replaceCard(card, 'card.rescan');
+  }
+
+  /** Replace every section of a card in one go, with the new photo and card type. */
+  #replaceCard(card: RecordCard, kind: string): void {
     const cardId = this.#cardId(card.number, card.day, card.lap);
     const sections = this.#sectionsFor(card.number, card.day, card.lap);
     if (card.scores.length !== sections) {
@@ -1151,7 +1223,7 @@ export class EventStore {
           'UPDATE card SET image_path = coalesce(?, image_path), card_profile = ? WHERE id = ?',
         )
         .run(card.imagePath ?? null, card.cardProfile ?? null, cardId);
-      this.#audit('card.rescan', `rider ${card.number} day ${card.day} lap ${card.lap}`, {
+      this.#audit(kind, `rider ${card.number} day ${card.day} lap ${card.lap}`, {
         scores: card.scores,
         source: card.source,
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
@@ -1163,7 +1235,7 @@ export class EventStore {
   cards(): CardInput[] {
     const rows = this.#db
       .prepare(
-        `SELECT c.number, c.day, c.lap, s.section, s.value
+        `SELECT c.number, c.day, c.lap, s.section, s.value, s.reason
            FROM card c JOIN score_version s ON s.card_id = c.id AND s.superseded_by IS NULL
           ORDER BY c.number, c.day, c.lap, s.section`,
       )
@@ -1173,10 +1245,13 @@ export class EventStore {
       lap: number;
       section: number;
       value: number | null;
+      reason: string | null;
     }[];
     const out: CardInput[] = [];
     let last: { number: number; day: number; lap: number; scores: (number | null)[] } | undefined;
     for (const r of rows) {
+      // A card discarded to be scanned again (#228) isn't in.
+      if (r.reason === DISCARDED_REASON) continue;
       if (!last || last.number !== r.number || last.day !== r.day || last.lap !== r.lap) {
         last = { number: r.number, day: r.day, lap: r.lap, scores: [] };
         out.push(last);
@@ -1751,6 +1826,19 @@ export class EventStore {
         },
       );
     }
+  }
+
+  /** A card that's in: not one discarded to be scanned again (#228). */
+  #liveCardId(number: number, day: number, lap: number): string {
+    const id = this.#cardId(number, day, lap);
+    if (this.isDiscardedCard(number, day, lap)) {
+      throw new StoreError(
+        'STORE_NO_CARD',
+        `There's no card yet for rider ${number}, day ${day} lap ${lap}.`,
+        { key: 'errors.STORE_NO_CARD', values: { number, day, lap } },
+      );
+    }
+    return id;
   }
 
   #cardId(number: number, day: number, lap: number): string {

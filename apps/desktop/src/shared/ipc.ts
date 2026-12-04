@@ -85,6 +85,7 @@ export const IPC = {
   reviewQueue: 'scan:review',
   cardImage: 'scan:image',
   decideScores: 'scan:decide',
+  discardCard: 'scan:discard',
   addPenalty: 'penalties:add',
   removePenalty: 'penalties:remove',
   results: 'results:view',
@@ -789,6 +790,13 @@ export interface ReviewItem {
   readonly view: CardPhotoView | null;
 }
 
+/** One rider's card for one lap of one day. */
+export interface CardKey {
+  readonly number: number;
+  readonly day: number;
+  readonly lap: number;
+}
+
 export interface DecideScores {
   readonly number: number;
   readonly day: number;
@@ -969,6 +977,11 @@ export interface TscoreApi {
   cardImage(path: string): Promise<Outcome<string>>;
   /** Decide undecided sections from the review queue. */
   decideScores(decision: DecideScores): Promise<Outcome<ReviewItem[]>>;
+  /**
+   * Discard a card waiting in the review queue so it can be scanned again (#228): its scores are
+   * set aside (kept as history, audited), its photo stays. The queue as it is now.
+   */
+  discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
   removePenalty(id: string): Promise<Outcome<CardDesk>>;
   results(): Promise<Outcome<ResultsView>>;
   /** Shows the open dialog for a Test trial answer key, then checks the event against it. */

@@ -55,6 +55,7 @@ import type {
   AppError,
   CardDesk,
   DeskCardType,
+  CardKey,
   DecideScores,
   ReviewItem,
   SaveScan,
@@ -1155,6 +1156,25 @@ export const eventHandlers = {
         eventId: store.eventId,
         number: d.number,
         sections: d.scores.length,
+      });
+      return reviewItems(store);
+    });
+  },
+
+  discardCard(c: CardKey): Outcome<ReviewItem[]> {
+    return attempt('discarding a card to scan again', () => {
+      const store = openStore();
+      if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to discard.', {
+          key: 'errors.APP_BAD_REQUEST_DISCARD',
+        });
+      }
+      store.discardCard(c.number, c.day, c.lap);
+      log.info('card discarded to scan again', {
+        eventId: store.eventId,
+        number: c.number,
+        day: c.day,
+        lap: c.lap,
       });
       return reviewItems(store);
     });

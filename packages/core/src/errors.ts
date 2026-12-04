@@ -466,6 +466,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Keep the paper card for the clerk. If the lap should count, set the laps back in **Event setup**.',
     internal: ['STORE_LAP_CANCELLED'],
   },
+  {
+    code: 'TS-CARD-014',
+    title: "That card isn't waiting in the Review queue",
+    meaning:
+      'Only a card with a section still to decide can be discarded and scanned again. This one has every score, so it is settled.',
+    fix: 'To change a settled card, open it on **Manual entry** and edit it.',
+    internal: ['STORE_NOT_IN_REVIEW'],
+  },
 
   // Results and penalties
   {

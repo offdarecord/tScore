@@ -1,0 +1,36 @@
+name: Re-run jobs with no runner
+
+# GitHub sometimes cancels a job because no runner was free ("The job was not acquired by
+# Runner…", most often macOS arm64). No test ran, so this tries again every 30 minutes: the
+# latest CI or Release run on each branch, only the jobs that never started (and the summary
+# jobs waiting on them), up to 12 attempts a run. A run with a real test failure is left alone.
+# Script: scripts/rerun-no-runner.sh (DRY_RUN=1 to only list).
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: rerun-no-runner
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    name: Re-run jobs GitHub never started
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/rerun-no-runner.sh
+          sparse-checkout-cone-mode: false
+      - name: Re-run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/rerun-no-runner.sh

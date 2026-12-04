@@ -152,7 +152,9 @@ goes to an earlier one at any time.
 4. **Columns.** The blank card is shown straightened, with guides drawn on it: the rows in blue,
    each score's column in orange and the circle read in each cell in red. Change the numbers
    until the guides sit on your card's rows and score boxes, and set the score each column
-   stands for. A card needs 3 to 10 score columns.
+   stands for. A card needs 3 to 10 score columns. Each red circle goes **on a printed score
+   number**, where the punch lands, not in the gap between two numbers: the step shows a drawn
+   example of what good looks like, and the mistake to avoid.
 5. **Marking.** How observers mark a score: a punched hole, a hole made with a pen, or ink.
 6. **Corrections.** How observers correct a mistake: by marking every score but the right one,
    not at all, or by crossing out the wrong mark.

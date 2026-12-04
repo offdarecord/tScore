@@ -85,11 +85,27 @@ export function idClash(
   return k.builtIn ? 'built-in' : 'replaces';
 }
 
+type Pictures = NonNullable<CardProfile['thresholds']['tuned_from']['pictures']>;
+
+/**
+ * Where the pictures a card type was taught from came from (#155): the camera, photo files, or
+ * both. Drawn cards don't count; undefined when every picture was drawn.
+ */
+export function picturesFrom(
+  pictures: readonly { readonly drawn: boolean; readonly photo?: boolean }[],
+): Pictures | undefined {
+  const real = pictures.filter((p) => !p.drawn);
+  if (!real.length) return undefined;
+  const photos = real.filter((p) => p.photo).length;
+  return photos === 0 ? 'camera' : photos === real.length ? 'photo' : 'both';
+}
+
 /** The record of what the thresholds were tuned on, kept in the profile. */
 export function tunedFrom(
   check: TeachCheck,
   drawn: boolean,
   today: string,
+  pictures?: Pictures,
 ): CardProfile['thresholds']['tuned_from'] {
   const rowsRead = check.rows ? (check.right + check.wrong) / check.rows : 0;
   return {
@@ -98,6 +114,12 @@ export function tunedFrom(
     rows: check.rows,
     rows_read: Math.round(rowsRead * 1000) / 1000,
     wrong_auto_accepts: check.wrong,
+    ...(pictures && { pictures }),
     date: today,
   };
+}
+
+/** A card type taught only from photo files: check it with the camera before an event (#155). */
+export function taughtFromPhotos(profile: Pick<CardProfile, 'thresholds'>): boolean {
+  return profile.thresholds.tuned_from.pictures === 'photo';
 }

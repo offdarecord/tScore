@@ -16,6 +16,7 @@ import i18next from '../i18n';
 import { cantFindItself, NotSelfFinding } from './NotSelfFinding';
 import { RenameCardDialog } from './RenameCardDialog';
 import { ShareCardDialog } from './ShareCardDialog';
+import { taughtFromPhotos } from './teachLogic';
 import { BackButton } from '../BackButton';
 
 /**
@@ -199,6 +200,11 @@ function CardTable(props: {
               {profile.name}
               {cantFindItself(profile) && (
                 <NotSelfFinding name={profile.name} onSetUp={props.onSetUp} />
+              )}
+              {taughtFromPhotos(profile) && (
+                <Text size="sm" c="dimmed">
+                  {i18next.t('cardTypes.fromPhotos')}
+                </Text>
               )}
             </Table.Td>
             <Table.Td>{profile.rows}</Table.Td>

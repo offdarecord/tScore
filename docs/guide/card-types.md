@@ -137,7 +137,7 @@ report. To send them all, tick **Include card photos** in
 **Teach a card** is the step-by-step way, for a card that one photo can't describe (for example a
 card without a black section column), or to change what the photo found. It takes about ten
 minutes and needs a blank card, 5 to 10 marked cards (invented scores are fine), a ruler and the
-document camera on its black mat.
+document camera on its black mat, or photos of the cards (see [Teach from photos](#teach-from-photos)).
 
 Open **Card types**, then choose **Teach a card…**. The wizard has nine short steps; **Back**
 goes to an earlier one at any time.
@@ -177,6 +177,25 @@ a later release builds your card in for every club.
 > [!TIP]
 > To try the wizard without a camera, choose **Practise with a drawn card** and **Add a drawn
 > marked card**: tScore draws the regional card (43 × 173 mm, 16 rows) for you to teach.
+
+### Teach from photos
+
+Every picture step also offers **Use a photo…**: open a JPEG or PNG of the card instead of
+taking a picture with the camera. Use it to teach another region's card from the photos a club
+emails, to try tScore with a phone or flatbed scanner before buying the camera, or to teach again
+from the same pictures. It works with no camera connected, and photos and camera pictures can be
+mixed. Mark the four corners as for a camera picture: this also straightens a photo taken at an
+angle. Large photos are scaled down to the camera's working size. Photos stay on this laptop.
+
+A phone photo has different light, sharpness and angle from the document camera on its stand.
+The card's shape carries over well, but the reading settings may not. A card type taught only
+from photos says **Taught from photos: check it with your camera** on Card types: before the
+event, scan a few marked cards with it at the Scan desk, and teach it again with camera pictures
+if many rows go to a person. It stays read with help either way, so a setting slightly off means
+more cards to check, never a wrong score saved.
+
+Card photos can show riders' names. Cover or blank the names before taking or sending a photo
+where you can.
 
 ## Import a card type
 

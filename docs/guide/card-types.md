@@ -4,23 +4,32 @@ tScore reads observers' punched scorecards with the document camera. Each scorec
 **card type**: its size, how many section rows it has, which column stands for which score, and
 how tScore reads it. Open **Card types** on the home screen to see the ones this laptop knows.
 
-- **Built into tScore**: card types that come with tScore. Where they've been tested on enough
-  cards, tScore saves a clearly read card by itself (**Reads by itself**).
+- **Built into tScore**: card types that come with tScore: **VIC 16 sections** (the Victorian
+  card) and **TAS 15 sections** (the Tasmanian 15-row card). Where they've been tested on enough
+  cards, tScore saves a clearly read card by itself (**Saves clear cards automatically**), as
+  VIC 16 sections does. TAS 15 sections is new, so a person confirms every card read with it
+  until it has been tested on enough real cards. If an earlier tScore imported the Tasmanian card
+  on this laptop, the built-in one takes its place, and events set up with the imported copy open
+  and read as before.
+- **Add a card type from one photo** and **Teach a card**: set up your club's own card (see
+  [Add a card type from one photo](#add-a-card-type-from-one-photo) and
+  [Teach tScore your card](#teach-tscore-your-card)).
 - **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
   tScore suggests each card's scores and a person confirms every card (**You confirm every
-  card**), whatever a file says. After a run of cards confirmed with no change, tScore offers to
+  card, even clear ones**), whatever a file says. After a run of cards confirmed with no change, tScore offers to
   trust one on this laptop (see [Trusting a card type](#trusting-a-card-type)); it never does so
   by itself.
 
 ## Use a card type at an event
 
 Every card type on this laptop is offered in [Event setup](before-the-event.md#event-setup)
-under **Card types**, and a new event accepts them all to start with. An event can accept more
+under **Card types**. A new event accepts VIC 16 sections and every card type set up or
+imported on this laptop to start with; tick **TAS 15 sections** for an event that uses it. An event can accept more
 than one: the Scan desk reads each card as the type it fits (see
 [Events with more than one card type](event-day.md#events-with-more-than-one-card-type)).
 
 A taught or imported card type is read against its own blank card, and a person confirms every
-card read with it, as the **You confirm every card** label says.
+card read with it, as the **You confirm every card, even clear ones** label says.
 
 The Scan desk finds cards by their black column. A card type set up another way (for example
 by marking its corners, as some taught card types were) is never tried by the
@@ -33,20 +42,35 @@ laptop, import its taught or imported card types there too. Until you do, tScore
 is missing and its cards are typed in on Manual entry (see
 [A card type that isn't on this laptop](event-day.md#a-card-type-that-isnt-on-this-laptop)).
 
-## Import a card type
+## What happens when a card is read
 
-When another club sends you a `.tscore-card` file (by email or on a USB stick):
+The camera reads every card, whatever its card type. What differs is what happens next.
 
-1. Open **Card types**, then choose **Import card type…**.
-2. Choose the file. tScore checks it, then lists it under **Imported on this laptop**.
+| The card…                                                                                                                        | Card type: **Saves clear cards automatically**                                       | Card type: **You confirm every card**                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| is clear: every section the rider rides is read, and nothing is punched past them                                                | **Saved straight away.** You hear the success sound and pick up the next card.       | **Shown with what tScore read.** Check it and press **Save this reading** (Enter). Nothing is saved until you do. |
+| has a section tScore can't read for sure (no punch, two punches, a faint or torn hole), or punches past the rider's last section | **Shown on the Scan desk.** Press **Send to Review queue** (Enter).                  | The same.                                                                                                         |
+| can't be matched (rider not in the event, lap already in, wrong day or lap)                                                      | **Not saved.** The Scan desk says why; fix the label or the entry and read it again. | The same.                                                                                                         |
 
-Importing a newer file for the same card type replaces the old one. A file that isn't a card
-type, or that has been damaged or changed, is refused and nothing changes (see
-[TS-CARD-009](errors.md#ts-card-009)). A card type built into tScore can't be replaced by a file
-([TS-CARD-010](errors.md#ts-card-010)).
+**Sending a card to the Review queue saves it.** The card and its **photo** are saved there and
+then. The sections tScore read clearly are kept; the unclear ones are left blank. In the Review
+queue a person looks at the photo and fills in the blanks, and the rider's lap is complete once
+they do. Nothing is thrown away, and you don't need to keep the paper card in a separate pile.
 
-Imported card types are kept in tScore's settings on this laptop, so import the file on each
-laptop that reads cards.
+**Every saved card keeps its photo**, whichever way it was saved: automatically, confirmed with
+Enter, or sent to the Review queue. Photos are in the event's `cards` folder and can be opened
+from the rider's cards later, for protests or checking. Cards typed in on Manual entry have no
+photo.
+
+**Esc** on the Scan desk throws away the current reading without saving anything, so you can read
+the card again.
+
+**Which card types save by themselves?** Card types built into tScore that have been tested on
+enough real cards without ever saving a wrong score: the Victorian card was tested on 464 section
+rows with no wrong scores. A card type you set up or import starts by needing you to confirm every
+card. After a run of confirmed cards that needed no change, tScore **offers** to trust it on this
+laptop; until you accept, it keeps asking. A wrong score saved silently is the costliest mistake
+the scanner can make.
 
 ## Add a card type from one photo
 
@@ -108,24 +132,12 @@ reading fails, **Save this photo…** saves the photo where you choose, to send 
 report. To send them all, tick **Include card photos** in
 [Report a problem](troubleshooting.md#get-help).
 
-## Trusting a card type
-
-A card type set up on this laptop, or imported, starts with a person confirming every card. At
-the Scan desk, tScore counts the cards of that type confirmed in a row with no change, each with
-every row read clearly. After 20, it asks **Trust …?**: choose **Trust it** to let its clearly
-read cards save by themselves on this laptop, as built-in card types do, or **Not now** to start
-the count again. A card that needs a look, or that you read again, also starts the count again.
-
-tScore never trusts a card type by itself. Card types marked with a pen or ink stay confirmed by
-a person until they are tuned on real cards. Saving the card type again (taught again, or a newer
-file) starts it over.
-
 ## Teach tScore your card
 
 **Teach a card** is the step-by-step way, for a card that one photo can't describe (for example a
 card without a black section column), or to change what the photo found. It takes about ten
 minutes and needs a blank card, 5 to 10 marked cards (invented scores are fine), a ruler and the
-document camera on its black mat.
+document camera on its black mat, or photos of the cards (see [Teach from photos](#teach-from-photos)).
 
 Open **Card types**, then choose **Teach a card…**. The wizard has nine short steps; **Back**
 goes to an earlier one at any time.
@@ -167,6 +179,62 @@ a later release builds your card in for every club.
 > [!TIP]
 > To try the wizard without a camera, choose **Practise with a drawn card** and **Add a drawn
 > marked card**: tScore draws the regional card (43 × 173 mm, 16 rows) for you to teach.
+
+### Teach from photos
+
+Every picture step also offers **Use a photo…**: open a JPEG or PNG of the card instead of
+taking a picture with the camera. Use it to teach another region's card from the photos a club
+emails, to try tScore with a phone or flatbed scanner before buying the camera, or to teach again
+from the same pictures. It works with no camera connected, and photos and camera pictures can be
+mixed. Mark the four corners as for a camera picture: this also straightens a photo taken at an
+angle. Large photos are scaled down to the camera's working size. Photos stay on this laptop.
+
+A phone photo has different light, sharpness and angle from the document camera on its stand.
+The card's shape carries over well, but the reading settings may not. A card type taught only
+from photos says **Taught from photos: check it with your camera** on Card types: before the
+event, scan a few marked cards with it at the Scan desk, and teach it again with camera pictures
+if many rows go to a person. It stays read with help either way, so a setting slightly off means
+more cards to check, never a wrong score saved.
+
+Card photos can show riders' names. Cover or blank the names before taking or sending a photo
+where you can.
+
+## Import a card type
+
+When another club sends you a `.tscore-card` file (by email or on a USB stick):
+
+1. Open **Card types**, then choose **Import card type…**.
+2. Choose the file. tScore checks it, then lists it under **Imported on this laptop**.
+
+Importing a newer file for the same card type replaces the old one. A file that isn't a card
+type, or that has been damaged or changed, is refused and nothing changes (see
+[TS-CARD-009](errors.md#ts-card-009)). A card type built into tScore can't be replaced by a file
+([TS-CARD-010](errors.md#ts-card-010)).
+
+Imported card types are kept in tScore's settings on this laptop, so import the file on each
+laptop that reads cards.
+
+## Rename a card type
+
+Choose **Rename…** next to a card type under **Imported on this laptop** and type its new name.
+Only the name changes: how tScore reads the card, and every event that uses it, stay as they are.
+Names can't be empty, and each card type on this laptop needs its own. Card types built into
+tScore keep the names they come with.
+
+A shared file carries the card type's name as it is when you share it. Importing a newer file for
+a card type you already have keeps the name you gave it here.
+
+## Trusting a card type
+
+A card type set up on this laptop, or imported, starts with a person confirming every card. At
+the Scan desk, tScore counts the cards of that type confirmed in a row with no change, each with
+every row read clearly. After 20, it asks **Trust …?**: choose **Trust it** to let its clearly
+read cards save by themselves on this laptop, as built-in card types do, or **Not now** to start
+the count again. A card that needs a look, or that you read again, also starts the count again.
+
+tScore never trusts a card type by itself. Card types marked with a pen or ink stay confirmed by
+a person until they are tuned on real cards. Saving the card type again (taught again, or a newer
+file) starts it over.
 
 ## Share your club's card type
 

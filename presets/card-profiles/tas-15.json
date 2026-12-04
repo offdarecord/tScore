@@ -1,0 +1,39 @@
+{
+  "schema": "tscore.card_profile/1",
+  "id": "tas-15",
+  "name": "TAS 15 sections",
+  "card": { "width_mm": 58, "height_mm": 197 },
+  "rows": 15,
+  "grid": {
+    "unit": "column-width",
+    "row_pitch": 0.9416,
+    "cell_radius": 0.1561,
+    "on_card": { "unit_mm": 9.611, "origin_x_mm": 24.8, "origin_y_mm": 15.28 }
+  },
+  "columns": [
+    { "score": 0, "across": -1.977 },
+    { "score": 1, "across": -1.051 },
+    { "score": 2, "across": 0.999 },
+    { "score": 3, "across": 1.987 },
+    { "score": 5, "across": 2.986 }
+  ],
+  "locator": "black-column",
+  "marking_style": "punch",
+  "correction_rules": "inverse-all-but-one",
+  "thresholds": {
+    "mark": 0.55,
+    "confidence_gap": 0.2,
+    "colour_channel": "luma",
+    "tuned_from": {
+      "source": "real",
+      "cards": 0,
+      "rows": 0,
+      "rows_read": 0,
+      "wrong_auto_accepts": 0,
+      "date": "2026-12-02"
+    }
+  },
+  "trust": "assisted",
+  "credit": { "state": "Tasmania" },
+  "blank_image": "tas-15.blank.png"
+}

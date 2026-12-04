@@ -64,6 +64,7 @@ import {
   columnProblems,
   idClash,
   sizeProblems,
+  picturesFrom,
   tunedFrom,
   type LayoutProblem,
 } from './teachLogic';
@@ -77,6 +78,8 @@ interface Picture {
   readonly frame: RgbaImage;
   readonly url: string;
   readonly drawn: boolean;
+  /** From a photo file, not the camera (#155). */
+  readonly photo?: boolean;
   /** For a drawn card: what each row really holds, so practice answers can be checked. */
   readonly corners?: CardCorners;
 }
@@ -98,6 +101,8 @@ type Rule = CardProfile['correction_rules'];
 export interface TeachStart {
   readonly frame: RgbaImage;
   readonly drawn: boolean;
+  /** The blank card's picture came from a photo file (#155). */
+  readonly fromPhoto?: boolean;
   readonly corners?: CardCorners;
   readonly name?: string;
   readonly card?: { readonly width_mm: number; readonly height_mm: number };
@@ -157,7 +162,14 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
   // 1. The blank card.
   // Started from the one-photo route (#186): the picture, and what was found on it.
   const [startPicture] = useState<Picture | null>(() =>
-    start ? { frame: start.frame, url: rgbaUrl(start.frame), drawn: start.drawn } : null,
+    start
+      ? {
+          frame: start.frame,
+          url: rgbaUrl(start.frame),
+          drawn: start.drawn,
+          photo: !!start.fromPhoto,
+        }
+      : null,
   );
   const [blank, setBlank] = useState<Picture | null>(() => (start?.corners ? startPicture : null));
   const [blankCorners, setBlankCorners] = useState<CardCorners | null>(start?.corners ?? null);
@@ -314,9 +326,9 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
 
   // ---- Step changes -------------------------------------------------------------------------
 
-  function blankPicture(frame: RgbaImage, drawn: boolean) {
+  function blankPicture(frame: RgbaImage, drawn: boolean, _camera?: string | null, photo = false) {
     setError(null);
-    const p: Picture = { frame, url: rgbaUrl(frame), drawn };
+    const p: Picture = { frame, url: rgbaUrl(frame), drawn, photo };
     setBlank(null);
     setBlankCorners(null);
     setMarking(p);
@@ -367,9 +379,9 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
     return true;
   }
 
-  function markedPicture(frame: RgbaImage, drawn: boolean) {
+  function markedPicture(frame: RgbaImage, drawn: boolean, _camera?: string | null, photo = false) {
     setError(null);
-    const p: Picture = { frame, url: rgbaUrl(frame), drawn };
+    const p: Picture = { frame, url: rgbaUrl(frame), drawn, photo };
     if (locator === 'manual-corners') {
       setMarking(p);
       say(t('scan.corner1'));
@@ -467,7 +479,12 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
         ? taughtProfile(layout, {
             mark: chosen.mark,
             confidence_gap: chosen.confidence_gap,
-            tuned_from: tunedFrom(check, drawn, today),
+            tuned_from: tunedFrom(
+              check,
+              drawn,
+              today,
+              picturesFrom([...(blank ? [blank] : []), ...marked.map((m) => m.picture)]),
+            ),
           })
         : null;
     const r = await keepCardType(profile, straight?.img ?? null, missing);
@@ -561,6 +578,7 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
             takeLabel={t('teach.takeBlank')}
             drawLabel={t('teach.drawBlank')}
             draw={() => practiceCard(0).frame}
+            photoLabel={t('teach.usePhoto')}
             onPicture={blankPicture}
             onStatus={say}
           />
@@ -575,7 +593,10 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
             />
             <Stack gap="xs">
               <Text>{t('teach.blankDone')}</Text>
-              <Button variant="default" onClick={() => blankPicture(blank.frame, blank.drawn)}>
+              <Button
+                variant="default"
+                onClick={() => blankPicture(blank.frame, blank.drawn, null, blank.photo)}
+              >
                 {t('teach.markAgain')}
               </Button>
             </Stack>
@@ -882,6 +903,7 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
               draw={() =>
                 practiceCard(marked.length + 1, style, rule === 'inverse-all-but-one').frame
               }
+              photoLabel={t('teach.usePhoto')}
               onPicture={markedPicture}
               onStatus={say}
             />

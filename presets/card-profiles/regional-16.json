@@ -1,7 +1,7 @@
 {
   "schema": "tscore.card_profile/1",
   "id": "regional-16",
-  "name": "Regional card, 16 sections (punched, black section column)",
+  "name": "VIC 16 sections",
   "card": { "width_mm": 43, "height_mm": 173 },
   "rows": 16,
   "grid": {

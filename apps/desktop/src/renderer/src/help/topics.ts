@@ -26,6 +26,7 @@ export const HELP_TOPICS = {
   cardTypes: { page: 'card-types' },
   teachCard: { page: 'card-types', anchor: 'teach-tscore-your-card' },
   checklist: { page: 'checklist' },
+  testTrial: { page: 'test-trial' },
   errors: { page: 'errors' },
 } as const satisfies Record<string, HelpTopic>;
 

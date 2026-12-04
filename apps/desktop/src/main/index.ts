@@ -235,6 +235,9 @@ function registerIpc(): void {
   handle(IPC.restoreFromBackup, (e) =>
     eventHandlers.restoreFromBackup(BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.importResultsFile, (e) =>
+    eventHandlers.importResultsFile(BrowserWindow.fromWebContents(e.sender)),
+  );
   handle(IPC.saveForMove, (e) =>
     eventHandlers.saveForMove(BrowserWindow.fromWebContents(e.sender)),
   );

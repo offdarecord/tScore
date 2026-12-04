@@ -33,6 +33,7 @@ export {
 } from './errors.js';
 export {
   EventLibrary,
+  type ImportedResults,
   type LibraryOptions,
   type MovedEvents,
   type RecentEvent,

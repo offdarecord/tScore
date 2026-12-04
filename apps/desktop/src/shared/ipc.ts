@@ -97,6 +97,7 @@ export const IPC = {
   clearBackupPlace: 'backup:clear-place',
   setBackupPhotos: 'backup:photos',
   restoreFromBackup: 'backup:restore',
+  importResultsFile: 'events:import-results-file',
   saveForMove: 'event:save-for-move',
   preEventCheck: 'check:pre-event',
   markFinal: 'results:mark-final',
@@ -784,6 +785,17 @@ export interface NewPenalty {
 }
 
 /** A problem to show the desk, in plain words, with its public code (`TS-…`, ADR 0012). */
+/** A results file imported as a past event (#146). */
+export interface ImportedResultsInfo {
+  readonly event: OpenEvent;
+  /** What the file held that tScore left out or changed. */
+  readonly notes: readonly string[];
+  /** Where tScore's places differ from the places the file printed. */
+  readonly differences: readonly string[];
+  /** The results were marked final (every card in). */
+  readonly final: boolean;
+}
+
 export interface AppError {
   readonly code: string;
   readonly message: string;
@@ -968,6 +980,8 @@ export interface TscoreApi {
   restoreFromBackup(): Promise<
     Outcome<{ readonly event: OpenEvent; readonly from: string } | null>
   >;
+  /** Shows the open dialog for a results file (#146); the new event, or `null` if cancelled. */
+  importResultsFile(): Promise<Outcome<ImportedResultsInfo | null>>;
   /** Freeze the results as the next revision. */
   markFinal(): Promise<Outcome<ResultsView>>;
   logos(): Promise<Outcome<LogoView[]>>;

@@ -249,7 +249,13 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props
     return <ManualEntry event={event} {...(page.card && { open: page.card })} />;
   }
   if (page.name === 'scan') {
-    return <ScanDesk event={event} {...(onSetUpCard && { onSetUpCard })} />;
+    return (
+      <ScanDesk
+        event={event}
+        {...(onSetUpCard && { onSetUpCard })}
+        onManualEntry={(card) => onNavigate({ name: 'manual', card })}
+      />
+    );
   }
   if (page.name === 'review') {
     return (

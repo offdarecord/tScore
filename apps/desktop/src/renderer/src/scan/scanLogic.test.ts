@@ -114,7 +114,7 @@ describe('the scan desk', () => {
       verdict(r, { number: 12, day: 1, lap: 1, from: 'label' }, [rider], [card(1)], REGIONAL),
     ).toMatchObject({
       kind: 'problem',
-      message: expect.stringContaining('already in'),
+      message: expect.stringContaining('already saved'),
     });
     expect(
       verdict(r, { number: 99, day: 1, lap: 1, from: 'typed' }, [rider], [], REGIONAL).kind,
@@ -254,7 +254,7 @@ describe('a card the desk couldn’t read, in the review queue (#207)', () => {
     const unread: CardRow = { ...card(1), scores: Array(10).fill(null), unread: true };
     expect(identityProblem(id, [rider], [unread])).toBeNull();
     expect(verdict(reading(ten(1)), id, [rider], [unread], REGIONAL).kind).toBe('save');
-    expect(identityProblem(id, [rider], [card(1)])).toContain('already in');
+    expect(identityProblem(id, [rider], [card(1)])).toContain('already saved');
   });
 
   it('refuses a rider not listed or a lap not ridden', () => {

@@ -120,6 +120,34 @@ async function show(frame: Frame) {
   );
 }
 
+/**
+ * Show `frame` for `ms`, then `after`. Both are decoded first and swapped by a timer in the
+ * page, so the glimpse is as short as asked: a `show` round trip can take longer than that.
+ */
+async function glimpse(frame: Frame, ms: number, after: Frame) {
+  const encode = (f: Frame) => ({
+    width: f.width,
+    height: f.height,
+    b64: Buffer.from(f.data).toString('base64'),
+  });
+  await window.evaluate(
+    ({ a, b, ms }) => {
+      const decode = (f: { width: number; height: number; b64: string }) =>
+        new ImageData(
+          Uint8ClampedArray.from(atob(f.b64), (c) => c.charCodeAt(0)),
+          f.width,
+          f.height,
+        );
+      const w = window as unknown as { __frame: ImageData };
+      const [first, then] = [decode(a), decode(b)];
+      w.__frame = first;
+      setTimeout(() => (w.__frame = then), ms);
+    },
+    { a: encode(frame), b: encode(after), ms },
+  );
+  await window.waitForTimeout(ms);
+}
+
 /** A pretend camera, showing the frames the test draws (see `show`). */
 async function fakeCamera(first: Frame) {
   await show(first);
@@ -302,9 +330,7 @@ test('a message holds for a moment before it changes, so a passing card doesn’
     window.evaluate(() => (window as unknown as { __said: string[] }).__said.join(' | '));
 
   // A card in view for a moment, then gone: the message doesn't change.
-  await show(matFrame(true));
-  await window.waitForTimeout(150);
-  await show(matFrame(false));
+  await glimpse(matFrame(true), 150, matFrame(false));
   await window.waitForTimeout(2_000);
   expect(await said()).toBe('');
   await expect(status).toHaveText('Place a card on the mat.');

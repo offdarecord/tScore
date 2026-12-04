@@ -130,11 +130,17 @@ export const manageHandlers = {
     });
   },
 
-  showInFolder(folder: string): void {
+  /**
+   * Opens one of tScore's own event folders (never any other path). `false` if it isn't one, or
+   * it has gone (moved or deleted outside tScore), so the screen can say so.
+   */
+  showInFolder(folder: string): boolean {
     const found = events()
       .manageList()
       .find((e) => key(e.folder) === key(String(folder)));
-    if (found) shell.showItemInFolder(join(found.folder, EVENT_FILE));
+    if (!found || !existsSync(join(found.folder, EVENT_FILE))) return false;
+    shell.showItemInFolder(join(found.folder, EVENT_FILE));
+    return true;
   },
 
   keep(folder: string): Outcome<ManageView> {

@@ -5,6 +5,7 @@ import log from 'electron-log/main';
 import {
   IPC,
   type AppInfo,
+  type BackupFolder,
   type ExportKind,
   type LabelOffset,
   type LabelRequest,
@@ -210,6 +211,7 @@ function registerIpc(): void {
   );
   handle(IPC.openExport, () => eventHandlers.openExport());
   handle(IPC.backupStatus, () => eventHandlers.backupStatus());
+  handle(IPC.openBackupFolder, (_e, which: BackupFolder) => eventHandlers.openBackupFolder(which));
   handle(IPC.backupNow, () => eventHandlers.backupNow());
   handle(IPC.chooseBackupPlace, (e) =>
     eventHandlers.chooseBackupPlace(BrowserWindow.fromWebContents(e.sender)),

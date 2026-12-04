@@ -55,6 +55,7 @@ import type {
   SaveScan,
   DeskRider,
   EntryListFile,
+  BackupFolder,
   BackupStatus,
   PreEventCheck,
   CourseView,
@@ -490,6 +491,21 @@ export const eventHandlers = {
 
   backupStatus(): Outcome<BackupStatus> {
     return attempt('checking backups', () => backupStatus(openStore()));
+  },
+
+  async openBackupFolder(which: BackupFolder): Promise<boolean> {
+    const status = library?.current ? backupStatus(library.current) : null;
+    if (!status) return false;
+    const folder =
+      which === 'backups'
+        ? join(status.folder, 'backups')
+        : which === 'second'
+          ? status.secondPlace
+          : which === 'documents'
+            ? status.documentsCopy
+            : undefined;
+    if (!folder || !existsSync(folder)) return false;
+    return (await shell.openPath(folder)) === '';
   },
 
   backupNow(): Outcome<BackupStatus> {

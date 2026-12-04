@@ -87,6 +87,7 @@ export const IPC = {
   exportResults: 'results:export',
   openExport: 'results:open-export',
   backupStatus: 'backup:status',
+  openBackupFolder: 'backup:open-folder',
   backupNow: 'backup:now',
   chooseBackupPlace: 'backup:choose-place',
   clearBackupPlace: 'backup:clear-place',
@@ -271,6 +272,9 @@ export interface BackupStatus {
   /** The card photos are copied there too (off unless the desk turns it on). */
   readonly documentsCopyPhotos?: boolean;
 }
+
+/** The backup places Event setup can open: automatic backups, the second copy, Documents. */
+export type BackupFolder = 'backups' | 'second' | 'documents';
 
 /** A service that keeps a folder in the cloud. */
 export type SyncService = 'onedrive' | 'dropbox' | 'googleDrive' | 'icloud';
@@ -836,7 +840,8 @@ export interface TscoreApi {
   deleteEvents(chosen: { folder: string; code: string }[]): Promise<Outcome<{ deleted: number }>>;
   /** Shows the save dialog, then saves a closed event as one file. `null` if cancelled. */
   saveEventCopy(folder: string): Promise<Outcome<{ file: string; bytes: number } | null>>;
-  showEventFolder(folder: string): Promise<void>;
+  /** Opens one of tScore's own event folders. `false` if it isn't one, or it has gone. */
+  showEventFolder(folder: string): Promise<boolean>;
   keepEvent(folder: string): Promise<Outcome<ManageView>>;
   remindTidyLater(): Promise<Outcome<ManageView>>;
   /** The open event, if any (e.g. after the window reloads). */
@@ -885,6 +890,11 @@ export interface TscoreApi {
   /** Open the file just saved. */
   openExport(): Promise<Outcome<null>>;
   backupStatus(): Promise<Outcome<BackupStatus>>;
+  /**
+   * Opens one of the open event's backup places (only these, never a path from the screen).
+   * `false` if the folder isn't there (moved, deleted or unplugged).
+   */
+  openBackupFolder(which: BackupFolder): Promise<boolean>;
   /** Make a backup now (kept, never pruned). */
   backupNow(): Promise<Outcome<BackupStatus>>;
   /** Shows a folder dialog for the second place. `null` if the desk cancels. */

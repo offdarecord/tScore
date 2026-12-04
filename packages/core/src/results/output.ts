@@ -33,6 +33,20 @@ export function placeLabels(entries: readonly Entry[], t: Translate = english): 
   });
 }
 
+/**
+ * A rider with no card in yet (provisional results only): no place, no total, listed after
+ * everyone with scores (#161).
+ */
+export function noCardYet(e: Entry): boolean {
+  return (
+    e.status === 'finished' &&
+    e.position === null &&
+    e.rank_in_competition_status === null &&
+    e.days !== undefined &&
+    e.days.every((d) => d.laps.every((l) => l.sections === null))
+  );
+}
+
 export interface LapColumn {
   readonly day: number;
   readonly lap: number;
@@ -179,10 +193,10 @@ export function resultsCsv(results: Results): string {
         e.number,
         entryName(e),
         e.club ?? '',
-        e.status === 'finished' ? '' : e.status.toUpperCase(),
+        e.status !== 'finished' ? e.status.toUpperCase() : noCardYet(e) ? 'No card in yet' : '',
         ...laps,
         published && penaltyPoints(e) ? penaltyPoints(e) : null,
-        e.total,
+        noCardYet(e) ? null : e.total,
         ...values.map((v) => (e.status === 'dns' ? null : (e.counts?.[String(v)] ?? 0))),
       ]);
     });
@@ -369,7 +383,8 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
       const places = placeLabels(cls.entries, t);
       const rows = cls.entries
         .map((e, i) => {
-          const muted = e.competition_status !== 'competitive' || e.status !== 'finished';
+          const noCard = noCardYet(e);
+          const muted = e.competition_status !== 'competitive' || e.status !== 'finished' || noCard;
           const pen = penaltyPoints(e);
           const cells = [
             `<td class="place">${esc(places[i])}</td>`,
@@ -378,7 +393,9 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
             `<td>${esc(e.club)}</td>`,
             ...cols.map((c) => `<td class="n">${esc(lapTotal(e, c))}</td>`),
             `<td class="n">${pen ? pen : ''}</td>`,
-            `<td class="n total">${esc(e.total)}</td>`,
+            noCard
+              ? `<td class="n total">${esc(t('core.noCard', 'No card in yet'))}</td>`
+              : `<td class="n total">${esc(e.total)}</td>`,
             ...values.map(
               (v) =>
                 `<td class="n count">${e.status === 'dns' ? '' : (e.counts?.[String(v)] ?? 0)}</td>`,

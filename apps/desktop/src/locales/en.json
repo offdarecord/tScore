@@ -1334,6 +1334,7 @@
     "gaps": "{{parts}}.",
     "and": " and ",
     "noPlace": "no place",
+    "noCard": "No card in yet",
     "riderAdded": "{{class}}: rider {{number}} added, {{place}}",
     "riderMoved": "{{class}}: rider {{number}}, {{was}} → {{now}}",
     "riderRemoved": "{{class}}: rider {{number}} removed",

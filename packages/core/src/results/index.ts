@@ -12,6 +12,7 @@ export {
   gapWords,
   lapColumns,
   lapTotal,
+  noCardYet,
   ordinal,
   penaltyPoints,
   placeLabels,

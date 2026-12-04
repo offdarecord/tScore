@@ -1,6 +1,6 @@
-import { Alert, Button, Checkbox, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Checkbox, Group, List, Paper, Stack, Text, Title } from '@mantine/core';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import type { AppError, BackupStatus, OpenEvent, Outcome } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { serviceName } from '../manage/MoveEvents';
@@ -153,8 +153,21 @@ export function BackupCard({ event }: { event: OpenEvent }) {
           )}
         </Group>
         <div>
-          <Text fw={600}>{t('backup.move')}</Text>
+          <Title order={3} size="h5" id="share-heading">
+            {t('backup.move')}
+          </Title>
           <Text>{t('backup.moveHelp')}</Text>
+          <List size="sm" mt={4} spacing={2}>
+            <List.Item>
+              <Trans i18nKey="backup.moveHelpMove" components={{ strong: <strong /> }} />
+            </List.Item>
+            <List.Item>
+              <Trans i18nKey="backup.moveHelpShare" components={{ strong: <strong /> }} />
+            </List.Item>
+          </List>
+          <Text size="sm" c="dimmed" mt={4}>
+            {t('backup.moveHelpPrivate')}
+          </Text>
         </div>
         {moved && (
           <Text size="sm" role="status" style={{ wordBreak: 'break-all' }}>

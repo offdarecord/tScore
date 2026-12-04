@@ -9,7 +9,7 @@ import { app, BrowserWindow, dialog, nativeImage, shell } from 'electron';
 import { EVENT_FILE, MOVE_EXTENSION, type ManagedEvent } from '@tscore/store';
 import type { ManageView, ManagedEventInfo, Outcome } from '../shared/ipc';
 import { secondPlace } from './backups';
-import { attempt, attemptAsync, events, moveOffer } from './events';
+import { attempt, attemptAsync, events, moveOffer, oneFileName } from './events';
 import { t } from './i18n';
 import log from 'electron-log/main';
 
@@ -114,7 +114,7 @@ export const manageHandlers = {
       title: t('dialog.saveCopy'),
       defaultPath: join(
         app.getPath('documents'),
-        `${found?.firstDate ?? ''} ${found?.code ?? 'event'}.${MOVE_EXTENSION}`.trim(),
+        oneFileName(found?.firstDate, found?.code ?? '', found?.name ?? ''),
       ),
       filters: [{ name: t('dialog.tscoreEvent'), extensions: [MOVE_EXTENSION] }],
     };

@@ -313,7 +313,40 @@ export function closeEvents(): void {
   library?.close();
 }
 
+/**
+ * The name suggested for an event saved as one file (#169): "<date> <code> <event name>.tscore",
+ * recognisable in an email. Characters a file name can't hold are left out.
+ */
+export function oneFileName(date: string | undefined, code: string, name: string): string {
+  const words = [date ?? '', code, name !== code ? name : '']
+    .join(' ')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[. ]+$/, '')
+    .slice(0, 150)
+    .trim();
+  return `${words || 'event'}.${MOVE_EXTENSION}`;
+}
+
+/**
+ * A short README.txt in the event folder (#169), so someone looking there finds out how to share
+ * or move the event properly instead of copying its working files. Written when missing.
+ */
+function writeReadme(store: EventStore): void {
+  const file = join(store.folder, 'README.txt');
+  if (existsSync(file)) return;
+  try {
+    const text = t('backup.readme', { event: store.setup.event.name });
+    writeFileSync(file, process.platform === 'win32' ? text.replace(/\n/g, '\r\n') : text);
+  } catch (err) {
+    log.warn('could not write the event folder README', err);
+  }
+}
+
 function describe(store: EventStore): OpenEvent {
+  writeReadme(store);
   const ridersByClass: Record<string, number> = {};
   const entries = store.entries();
   for (const e of entries)
@@ -440,7 +473,7 @@ export const eventHandlers = {
       title: t('dialog.saveForMove'),
       defaultPath: join(
         app.getPath('documents'),
-        `${date} ${store?.setup.event.code ?? 'event'}.${MOVE_EXTENSION}`.trim(),
+        oneFileName(date, store?.setup.event.code ?? '', store?.setup.event.name ?? ''),
       ),
       filters: [{ name: t('dialog.tscoreEvent'), extensions: [MOVE_EXTENSION] }],
     };

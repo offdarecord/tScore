@@ -3,6 +3,7 @@
  * scorecard design as data, checked against its schema when loaded.
  */
 import regional16 from '../../../presets/card-profiles/regional-16.json';
+import tas15 from '../../../presets/card-profiles/tas-15.json';
 import type { CardProfile, Thresholds } from './generated/card-profile.js';
 import { validateCardProfileSchema } from './generated/validators.js';
 import { checkSchema } from './validation.js';
@@ -75,17 +76,34 @@ export const MARKING_STYLE_THRESHOLDS: Readonly<
   ink: { mark: 0.35, confidence_gap: 0.12, colour_channel: 'luma' },
 };
 
-/** Built-in profiles; the first is the default. */
-export const CARD_PROFILES: readonly CardProfile[] = [regional16].map(checkCardProfile);
+/**
+ * Built-in profiles; the first is the default. VIC 16 sections (`regional-16`) and, from 0.9.0
+ * (#241), TAS 15 sections (`tas-15`), which stays assisted until it's tested on real cards.
+ */
+export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15].map(checkCardProfile);
 
 export const DEFAULT_CARD_PROFILE = 'regional-16';
+
+/**
+ * Ids a built-in card type had before it came with tScore (#241): events and cards saved with
+ * the imported copy name it by its old id, and are read as the built-in one.
+ */
+export const CARD_PROFILE_ALIASES: Readonly<Record<string, string>> = {
+  'tmtc-15-sections-take-2': 'tas-15',
+};
+
+/** The id a card type goes by now: a built-in's old id (see {@link CARD_PROFILE_ALIASES}) is its own. */
+export function canonicalCardType(id: string): string {
+  return Object.hasOwn(CARD_PROFILE_ALIASES, id) ? (CARD_PROFILE_ALIASES[id] as string) : id;
+}
 
 /** The profile with this id (the default when not set), or undefined when it's unknown. */
 export function cardProfile(
   id: string | undefined,
   profiles: readonly CardProfile[] = CARD_PROFILES,
 ): CardProfile | undefined {
-  return profiles.find((p) => p.id === (id ?? DEFAULT_CARD_PROFILE));
+  const want = canonicalCardType(id ?? DEFAULT_CARD_PROFILE);
+  return profiles.find((p) => p.id === want);
 }
 
 /**
@@ -104,17 +122,21 @@ export interface EventCardTypes {
 
 /**
  * The card types an event accepts (#150): its list when observers may use more than one card
- * stock, or else just its one card type. In the order the setup gives them.
+ * stock, or else just its one card type. In the order the setup gives them, each by the id it
+ * goes by now.
  */
 export function acceptedCardTypes(event: EventCardTypes): string[] {
-  return event.card_profiles?.length
-    ? [...event.card_profiles]
+  const ids = event.card_profiles?.length
+    ? event.card_profiles
     : [event.card_profile ?? DEFAULT_CARD_PROFILE];
+  return [...new Set(ids.map(canonicalCardType))];
 }
 
 /** The event's default card type: it wins when a card matches two accepted types equally. */
 export function defaultCardType(event: EventCardTypes): string {
-  return event.card_profile ?? acceptedCardTypes(event)[0] ?? DEFAULT_CARD_PROFILE;
+  return event.card_profile
+    ? canonicalCardType(event.card_profile)
+    : (acceptedCardTypes(event)[0] ?? DEFAULT_CARD_PROFILE);
 }
 
 /**
@@ -165,4 +187,27 @@ export function canBeTrusted(profile: CardProfile): boolean {
   } catch {
     return false;
   }
+}
+
+/** The longest name a card type can have (the profile schema's limit). */
+export const CARD_TYPE_NAME_MAX = 120;
+
+/**
+ * What's wrong with a new name for a card type (#153), or null when it will do: names must be
+ * non-empty, fit the profile, and differ from every other card type's on this laptop (ignoring
+ * case and spaces at the ends). `id` is the card type being renamed: its own name is no clash.
+ */
+export function cardTypeNameProblem(
+  name: string,
+  known: readonly { readonly profile: Pick<CardProfile, 'id' | 'name'> }[],
+  id: string,
+): 'empty' | 'tooLong' | 'taken' | null {
+  const trimmed = name.trim();
+  if (!trimmed) return 'empty';
+  if (trimmed.length > CARD_TYPE_NAME_MAX) return 'tooLong';
+  const key = trimmed.toLocaleLowerCase();
+  const taken = known.some(
+    (k) => k.profile.id !== id && k.profile.name.trim().toLocaleLowerCase() === key,
+  );
+  return taken ? 'taken' : null;
 }

@@ -145,7 +145,7 @@ async function eventWithPhotoCard() {
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('2');
   const types = window.getByRole('group', { name: /Card types/ });
-  await types.getByRole('checkbox', { name: /^Regional card/ }).uncheck();
+  await types.getByRole('checkbox', { name: /^VIC 16 sections/ }).uncheck();
   await expect(types.getByRole('checkbox', { name: 'Example photo card' })).toBeChecked();
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();

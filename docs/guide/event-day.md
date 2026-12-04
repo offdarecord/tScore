@@ -25,9 +25,17 @@ black mat**.
    again (for example after straightening it).
 5. Lift the card off, and put the next one on.
 
-If the cards keep coming out small in the picture, the Scan desk suggests moving the camera closer
-or zooming in. tScore reads a small card again from the camera's full picture, but a card that
-fills more of the picture reads its holes more surely.
+If the cards keep coming out small in the picture, the Scan desk suggests making them bigger. A
+tall card in a wide picture uses only a narrow strip of it: choose **Rotate**, **90° right** (or
+**90° left**) beside the camera so the card runs along the picture's long side, or lower the camera
+or zoom in. tScore remembers each camera's rotation on this laptop, and uses it in Teach a card too.
+tScore reads a small card again from the camera's full picture, but a card that fills more of the
+picture reads its holes more surely.
+
+Beside the camera, tScore shows the size of picture the camera sends (for example
+**3264 × 2448 · turned 90°**). Use tScore's Rotate rather than the camera's or the computer's own
+rotation setting: Windows' **Video rotation** (Settings, Bluetooth & devices, Cameras) cuts the top
+and bottom off the picture, and tScore warns when it sees that.
 
 A correction punched as every value except the right one is read as that value. tScore never
 guesses: anything unclear goes to a person. An unknown rider or a lap the class doesn't ride is
@@ -51,11 +59,19 @@ by hand**, with its photo, and Progress shows it as in but not scored. If the la
 either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
 this way and then scanned again and read replaces the item.
 
-Each scorecard design has a card profile. The regional card's profile is **trusted**, so clear
-cards save by themselves as above. A card type that is new to tScore starts as **assisted**:
+The desk keeps calm while a card is being placed: a message only changes once it has held for
+about a second, and while a hand or a sliding card is in view it just says **Waiting for the card
+to settle**. The outline round the picture shows the same from across the desk: grey while
+looking for a card, amber while the card steadies, green once it's read. While a reading waits
+for **Enter** or **Esc**, nothing else is said until it's dealt with.
+
+Each scorecard design has a card profile. The VIC 16 sections card's profile is **trusted**
+(**Saves clear cards automatically**), so clear cards save by themselves as above. A card type
+that is new to tScore starts as **assisted** (**You confirm every card, even clear ones**):
 tScore shows its reading of every card, and a person checks it against the card and presses
-**Enter** to save it (or **Esc** to read it again). No card of an assisted type is ever saved
-by itself.
+**Save this reading** (Enter) to save it (or **Esc** to read it again). No card of an assisted
+type is ever saved by itself. [What happens when a card is read](card-types.md#what-happens-when-a-card-is-read)
+sets it out in a table.
 
 tScore compares each box with how the card looks blank, so the printed number is never taken
 for a mark. That lets it read cards marked with a pen poked through the number, or ink over
@@ -88,9 +104,14 @@ works as usual. To fix it, get the card type's `.tscore-card` file from whoever 
 event (they can save one with **Share…** on **Card types**), then choose **Import card type…**
 on the notice.
 
-To try it without a camera, choose **Practice card**: it puts a test card for the first rider on
-the list "under the camera". **Practice card with an unclear row** shows what happens when a
-card needs a look. **Practice card: mark its corners** rehearses marking corners (below).
+To practise, use the [test trial kit](test-trial.md): print its practice cards and scan them
+under the real camera.
+
+Beside the camera choice, **Sound** turns the desk's beep on or off (the screen still says
+what happened), and **Show stats** shows how the desk is doing for this event: cards scanned,
+how many were read without help, the share from the scan desk and from Manual entry, why
+sections went to review, and how many readings a person changed. Both are remembered on this
+laptop.
 
 ### Marking a card's corners
 
@@ -112,9 +133,18 @@ last message, so you can see them piling up without leaving the desk. For each,
 check the photo (or the card itself), pick the score for each section listed, and choose
 **Save scores**. Only the scores the card's type can hold are offered; at an event with more
 than one card type, each card says which type it was read as. Results stay provisional until the queue is empty.
+The photo shows the card itself, straightened, with the sections to decide ringed in amber
+and numbered. Click it to see it large; **Show the whole photo** there shows the camera's whole
+picture. (Cards scanned before tScore 0.9.0 show the whole photo.)
 A card that can't be read at all is quicker typed in: **Go to Manual entry**, at the bottom of
 the queue, takes you there. A card the scan desk couldn't read shows its photo and **Enter by
 hand**, which opens that card on Manual entry; saving its scores there clears it from the queue.
+
+A card that read badly (moved, curled, poorly lit, or read as the wrong card type) is often
+quickest scanned again: choose **Discard and re-scan**, then **Discard it**. What was read is
+set aside (kept in the card's history, and the audit log records the discard), the card leaves
+the queue, and its photo is kept. Then scan it again on the Scan desk, which takes it as a new
+card. Only cards still in the queue can be discarded; a settled card is changed on Manual entry.
 
 ## Manual entry
 
@@ -137,7 +167,9 @@ At an event with more than one card type, choose the **Card type** in your hand 
 the scores: the Card preview shows its rows, and only the scores its boxes hold are accepted.
 Editing a scanned card uses the type it was read as.
 
-If that lap is already in, tScore says so: choose **Edit that card instead** to change it.
+If that lap is already in, tScore says so, and the **Card preview** shows that card as saved
+(marked **View only**, with when it was scanned or typed; sections still waiting for a person
+show **?** in amber). Choose **Edit that card instead** to change it.
 
 ### Correct a card
 
@@ -171,6 +203,26 @@ the row is tinted, with a bar down its left edge and the status in a badge. **Am
 finish; **slate** is Did not start. Above the rider list, Riders counts them, e.g. "2 did not
 start, 1 did not finish."
 
+## Calling an event early
+
+If the clerk of the course ends the trial early (bad weather, an incident), lower the laps for
+the classes affected in **Event setup** and save. The scoring desk has the final say: results use
+only the laps Event setup says.
+
+- If cards are already in for the laps you take away, tScore names the riders and asks first.
+  Those cards are **kept but not counted**, with their photos, for protests and the clerk. Manual
+  entry lists them as "Not counted: lap cancelled". Set the laps back and they count again.
+- Once a class has a card in for that day, tScore also asks **why the laps are changing**:
+  - **The event was called early**: the results PDF says "(shortened from 4)" in the class
+    heading, with a note under it. Add a reason (e.g. "weather") if you like; it goes in the note.
+  - **Fixing a setup mistake**: the results read as if the new laps had always been set.
+- A card scanned for a cancelled lap isn't saved: the desk is told the lap was cancelled. Keep the
+  paper card for the clerk.
+- Taking a whole day away works the same way: that day's cards are kept but not counted.
+
+You can change the note, or switch between "called early" and "setup mistake", on
+[Results](results.md#notes-on-the-results). Every change is in the event log.
+
 ## Progress
 
 Which cards are in, for every rider and lap, updated as cards are saved and every 30 seconds.
@@ -184,8 +236,10 @@ Which cards are in, for every rider and lap, updated as cards are saved and ever
 ## Still on course
 
 Who is still out, to close the event down safely. A rider is on course from the start until
-their final lap card is in, or they're marked DNF or DNS. It's worked out only from the cards
-in and those marks.
+every lap's card for the day is in, or they're marked DNF or DNS. Cards can come in any order:
+a rider whose last lap is in but who has an earlier lap missing stays on course, and the
+missing lap is the one watched for overdue. It's worked out only from the cards in and those
+marks.
 
 - Riders still on course are listed first, with their last card in and how long since.
 - When **Everyone is accounted for**, choose **Close the event: check and mark results final**

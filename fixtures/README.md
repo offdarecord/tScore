@@ -12,6 +12,11 @@ Ground truth for automated tests:
   order and place column ("1", "NA", "NC", "DNF", "DNS") of the published sheet, where one was
   used. Tested by `packages/core/src/results/golden.test.ts`, which also checks that the files
   contain no text other than class names and status words.
+- **Results files** (`trp/`): invented events in the
+  [Trial Result Protocol](https://github.com/entry-place/trials-result-protocol), with made-up
+  riders, clubs and venues. Each is imported as an event, its results worked out again and
+  printed (`packages/core/src/trp/results-files.test.ts`). None is copied from the protocol's
+  own examples, which are real riders.
 
 ## Privacy rules (must follow)
 

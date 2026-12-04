@@ -34,7 +34,7 @@ import { keepCardType } from './keepCardType';
 import { keepSetupPhoto, SaveSetupPhoto, setupReading } from './setupPhoto';
 import { ShareCardDialog } from './ShareCardDialog';
 import type { TeachStart } from './TeachCard';
-import { cardTypeId, idClash } from './teachLogic';
+import { cardTypeId, idClash, picturesFrom } from './teachLogic';
 import { greyUrl } from './teachPictures';
 
 type Rule = CardProfile['correction_rules'];
@@ -46,6 +46,8 @@ const RULES: readonly Rule[] = ['inverse-all-but-one', 'none', 'crossed-out'];
 interface Found {
   readonly frame: RgbaImage;
   readonly drawn: boolean;
+  /** From a photo file, not the camera (#155). */
+  readonly fromPhoto: boolean;
   readonly layout: BlankLayout;
   readonly url: string;
 }
@@ -90,7 +92,7 @@ export function CardFromPhoto(props: {
 
   const say = useCallback((text: string) => setStatus(text), []);
 
-  function picture(frame: RgbaImage, drawn: boolean, camera: string | null) {
+  function picture(frame: RgbaImage, drawn: boolean, camera: string | null, fromPhoto: boolean) {
     setError(null);
     setProblem(null);
     setOffMat(null);
@@ -107,16 +109,17 @@ export function CardFromPhoto(props: {
       // picture would be spoiled: take it again.
       const c = r.ok ? r.layout.corners : r.found.corners;
       const mat = matAround(frame, c ? [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft] : null);
-      if (mat.light) {
+      // A photo file (#155) wasn't taken on the mat: it's straightened by its corners instead.
+      if (mat.light && !fromPhoto) {
         setStatus('');
         setOffMat('refused');
         void kept.then((name) => n === taken.current && setPhoto(name));
         return;
       }
-      if (!mat.onMat) setOffMat('warned');
+      if (!mat.onMat && !fromPhoto) setOffMat('warned');
       if (r.ok) {
         const l = r.layout;
-        setFound({ frame, drawn, layout: l, url: greyUrl(l.straight) });
+        setFound({ frame, drawn, fromPhoto, layout: l, url: greyUrl(l.straight) });
         setScores(l.columns.map((c) => c.score));
         setName(t('photo.defaultName', { rows: l.rows }));
         setStatus(t('photo.found'));
@@ -136,6 +139,7 @@ export function CardFromPhoto(props: {
         onTeach({
           frame,
           drawn,
+          fromPhoto,
           ...(r.found.corners && { corners: r.found.corners }),
           ...(r.found.card && { card: r.found.card }),
           ...(r.found.rows && { rows: r.found.rows }),
@@ -165,6 +169,7 @@ export function CardFromPhoto(props: {
     onTeach({
       frame: found.frame,
       drawn: found.drawn,
+      fromPhoto: found.fromPhoto,
       corners: l.corners,
       name: name.trim(),
       card: l.card,
@@ -183,13 +188,25 @@ export function CardFromPhoto(props: {
     setBusy(true);
     try {
       const ready = scoresOk && !!name.trim();
-      const profile = ready
+      const made = ready
         ? profileFromBlank(
             found.layout,
             { id, name: name.trim(), columns, marking_style: style, correction_rules: rule },
             { drawn: found.drawn, date: new Date().toISOString().slice(0, 10) },
           )
         : null;
+      // Where its picture came from (#155): a photo file's thresholds may not suit the camera.
+      const pictures = picturesFrom([{ drawn: found.drawn, photo: found.fromPhoto }]);
+      const profile =
+        made && pictures
+          ? {
+              ...made,
+              thresholds: {
+                ...made.thresholds,
+                tuned_from: { ...made.thresholds.tuned_from, pictures },
+              },
+            }
+          : made;
       const r = await keepCardType(
         profile,
         found.layout.straight,
@@ -225,6 +242,7 @@ export function CardFromPhoto(props: {
           <CardCapture
             takeLabel={found ? t('photo.again') : t('photo.take')}
             drawLabel={t('photo.draw')}
+            photoLabel={t('teach.usePhoto')}
             draw={() => practiceCard(0).frame}
             onPicture={picture}
             onStatus={say}

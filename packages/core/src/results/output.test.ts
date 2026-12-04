@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry, Results } from '../generated/results.js';
+import { validateResults } from '../results-validation.js';
 import { computeResults } from './compute.js';
 import { DEMO_EVENT, DEMO_OPTIONS } from './demo-event.test-fixture.js';
 import {
@@ -11,6 +12,8 @@ import {
   placeLabels,
   resultsCsv,
   resultsHtml,
+  sectionsCsv,
+  sectionsCsvPath,
   thanksFromSetup,
   tieBreakWords,
 } from './output.js';
@@ -21,6 +24,12 @@ const trial2 = () => {
   if (!c) throw new Error('no Trial 2');
   return c;
 };
+
+/** One rider's block (a tbody) in the printable results. */
+const riderBlock = (html: string, name: string) =>
+  new RegExp(`<tbody[^>]*>(?:(?!</tbody>).)*${name}(?:(?!</tbody>).)*</tbody>`, 's').exec(
+    html,
+  )?.[0] ?? '';
 
 const entry = (over: Partial<Entry>): Entry => ({
   number: 1,
@@ -62,13 +71,13 @@ describe('the results CSV', () => {
   it('starts with a byte-order mark so Excel reads names with accents correctly', () => {
     expect(csv.startsWith(BOM)).toBe(true);
     expect(lines[0]).toBe(
-      'Class,Place,Number,Name,Club,Status,Lap 1,Lap 2,Penalties,Total,0s,1s,2s,3s,5s',
+      'Class,Place,Name,Club,Status,Lap 1,Lap 2,Penalties,Total,0s,1s,2s,3s,5s',
     );
   });
 
   it("leaves out a non-competitive rider's lap scores, penalties and total, keeping counts", () => {
     const nc = lines.find((l) => l.includes(',Pat Test,'));
-    expect(nc).toMatch(/^Trial 2,NC,4,Pat Test,,,,,,,\d+,\d+,\d+,\d+,\d+$/);
+    expect(nc).toMatch(/^Trial 2,NC,Pat Test,,,,,,,\d+,\d+,\d+,\d+,\d+$/);
   });
 
   it('has one row per entry per class', () => {
@@ -93,18 +102,19 @@ describe('the results CSV', () => {
 describe('the printable results (PDF)', () => {
   const html = resultsHtml(report.results, { gaps: [], dates: 'Sat 6 Feb 2027', footer: 'tScore' });
 
-  it('has a table per class with that class’s lap columns', () => {
+  it('has a table per class, headed with its sections, laps and entries', () => {
     expect(lapColumns(trial2()).map((c) => c.label)).toEqual(['Lap 1', 'Lap 2']);
-    expect(html).toContain('<h2>Trial 2 <span>5 sections × 2 laps');
+    expect(html).toContain('<h2>Trial 2<span> · 5 sections × 2 laps · 6 entries</span></h2>');
     expect(html).not.toContain('PROVISIONAL');
   });
 
   it("never contains a non-competitive rider's scores", () => {
-    const row = /<tr[^>]*>(?:(?!<\/tr>).)*Pat Test(?:(?!<\/tr>).)*<\/tr>/s.exec(html)?.[0] ?? '';
-    expect(row).toContain('>NC<');
-    // Place, number, name, club, two empty laps, empty penalty, empty total, then the counts.
-    expect(row).toMatch(
-      /<td class="n"><\/td><td class="n"><\/td><td class="n"><\/td><td class="n total"><\/td>/,
+    const block = riderBlock(html, 'Pat Test');
+    expect(block).toContain('>NC<');
+    // One line, no lap label, no section scores, no penalty or total: only the counts.
+    expect(block.match(/<tr/g)).toHaveLength(1);
+    expect(block).toContain(
+      '<td class="lap"></td><td class="s" colspan="5"></td><td class="n"></td><td class="n"></td><td class="n total"></td>',
     );
   });
 
@@ -256,5 +266,229 @@ describe('thanking observers and officials (PDF)', () => {
     expect(resultsHtml(report.results, { gaps: [], dates: '', footer: '' })).not.toContain(
       'Thanks to our',
     );
+  });
+});
+
+describe("every section's score (#163)", () => {
+  const html = resultsHtml(report.results, { gaps: [], dates: '', footer: '' });
+
+  it('prints a one-day rider as a block, one line per lap, with no rider number', () => {
+    const block = riderBlock(html, 'Alex Example');
+    expect(block.match(/<tr/g)).toHaveLength(2);
+    // Lap 1 of rider 1: 0, 1, 0, 2, 0 then the lap total, bold.
+    expect(block).toContain(
+      '<td class="lap">L1</td><td class="s clean">0</td><td class="s">1</td><td class="s clean">0</td><td class="s">2</td><td class="s clean">0</td><td class="n laptotal">3</td>',
+    );
+    expect(block).toContain('<td class="lap">L2</td>');
+    // Place, rider, penalty, total and counts span the block.
+    expect(block).toContain('<td class="place" rowspan="2">');
+    expect(block).toContain('<td class="n total" rowspan="2">4</td>');
+    expect(html).not.toContain('No.</th>');
+    expect(html).not.toContain('Day</th>');
+    expect(html).toMatch(
+      /<th>Place<\/th><th>Rider<\/th><th>Lap<\/th><th class="s">1<\/th>.*<th class="s">5<\/th><th class="n">Lap<\/th><th class="n">Pen\.<\/th><th class="n">Total<\/th><th class="n">0s<\/th>/,
+    );
+  });
+
+  it('greys a clean, bolds a 5, and bands every other rider', () => {
+    const dnf = riderBlock(html, 'Chris Dummy');
+    expect(dnf).toContain('<td class="s fail">5</td>');
+    expect(html).toContain('<tbody class="rider band');
+    expect(html).toMatch(/td\.s\.clean \{ color: #8c8c8c; \}/);
+    // A rider's block never splits across a page.
+    expect(html).toContain('tbody.rider { break-inside: avoid;');
+  });
+
+  it("leaves a DNF rider's lap not ridden empty, without saying a card is missing", () => {
+    const dnf = riderBlock(html, 'Chris Dummy');
+    expect(dnf).toContain('<td class="lap">L2</td><td class="s nocard" colspan="5"></td>');
+    expect(dnf).not.toContain('No card in yet');
+  });
+
+  it('prints the club and machine under the name', () => {
+    const out = resultsHtml(report.results, {
+      gaps: [],
+      dates: '',
+      footer: '',
+      machines: new Map([[1, 'Example <250>']]),
+    });
+    expect(riderBlock(out, 'Alex Example')).toContain(
+      '<div class="name">Alex Example</div><div class="club">Example Motorcycle Club · Example &lt;250&gt;</div>',
+    );
+  });
+
+  // Two days, a different number of sections each day, a section cancelled from lap 2 on day 1,
+  // a card not in yet and a DNF rider. Invented riders.
+  const twoDay = computeResults(
+    {
+      ...DEMO_EVENT,
+      days: [
+        { day: 1, date: '2027-02-06' },
+        { day: 2, date: '2027-02-07' },
+      ],
+      classes: [
+        {
+          name: 'Trial 2',
+          order: 1,
+          scored: true,
+          days: [
+            { day: 1, sections: 3, laps: 2, skipped: [{ section: 2, fromLap: 2 }] },
+            { day: 2, sections: 4, laps: 1 },
+          ],
+        },
+      ],
+      entries: DEMO_EVENT.entries
+        .filter((e) => [1, 2, 5].includes(e.number))
+        .map((e) => ({ ...e, classes: ['Trial 2'] })),
+      cards: [
+        { number: 1, day: 1, lap: 1, scores: [0, 1, 5] },
+        { number: 1, day: 1, lap: 2, scores: [0, 3, 1] },
+        { number: 1, day: 2, lap: 1, scores: [2, 0, 0, 1] },
+        { number: 2, day: 1, lap: 1, scores: [1, 1, 1] },
+        { number: 2, day: 1, lap: 2, scores: [0, 0, 0] },
+        { number: 5, day: 1, lap: 1, scores: [5, 5, 3] },
+      ],
+    },
+    { ...DEMO_OPTIONS, status: 'provisional', privacy: {} },
+  );
+  const two = resultsHtml(twoDay.results, { gaps: twoDay.gaps, dates: '', footer: '' });
+
+  it('heads a two-day class by day, capitalised, with the widest day’s sections', () => {
+    expect(two).toContain(
+      '<h2>Trial 2<span> · Day 1: 3 sections × 2 laps; Day 2: 4 sections × 1 lap · 3 entries</span></h2>',
+    );
+    expect(two).toContain('<th class="s">4</th><th class="n">Lap</th><th class="n">Day</th>');
+  });
+
+  it('labels laps by day, totals each day once, and rules a dashed line between days', () => {
+    const block = riderBlock(two, 'Alex Example');
+    expect(block.match(/<tr/g)).toHaveLength(3);
+    // Day 1 lap 1, three sections, then a blank where day 2's fourth section would be.
+    expect(block).toContain(
+      '<td class="lap">D1 L1</td><td class="s clean">0</td><td class="s">1</td><td class="s fail">5</td><td class="s"></td><td class="n laptotal">6</td><td class="n daytotal" rowspan="2">7</td>',
+    );
+    expect(block).toContain(
+      '<tr class="newday"><td class="lap">D2 L1</td><td class="s">2</td><td class="s clean">0</td><td class="s clean">0</td><td class="s">1</td><td class="n laptotal">3</td><td class="n daytotal">3</td></tr>',
+    );
+  });
+
+  it('shows a skipped section as a dash, never 0, with a note under the class', () => {
+    const block = riderBlock(two, 'Alex Example');
+    expect(block).toContain(
+      '<td class="lap">D1 L2</td><td class="s clean">0</td><td class="s skip">-</td><td class="s">1</td>',
+    );
+    expect(two).toContain(
+      '<p class="skipnote">- = section not scored (cancelled): Day 1 section 2 from lap 2.</p>',
+    );
+    expect(html).not.toContain('<p class="skipnote">');
+  });
+
+  it('says "No card in yet" across a lap whose card isn’t in', () => {
+    const block = riderBlock(two, 'Sam Sample');
+    expect(block).toContain(
+      '<td class="lap">D2 L1</td><td class="s nocard" colspan="4">No card in yet</td><td class="n laptotal"></td>',
+    );
+    expect(two).toContain('PROVISIONAL: 1 card still missing.');
+  });
+
+  it("keeps every lap's section scores in the results payload, valid against the schema", () => {
+    // What a results site or Entry Place receives: the same payload the PDF and CSV are built from.
+    expect(validateResults(twoDay.results)).toEqual({ ok: true, value: twoDay.results });
+    const alex = twoDay.results.classes[0]?.entries.find((e) => e.number === 1);
+    expect(alex?.days?.map((d) => d.laps.map((l) => l.sections))).toEqual([
+      [
+        [0, 1, 5],
+        [0, null, 1],
+      ],
+      [[2, 0, 0, 1]],
+    ]);
+    expect(twoDay.results.classes[0]?.days[0]?.skipped).toEqual([{ section: 2, from_lap: 2 }]);
+  });
+
+  it("leaves a DNF rider's day total empty for a day not ridden", () => {
+    const block = riderBlock(two, 'Chris Dummy');
+    expect(block).toContain(
+      '<tr class="newday"><td class="lap">D2 L1</td><td class="s nocard" colspan="4"></td><td class="n laptotal"></td><td class="n daytotal"></td></tr>',
+    );
+  });
+
+  it('fits 30 sections across portrait A4 by printing the class smaller', () => {
+    const wide = (sections: number) =>
+      resultsHtml(
+        computeResults(
+          {
+            ...DEMO_EVENT,
+            classes: [
+              { name: 'Trial 2', order: 1, scored: true, days: [{ day: 1, sections, laps: 1 }] },
+            ],
+            entries: DEMO_EVENT.entries.filter((e) => e.number === 1),
+            cards: [
+              { number: 1, day: 1, lap: 1, scores: Array.from({ length: sections }, () => 0) },
+            ],
+          },
+          { ...DEMO_OPTIONS, privacy: {} },
+        ).results,
+        { gaps: [], dates: '', footer: '' },
+      );
+    const widths = (out: string) =>
+      [...out.matchAll(/<col style="width:([\d.]+)mm">/g)].map((m) => Number(m[1]));
+    expect(wide(10)).toContain('<table class="scores">');
+    expect(wide(20)).toContain('<table class="scores wide">');
+    expect(wide(30)).toContain('<table class="scores widest">');
+    for (const n of [10, 15, 20, 30]) {
+      const cols = widths(wide(n));
+      // Every fixed column plus the sections leave the rider column at least 28 mm of A4's 186.
+      expect(186 - cols.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(28);
+      expect(cols.length).toBe(n + 10);
+    }
+  });
+});
+
+describe('the section-scores CSV (#163)', () => {
+  const lines = (csv: string) => csv.slice(BOM.length).trimEnd().split('\r\n');
+
+  it('has one row per rider per lap, with every section and the lap total', () => {
+    const rows = lines(sectionsCsv(report.results));
+    expect(rows[0]).toBe('class,place,rider,club,day,lap,S1,S2,S3,S4,S5,lap_total');
+    expect(rows).toContain('Trial 2,1st,Sam Sample,Example Motorcycle Club,1,1,1,0,0,0,3,4');
+    expect(rows).toContain('Trial 2,2nd,Alex Example,Example Motorcycle Club,1,2,0,0,0,1,0,1');
+    // A DNF rider's lap not ridden is empty; non-competitive and DNS riders have no rows.
+    expect(rows).toContain('Trial 2,DNF,Chris Dummy,,1,2,,,,,,');
+    expect(rows.some((r) => r.includes('Pat Test') || r.includes('Lee Absent'))).toBe(false);
+    // Juniors' surnames as initials, as in every published output.
+    expect(rows).toContain('Juniors,1st,Riley M.,,1,1,0,0,1,0,0,1');
+    // Sidecars by both names.
+    expect(rows.filter((r) => r.includes('Morgan Sample & Taylor Sample'))).toHaveLength(2);
+  });
+
+  it('marks a skipped section "-" and leaves a missing card empty', () => {
+    const results = computeResults(
+      {
+        ...DEMO_EVENT,
+        classes: [
+          {
+            name: 'Trial 2',
+            order: 1,
+            scored: true,
+            days: [{ day: 1, sections: 3, laps: 2, skipped: [{ section: 2, fromLap: 2 }] }],
+          },
+        ],
+        entries: DEMO_EVENT.entries.filter((e) => e.number === 1),
+        cards: [{ number: 1, day: 1, lap: 2, scores: [1, 0, 2] }],
+      },
+      { ...DEMO_OPTIONS, status: 'provisional', privacy: {} },
+    ).results;
+    expect(lines(sectionsCsv(results))).toEqual([
+      'class,place,rider,club,day,lap,S1,S2,S3,lap_total',
+      'Trial 2,1st,Alex Example,Example Motorcycle Club,1,1,,,,',
+      'Trial 2,1st,Alex Example,Example Motorcycle Club,1,2,1,-,2,3',
+    ]);
+  });
+
+  it('is saved beside the summary', () => {
+    expect(sectionsCsvPath('C:\\x\\DEMO1 results 2027-02-06.csv')).toBe(
+      'C:\\x\\DEMO1 results 2027-02-06 sections.csv',
+    );
+    expect(sectionsCsvPath('/x/results')).toBe('/x/results sections.csv');
   });
 });

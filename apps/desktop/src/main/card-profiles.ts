@@ -122,6 +122,14 @@ export const cardProfileHandlers = {
     });
   },
 
+  /** Rename a card type added on this laptop (#153): its name only, never its id. */
+  rename(id: unknown, name: unknown): Outcome<CardProfile> {
+    return attempt('rename a card type', () => {
+      if (!isText(id, 60) || !isText(name, 1000)) throw new Error('No card type was named.');
+      return cardProfileShelf().rename(id, name);
+    });
+  },
+
   notNow(id: unknown): Outcome<void> {
     return attempt('start a trust run over', () => {
       if (isText(id, 60)) cardProfileShelf().notNow(id);

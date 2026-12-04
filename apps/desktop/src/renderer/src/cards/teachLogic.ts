@@ -2,7 +2,7 @@
  * The Teach a card wizard's plain rules (#107), kept apart from the screens so they can be
  * tested: the new card type's id, and what's wrong with a description before it's used.
  */
-import type { CardProfile } from '@tscore/core';
+import { canonicalCardType, type CardProfile } from '@tscore/core';
 import type { TeachCheck, TeachLayout } from '@tscore/vision';
 
 /** A card type id from its name: lower case, hyphens, at most 40 characters. */
@@ -79,7 +79,8 @@ export function idClash(
     readonly builtIn: boolean;
   }[],
 ): 'built-in' | 'replaces' | null {
-  const k = known.find((c) => c.profile.id === id);
+  const want = canonicalCardType(id);
+  const k = known.find((c) => c.profile.id === want);
   if (!k) return null;
   return k.builtIn ? 'built-in' : 'replaces';
 }

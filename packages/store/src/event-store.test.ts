@@ -124,14 +124,20 @@ describe('changing the setup', () => {
     expect(code(() => store.updateSetup(setupWith(null)))).toBe('STORE_CLASS_IN_USE');
   });
 
-  it('refuses to remove a lap or sections that already have scores', () => {
+  it('refuses to remove sections that already have scores', () => {
+    const store = withRider();
+    store.recordCard({ number: 7, day: 1, lap: 2, scores: [0, 1, 2, 3], source: 'scan' });
+    expect(code(() => store.updateSetup(setupWith({ sections: 3, laps: 2 })))).toBe(
+      'STORE_CARD_IN_USE',
+    );
+    expect(store.setup.classes[0]!.days['1']).toEqual({ sections: 4, laps: 2 });
+  });
+
+  it('asks why before lowering laps that already have cards (#164)', () => {
     const store = withRider();
     store.recordCard({ number: 7, day: 1, lap: 2, scores: [0, 1, 2, 3], source: 'scan' });
     expect(code(() => store.updateSetup(setupWith({ sections: 4, laps: 1 })))).toBe(
-      'STORE_CARD_IN_USE',
-    );
-    expect(code(() => store.updateSetup(setupWith({ sections: 3, laps: 2 })))).toBe(
-      'STORE_CARD_IN_USE',
+      'STORE_SHORTEN_UNCONFIRMED',
     );
     expect(store.setup.classes[0]!.days['1']).toEqual({ sections: 4, laps: 2 });
   });
@@ -397,7 +403,7 @@ describe('cards and scores', () => {
     first.close();
     const db = new DatabaseSync(join(folder, EVENT_FILE));
     db.exec(
-      'DROP TABLE logo; DROP TABLE results_final; ALTER TABLE entry DROP COLUMN machine; ALTER TABLE entry RENAME COLUMN competition_status TO tier; DROP TABLE label_print; ALTER TABLE card DROP COLUMN received_at; ALTER TABLE card DROP COLUMN card_profile; PRAGMA user_version = 1',
+      'DROP TABLE class_shortening; DROP TABLE class_note; DROP TABLE logo; DROP TABLE results_final; ALTER TABLE entry DROP COLUMN machine; ALTER TABLE entry RENAME COLUMN competition_status TO tier; DROP TABLE label_print; ALTER TABLE card DROP COLUMN received_at; ALTER TABLE card DROP COLUMN card_profile; PRAGMA user_version = 1',
     );
     db.close();
     const store = track(EventStore.open(folder, testContext()));

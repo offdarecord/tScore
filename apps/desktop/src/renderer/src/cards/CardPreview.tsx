@@ -17,7 +17,15 @@ interface Props {
   readonly active: boolean;
   readonly label: { readonly number: string; readonly name: string; readonly detail: string };
   readonly total: number | null;
+  /**
+   * Rows the saved card sent to a person (still undecided), shown as such: an amber "?" rather
+   * than a typing mistake (#238).
+   */
+  readonly undecided?: readonly boolean[];
 }
+
+/** An undecided row on a saved card (#238): amber, the same family as "already in". */
+const WAITING = { ring: '#e67700', bg: '#fff4e6' } as const;
 
 const INK = '#111418';
 const ROW_H = 30;
@@ -145,15 +153,18 @@ export function CardPreview(props: Props) {
           const ridden = i < sections;
           const token = ridden ? tokens[i] : undefined;
           const value = ridden ? scores[i] : undefined;
-          const bad = token !== undefined && value === null;
-          const ring = !ridden ? '#ced4da' : bad ? '#c92a2a' : '#868e96';
+          const waiting = ridden && props.undecided?.[i] === true;
+          const bad = token !== undefined && value === null && !waiting;
+          const ring = !ridden ? '#ced4da' : bad ? '#c92a2a' : waiting ? WAITING.ring : '#868e96';
           const bg = !ridden
             ? '#e9ecef'
             : bad
               ? '#fdeaea'
-              : i === nextRow
-                ? '#fff3bf'
-                : 'transparent';
+              : waiting
+                ? WAITING.bg
+                : i === nextRow
+                  ? '#fff3bf'
+                  : 'transparent';
           const holes = (vs: readonly number[]) =>
             vs.map((v) => (
               <span key={v} style={cell}>
@@ -225,16 +236,19 @@ export function CardPreview(props: Props) {
         {Array.from({ length: rows }, (_, i) => {
           const ridden = i < sections;
           const token = ridden ? tokens[i] : undefined;
-          const bad = token !== undefined && scores[i] === null;
+          const waiting = ridden && props.undecided?.[i] === true;
+          const bad = token !== undefined && scores[i] === null && !waiting;
           const border = !ridden
             ? '#e9ecef'
             : bad
               ? '#c92a2a'
-              : token === undefined
-                ? i === nextRow
-                  ? '#f08c00'
-                  : '#ced4da'
-                : '#2f9e44';
+              : waiting
+                ? WAITING.ring
+                : token === undefined
+                  ? i === nextRow
+                    ? '#f08c00'
+                    : '#ced4da'
+                  : '#2f9e44';
           return (
             <div key={i} style={{ height: ROW_H, boxSizing: 'border-box', padding: '2px 0' }}>
               <div
@@ -243,7 +257,7 @@ export function CardPreview(props: Props) {
                   boxSizing: 'border-box',
                   border: `2px solid ${border}`,
                   borderRadius: 6,
-                  background: !ridden ? '#f1f3f5' : bad ? '#fdeaea' : '#fff',
+                  background: !ridden ? '#f1f3f5' : bad ? '#fdeaea' : waiting ? WAITING.bg : '#fff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',

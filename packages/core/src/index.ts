@@ -14,7 +14,11 @@ export { validateResults } from './results-validation.js';
 export {
   acceptedCardTypes,
   CARD_PROFILES,
+  CARD_PROFILE_ALIASES,
+  canonicalCardType,
   canAutoAccept,
+  CARD_TYPE_NAME_MAX,
+  cardTypeNameProblem,
   canBeTrusted,
   clearForTrust,
   TRUST_MARGIN_TIMES,
@@ -67,6 +71,9 @@ export {
 
 // Rider import (architecture §8; presets in presets/import-mappings/).
 export * from './import/index.js';
+
+// Results files in the Trial Result Protocol, imported as past events (#146, ADR 0013).
+export * from './trp/index.js';
 
 // Card labels (architecture §8.1; templates in presets/label-templates/).
 export * from './labels/index.js';

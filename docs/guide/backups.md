@@ -9,7 +9,8 @@
 - **A second copy.** If you choose a USB stick or another drive, every backup is copied there
   too, so a dead or stolen laptop doesn't take the event with it.
 
-You can see all of this in **Saving and backup** on the **Event setup** screen.
+You can see all of this in **Saving and backup** on the **Event setup** screen. **Open folder**
+beside each place opens it in the file manager, for example to find card photos or backups.
 
 ## Choose a second copy
 
@@ -78,18 +79,27 @@ entered after that backup was made need entering again.
 > On a new laptop: install tScore, plug in the USB stick, and use **Restore from backup…** with
 > the newest backup on the stick.
 
-## Move an event to another laptop
+## Share or move this event
 
-Use this when scoring has to carry on somewhere else: the desk laptop is failing, or another
-person is taking over.
+To send an event to someone else (another club, the series keeper, a helper with a spare
+laptop) or to carry on scoring on another laptop, save it as one file. Don't copy the files in
+the event's folder: they're tScore's working files, and the newest cards may not be in them yet.
 
-1. On **Event setup**, under **Saving and backup**, choose **Save a copy for another laptop…**
-   and save the file to a USB stick. It holds the whole event, with its card photos, in one
-   `.tscore` file. tScore checks the file once it's saved.
-2. On the other laptop, choose **Open event file…** on Home and pick the `.tscore` file.
+1. On **Event setup**, under **Saving and backup** → **Share or move this event**, choose
+   **Save the event as one file…**. (On **Manage events**, **Save as one file…** does the same
+   for any event, without opening it.) The suggested name has the date, code and event name,
+   for example `2027-02-06 ECT Example Club Trial.tscore`. It holds the whole event, with its
+   card photos, in one `.tscore` file, and tScore checks it once it's saved. Send it by USB
+   stick, email or a sharing link.
+2. **Moving to another laptop** (the desk laptop is failing, or another person is taking over):
+   on the other laptop, choose **Open event file…** on Home and pick the `.tscore` file.
    tScore checks the copy is complete and undamaged, then opens it as a new event folder.
    Nothing already on that laptop is changed.
 3. Carry on scoring **on that laptop only**. Cards entered on the first laptop after the copy
    was saved won't be in it.
+
+**Sharing a copy** (for someone to look at, or as a spare) is fine, but only one laptop should
+keep entering cards: copies can't be merged. The file holds riders' names and card photos, so
+send it only to people who should have it.
 
 Backups and saved results aren't in the file: the other laptop makes its own.

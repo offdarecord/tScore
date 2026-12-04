@@ -9,7 +9,7 @@ import { app, BrowserWindow, dialog, nativeImage, shell } from 'electron';
 import { EVENT_FILE, MOVE_EXTENSION, type ManagedEvent } from '@tscore/store';
 import type { ManageView, ManagedEventInfo, Outcome } from '../shared/ipc';
 import { secondPlace } from './backups';
-import { attempt, attemptAsync, events, moveOffer } from './events';
+import { attempt, attemptAsync, events, moveOffer, oneFileName } from './events';
 import { t } from './i18n';
 import log from 'electron-log/main';
 
@@ -114,7 +114,7 @@ export const manageHandlers = {
       title: t('dialog.saveCopy'),
       defaultPath: join(
         app.getPath('documents'),
-        `${found?.firstDate ?? ''} ${found?.code ?? 'event'}.${MOVE_EXTENSION}`.trim(),
+        oneFileName(found?.firstDate, found?.code ?? '', found?.name ?? ''),
       ),
       filters: [{ name: t('dialog.tscoreEvent'), extensions: [MOVE_EXTENSION] }],
     };
@@ -130,11 +130,17 @@ export const manageHandlers = {
     });
   },
 
-  showInFolder(folder: string): void {
+  /**
+   * Opens one of tScore's own event folders (never any other path). `false` if it isn't one, or
+   * it has gone (moved or deleted outside tScore), so the screen can say so.
+   */
+  showInFolder(folder: string): boolean {
     const found = events()
       .manageList()
       .find((e) => key(e.folder) === key(String(folder)));
-    if (found) shell.showItemInFolder(join(found.folder, EVENT_FILE));
+    if (!found || !existsSync(join(found.folder, EVENT_FILE))) return false;
+    shell.showItemInFolder(join(found.folder, EVENT_FILE));
+    return true;
   },
 
   keep(folder: string): Outcome<ManageView> {

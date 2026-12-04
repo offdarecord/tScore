@@ -1,0 +1,837 @@
+{
+  "protocol": "trials-result/0.1",
+  "document": {
+    "title": "Example Valley Club Trial results",
+    "status": "official",
+    "detail_level": "sections",
+    "software": "invented for tScore tests"
+  },
+  "event": {
+    "name": "Example Valley Club Trial",
+    "organiser": "Example Valley Motorcycle Club",
+    "venue": "Example Park",
+    "country": "AU",
+    "start_date": "2026-03-14",
+    "end_date": "2026-03-14",
+    "discipline": "moto-trial"
+  },
+  "rule_sets": [
+    {
+      "id": "rs",
+      "format": "observed",
+      "basis": "marks-lost",
+      "direction": "low",
+      "unit": "marks",
+      "section_scale": {
+        "type": "numeric",
+        "values": [0, 1, 2, 3, 5]
+      },
+      "tie_breaks": ["most-cleans", "most-ones", "most-twos", "most-threes"]
+    }
+  ],
+  "parts": [
+    {
+      "id": "d1",
+      "kind": "day",
+      "order": 1,
+      "date": "2026-03-14"
+    },
+    {
+      "id": "l1",
+      "parent": "d1",
+      "kind": "lap",
+      "order": 1,
+      "label": "Lap 1"
+    },
+    {
+      "id": "l2",
+      "parent": "d1",
+      "kind": "lap",
+      "order": 2,
+      "label": "Lap 2"
+    },
+    {
+      "id": "l3",
+      "parent": "d1",
+      "kind": "lap",
+      "order": 3,
+      "label": "Lap 3"
+    },
+    {
+      "id": "l4",
+      "parent": "d1",
+      "kind": "lap",
+      "order": 4,
+      "label": "Lap 4"
+    }
+  ],
+  "classes": [
+    {
+      "id": "t2",
+      "name": "Trial 2",
+      "laps": 4,
+      "sections_per_lap": 6
+    },
+    {
+      "id": "t4",
+      "name": "Trial 4",
+      "laps": 4,
+      "sections_per_lap": 6
+    }
+  ],
+  "entries": [
+    {
+      "id": "e11",
+      "number": 11,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Alex",
+              "family": "Sample",
+              "as_printed": "Alex SAMPLE"
+            },
+            "club": "Example Valley MCC"
+          }
+        }
+      ],
+      "machine": {
+        "as_printed": "Beta 300"
+      },
+      "classes": ["t2"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 1, 0, 0, 0, 1]
+        },
+        {
+          "part": "l2",
+          "values": [0, 0, 1, 0, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [0, 0, 0, 0, 0, 1]
+        },
+        {
+          "part": "l4",
+          "values": [0, 2, 2, 2, 0, 5]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 2
+        },
+        {
+          "part": "l2",
+          "total": 1
+        },
+        {
+          "part": "l3",
+          "total": 1
+        },
+        {
+          "part": "l4",
+          "total": 11
+        },
+        {
+          "part": null,
+          "observation": 15,
+          "total": 15,
+          "unit": "marks",
+          "counts": {
+            "0": 16,
+            "1": 4,
+            "2": 3,
+            "3": 0,
+            "5": 1
+          },
+          "status": "classified",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "number": 12,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Blair",
+              "family": "Example",
+              "as_printed": "Blair EXAMPLE"
+            },
+            "club": "Example Valley MCC"
+          }
+        }
+      ],
+      "machine": {
+        "as_printed": "GasGas TXT 250"
+      },
+      "classes": ["t2"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [1, 0, 0, 0, 0, 1]
+        },
+        {
+          "part": "l2",
+          "values": [0, 0, 0, 1, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [0, 1, 0, 0, 0, 0]
+        },
+        {
+          "part": "l4",
+          "values": [0, 3, 1, 2, 0, 5]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 2
+        },
+        {
+          "part": "l2",
+          "total": 1
+        },
+        {
+          "part": "l3",
+          "total": 1
+        },
+        {
+          "part": "l4",
+          "total": 11
+        },
+        {
+          "part": null,
+          "observation": 15,
+          "total": 15,
+          "unit": "marks",
+          "counts": {
+            "0": 16,
+            "1": 5,
+            "2": 1,
+            "3": 1,
+            "5": 1
+          },
+          "status": "classified",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "number": 13,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Casey",
+              "family": "Placeholder",
+              "as_printed": "Casey PLACEHOLDER"
+            }
+          }
+        }
+      ],
+      "classes": ["t2"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [2, 3, 1, 0, 1, 5]
+        },
+        {
+          "part": "l2",
+          "values": [1, 2, 0, 0, 0, 3]
+        },
+        {
+          "part": "l3",
+          "values": [0, 1, 1, 0, 2, 5]
+        },
+        {
+          "part": "l4",
+          "values": [1, 1, 0, 0, 3, 5]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 12
+        },
+        {
+          "part": "l2",
+          "total": 6
+        },
+        {
+          "part": "l3",
+          "total": 9
+        },
+        {
+          "part": "l4",
+          "total": 10
+        },
+        {
+          "part": null,
+          "observation": 37,
+          "total": 37,
+          "unit": "marks",
+          "counts": {
+            "0": 8,
+            "1": 7,
+            "2": 3,
+            "3": 3,
+            "5": 3
+          },
+          "status": "classified",
+          "rank": 3
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "number": 14,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Drew",
+              "family": "Testcase",
+              "as_printed": "Drew TESTCASE"
+            }
+          }
+        }
+      ],
+      "classes": ["t2"],
+      "standing": {
+        "basis": "no-award",
+        "reason": "licence"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 0, 1, 0, 0, 0]
+        },
+        {
+          "part": "l2",
+          "values": [0, 0, 1, 0, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [0, 0, 1, 0, 0, 0]
+        },
+        {
+          "part": "l4",
+          "values": [0, 0, 1, 0, 0, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 1
+        },
+        {
+          "part": "l2",
+          "total": 1
+        },
+        {
+          "part": "l3",
+          "total": 1
+        },
+        {
+          "part": "l4",
+          "total": 1
+        },
+        {
+          "part": null,
+          "observation": 4,
+          "total": 4,
+          "unit": "marks",
+          "counts": {
+            "0": 20,
+            "1": 4,
+            "2": 0,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified"
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "number": 15,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Emery",
+              "family": "Mock",
+              "as_printed": "Emery MOCK"
+            }
+          }
+        }
+      ],
+      "classes": ["t2"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 1, 2, 0, 0, 3]
+        },
+        {
+          "part": "l2",
+          "values": [1, 0, null, null, null, null]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 6
+        },
+        {
+          "part": "l2",
+          "total": 1
+        },
+        {
+          "part": null,
+          "total": null,
+          "unit": "marks",
+          "counts": {
+            "0": 4,
+            "1": 2,
+            "2": 1,
+            "3": 1,
+            "5": 0
+          },
+          "status": "dnf"
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "number": 16,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Finley",
+              "family": "Dummy",
+              "as_printed": "Finley DUMMY"
+            }
+          }
+        }
+      ],
+      "classes": ["t2"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [],
+      "totals": [
+        {
+          "part": null,
+          "total": null,
+          "unit": "marks",
+          "counts": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "5": 0
+          },
+          "status": "dns"
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "number": 17,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Gale",
+              "family": "Fiction",
+              "as_printed": "Gale FICTION"
+            }
+          }
+        }
+      ],
+      "classes": ["t2"],
+      "standing": {
+        "basis": "non-competitive",
+        "scores_public": false
+      },
+      "totals": [
+        {
+          "part": null,
+          "total": null,
+          "unit": "marks",
+          "counts": {
+            "0": 18,
+            "1": 4,
+            "2": 1,
+            "3": 0,
+            "5": 1
+          },
+          "status": "classified"
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "number": 21,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Harper",
+              "family": "Invented",
+              "as_printed": "Harper INVENTED"
+            }
+          }
+        }
+      ],
+      "classes": ["t4"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l2",
+          "values": [0, 1, 0, 0, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [0, 0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l4",
+          "values": [0, 0, 0, 0, 0, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 0
+        },
+        {
+          "part": "l2",
+          "total": 1
+        },
+        {
+          "part": "l3",
+          "total": 0
+        },
+        {
+          "part": "l4",
+          "total": 0
+        },
+        {
+          "part": null,
+          "observation": 1,
+          "total": 1,
+          "unit": "marks",
+          "counts": {
+            "0": 23,
+            "1": 1,
+            "2": 0,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "number": 22,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Indy",
+              "family": "Madeup",
+              "as_printed": "Indy MADEUP"
+            }
+          }
+        }
+      ],
+      "classes": ["t4"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l2",
+          "values": [0, 0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [0, 0, 0, 0, 1, 0]
+        },
+        {
+          "part": "l4",
+          "values": [0, 0, 0, 0, 0, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 0
+        },
+        {
+          "part": "l2",
+          "total": 0
+        },
+        {
+          "part": "l3",
+          "total": 1
+        },
+        {
+          "part": "l4",
+          "total": 0
+        },
+        {
+          "part": null,
+          "observation": 1,
+          "total": 1,
+          "unit": "marks",
+          "counts": {
+            "0": 23,
+            "1": 1,
+            "2": 0,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "number": 23,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Jules",
+              "family": "Notreal",
+              "as_printed": "Jules NOTREAL"
+            }
+          }
+        }
+      ],
+      "classes": ["t4"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "l1",
+          "values": [0, 0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l2",
+          "values": [0, 0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l3",
+          "values": [1, 0, 0, 0, 0, 0]
+        },
+        {
+          "part": "l4",
+          "values": [0, 0, 0, 0, 2, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "l1",
+          "total": 0
+        },
+        {
+          "part": "l2",
+          "total": 0
+        },
+        {
+          "part": "l3",
+          "total": 1
+        },
+        {
+          "part": "l4",
+          "total": 2
+        },
+        {
+          "part": null,
+          "observation": 3,
+          "penalties": [
+            {
+              "value": 5,
+              "unit": "marks",
+              "reason": "Outside assistance"
+            }
+          ],
+          "total": 8,
+          "unit": "marks",
+          "counts": {
+            "0": 22,
+            "1": 1,
+            "2": 1,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 3
+        }
+      ]
+    }
+  ],
+  "classifications": [
+    {
+      "id": "k-t2",
+      "kind": "class",
+      "classes": ["t2"],
+      "metric": "total",
+      "direction": "low",
+      "rows": [
+        {
+          "entry": "e12",
+          "rank": 1,
+          "value": 15,
+          "unit": "marks",
+          "status": "classified",
+          "tie_break": {
+            "rule": "most-ones",
+            "label": "5 ones",
+            "inferred": true
+          }
+        },
+        {
+          "entry": "e11",
+          "rank": 2,
+          "value": 15,
+          "unit": "marks",
+          "status": "classified",
+          "tie_break": {
+            "rule": "most-ones",
+            "label": "4 ones",
+            "inferred": true
+          }
+        },
+        {
+          "entry": "e13",
+          "rank": 3,
+          "value": 37,
+          "unit": "marks",
+          "status": "classified"
+        },
+        {
+          "entry": "e14",
+          "rank": null,
+          "value": 4,
+          "unit": "marks",
+          "status": "classified",
+          "rank_as_printed": "NA"
+        },
+        {
+          "entry": "e15",
+          "rank": null,
+          "value": null,
+          "unit": "marks",
+          "status": "dnf"
+        },
+        {
+          "entry": "e17",
+          "rank": null,
+          "value": null,
+          "unit": "marks",
+          "status": "classified",
+          "rank_as_printed": "NC"
+        },
+        {
+          "entry": "e16",
+          "rank": null,
+          "value": null,
+          "unit": "marks",
+          "status": "dns"
+        }
+      ]
+    },
+    {
+      "id": "k-t4",
+      "kind": "class",
+      "classes": ["t4"],
+      "metric": "total",
+      "direction": "low",
+      "rows": [
+        {
+          "entry": "e21",
+          "rank": 1,
+          "value": 1,
+          "unit": "marks",
+          "status": "classified",
+          "tied": true,
+          "rank_as_printed": "1="
+        },
+        {
+          "entry": "e22",
+          "rank": 1,
+          "value": 1,
+          "unit": "marks",
+          "status": "classified",
+          "tied": true,
+          "rank_as_printed": "1="
+        },
+        {
+          "entry": "e23",
+          "rank": 3,
+          "value": 8,
+          "unit": "marks",
+          "status": "classified"
+        }
+      ]
+    }
+  ]
+}

@@ -74,6 +74,17 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
       return next;
     });
 
+  /** Share or move an event (#169): the open one is saved as Event setup does. */
+  async function saveOneFile(e: ManagedEventInfo) {
+    setError(null);
+    setDone(null);
+    const r = e.open
+      ? await window.tscore.saveForMove()
+      : await window.tscore.saveEventCopy(e.folder);
+    if (!r.ok) setError(r.error);
+    else if (r.value) setDone(i18next.t('manage.savedOneFile', { file: r.value.file }));
+  }
+
   const finished = (words: string, next: ManageView | null = null) => {
     setDialog(null);
     setPicked(new Set());
@@ -239,6 +250,14 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
                             onClick={() => void window.tscore.showEventFolder(e.folder)}
                           >
                             {i18next.t('manage.showInFolder')}
+                          </Button>
+                          <Button
+                            variant="default"
+                            size="xs"
+                            aria-label={i18next.t('manage.saveOneFileLabel', { name: e.name })}
+                            onClick={() => void saveOneFile(e)}
+                          >
+                            {i18next.t('manage.saveOneFile')}
                           </Button>
                           {!e.keep && !e.open && (
                             <Button

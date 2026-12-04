@@ -11,6 +11,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { computeResults } from './compute.js';
 import { DEFAULT_SCORING, type EventInput } from './model.js';
+import { noCardYet } from './output.js';
 
 interface GoldenFixture {
   readonly event: Omit<EventInput, 'scoring'>;
@@ -151,6 +152,15 @@ describe.each(files)('golden event %s', (file) => {
       let got = entries
         .filter((e) => onSheet.has(e.number))
         .map((e) => ({ number: e.number, place: placeLabel(e) }));
+      // A rider with no card in at all takes no place in provisional results (#161), where a
+      // sheet printed on the day gave them the next number. Compare their order only.
+      const noCard = new Set(entries.filter(noCardYet).map((e) => e.number));
+      if (noCard.size > 0) {
+        const blank = (p: { number: number; place: string }) =>
+          noCard.has(p.number) ? { number: p.number, place: 'no card' } : p;
+        got = got.map(blank);
+        sheet = sheet.map(blank);
+      }
       // A few riders on some sheets couldn't be matched to the event's cards (corrected after
       // the sheet was printed), which leaves gaps in the sheet's placings. Then compare the
       // matched riders' order and NA / NC / DNF / DNS labels, but not the placing numbers.

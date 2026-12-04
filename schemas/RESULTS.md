@@ -37,7 +37,10 @@ Results
 │  └─ scoring        { score_values, direction, tie_breaks }
 └─ classes[]         in display order
    ├─ name
-   ├─ days[]         { day, sections, laps, skipped?[] }
+   ├─ days[]         { day, sections, laps, shortened_from?, skipped?[] }
+   ├─ note?          the desk's note on the class, plain text
+   ├─ note_from_tscore?   true when the note is tScore's suggested wording
+   ├─ shortened?[]   { day, planned_laps, laps_counted, cards_not_counted }  called early
    └─ entries[]      in display order (see below)
       ├─ number
       ├─ riders[]    { name, given_name?, family_name? }   two for a sidecar (driver first)
@@ -95,6 +98,9 @@ Within a class, entries come in this order (checked against past events' scoring
   entries carry `counts` only: `total` is null, and there are no `days` or `penalties`.
   The scores are left out of the file, not hidden, so no output can show them. Show these
   riders as "NC", after everyone else.
+- **Provisional results** may list a finisher with no card in yet (every lap's `sections`
+  null). They have no `position` or `rank_in_competition_status` and come after the
+  riders with scores in their competition status. Final results never have them.
 - **No Award riders** are scored and ranked among themselves but never placed, so they never
   take a podium place.
 - **DNF riders** didn't ride every lap, so their totals aren't comparable. They're ordered by
@@ -116,6 +122,17 @@ with every tie-break equal share a placing: `tied_with_previous` is `true` on th
 - `counts` tallies section scores across the whole event. It's what the `most_N` / `fewest_N`
   tie-breaks use.
 
+### Events called early
+
+When the desk calls an event early (bad weather, an incident) and lowers a class's laps,
+results count only the laps set: `days[].laps` is the new lap count. Cards handed in for the
+cancelled laps are kept by the desk but never counted or listed.
+
+- `shortened` (present only while the desk says the event was called early) gives, per day,
+  the laps planned, the laps counted and how many cancelled-lap cards weren't counted.
+- `days[].shortened_from` is set when the heading should read "3 laps (shortened from 4)".
+- `note` is the text printed under the class heading, if any. The desk can edit or remove it.
+
 ### Sidecars and second classes
 
 - A sidecar is one entry with two `riders`: driver, then passenger.
@@ -132,5 +149,6 @@ competitive finishers have a position. A consumer can run the same checks or jus
 
 1. Which fields does your site need that aren't here (e.g. state, machine, licence class)?
 2. Do you need a stable id per rider across events? (Not included today, for privacy.)
-3. Should section-by-section scores be optional, for sites that show totals only?
+3. ~~Should section-by-section scores be optional?~~ No: every published entry carries each
+   lap's section scores, and tScore's own PDF and CSV print them (#163).
 4. How should a correction be shown to visitors: replace silently, or show "updated"?

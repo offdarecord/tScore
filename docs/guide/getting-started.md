@@ -75,6 +75,11 @@ INSWAN INS-2, IPEVO DO-CAM.
 5. Then rehearse a whole event with the [Test trial kit](test-trial.md): it checks what tScore
    reads against what you punched.
 
+The first time tScore opens on a laptop, it suggests the test trial (**Start the test trial**
+opens its guide; **Skip** never shows it again). Until a test trial passes **Check a test
+trial…** on that laptop, **Event setup** of a real event shows a short reminder; **Don't remind
+me** turns it off. **About** → **Run a test trial** opens the guide any time.
+
 ## Updates
 
 When the laptop is online and no event is open, tScore checks for a new version as it starts,
@@ -128,8 +133,8 @@ home screen shows where. See
 Backups go in the event's `backups` folder, and to a USB stick if you choose one. See
 [Backups and restore](backups.md).
 
-To move an event to another laptop, see
-[Move an event to another laptop](backups.md#move-an-event-to-another-laptop).
+To share an event or move it to another laptop, see
+[Share or move this event](backups.md#share-or-move-this-event).
 
 ## Manage events: tidy up old events
 

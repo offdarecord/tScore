@@ -50,15 +50,20 @@ import {
   type TypedReading,
 } from './deskCardTypes';
 import {
+  frameMoved,
+  frameThumb,
   fromLabel,
   identityProblem,
+  LIFT_FRAMES,
   nextLap,
   somethingOnMat,
+  StatusHold,
   SteadyGate,
   UNREAD_REASON,
   UnreadWatch,
   verdict,
   type Identity,
+  type Thumb,
   type Unread,
   type Verdict,
 } from './scanLogic';
@@ -151,6 +156,15 @@ function beep(ok: boolean) {
 
 const CAMERA_KEY = 'tscore.scan.camera';
 
+/** The outline round the picture (#233): searching, the card steadying, read. */
+const PHASE_COLOUR = {
+  searching: '#868e96',
+  steadying: '#f59f00',
+  read: '#2f9e44',
+} as const;
+/** Room kept for the reading, so the lines below it stay put (#233). */
+const RESULT_SPACE = 240;
+
 /**
  * Scan desk: hold each card under the document camera. A card is read when the reading has
  * been steady for a moment, saved straight away when every section is clear, or sent to the
@@ -198,11 +212,26 @@ export function ScanDesk({
   }, [still]);
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [source, setSource] = useState<Source | null>(null);
-  const [status, setStatus] = useState(() => i18next.t('scan.start'));
+  // What happens is said at once; what each frame sees only once it has held (#233).
+  const hold = useRef(new StatusHold());
+  const [status, setStatus] = useState(() => hold.current.say(i18next.t('scan.start')));
+  const say = useCallback((text: string) => setStatus(hold.current.say(text)), []);
+  const sayHeld = useCallback((text: string) => setStatus(hold.current.hold(text)), []);
+  // The outline on the picture (#233): searching, steadying (a card found, lying still), read.
+  const [phase, setPhase] = useState<'searching' | 'steadying' | 'read'>('searching');
+  // The last frame, small, to tell a hand or a sliding card from a card lying still (#233).
+  const lastThumb = useRef<Thumb | null>(null);
+  // Frames running with no card, while waiting for a card taken to be lifted off (#233).
+  const liftRun = useRef(0);
   // A card with no label is for the rider found here: picked from the list, or a whole number typed.
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
+  // A reading waiting for Enter or Esc: the desk says nothing else until it's dealt with (#233).
+  const shownRef = useRef<Shown | null>(null);
+  useEffect(() => {
+    shownRef.current = shown;
+  }, [shown]);
   const [last, setLast] = useState<string | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [practiceFrame, setPracticeFrame] = useState<string | null>(null);
@@ -267,8 +296,8 @@ export function ScanDesk({
 
   // Start the camera, at its whole frame and turned as chosen for it (#237).
   const cam = useCamera(source?.kind === 'camera' ? source.deviceId : null, cameras, video, {
-    live: () => setStatus(i18next.t('scan.place')),
-    failed: () => setStatus(i18next.t('scan.noCamera')),
+    live: () => say(i18next.t('scan.place')),
+    failed: () => say(i18next.t('scan.noCamera')),
   });
 
   /**
@@ -294,97 +323,103 @@ export function ScanDesk({
     return grabCamera(video.current, cam.rotation, READ_WIDTH);
   }, [source, cam.rotation]);
 
-  const save = useCallback(async (s: Shown) => {
-    if (s.verdict.kind === 'problem' || saving.current) return;
-    saving.current = true;
-    const v = s.verdict;
-    let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
-    try {
-      const image = s.image ? new Uint8Array(await s.image.arrayBuffer()) : new Uint8Array();
-      r = await window.tscore.saveScan({
-        number: s.id.number,
-        day: s.id.day,
-        lap: s.id.lap,
-        scores: v.scores,
-        confidence: v.confidence,
-        reasons: v.kind === 'review' ? v.reasons : v.scores.map(() => null),
-        image,
-        cardType: s.type.profile.id,
-        ...(s.view && { view: s.view }),
-      });
-    } finally {
-      saving.current = false;
-    }
-    if (!r.ok) {
-      setError(r.error);
-      beep(false);
-      return;
-    }
-    setDesk(r.value);
-    countTrustRun(s, setTrustOffer);
-    const undecided = v.scores.filter((x) => x === null).length;
-    const words = undecided
-      ? i18next.t('scan.toReview', { number: s.id.number, lap: s.id.lap, count: undecided })
-      : i18next.t('scan.saved', {
+  const save = useCallback(
+    async (s: Shown) => {
+      if (s.verdict.kind === 'problem' || saving.current) return;
+      saving.current = true;
+      const v = s.verdict;
+      let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
+      try {
+        const image = s.image ? new Uint8Array(await s.image.arrayBuffer()) : new Uint8Array();
+        r = await window.tscore.saveScan({
           number: s.id.number,
+          day: s.id.day,
           lap: s.id.lap,
-          scores: v.scores.join(' '),
+          scores: v.scores,
+          confidence: v.confidence,
+          reasons: v.kind === 'review' ? v.reasons : v.scores.map(() => null),
+          image,
+          cardType: s.type.profile.id,
+          ...(s.view && { view: s.view }),
         });
-    // With more than one card type, say which this card was read as.
-    setLast(
-      r.value.cardTypes.length > 1
-        ? `${words} ${i18next.t('scan.readAs', { name: s.type.profile.name })}`
-        : words,
-    );
-    beep(undecided === 0);
-    setShown(null);
-    setQuery('');
-    setPicked(null);
-    waitingForLift.current = true;
-    setStatus(i18next.t('scan.lift'));
-  }, []);
+      } finally {
+        saving.current = false;
+      }
+      if (!r.ok) {
+        setError(r.error);
+        beep(false);
+        return;
+      }
+      setDesk(r.value);
+      countTrustRun(s, setTrustOffer);
+      const undecided = v.scores.filter((x) => x === null).length;
+      const words = undecided
+        ? i18next.t('scan.toReview', { number: s.id.number, lap: s.id.lap, count: undecided })
+        : i18next.t('scan.saved', {
+            number: s.id.number,
+            lap: s.id.lap,
+            scores: v.scores.join(' '),
+          });
+      // With more than one card type, say which this card was read as.
+      setLast(
+        r.value.cardTypes.length > 1
+          ? `${words} ${i18next.t('scan.readAs', { name: s.type.profile.name })}`
+          : words,
+      );
+      beep(undecided === 0);
+      setShown(null);
+      setQuery('');
+      setPicked(null);
+      waitingForLift.current = true;
+      say(i18next.t('scan.lift'));
+    },
+    [say],
+  );
 
   /**
    * A card the desk couldn't read goes to the Review queue for this rider, day and lap (#207),
    * with its photo, flagged to be entered by hand. Results stay provisional until it is.
    */
-  const sendUnread = useCallback(async (id: Identity, jpeg: Uint8Array) => {
-    const current = deskRef.current;
-    if (!current || saving.current) return;
-    const problem = identityProblem(id, current.riders, current.cards);
-    const sections = current.riders.find((r) => r.number === id.number)?.rides[id.day]?.sections;
-    if (problem !== null || !sections) {
-      setStatus(problem ?? '');
+  const sendUnread = useCallback(
+    async (id: Identity, jpeg: Uint8Array) => {
+      const current = deskRef.current;
+      if (!current || saving.current) return;
+      const problem = identityProblem(id, current.riders, current.cards);
+      const sections = current.riders.find((r) => r.number === id.number)?.rides[id.day]?.sections;
+      if (problem !== null || !sections) {
+        say(problem ?? '');
+        beep(false);
+        return;
+      }
+      saving.current = true;
+      let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
+      try {
+        r = await window.tscore.saveScan({
+          number: id.number,
+          day: id.day,
+          lap: id.lap,
+          scores: Array.from({ length: sections }, () => null),
+          confidence: Array.from({ length: sections }, () => null),
+          reasons: Array.from({ length: sections }, () => UNREAD_REASON),
+          image: jpeg,
+        });
+      } finally {
+        saving.current = false;
+      }
+      if (!r.ok) {
+        setError(r.error);
+        beep(false);
+        return;
+      }
+      setDesk(r.value);
+      setUnreadable(null);
+      setQuery('');
+      setPicked(null);
+      setLast(i18next.t('scan.sentUnread', { number: id.number, lap: id.lap }));
       beep(false);
-      return;
-    }
-    saving.current = true;
-    let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
-    try {
-      r = await window.tscore.saveScan({
-        number: id.number,
-        day: id.day,
-        lap: id.lap,
-        scores: Array.from({ length: sections }, () => null),
-        confidence: Array.from({ length: sections }, () => null),
-        reasons: Array.from({ length: sections }, () => UNREAD_REASON),
-        image: jpeg,
-      });
-    } finally {
-      saving.current = false;
-    }
-    if (!r.ok) {
-      setError(r.error);
-      beep(false);
-      return;
-    }
-    setDesk(r.value);
-    setUnreadable(null);
-    setQuery('');
-    setPicked(null);
-    setLast(i18next.t('scan.sentUnread', { number: id.number, lap: id.lap }));
-    beep(false);
-  }, []);
+    },
+    [say],
+  );
 
   /** Send the card not read to the Review queue for the rider typed (#207). */
   function sendTyped() {
@@ -459,7 +494,8 @@ export function ScanDesk({
       const framed = checkFrame(got.frame, card, type.profile);
       if (!framed.ok) {
         setShown(null);
-        setStatus(i18next.t('scan.oneCard'));
+        say(i18next.t('scan.oneCard'));
+        setPhase('searching');
         gate.current.reset();
         if (!oneCardSaid.current) beep(false);
         oneCardSaid.current = true;
@@ -471,7 +507,7 @@ export function ScanDesk({
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
         if (!rider) {
-          setStatus(i18next.t('scan.noLabel'));
+          sayHeld(i18next.t('scan.noLabel'));
           setShown(null);
           return;
         }
@@ -483,14 +519,18 @@ export function ScanDesk({
       const shownNow: Shown = { id, card, type, verdict: v, image: null };
       if (v.kind === 'problem') {
         setShown(shownNow);
-        setStatus(v.message);
+        say(v.message);
         waitingForLift.current = true;
+        liftRun.current = 0;
+        setPhase('read');
         beep(false);
         return;
       }
       // Taken: wait for lift-off now, not when the save finishes, or the next read (every
       // quarter second) sees the same card and saves it again.
       waitingForLift.current = true;
+      liftRun.current = 0;
+      setPhase('read');
       got.canvas.toBlob(
         (blob) => {
           const withImage = {
@@ -501,14 +541,14 @@ export function ScanDesk({
           if (v.kind === 'save') void save(withImage);
           else {
             setShown(withImage);
-            setStatus(i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook'));
+            say(i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook'));
           }
         },
         'image/jpeg',
         0.85,
       );
     },
-    [event.setup.event.code, save],
+    [event.setup.event.code, save, say, sayHeld],
   );
 
   // The reading loop.
@@ -523,12 +563,12 @@ export function ScanDesk({
         if (!current) return;
         if (!types) return;
         if (types.length === 0) {
-          setStatus(i18next.t('scan.cantReadCard'));
+          say(i18next.t('scan.cantReadCard'));
           return;
         }
         if (stillRef.current) return;
         if (cornersOnly || (source.kind === 'practice' && source.corners)) {
-          if (!waitingForLift.current) setStatus(i18next.t('scan.markCornersPrompt'));
+          if (!waitingForLift.current) say(i18next.t('scan.markCornersPrompt'));
           return;
         }
         const r = got
@@ -553,12 +593,24 @@ export function ScanDesk({
             setSmallCard(true);
           }
         }
+        // Something moving in view: a hand, or a card being slid into place (#233).
+        const thumb = got ? frameThumb(got.frame) : null;
+        const moving = !!thumb && frameMoved(lastThumb.current, thumb);
+        lastThumb.current = thumb;
+        // A reading waits for Enter or Esc: nothing else is said until it's dealt with (#233).
+        if (shownRef.current?.verdict.kind === 'review') return;
         if (waitingForLift.current) {
-          if (!card) {
+          // Lifted off once no card has been seen for a few frames running, so one frame the
+          // reader misses doesn't read the same card again (#233).
+          liftRun.current = card ? 0 : liftRun.current + 1;
+          if (liftRun.current >= LIFT_FRAMES) {
             waitingForLift.current = false;
+            liftRun.current = 0;
             gate.current.reset();
             unread.current.reset();
-            setStatus(i18next.t('scan.placeNext'));
+            setShown(null);
+            setPhase('searching');
+            say(i18next.t('scan.placeNext'));
           }
           return;
         }
@@ -576,26 +628,33 @@ export function ScanDesk({
         if (!r.ok) {
           oneCardSaid.current = false;
           gate.current.push(null);
-          setStatus(
-            r.reason === 'CARD_CUT_OFF'
-              ? i18next.t('scan.cutOff')
-              : r.reason === 'TILTED'
-                ? i18next.t('scan.tilted')
-                : r.reason === 'TOO_SMALL'
-                  ? i18next.t('scan.tooSmall')
-                  : r.reason === 'UNSURE'
-                    ? i18next.t('scan.unsure')
-                    : // Something on the mat the reader can't place (#211): not an empty mat.
-                      there
-                      ? i18next.t('scan.cardThere')
-                      : i18next.t('scan.place'),
+          setPhase('searching');
+          // While something moves, one calm message, not the reader's reasons (#233).
+          sayHeld(
+            moving && there
+              ? i18next.t('scan.settling')
+              : r.reason === 'CARD_CUT_OFF'
+                ? i18next.t('scan.cutOff')
+                : r.reason === 'TILTED'
+                  ? i18next.t('scan.tilted')
+                  : r.reason === 'TOO_SMALL'
+                    ? i18next.t('scan.tooSmall')
+                    : r.reason === 'UNSURE'
+                      ? i18next.t('scan.unsure')
+                      : // Something on the mat the reader can't place (#211): not an empty mat.
+                        there
+                        ? i18next.t('scan.cardThere')
+                        : i18next.t('scan.place'),
           );
           return;
         }
         // The card's frames combined row by row once it has lain still (#209).
         const steady = gate.current.push(r.reading.card);
         if (!steady) {
-          setStatus(i18next.t('scan.reading'));
+          setPhase('steadying');
+          // "Reading…" at once for a card lying still; while it moves, the calm message.
+          if (moving) sayHeld(i18next.t('scan.settling'));
+          else say(i18next.t('scan.reading'));
           return;
         }
         if (got) take({ ...r.reading, card: steady }, got);
@@ -604,7 +663,7 @@ export function ScanDesk({
       }
     }, EVERY_MS);
     return () => clearInterval(timer);
-  }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread]);
+  }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread, say, sayHeld]);
 
   // Enter sends a card that needs a look to review; Esc reads it again.
   useEffect(() => {
@@ -627,13 +686,16 @@ export function ScanDesk({
     if (!got) return;
     setShown(null);
     setStill({ ...got, image: got.canvas.toDataURL('image/jpeg', 0.9) });
-    setStatus(i18next.t('scan.corner1'));
-  }, [grab]);
+    say(i18next.t('scan.corner1'));
+  }, [grab, say]);
 
-  const cornerPlaced = useCallback((count: number) => {
-    const next = Math.min(count + 1, CORNER_ORDER.length);
-    setStatus(i18next.t(`scan.corner${next}` as 'scan.corner1'));
-  }, []);
+  const cornerPlaced = useCallback(
+    (count: number) => {
+      const next = Math.min(count + 1, CORNER_ORDER.length);
+      say(i18next.t(`scan.corner${next}` as 'scan.corner1'));
+    },
+    [say],
+  );
 
   function cornersMarked(c: CardCorners) {
     const s = still;
@@ -641,7 +703,7 @@ export function ScanDesk({
     const r = readCornersAsAccepted(s.frame, c, types);
     if (!r.ok) {
       beep(false);
-      setStatus(i18next.t('scan.cornersDontFit'));
+      say(i18next.t('scan.cornersDontFit'));
       return;
     }
     setStill(null);
@@ -652,7 +714,7 @@ export function ScanDesk({
 
   function cancelCorners() {
     setStill(null);
-    setStatus(i18next.t('scan.place'));
+    say(i18next.t('scan.place'));
   }
 
   // M marks the corners (when no box is being typed in).
@@ -681,7 +743,7 @@ export function ScanDesk({
           ),
       ) ?? riding[0];
     if (!d || !rider) {
-      setStatus(i18next.t('scan.importFirst'));
+      say(i18next.t('scan.importFirst'));
       return;
     }
     const lap = nextLap(rider, 1, d.cards);
@@ -724,7 +786,7 @@ export function ScanDesk({
       // Mark the corners on it straight away.
       setShown(null);
       setStill({ frame, canvas, image: canvas.toDataURL('image/png') });
-      setStatus(i18next.t('scan.corner1'));
+      say(i18next.t('scan.corner1'));
     }
   }
 
@@ -765,54 +827,6 @@ export function ScanDesk({
         <Title order={2}>{t('scan.title')}</Title>
         <Text c="dimmed">{t('scan.intro')}</Text>
       </div>
-      {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
-      {unknownCard && onSetUpCard && (
-        <Alert
-          color="blue"
-          title={t('scan.unknownTitle')}
-          withCloseButton
-          closeButtonLabel={t('errorAlert.close')}
-          onClose={() => setUnknownCard(false)}
-        >
-          <Stack gap="xs" align="flex-start">
-            <Text size="sm">{t('scan.unknownBody')}</Text>
-            <Group gap="xs">
-              <Button size="xs" onClick={onSetUpCard}>
-                {t('scan.unknownSetUp')}
-              </Button>
-              <Button size="xs" variant="default" onClick={() => setUnknownCard(false)}>
-                {t('scan.notNow')}
-              </Button>
-            </Group>
-          </Stack>
-        </Alert>
-      )}
-      {smallCard && (
-        <Alert
-          color="blue"
-          title={t('scan.smallTitle')}
-          withCloseButton
-          closeButtonLabel={t('errorAlert.close')}
-          onClose={() => setSmallCard(false)}
-        >
-          <Text size="sm">{t('scan.smallBody')}</Text>
-        </Alert>
-      )}
-      {trustOffer && (
-        <Alert color="green" title={t('scan.trustTitle', { name: trustOffer.profile.name })}>
-          <Stack gap="xs" align="flex-start">
-            <Text size="sm">{t('scan.trustBody', { count: TRUST_RUN })}</Text>
-            <Group gap="xs">
-              <Button size="xs" onClick={() => void trustIt(trustOffer)}>
-                {t('scan.trustIt')}
-              </Button>
-              <Button size="xs" variant="default" onClick={() => void notNow(trustOffer)}>
-                {t('scan.notNow')}
-              </Button>
-            </Group>
-          </Stack>
-        </Alert>
-      )}
       <Group align="flex-end" gap="sm">
         <NativeSelect
           label={t('scan.camera')}
@@ -867,8 +881,8 @@ export function ScanDesk({
           />
         )}
         <Paper
-          withBorder
           radius="md"
+          data-phase={phase}
           style={{
             width: 480,
             height: 640,
@@ -876,6 +890,9 @@ export function ScanDesk({
             background: '#000',
             flex: 'none',
             display: still ? 'none' : undefined,
+            position: 'relative',
+            // Grey while searching, amber while the card steadies, green once read (#233).
+            border: `4px solid ${PHASE_COLOUR[phase]}`,
           }}
         >
           {source?.kind === 'camera' && (
@@ -888,18 +905,25 @@ export function ScanDesk({
               style={{ width: '100%', height: '100%', objectFit: 'contain' }}
             />
           )}
-        </Paper>
-        <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
-          <Text role="status" fz="xl" fw={700}>
-            {status}
-          </Text>
-          {offMat && (
-            <Alert color="yellow" role="alert">
-              <Text fz="lg" fw={700}>
+          {/* On the picture, so it never pushes the reading down (#233). */}
+          {offMat && !shown && phase !== 'read' && (
+            <Alert
+              color="yellow"
+              variant="filled"
+              role="alert"
+              style={{ position: 'absolute', left: 8, right: 8, bottom: 8 }}
+            >
+              <Text fz="lg" fw={700} c="black">
                 {t('scan.offMat')}
               </Text>
             </Alert>
           )}
+        </Paper>
+        <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
+          {/* Room for two lines, so a longer message doesn't push the page down (#233). */}
+          <Text role="status" fz="xl" fw={700} mih="4rem">
+            {status}
+          </Text>
           {corners && source && !still && (
             <Group>
               <Button variant="default" onClick={markCorners}>
@@ -927,7 +951,10 @@ export function ScanDesk({
             }}
             maw={420}
           />
-          {unreadable && (
+          {/* The reading's place, kept while there is none, so nothing below it jumps (#233). */}
+          {!shown && !unreadable && <div aria-hidden="true" style={{ minHeight: RESULT_SPACE }} />}
+          {/* One state at a time: a reading waiting is never shown beside "Card not read". */}
+          {unreadable && !shown && (
             <Paper
               withBorder
               radius="md"
@@ -1027,6 +1054,54 @@ export function ScanDesk({
                 {last}
               </Text>
               <ReviewWaiting event={event} />
+            </Alert>
+          )}
+          {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
+          {unknownCard && onSetUpCard && (
+            <Alert
+              color="blue"
+              title={t('scan.unknownTitle')}
+              withCloseButton
+              closeButtonLabel={t('errorAlert.close')}
+              onClose={() => setUnknownCard(false)}
+            >
+              <Stack gap="xs" align="flex-start">
+                <Text size="sm">{t('scan.unknownBody')}</Text>
+                <Group gap="xs">
+                  <Button size="xs" onClick={onSetUpCard}>
+                    {t('scan.unknownSetUp')}
+                  </Button>
+                  <Button size="xs" variant="default" onClick={() => setUnknownCard(false)}>
+                    {t('scan.notNow')}
+                  </Button>
+                </Group>
+              </Stack>
+            </Alert>
+          )}
+          {smallCard && (
+            <Alert
+              color="blue"
+              title={t('scan.smallTitle')}
+              withCloseButton
+              closeButtonLabel={t('errorAlert.close')}
+              onClose={() => setSmallCard(false)}
+            >
+              <Text size="sm">{t('scan.smallBody')}</Text>
+            </Alert>
+          )}
+          {trustOffer && (
+            <Alert color="green" title={t('scan.trustTitle', { name: trustOffer.profile.name })}>
+              <Stack gap="xs" align="flex-start">
+                <Text size="sm">{t('scan.trustBody', { count: TRUST_RUN })}</Text>
+                <Group gap="xs">
+                  <Button size="xs" onClick={() => void trustIt(trustOffer)}>
+                    {t('scan.trustIt')}
+                  </Button>
+                  <Button size="xs" variant="default" onClick={() => void notNow(trustOffer)}>
+                    {t('scan.notNow')}
+                  </Button>
+                </Group>
+              </Stack>
             </Alert>
           )}
         </Stack>

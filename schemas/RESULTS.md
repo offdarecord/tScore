@@ -98,6 +98,9 @@ Within a class, entries come in this order (checked against past events' scoring
   entries carry `counts` only: `total` is null, and there are no `days` or `penalties`.
   The scores are left out of the file, not hidden, so no output can show them. Show these
   riders as "NC", after everyone else.
+- **Provisional results** may list a finisher with no card in yet (every lap's `sections`
+  null). They have no `position` or `rank_in_competition_status` and come after the
+  riders with scores in their competition status. Final results never have them.
 - **No Award riders** are scored and ranked among themselves but never placed, so they never
   take a podium place.
 - **DNF riders** didn't ride every lap, so their totals aren't comparable. They're ordered by

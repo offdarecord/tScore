@@ -37,7 +37,7 @@ function checkResultsRules(results: Results): ValidationIssue[] {
       if (numbers.has(entry.number))
         add(`${path}.number`, `rider ${entry.number} appears twice in ${cls.name}`);
       numbers.add(entry.number);
-      checkPlacing(entry, path, add);
+      checkPlacing(entry, path, results.status === 'provisional', add);
       checkScores(entry, path, classDays, scoreValues, add);
     });
   });
@@ -45,9 +45,19 @@ function checkResultsRules(results: Results): ValidationIssue[] {
   return issues;
 }
 
-function checkPlacing(entry: Entry, path: string, add: (p: string, m: string) => void): void {
+function checkPlacing(
+  entry: Entry,
+  path: string,
+  provisional: boolean,
+  add: (p: string, m: string) => void,
+): void {
   const placed = entry.competition_status === 'competitive' && entry.status === 'finished';
-  if (placed && entry.position === null)
+  // Provisional results list riders with no card in yet without a place (#161).
+  const noCardYet =
+    provisional &&
+    entry.days !== undefined &&
+    entry.days.every((d) => d.laps.every((l) => l.sections === null));
+  if (placed && entry.position === null && !noCardYet)
     add(`${path}.position`, 'a competitive finisher needs a position');
   if (!placed && entry.position !== null) {
     add(`${path}.position`, 'only competitive finishers have a position (use null)');

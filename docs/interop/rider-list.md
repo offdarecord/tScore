@@ -33,7 +33,8 @@ number.
   it on the Riders screen.
 - **tScore rider list:** the optional `Machine` column.
 
-The machine is for the desk only. It isn't printed on labels or published in results.
+The machine isn't printed on labels. The results PDF prints it under the rider's name, with the
+club; it isn't in the results CSV or the results file sent to websites.
 
 ## Competition statuses
 

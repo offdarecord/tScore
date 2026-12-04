@@ -25,6 +25,9 @@ import type {
 
 export const IPC = {
   appInfo: 'app:info',
+  welcomeState: 'welcome:state',
+  closeWelcome: 'welcome:close',
+  stopTestTrialReminder: 'welcome:no-reminder',
   showLogFolder: 'app:show-log-folder',
   listSeries: 'series:list',
   newSeries: 'series:new',
@@ -500,6 +503,14 @@ export interface LiveWindowState {
   readonly secondScreen: boolean;
 }
 
+/** The first-run welcome and the test-trial reminder (#156), for this laptop. */
+export interface WelcomeState {
+  /** Show the welcome (first start on this laptop). */
+  readonly welcome: boolean;
+  /** Remind Event setup of a real event to run a test trial first. */
+  readonly remindTestTrial: boolean;
+}
+
 export interface AppInfo {
   readonly name: string;
   readonly version: string;
@@ -786,6 +797,12 @@ export type Outcome<T> =
 
 export interface TscoreApi {
   getAppInfo(): Promise<AppInfo>;
+  /** Whether to show the first-run welcome and the test-trial reminder (#156). */
+  welcomeState(): Promise<WelcomeState>;
+  /** The welcome was closed: never shown again on this laptop. */
+  closeWelcome(): Promise<void>;
+  /** "Don't remind me": the test-trial reminder never shows again on this laptop. */
+  stopTestTrialReminder(): Promise<void>;
   /** Open the folder the log is in (About → Show log folder). */
   showLogFolder(): Promise<void>;
   listSeries(): Promise<Outcome<SeriesSummary[]>>;

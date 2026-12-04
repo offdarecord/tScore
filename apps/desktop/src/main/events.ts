@@ -26,6 +26,7 @@ import {
   type SeriesRules,
   publicErrorCode,
   checkTestTrial,
+  isTestTrialEvent,
   isTestTrialKey,
   type TestTrialCheck,
 } from '@tscore/core';
@@ -86,6 +87,7 @@ import type {
 } from '../shared/ipc';
 import { backUp, backupStatus, beforeClose, setBackupPhotos, setSecondPlace } from './backups';
 import { preEventCheck } from './check';
+import { testTrialPassed } from './welcome';
 import { folderSyncedBy, movedNotNow, places, rememberNotNow } from './places';
 import { courseView } from './course';
 import { labelsView, saveLabels, saveLabelTestPage, setLabelOffset } from './labels';
@@ -857,6 +859,15 @@ export const eventHandlers = {
     });
   },
 
+  /** This laptop has events already (tScore was in use before the welcome existed). */
+  hasEvents(): boolean {
+    try {
+      return events().recent().length > 0 || events().manageList().length > 0;
+    } catch {
+      return false;
+    }
+  },
+
   /** Check a Test trial rehearsal against the kit's answer key (#81). */
   async checkTestTrial(win: BrowserWindow | null): Promise<Outcome<TestTrialCheck | null>> {
     const options: Electron.OpenDialogOptions = {
@@ -894,6 +905,13 @@ export const eventHandlers = {
         cards: result.cards,
         right: result.right,
       });
+      // All right: no more test-trial reminders on this laptop (#156).
+      if (
+        isTestTrialEvent(store.setup.event.name) &&
+        result.cards > 0 &&
+        result.right === result.cards
+      )
+        testTrialPassed();
       return result;
     });
   },

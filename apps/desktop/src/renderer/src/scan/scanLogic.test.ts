@@ -9,12 +9,16 @@ import {
 import { describe, expect, it } from 'vitest';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
 import {
+  frameMoved,
+  frameThumb,
   fromLabel,
+  HOLD_FRAMES,
   identityProblem,
   nextLap,
   NO_ROW,
   readingKey,
   somethingOnMat,
+  StatusHold,
   SteadyGate,
   UNREAD_FRAMES,
   UnreadWatch,
@@ -336,5 +340,68 @@ describe('combining a still card’s frames row by row (#209)', () => {
       if (!r.ok) throw new Error(r.reason);
       expect(gate.push(r.card)).toBeNull();
     }
+  });
+});
+
+describe('StatusHold (#233)', () => {
+  it('keeps the message shown until a new one has held for a few frames', () => {
+    const hold = new StatusHold();
+    expect(hold.say('Place a card on the mat.')).toBe('Place a card on the mat.');
+    for (let i = 1; i < HOLD_FRAMES; i++) {
+      expect(hold.hold('Hold it still')).toBe('Place a card on the mat.');
+    }
+    expect(hold.hold('Hold it still')).toBe('Hold it still');
+  });
+
+  it('starts over when the frames keep changing their minds', () => {
+    const hold = new StatusHold();
+    hold.say('Place');
+    const seen = new Set<string>();
+    for (let i = 0; i < 20; i++)
+      seen.add(hold.hold(['Cut off', 'Tilted', 'Place'][i % 3] as string));
+    expect([...seen]).toEqual(['Place']);
+  });
+
+  it('says what happens at once', () => {
+    const hold = new StatusHold();
+    hold.say('Reading…');
+    expect(hold.say('Lift the card off.')).toBe('Lift the card off.');
+    expect(hold.hold('Lift the card off.')).toBe('Lift the card off.');
+  });
+
+  it('shows the first message straight away', () => {
+    expect(new StatusHold().hold('Place')).toBe('Place');
+  });
+});
+
+describe('frameMoved (#233)', () => {
+  const frame = (fill: (x: number, y: number) => number): RgbaImage => {
+    const width = 320;
+    const height = 240;
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const g = fill(x, y);
+        data[i] = data[i + 1] = data[i + 2] = g;
+        data[i + 3] = 255;
+      }
+    }
+    return { width, height, data };
+  };
+  const card = (left: number) => (x: number, y: number) =>
+    x >= left && x < left + 60 && y >= 40 && y < 200 ? 220 : 20;
+
+  it('a still frame, with a little noise, is not moving', () => {
+    const a = frameThumb(frame(card(100)));
+    const b = frameThumb(frame((x, y) => card(100)(x, y) + ((x * 7 + y * 3) % 9) - 4));
+    expect(frameMoved(a, b)).toBe(false);
+    expect(frameMoved(null, b)).toBe(false);
+  });
+
+  it('a card slid across the mat, or a hand coming in, is moving', () => {
+    expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(card(160))))).toBe(true);
+    const hand = (x: number, y: number) => (x < 120 ? 150 : card(100)(x, y));
+    expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(hand)))).toBe(true);
   });
 });

@@ -527,6 +527,7 @@
     "smallBody": "Move the camera closer or zoom in so the card fills more of the picture. tScore reads them, but a bigger picture reads the holes more surely.",
     "unsure": "Hold the card still…",
     "reading": "Reading…",
+    "settling": "Waiting for the card to settle…",
     "noLabel": "No label: find the rider by number or name.",
     "offMat": "Put the card on the black mat.",
     "oneCard": "One card at a time: take the other cards out of view.",

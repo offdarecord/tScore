@@ -40,6 +40,12 @@ by hand**, with its photo, and Progress shows it as in but not scored. If the la
 either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
 this way and then scanned again and read replaces the item.
 
+The desk keeps calm while a card is being placed: a message only changes once it has held for
+about a second, and while a hand or a sliding card is in view it just says **Waiting for the card
+to settle**. The outline round the picture shows the same from across the desk: grey while
+looking for a card, amber while the card steadies, green once it's read. While a reading waits
+for **Enter** or **Esc**, nothing else is said until it's dealt with.
+
 Each scorecard design has a card profile. The regional card's profile is **trusted**, so clear
 cards save by themselves as above. A card type that is new to tScore starts as **assisted**:
 tScore shows its reading of every card, and a person checks it against the card and presses

@@ -13,7 +13,13 @@ import {
   Title,
   VisuallyHidden,
 } from '@mantine/core';
-import { CARD_PROFILES, suggestEventCode, type CardProfile, type EventSetup } from '@tscore/core';
+import {
+  CARD_PROFILES,
+  DEFAULT_CARD_PROFILE,
+  suggestEventCode,
+  type CardProfile,
+  type EventSetup,
+} from '@tscore/core';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type {
@@ -91,9 +97,12 @@ export function SetupForm({
     void window.tscore.cardProfiles().then((r) => {
       if (stop || !r.ok) return;
       setShelf(r.value);
-      // A new event accepts every card type on this laptop until the desk says otherwise.
+      // A new event accepts the default card type and every one added on this laptop until the
+      // desk says otherwise. Other built-in types (TAS 15 sections, #241) are offered, not ticked.
       if (mode === 'new') {
-        const cardTypes = r.value.map((k) => k.profile.id);
+        const cardTypes = r.value
+          .filter((k) => !k.builtIn || k.profile.id === DEFAULT_CARD_PROFILE)
+          .map((k) => k.profile.id);
         setDraft((d) => ({ ...d, cardTypes }));
         setPristine((d) => ({ ...d, cardTypes }));
       }
@@ -529,8 +538,8 @@ function CardTypesField(props: {
   const options = [
     ...here.map((k) => ({
       id: k.profile.id,
-      // The built-in card's name in the desk's language; a club's own card type keeps its name.
-      name: k.builtIn && k.profile.id === 'regional-16' ? t('setup.regional16') : k.profile.name,
+      // Each card type's own name, as Card types shows it (#153).
+      name: k.profile.name,
       help: t(
         k.builtIn && k.profile.trust === 'trusted' ? 'cardTypes.trusted' : 'cardTypes.assisted',
       ),

@@ -40,7 +40,7 @@ by hand**, with its photo, and Progress shows it as in but not scored. If the la
 either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
 this way and then scanned again and read replaces the item.
 
-Each scorecard design has a card profile. The regional card's profile is **trusted**, so clear
+Each scorecard design has a card profile. The VIC 16 sections card's profile is **trusted**, so clear
 cards save by themselves as above. A card type that is new to tScore starts as **assisted**:
 tScore shows its reading of every card, and a person checks it against the card and presses
 **Enter** to save it (or **Esc** to read it again). No card of an assisted type is ever saved

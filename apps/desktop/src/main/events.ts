@@ -6,6 +6,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import {
   acceptedCardTypes,
+  canonicalCardType,
   cardProfile,
   cardScoreValues,
   classesFromSetup,
@@ -159,7 +160,7 @@ function cardDesk(store: EventStore): CardDesk {
     riders,
     cards: store.cardLog().map(({ cardProfile: type, ...c }) => ({
       ...c,
-      ...(type !== undefined && { cardType: type }),
+      ...(type !== undefined && { cardType: canonicalCardType(type) }),
     })),
     penalties: store.penaltyList().map((p) => ({
       id: p.id,
@@ -230,7 +231,8 @@ function reviewItems(store: EventStore): ReviewItem[] {
   return store.reviewCards().map((c) => {
     const r = riders.get(c.number);
     // The card type it was read as; the event's default for a card saved before #150.
-    const type = types.find((x) => x.id === c.cardProfile) ?? (c.cardProfile ? null : types[0]);
+    const id = c.cardProfile && canonicalCardType(c.cardProfile);
+    const type = types.find((x) => x.id === id) ?? (id ? null : types[0]);
     return {
       number: c.number,
       day: c.day,
@@ -241,11 +243,7 @@ function reviewItems(store: EventStore): ReviewItem[] {
       receivedAt: c.receivedAt,
       scores: current.get(`${c.number}/${c.day}/${c.lap}`) ?? [],
       sections: c.sections,
-      cardType: type
-        ? { id: type.id, name: type.name }
-        : c.cardProfile
-          ? { id: c.cardProfile, name: c.cardProfile }
-          : null,
+      cardType: type ? { id: type.id, name: type.name } : id ? { id, name: id } : null,
       scoreValues: type?.scoreValues ?? values,
       unread: c.sections.every((s) => s.reason === UNREAD_REASON),
     };

@@ -4,8 +4,13 @@ tScore reads observers' punched scorecards with the document camera. Each scorec
 **card type**: its size, how many section rows it has, which column stands for which score, and
 how tScore reads it. Open **Card types** on the home screen to see the ones this laptop knows.
 
-- **Built into tScore**: card types that come with tScore. Where they've been tested on enough
-  cards, tScore saves a clearly read card by itself (**Reads by itself**).
+- **Built into tScore**: card types that come with tScore: **VIC 16 sections** (the Victorian
+  card) and **TAS 15 sections** (the Tasmanian 15-row card). Where they've been tested on enough
+  cards, tScore saves a clearly read card by itself (**Reads by itself**), as VIC 16 sections
+  does. TAS 15 sections is new, so a person confirms every card read with it until it has been
+  tested on enough real cards. If an earlier tScore imported the Tasmanian card on this laptop,
+  the built-in one takes its place, and events set up with the imported copy open and read as
+  before.
 - **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
   tScore suggests each card's scores and a person confirms every card (**You confirm every
   card**), whatever a file says. After a run of cards confirmed with no change, tScore offers to
@@ -15,7 +20,8 @@ how tScore reads it. Open **Card types** on the home screen to see the ones this
 ## Use a card type at an event
 
 Every card type on this laptop is offered in [Event setup](before-the-event.md#event-setup)
-under **Card types**, and a new event accepts them all to start with. An event can accept more
+under **Card types**. A new event accepts VIC 16 sections and every card type set up or
+imported on this laptop to start with; tick **TAS 15 sections** for an event that uses it. An event can accept more
 than one: the Scan desk reads each card as the type it fits (see
 [Events with more than one card type](event-day.md#events-with-more-than-one-card-type)).
 

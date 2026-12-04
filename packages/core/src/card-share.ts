@@ -7,7 +7,12 @@
  * The zip itself is read and written by @tscore/store; this file holds the rules, so they're the
  * same wherever a profile arrives from (a file today, the Teach a card wizard next, #107).
  */
-import { CARD_PROFILES, checkCardProfile, type CardProfile } from './card-profiles.js';
+import {
+  CARD_PROFILES,
+  canonicalCardType,
+  checkCardProfile,
+  type CardProfile,
+} from './card-profiles.js';
 import { CONTACT } from './contact.js';
 
 export const CARD_SHARE_EXTENSION = 'tscore-card';
@@ -85,7 +90,8 @@ export function importedCardProfile(
     const detail = (err as Error).message.replace(/^Card profile (is not valid: )?/, '');
     throw badCardFile(`its card profile isn't complete or isn't right (${detail})`);
   }
-  const clash = builtIn.find((p) => p.id === profile.id);
+  // A built-in's old id (#241) is the built-in: the copy imported before it came with tScore.
+  const clash = builtIn.find((p) => p.id === canonicalCardType(profile.id));
   if (clash) {
     throw new CardShareError(
       'CARD_SHARE_BUILT_IN',

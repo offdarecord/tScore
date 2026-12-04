@@ -92,7 +92,7 @@ test('a club card type is imported, shared, and imported the same on another lap
   const one = await launch();
   const window = one.window;
   await openCardTypes(window);
-  await expect(window.getByText('Regional card, 16 sections')).toBeVisible();
+  await expect(window.getByText('VIC 16 sections')).toBeVisible();
   await expect(window.getByText('No card types imported on this laptop yet.')).toBeVisible();
   await noAxeViolations(window);
 

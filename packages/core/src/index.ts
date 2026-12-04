@@ -14,6 +14,8 @@ export { validateResults } from './results-validation.js';
 export {
   acceptedCardTypes,
   CARD_PROFILES,
+  CARD_PROFILE_ALIASES,
+  canonicalCardType,
   canAutoAccept,
   canBeTrusted,
   clearForTrust,

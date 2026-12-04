@@ -54,6 +54,7 @@ import { t } from './i18n';
 import type {
   AppError,
   CardDesk,
+  ScanStats,
   DeskCardType,
   CardKey,
   DecideScores,
@@ -973,6 +974,10 @@ export const eventHandlers = {
 
   cardDesk(): Outcome<CardDesk> {
     return attempt('reading the cards', () => cardDesk(openStore()));
+  },
+
+  scanStats(): Outcome<ScanStats> {
+    return attempt('counting the scan desk', () => openStore().scanStats());
   },
 
   saveCard(card: SaveCard): Outcome<CardDesk> {

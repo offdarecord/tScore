@@ -19,6 +19,7 @@ export {
   type PenaltyRecord,
   type RecordCard,
   type ReviewCard,
+  type ScanStats,
   type ScoreSource,
   type ScoreVersion,
   type StoreContext,

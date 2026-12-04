@@ -5,6 +5,7 @@ import {
   NativeSelect,
   Paper,
   Stack,
+  Switch,
   Text,
   Title,
   useMantineTheme,
@@ -38,6 +39,7 @@ import {
 } from '../camera/camera';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
+import { DeskStats } from './DeskStats';
 import { ReviewCountBadge, useReviewCount } from './ReviewCount';
 import { photoView } from './reviewPhoto';
 import {
@@ -137,8 +139,37 @@ function countTrustRun(s: Shown, offer: (type: DeskReader) => void) {
   });
 }
 
-/** A short tone: high for saved, low for "needs a look". */
+/** The desk's sound switch (#231), remembered per laptop. On unless turned off. */
+const SOUND_KEY = 'tscore.scan.sound';
+/** The desk's "Show stats" toggle (#230), remembered per laptop. Off unless turned on. */
+const STATS_KEY = 'tscore.scan.stats';
+
+function remembered(key: string, otherwise: boolean): boolean {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? otherwise : v === 'on';
+  } catch {
+    return otherwise;
+  }
+}
+
+function remember(key: string, on: boolean) {
+  try {
+    localStorage.setItem(key, on ? 'on' : 'off');
+  } catch {
+    // Not remembered: fine.
+  }
+}
+
+/**
+ * The practice cards draw a card in place of the camera. Automated tests use them (CI has no
+ * camera); a normal build never shows them (#232).
+ */
+const PRACTICE = new URLSearchParams(window.location.search).get('practice') === '1';
+
+/** A short tone: high for saved, low for "needs a look". Silent with the sound off (#231). */
 function beep(ok: boolean) {
+  if (!remembered(SOUND_KEY, true)) return;
   try {
     const ctx = new AudioContext();
     const osc = ctx.createOscillator();
@@ -234,6 +265,8 @@ export function ScanDesk({
   }, [shown]);
   const [last, setLast] = useState<string | null>(null);
   const [error, setError] = useState<AppError | null>(null);
+  const [sound, setSound] = useState(() => remembered(SOUND_KEY, true));
+  const [showStats, setShowStats] = useState(() => remembered(STATS_KEY, false));
   const [practiceFrame, setPracticeFrame] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const practice = useRef<RgbaImage | null>(null);
@@ -734,6 +767,7 @@ export function ScanDesk({
   function startPractice(unclear: boolean, byCorners = false) {
     const d = deskRef.current;
     // The first rider still owed a card on day 1, so practice cards go round the riders.
+    // (Only automated tests draw practice cards, #232: they import riders first.)
     const riding = d?.riders.filter((r) => r.status !== 'dns' && r.rides[1]) ?? [];
     const rider =
       riding.find(
@@ -742,10 +776,7 @@ export function ScanDesk({
             (c) => c.number === r.number && c.day === 1 && c.lap === nextLap(r, 1, d.cards),
           ),
       ) ?? riding[0];
-    if (!d || !rider) {
-      say(i18next.t('scan.importFirst'));
-      return;
-    }
+    if (!d || !rider) return;
     const lap = nextLap(rider, 1, d.cards);
     const sections = rider.rides[1]?.sections ?? 10;
     const values = d.scoreValues;
@@ -851,17 +882,41 @@ export function ScanDesk({
           w={320}
         />
         {source?.kind === 'camera' && <CameraRotate cam={cam} />}
-        <Button variant="default" onClick={() => startPractice(false)}>
-          {t('scan.practice')}
-        </Button>
-        <Button variant="default" onClick={() => startPractice(true)}>
-          {t('scan.practiceUnclear')}
-        </Button>
-        {corners && (
-          <Button variant="default" onClick={() => startPractice(false, true)}>
-            {t('scan.practiceCorners')}
-          </Button>
+        {PRACTICE && (
+          <>
+            <Button variant="default" onClick={() => startPractice(false)}>
+              {t('scan.practice')}
+            </Button>
+            <Button variant="default" onClick={() => startPractice(true)}>
+              {t('scan.practiceUnclear')}
+            </Button>
+            {corners && (
+              <Button variant="default" onClick={() => startPractice(false, true)}>
+                {t('scan.practiceCorners')}
+              </Button>
+            )}
+          </>
         )}
+        <Switch
+          label={t('scan.sound')}
+          checked={sound}
+          onChange={(e) => {
+            const on = e.currentTarget.checked;
+            setSound(on);
+            remember(SOUND_KEY, on);
+          }}
+          mb={8}
+        />
+        <Switch
+          label={t('scan.showStats')}
+          checked={showStats}
+          onChange={(e) => {
+            const on = e.currentTarget.checked;
+            setShowStats(on);
+            remember(STATS_KEY, on);
+          }}
+          mb={8}
+        />
         {source?.kind === 'practice' && practiceFrame && (
           <Button variant="subtle" color="gray" onClick={liftPractice}>
             {t('scan.liftButton')}
@@ -1056,6 +1111,7 @@ export function ScanDesk({
               <ReviewWaiting event={event} />
             </Alert>
           )}
+          {showStats && desk && <DeskStats desk={desk} />}
           {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
           {unknownCard && onSetUpCard && (
             <Alert

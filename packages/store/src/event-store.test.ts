@@ -325,6 +325,45 @@ describe('cards and scores', () => {
     ]);
   });
 
+  it('counts how the scan desk is doing (#230)', () => {
+    const store = withRider();
+    for (const n of [2, 3, 4]) store.addEntry(rider(n));
+    expect(store.scanStats()).toMatchObject({ cards: 0, scanned: 0, manual: 0 });
+    // Read by itself; later one section changed by a person.
+    store.recordCard({ number: 1, day: 1, lap: 1, scores: [0, 1, 0, 0], source: 'scan' });
+    store.correctScore({ number: 1, day: 1, lap: 1, section: 2, value: 2, source: 'amend' });
+    // Two sections sent to review, then decided there.
+    store.recordCard({
+      number: 2,
+      day: 1,
+      lap: 1,
+      scores: [0, null, 0, null],
+      source: 'scan',
+      reasons: [null, 'LOW_CONF', null, 'MULTI_PUNCH'],
+    });
+    store.correctScore({ number: 2, day: 1, lap: 1, section: 2, value: 1, source: 'review' });
+    // Not read at all.
+    store.recordCard({
+      number: 3,
+      day: 1,
+      lap: 1,
+      scores: [null, null, null, null],
+      source: 'scan',
+      reasons: Array(4).fill(UNREAD_REASON),
+    });
+    store.recordCard({ number: 4, day: 1, lap: 1, scores: [5, 5, 5, 5], source: 'manual' });
+    expect(store.scanStats()).toEqual({
+      cards: 4,
+      scanned: 3,
+      unaided: 1,
+      notRead: 1,
+      manual: 1,
+      reasons: { LOW_CONF: 1, MULTI_PUNCH: 1 },
+      sectionsRead: 6,
+      sectionsChanged: 1,
+    });
+  });
+
   it('does nothing when a correction does not change the score', () => {
     const store = withRider();
     store.recordCard({ number: 1, day: 1, lap: 1, scores: [0, 0, 0, 0], source: 'scan' });

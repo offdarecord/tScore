@@ -80,6 +80,7 @@ export const IPC = {
   chooseEntryList: 'import:choose-file',
   importRiders: 'import:riders',
   cardDesk: 'cards:desk',
+  scanStats: 'cards:scan-stats',
   saveCard: 'cards:save',
   saveScan: 'scan:save',
   keepUnreadCard: 'scan:keep-unread',
@@ -696,6 +697,26 @@ export interface CardRow {
   readonly notCounted?: true;
 }
 
+/** How the scan desk is doing for an event (#230), counted from what is stored. No riders. */
+export interface ScanStats {
+  /** Every card in the event. */
+  readonly cards: number;
+  /** Cards first entered from the scan desk. */
+  readonly scanned: number;
+  /** Of those, cards saved with every section read (none sent to the review queue). */
+  readonly unaided: number;
+  /** Of those, cards the desk couldn't read at all. */
+  readonly notRead: number;
+  /** Cards first typed in on Manual entry. */
+  readonly manual: number;
+  /** Sections sent to the review queue from scanned cards, by the reader's reason. */
+  readonly reasons: Readonly<Record<string, number>>;
+  /** Sections the scan desk read. */
+  readonly sectionsRead: number;
+  /** Of those, sections a person later changed. */
+  readonly sectionsChanged: number;
+}
+
 /** A card type an event accepts, as the desk needs it (#150). */
 export interface DeskCardType {
   /** The card profile id. */
@@ -971,6 +992,8 @@ export interface TscoreApi {
   /** Import the chosen list's riders, with the desk's choices. */
   importRiders(choices: ImportChoices): Promise<Outcome<OpenEvent>>;
   cardDesk(): Promise<Outcome<CardDesk>>;
+  /** How the scan desk is doing for the open event (#230): counts only. */
+  scanStats(): Promise<Outcome<ScanStats>>;
   /** Save a typed card, or an edit of one. Checked again in the main process. */
   saveCard(card: SaveCard): Promise<Outcome<CardDesk>>;
   addPenalty(penalty: NewPenalty): Promise<Outcome<CardDesk>>;

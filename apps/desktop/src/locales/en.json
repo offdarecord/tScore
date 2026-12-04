@@ -567,7 +567,6 @@
     "needsLook": "Needs a look: press Enter to send it to the Review queue, or Esc to read it again.",
     "confirm": "Check the reading against the card: a person confirms every card of this type. Press Enter to save it, or Esc to read it again.",
     "cantReadCard": "tScore can't read this event's scorecards with the camera yet. Type them in on Manual entry.",
-    "importFirst": "Import riders first: practice cards use the first rider on the list.",
     "title": "Scan desk",
     "intro": "Put each card on the black mat under the camera. Clear cards are saved by themselves; anything unclear goes to the Review queue with its photo.",
     "camera": "Camera",
@@ -617,7 +616,26 @@
     "trustTitle": "Trust {{name}}?",
     "trustBody": "The last {{count}} cards of this type were each confirmed with no change, every row read clearly. Trust it to save clear cards by itself on this laptop? Cards with an unclear row still go to the Review queue.",
     "trustIt": "Trust it",
-    "trusted": "{{name}} is now trusted on this laptop: its clear cards save by themselves."
+    "trusted": "{{name}} is now trusted on this laptop: its clear cards save by themselves.",
+    "sound": "Sound",
+    "showStats": "Show stats",
+    "stats": {
+      "title": "Scan desk stats for this event",
+      "scanned": "Cards scanned",
+      "unaided": "Read without help",
+      "share": "Scan desk / Manual entry",
+      "shareValue": "{{scan}} / {{manual}} of all cards",
+      "reasons": "Sections sent to review",
+      "reason": {
+        "LOW_CONF": "not clear",
+        "MULTI_PUNCH": "more than one mark",
+        "NO_PUNCH": "no mark",
+        "other": "other"
+      },
+      "changed": "Readings changed by a person",
+      "changedValue": "{{changed}} of {{read}} sections read",
+      "notRead": "Cards not read at all"
+    }
   },
   "review": {
     "noPunch": "No hole found",

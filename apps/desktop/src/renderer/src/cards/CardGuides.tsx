@@ -14,9 +14,9 @@ interface CardSize {
   readonly height_mm: number;
 }
 
-const ROW = '#1c7ed6';
-const COLUMN = '#f08c00';
-const CELL = '#e03131';
+export const ROW = '#1c7ed6';
+export const COLUMN = '#f08c00';
+export const CELL = '#e03131';
 const READ = '#2f9e44';
 
 /** A guide that can be dragged: the bottom or top row line, or a score's column. */

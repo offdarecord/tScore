@@ -136,6 +136,10 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
     window.getByRole('group', { name: 'The blank card with the rows and columns drawn on it' }),
   ).toBeVisible();
   await expect(window.getByLabel('Score for column 5')).toHaveValue('5');
+  // Beside it, what good looks like (#187): circles on the score numbers, not in the gaps.
+  const example = window.getByRole('figure', { name: /^What good looks like/ });
+  await expect(example).toContainText('Not like this');
+  await expect(example).toContainText('Each red circle sits on a score number');
   // Each guide is a slider too: the arrow keys move it, and the numbers follow.
   const across1 = window.getByLabel('Column 1 from the left (mm)');
   const at1 = Number(await across1.inputValue());

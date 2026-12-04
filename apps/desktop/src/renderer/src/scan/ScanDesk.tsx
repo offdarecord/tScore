@@ -19,8 +19,8 @@ import type { AppError, CardDesk, OpenEvent } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
-import { LastCard } from './LastCard';
-import { ReadingBox, type Shown } from './ReadingBox';
+import { LastCard, type Last } from './LastCard';
+import { ReadingBox, riderName, type Shown } from './ReadingBox';
 import {
   loadDeskReaders,
   readAsAccepted,
@@ -170,7 +170,7 @@ export function ScanDesk({
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
-  const [last, setLast] = useState<string | null>(null);
+  const [last, setLast] = useState<Last | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [practiceFrame, setPracticeFrame] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -344,18 +344,13 @@ export function ScanDesk({
     setDesk(r.value);
     countTrustRun(s, setTrustOffer);
     const undecided = v.scores.filter((x) => x === null).length;
-    const words = undecided
-      ? i18next.t('scan.toReview', { number: s.id.number, lap: s.id.lap, count: undecided })
-      : i18next.t('scan.saved', {
-          number: s.id.number,
-          lap: s.id.lap,
-          scores: v.scores.join(' '),
-        });
+    const who = lastWho(r.value, s.id);
     // With more than one card type, say which this card was read as.
+    const readAs = r.value.cardTypes.length > 1 ? s.type.profile.name : null;
     setLast(
-      r.value.cardTypes.length > 1
-        ? `${words} ${i18next.t('scan.readAs', { name: s.type.profile.name })}`
-        : words,
+      undecided
+        ? { kind: 'review', ...who, count: undecided, readAs }
+        : { kind: 'saved', ...who, scores: v.scores.join(' '), readAs },
     );
     beep(undecided === 0);
     setShown(null);
@@ -403,7 +398,7 @@ export function ScanDesk({
     setUnreadable(null);
     setQuery('');
     setPicked(null);
-    setLast(i18next.t('scan.sentUnread', { number: id.number, lap: id.lap }));
+    setLast({ kind: 'unread', ...lastWho(r.value, id) });
     beep(false);
   }, []);
 
@@ -764,7 +759,7 @@ export function ScanDesk({
     const r = await window.tscore.trustCardType(type.profile.id);
     setTrustOffer(null);
     if (!r.ok) return setError(r.error);
-    setLast(t('scan.trusted', { name: type.profile.name }));
+    setLast({ kind: 'note', text: t('scan.trusted', { name: type.profile.name }) });
     if (accepted !== undefined)
       setTypes(await loadDeskReaders(accepted ? accepted.split(',') : []));
   }
@@ -991,6 +986,16 @@ export function ScanDesk({
       </Group>
     </Stack>
   );
+}
+
+/** Whose card the last one was, for the line under the reading (#236). */
+function lastWho(desk: CardDesk, id: Identity) {
+  return {
+    number: id.number,
+    name: riderName(desk, id.number),
+    day: desk.days.length > 1 ? id.day : null,
+    lap: id.lap,
+  };
 }
 
 /** On a multi-day event, today's day if it's one of them, else day 1. */

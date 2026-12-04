@@ -254,7 +254,7 @@ test('Card types lists the ways to add one before imports, and renames a card ty
   expect([kept['id'], kept['name']]).toEqual(['example-club-10', 'Example club, Saturday stock']);
 
   // Event setup lists each card type by its own name.
-  await window.getByRole('button', { name: /Back/ }).first().click();
+  await window.getByRole('button', { name: 'All events', exact: true }).click();
   await window.getByRole('button', { name: 'New event' }).click();
   const types = window.getByRole('group', { name: /Card types/ });
   await expect(types.getByRole('checkbox', { name: 'Example club, Saturday stock' })).toBeChecked();

@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { computeResults, DEFAULT_SCORING, type EntryInput, type EventInput } from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NewerFileError, SetupError, StoreError } from './errors.js';
-import { EVENT_FILE, EventStore, UNREAD_REASON } from './event-store.js';
+import { DISCARDED_REASON, EVENT_FILE, EventStore, UNREAD_REASON } from './event-store.js';
 import { SCHEMA_VERSION } from './migrations.js';
 import { SETUP, tempFolder, testContext } from './test-support.js';
 
@@ -680,6 +680,94 @@ describe('a card the scan desk could not read (#207)', () => {
     expect(store.scoreHistory(1, 1, 1, 1)).toHaveLength(2);
     // A card already read is never replaced: the usual duplicate rule.
     expect(code(() => store.rescanCard({ ...unread }))).toBe('STORE_DUPLICATE_CARD');
+  });
+});
+
+describe('a review-queue card discarded to be scanned again (#228)', () => {
+  const partial = {
+    number: 1,
+    day: 1,
+    lap: 1,
+    scores: [0, null, 1, 3],
+    source: 'scan' as const,
+    confidence: [0.9, 0.1, 0.8, 0.9],
+    reasons: [null, 'MULTI_PUNCH', null, null],
+    imagePath: 'cards/1-1-1-a.jpg',
+  };
+
+  it('leaves the queue and is not in, keeping its history and an audit record', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(partial);
+    store.discardCard(1, 1, 1);
+    expect(store.isDiscardedCard(1, 1, 1)).toBe(true);
+    expect(store.reviewCards()).toEqual([]);
+    expect(store.cardLog()).toEqual([]);
+    expect(store.cards()).toEqual([]);
+    // What was read is kept as history.
+    const history = store.scoreHistory(1, 1, 1, 1);
+    expect(history.map((v) => [v.value, v.reason])).toEqual([
+      [0, null],
+      [null, DISCARDED_REASON],
+    ]);
+    const last = store.auditLog().at(-1)!;
+    expect(last).toMatchObject({ kind: 'card.discard', subject: 'rider 1 day 1 lap 1' });
+    expect(last.detail).toEqual({
+      scores: [0, null, 1, 3],
+      reasons: [null, 'MULTI_PUNCH', null, null],
+      imagePath: 'cards/1-1-1-a.jpg',
+    });
+    // Nothing more can be decided or changed on it.
+    expect(
+      code(() =>
+        store.correctScore({ number: 1, day: 1, lap: 1, section: 2, value: 1, source: 'review' }),
+      ),
+    ).toBe('STORE_NO_CARD');
+    expect(code(() => store.discardCard(1, 1, 1))).toBe('STORE_NO_CARD');
+  });
+
+  it('is replaced by the next scan of that lap, or a typed card', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(partial);
+    store.discardCard(1, 1, 1);
+    store.recordCard({ ...partial, scores: [0, 2, 1, 3], imagePath: 'cards/1-1-1-b.jpg' });
+    expect(store.isDiscardedCard(1, 1, 1)).toBe(false);
+    expect(store.cardLog()).toMatchObject([{ number: 1, lap: 1, scores: [0, 2, 1, 3] }]);
+    expect(store.cards()).toHaveLength(1);
+    expect(store.auditLog().at(-1)).toMatchObject({ kind: 'card.rescan' });
+    expect(store.scoreHistory(1, 1, 1, 2)).toHaveLength(3);
+    // Then it's in: a second card for that lap is a duplicate as usual.
+    expect(code(() => store.recordCard(partial))).toBe('STORE_DUPLICATE_CARD');
+
+    // Typed in on Manual entry after a discard.
+    store.addEntry(rider(2));
+    store.recordCard({ ...partial, number: 2 });
+    store.discardCard(2, 1, 1);
+    store.recordCard({ number: 2, day: 1, lap: 1, scores: [1, 1, 1, 1], source: 'manual' });
+    expect(store.cardLog().find((c) => c.number === 2)?.scores).toEqual([1, 1, 1, 1]);
+  });
+
+  it('works for a card the desk could not read', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard({
+      ...partial,
+      scores: [null, null, null, null],
+      reasons: Array(4).fill(UNREAD_REASON),
+    });
+    store.discardCard(1, 1, 1);
+    expect(store.reviewCards()).toEqual([]);
+    expect(store.isUnreadCard(1, 1, 1)).toBe(false);
+  });
+
+  it('only for a card still waiting in the queue', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard({ ...partial, scores: [0, 1, 1, 3] });
+    expect(code(() => store.discardCard(1, 1, 1))).toBe('STORE_NOT_IN_REVIEW');
+    expect(code(() => store.discardCard(1, 1, 2))).toBe('STORE_NO_CARD');
+    expect(store.cardLog()).toHaveLength(1);
   });
 });
 

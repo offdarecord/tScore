@@ -9,6 +9,7 @@ import {
   type LabelOffset,
   type LabelRequest,
   type SeriesChange,
+  type CardKey,
   type DecideScores,
   type SaveScan,
 } from '../shared/ipc';
@@ -200,6 +201,7 @@ function registerIpc(): void {
   handle(IPC.reviewQueue, () => eventHandlers.reviewQueue());
   handle(IPC.cardImage, (_e, path: string) => eventHandlers.cardImage(path));
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));
+  handle(IPC.discardCard, (_e, c: CardKey) => eventHandlers.discardCard(c));
   handle(IPC.addPenalty, (_e, penalty: Parameters<typeof eventHandlers.addPenalty>[0]) =>
     eventHandlers.addPenalty(penalty),
   );

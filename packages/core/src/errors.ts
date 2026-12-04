@@ -434,6 +434,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Choose save again. If it happens again, take the picture of the blank card again, or close tScore, open it again and start the card type again.',
     internal: ['APP_BLANK_PICTURE'],
   },
+  {
+    code: 'TS-CARD-013',
+    title: "That card isn't waiting in the Review queue",
+    meaning:
+      'Only a card with a section still to decide can be discarded and scanned again. This one has every score, so it is settled.',
+    fix: 'To change a settled card, open it on **Manual entry** and edit it.',
+    internal: ['STORE_NOT_IN_REVIEW'],
+  },
 
   // Results and penalties
   {

@@ -606,7 +606,14 @@
     "save": "Save scores",
     "unread": "Couldn't read: enter by hand",
     "unreadHelp": "The scan desk couldn't read this card. Look at the photo or the card itself, and type its scores on Manual entry.",
-    "enterByHand": "Enter by hand"
+    "enterByHand": "Enter by hand",
+    "discard": "Discard and re-scan",
+    "discardTitle": "Discard rider {{number}}'s card?",
+    "discardWarning": "This removes what was read from rider {{number}}'s day {{day}} lap {{lap}} card, and takes it out of the Review queue. Its photo is kept. Scan it again on the Scan desk afterwards.",
+    "discardCancel": "Keep the card",
+    "discardClose": "Close",
+    "discardConfirm": "Discard it",
+    "discarded": "Card removed. Scan rider {{number}}'s day {{day}} lap {{lap}} card again on the Scan desk."
   },
   "course": {
     "cardIn": "Card in",
@@ -1531,6 +1538,7 @@
     "STORE_NO_LAP": "Rider {{number}}'s class rides {{laps}} laps on day {{day}}; there's no lap {{lap}}.",
     "STORE_BAD_SCORE": "Rider {{number}}, day {{day}} lap {{lap}} section {{section}}: {{value}} isn't a score (allowed: {{allowed}}).",
     "STORE_NO_CARD": "There's no card yet for rider {{number}}, day {{day}} lap {{lap}}.",
+    "STORE_NOT_IN_REVIEW": "The card for rider {{number}}, day {{day}} lap {{lap}} isn't waiting in the Review queue, so it can't be discarded. Change it on Manual entry.",
     "STORE_BAD_TIME": "\"{{value}}\" isn't a time.",
     "STORE_NO_EVENT_2": "No event is open.",
     "STORE_CONFIRM_CODE": "Type the event's code, {{code}}, to delete it.",
@@ -1569,6 +1577,7 @@
     "APP_IMPORT_NOT_READY": "Some class names or double entries still need a decision.",
     "APP_BAD_REQUEST_25": "Printer offsets are between −{{max}} and +{{max}} mm.",
     "APP_BAD_REQUEST_26": "Those label settings are incomplete.",
+    "APP_BAD_REQUEST_DISCARD": "Choose a card to discard.",
     "APP_NO_LABELS": "There are no labels to print with these settings.",
     "APP_RESULTS_INCOMPLETE": "Results can be marked final once every expected card is in and every score decided.",
     "APP_RESULTS_INCOMPLETE_2": "There are no results to mark final yet.",

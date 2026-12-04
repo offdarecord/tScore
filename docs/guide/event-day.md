@@ -105,6 +105,12 @@ A card that can't be read at all is quicker typed in: **Go to Manual entry**, at
 the queue, takes you there. A card the scan desk couldn't read shows its photo and **Enter by
 hand**, which opens that card on Manual entry; saving its scores there clears it from the queue.
 
+A card that read badly (moved, curled, poorly lit, or read as the wrong card type) is often
+quickest scanned again: choose **Discard and re-scan**, then **Discard it**. What was read is
+set aside (kept in the card's history, and the audit log records the discard), the card leaves
+the queue, and its photo is kept. Then scan it again on the Scan desk, which takes it as a new
+card. Only cards still in the queue can be discarded; a settled card is changed on Manual entry.
+
 ## Manual entry
 
 Type a card in by hand. It's quick with the keyboard alone:

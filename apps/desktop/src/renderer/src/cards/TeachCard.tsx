@@ -56,6 +56,7 @@ import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { CornerPicker } from '../scan/CornerPicker';
 import { CardCapture } from './CardCapture';
+import { GuideExample } from './GuideExample';
 import { CardGuide, ReadCardView } from './CardGuides';
 import { ShareCardDialog } from './ShareCardDialog';
 import {
@@ -697,6 +698,7 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
         />
         <Stack gap="sm" maw={460}>
           <Text>{t('teach.columnsIntro')}</Text>
+          <GuideExample />
           <Group grow>
             <NumberInput
               label={t('teach.bottom')}

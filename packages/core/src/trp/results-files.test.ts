@@ -74,7 +74,7 @@ describe.each(files)('results file %s', (file) => {
       ...(thanks && { thanks }),
     });
     expect(html).not.toContain('PROVISIONAL');
-    for (const cls of results.classes) expect(html).toContain(`<h2>${cls.name} <span>`);
+    for (const cls of results.classes) expect(html).toContain(`<h2>${cls.name}<span>`);
     for (const e of results.classes.flatMap((c) => c.entries)) {
       expect(html).toContain(e.riders.map((p) => p.name).join(' &amp; '));
     }

@@ -29,6 +29,7 @@ const api: TscoreApi = {
   cardTypeRead: call(IPC.cardTypeRead),
   trustCardType: call(IPC.trustCardType),
   notNowTrust: call(IPC.notNowTrust),
+  renameCardType: call(IPC.renameCardType),
   saveCardShare: call(IPC.saveCardShare),
   emailCardShare: call(IPC.emailCardShare),
   showCardShareFile: call(IPC.showCardShareFile),

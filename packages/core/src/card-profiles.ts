@@ -188,3 +188,26 @@ export function canBeTrusted(profile: CardProfile): boolean {
     return false;
   }
 }
+
+/** The longest name a card type can have (the profile schema's limit). */
+export const CARD_TYPE_NAME_MAX = 120;
+
+/**
+ * What's wrong with a new name for a card type (#153), or null when it will do: names must be
+ * non-empty, fit the profile, and differ from every other card type's on this laptop (ignoring
+ * case and spaces at the ends). `id` is the card type being renamed: its own name is no clash.
+ */
+export function cardTypeNameProblem(
+  name: string,
+  known: readonly { readonly profile: Pick<CardProfile, 'id' | 'name'> }[],
+  id: string,
+): 'empty' | 'tooLong' | 'taken' | null {
+  const trimmed = name.trim();
+  if (!trimmed) return 'empty';
+  if (trimmed.length > CARD_TYPE_NAME_MAX) return 'tooLong';
+  const key = trimmed.toLocaleLowerCase();
+  const taken = known.some(
+    (k) => k.profile.id !== id && k.profile.name.trim().toLocaleLowerCase() === key,
+  );
+  return taken ? 'taken' : null;
+}

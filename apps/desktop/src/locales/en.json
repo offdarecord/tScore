@@ -1123,8 +1123,12 @@
     "reading": "Reading",
     "from": "From",
     "actions": "Actions",
-    "trusted": "Reads by itself",
-    "assisted": "You confirm every card",
+    "trusted": "Saves clear cards automatically",
+    "assisted": "You confirm every card, even clear ones",
+    "readingHelp": "Every card is read by the camera. Saves clear cards automatically: a card read clearly is saved straight away. You confirm every card: tScore shows what it read and waits for you to press Save this reading (Enter). Either way, a card with an unclear section is sent to the Review queue, and every saved card keeps its photo.",
+    "rename": "Rename…",
+    "renameNamed": "Rename {{name}}…",
+    "renamed": "Renamed to {{name}}. Events that use it are unchanged.",
     "share": "Share…",
     "shareNamed": "Share {{name}}…",
     "updated": "Updated {{name}}. tScore suggests each reading and a person confirms every card.",
@@ -1133,6 +1137,18 @@
     "photoTitle": "Add a card type from one photo",
     "photo": "Add a card type from one photo…",
     "photoIntro": "The quickest way: show tScore one blank card. It reads the rows and score boxes from the print, and you check them on one screen. If it can't, Teach a card takes over with what it found."
+  },
+  "renameCard": {
+    "title": "Rename {{name}}",
+    "intro": "Only the name changes. How tScore reads this card type, and every event that uses it, stay as they are.",
+    "name": "New name",
+    "save": "Rename",
+    "cancel": "Cancel",
+    "problem": {
+      "empty": "Type a name.",
+      "tooLong": "Use a shorter name.",
+      "taken": "Another card type on this laptop has this name. Choose another."
+    }
   },
   "missingCardType": {
     "title_one": "This event's card type isn't on this laptop",

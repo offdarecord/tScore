@@ -17,6 +17,8 @@ export {
   CARD_PROFILE_ALIASES,
   canonicalCardType,
   canAutoAccept,
+  CARD_TYPE_NAME_MAX,
+  cardTypeNameProblem,
   canBeTrusted,
   clearForTrust,
   TRUST_MARGIN_TIMES,

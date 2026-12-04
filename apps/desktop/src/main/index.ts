@@ -120,6 +120,9 @@ function registerIpc(): void {
   );
   handle(IPC.trustCardType, (_e, id: unknown) => cardProfileHandlers.trust(id));
   handle(IPC.notNowTrust, (_e, id: unknown) => cardProfileHandlers.notNow(id));
+  handle(IPC.renameCardType, (_e, id: unknown, name: unknown) =>
+    cardProfileHandlers.rename(id, name),
+  );
   handle(IPC.saveCardShare, (e, id: string, credit: unknown) =>
     cardProfileHandlers.save(id, credit, BrowserWindow.fromWebContents(e.sender)),
   );

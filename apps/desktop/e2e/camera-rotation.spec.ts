@@ -115,11 +115,13 @@ test('a sideways card is read once the picture is turned, and the turn is rememb
   await expect(window.getByTestId('camera-delivered')).toHaveText('960 × 720', {
     timeout: 15_000,
   });
-  // Lying on its side, the card isn't read.
-  await window.waitForTimeout(3000);
-  await expect(window.getByRole('log', { name: 'Last card' })).toHaveCount(0);
+  // Lying on its side, the card isn't read: only its label is, so it goes to the Review queue.
+  await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
+    "Rider 7 lap 1: couldn't read the card.",
+    { timeout: 15_000 },
+  );
 
-  // Turned 90° right, it stands upright and is read.
+  // Turned 90° right, it stands upright and is read, replacing the card not read.
   await rotate.selectOption({ label: '90° right' });
   await expect(window.getByTestId('camera-delivered')).toHaveText('960 × 720 · turned 90°');
   await expect(window.getByLabel('Camera view')).toHaveAttribute('data-rotation', '90');

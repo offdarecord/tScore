@@ -145,6 +145,25 @@ export function ManualEntry({
       ? desk?.cards.find((c) => c.number === rider.number && c.day === day && c.lap === lap)
       : undefined;
   const multiDay = (desk?.days.length ?? 1) > 1;
+  // The lap chosen is already in: the preview shows that card as saved, read-only (#238).
+  const savedType = existing && desk?.cardTypes.find((c) => c.id === existing.cardType);
+  const saved = existing
+    ? {
+        values: savedType ? savedType.scoreValues : scoreValues,
+        rows: Math.max(savedType?.rows ?? cardRows, sections),
+        tokens: existing.scores.slice(0, sections).map((v) => (v === null ? '?' : String(v))),
+        undecided: existing.scores.map((v) => v === null),
+        total: existing.unread ? null : existing.scores.reduce<number>((n, v) => n + (v ?? 0), 0),
+        how: t(
+          existing.source === 'scan'
+            ? 'manual.savedScanned'
+            : existing.source === 'import'
+              ? 'manual.savedImported'
+              : 'manual.savedTyped',
+          { time: timeOf(existing.receivedAt) },
+        ),
+      }
+    : null;
 
   function clear(message = '') {
     setQuery('');
@@ -538,14 +557,35 @@ export function ManualEntry({
                 {t('manual.previewHelp')}
               </Text>
             </div>
+            {saved && (
+              <Group
+                gap="xs"
+                px="sm"
+                py={6}
+                wrap="nowrap"
+                style={{
+                  borderRadius: 6,
+                  background: 'light-dark(#fff4e6, #3f2a10)',
+                  color: 'light-dark(#8a3b00, #ffc078)',
+                }}
+              >
+                <Text span fw={700}>
+                  {saved.how}
+                </Text>
+                <Badge color="orange" variant="outline" style={{ color: 'inherit' }}>
+                  {t('manual.viewOnly')}
+                </Badge>
+              </Group>
+            )}
             <CardPreview
-              rows={cardRows}
+              rows={saved ? saved.rows : cardRows}
               sections={rider && rides ? sections : 0}
-              tokens={typed.tokens}
-              scores={typed.scores}
-              scoreValues={scoreValues}
-              active={rider !== null}
-              total={text.trim() ? typed.total : null}
+              tokens={saved ? saved.tokens : typed.tokens}
+              scores={saved && existing ? existing.scores : typed.scores}
+              scoreValues={saved ? saved.values : scoreValues}
+              active={rider !== null && !saved}
+              total={saved ? saved.total : text.trim() ? typed.total : null}
+              {...(saved && { undecided: saved.undecided })}
               label={{
                 number: rider ? String(rider.number) : '—',
                 name: rider ? riderName(rider) : t('manual.pickRider'),
@@ -602,10 +642,18 @@ export function ManualEntry({
                     <Table.Tr
                       key={`${c.number}-${c.day}-${c.lap}`}
                       {...(isEditing && { bg: 'light-dark(#e3eefa, #1a3049)' })}
+                      {...(c.notCounted && { c: 'dimmed' })}
                     >
                       <Table.Td fw={700}>{c.number}</Table.Td>
                       {multiDay && <Table.Td>{c.day}</Table.Td>}
-                      <Table.Td>{c.lap}</Table.Td>
+                      <Table.Td>
+                        {c.lap}
+                        {c.notCounted && (
+                          <Text span size="xs" c="dimmed" display="block">
+                            {t('manual.notCounted')}
+                          </Text>
+                        )}
+                      </Table.Td>
                       <Table.Td ff="Consolas, monospace" style={{ letterSpacing: '0.08em' }}>
                         {c.scores
                           .map((s) => s ?? '?')

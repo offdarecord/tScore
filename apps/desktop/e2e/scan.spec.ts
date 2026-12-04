@@ -103,6 +103,31 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await expect(item).toContainText('Section 3: More than one hole');
   await expect(item.getByRole('img', { name: "Photo of rider 7's card" })).toBeVisible();
   await accessible('Review queue');
+  // The card itself, straightened, with the row in question ringed (#227).
+  await expect(item.locator('.tscore-ring')).toHaveCount(1);
+  await expect(item.locator('.tscore-ring')).toHaveAttribute('data-section', '3');
+  await expect(item).toContainText('The sections to decide are ringed.');
+  await window.screenshot({ path: test.info().outputPath('review-photo-light.png') });
+  // Click it to see it large; the whole photo is a switch away.
+  await item.getByRole('button', { name: "Open the photo of rider 7's card large" }).click();
+  const large = window.getByRole('dialog', { name: "Rider 7's card, day 1 lap 2" });
+  await expect(large.getByRole('img', { name: "Photo of rider 7's card" })).toBeVisible();
+  await expect(large.locator('.tscore-ring')).toHaveCount(1);
+  await window.waitForFunction(() =>
+    [...document.querySelectorAll('.mantine-Modal-content, .mantine-Modal-overlay')].every(
+      (el) => getComputedStyle(el).opacity === '1' || getComputedStyle(el).opacity === '0.6',
+    ),
+  );
+  await accessible('Review queue photo, large');
+  await window.screenshot({ path: test.info().outputPath('review-photo-large.png') });
+  await large.getByRole('switch', { name: 'Show the whole photo' }).click();
+  await expect(large.locator('.tscore-ring')).toHaveCount(0);
+  await large.getByRole('button', { name: 'Close the photo' }).click();
+  await expect(large).toHaveCount(0);
+  await scheme.getByText('Dark', { exact: true }).click();
+  await accessible('Review queue, in Dark');
+  await window.screenshot({ path: test.info().outputPath('review-photo-dark.png') });
+  await scheme.getByText('Light', { exact: true }).click();
   await item.getByText('1', { exact: true }).last().click();
   await item.getByRole('button', { name: 'Save scores' }).click();
   await expect(window.getByText('Nothing to review.')).toBeVisible();
@@ -117,6 +142,69 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   // Both laps count in the results now.
   await nav().getByRole('button', { name: 'Results' }).click();
   await expect(window.getByText('PROVISIONAL')).toHaveCount(0);
+});
+
+test('a review-queue card can be discarded and scanned again (#228)', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const csv = join(run.userData, 'riders.csv');
+  writeFileSync(
+    csv,
+    'Number,Given name,Family name,Class,Club,Competition status\r\n7,Avery,Stone,Trial 3,,\r\n',
+  );
+  await run.app.evaluate(({ dialog }, picked) => {
+    dialog.showOpenDialog = (() =>
+      Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
+  }, csv);
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  await window.getByRole('button', { name: 'Import from entry list…' }).click();
+  await window.getByRole('button', { name: 'Import 1 rider' }).click();
+  await expect(window.getByText('1 rider imported.')).toBeVisible();
+
+  // Lap 1 needs a look: sent to the Review queue.
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
+  await expect(window.getByRole('status').first()).toContainText('Needs a look', {
+    timeout: 10_000,
+  });
+  await window.keyboard.press('Enter');
+  const lastCard = window.getByRole('log', { name: 'Last card' });
+  await expect(lastCard).toContainText('Rider 7 lap 1: sent to Review queue (1 to check).');
+
+  // Discard it, after a confirmation.
+  await nav().getByRole('button', { name: 'Review queue, 1 waiting' }).click();
+  const item = window.getByRole('region', {
+    name: /Rider 7 \(Avery Stone\), Trial 3, day 1 lap 1/,
+  });
+  await item.getByRole('button', { name: 'Discard and re-scan' }).click();
+  const ask = window.getByRole('dialog', { name: "Discard rider 7's card?" });
+  await expect(ask).toContainText("This removes what was read from rider 7's day 1 lap 1 card");
+  await window.waitForFunction(() =>
+    [...document.querySelectorAll('.mantine-Modal-content, .mantine-Modal-overlay')].every(
+      (el) => getComputedStyle(el).opacity === '1' || getComputedStyle(el).opacity === '0.6',
+    ),
+  );
+  await accessible('Discard and re-scan');
+  // Keeping it changes nothing.
+  await ask.getByRole('button', { name: 'Keep the card' }).click();
+  await expect(item).toBeVisible();
+  await item.getByRole('button', { name: 'Discard and re-scan' }).click();
+  await ask.getByRole('button', { name: 'Discard it' }).click();
+  await expect(window.getByRole('status')).toHaveText(
+    "Card removed. Scan rider 7's day 1 lap 1 card again on the Scan desk.",
+  );
+  await expect(window.getByText('Nothing to review.')).toBeVisible();
+
+  // The desk takes lap 1 again as a new card.
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await expect(lastCard).toContainText('Saved rider 7 lap 1:', { timeout: 10_000 });
+  await nav().getByRole('button', { name: 'Review queue' }).click();
+  await expect(window.getByText('Nothing to review.')).toBeVisible();
 });
 
 test('a card is saved once, even while the save is slow', async () => {

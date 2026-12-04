@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -118,4 +127,28 @@ test('a recent event row has a menu to show it, tidy it, or manage events', asyn
   await expect(del).toBeVisible();
   await del.getByRole('button', { name: 'Cancel' }).click();
   await expect(window.getByRole('heading', { name: 'Manage events', level: 2 })).toBeVisible();
+});
+
+test('any event can be saved as one file from Manage events, to share or move it', async () => {
+  await newEvent('Example Recent Trial', 'ERT', daysAgo(10));
+  const file = join(mkdtempSync(join(tmpdir(), 'tscore-share-')), 'Shared.tscore');
+  await run.app.evaluate(({ dialog }, saveTo) => {
+    dialog.showSaveDialog = (() =>
+      Promise.resolve({ canceled: false, filePath: saveTo })) as typeof dialog.showSaveDialog;
+  }, file);
+  await window.getByRole('button', { name: 'Manage events', exact: true }).click();
+  await window.getByRole('button', { name: 'Save as one file: Example Recent Trial' }).click();
+  await expect(window.getByRole('status').filter({ hasText: 'Saved and checked' })).toContainText(
+    file,
+  );
+  expect(existsSync(file)).toBe(true);
+});
+
+test('an event folder gets a README saying how to share it, and an older one gets it when opened', async () => {
+  const folder = await newEvent('Example Recent Trial', 'ERT', daysAgo(10));
+  expect(readFileSync(join(folder, 'README.txt'), 'utf8')).toContain("Don't copy these files");
+  rmSync(join(folder, 'README.txt'));
+  await window.getByRole('button', { name: 'Open Example Recent Trial' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  expect(existsSync(join(folder, 'README.txt'))).toBe(true);
 });

@@ -6,9 +6,11 @@
  * whatever the payload leaves out (a non-competitive rider's scores) can't appear in any of them.
  */
 import { CREDIT_CSS, creditHtml } from '../credit.js';
-import type { ClassResults, Entry, Results } from '../generated/results.js';
+import type { ClassResults, Entry, EntryDay, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
 import type { ResultsGap } from './compute.js';
+
+type ClassDay = ClassResults['days'][number];
 
 /** "1st", "2nd", "3rd", "4th", "11th", "21st"... */
 export function ordinal(n: number): string {
@@ -31,6 +33,20 @@ export function placeLabels(entries: readonly Entry[], t: Translate = english): 
     const place = t('core.place', ordinal(e.position), { count: e.position, ordinal: true });
     return `${place}${tied ? '=' : ''}`;
   });
+}
+
+/**
+ * A rider with no card in yet (provisional results only): no place, no total, listed after
+ * everyone with scores (#161).
+ */
+export function noCardYet(e: Entry): boolean {
+  return (
+    e.status === 'finished' &&
+    e.position === null &&
+    e.rank_in_competition_status === null &&
+    e.days !== undefined &&
+    e.days.every((d) => d.laps.every((l) => l.sections === null))
+  );
 }
 
 export interface LapColumn {
@@ -67,7 +83,7 @@ export function entryName(e: Entry): string {
   return e.riders.map((p) => p.name).join(' & ');
 }
 
-/** "10 sections × 4 laps", or one part per day for a multi-day class. */
+/** "10 sections × 4 laps", or one part per day for a multi-day class ("Day 1: …; Day 2: …"). */
 export function classSummary(cls: ClassResults, t: Translate = english): string {
   const one = (d: ClassResults['days'][number]) =>
     t(
@@ -76,10 +92,13 @@ export function classSummary(cls: ClassResults, t: Translate = english): string 
         ? '{{sections}} sections × {{count}} lap'
         : '{{sections}} sections × {{count}} laps',
       { sections: d.sections, count: d.laps },
-    );
+    ) +
+    (d.shortened_from !== undefined
+      ? t('core.shortenedFrom', ' (shortened from {{from}})', { from: d.shortened_from })
+      : '');
   if (cls.days.length === 1 && cls.days[0]) return one(cls.days[0]);
   return cls.days
-    .map((d) => t('core.onDay', 'day {{day}}: {{what}}', { day: d.day, what: one(d) }))
+    .map((d) => t('core.onDay', 'Day {{day}}: {{what}}', { day: d.day, what: one(d) }))
     .join('; ');
 }
 
@@ -137,16 +156,23 @@ export function gapWords(gaps: readonly ResultsGap[], t: Translate = english): s
 /** UTF-8 byte-order mark: tells Excel the CSV is UTF-8, so accented names come through. */
 export const BOM = String.fromCharCode(0xfeff);
 
+/** How a skipped (cancelled) section is shown in the PDF and the section-scores CSV. */
+export const SKIPPED = '-';
+
 export function csvField(v: string | number | null | undefined): string {
   if (v === null || v === undefined) return '';
-  // Text that a spreadsheet would run as a formula gets a leading apostrophe.
-  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
+  // Text that a spreadsheet would run as a formula gets a leading apostrophe. A lone "-" (a
+  // skipped section) is plain text in every spreadsheet, so it stays as it is.
+  const formula = typeof v === 'string' && v !== SKIPPED && /^[=+\-@\t\r]/.test(v);
+  const s = formula ? `'${v}` : String(v);
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 /**
- * One row per entry per class, in results order. Non-competitive riders have no lap scores,
- * penalties or total (never published). Starts with a byte-order mark so Excel reads it as UTF-8.
+ * The summary: one row per entry per class, in results order. Non-competitive riders have no lap
+ * scores, penalties or total (never published). No rider number: it's the event's own running
+ * number, not needed on published results (#163). Starts with a byte-order mark so Excel reads
+ * it as UTF-8.
  */
 export function resultsCsv(results: Results): string {
   const values = results.event.scoring.score_values;
@@ -154,7 +180,6 @@ export function resultsCsv(results: Results): string {
   const head = [
     'Class',
     'Place',
-    'Number',
     'Name',
     'Club',
     'Status',
@@ -165,6 +190,8 @@ export function resultsCsv(results: Results): string {
   ];
   const rows: (string | number | null)[][] = [head];
   for (const cls of results.classes) {
+    // The class's note (#165), on its own line before its riders.
+    if (cls.note) rows.push([cls.name, 'Notes', cls.note]);
     const cols = lapColumns(cls);
     const places = placeLabels(cls.entries);
     cls.entries.forEach((e, i) => {
@@ -176,18 +203,84 @@ export function resultsCsv(results: Results): string {
       rows.push([
         cls.name,
         places[i] ?? '',
-        e.number,
         entryName(e),
         e.club ?? '',
-        e.status === 'finished' ? '' : e.status.toUpperCase(),
+        e.status !== 'finished' ? e.status.toUpperCase() : noCardYet(e) ? 'No card in yet' : '',
         ...laps,
         published && penaltyPoints(e) ? penaltyPoints(e) : null,
-        e.total,
+        noCardYet(e) ? null : e.total,
         ...values.map((v) => (e.status === 'dns' ? null : (e.counts?.[String(v)] ?? 0))),
       ]);
     });
   }
-  return `${BOM}${rows.map((r) => r.map(csvField).join(',')).join('\r\n')}\r\n`;
+  return toCsv(rows);
+}
+
+const toCsv = (rows: readonly (readonly (string | number | null)[])[]) =>
+  `${BOM}${rows.map((r) => r.map(csvField).join(',')).join('\r\n')}\r\n`;
+
+/** Is this section cancelled for the class on this day, from this lap on? */
+export function isSkipped(day: ClassDay, section: number, lap: number): boolean {
+  return day.skipped?.some((k) => k.section === section && k.from_lap <= lap) ?? false;
+}
+
+/** The most sections any day of the class has: the section columns its table needs. */
+export function sectionColumns(cls: ClassResults): number {
+  return Math.max(0, ...cls.days.map((d) => d.sections));
+}
+
+/**
+ * Every section's score (#163): one row per rider per lap, in results order, with columns
+ * `class, place, rider, club, day, lap, S1 … Sn, lap_total`. A skipped section is "-". A lap with
+ * no card yet, a lap not ridden (DNF) or a score still undecided is left empty. Riders whose
+ * scores aren't published (non-competitive) and riders who didn't start have no rows.
+ */
+export function sectionsCsv(results: Results): string {
+  const n = Math.max(0, ...results.classes.map(sectionColumns));
+  const head = [
+    'class',
+    'place',
+    'rider',
+    'club',
+    'day',
+    'lap',
+    ...Array.from({ length: n }, (_, i) => `S${i + 1}`),
+    'lap_total',
+  ];
+  const rows: (string | number | null)[][] = [head];
+  for (const cls of results.classes) {
+    const places = placeLabels(cls.entries);
+    cls.entries.forEach((e, i) => {
+      for (const d of e.days ?? []) {
+        const day = cls.days.find((x) => x.day === d.day);
+        for (const lap of d.laps) {
+          const sections = lap.sections;
+          const scores = Array.from({ length: n }, (_, k) => {
+            if (!day || k >= day.sections || sections === null) return null;
+            return isSkipped(day, k + 1, lap.lap) ? SKIPPED : (sections[k] ?? null);
+          });
+          rows.push([
+            cls.name,
+            places[i] ?? '',
+            entryName(e),
+            e.club ?? '',
+            d.day,
+            lap.lap,
+            ...scores,
+            sections === null ? null : lap.total,
+          ]);
+        }
+      }
+    });
+  }
+  return toCsv(rows);
+}
+
+/** The section-scores file saved beside the summary: "… results.csv" → "… results sections.csv". */
+export function sectionsCsvPath(summaryPath: string): string {
+  return /\.csv$/i.test(summaryPath)
+    ? summaryPath.replace(/\.csv$/i, ' sections.csv')
+    : `${summaryPath} sections.csv`;
 }
 
 // ---- Changes between revisions ----
@@ -282,6 +375,11 @@ export interface PrintOptions {
   };
   /** Observers and officials to thank, at the end (from thanksFromSetup). */
   readonly thanks?: Thanks;
+  /**
+   * Each rider's machine by rider number, printed under the name with the club (#163). Not part
+   * of the results payload, so it's never in the CSV or sent to a results site.
+   */
+  readonly machines?: ReadonlyMap<number, string>;
   /** The wording's language (English when left out). */
   readonly t?: Translate;
   /** The page's language, e.g. "en-AU". */
@@ -351,6 +449,171 @@ const LOGO_URI = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
 const logo = (uri: string | undefined, cls: string) =>
   uri && LOGO_URI.test(uri) ? `<img class="${cls}" src="${uri}" alt="">` : '';
 
+/** "L2", or "D1 L2" when the class rides more than one day: the label on a rider's lap line. */
+export function lapLineLabel(cls: ClassResults, day: number, lap: number, t: Translate): string {
+  return cls.days.length > 1
+    ? t('core.dayLap', 'D{{day}} L{{lap}}', { day, lap })
+    : t('core.lapShort', 'L{{lap}}', { lap });
+}
+
+/** Printable width inside the page margins (A4 portrait, 12 mm each side), in mm. */
+const PAGE_MM = 186;
+
+/**
+ * Column widths for a class table, in mm, and how small its type must be so every section fits
+ * across portrait A4. Up to about 15 sections print at the normal size; 30 still fit, smaller.
+ */
+function tableLayout(sections: number, multiDay: boolean, values: number) {
+  const fixed = {
+    place: 11,
+    lap: multiDay ? 10 : 6,
+    lapTotal: 7.5,
+    day: multiDay ? 8 : 0,
+    pen: 7,
+    total: 9,
+    count: 5,
+  };
+  const others =
+    fixed.place +
+    fixed.lap +
+    fixed.lapTotal +
+    fixed.day +
+    fixed.pen +
+    fixed.total +
+    fixed.count * values;
+  // The rider column gives up some room before the section scores get too small to read.
+  const fit = (rider: number) => (PAGE_MM - others - rider) / Math.max(1, sections);
+  const section = Math.min(7, fit(36) >= 4 ? fit(36) : fit(28));
+  const size = section >= 5.5 ? '' : section >= 4 ? ' wide' : ' widest';
+  return { ...fixed, section: Math.floor(section * 10) / 10, size };
+}
+
+/** One class: a block per rider, one line per lap with every section's score (layout A, #163). */
+function classHtml(
+  cls: ClassResults,
+  values: readonly number[],
+  t: Translate,
+  machines: ReadonlyMap<number, string> | undefined,
+): string {
+  const multiDay = cls.days.length > 1;
+  const n = sectionColumns(cls);
+  const w = tableLayout(n, multiDay, values.length);
+  const places = placeLabels(cls.entries, t);
+  const top = Math.max(...values);
+  const blank = (c: string) => `<td class="${c}"></td>`;
+
+  const score = (day: ClassDay, lap: number, section: number, v: number | null | undefined) => {
+    if (section > day.sections) return blank('s');
+    if (isSkipped(day, section, lap)) return `<td class="s skip">${SKIPPED}</td>`;
+    // Not decided yet (provisional only).
+    if (v === null || v === undefined) return `<td class="s">?</td>`;
+    const style = v === 0 ? ' clean' : v === top ? ' fail' : '';
+    return `<td class="s${style}">${v}</td>`;
+  };
+
+  const blocks = cls.entries.map((e, i) => {
+    const noCard = noCardYet(e);
+    const muted = e.competition_status !== 'competitive' || e.status !== 'finished' || noCard;
+    const pen = penaltyPoints(e);
+    const lines = (e.days ?? []).flatMap((d: EntryDay) =>
+      d.laps.map((lap, k) => ({ d, lap, firstOfDay: k === 0 })),
+    );
+    const span = Math.max(1, lines.length);
+    const rs = span > 1 ? ` rowspan="${span}"` : '';
+    const sub = [e.club, machines?.get(e.number)].filter(Boolean).map(esc).join(' · ');
+    const lead = [
+      `<td class="place"${rs}>${esc(places[i])}</td>`,
+      `<td class="who"${rs}><div class="name">${esc(entryName(e))}</div>${sub ? `<div class="club">${sub}</div>` : ''}</td>`,
+    ].join('');
+    const tail = [
+      `<td class="n"${rs}>${pen ? pen : ''}</td>`,
+      // No card in yet: each lap line already says so, and there's no total to show.
+      `<td class="n total"${rs}>${noCard ? '' : esc(e.total)}</td>`,
+      ...values.map(
+        (v) =>
+          `<td class="n count"${rs}>${e.status === 'dns' ? '' : (e.counts?.[String(v)] ?? 0)}</td>`,
+      ),
+    ].join('');
+
+    const rows = lines.length
+      ? lines.map(({ d, lap, firstOfDay }, k) => {
+          const day = cls.days.find((x) => x.day === d.day);
+          let scores: string;
+          if (lap.sections === null) {
+            // A rider still riding with no card for this lap yet; a DNF rider's lap not ridden.
+            const words = e.status === 'finished' ? esc(t('core.noCardYet', 'No card in yet')) : '';
+            scores = `<td class="s nocard" colspan="${n}">${words}</td>`;
+          } else {
+            const sections = lap.sections;
+            scores = Array.from({ length: n }, (_, s) =>
+              day ? score(day, lap.lap, s + 1, sections[s]) : blank('s'),
+            ).join('');
+          }
+          const cells = [
+            k === 0 ? lead : '',
+            `<td class="lap">${esc(lapLineLabel(cls, d.day, lap.lap, t))}</td>`,
+            scores,
+            `<td class="n laptotal">${lap.sections === null ? '' : esc(lap.total)}</td>`,
+            multiDay && firstOfDay
+              ? `<td class="n daytotal"${d.laps.length > 1 ? ` rowspan="${d.laps.length}"` : ''}>${d.laps.some((l) => l.sections !== null) ? esc(d.total) : ''}</td>`
+              : '',
+            k === 0 ? tail : '',
+          ];
+          const newDay = firstOfDay && k > 0;
+          return `<tr${newDay ? ' class="newday"' : ''}>${cells.join('')}</tr>`;
+        })
+      : [
+          // No published scores (non-competitive, or didn't start): one line, counts only.
+          `<tr>${lead}${blank('lap')}<td class="s" colspan="${n}"></td>${blank('n')}${multiDay ? blank('n') : ''}${tail}</tr>`,
+        ];
+    const rowClass = `rider${i % 2 ? ' band' : ''}${muted ? ' muted' : ''}`;
+    return `<tbody class="${rowClass}">${rows.join('')}</tbody>`;
+  });
+
+  const skipped = cls.days.flatMap((d) =>
+    (d.skipped ?? []).map((k) =>
+      multiDay
+        ? t('core.skippedOnDay', 'Day {{day}} section {{section}} from lap {{lap}}', {
+            day: d.day,
+            section: k.section,
+            lap: k.from_lap,
+          })
+        : t('core.skippedSection', 'section {{section}} from lap {{lap}}', {
+            section: k.section,
+            lap: k.from_lap,
+          }),
+    ),
+  );
+  const head = (label: string, c = '') => `<th${c ? ` class="${c}"` : ''}>${esc(label)}</th>`;
+  const col = (mm: number) => `<col style="width:${mm}mm">`;
+  const entries = t(
+    'core.entries',
+    cls.entries.length === 1 ? '{{count}} entry' : '{{count}} entries',
+    {
+      count: cls.entries.length,
+    },
+  );
+  return `
+<section>
+  <h2>${esc(cls.name)}<span> · ${esc(classSummary(cls, t))} · ${esc(entries)}</span></h2>${classNoteHtml(cls)}
+  <table class="scores${w.size}">
+    <colgroup>${col(w.place)}<col>${col(w.lap)}${Array.from({ length: n }, () => col(w.section)).join('')}${col(w.lapTotal)}${multiDay ? col(w.day) : ''}${col(w.pen)}${col(w.total)}${values.map(() => col(w.count)).join('')}</colgroup>
+    <thead><tr>${head(t('core.headPlace', 'Place'))}${head(t('core.headRider', 'Rider'))}${head(t('core.headLap', 'Lap'))}${Array.from(
+      { length: n },
+      (_, s) => head(String(s + 1), 's'),
+    ).join(
+      '',
+    )}${head(t('core.headLap', 'Lap'), 'n')}${multiDay ? head(t('core.headDay', 'Day'), 'n') : ''}${head(t('core.headPen', 'Pen.'), 'n')}${head(t('core.headTotal', 'Total'), 'n')}${values.map((v) => head(t('core.headCount', '{{value}}s', { value: v }), 'n')).join('')}</tr></thead>
+    ${blocks.join('')}
+  </table>${
+    skipped.length
+      ? `
+  <p class="skipnote">${esc(t('core.skippedNote', '{{mark}} = section not scored (cancelled): {{sections}}.', { mark: SKIPPED, sections: skipped.join('; ') }))}</p>`
+      : ''
+  }
+</section>`;
+}
+
 /** A complete HTML page for A4 printing: one table per class, provisional marked plainly. */
 export function resultsHtml(results: Results, opts: PrintOptions): string {
   const t = opts.t ?? english;
@@ -364,42 +627,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
 
   const classes = results.classes
     .filter((c) => c.entries.length > 0)
-    .map((cls) => {
-      const cols = lapColumns(cls, t);
-      const places = placeLabels(cls.entries, t);
-      const rows = cls.entries
-        .map((e, i) => {
-          const muted = e.competition_status !== 'competitive' || e.status !== 'finished';
-          const pen = penaltyPoints(e);
-          const cells = [
-            `<td class="place">${esc(places[i])}</td>`,
-            `<td class="num">${e.number}</td>`,
-            `<td>${esc(entryName(e))}</td>`,
-            `<td>${esc(e.club)}</td>`,
-            ...cols.map((c) => `<td class="n">${esc(lapTotal(e, c))}</td>`),
-            `<td class="n">${pen ? pen : ''}</td>`,
-            `<td class="n total">${esc(e.total)}</td>`,
-            ...values.map(
-              (v) =>
-                `<td class="n count">${e.status === 'dns' ? '' : (e.counts?.[String(v)] ?? 0)}</td>`,
-            ),
-          ];
-          return `<tr${muted ? ' class="muted"' : ''}>${cells.join('')}</tr>`;
-        })
-        .join('');
-      return `
-<section>
-  <h2>${esc(cls.name)} <span>${esc(classSummary(cls, t))} · ${esc(t('core.entries', cls.entries.length === 1 ? '{{count}} entry' : '{{count}} entries', { count: cls.entries.length }))}</span></h2>
-  <table>
-    <thead><tr><th>${esc(t('core.headPlace', 'Place'))}</th><th class="num">${esc(t('core.headNumber', 'No.'))}</th><th>${esc(t('core.headRider', 'Rider'))}</th><th>${esc(t('core.headClub', 'Club'))}</th>${cols
-      .map((c) => `<th class="n">${esc(c.label)}</th>`)
-      .join(
-        '',
-      )}<th class="n">${esc(t('core.headPen', 'Pen.'))}</th><th class="n">${esc(t('core.headTotal', 'Total'))}</th>${values.map((v) => `<th class="n">${esc(t('core.headCount', '{{value}}s', { value: v }))}</th>`).join('')}</tr></thead>
-    <tbody>${rows}</tbody>
-  </table>
-</section>`;
-    })
+    .map((cls) => classHtml(cls, values, t, opts.machines))
     .join('');
 
   return `<!doctype html>
@@ -413,17 +641,39 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   .final { border: 2px solid #1f5f26; color: #123b17; padding: 6px 10px; margin: 6px 0 10px; }
   .final strong { font-size: 11pt; }
   .final ul { margin: 4px 0 0 18px; padding: 0; }
-  section { break-inside: avoid; margin-top: 12px; }
-  h2 { font-size: 12pt; margin: 0 0 4px; }
+  section { margin-top: 12px; }
+  h2 { font-size: 12pt; margin: 0 0 4px; break-after: avoid; }
   h2 span { font-size: 9pt; font-weight: 400; color: #444; }
-  table { width: 100%; border-collapse: collapse; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th { text-align: left; font-size: 8.5pt; color: #333; border-bottom: 1.5px solid #333; padding: 3px 4px; }
-  td { border-bottom: 0.5px solid #ccc; padding: 3px 4px; }
+  td { padding: 2px 4px; vertical-align: top; }
   .n { text-align: right; }
-  .num { text-align: right; width: 3em; }
-  .place { font-weight: 700; width: 3.5em; }
+  .place { font-weight: 700; }
   .total { font-weight: 700; }
   .count { color: #444; }
+  /* Layout A (#163): a block per rider, one line per lap. A block never splits across pages. */
+  tbody.rider { break-inside: avoid; border-bottom: 0.5px solid #bbb; }
+  tbody.band td { background: #f1f3f5; }
+  tr.newday td { border-top: 0.75px dashed #777; }
+  td.who { overflow-wrap: anywhere; }
+  td.who .club { font-size: 8pt; color: #555; }
+  th.s, td.s { text-align: center; padding-left: 0; padding-right: 0; }
+  td.s.clean { color: #8c8c8c; }
+  td.s.fail { font-weight: 700; color: #111; }
+  td.skip { color: #555; }
+  td.nocard { font-style: italic; color: #555; text-align: left; padding-left: 4px; }
+  td.laptotal { font-weight: 700; }
+  td.lap { color: #444; white-space: nowrap; }
+  .skipnote { margin: 3px 0 0; font-size: 8pt; color: #444; }
+  /* Wide classes (more than about 15 sections) print smaller so every section fits on A4. */
+  table.wide { font-size: 8pt; }
+  table.wide th { font-size: 7.5pt; padding: 2px 2px; }
+  table.wide td { padding: 2px 2px; }
+  table.widest { font-size: 7pt; }
+  table.widest th { font-size: 6.5pt; padding: 2px 1px; }
+  table.widest th.s { font-size: 5.5pt; letter-spacing: -0.2pt; }
+  table.widest td { padding: 1.5px 1px; }
+  table.wide td.who .club, table.widest td.who .club { font-size: 6.5pt; }
   .head { display: flex; align-items: center; gap: 12px; }
   .head .title { flex: 1; }
   .event-logo { max-height: 20mm; max-width: 45mm; object-fit: contain; }
@@ -431,7 +681,8 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   .sponsors p { margin: 0 0 4px; color: #444; font-size: 8.5pt; }
   .sponsors div { display: flex; flex-wrap: wrap; gap: 8mm; align-items: center; }
   .sponsor-logo { max-height: 14mm; max-width: 40mm; object-fit: contain; }
-  tr.muted td { color: #555; }
+  tbody.muted td { color: #555; }
+  .class-note { color: #444; background: #f2f2f2; padding: 4px 6px; margin: 2px 0 6px; font-size: 8.5pt; }
   .thanks { margin-top: 14px; break-inside: avoid; }
   .thanks ul { margin: 2px 0 6px; padding: 0; list-style: none; columns: 2; column-gap: 10mm; }
   .thanks li { break-inside: avoid; padding: 1px 0; }
@@ -451,6 +702,22 @@ ${sponsorsHtml(opts.logos?.sponsors, t)}
 <footer>${esc(tieBreakWords(results, t))} ${esc(t('core.footnote', 'NA = No award (scored, not placed). NC = Non-competitive (counts only; scores are not published). DNF = did not finish. DNS = did not start.'))}<br>${esc(opts.footer)}</footer>
 ${creditHtml(t)}
 </body></html>`;
+}
+
+/**
+ * The note under a class heading (#165), in grey. tScore's own wording has its first sentence in
+ * bold; the desk's is printed as typed. Plain text only: lines kept, nothing else.
+ */
+export function classNoteHtml(cls: ClassResults): string {
+  const text = cls.note?.trim();
+  if (!text) return '';
+  const lines = (s: string) => esc(s).split('\n').join('<br>');
+  const cut = cls.note_from_tscore ? text.indexOf('. ') : -1;
+  const body =
+    cut > 0
+      ? `<strong>${lines(text.slice(0, cut + 1))}</strong>${lines(text.slice(cut + 1))}`
+      : lines(text);
+  return `<div class="class-note">${body}</div>`;
 }
 
 /**

@@ -145,6 +145,10 @@ export interface TunedFrom {
    */
   wrong_auto_accepts: number;
   /**
+   * Where a taught card type's pictures came from: the document camera, photo files (a phone or scanner, whose thresholds may not carry over to the camera), or both. Absent for drawn cards and for profiles made before this was recorded.
+   */
+  pictures?: 'camera' | 'photo' | 'both';
+  /**
    * When the thresholds were tuned (YYYY-MM-DD).
    */
   date?: string;

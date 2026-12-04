@@ -1,7 +1,8 @@
-import { Button, Group, NativeSelect, Paper, Stack } from '@mantine/core';
+import { Button, FileButton, Group, NativeSelect, Paper, Stack } from '@mantine/core';
 import type { RgbaImage } from '@tscore/vision';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PHOTO_TYPES, readPhotoFile } from './photoFile';
 import { grabVideo } from './teachPictures';
 
 /** The camera the scan desk last used, so the wizard starts with it too. */
@@ -15,8 +16,18 @@ const CAMERA_KEY = 'tscore.scan.camera';
 export function CardCapture(props: {
   readonly takeLabel: string;
   readonly drawLabel?: string;
-  /** `camera` is the camera's name, when the picture came from one. */
-  readonly onPicture: (frame: RgbaImage, drawn: boolean, camera: string | null) => void;
+  /** Use a photo…: also take the picture from a photo file (#155), with or without a camera. */
+  readonly photoLabel?: string;
+  /**
+   * `camera` is the camera's name, when the picture came from one; `photo`, that it came from a
+   * photo file.
+   */
+  readonly onPicture: (
+    frame: RgbaImage,
+    drawn: boolean,
+    camera: string | null,
+    photo: boolean,
+  ) => void;
   readonly draw?: () => RgbaImage;
   readonly onStatus: (text: string) => void;
 }) {
@@ -77,8 +88,15 @@ export function CardCapture(props: {
     const frame = grabVideo(video.current);
     const i = cameras.findIndex((c) => c.deviceId === camera);
     const name = cameras[i]?.label || (i >= 0 ? t('scan.cameraN', { n: i + 1 }) : null);
-    if (frame) props.onPicture(frame, false, name);
+    if (frame) props.onPicture(frame, false, name, false);
     else onStatus(t('teach.cameraNotReady'));
+  }
+
+  async function pickPhoto(file: File | null) {
+    if (!file) return;
+    const frame = await readPhotoFile(file);
+    if (frame) props.onPicture(frame, false, null, true);
+    else onStatus(t('teach.photoUnreadable'));
   }
 
   return (
@@ -111,10 +129,19 @@ export function CardCapture(props: {
         {props.draw && props.drawLabel && (
           <Button
             variant="default"
-            onClick={() => props.draw && props.onPicture(props.draw(), true, null)}
+            onClick={() => props.draw && props.onPicture(props.draw(), true, null, false)}
           >
             {props.drawLabel}
           </Button>
+        )}
+        {props.photoLabel && (
+          <FileButton onChange={(f) => void pickPhoto(f)} accept={PHOTO_TYPES}>
+            {(button) => (
+              <Button variant="default" {...button}>
+                {props.photoLabel}
+              </Button>
+            )}
+          </FileButton>
         )}
       </Group>
       {camera && (

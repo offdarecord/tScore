@@ -136,23 +136,23 @@ test('results are saved as a PDF and a CSV, with junior surnames as an initial',
   await window.getByRole('button', { name: 'Save CSV…' }).click();
   await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(csv);
   const text = readFileSync(csv, 'utf8');
-  expect(text).toContain('Juniors,1st,4,Riley M.,Example MCC,,3,,,,,3,');
+  // No rider numbers in published results (#163).
+  expect(text).toContain('Juniors,1st,Riley M.,Example MCC,,3,,,,,3,');
   expect(text).not.toContain('Moss');
   // The NC rider: no lap scores, penalties or total; counts only.
   expect(text).toContain(
-    [
-      'Trial 3',
-      'NC',
-      '3',
-      'Casey Hill',
-      ...Array<string>(8).fill(''),
-      '10',
-      '0',
-      '0',
-      '0',
-      '0',
-    ].join(','),
+    ['Trial 3', 'NC', 'Casey Hill', ...Array<string>(8).fill(''), '10', '0', '0', '0', '0'].join(
+      ',',
+    ),
   );
+
+  // Beside it, every section's score: one row per rider per lap.
+  const sections = readFileSync(join(run.userData, 'results sections.csv'), 'utf8');
+  expect(sections).toContain(
+    'class,place,rider,club,day,lap,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,lap_total',
+  );
+  expect(sections).toContain('Juniors,1st,Riley M.,Example MCC,1,1,0,1,0,2,0,0,0,0,0,0,3');
+  expect(sections).not.toContain('Casey Hill');
 
   // Untick the option: full names.
   await window.getByLabel(/Show junior riders' surnames as an initial/).uncheck();

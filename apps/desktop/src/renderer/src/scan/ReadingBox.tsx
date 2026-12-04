@@ -2,6 +2,8 @@ import { Button, Group, Paper, Text, useMantineTheme } from '@mantine/core';
 import type { CardReading } from '@tscore/vision';
 import { useTranslation } from 'react-i18next';
 import type { CardDesk } from '../../../shared/ipc';
+import { AlreadySaved } from './AlreadySaved';
+import { savedCard } from './savedAgain';
 import type { DeskReader } from './deskCardTypes';
 import type { Identity, Verdict } from './scanLogic';
 
@@ -31,6 +33,8 @@ export function ReadingBox({
   manyTypes,
   onSave,
   onReadAgain,
+  onReplace,
+  onManualEntry,
 }: {
   shown: Shown;
   desk: CardDesk | null;
@@ -38,10 +42,30 @@ export function ReadingBox({
   manyTypes: boolean;
   onSave: () => void;
   onReadAgain: () => void;
+  /** Replace the saved card's scores with this reading's (#235). */
+  onReplace: (scores: number[]) => void;
+  /** Open the card on Manual entry. */
+  onManualEntry?: () => void;
 }) {
   const { t } = useTranslation();
   const theme = useMantineTheme();
   const big = theme.other['scanDeskFontSize'] as string;
+  // A card that's already saved, scanned again: its own amber box (#235).
+  const saved =
+    shown.verdict.kind === 'problem' && desk ? savedCard(desk.cards, shown.id) : undefined;
+  if (saved && desk) {
+    return (
+      <AlreadySaved
+        shown={shown}
+        saved={saved}
+        name={riderName(desk, shown.id.number)}
+        desk={desk}
+        onReplace={onReplace}
+        onReadAgain={onReadAgain}
+        {...(onManualEntry && { onManualEntry })}
+      />
+    );
+  }
   return (
     <Paper withBorder radius="md" p="md" component="section" aria-label={t('scan.cardRead')}>
       <Text fz={big} fw={800} lh={1.1}>

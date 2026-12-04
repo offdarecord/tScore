@@ -30,8 +30,17 @@ or zooming in. tScore reads a small card again from the camera's full picture, b
 fills more of the picture reads its holes more surely.
 
 A correction punched as every value except the right one is read as that value. tScore never
-guesses: anything unclear goes to a person. A card already in, an unknown rider or a lap the
-class doesn't ride is refused with the reason; use **Manual entry** for those.
+guesses: anything unclear goes to a person. An unknown rider or a lap the class doesn't ride is
+refused with the reason; use **Manual entry** for those.
+
+A card that's already saved, scanned again, shows an amber box with a warning sign: **Already
+saved: rider 32, lap 1**, and a different double beep. Nothing is saved. If the reading matches
+what's saved, it says so: lift the card off. If it doesn't, the saved scores and this reading
+are shown one above the other, with the sections that differ marked. To keep this reading,
+choose **Replace the saved scores with this reading…** and confirm: it's saved as a change,
+and the old scores stay in the card's history, the same as changing it on Manual entry.
+**Enter** never replaces a saved card. **Read again (Esc)** reads it again, and **Open in Manual
+entry** opens the card there.
 
 When a card lies on the mat and tScore can't read it, the desk says **A card is there but it
 can't be read** (it says **Place a card on the mat** only when the mat is empty): hold the card

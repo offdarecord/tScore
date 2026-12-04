@@ -28,6 +28,8 @@ export type Last =
       readonly count: number;
       readonly readAs: string | null;
     })
+  /** A saved card's scores replaced from the Scan desk (#235). */
+  | (LastWho & { readonly kind: 'replaced'; readonly scores: string })
   /** A card not read, sent to the Review queue with its photo to enter by hand (#207). */
   | (LastWho & { readonly kind: 'unread' })
   /** Anything else worth saying there, such as a card type now trusted. */
@@ -57,7 +59,13 @@ export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
         <>
           <Text fz="lg">
             <Trans
-              i18nKey={last.kind === 'saved' ? 'scan.lastSaved' : 'scan.lastReview'}
+              i18nKey={
+                last.kind === 'saved'
+                  ? 'scan.lastSaved'
+                  : last.kind === 'replaced'
+                    ? 'scan.lastReplaced'
+                    : 'scan.lastReview'
+              }
               values={{ who: who(last) }}
               components={{ b: <b /> }}
             />
@@ -85,6 +93,7 @@ function who(w: LastWho): string {
 function detail(last: Exclude<Last, { kind: 'note' }>): string {
   const readAs =
     'readAs' in last && last.readAs ? ` ${i18next.t('scan.readAs', { name: last.readAs })}` : '';
+  if (last.kind === 'replaced') return last.scores;
   if (last.kind === 'saved') return `${last.scores}${readAs}`;
   if (last.kind === 'review') return `${i18next.t('scan.toCheck', { count: last.count })}${readAs}`;
   return i18next.t('scan.unreadSent');

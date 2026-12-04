@@ -16,11 +16,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type { AppError, CardDesk, OpenEvent } from '../../../shared/ipc';
+import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
 import { LastCard, type Last } from './LastCard';
 import { ReadingBox, riderName, type Shown } from './ReadingBox';
+import { savedCard } from './savedAgain';
 import {
   loadDeskReaders,
   readAsAccepted,
@@ -101,17 +103,24 @@ function countTrustRun(s: Shown, offer: (type: DeskReader) => void) {
   });
 }
 
-/** A short tone: high for saved, low for "needs a look". */
-function beep(ok: boolean) {
+/**
+ * A short tone: high for saved, low for "needs a look", and two quick mid notes for a card
+ * that's already saved (#235).
+ */
+function beep(ok: boolean | 'already') {
   try {
     const ctx = new AudioContext();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.frequency.value = ok ? 880 : 330;
+    osc.frequency.value = ok === 'already' ? 587 : ok ? 880 : 330;
     gain.gain.value = 0.15;
+    if (ok === 'already') {
+      gain.gain.setValueAtTime(0, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + 0.16);
+    }
     osc.connect(gain).connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + (ok ? 0.12 : 0.3));
+    osc.stop(ctx.currentTime + (ok === 'already' ? 0.26 : ok ? 0.12 : 0.3));
     osc.onended = () => void ctx.close();
   } catch {
     // No sound device: the screen still says what happened.
@@ -128,10 +137,13 @@ const CAMERA_KEY = 'tscore.scan.camera';
 export function ScanDesk({
   event,
   onSetUpCard,
+  onManualEntry,
 }: {
   event: OpenEvent;
   /** Set up a new card type from one photo (#186): offered once for a card not recognised. */
   onSetUpCard?: () => void;
+  /** Open a card on Manual entry (#235). */
+  onManualEntry?: (card: CardToEnter) => void;
 }) {
   const { t } = useTranslation();
   const [desk, setDesk] = useState<CardDesk | null>(null);
@@ -500,7 +512,7 @@ export function ScanDesk({
         setShown(shownNow);
         setStatus(v.message);
         waitingForLift.current = true;
-        beep(false);
+        beep(savedCard(current.cards, id) ? 'already' : false);
         return;
       }
       // Taken: wait for lift-off now, not when the save finishes, or the next read (every
@@ -617,9 +629,14 @@ export function ScanDesk({
     return () => clearInterval(timer);
   }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread]);
 
-  // Enter sends a card that needs a look to review; Esc reads it again.
+  // Enter sends a card that needs a look to review; Esc reads it again. A card already saved
+  // can be read again with Esc, but Enter never replaces it (#235).
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
+      if (shown?.verdict.kind === 'problem' && e.key === 'Escape') {
+        if (savedCard(deskRef.current?.cards ?? [], shown.id)) readAgain(shown);
+        return;
+      }
       if (!shown || shown.verdict.kind !== 'review') return;
       if (e.key === 'Enter' && (e.target as HTMLElement | null)?.tagName !== 'INPUT') {
         e.preventDefault();
@@ -753,6 +770,29 @@ export function ScanDesk({
     setShown(null);
     gate.current.reset();
     waitingForLift.current = false;
+  }
+
+  /** Replace a saved card's scores with the reading shown, as an amendment (#235). */
+  async function replaceSaved(s: Shown, scores: number[]) {
+    const { number, day, lap } = s.id;
+    const r = await window.tscore.saveCard({
+      number,
+      day,
+      lap,
+      scores,
+      receivedAt: new Date().toISOString(),
+      editing: true,
+    });
+    if (!r.ok) {
+      setError(r.error);
+      beep(false);
+      return;
+    }
+    setDesk(r.value);
+    setLast({ kind: 'replaced', ...lastWho(r.value, s.id), scores: scores.join(' ') });
+    beep(true);
+    setShown(null);
+    if (waitingForLift.current) setStatus(i18next.t('scan.lift'));
   }
 
   async function trustIt(type: DeskReader) {
@@ -979,6 +1019,16 @@ export function ScanDesk({
               manyTypes={manyTypes}
               onSave={() => void save(shown)}
               onReadAgain={() => readAgain(shown)}
+              onReplace={(scores) => void replaceSaved(shown, scores)}
+              {...(onManualEntry && {
+                onManualEntry: () =>
+                  onManualEntry({
+                    number: shown.id.number,
+                    day: shown.id.day,
+                    lap: shown.id.lap,
+                    imagePath: null,
+                  }),
+              })}
             />
           )}
           {last && <LastCard last={last} event={event} />}

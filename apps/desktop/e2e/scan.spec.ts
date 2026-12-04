@@ -163,7 +163,92 @@ test('a card is saved once, even while the save is slow', async () => {
   const lastCard = window.getByRole('log', { name: 'Last card' });
   await expect(lastCard).toContainText(/Last card saved: 1 · .+ · Lap 1/, { timeout: 10_000 });
   await window.waitForTimeout(1_500);
-  await expect(window.getByText(/is already in/)).toHaveCount(0);
+  await expect(window.getByText(/already saved/i)).toHaveCount(0);
+});
+
+test('a card already saved shows amber, says whether it matches, and can be replaced (#235)', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByLabel('Laps for Trial 3').fill('1');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const csv = join(run.userData, 'riders.csv');
+  writeFileSync(
+    csv,
+    'Number,Given name,Family name,Class,Club,Competition status\r\n7,Avery,Stone,Trial 3,,\r\n',
+  );
+  await run.app.evaluate(({ dialog }, picked) => {
+    dialog.showOpenDialog = (() =>
+      Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
+  }, csv);
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  await window.getByRole('button', { name: 'Import from entry list…' }).click();
+  await window.getByRole('button', { name: 'Import 1 rider' }).click();
+  await expect(window.getByText('1 rider imported.')).toBeVisible();
+
+  // Lap 1 typed in first, all clean.
+  await nav().getByRole('button', { name: 'Manual entry' }).click();
+  const rider = window.getByLabel('Rider: number or name');
+  await rider.fill('7');
+  await rider.press('Enter');
+  const typed = window.getByLabel('Scores, section 1 onwards');
+  await typed.fill('0000000000');
+  await typed.press('Enter');
+  await expect(window.getByText(/Saved rider 7 lap 1/)).toBeVisible();
+
+  // The practice card for lap 1 reads other scores: amber box, both rows, nothing saved.
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  const box = window.getByRole('region', { name: 'Already saved: rider 7, lap 1' });
+  await expect(box).toBeVisible({ timeout: 10_000 });
+  await expect(box.getByRole('group', { name: 'Saved' })).toBeVisible();
+  await expect(box.getByRole('group', { name: 'This reading' })).toBeVisible();
+  await expect(box).toContainText(/Sections .+ differ\./);
+  await expect(window.getByRole('log', { name: 'Last card' })).toHaveCount(0);
+  await accessible('A card already saved');
+  await window.screenshot({ path: test.info().outputPath('already-saved-light.png') });
+  const scheme = window.getByRole('radiogroup', { name: 'Colour scheme' });
+  await scheme.getByText('Dark', { exact: true }).click();
+  await accessible('A card already saved, in Dark');
+  await window.screenshot({ path: test.info().outputPath('already-saved-dark.png') });
+  await scheme.getByText('Light', { exact: true }).click();
+
+  // Enter never replaces it.
+  await window.keyboard.press('Enter');
+  await expect(box).toBeVisible();
+  await expect(window.getByRole('log', { name: 'Last card' })).toHaveCount(0);
+
+  // Replace, after a confirmation naming the rider, lap and sections.
+  await box.getByRole('button', { name: 'Replace the saved scores with this reading…' }).click();
+  const ask = window.getByRole('dialog', { name: 'Replace the saved scores?' });
+  await expect(ask).toContainText(/Rider 7 lap 1: sections .+ change to this reading/);
+  await window.waitForFunction(() =>
+    [...document.querySelectorAll('.mantine-Modal-content, .mantine-Modal-overlay')].every(
+      (el) => getComputedStyle(el).opacity === '1' || getComputedStyle(el).opacity === '0.6',
+    ),
+  );
+  await accessible('Replace the saved scores?');
+  await ask.getByRole('button', { name: 'Replace', exact: true }).click();
+  await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
+    /Last card replaced: 7 · Avery Stone · Lap 1/,
+  );
+  await expect(box).toHaveCount(0);
+
+  // Scanned again: it matches now.
+  await window.getByRole('button', { name: 'Lift the card off' }).click();
+  await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await expect(box).toContainText("Matches what's saved. Nothing to do", { timeout: 10_000 });
+  await expect(
+    box.getByRole('button', { name: 'Replace the saved scores with this reading…' }),
+  ).toHaveCount(0);
+
+  // Manual entry shows the change, and opens the card from the box.
+  await box.getByRole('button', { name: 'Open in Manual entry' }).click();
+  await expect(
+    window.getByText('Editing an earlier card: rider 7, lap 1.', { exact: false }),
+  ).toBeVisible();
 });
 
 /**

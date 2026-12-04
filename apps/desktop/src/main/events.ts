@@ -58,8 +58,10 @@ import type {
   BackupFolder,
   BackupStatus,
   PreEventCheck,
+  ClassNoteUpdate,
   CourseView,
   ExportKind,
+  LapChangeInfo,
   LabelOffset,
   NewRider,
   LabelRequest,
@@ -80,6 +82,7 @@ import type {
   RiderChange,
   RiderInfo,
   SaveCard,
+  ShortenChoice,
 } from '../shared/ipc';
 import { backUp, backupStatus, beforeClose, setBackupPhotos, setSecondPlace } from './backups';
 import { preEventCheck } from './check';
@@ -618,14 +621,25 @@ export const eventHandlers = {
     return store ? describe(store) : null;
   },
 
-  updateSetup(setup: EventSetup): Outcome<OpenEvent> {
+  updateSetup(setup: EventSetup, shorten?: ShortenChoice): Outcome<OpenEvent> {
     return attempt('saving the event setup', () => {
       checkCardTypes(setup);
-      const store = events().updateSetup(setup);
+      const decision =
+        shorten && typeof shorten === 'object'
+          ? {
+              calledEarly: shorten.calledEarly === true,
+              ...(typeof shorten.reason === 'string' && { reason: shorten.reason.slice(0, 200) }),
+            }
+          : undefined;
+      const store = events().updateSetup(setup, decision);
       log.info('event setup saved', { eventId: store.eventId });
       rememberClubLogo(store);
       return describe(store);
     });
+  },
+
+  setupChanges(setup: EventSetup): Outcome<LapChangeInfo[]> {
+    return attempt('checking the event setup', () => openStore().setupChanges(setup));
   },
 
   close(): void {
@@ -1306,6 +1320,33 @@ export const eventHandlers = {
         eventId: store.eventId,
         revision: store.finalState()?.revision,
       });
+      return resultsView(store);
+    });
+  },
+
+  setClassNote(className: string, change: ClassNoteUpdate): Outcome<ResultsView> {
+    return attempt('saving the note on the results', () => {
+      const store = openStore();
+      if (typeof className !== 'string' || !change || typeof change !== 'object') {
+        throw new StoreError('APP_BAD_REQUEST', 'That note is incomplete.', {
+          key: 'errors.APP_BAD_REQUEST_NOTE',
+        });
+      }
+      store.setClassNote(className, {
+        ...((typeof change.text === 'string' || change.text === null) && { text: change.text }),
+        ...(typeof change.basis === 'string' && { basis: change.basis }),
+        ...(typeof change.marker === 'boolean' && { marker: change.marker }),
+      });
+      log.info('class note changed', { eventId: store.eventId });
+      return resultsView(store);
+    });
+  },
+
+  setCalledEarly(className: string, calledEarly: boolean): Outcome<ResultsView> {
+    return attempt('saving whether the event was called early', () => {
+      const store = openStore();
+      store.setCalledEarly(String(className), calledEarly === true);
+      log.info('called early changed', { eventId: store.eventId, calledEarly });
       return resultsView(store);
     });
   },

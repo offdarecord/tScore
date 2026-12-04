@@ -6,6 +6,7 @@
  */
 import type {
   CardCredit,
+  ClassNote,
   CardProfile,
   EntryList,
   EntryStatus,
@@ -97,6 +98,9 @@ export const IPC = {
   preEventCheck: 'check:pre-event',
   markFinal: 'results:mark-final',
   reopenResults: 'results:reopen',
+  setupChanges: 'event:setup-changes',
+  setClassNote: 'results:class-note',
+  setCalledEarly: 'results:called-early',
   liveScores: 'live:scores',
   logos: 'logos:list',
   chooseLogo: 'logos:choose',
@@ -328,6 +332,34 @@ export interface ResultsView {
   readonly nextRevision: number;
   /** While reopened: the places that would change from the last final revision. */
   readonly changes?: readonly string[];
+  /** Each class's note on the results, and whether it was called early (#164, #165). */
+  readonly notes: readonly ClassNote[];
+}
+
+/** A class and day whose laps a new setup lowers (#164). */
+export interface LapChangeInfo {
+  readonly className: string;
+  readonly day: number;
+  readonly fromLaps: number;
+  /** 0 when the class no longer rides that day. */
+  readonly toLaps: number;
+  /** A card is in for this class on this day already: the desk says why. */
+  readonly cardsIn: boolean;
+  /** Cards for the laps taken away: kept, not counted. */
+  readonly setAside: readonly { readonly number: number; readonly lap: number }[];
+}
+
+/** Why laps are lowered after cards are in (#164). */
+export interface ShortenChoice {
+  readonly calledEarly: boolean;
+  readonly reason?: string;
+}
+
+/** A change to a class's note (#165): text null goes back to tScore's suggested text. */
+export interface ClassNoteUpdate {
+  readonly text?: string | null;
+  readonly basis?: string;
+  readonly marker?: boolean;
 }
 
 /** A series on this laptop, for the list. */
@@ -634,6 +666,8 @@ export interface CardRow {
   readonly cardType?: string;
   /** A card the scan desk couldn't read (#207): in, with no score entered yet. */
   readonly unread?: true;
+  /** For a lap cancelled when the event was shortened (#164): kept, not counted. */
+  readonly notCounted?: true;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */
@@ -846,7 +880,9 @@ export interface TscoreApi {
   remindTidyLater(): Promise<Outcome<ManageView>>;
   /** The open event, if any (e.g. after the window reloads). */
   currentEvent(): Promise<OpenEvent | null>;
-  updateSetup(setup: EventSetup): Promise<Outcome<OpenEvent>>;
+  updateSetup(setup: EventSetup, shorten?: ShortenChoice): Promise<Outcome<OpenEvent>>;
+  /** What a new setup would do to laps that already have cards (#164). Saves nothing. */
+  setupChanges(setup: EventSetup): Promise<Outcome<LapChangeInfo[]>>;
   closeEvent(): Promise<void>;
   riders(): Promise<RiderInfo[]>;
   updateRider(number: number, change: RiderChange): Promise<Outcome<RiderInfo[]>>;
@@ -930,6 +966,10 @@ export interface TscoreApi {
   toggleLiveFullScreen(): Promise<void>;
   /** Reopen final results to correct something, saying why. */
   reopenResults(reason: string): Promise<Outcome<ResultsView>>;
+  /** Edit, clear or restore a class's note, or its heading marker (#165). */
+  setClassNote(className: string, change: ClassNoteUpdate): Promise<Outcome<ResultsView>>;
+  /** Switch a shortened class between "called early" and "setup mistake" (#164). */
+  setCalledEarly(className: string, calledEarly: boolean): Promise<Outcome<ResultsView>>;
   labels(request: LabelRequest): Promise<Outcome<LabelsView>>;
   /** Shows the save dialog, then saves the Word document. `null` if the desk cancels. */
   saveLabels(

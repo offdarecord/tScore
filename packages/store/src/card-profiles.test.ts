@@ -1,4 +1,11 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CARD_PROFILES, TRUST_RUN, type CardProfile } from '@tscore/core';
@@ -64,6 +71,25 @@ describe('card profiles on this laptop', () => {
   it('lists only the built-in profiles until one is imported', () => {
     const { shelf } = laptop();
     expect(shelf.list()).toEqual(CARD_PROFILES.map((profile) => ({ profile, builtIn: true })));
+    // A fresh install has both built-in card types, with nothing imported (#241).
+    expect(shelf.list().map((k) => k.profile.name)).toEqual(['VIC 16 sections', 'TAS 15 sections']);
+  });
+
+  it('stands the built-in TAS 15 sections in for a copy imported before it came built in', () => {
+    const { settings, shelf } = laptop();
+    // The copy an earlier tScore kept, as it was imported then.
+    const dir = join(settings, 'card-profiles');
+    const tas = CARD_PROFILES.find((p) => p.id === 'tas-15') as CardProfile;
+    const old = { ...tas, id: 'tmtc-15-sections-take-2', name: 'Club Tasmanian card' };
+    delete (old as { credit?: unknown }).credit;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'tmtc-15-sections-take-2.json'), JSON.stringify(old));
+    expect(shelf.list().map((k) => k.profile.id)).toEqual(['regional-16', 'tas-15']);
+    expect(shelf.get('tmtc-15-sections-take-2')).toEqual({ profile: tas, builtIn: true });
+    // Its file again can't replace the built-in one.
+    const file = join(settings, 'old.tscore-card');
+    writeFileSync(file, packCardShare(old as CardProfile, null));
+    expect(code(() => shelf.importFile(file))).toBe('CARD_SHARE_BUILT_IN');
   });
 
   it('round-trips: shared on one laptop, imported on another, the same profile', () => {
@@ -81,6 +107,7 @@ describe('card profiles on this laptop', () => {
     expect(two.shelf.blankImage(CLUB_CARD.id)?.bytes).toEqual(PNG.bytes);
     expect(two.shelf.list().map((k) => [k.profile.id, k.builtIn])).toEqual([
       ['regional-16', true],
+      ['tas-15', true],
       ['example-club-10', false],
     ]);
     expect(two.shelf.get(CLUB_CARD.id)?.profile).toEqual(profile);

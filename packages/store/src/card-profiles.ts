@@ -26,6 +26,7 @@ import {
   blankImageName,
   blankImageType,
   canBeTrusted,
+  canonicalCardType,
   cardTypeNameProblem,
   importedCardProfile,
   sharedCardProfile,
@@ -148,7 +149,8 @@ export class CardProfileShelf {
 
   /**
    * Every profile: built in first, then the imported ones by name. A kept file that no longer
-   * checks out (edited by hand, or damaged) is left out rather than stopping the app.
+   * checks out (edited by hand, or damaged) is left out rather than stopping the app, and so is
+   * a copy imported before its card type came built in (#241): the built-in one stands for it.
    */
   list(): KnownCardProfile[] {
     const imported: CardProfile[] = [];
@@ -253,9 +255,10 @@ export class CardProfileShelf {
     return this.list().map((k) => k.profile);
   }
 
-  /** The profile with this id, if this laptop knows it. */
+  /** The profile with this id (or a built-in's old id, #241), if this laptop knows it. */
   get(id: string): KnownCardProfile | undefined {
-    return this.list().find((k) => k.profile.id === id);
+    const want = canonicalCardType(id);
+    return this.list().find((k) => k.profile.id === want);
   }
 
   /** The blank card's picture kept with an imported profile, if any. */

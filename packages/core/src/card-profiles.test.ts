@@ -2,12 +2,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  acceptedCardTypes,
   CARD_PROFILES,
   canAutoAccept,
+  canonicalCardType,
   cardProfile,
   cardTypeNameProblem,
   checkCardProfile,
   DEFAULT_CARD_PROFILE,
+  defaultCardType,
   type CardProfile,
 } from './card-profiles.js';
 import { CARD_PROFILE_ROWS } from './setup-validation.js';
@@ -93,7 +96,35 @@ describe('card profiles', () => {
       thresholds: { mark: 0.55, confidence_gap: 0.2, colour_channel: 'luma' },
       trust: 'trusted',
     });
-    expect(CARD_PROFILE_ROWS).toEqual({ 'regional-16': 16 });
+    expect(CARD_PROFILE_ROWS).toEqual({ 'regional-16': 16, 'tas-15': 15 });
+  });
+
+  it('ships VIC 16 sections and TAS 15 sections (#241), the Tasmanian one assisted', () => {
+    expect(CARD_PROFILES.map((p) => [p.id, p.name, p.trust])).toEqual([
+      ['regional-16', 'VIC 16 sections', 'trusted'],
+      ['tas-15', 'TAS 15 sections', 'assisted'],
+    ]);
+    const tas = cardProfile('tas-15') as CardProfile;
+    expect(tas).toMatchObject({ rows: 15, locator: 'black-column', marking_style: 'punch' });
+    // Its blank card is shipped beside it, a PNG the shape of the card.
+    const png = readFileSync(join(dir, tas.blank_image as string));
+    expect([...png.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG');
+    const ratio = png.readUInt32BE(20) / png.readUInt32BE(16);
+    expect(ratio).toBeCloseTo(tas.card.height_mm / tas.card.width_mm, 2);
+  });
+
+  it("reads the Tasmanian card's old imported id as the built-in one (#241)", () => {
+    expect(canonicalCardType('tmtc-15-sections-take-2')).toBe('tas-15');
+    expect(canonicalCardType('regional-16')).toBe('regional-16');
+    expect(canonicalCardType('constructor')).toBe('constructor');
+    expect(cardProfile('tmtc-15-sections-take-2')?.id).toBe('tas-15');
+    const old = {
+      card_profile: 'tmtc-15-sections-take-2',
+      card_profiles: ['tmtc-15-sections-take-2', 'tas-15', 'regional-16'],
+    };
+    expect(acceptedCardTypes(old)).toEqual(['tas-15', 'regional-16']);
+    expect(defaultCardType(old)).toBe('tas-15');
+    expect(acceptedCardTypes({ card_profile: 'tmtc-15-sections-take-2' })).toEqual(['tas-15']);
   });
 
   it('accepts a profile using every field, in any column order', () => {

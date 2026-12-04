@@ -23,6 +23,11 @@ Within each class:
 4. Riders still level after all of that share the place. Recording a ride-off comes in a later
    version.
 
+While results are provisional, riders with every card in come first. Riders with some cards in
+follow, ranked by laps in (more laps ahead), then by total and the same tie-breaks. Riders with
+no card in yet take no place: they're listed by number after everyone with scores, marked
+**No card in yet**. Then DNF and DNS riders.
+
 A rider in a second class appears in both, marked "Also in".
 
 ## Saving results to share
@@ -48,6 +53,25 @@ classes. It only changes saved files: results on this laptop always show full na
 
 The PDF ends with a thank-you to the observers and officials when their names are entered in
 Event setup (see [Sections and officials](before-the-event.md#sections-and-officials)).
+
+## Notes on the results
+
+Each class has a **Note on the results** box above its results. Whatever it says is printed in
+grey under the class heading on the PDF, and on a **Notes** line in the CSV. Leave it empty for no
+note. It isn't shown on the big screen.
+
+When a class was [called early](event-day.md#calling-an-event-early), tScore fills the note in,
+for example "Day 1 shortened from 4 laps to 3. The event was called at the end of lap 3 (weather,
+Sun 29 Nov, 1:42 pm). Results use laps 1–3 for day 1." Until you edit it, it keeps itself up to
+date. Once edited, tScore keeps your wording; if the details change later it tells you, and
+**Use suggested text** brings tScore's wording back.
+
+- Untick **Show "(shortened from 4)" in the heading** to leave the marker off.
+- **Not a shortened event (setup mistake)** takes the marker, the note and the "shortened" details
+  off the results. **Mark as called early** puts them back.
+
+Notes are saved with the event and its backups, and every change is logged. Final results keep
+the note as it was when they were marked final; reopen them to change it.
 
 ## Live scores on a big screen
 
@@ -85,6 +109,24 @@ If a mistake turns up after results are final:
 2. Make the correction (for example on [Manual entry](event-day.md#correct-a-card)). tScore
    shows which places have changed since the last revision.
 3. Mark the results final again. They become the next revision.
+
+## Import a results file
+
+A past event's results, saved in the
+[Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (a `.json` file
+whose protocol is `trials-result/0.1`), can become a tScore event, so its results can be kept,
+checked and printed the tScore way.
+
+1. On the start screen, choose **Import a results file…** and pick the file.
+2. tScore makes a new event from it: its days, classes, laps and sections, riders, every
+   section's score and any penalties. The cards are marked as imported.
+3. If every score is in, the results are marked final. tScore then lists anything it left out
+   (for example route colours, times or championship points) and any rider whose place or
+   total in tScore differs from the file, such as when the event used a tie-break tScore doesn't
+   have.
+
+A file that holds only totals or placings, timed tests, teams, or a finisher with a section left
+unscored can't be imported: tScore says why, and nothing is saved.
 
 ## Closing the event
 

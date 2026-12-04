@@ -156,7 +156,6 @@
     "cardTypes": "Card types",
     "cardTypesHelp": "The scorecards observers may use at this event. Each card is read as the type it matches. Card types are added on the Card types screen.",
     "notOnLaptop": "Not on this laptop: its cards are typed in on Manual entry",
-    "regional16": "Regional card, 16 sections",
     "defaultCardType": "Default card type",
     "defaultCardTypeHelp": "Used when a card matches two card types equally, and first on Manual entry.",
     "day_one": "1 day",

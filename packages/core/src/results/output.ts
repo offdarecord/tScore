@@ -35,6 +35,20 @@ export function placeLabels(entries: readonly Entry[], t: Translate = english): 
   });
 }
 
+/**
+ * A rider with no card in yet (provisional results only): no place, no total, listed after
+ * everyone with scores (#161).
+ */
+export function noCardYet(e: Entry): boolean {
+  return (
+    e.status === 'finished' &&
+    e.position === null &&
+    e.rank_in_competition_status === null &&
+    e.days !== undefined &&
+    e.days.every((d) => d.laps.every((l) => l.sections === null))
+  );
+}
+
 export interface LapColumn {
   readonly day: number;
   readonly lap: number;
@@ -186,10 +200,10 @@ export function resultsCsv(results: Results): string {
         places[i] ?? '',
         entryName(e),
         e.club ?? '',
-        e.status === 'finished' ? '' : e.status.toUpperCase(),
+        e.status !== 'finished' ? e.status.toUpperCase() : noCardYet(e) ? 'No card in yet' : '',
         ...laps,
         published && penaltyPoints(e) ? penaltyPoints(e) : null,
-        e.total,
+        noCardYet(e) ? null : e.total,
         ...values.map((v) => (e.status === 'dns' ? null : (e.counts?.[String(v)] ?? 0))),
       ]);
     });
@@ -493,7 +507,8 @@ function classHtml(
   };
 
   const blocks = cls.entries.map((e, i) => {
-    const muted = e.competition_status !== 'competitive' || e.status !== 'finished';
+    const noCard = noCardYet(e);
+    const muted = e.competition_status !== 'competitive' || e.status !== 'finished' || noCard;
     const pen = penaltyPoints(e);
     const lines = (e.days ?? []).flatMap((d: EntryDay) =>
       d.laps.map((lap, k) => ({ d, lap, firstOfDay: k === 0 })),
@@ -507,7 +522,8 @@ function classHtml(
     ].join('');
     const tail = [
       `<td class="n"${rs}>${pen ? pen : ''}</td>`,
-      `<td class="n total"${rs}>${esc(e.total)}</td>`,
+      // No card in yet: each lap line already says so, and there's no total to show.
+      `<td class="n total"${rs}>${noCard ? '' : esc(e.total)}</td>`,
       ...values.map(
         (v) =>
           `<td class="n count"${rs}>${e.status === 'dns' ? '' : (e.counts?.[String(v)] ?? 0)}</td>`,

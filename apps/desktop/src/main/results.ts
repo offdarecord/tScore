@@ -19,6 +19,8 @@ import {
   placeChanges,
   resultsCsv,
   resultsHtml,
+  sectionsCsv,
+  sectionsCsvPath,
   type Results,
   type ResultsGap,
   type RevisionNote,
@@ -260,7 +262,9 @@ export async function exportResults(
 
   const { results, gaps } = report(store, juniorInitials === true);
   if (kind === 'csv') {
+    // The summary where the desk chose, and every section's score beside it (#163).
     writeFileSync(picked.filePath, resultsCsv(results), 'utf8');
+    writeFileSync(sectionsCsvPath(picked.filePath), sectionsCsv(results), 'utf8');
   } else {
     const final = inForce(store);
     const note = final ? revisionNote(store, final.revision) : undefined;
@@ -275,6 +279,11 @@ export async function exportResults(
       ...(note && { revisionNote: note }),
       logos: logoUris(store),
       ...(thanks && { thanks }),
+      machines: new Map(
+        store
+          .entries()
+          .flatMap((e): [number, string][] => (e.machine ? [[e.number, e.machine]] : [])),
+      ),
       t: coreT,
       lang: pageLanguage(),
     });

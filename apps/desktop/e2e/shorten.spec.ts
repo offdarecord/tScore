@@ -140,7 +140,7 @@ test('shortening after cards are in asks why, keeps the lap 4 card uncounted, an
   await stubDialog('showSaveDialog', csv);
   await window.getByRole('button', { name: 'Save CSV…' }).click();
   await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(csv);
-  expect(readFileSync(csv, 'utf8')).toContain('Trial 3,Notes,,Called early due to rain.');
+  expect(readFileSync(csv, 'utf8')).toContain('Trial 3,Notes,Called early due to rain.');
 
   // A setup mistake after all: no marker, no note.
   await window.getByRole('button', { name: 'Not a shortened event (setup mistake)' }).click();

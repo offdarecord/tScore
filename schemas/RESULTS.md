@@ -146,5 +146,6 @@ competitive finishers have a position. A consumer can run the same checks or jus
 
 1. Which fields does your site need that aren't here (e.g. state, machine, licence class)?
 2. Do you need a stable id per rider across events? (Not included today, for privacy.)
-3. Should section-by-section scores be optional, for sites that show totals only?
+3. ~~Should section-by-section scores be optional?~~ No: every published entry carries each
+   lap's section scores, and tScore's own PDF and CSV print them (#163).
 4. How should a correction be shown to visitors: replace silently, or show "updated"?

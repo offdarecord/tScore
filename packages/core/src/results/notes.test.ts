@@ -184,7 +184,10 @@ describe('class notes on the PDF and CSV (#165)', () => {
       '<div class="class-note"><strong>Day 1 shortened from 4 laps to 3.</strong> The event was called at the end of lap 3 (weather, Sun 29 Nov, 1:42 pm). Results use laps 1–3 for day 1.<br>2 lap 4 cards handed in before the call are not counted.</div>',
     );
     const html = resultsHtml(results, { gaps, dates: '', footer: '' });
-    expect(html.indexOf('class-note')).toBeLessThan(html.indexOf('<table>'));
+    expect(html.indexOf('<div class="class-note">')).toBeGreaterThan(html.indexOf('<h2>Trial 1'));
+    expect(html.indexOf('<div class="class-note">')).toBeLessThan(
+      html.indexOf('<table class="scores'),
+    );
   });
 
   it("prints the desk's note as typed, escaped, never bold", () => {
@@ -196,7 +199,7 @@ describe('class notes on the PDF and CSV (#165)', () => {
 
   it('puts a Notes line before the class in the CSV', () => {
     const lines = resultsCsv(results).trimEnd().split('\r\n');
-    expect(lines[1]).toMatch(/^Trial 1,Notes,,"Day 1 shortened from 4 laps to 3\. /);
+    expect(lines[1]).toMatch(/^Trial 1,Notes,"Day 1 shortened from 4 laps to 3\. /);
     expect(lines.filter((l) => l.includes(',Notes,'))).toHaveLength(1);
   });
 });

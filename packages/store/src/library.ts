@@ -27,7 +27,7 @@ import {
   type EventSetup,
 } from '@tscore/core';
 import { DamagedFileError, SetupError, StoreError } from './errors.js';
-import { EVENT_FILE, EventStore, type StoreContext } from './event-store.js';
+import { EVENT_FILE, EventStore, type ShortenDecision, type StoreContext } from './event-store.js';
 import { fullSizeCardPhotos, readManagedEvent, type ManagedEvent } from './manage.js';
 import { packEvent, unpackEvent } from './move.js';
 import { copyEventFolder, eventFoldersIn } from './relocate.js';
@@ -576,13 +576,13 @@ export class EventLibrary {
   }
 
   /** Save a changed setup for the open event, and refresh its recent-list entry. */
-  updateSetup(setup: unknown): EventStore {
+  updateSetup(setup: unknown, shorten?: ShortenDecision): EventStore {
     const store = this.#current;
     if (!store)
       throw new StoreError('STORE_NO_EVENT', 'No event is open.', {
         key: 'errors.STORE_NO_EVENT_2',
       });
-    store.updateSetup(setup);
+    store.updateSetup(setup, shorten);
     this.#remember(store);
     return store;
   }

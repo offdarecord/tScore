@@ -8,6 +8,9 @@ const call =
 
 const api: TscoreApi = {
   getAppInfo: call(IPC.appInfo),
+  welcomeState: call(IPC.welcomeState),
+  closeWelcome: call(IPC.closeWelcome),
+  stopTestTrialReminder: call(IPC.stopTestTrialReminder),
   showLogFolder: call(IPC.showLogFolder),
   listSeries: call(IPC.listSeries),
   newSeries: call(IPC.newSeries),
@@ -71,6 +74,7 @@ const api: TscoreApi = {
   exportResults: call(IPC.exportResults),
   openExport: call(IPC.openExport),
   backupStatus: call(IPC.backupStatus),
+  openBackupFolder: call(IPC.openBackupFolder),
   backupNow: call(IPC.backupNow),
   chooseBackupPlace: call(IPC.chooseBackupPlace),
   clearBackupPlace: call(IPC.clearBackupPlace),
@@ -81,6 +85,9 @@ const api: TscoreApi = {
   preEventCheck: call(IPC.preEventCheck),
   markFinal: call(IPC.markFinal),
   reopenResults: call(IPC.reopenResults),
+  setupChanges: call(IPC.setupChanges),
+  setClassNote: call(IPC.setClassNote),
+  setCalledEarly: call(IPC.setCalledEarly),
   liveScores: call(IPC.liveScores),
   logos: call(IPC.logos),
   chooseLogo: call(IPC.chooseLogo),

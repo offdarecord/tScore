@@ -69,10 +69,10 @@ export interface Placed<T> {
  * Sorts and places items. `displayOrder` only orders exact ties (e.g. by rider number); it never
  * changes a placing.
  */
-export function rank<T>(
+export function rank<T, K = RankKey>(
   items: readonly T[],
-  key: (item: T) => RankKey,
-  compare: (a: RankKey, b: RankKey) => number,
+  key: (item: T) => K,
+  compare: (a: K, b: K) => number,
   displayOrder: (a: T, b: T) => number,
 ): Placed<T>[] {
   const sorted = [...items].sort((a, b) => compare(key(a), key(b)) || displayOrder(a, b));

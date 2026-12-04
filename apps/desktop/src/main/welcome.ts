@@ -1,0 +1,78 @@
+/**
+ * The first-run welcome and the test-trial reminder (#156): tScore is new, so before a real event
+ * the desk is asked to rehearse with the Test trial kit. Remembered per laptop in welcome.json
+ * (not per update). Automated tests don't see either unless TSCORE_TEST_WELCOME is set, so they
+ * never get in the way of other tests.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { app } from 'electron';
+import log from 'electron-log/main';
+import type { WelcomeState } from '../shared/ipc';
+
+interface Saved {
+  /** The welcome was shown and closed (either button, or Esc). */
+  welcomed?: boolean;
+  /** A Test trial's Check my test trial came back all right on this laptop. */
+  testTrialPassed?: boolean;
+  /** "Don't remind me" on the reminder. */
+  noReminder?: boolean;
+}
+
+const file = () => join(app.getPath('userData'), 'welcome.json');
+
+function read(): Saved {
+  try {
+    const data = JSON.parse(readFileSync(file(), 'utf8')) as Record<string, unknown>;
+    return {
+      ...(data['welcomed'] === true && { welcomed: true }),
+      ...(data['testTrialPassed'] === true && { testTrialPassed: true }),
+      ...(data['noReminder'] === true && { noReminder: true }),
+    };
+  } catch {
+    return {};
+  }
+}
+
+function save(change: Saved): void {
+  try {
+    writeFileSync(file(), JSON.stringify({ ...read(), ...change }));
+  } catch (err) {
+    log.warn('welcome: could not save welcome.json', err);
+  }
+}
+
+/** An automated test run (its own throwaway settings), which doesn't ask for the welcome. */
+function quietTest(): boolean {
+  if (app.isPackaged) return false;
+  return Boolean(process.env['TSCORE_TEST_USER_DATA']) && !process.env['TSCORE_TEST_WELCOME'];
+}
+
+/**
+ * What to show. `hasEvents`: this laptop already has events, so tScore was in use before the
+ * welcome existed (an update), and the welcome isn't shown.
+ */
+export function welcomeState(hasEvents: () => boolean): WelcomeState {
+  if (quietTest()) return { welcome: false, remindTestTrial: false };
+  const saved = read();
+  return {
+    welcome: !saved.welcomed && !hasEvents(),
+    remindTestTrial: !saved.testTrialPassed && !saved.noReminder,
+  };
+}
+
+export function closeWelcome(): void {
+  save({ welcomed: true });
+  log.info('welcome closed');
+}
+
+export function stopTestTrialReminder(): void {
+  save({ noReminder: true });
+  log.info('test trial reminder turned off');
+}
+
+/** Check my test trial came back all right: no more reminders. */
+export function testTrialPassed(): void {
+  save({ testTrialPassed: true, welcomed: true });
+  log.info('test trial passed on this laptop');
+}

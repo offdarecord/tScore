@@ -55,6 +55,8 @@ interface Scored {
   readonly key: RankKey;
   /** Every card in and every score decided, for every lap this class rides. */
   readonly complete: boolean;
+  /** Laps with a card in, over every day this class rides. */
+  readonly lapsIn: number;
 }
 
 const cardKey = (number: number, day: number, lap: number) => `${number}:${day}:${lap}`;
@@ -75,6 +77,10 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
     input.scoring.tieBreaks.filter((t) => t !== 'total'),
     input.scoring.direction,
   );
+  // Riders with a card missing (provisional results only) are ranked by laps in first, more
+  // laps ahead, then on what's in so far (#161): a rider with 1 lap in for 5 doesn't lead one
+  // with 4 laps in for 10.
+  const compareProvisional = (a: Scored, b: Scored) => b.lapsIn - a.lapsIn || compare(a.key, b.key);
   const scoreValues = new Set(input.scoring.scoreValues);
   const juniors = new Set(options.privacy?.juniorSurnameInitialClasses ?? []);
   const cards = new Map<string, CardInput>();
@@ -126,20 +132,34 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
     // Display order, matching club results (checked against past events' scoring workbooks and
     // published results). For each competition status in turn (competitive, No award, Non-competitive):
     //   1. riders still in with every card in, ranked by the full tie-breaks;
-    //   2. riders still in with a card missing or a score undecided (provisional results only),
-    //      ranked the same way on what's in so far;
-    //   3. DNF riders, ranked by the tie-breaks without the total (most cleans first), since
+    //   2. riders still in with some cards in but a card missing or a score undecided
+    //      (provisional results only), ranked by laps in (more first), then by the full
+    //      tie-breaks on what's in so far (#161);
+    //   3. riders still in with no card in yet (provisional only): no place, by number (#161);
+    //   4. DNF riders, ranked by the tie-breaks without the total (most cleans first), since
     //      they didn't ride every lap;
-    //   4. DNS riders, by number.
+    //   5. DNS riders, by number.
     const out: Entry[] = [];
+    const noPlace = { position: null, rankInCompetitionStatus: null, tied: false };
     for (const competitionStatus of competitionStatuses) {
       let placed = 0;
-      for (const complete of [true, false]) {
-        const group = inCompetitionStatus(
-          competitionStatus,
-          (s) => s.entry.status === 'riding' && s.complete === complete,
-        );
-        const ranked = rank(group, (s) => s.key, compare, byNumber);
+      const riding = (f: (s: Scored) => boolean) =>
+        inCompetitionStatus(competitionStatus, (s) => s.entry.status === 'riding' && f(s));
+      const groups = [
+        rank(
+          riding((s) => s.complete),
+          (s) => s.key,
+          compare,
+          byNumber,
+        ),
+        rank(
+          riding((s) => !s.complete && s.lapsIn > 0),
+          (s) => s,
+          compareProvisional,
+          byNumber,
+        ),
+      ];
+      for (const ranked of groups) {
         for (const p of ranked) {
           const place = placed + p.place;
           out.push(
@@ -152,11 +172,12 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
         }
         placed += ranked.length;
       }
+      for (const s of riding((x) => !x.complete && x.lapsIn === 0).sort(byNumber)) {
+        out.push(entryOut(s, cls, noPlace));
+      }
       const dnf = inCompetitionStatus(competitionStatus, (s) => s.entry.status === 'dnf');
       for (const p of rank(dnf, (s) => s.key, compareDnf, byNumber)) {
-        out.push(
-          entryOut(p.item, cls, { position: null, rankInCompetitionStatus: null, tied: false }),
-        );
+        out.push(entryOut(p.item, cls, noPlace));
       }
       members
         .filter((e) => e.competitionStatus === competitionStatus && e.status === 'dns')
@@ -258,6 +279,7 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
       counts,
       key: { total, counts, rideOff: entry.rideOff?.[cls.name] },
       complete: gaps.length === gapsBefore,
+      lapsIn: entryDays.reduce((n, d) => n + d.laps.filter((l) => l.sections !== null).length, 0),
     };
   }
 

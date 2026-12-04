@@ -19,6 +19,7 @@ export {
   sectionsCsvPath,
   SKIPPED,
   lapTotal,
+  noCardYet,
   ordinal,
   penaltyPoints,
   placeLabels,

@@ -23,6 +23,11 @@ Within each class:
 4. Riders still level after all of that share the place. Recording a ride-off comes in a later
    version.
 
+While results are provisional, riders with every card in come first. Riders with some cards in
+follow, ranked by laps in (more laps ahead), then by total and the same tie-breaks. Riders with
+no card in yet take no place: they're listed by number after everyone with scores, marked
+**No card in yet**. Then DNF and DNS riders.
+
 A rider in a second class appears in both, marked "Also in".
 
 ## Saving results to share

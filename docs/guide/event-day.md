@@ -173,8 +173,10 @@ Which cards are in, for every rider and lap, updated as cards are saved and ever
 ## Still on course
 
 Who is still out, to close the event down safely. A rider is on course from the start until
-their final lap card is in, or they're marked DNF or DNS. It's worked out only from the cards
-in and those marks.
+every lap's card for the day is in, or they're marked DNF or DNS. Cards can come in any order:
+a rider whose last lap is in but who has an earlier lap missing stays on course, and the
+missing lap is the one watched for overdue. It's worked out only from the cards in and those
+marks.
 
 - Riders still on course are listed first, with their last card in and how long since.
 - When **Everyone is accounted for**, choose **Close the event: check and mark results final**

@@ -40,11 +40,13 @@ by hand**, with its photo, and Progress shows it as in but not scored. If the la
 either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
 this way and then scanned again and read replaces the item.
 
-Each scorecard design has a card profile. The regional card's profile is **trusted**, so clear
-cards save by themselves as above. A card type that is new to tScore starts as **assisted**:
+Each scorecard design has a card profile. The VIC 16 sections card's profile is **trusted**
+(**Saves clear cards automatically**), so clear cards save by themselves as above. A card type
+that is new to tScore starts as **assisted** (**You confirm every card, even clear ones**):
 tScore shows its reading of every card, and a person checks it against the card and presses
-**Enter** to save it (or **Esc** to read it again). No card of an assisted type is ever saved
-by itself.
+**Save this reading** (Enter) to save it (or **Esc** to read it again). No card of an assisted
+type is ever saved by itself. [What happens when a card is read](card-types.md#what-happens-when-a-card-is-read)
+sets it out in a table.
 
 tScore compares each box with how the card looks blank, so the printed number is never taken
 for a mark. That lets it read cards marked with a pen poked through the number, or ink over
@@ -163,6 +165,26 @@ the row is tinted, with a bar down its left edge and the status in a badge. **Am
 finish; **slate** is Did not start. Above the rider list, Riders counts them, e.g. "2 did not
 start, 1 did not finish."
 
+## Calling an event early
+
+If the clerk of the course ends the trial early (bad weather, an incident), lower the laps for
+the classes affected in **Event setup** and save. The scoring desk has the final say: results use
+only the laps Event setup says.
+
+- If cards are already in for the laps you take away, tScore names the riders and asks first.
+  Those cards are **kept but not counted**, with their photos, for protests and the clerk. Manual
+  entry lists them as "Not counted: lap cancelled". Set the laps back and they count again.
+- Once a class has a card in for that day, tScore also asks **why the laps are changing**:
+  - **The event was called early**: the results PDF says "(shortened from 4)" in the class
+    heading, with a note under it. Add a reason (e.g. "weather") if you like; it goes in the note.
+  - **Fixing a setup mistake**: the results read as if the new laps had always been set.
+- A card scanned for a cancelled lap isn't saved: the desk is told the lap was cancelled. Keep the
+  paper card for the clerk.
+- Taking a whole day away works the same way: that day's cards are kept but not counted.
+
+You can change the note, or switch between "called early" and "setup mistake", on
+[Results](results.md#notes-on-the-results). Every change is in the event log.
+
 ## Progress
 
 Which cards are in, for every rider and lap, updated as cards are saved and every 30 seconds.
@@ -176,8 +198,10 @@ Which cards are in, for every rider and lap, updated as cards are saved and ever
 ## Still on course
 
 Who is still out, to close the event down safely. A rider is on course from the start until
-their final lap card is in, or they're marked DNF or DNS. It's worked out only from the cards
-in and those marks.
+every lap's card for the day is in, or they're marked DNF or DNS. Cards can come in any order:
+a rider whose last lap is in but who has an earlier lap missing stays on course, and the
+missing lap is the one watched for overdue. It's worked out only from the cards in and those
+marks.
 
 - Riders still on course are listed first, with their last card in and how long since.
 - When **Everyone is accounted for**, choose **Close the event: check and mark results final**

@@ -1,6 +1,6 @@
-import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { launchApp, type Launched } from './app';
 
@@ -112,14 +112,27 @@ test('an event saved for another laptop opens there with its riders, as a new fo
 
   const file = join(mkdtempSync(join(tmpdir(), 'tscore-usb-')), 'Example.tscore');
   await run.app.evaluate(({ dialog }, saveTo) => {
-    dialog.showSaveDialog = (() =>
-      Promise.resolve({ canceled: false, filePath: saveTo })) as typeof dialog.showSaveDialog;
+    dialog.showSaveDialog = ((...args: unknown[]) => {
+      const options = args.at(-1) as { defaultPath?: string };
+      (globalThis as { suggested?: string }).suggested = options.defaultPath ?? '';
+      return Promise.resolve({ canceled: false, filePath: saveTo });
+    }) as typeof dialog.showSaveDialog;
   }, file);
   await nav().getByRole('button', { name: 'Event setup' }).click();
   const card = window.getByRole('region', { name: 'Saving and backup' });
-  await card.getByRole('button', { name: 'Save a copy for another laptop…' }).click();
+  await expect(card.getByRole('heading', { name: 'Share or move this event' })).toBeVisible();
+  await card.getByRole('button', { name: 'Save the event as one file…' }).click();
   await expect(card.getByRole('status')).toContainText(`Saved and checked: ${file}`);
   expect(existsSync(file)).toBe(true);
+  // The suggested name has the date, code and event name, to be recognisable in an email.
+  const suggested = await run.app.evaluate(
+    () => (globalThis as { suggested?: string }).suggested ?? '',
+  );
+  expect(basename(suggested)).toBe('2027-02-06 ECT Example Club Trial.tscore');
+  // The event folder says how to share it, rather than copying its working files.
+  expect(readFileSync(join(run.eventsDir, '2027-02-06 ECT', 'README.txt'), 'utf8')).toContain(
+    'Share or move this event',
+  );
 
   // "The other laptop": a fresh copy of tScore with its own folders.
   await run.app.close();
@@ -129,4 +142,38 @@ test('an event saved for another laptop opens there with its riders, as a new fo
   await window.getByRole('button', { name: 'Open event file…' }).click();
   await expect(nav().getByRole('button', { name: /Riders/ })).toHaveText('Riders1');
   expect(readdirSync(run.eventsDir)).toEqual(['2027-02-06 ECT']);
+});
+
+test('Open folder opens the event folder and its backups, and says when a folder has gone', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const folder = join(run.eventsDir, '2027-02-06 ECT');
+  await run.app.evaluate(({ shell }) => {
+    const g = globalThis as { opened?: string[] };
+    g.opened = [];
+    shell.showItemInFolder = ((path: string) => {
+      g.opened?.push(path);
+    }) as typeof shell.showItemInFolder;
+    shell.openPath = ((path: string) => {
+      g.opened?.push(path);
+      return Promise.resolve('');
+    }) as typeof shell.openPath;
+  });
+  const opened = () => run.app.evaluate(() => (globalThis as { opened?: string[] }).opened ?? []);
+
+  const card = window.getByRole('region', { name: 'Saving and backup' });
+  await card.getByRole('button', { name: 'Open folder: the event' }).click();
+  await expect.poll(opened).toEqual([join(folder, 'event.sqlite')]);
+
+  await card.getByRole('button', { name: 'Back up now' }).click();
+  await card.getByRole('button', { name: 'Open folder: Automatic backups' }).click();
+  await expect.poll(opened).toEqual([join(folder, 'event.sqlite'), join(folder, 'backups')]);
+
+  // The backups folder deleted outside tScore: a message, not silence.
+  rmSync(join(folder, 'backups'), { recursive: true, force: true });
+  await card.getByRole('button', { name: 'Open folder: Automatic backups' }).click();
+  await expect(card.getByRole('alert')).toContainText("isn't there any more");
+  expect(await opened()).toHaveLength(2);
 });

@@ -7,7 +7,7 @@ is recorded in [ADR 0013](../adr/0013-trials-result-protocol.md).
 <!-- protocol-watch: the workflow compares this sha with upstream main. Update it after re-checking the mapping. -->
 
 - **Checked against:** `trials-result/0.1`, upstream commit `86d3900` (21 Nov 2026)
-- **Status:** mapping only; the exporter isn't built yet
+- **Status:** the exporter isn't built yet; the **importer** is (#146, see below)
 
 ## Refreshing this mapping
 
@@ -88,3 +88,36 @@ When upstream changes, the weekly `protocol-watch` workflow opens an issue. To c
 3. There's no way to say a missed lap was scored as the maximum rather than DNF (another club
    practice).
 4. The repository has no licence yet, so others can't safely reuse the schema.
+
+## Importing results files
+
+`importResultsFile` in `packages/core/src/trp/` reads a `trials-result/0.x` file as a tScore event
+(**Import a results file…** on the start screen). It uses the same mapping in reverse, plus:
+
+- **Days and laps:** `day` parts are days; `lap` (or `loop`) parts under them are laps,
+  numbered within the day for each class (a lap part's `classes` limits who rides it).
+- **Sections per lap:** from each lap's grid length. A section left `null` by every finisher of a
+  class from one lap on (a cancelled section) becomes a skipped section from that lap.
+- **Status:** `dns` and `withdrawn` → DNS; `dnf`, `retired` → DNF; any other non-classified
+  status (over time, excluded …) → DNF, with a note.
+- **Non-competitive riders with no grids:** their scores are rebuilt from `counts`, lowest first,
+  as the golden fixtures do; only counts are ever published.
+- **Penalties:** the event total's `penalties` (or lap and day totals' when the event total has
+  none) and `time_marks`. Reasons are matched to tScore's from their words.
+- **Tie-breaks:** the table above in reverse; `most-of-each-value` becomes `most_N` for each value
+  but the highest; a row's `tie_break` with `rule: "ride-off"` becomes the ride-off position.
+- **Published places** (class `classifications`, or the event total's `rank`) are kept to compare
+  with tScore's own places after import.
+
+Refused, with every problem listed: files with only placings, totals or lap totals; timed or
+award-standard events; teams; more than two classes per entry; parts other than days and laps
+holding scores; grids not one value per section; more sections a lap than tScore's largest card
+(16); a section dropped and then ridden again; a finisher with a section unscored; scores that
+aren't whole numbers from 0 to 99.
+
+Left out, with a note: routes and line colours, times, championship points, awards, series,
+other ranked lists, licence ids and PRINs, minders, handicaps and adjustments, attempt detail,
+and penalties in seconds.
+
+Tested with invented files in `fixtures/trp/` (the upstream examples are real riders and the
+repository has no licence, so none are copied).

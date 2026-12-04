@@ -6,6 +6,7 @@
  */
 import type {
   CardCredit,
+  ClassNote,
   CardProfile,
   EntryList,
   EntryStatus,
@@ -24,6 +25,9 @@ import type {
 
 export const IPC = {
   appInfo: 'app:info',
+  welcomeState: 'welcome:state',
+  closeWelcome: 'welcome:close',
+  stopTestTrialReminder: 'welcome:no-reminder',
   showLogFolder: 'app:show-log-folder',
   listSeries: 'series:list',
   newSeries: 'series:new',
@@ -42,6 +46,7 @@ export const IPC = {
   cardTypeRead: 'card-profiles:card-read',
   trustCardType: 'card-profiles:trust',
   notNowTrust: 'card-profiles:not-now',
+  renameCardType: 'card-profiles:rename',
   saveCardShare: 'card-profiles:share-save',
   emailCardShare: 'card-profiles:share-email',
   showCardShareFile: 'card-profiles:share-show',
@@ -87,15 +92,20 @@ export const IPC = {
   exportResults: 'results:export',
   openExport: 'results:open-export',
   backupStatus: 'backup:status',
+  openBackupFolder: 'backup:open-folder',
   backupNow: 'backup:now',
   chooseBackupPlace: 'backup:choose-place',
   clearBackupPlace: 'backup:clear-place',
   setBackupPhotos: 'backup:photos',
   restoreFromBackup: 'backup:restore',
+  importResultsFile: 'events:import-results-file',
   saveForMove: 'event:save-for-move',
   preEventCheck: 'check:pre-event',
   markFinal: 'results:mark-final',
   reopenResults: 'results:reopen',
+  setupChanges: 'event:setup-changes',
+  setClassNote: 'results:class-note',
+  setCalledEarly: 'results:called-early',
   liveScores: 'live:scores',
   logos: 'logos:list',
   chooseLogo: 'logos:choose',
@@ -272,6 +282,9 @@ export interface BackupStatus {
   readonly documentsCopyPhotos?: boolean;
 }
 
+/** The backup places Event setup can open: automatic backups, the second copy, Documents. */
+export type BackupFolder = 'backups' | 'second' | 'documents';
+
 /** A service that keeps a folder in the cloud. */
 export type SyncService = 'onedrive' | 'dropbox' | 'googleDrive' | 'icloud';
 
@@ -324,6 +337,34 @@ export interface ResultsView {
   readonly nextRevision: number;
   /** While reopened: the places that would change from the last final revision. */
   readonly changes?: readonly string[];
+  /** Each class's note on the results, and whether it was called early (#164, #165). */
+  readonly notes: readonly ClassNote[];
+}
+
+/** A class and day whose laps a new setup lowers (#164). */
+export interface LapChangeInfo {
+  readonly className: string;
+  readonly day: number;
+  readonly fromLaps: number;
+  /** 0 when the class no longer rides that day. */
+  readonly toLaps: number;
+  /** A card is in for this class on this day already: the desk says why. */
+  readonly cardsIn: boolean;
+  /** Cards for the laps taken away: kept, not counted. */
+  readonly setAside: readonly { readonly number: number; readonly lap: number }[];
+}
+
+/** Why laps are lowered after cards are in (#164). */
+export interface ShortenChoice {
+  readonly calledEarly: boolean;
+  readonly reason?: string;
+}
+
+/** A change to a class's note (#165): text null goes back to tScore's suggested text. */
+export interface ClassNoteUpdate {
+  readonly text?: string | null;
+  readonly basis?: string;
+  readonly marker?: boolean;
 }
 
 /** A series on this laptop, for the list. */
@@ -462,6 +503,14 @@ export interface LogoView {
 export interface LiveWindowState {
   readonly open: boolean;
   readonly secondScreen: boolean;
+}
+
+/** The first-run welcome and the test-trial reminder (#156), for this laptop. */
+export interface WelcomeState {
+  /** Show the welcome (first start on this laptop). */
+  readonly welcome: boolean;
+  /** Remind Event setup of a real event to run a test trial first. */
+  readonly remindTestTrial: boolean;
 }
 
 export interface AppInfo {
@@ -630,6 +679,8 @@ export interface CardRow {
   readonly cardType?: string;
   /** A card the scan desk couldn't read (#207): in, with no score entered yet. */
   readonly unread?: true;
+  /** For a lap cancelled when the event was shortened (#164): kept, not counted. */
+  readonly notCounted?: true;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */
@@ -755,6 +806,17 @@ export interface NewPenalty {
 }
 
 /** A problem to show the desk, in plain words, with its public code (`TS-…`, ADR 0012). */
+/** A results file imported as a past event (#146). */
+export interface ImportedResultsInfo {
+  readonly event: OpenEvent;
+  /** What the file held that tScore left out or changed. */
+  readonly notes: readonly string[];
+  /** Where tScore's places differ from the places the file printed. */
+  readonly differences: readonly string[];
+  /** The results were marked final (every card in). */
+  readonly final: boolean;
+}
+
 export interface AppError {
   readonly code: string;
   readonly message: string;
@@ -768,6 +830,12 @@ export type Outcome<T> =
 
 export interface TscoreApi {
   getAppInfo(): Promise<AppInfo>;
+  /** Whether to show the first-run welcome and the test-trial reminder (#156). */
+  welcomeState(): Promise<WelcomeState>;
+  /** The welcome was closed: never shown again on this laptop. */
+  closeWelcome(): Promise<void>;
+  /** "Don't remind me": the test-trial reminder never shows again on this laptop. */
+  stopTestTrialReminder(): Promise<void>;
   /** Open the folder the log is in (About → Show log folder). */
   showLogFolder(): Promise<void>;
   listSeries(): Promise<Outcome<SeriesSummary[]>>;
@@ -812,6 +880,8 @@ export interface TscoreApi {
   trustCardType(id: string): Promise<Outcome<CardProfileInfo>>;
   /** Not now: the trust run starts over. */
   notNowTrust(id: string): Promise<Outcome<void>>;
+  /** Rename a card type added on this laptop (#153): its name only. */
+  renameCardType(id: string, name: string): Promise<Outcome<CardProfile>>;
   /** Shows the save dialog, then saves the profile as a `.tscore-card` file. */
   saveCardShare(id: string, credit: CardCredit): Promise<Outcome<CardShareSaved | null>>;
   /** Opens the mail app, addressed to the maintainers, saying which saved file to attach. */
@@ -856,12 +926,15 @@ export interface TscoreApi {
   deleteEvents(chosen: { folder: string; code: string }[]): Promise<Outcome<{ deleted: number }>>;
   /** Shows the save dialog, then saves a closed event as one file. `null` if cancelled. */
   saveEventCopy(folder: string): Promise<Outcome<{ file: string; bytes: number } | null>>;
-  showEventFolder(folder: string): Promise<void>;
+  /** Opens one of tScore's own event folders. `false` if it isn't one, or it has gone. */
+  showEventFolder(folder: string): Promise<boolean>;
   keepEvent(folder: string): Promise<Outcome<ManageView>>;
   remindTidyLater(): Promise<Outcome<ManageView>>;
   /** The open event, if any (e.g. after the window reloads). */
   currentEvent(): Promise<OpenEvent | null>;
-  updateSetup(setup: EventSetup): Promise<Outcome<OpenEvent>>;
+  updateSetup(setup: EventSetup, shorten?: ShortenChoice): Promise<Outcome<OpenEvent>>;
+  /** What a new setup would do to laps that already have cards (#164). Saves nothing. */
+  setupChanges(setup: EventSetup): Promise<Outcome<LapChangeInfo[]>>;
   closeEvent(): Promise<void>;
   riders(): Promise<RiderInfo[]>;
   updateRider(number: number, change: RiderChange): Promise<Outcome<RiderInfo[]>>;
@@ -905,6 +978,11 @@ export interface TscoreApi {
   /** Open the file just saved. */
   openExport(): Promise<Outcome<null>>;
   backupStatus(): Promise<Outcome<BackupStatus>>;
+  /**
+   * Opens one of the open event's backup places (only these, never a path from the screen).
+   * `false` if the folder isn't there (moved, deleted or unplugged).
+   */
+  openBackupFolder(which: BackupFolder): Promise<boolean>;
   /** Make a backup now (kept, never pruned). */
   backupNow(): Promise<Outcome<BackupStatus>>;
   /** Shows a folder dialog for the second place. `null` if the desk cancels. */
@@ -925,6 +1003,8 @@ export interface TscoreApi {
   restoreFromBackup(): Promise<
     Outcome<{ readonly event: OpenEvent; readonly from: string } | null>
   >;
+  /** Shows the open dialog for a results file (#146); the new event, or `null` if cancelled. */
+  importResultsFile(): Promise<Outcome<ImportedResultsInfo | null>>;
   /** Freeze the results as the next revision. */
   markFinal(): Promise<Outcome<ResultsView>>;
   logos(): Promise<Outcome<LogoView[]>>;
@@ -940,6 +1020,10 @@ export interface TscoreApi {
   toggleLiveFullScreen(): Promise<void>;
   /** Reopen final results to correct something, saying why. */
   reopenResults(reason: string): Promise<Outcome<ResultsView>>;
+  /** Edit, clear or restore a class's note, or its heading marker (#165). */
+  setClassNote(className: string, change: ClassNoteUpdate): Promise<Outcome<ResultsView>>;
+  /** Switch a shortened class between "called early" and "setup mistake" (#164). */
+  setCalledEarly(className: string, calledEarly: boolean): Promise<Outcome<ResultsView>>;
   labels(request: LabelRequest): Promise<Outcome<LabelsView>>;
   /** Shows the save dialog, then saves the Word document. `null` if the desk cancels. */
   saveLabels(

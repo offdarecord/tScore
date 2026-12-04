@@ -9,7 +9,8 @@
 - **A second copy.** If you choose a USB stick or another drive, every backup is copied there
   too, so a dead or stolen laptop doesn't take the event with it.
 
-You can see all of this in **Saving and backup** on the **Event setup** screen.
+You can see all of this in **Saving and backup** on the **Event setup** screen. **Open folder**
+beside each place opens it in the file manager, for example to find card photos or backups.
 
 ## Choose a second copy
 

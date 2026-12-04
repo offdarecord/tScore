@@ -71,6 +71,7 @@ const api: TscoreApi = {
   exportResults: call(IPC.exportResults),
   openExport: call(IPC.openExport),
   backupStatus: call(IPC.backupStatus),
+  openBackupFolder: call(IPC.openBackupFolder),
   backupNow: call(IPC.backupNow),
   chooseBackupPlace: call(IPC.chooseBackupPlace),
   clearBackupPlace: call(IPC.clearBackupPlace),

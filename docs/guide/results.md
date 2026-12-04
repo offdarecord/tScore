@@ -37,6 +37,17 @@ Files are saved in the event's `exports` folder unless you choose somewhere else
 the one just saved. Provisional results print **PROVISIONAL** at the top with what's missing;
 final ones say **FINAL**.
 
+The PDF shows every section's score. Each rider gets a block, one line per lap (**L1**, **L2**…,
+or **D1 L1**… for a multi-day event), with the lap total in bold and the day's total beside a
+multi-day rider's laps. A clean (0) is grey and a 5 is bold. A section cancelled for the class
+shows "-", with a note under the class, and a lap whose card isn't in yet says **No card in
+yet**. The rider's club and machine are printed under their name; rider numbers aren't. A
+rider's block is never split across two pages, so expect more pages than a totals-only sheet.
+
+**Save CSV…** saves two files: the summary (one row per rider, with lap totals) where you
+choose, and beside it a "… sections.csv" with one row per rider per lap and every section's
+score. Neither has rider numbers.
+
 Tick **Show junior riders' surnames as an initial** to print "Riley M." for riders in junior
 classes. It only changes saved files: results on this laptop always show full names.
 

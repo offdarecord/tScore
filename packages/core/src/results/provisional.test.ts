@@ -232,10 +232,11 @@ describe('provisional ranking (#161)', () => {
     const { results, gaps } = computeResults(input, provisional);
     const csv = resultsCsv(results).trimEnd().split('\r\n');
     // Place blank, status "No card in yet", 4 laps, penalties and total all blank.
-    expect(csv[2]).toBe('Open,,2,Rider 2,,No card in yet,,,,,,,0,0,0,0,0');
-    expect(csv[1]).toMatch(/^Open,1st,1,/);
+    expect(csv[2]).toBe('Open,,Rider 2,,No card in yet,,,,,,,0,0,0,0,0');
+    expect(csv[1]).toMatch(/^Open,1st,Rider 1,/);
     const html = resultsHtml(results, { gaps, dates: '', footer: '' });
-    expect(html).toContain('<td class="n total">No card in yet</td>');
+    expect(html).toContain('No card in yet');
+    expect(html).toContain('<td class="n total" rowspan="4"></td>');
   });
 });
 

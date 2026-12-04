@@ -48,8 +48,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # No `npm run check` here (#240): the tagged commit is the release PR's merge, which already
+      # passed the required CI checks on main.
       - run: npm ci
-      - run: npm run check
       - name: Build the installer
         shell: bash
         run: |

@@ -5,10 +5,13 @@ import log from 'electron-log/main';
 import {
   IPC,
   type AppInfo,
+  type BackupFolder,
+  type ClassNoteUpdate,
   type ExportKind,
   type LabelOffset,
   type LabelRequest,
   type SeriesChange,
+  type CardKey,
   type DecideScores,
   type SaveScan,
 } from '../shared/ipc';
@@ -23,6 +26,7 @@ import { cardSetupHandlers } from './card-setup';
 import { manageHandlers } from './manage';
 import { saveSampleRiderList } from './rider-list-sample';
 import { checkForUpdates, startUpdates, updateStatus } from './updates';
+import { closeWelcome, stopTestTrialReminder, welcomeState } from './welcome';
 
 // Automated tests run the app with its own data folder, so they never touch (or get blocked by)
 // a real copy of tScore open on the same machine. Must happen before anything uses userData.
@@ -85,6 +89,9 @@ let unsaved = false;
 let quitting = false;
 
 function registerIpc(): void {
+  handle(IPC.welcomeState, () => welcomeState(eventHandlers.hasEvents));
+  handle(IPC.closeWelcome, () => closeWelcome());
+  handle(IPC.stopTestTrialReminder, () => stopTestTrialReminder());
   handle(IPC.appInfo, (): AppInfo => ({
     name: app.getName(),
     version: app.getVersion(),
@@ -114,6 +121,9 @@ function registerIpc(): void {
   );
   handle(IPC.trustCardType, (_e, id: unknown) => cardProfileHandlers.trust(id));
   handle(IPC.notNowTrust, (_e, id: unknown) => cardProfileHandlers.notNow(id));
+  handle(IPC.renameCardType, (_e, id: unknown, name: unknown) =>
+    cardProfileHandlers.rename(id, name),
+  );
   handle(IPC.saveCardShare, (e, id: string, credit: unknown) =>
     cardProfileHandlers.save(id, credit, BrowserWindow.fromWebContents(e.sender)),
   );
@@ -184,8 +194,16 @@ function registerIpc(): void {
   handle(IPC.keepEvent, (_e, folder: string) => manageHandlers.keep(folder));
   handle(IPC.remindTidyLater, () => manageHandlers.remindLater());
   handle(IPC.currentEvent, () => eventHandlers.current());
-  handle(IPC.updateSetup, (_e, setup: Parameters<typeof eventHandlers.updateSetup>[0]) =>
-    eventHandlers.updateSetup(setup),
+  handle(
+    IPC.updateSetup,
+    (
+      _e,
+      setup: Parameters<typeof eventHandlers.updateSetup>[0],
+      shorten?: Parameters<typeof eventHandlers.updateSetup>[1],
+    ) => eventHandlers.updateSetup(setup, shorten),
+  );
+  handle(IPC.setupChanges, (_e, setup: Parameters<typeof eventHandlers.setupChanges>[0]) =>
+    eventHandlers.setupChanges(setup),
   );
   handle(IPC.closeEvent, () => eventHandlers.close());
   handle(IPC.riders, () => eventHandlers.riders());
@@ -217,6 +235,7 @@ function registerIpc(): void {
   handle(IPC.reviewQueue, () => eventHandlers.reviewQueue());
   handle(IPC.cardImage, (_e, path: string) => eventHandlers.cardImage(path));
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));
+  handle(IPC.discardCard, (_e, c: CardKey) => eventHandlers.discardCard(c));
   handle(IPC.addPenalty, (_e, penalty: Parameters<typeof eventHandlers.addPenalty>[0]) =>
     eventHandlers.addPenalty(penalty),
   );
@@ -227,6 +246,7 @@ function registerIpc(): void {
   );
   handle(IPC.openExport, () => eventHandlers.openExport());
   handle(IPC.backupStatus, () => eventHandlers.backupStatus());
+  handle(IPC.openBackupFolder, (_e, which: BackupFolder) => eventHandlers.openBackupFolder(which));
   handle(IPC.backupNow, () => eventHandlers.backupNow());
   handle(IPC.chooseBackupPlace, (e) =>
     eventHandlers.chooseBackupPlace(BrowserWindow.fromWebContents(e.sender)),
@@ -237,11 +257,20 @@ function registerIpc(): void {
   handle(IPC.restoreFromBackup, (e) =>
     eventHandlers.restoreFromBackup(BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.importResultsFile, (e) =>
+    eventHandlers.importResultsFile(BrowserWindow.fromWebContents(e.sender)),
+  );
   handle(IPC.saveForMove, (e) =>
     eventHandlers.saveForMove(BrowserWindow.fromWebContents(e.sender)),
   );
   handle(IPC.markFinal, () => eventHandlers.markFinal());
   handle(IPC.reopenResults, (_e, reason: string) => eventHandlers.reopenResults(reason));
+  handle(IPC.setClassNote, (_e, className: string, change: ClassNoteUpdate) =>
+    eventHandlers.setClassNote(className, change),
+  );
+  handle(IPC.setCalledEarly, (_e, className: string, calledEarly: boolean) =>
+    eventHandlers.setCalledEarly(className, calledEarly),
+  );
   handle(IPC.labels, (_e, request: LabelRequest) => eventHandlers.labels(request));
   handle(IPC.saveLabels, (e, request: LabelRequest) =>
     eventHandlers.saveLabels(request, BrowserWindow.fromWebContents(e.sender)),

@@ -1,0 +1,610 @@
+{
+  "protocol": "trials-result/0.1",
+  "document": {
+    "title": "Example State Trials Championship",
+    "status": "official",
+    "detail_level": "sections"
+  },
+  "event": {
+    "name": "Example State Trials Championship",
+    "organiser": "Example State Motorcycling",
+    "venue": "Example Hills",
+    "start_date": "2026-05-02",
+    "end_date": "2026-05-03",
+    "series": [
+      {
+        "name": "Example State Series",
+        "round": "3"
+      }
+    ]
+  },
+  "rule_sets": [
+    {
+      "id": "rs",
+      "basis": "marks-lost",
+      "direction": "low",
+      "section_scale": {
+        "type": "numeric",
+        "values": [0, 1, 2, 3, 5]
+      },
+      "tie_breaks": ["most-cleans", "most-ones", "most-twos", "most-threes"]
+    }
+  ],
+  "parts": [
+    {
+      "id": "d1",
+      "kind": "day",
+      "order": 1,
+      "date": "2026-05-02"
+    },
+    {
+      "id": "d2",
+      "kind": "day",
+      "order": 2,
+      "date": "2026-05-03"
+    },
+    {
+      "id": "d1-l1",
+      "parent": "d1",
+      "kind": "lap",
+      "order": 1
+    },
+    {
+      "id": "d1-l2",
+      "parent": "d1",
+      "kind": "lap",
+      "order": 2
+    },
+    {
+      "id": "d1-l3",
+      "parent": "d1",
+      "kind": "lap",
+      "order": 3,
+      "classes": ["exp"]
+    },
+    {
+      "id": "d2-l1",
+      "parent": "d2",
+      "kind": "lap",
+      "order": 1
+    },
+    {
+      "id": "d2-l2",
+      "parent": "d2",
+      "kind": "lap",
+      "order": 2
+    }
+  ],
+  "classes": [
+    {
+      "id": "exp",
+      "name": "Expert"
+    },
+    {
+      "id": "jun",
+      "name": "Junior Lites"
+    },
+    {
+      "id": "sc",
+      "name": "Sidecar"
+    }
+  ],
+  "entries": [
+    {
+      "id": "x1",
+      "number": 1,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Kai",
+              "family": "Sample",
+              "as_printed": "Kai SAMPLE"
+            },
+            "club": "Northern Example MCC"
+          }
+        }
+      ],
+      "classes": ["exp"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "d1-l1",
+          "values": [0, 1, 0, 2, 0]
+        },
+        {
+          "part": "d1-l2",
+          "values": [0, 0, 1, 0, 0]
+        },
+        {
+          "part": "d1-l3",
+          "values": [1, 0, 0, 0, 0]
+        },
+        {
+          "part": "d2-l1",
+          "values": [0, 0, 3, 0]
+        },
+        {
+          "part": "d2-l2",
+          "values": [0, 1, 0, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "d1-l1",
+          "total": 3
+        },
+        {
+          "part": "d1-l2",
+          "total": 1
+        },
+        {
+          "part": "d1-l3",
+          "total": 1
+        },
+        {
+          "part": "d2-l1",
+          "total": 3
+        },
+        {
+          "part": "d2-l2",
+          "total": 1
+        },
+        {
+          "part": null,
+          "observation": 9,
+          "total": 9,
+          "unit": "marks",
+          "counts": {
+            "0": 17,
+            "1": 4,
+            "2": 1,
+            "3": 1,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 2,
+          "points": 17
+        }
+      ]
+    },
+    {
+      "id": "x2",
+      "number": 2,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Lee",
+              "family": "Example",
+              "as_printed": "Lee EXAMPLE"
+            },
+            "club": "Southern Example MCC"
+          }
+        }
+      ],
+      "classes": ["exp"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "d1-l1",
+          "values": [0, 0, 0, 0, 0]
+        },
+        {
+          "part": "d1-l2",
+          "values": [0, 2, 0, 0, 0]
+        },
+        {
+          "part": "d1-l3",
+          "values": [0, 0, 0, 1, 0]
+        },
+        {
+          "part": "d2-l1",
+          "values": [0, 0, 0, 0]
+        },
+        {
+          "part": "d2-l2",
+          "values": [1, 0, 0, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "d1-l1",
+          "total": 0
+        },
+        {
+          "part": "d1-l2",
+          "total": 2
+        },
+        {
+          "part": "d1-l3",
+          "total": 1
+        },
+        {
+          "part": "d2-l1",
+          "total": 0
+        },
+        {
+          "part": "d2-l2",
+          "total": 1
+        },
+        {
+          "part": null,
+          "observation": 4,
+          "penalties": [
+            {
+              "value": 5,
+              "unit": "marks",
+              "reason": "Late start",
+              "code": "late"
+            }
+          ],
+          "total": 9,
+          "unit": "marks",
+          "counts": {
+            "0": 20,
+            "1": 2,
+            "2": 1,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 1,
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "x3",
+      "number": 3,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Morgan",
+              "family": "Placeholder",
+              "as_printed": "Morgan PLACEHOLDER"
+            }
+          }
+        }
+      ],
+      "classes": ["exp"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "d1-l1",
+          "values": [5, 5, 3, 2, 1]
+        },
+        {
+          "part": "d1-l2",
+          "values": [3, 5, 5, 5, 5]
+        }
+      ],
+      "totals": [
+        {
+          "part": "d1-l1",
+          "total": 16
+        },
+        {
+          "part": "d1-l2",
+          "total": 23
+        },
+        {
+          "part": null,
+          "total": null,
+          "unit": "marks",
+          "counts": {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 2,
+            "5": 6
+          },
+          "status": "retired"
+        }
+      ]
+    },
+    {
+      "id": "j31",
+      "number": 31,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Noa",
+              "family": "Example",
+              "as_printed": "Noa EXAMPLE"
+            }
+          }
+        }
+      ],
+      "classes": ["jun"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "d1-l1",
+          "values": [1, 1, 0, 0, 0]
+        },
+        {
+          "part": "d1-l2",
+          "values": [0, 0, 0, 0, 1]
+        },
+        {
+          "part": "d2-l1",
+          "values": [0, 2, 0, 0]
+        },
+        {
+          "part": "d2-l2",
+          "values": [0, 0, 0, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "d1-l1",
+          "total": 2
+        },
+        {
+          "part": "d1-l2",
+          "total": 1
+        },
+        {
+          "part": "d2-l1",
+          "total": 2
+        },
+        {
+          "part": "d2-l2",
+          "total": 0
+        },
+        {
+          "part": null,
+          "observation": 5,
+          "total": 5,
+          "unit": "marks",
+          "counts": {
+            "0": 14,
+            "1": 3,
+            "2": 1,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "id": "j32",
+      "number": 32,
+      "kind": "solo",
+      "people": [
+        {
+          "role": "rider",
+          "person": {
+            "name": {
+              "given": "Oak",
+              "family": "Sample",
+              "as_printed": "Oak SAMPLE"
+            }
+          }
+        }
+      ],
+      "classes": ["jun"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "d1-l1",
+          "values": [0, 0, 0, 0, 0]
+        },
+        {
+          "part": "d1-l2",
+          "values": [0, 0, 0, 0, 0]
+        },
+        {
+          "part": "d2-l1",
+          "values": [5, 0, 0, 0]
+        },
+        {
+          "part": "d2-l2",
+          "values": [0, 0, 0, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "d1-l1",
+          "total": 0
+        },
+        {
+          "part": "d1-l2",
+          "total": 0
+        },
+        {
+          "part": "d2-l1",
+          "total": 5
+        },
+        {
+          "part": "d2-l2",
+          "total": 0
+        },
+        {
+          "part": null,
+          "observation": 5,
+          "total": 5,
+          "unit": "marks",
+          "counts": {
+            "0": 17,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "5": 1
+          },
+          "status": "classified",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "id": "s41",
+      "number": 41,
+      "kind": "crew",
+      "people": [
+        {
+          "role": "passenger",
+          "person": {
+            "name": {
+              "given": "Quinn",
+              "family": "Passenger",
+              "as_printed": "Quinn PASSENGER"
+            }
+          }
+        },
+        {
+          "role": "driver",
+          "person": {
+            "name": {
+              "given": "Pat",
+              "family": "Driver",
+              "as_printed": "Pat DRIVER"
+            }
+          }
+        }
+      ],
+      "classes": ["sc"],
+      "standing": {
+        "basis": "competition"
+      },
+      "grids": [
+        {
+          "part": "d1-l1",
+          "values": [0, 1, 0, 0, 0]
+        },
+        {
+          "part": "d1-l2",
+          "values": [0, 0, 0, 2, 0]
+        }
+      ],
+      "totals": [
+        {
+          "part": "d1-l1",
+          "total": 1
+        },
+        {
+          "part": "d1-l2",
+          "total": 2
+        },
+        {
+          "part": null,
+          "observation": 3,
+          "total": 3,
+          "unit": "marks",
+          "counts": {
+            "0": 8,
+            "1": 1,
+            "2": 1,
+            "3": 0,
+            "5": 0
+          },
+          "status": "classified",
+          "rank": 1
+        }
+      ]
+    }
+  ],
+  "classifications": [
+    {
+      "id": "k-exp",
+      "kind": "class",
+      "classes": ["exp"],
+      "rows": [
+        {
+          "entry": "x2",
+          "rank": 1,
+          "value": 9,
+          "unit": "marks",
+          "status": "classified",
+          "tie_break": {
+            "rule": "most-cleans",
+            "label": "20 cleans"
+          }
+        },
+        {
+          "entry": "x1",
+          "rank": 2,
+          "value": 9,
+          "unit": "marks",
+          "status": "classified",
+          "tie_break": {
+            "rule": "most-cleans",
+            "label": "17 cleans"
+          }
+        },
+        {
+          "entry": "x3",
+          "rank": null,
+          "value": null,
+          "unit": "marks",
+          "status": "retired"
+        }
+      ]
+    },
+    {
+      "id": "k-jun",
+      "kind": "class",
+      "classes": ["jun"],
+      "rows": [
+        {
+          "entry": "j32",
+          "rank": 1,
+          "value": 5,
+          "unit": "marks",
+          "status": "classified"
+        },
+        {
+          "entry": "j31",
+          "rank": 2,
+          "value": 5,
+          "unit": "marks",
+          "status": "classified"
+        }
+      ]
+    },
+    {
+      "id": "k-sc",
+      "kind": "class",
+      "classes": ["sc"],
+      "rows": [
+        {
+          "entry": "s41",
+          "rank": 1,
+          "value": 3,
+          "unit": "marks",
+          "status": "classified"
+        }
+      ]
+    },
+    {
+      "id": "k-day1",
+      "kind": "part",
+      "part": "d1",
+      "classes": ["exp"],
+      "rows": []
+    }
+  ]
+}

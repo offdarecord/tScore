@@ -14,13 +14,15 @@ import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import i18next from '../i18n';
 import { cantFindItself, NotSelfFinding } from './NotSelfFinding';
+import { RenameCardDialog } from './RenameCardDialog';
 import { ShareCardDialog } from './ShareCardDialog';
 import { BackButton } from '../BackButton';
 
 /**
  * Card types (issue #108): the scorecards this laptop can read. Built-in ones come with tScore;
- * a club's own card type can be imported from a `.tscore-card` file, and shared with the
- * maintainers so a later release builds it in.
+ * a club's own card type is set up here (from a photo, or taught), or imported from a
+ * `.tscore-card` file, and shared with the maintainers so a later release builds it in. Setting
+ * one up comes before importing (#154): a club is far more likely to set up its own card.
  */
 export function CardTypes({
   onBack,
@@ -36,6 +38,7 @@ export function CardTypes({
   const [error, setError] = useState<AppError | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [sharing, setSharing] = useState<CardProfileInfo | null>(null);
+  const [renaming, setRenaming] = useState<CardProfileInfo | null>(null);
 
   async function refresh() {
     const r = await window.tscore.cardProfiles();
@@ -86,30 +89,10 @@ export function CardTypes({
           {i18next.t('cardTypes.builtIn')}
         </Title>
         <CardTable cards={builtIn} onSetUp={onPhoto} />
-      </section>
-
-      <Paper
-        withBorder
-        radius="md"
-        p="lg"
-        component="section"
-        aria-labelledby="card-types-imported"
-      >
-        <Group justify="space-between" mb="sm">
-          <Title order={3} size="h4" id="card-types-imported">
-            {i18next.t('cardTypes.imported')}
-          </Title>
-          <Button onClick={() => void importFile()}>{i18next.t('cardTypes.import')}</Button>
-        </Group>
-        <Text size="sm" c="dimmed" mb="sm">
-          {i18next.t('cardTypes.importedIntro')}
+        <Text size="sm" c="dimmed" mt="xs" id="card-types-reading-help">
+          {i18next.t('cardTypes.readingHelp')}
         </Text>
-        {list && imported.length === 0 ? (
-          <Text>{i18next.t('cardTypes.noneImported')}</Text>
-        ) : (
-          <CardTable cards={imported} onShare={setSharing} onSetUp={onPhoto} />
-        )}
-      </Paper>
+      </section>
 
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="card-types-photo">
         <Group justify="space-between" mb="sm">
@@ -137,7 +120,48 @@ export function CardTypes({
         </Text>
       </Paper>
 
+      <Paper
+        withBorder
+        radius="md"
+        p="lg"
+        component="section"
+        aria-labelledby="card-types-imported"
+      >
+        <Group justify="space-between" mb="sm">
+          <Title order={3} size="h4" id="card-types-imported">
+            {i18next.t('cardTypes.imported')}
+          </Title>
+          <Button onClick={() => void importFile()}>{i18next.t('cardTypes.import')}</Button>
+        </Group>
+        <Text size="sm" c="dimmed" mb="sm">
+          {i18next.t('cardTypes.importedIntro')}
+        </Text>
+        {list && imported.length === 0 ? (
+          <Text>{i18next.t('cardTypes.noneImported')}</Text>
+        ) : (
+          <CardTable
+            cards={imported}
+            onShare={setSharing}
+            onRename={setRenaming}
+            onSetUp={onPhoto}
+          />
+        )}
+      </Paper>
+
       {sharing && <ShareCardDialog card={sharing} opened onClose={() => setSharing(null)} />}
+      {renaming && list && (
+        <RenameCardDialog
+          card={renaming}
+          known={list}
+          onClose={() => setRenaming(null)}
+          onRenamed={(name) => {
+            setRenaming(null);
+            setError(null);
+            setDone(i18next.t('cardTypes.renamed', { name }));
+            void refresh();
+          }}
+        />
+      )}
     </Stack>
   );
 }
@@ -145,6 +169,8 @@ export function CardTypes({
 function CardTable(props: {
   cards: readonly CardProfileInfo[];
   onShare?: (card: CardProfileInfo) => void;
+  /** Rename a card type added on this laptop (#153). */
+  onRename?: (card: CardProfileInfo) => void;
   /** Set a card type up again from one photo, when the camera can't find it by itself (#204). */
   onSetUp: () => void;
 }) {
@@ -155,7 +181,9 @@ function CardTable(props: {
         <Table.Tr>
           <Table.Th>{i18next.t('cardTypes.name')}</Table.Th>
           <Table.Th>{i18next.t('cardTypes.sections')}</Table.Th>
-          <Table.Th>{i18next.t('cardTypes.reading')}</Table.Th>
+          <Table.Th aria-describedby="card-types-reading-help">
+            {i18next.t('cardTypes.reading')}
+          </Table.Th>
           <Table.Th>{i18next.t('cardTypes.from')}</Table.Th>
           {props.onShare && (
             <Table.Th>
@@ -182,14 +210,26 @@ function CardTable(props: {
             </Table.Td>
             {props.onShare && (
               <Table.Td>
-                <Button
-                  size="xs"
-                  variant="default"
-                  aria-label={i18next.t('cardTypes.shareNamed', { name: profile.name })}
-                  onClick={() => props.onShare?.({ profile, builtIn })}
-                >
-                  {i18next.t('cardTypes.share')}
-                </Button>
+                <Group gap="xs" wrap="nowrap">
+                  {props.onRename && (
+                    <Button
+                      size="xs"
+                      variant="default"
+                      aria-label={i18next.t('cardTypes.renameNamed', { name: profile.name })}
+                      onClick={() => props.onRename?.({ profile, builtIn })}
+                    >
+                      {i18next.t('cardTypes.rename')}
+                    </Button>
+                  )}
+                  <Button
+                    size="xs"
+                    variant="default"
+                    aria-label={i18next.t('cardTypes.shareNamed', { name: profile.name })}
+                    onClick={() => props.onShare?.({ profile, builtIn })}
+                  >
+                    {i18next.t('cardTypes.share')}
+                  </Button>
+                </Group>
               </Table.Td>
             )}
           </Table.Tr>

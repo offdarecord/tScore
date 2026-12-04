@@ -160,6 +160,26 @@ the row is tinted, with a bar down its left edge and the status in a badge. **Am
 finish; **slate** is Did not start. Above the rider list, Riders counts them, e.g. "2 did not
 start, 1 did not finish."
 
+## Calling an event early
+
+If the clerk of the course ends the trial early (bad weather, an incident), lower the laps for
+the classes affected in **Event setup** and save. The scoring desk has the final say: results use
+only the laps Event setup says.
+
+- If cards are already in for the laps you take away, tScore names the riders and asks first.
+  Those cards are **kept but not counted**, with their photos, for protests and the clerk. Manual
+  entry lists them as "Not counted: lap cancelled". Set the laps back and they count again.
+- Once a class has a card in for that day, tScore also asks **why the laps are changing**:
+  - **The event was called early**: the results PDF says "(shortened from 4)" in the class
+    heading, with a note under it. Add a reason (e.g. "weather") if you like; it goes in the note.
+  - **Fixing a setup mistake**: the results read as if the new laps had always been set.
+- A card scanned for a cancelled lap isn't saved: the desk is told the lap was cancelled. Keep the
+  paper card for the clerk.
+- Taking a whole day away works the same way: that day's cards are kept but not counted.
+
+You can change the note, or switch between "called early" and "setup mistake", on
+[Results](results.md#notes-on-the-results). Every change is in the event log.
+
 ## Progress
 
 Which cards are in, for every rider and lap, updated as cards are saved and every 30 seconds.

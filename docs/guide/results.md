@@ -54,6 +54,25 @@ classes. It only changes saved files: results on this laptop always show full na
 The PDF ends with a thank-you to the observers and officials when their names are entered in
 Event setup (see [Sections and officials](before-the-event.md#sections-and-officials)).
 
+## Notes on the results
+
+Each class has a **Note on the results** box above its results. Whatever it says is printed in
+grey under the class heading on the PDF, and on a **Notes** line in the CSV. Leave it empty for no
+note. It isn't shown on the big screen.
+
+When a class was [called early](event-day.md#calling-an-event-early), tScore fills the note in,
+for example "Day 1 shortened from 4 laps to 3. The event was called at the end of lap 3 (weather,
+Sun 29 Nov, 1:42 pm). Results use laps 1–3 for day 1." Until you edit it, it keeps itself up to
+date. Once edited, tScore keeps your wording; if the details change later it tells you, and
+**Use suggested text** brings tScore's wording back.
+
+- Untick **Show "(shortened from 4)" in the heading** to leave the marker off.
+- **Not a shortened event (setup mistake)** takes the marker, the note and the "shortened" details
+  off the results. **Mark as called early** puts them back.
+
+Notes are saved with the event and its backups, and every change is logged. Final results keep
+the note as it was when they were marked final; reopen them to change it.
+
 ## Live scores on a big screen
 
 For a TV or monitor plugged into the desk laptop (HDMI), so riders and spectators can watch the

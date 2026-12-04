@@ -309,8 +309,8 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props
         mode="edit"
         setup={event.setup}
         ridersByClass={event.ridersByClass}
-        onSave={async (setup) => {
-          const r = await window.tscore.updateSetup(setup);
+        onSave={async (setup, shorten) => {
+          const r = await window.tscore.updateSetup(setup, shorten);
           if (r.ok) onChange(r.value);
           return r;
         }}

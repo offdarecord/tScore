@@ -26,11 +26,12 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
-import type { AppError, CardDesk, OpenEvent } from '../../../shared/ipc';
+import type { AppError, CardDesk, CardPhotoView, OpenEvent } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
 import { ReviewCountBadge, useReviewCount } from './ReviewCount';
+import { photoView } from './reviewPhoto';
 import {
   loadDeskReaders,
   readAsAccepted,
@@ -97,6 +98,8 @@ interface Shown {
   readonly type: DeskReader;
   readonly verdict: Verdict;
   readonly image: Blob | null;
+  /** Where the card lies in its photo, for the Review queue (#227). */
+  readonly view?: CardPhotoView | null;
 }
 
 /**
@@ -354,6 +357,7 @@ export function ScanDesk({
         reasons: v.kind === 'review' ? v.reasons : v.scores.map(() => null),
         image,
         cardType: s.type.profile.id,
+        ...(s.view && { view: s.view }),
       });
     } finally {
       saving.current = false;
@@ -535,7 +539,11 @@ export function ScanDesk({
       waitingForLift.current = true;
       got.canvas.toBlob(
         (blob) => {
-          const withImage = { ...shownNow, image: blob };
+          const withImage = {
+            ...shownNow,
+            image: blob,
+            view: photoView(card.pose, type.profile, got.frame),
+          };
           if (v.kind === 'save') void save(withImage);
           else {
             setShown(withImage);

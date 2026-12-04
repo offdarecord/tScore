@@ -133,8 +133,8 @@ home screen shows where. See
 Backups go in the event's `backups` folder, and to a USB stick if you choose one. See
 [Backups and restore](backups.md).
 
-To move an event to another laptop, see
-[Move an event to another laptop](backups.md#move-an-event-to-another-laptop).
+To share an event or move it to another laptop, see
+[Share or move this event](backups.md#share-or-move-this-event).
 
 ## Manage events: tidy up old events
 

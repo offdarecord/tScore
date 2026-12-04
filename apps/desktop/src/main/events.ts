@@ -56,10 +56,13 @@ import type {
   SaveScan,
   DeskRider,
   EntryListFile,
+  BackupFolder,
   BackupStatus,
   PreEventCheck,
+  ClassNoteUpdate,
   CourseView,
   ExportKind,
+  LapChangeInfo,
   LabelOffset,
   NewRider,
   LabelRequest,
@@ -80,6 +83,7 @@ import type {
   RiderChange,
   RiderInfo,
   SaveCard,
+  ShortenChoice,
 } from '../shared/ipc';
 import { backUp, backupStatus, beforeClose, setBackupPhotos, setSecondPlace } from './backups';
 import { preEventCheck } from './check';
@@ -315,7 +319,40 @@ export function closeEvents(): void {
   library?.close();
 }
 
+/**
+ * The name suggested for an event saved as one file (#169): "<date> <code> <event name>.tscore",
+ * recognisable in an email. Characters a file name can't hold are left out.
+ */
+export function oneFileName(date: string | undefined, code: string, name: string): string {
+  const words = [date ?? '', code, name !== code ? name : '']
+    .join(' ')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[. ]+$/, '')
+    .slice(0, 150)
+    .trim();
+  return `${words || 'event'}.${MOVE_EXTENSION}`;
+}
+
+/**
+ * A short README.txt in the event folder (#169), so someone looking there finds out how to share
+ * or move the event properly instead of copying its working files. Written when missing.
+ */
+function writeReadme(store: EventStore): void {
+  const file = join(store.folder, 'README.txt');
+  if (existsSync(file)) return;
+  try {
+    const text = t('backup.readme', { event: store.setup.event.name });
+    writeFileSync(file, process.platform === 'win32' ? text.replace(/\n/g, '\r\n') : text);
+  } catch (err) {
+    log.warn('could not write the event folder README', err);
+  }
+}
+
 function describe(store: EventStore): OpenEvent {
+  writeReadme(store);
   const ridersByClass: Record<string, number> = {};
   const entries = store.entries();
   for (const e of entries)
@@ -442,7 +479,7 @@ export const eventHandlers = {
       title: t('dialog.saveForMove'),
       defaultPath: join(
         app.getPath('documents'),
-        `${date} ${store?.setup.event.code ?? 'event'}.${MOVE_EXTENSION}`.trim(),
+        oneFileName(date, store?.setup.event.code ?? '', store?.setup.event.name ?? ''),
       ),
       filters: [{ name: t('dialog.tscoreEvent'), extensions: [MOVE_EXTENSION] }],
     };
@@ -492,6 +529,21 @@ export const eventHandlers = {
 
   backupStatus(): Outcome<BackupStatus> {
     return attempt('checking backups', () => backupStatus(openStore()));
+  },
+
+  async openBackupFolder(which: BackupFolder): Promise<boolean> {
+    const status = library?.current ? backupStatus(library.current) : null;
+    if (!status) return false;
+    const folder =
+      which === 'backups'
+        ? join(status.folder, 'backups')
+        : which === 'second'
+          ? status.secondPlace
+          : which === 'documents'
+            ? status.documentsCopy
+            : undefined;
+    if (!folder || !existsSync(folder)) return false;
+    return (await shell.openPath(folder)) === '';
   },
 
   backupNow(): Outcome<BackupStatus> {
@@ -604,14 +656,25 @@ export const eventHandlers = {
     return store ? describe(store) : null;
   },
 
-  updateSetup(setup: EventSetup): Outcome<OpenEvent> {
+  updateSetup(setup: EventSetup, shorten?: ShortenChoice): Outcome<OpenEvent> {
     return attempt('saving the event setup', () => {
       checkCardTypes(setup);
-      const store = events().updateSetup(setup);
+      const decision =
+        shorten && typeof shorten === 'object'
+          ? {
+              calledEarly: shorten.calledEarly === true,
+              ...(typeof shorten.reason === 'string' && { reason: shorten.reason.slice(0, 200) }),
+            }
+          : undefined;
+      const store = events().updateSetup(setup, decision);
       log.info('event setup saved', { eventId: store.eventId });
       rememberClubLogo(store);
       return describe(store);
     });
+  },
+
+  setupChanges(setup: EventSetup): Outcome<LapChangeInfo[]> {
+    return attempt('checking the event setup', () => openStore().setupChanges(setup));
   },
 
   close(): void {
@@ -1308,6 +1371,33 @@ export const eventHandlers = {
         eventId: store.eventId,
         revision: store.finalState()?.revision,
       });
+      return resultsView(store);
+    });
+  },
+
+  setClassNote(className: string, change: ClassNoteUpdate): Outcome<ResultsView> {
+    return attempt('saving the note on the results', () => {
+      const store = openStore();
+      if (typeof className !== 'string' || !change || typeof change !== 'object') {
+        throw new StoreError('APP_BAD_REQUEST', 'That note is incomplete.', {
+          key: 'errors.APP_BAD_REQUEST_NOTE',
+        });
+      }
+      store.setClassNote(className, {
+        ...((typeof change.text === 'string' || change.text === null) && { text: change.text }),
+        ...(typeof change.basis === 'string' && { basis: change.basis }),
+        ...(typeof change.marker === 'boolean' && { marker: change.marker }),
+      });
+      log.info('class note changed', { eventId: store.eventId });
+      return resultsView(store);
+    });
+  },
+
+  setCalledEarly(className: string, calledEarly: boolean): Outcome<ResultsView> {
+    return attempt('saving whether the event was called early', () => {
+      const store = openStore();
+      store.setCalledEarly(String(className), calledEarly === true);
+      log.info('called early changed', { eventId: store.eventId, calledEarly });
       return resultsView(store);
     });
   },

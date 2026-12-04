@@ -138,7 +138,7 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     title: "That copy of the event can't be opened",
     meaning:
       "The file saved to move an event to another laptop isn't complete or has been damaged (for example the USB stick was pulled out while it was saving), or it isn't a tScore event file.",
-    fix: 'On the first laptop, choose **Save a copy for another laptop…** again, wait for "Saved and checked", then open the new copy (see [Move an event to another laptop](backups.md#move-an-event-to-another-laptop)).',
+    fix: 'On the first laptop, choose **Save the event as one file…** again, wait for "Saved and checked", then open the new copy (see [Share or move this event](backups.md#share-or-move-this-event)).',
     internal: ['STORE_MOVE_FILE'],
   },
   {
@@ -200,9 +200,9 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
   },
   {
     code: 'TS-SET-003',
-    title: 'Cards already use that lap or section',
+    title: 'Cards already use that section',
     meaning:
-      "A lap or section can't be taken away from a class while a card already in has scores for it.",
+      "A section can't be taken away from a class while a card already in has scores for it. (Laps can be lowered after cards are in: see Calling an event early, in Event day.)",
     fix: 'Check the setup is right. If the card is wrong, correct it on **Manual entry** first, then change the setup.',
     internal: ['STORE_CARD_IN_USE'],
   },
@@ -233,6 +233,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     meaning: 'The results have room for up to 8 sponsor logos.',
     fix: 'Remove one before adding another.',
     internal: ['STORE_LOGO_COUNT'],
+  },
+  {
+    code: 'TS-SET-008',
+    title: 'Say why the laps are changing',
+    meaning:
+      'Cards are already in for laps this change takes away, so tScore needs to know whether the event was called early or the setup was wrong.',
+    fix: 'Save **Event setup** again and answer the question about the laps.',
+    internal: ['STORE_SHORTEN_UNCONFIRMED'],
   },
 
   // Riders
@@ -434,6 +442,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Choose save again. If it happens again, take the picture of the blank card again, or close tScore, open it again and start the card type again.',
     internal: ['APP_BLANK_PICTURE'],
   },
+  {
+    code: 'TS-CARD-013',
+    title: 'That lap was cancelled',
+    meaning:
+      "The event was shortened in **Event setup**, so this lap no longer counts for the rider's class. The card wasn't saved.",
+    fix: 'Keep the paper card for the clerk. If the lap should count, set the laps back in **Event setup**.',
+    internal: ['STORE_LAP_CANCELLED'],
+  },
 
   // Results and penalties
   {
@@ -495,6 +511,13 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
       'A penalty with the reason "Other" needs a note, so the results can say what it was for.',
     fix: 'Type a short note, then add the penalty again.',
     internal: ['APP_PENALTY_NOTE'],
+  },
+  {
+    code: 'TS-RES-009',
+    title: 'That note is too long',
+    meaning: 'A note on the results can be up to 500 characters.',
+    fix: 'Shorten the note, then save it again.',
+    internal: ['STORE_NOTE_TOO_LONG'],
   },
 
   // Card labels

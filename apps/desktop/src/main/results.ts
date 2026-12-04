@@ -13,6 +13,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  classNotes,
   computeResults,
   juniorClassesFromSetup,
   placeChanges,
@@ -22,6 +23,9 @@ import {
   type ResultsGap,
   type RevisionNote,
   thanksFromSetup,
+  withClassNotes,
+  type ClassNote,
+  type EventInput,
 } from '@tscore/core';
 import { StoreError, type EventStore } from '@tscore/store';
 import { app, BrowserWindow, dialog, shell } from 'electron';
@@ -37,10 +41,34 @@ function inForce(store: EventStore) {
   return state && !state.reopened ? state : null;
 }
 
+/** When an event was called early, in the note's words, e.g. "Sun 29 Nov, 1:42 pm". */
+const noteTime = (iso: string) =>
+  new Date(iso)
+    .toLocaleString('en-AU', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    })
+    .replace(/\s?([ap])\.?m\.?$/i, (_, p: string) => ` ${p.toLowerCase()}m`);
+
+/** Each scored class's note on the results (#165), from what the store keeps. */
+export function notesOf(store: EventStore, input: EventInput = store.resultsInput()): ClassNote[] {
+  return classNotes(input, store.shortenings(), store.classNoteEdits(), noteTime, coreT);
+}
+
+/** The results input with class notes and "shortened" marks added (#164, #165). */
+function inputOf(store: EventStore): EventInput {
+  const input = store.resultsInput();
+  return withClassNotes(input, notesOf(store, input));
+}
+
 function report(store: EventStore, juniorInitials: boolean) {
   const setup = store.setup;
   const final = inForce(store);
-  return computeResults(store.resultsInput(), {
+  return computeResults(inputOf(store), {
     generator: { name: 'tScore', version: app.getVersion() },
     generatedAt: final ? final.markedAt : new Date().toISOString(),
     status: final ? 'final' : 'provisional',
@@ -99,6 +127,7 @@ export function resultsView(store: EventStore): ResultsView {
     }),
     nextRevision: next,
     ...(note && { changes: note.changes }),
+    notes: notesOf(store),
   };
 }
 
@@ -140,7 +169,7 @@ export function liveScores(store: EventStore): LiveScores {
 /** Freeze the results as the next revision. Every expected card must be in. */
 export function markFinal(store: EventStore): void {
   const revision = store.nextRevision();
-  const { results, gaps } = computeResults(store.resultsInput(), {
+  const { results, gaps } = computeResults(inputOf(store), {
     generator: { name: 'tScore', version: app.getVersion() },
     generatedAt: new Date().toISOString(),
     status: 'final',

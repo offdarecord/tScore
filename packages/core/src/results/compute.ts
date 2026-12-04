@@ -170,10 +170,21 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
         day: d.day,
         sections: d.sections,
         laps: d.laps,
+        ...(d.shortenedFrom !== undefined && { shortened_from: d.shortenedFrom }),
         ...(d.skipped && d.skipped.length > 0
           ? { skipped: d.skipped.map((s) => ({ section: s.section, from_lap: s.fromLap })) }
           : {}),
       })),
+      ...(cls.note && { note: cls.note.text, note_from_tscore: cls.note.fromTscore }),
+      ...(cls.shortened &&
+        cls.shortened.length > 0 && {
+          shortened: cls.shortened.map((x) => ({
+            day: x.day,
+            planned_laps: x.plannedLaps,
+            laps_counted: x.lapsCounted,
+            cards_not_counted: x.cardsNotCounted,
+          })),
+        }),
       entries: out,
     };
   }

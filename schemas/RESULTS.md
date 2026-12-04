@@ -37,7 +37,10 @@ Results
 │  └─ scoring        { score_values, direction, tie_breaks }
 └─ classes[]         in display order
    ├─ name
-   ├─ days[]         { day, sections, laps, skipped?[] }
+   ├─ days[]         { day, sections, laps, shortened_from?, skipped?[] }
+   ├─ note?          the desk's note on the class, plain text
+   ├─ note_from_tscore?   true when the note is tScore's suggested wording
+   ├─ shortened?[]   { day, planned_laps, laps_counted, cards_not_counted }  called early
    └─ entries[]      in display order (see below)
       ├─ number
       ├─ riders[]    { name, given_name?, family_name? }   two for a sidecar (driver first)
@@ -115,6 +118,17 @@ with every tie-break equal share a placing: `tied_with_previous` is `true` on th
   sum of penalty `points`.
 - `counts` tallies section scores across the whole event. It's what the `most_N` / `fewest_N`
   tie-breaks use.
+
+### Events called early
+
+When the desk calls an event early (bad weather, an incident) and lowers a class's laps,
+results count only the laps set: `days[].laps` is the new lap count. Cards handed in for the
+cancelled laps are kept by the desk but never counted or listed.
+
+- `shortened` (present only while the desk says the event was called early) gives, per day,
+  the laps planned, the laps counted and how many cancelled-lap cards weren't counted.
+- `days[].shortened_from` is set when the heading should read "3 laps (shortened from 4)".
+- `note` is the text printed under the class heading, if any. The desk can edit or remove it.
 
 ### Sidecars and second classes
 

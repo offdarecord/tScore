@@ -109,6 +109,8 @@ describe('the club logo (#111)', () => {
       DROP TABLE logo;
       ALTER TABLE logo_old RENAME TO logo;
       ALTER TABLE card DROP COLUMN card_profile;
+      DROP TABLE class_shortening;
+      DROP TABLE class_note;
       PRAGMA user_version = 7;
     `);
     db.close();

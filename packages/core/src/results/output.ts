@@ -76,7 +76,10 @@ export function classSummary(cls: ClassResults, t: Translate = english): string 
         ? '{{sections}} sections × {{count}} lap'
         : '{{sections}} sections × {{count}} laps',
       { sections: d.sections, count: d.laps },
-    );
+    ) +
+    (d.shortened_from !== undefined
+      ? t('core.shortenedFrom', ' (shortened from {{from}})', { from: d.shortened_from })
+      : '');
   if (cls.days.length === 1 && cls.days[0]) return one(cls.days[0]);
   return cls.days
     .map((d) => t('core.onDay', 'day {{day}}: {{what}}', { day: d.day, what: one(d) }))
@@ -165,6 +168,8 @@ export function resultsCsv(results: Results): string {
   ];
   const rows: (string | number | null)[][] = [head];
   for (const cls of results.classes) {
+    // The class's note (#165), on its own line before its riders.
+    if (cls.note) rows.push([cls.name, 'Notes', null, cls.note]);
     const cols = lapColumns(cls);
     const places = placeLabels(cls.entries);
     cls.entries.forEach((e, i) => {
@@ -390,6 +395,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
       return `
 <section>
   <h2>${esc(cls.name)} <span>${esc(classSummary(cls, t))} · ${esc(t('core.entries', cls.entries.length === 1 ? '{{count}} entry' : '{{count}} entries', { count: cls.entries.length }))}</span></h2>
+  ${classNoteHtml(cls)}
   <table>
     <thead><tr><th>${esc(t('core.headPlace', 'Place'))}</th><th class="num">${esc(t('core.headNumber', 'No.'))}</th><th>${esc(t('core.headRider', 'Rider'))}</th><th>${esc(t('core.headClub', 'Club'))}</th>${cols
       .map((c) => `<th class="n">${esc(c.label)}</th>`)
@@ -432,6 +438,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   .sponsors div { display: flex; flex-wrap: wrap; gap: 8mm; align-items: center; }
   .sponsor-logo { max-height: 14mm; max-width: 40mm; object-fit: contain; }
   tr.muted td { color: #555; }
+  .class-note { color: #444; background: #f2f2f2; padding: 4px 6px; margin: 2px 0 6px; font-size: 8.5pt; }
   .thanks { margin-top: 14px; break-inside: avoid; }
   .thanks ul { margin: 2px 0 6px; padding: 0; list-style: none; columns: 2; column-gap: 10mm; }
   .thanks li { break-inside: avoid; padding: 1px 0; }
@@ -451,6 +458,22 @@ ${sponsorsHtml(opts.logos?.sponsors, t)}
 <footer>${esc(tieBreakWords(results, t))} ${esc(t('core.footnote', 'NA = No award (scored, not placed). NC = Non-competitive (counts only; scores are not published). DNF = did not finish. DNS = did not start.'))}<br>${esc(opts.footer)}</footer>
 ${creditHtml(t)}
 </body></html>`;
+}
+
+/**
+ * The note under a class heading (#165), in grey. tScore's own wording has its first sentence in
+ * bold; the desk's is printed as typed. Plain text only: lines kept, nothing else.
+ */
+export function classNoteHtml(cls: ClassResults): string {
+  const text = cls.note?.trim();
+  if (!text) return '';
+  const lines = (s: string) => esc(s).split('\n').join('<br>');
+  const cut = cls.note_from_tscore ? text.indexOf('. ') : -1;
+  const body =
+    cut > 0
+      ? `<strong>${lines(text.slice(0, cut + 1))}</strong>${lines(text.slice(cut + 1))}`
+      : lines(text);
+  return `<div class="class-note">${body}</div>`;
 }
 
 /**

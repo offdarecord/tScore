@@ -31,6 +31,8 @@ export interface ClassDayInput {
   readonly laps: number;
   /** Sections not scored for this class on this day, from a given lap onwards. */
   readonly skipped?: readonly { readonly section: number; readonly fromLap: number }[];
+  /** The laps planned, when the event was called early and the heading says so (#164). */
+  readonly shortenedFrom?: number;
 }
 
 export interface ClassInput {
@@ -41,6 +43,15 @@ export interface ClassInput {
   readonly scored: boolean;
   /** Only days this class rides (laps > 0). */
   readonly days: readonly ClassDayInput[];
+  /** The note printed under the class heading (#165); `fromTscore` for tScore's own wording. */
+  readonly note?: { readonly text: string; readonly fromTscore: boolean };
+  /** Days called early (#164): laps planned and counted, and cards not counted. */
+  readonly shortened?: readonly {
+    readonly day: number;
+    readonly plannedLaps: number;
+    readonly lapsCounted: number;
+    readonly cardsNotCounted: number;
+  }[];
 }
 
 /** The longest name (each of given and family name), club and machine the desk can type. */

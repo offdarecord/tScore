@@ -7,6 +7,7 @@ export {
 } from './compute.js';
 export { makeComparator, rank, parseTieBreak, type RankKey, type Placed } from './ranking.js';
 export {
+  classNoteHtml,
   classSummary,
   entryName,
   gapWords,
@@ -31,3 +32,13 @@ export {
   juniorClassesFromSetup,
   scoringFromSetup,
 } from './from-setup.js';
+export {
+  CLASS_NOTE_MAX,
+  cardsNotCounted,
+  classNotes,
+  suggestedNote,
+  withClassNotes,
+  type ClassNote,
+  type ClassNoteEdit,
+  type Shortening,
+} from './notes.js';

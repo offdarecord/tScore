@@ -82,7 +82,7 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **That copy of the event can't be opened.** The file saved to move an event to another laptop isn't complete or has been damaged (for example the USB stick was pulled out while it was saving), or it isn't a tScore event file.
 
-**What to do:** On the first laptop, choose **Save a copy for another laptop…** again, wait for "Saved and checked", then open the new copy (see [Move an event to another laptop](backups.md#move-an-event-to-another-laptop)).
+**What to do:** On the first laptop, choose **Save the event as one file…** again, wait for "Saved and checked", then open the new copy (see [Share or move this event](backups.md#share-or-move-this-event)).
 
 ### TS-DB-006
 
@@ -130,7 +130,7 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 ### TS-SET-003
 
-**Cards already use that lap or section.** A lap or section can't be taken away from a class while a card already in has scores for it.
+**Cards already use that section.** A section can't be taken away from a class while a card already in has scores for it. (Laps can be lowered after cards are in: see Calling an event early, in Event day.)
 
 **What to do:** Check the setup is right. If the card is wrong, correct it on **Manual entry** first, then change the setup.
 
@@ -157,6 +157,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 **Too many sponsor logos.** The results have room for up to 8 sponsor logos.
 
 **What to do:** Remove one before adding another.
+
+### TS-SET-008
+
+**Say why the laps are changing.** Cards are already in for laps this change takes away, so tScore needs to know whether the event was called early or the setup was wrong.
+
+**What to do:** Save **Event setup** again and answer the question about the laps.
 
 ## Riders
 
@@ -246,6 +252,18 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** On **Riders**, choose **Import from entry list…** and pick the file again.
 
+### TS-IMP-010
+
+**That isn't a results file.** **Import a results file…** reads results saved in the Trial Result Protocol (a JSON file whose protocol is `trials-result/0.1`). This file isn't one, or couldn't be read.
+
+**What to do:** Choose the results file again. Results sheets saved as PDF or spreadsheets need converting to the protocol first.
+
+### TS-IMP-011
+
+**That results file can't be imported.** The results file holds something tScore can't keep as an event, such as totals without each section's score, timed tests, teams, or a missed section for a finisher. The message lists each problem.
+
+**What to do:** Nothing was saved. If the file can be corrected, correct it and import it again. See [Import a results file](results.md#import-a-results-file).
+
 ## Cards and scores
 
 ### TS-CARD-001
@@ -320,6 +338,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Choose save again. If it happens again, take the picture of the blank card again, or close tScore, open it again and start the card type again.
 
+### TS-CARD-013
+
+**That lap was cancelled.** The event was shortened in **Event setup**, so this lap no longer counts for the rider's class. The card wasn't saved.
+
+**What to do:** Keep the paper card for the clerk. If the lap should count, set the laps back in **Event setup**.
+
 ## Results and penalties
 
 ### TS-RES-001
@@ -369,6 +393,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 **Say what the penalty is for.** A penalty with the reason "Other" needs a note, so the results can say what it was for.
 
 **What to do:** Type a short note, then add the penalty again.
+
+### TS-RES-009
+
+**That note is too long.** A note on the results can be up to 500 characters.
+
+**What to do:** Shorten the note, then save it again.
 
 ## Card labels
 

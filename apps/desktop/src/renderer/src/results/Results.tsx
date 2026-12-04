@@ -35,6 +35,7 @@ import type {
 import { ErrorAlert } from '../ErrorAlert';
 import { LiveScreenButton } from '../live/LiveScreenButton';
 import i18next, { coreT } from '../i18n';
+import { ClassNoteBox } from './ClassNoteBox';
 import { TestTrialCheckButton } from './TestTrialCheck';
 
 type ClassResults = ResultsTypes.ClassResults;
@@ -154,6 +155,18 @@ export function Results({ event }: { readonly event: OpenEvent }) {
               </Tabs.List>
               {classes.map((c, i) => (
                 <Tabs.Panel key={c.name} value={`class-${i}`} pt="sm">
+                  {view.notes
+                    .filter((n) => n.className === c.name)
+                    .map((n) => (
+                      <ClassNoteBox
+                        // A fresh box (and draft) whenever the saved note changes.
+                        key={`${n.className}:${n.text}`}
+                        note={n}
+                        locked={view.final !== undefined && !view.final.reopened}
+                        onChange={setView}
+                        onError={setError}
+                      />
+                    ))}
                   <ClassTable
                     cls={c}
                     scoreValues={view.results.event.scoring.score_values}

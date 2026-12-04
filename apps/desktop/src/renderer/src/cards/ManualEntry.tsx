@@ -602,10 +602,18 @@ export function ManualEntry({
                     <Table.Tr
                       key={`${c.number}-${c.day}-${c.lap}`}
                       {...(isEditing && { bg: 'light-dark(#e3eefa, #1a3049)' })}
+                      {...(c.notCounted && { c: 'dimmed' })}
                     >
                       <Table.Td fw={700}>{c.number}</Table.Td>
                       {multiDay && <Table.Td>{c.day}</Table.Td>}
-                      <Table.Td>{c.lap}</Table.Td>
+                      <Table.Td>
+                        {c.lap}
+                        {c.notCounted && (
+                          <Text span size="xs" c="dimmed" display="block">
+                            {t('manual.notCounted')}
+                          </Text>
+                        )}
+                      </Table.Td>
                       <Table.Td ff="Consolas, monospace" style={{ letterSpacing: '0.08em' }}>
                         {c.scores
                           .map((s) => s ?? '?')

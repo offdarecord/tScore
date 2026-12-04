@@ -22,13 +22,21 @@ import {
 } from '@tscore/core';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import type { AppError, CardProfileInfo, OpenEvent, Outcome } from '../../../shared/ipc';
+import type {
+  AppError,
+  CardProfileInfo,
+  LapChangeInfo,
+  OpenEvent,
+  Outcome,
+  ShortenChoice,
+} from '../../../shared/ipc';
 import { cantFindItself, NotSelfFinding } from '../cards/NotSelfFinding';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import i18next from '../i18n';
 import { useUnsavedChanges } from '../unsaved';
 import { SectionsCard } from './SectionsCard';
+import { needsAsking, ShortenDialog } from './ShortenDialog';
 import {
   MAX_DAYS,
   isJunior,
@@ -50,7 +58,8 @@ interface Props {
   readonly mode: 'new' | 'edit';
   /** Riders already entered, per class (edit mode). */
   readonly ridersByClass?: Readonly<Record<string, number>>;
-  readonly onSave: (setup: EventSetup) => Promise<Outcome<OpenEvent>>;
+  /** `shorten`: why laps are lowered after cards are in, when the desk was asked (#164). */
+  readonly onSave: (setup: EventSetup, shorten?: ShortenChoice) => Promise<Outcome<OpenEvent>>;
   readonly onCancel?: () => void;
   /** Set a card type up again from one photo of a blank card (#186, #204). */
   readonly onSetUpCard?: () => void;
@@ -72,6 +81,11 @@ export function SetupForm({
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<AppError | null>(null);
+  // Lowering laps after cards are in: asked before saving (#164).
+  const [asking, setAsking] = useState<{
+    readonly changes: readonly LapChangeInfo[];
+    readonly done: (choice: ShortenChoice | null) => void;
+  } | null>(null);
   const [savedAt, setSavedAt] = useState<Draft | null>(mode === 'edit' ? draft : null);
   // A new event's form as it first showed: typed into since then, it has unsaved changes (#152).
   const [pristine, setPristine] = useState<Draft>(draft);
@@ -138,7 +152,29 @@ export function SetupForm({
     }
     setSaving(true);
     const next = toSetup(draft, base);
-    const outcome = await onSave(next);
+    let shorten: ShortenChoice | undefined;
+    if (mode === 'edit') {
+      const changes = await window.tscore.setupChanges(next);
+      if (!changes.ok) {
+        setSaving(false);
+        setSaveError(changes.error);
+        summaryRef.current?.focus();
+        return false;
+      }
+      const affected = needsAsking(changes.value);
+      if (affected.length > 0) {
+        const choice = await new Promise<ShortenChoice | null>((done) =>
+          setAsking({ changes: affected, done }),
+        );
+        setAsking(null);
+        if (!choice) {
+          setSaving(false);
+          return false;
+        }
+        shorten = choice;
+      }
+    }
+    const outcome = await onSave(next, shorten);
     setSaving(false);
     if (outcome.ok) {
       setBase(outcome.value.setup);
@@ -157,6 +193,7 @@ export function SetupForm({
 
   return (
     <Stack gap="lg" maw={1200}>
+      {asking && <ShortenDialog changes={asking.changes} onDone={asking.done} />}
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <div>
           <Title order={1} size="h2">

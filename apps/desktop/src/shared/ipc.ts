@@ -53,6 +53,7 @@ export const IPC = {
   copyContactEmail: 'card-profiles:copy-address',
   keepSetupPhoto: 'card-setup:keep',
   saveSetupPhoto: 'card-setup:save',
+  cameraStarted: 'camera:started',
   saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
   createEvent: 'events:create',
@@ -438,6 +439,17 @@ export interface CardShareSaved {
 
 /** How a suggestion left tScore (never sent by tScore itself). */
 /** What the card setup found on one photo (#193), kept in the JSON beside it. */
+/** A camera started at the scan desk or in Teach a card (#237), for the log. */
+export interface CameraStartedInfo {
+  readonly camera: string;
+  /** The picture as it arrives, before tScore turns it. */
+  readonly delivered: { readonly width: number; readonly height: number };
+  /** The camera's whole frame, from its capabilities, or null if it doesn't say. */
+  readonly whole: { readonly width: number; readonly height: number } | null;
+  readonly rotation: number;
+  readonly cropped: boolean;
+}
+
 export interface CardSetupReadingInfo {
   /** `ok`, or the problem's code, such as `NO_ROWS`. */
   readonly result: string;
@@ -905,6 +917,8 @@ export interface TscoreApi {
   keepSetupPhoto(png: Uint8Array, reading: CardSetupReadingInfo): Promise<Outcome<string | null>>;
   /** Shows the save dialog, then saves a kept setup photo's PNG. The path, or `null`. */
   saveSetupPhoto(name: string): Promise<Outcome<string | null>>;
+  /** Logs what a camera delivers when it starts (#237). */
+  cameraStarted(info: CameraStartedInfo): Promise<void>;
   /**
    * Report a problem: shows the save dialog, then saves a zip of the logs and versions, with the
    * card setup photos and the open event's unread scan desk frames (#203) only when

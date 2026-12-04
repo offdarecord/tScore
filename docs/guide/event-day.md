@@ -23,9 +23,17 @@ black mat**.
    again (for example after straightening it).
 5. Lift the card off, and put the next one on.
 
-If the cards keep coming out small in the picture, the Scan desk suggests moving the camera closer
-or zooming in. tScore reads a small card again from the camera's full picture, but a card that
-fills more of the picture reads its holes more surely.
+If the cards keep coming out small in the picture, the Scan desk suggests making them bigger. A
+tall card in a wide picture uses only a narrow strip of it: choose **Rotate**, **90° right** (or
+**90° left**) beside the camera so the card runs along the picture's long side, or lower the camera
+or zoom in. tScore remembers each camera's rotation on this laptop, and uses it in Teach a card too.
+tScore reads a small card again from the camera's full picture, but a card that fills more of the
+picture reads its holes more surely.
+
+Beside the camera, tScore shows the size of picture the camera sends (for example
+**3264 × 2448 · turned 90°**). Use tScore's Rotate rather than the camera's or the computer's own
+rotation setting: Windows' **Video rotation** (Settings, Bluetooth & devices, Cameras) cuts the top
+and bottom off the picture, and tScore warns when it sees that.
 
 A correction punched as every value except the right one is read as that value. tScore never
 guesses: anything unclear goes to a person. A card already in, an unknown rider or a lap the

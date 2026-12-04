@@ -28,6 +28,14 @@ import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type { AppError, CardDesk, CardPhotoView, OpenEvent } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import {
+  CameraDelivered,
+  CameraRotate,
+  CameraView,
+  grabCamera,
+  useCamera,
+  wholeCanvas,
+} from '../camera/camera';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
 import { ReviewCountBadge, useReviewCount } from './ReviewCount';
@@ -65,7 +73,7 @@ let unknownOffered = false;
 
 /** How often a frame is read. */
 const EVERY_MS = 250;
-/** Frames are read at most this wide, which keeps each read well under the interval. */
+/** Frames are read at most this long, which keeps each read well under the interval. */
 const READ_WIDTH = 1280;
 /**
  * Cards read small in the frame this many frames running (about three seconds) suggest moving
@@ -257,37 +265,11 @@ export function ScanDesk({
       .catch(() => setCameras([]));
   }, [event]);
 
-  // Start the camera.
-  useEffect(() => {
-    if (source?.kind !== 'camera') return;
-    let stream: MediaStream | null = null;
-    let stop = false;
-    void navigator.mediaDevices
-      .getUserMedia({
-        video: {
-          deviceId: { exact: source.deviceId },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-        },
-      })
-      .then((s) => {
-        if (stop) {
-          s.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        stream = s;
-        if (video.current) {
-          video.current.srcObject = s;
-          void video.current.play();
-        }
-        setStatus(i18next.t('scan.place'));
-      })
-      .catch(() => setStatus(i18next.t('scan.noCamera')));
-    return () => {
-      stop = true;
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-  }, [source]);
+  // Start the camera, at its whole frame and turned as chosen for it (#237).
+  const cam = useCamera(source?.kind === 'camera' ? source.deviceId : null, cameras, video, {
+    live: () => setStatus(i18next.t('scan.place')),
+    failed: () => setStatus(i18next.t('scan.noCamera')),
+  });
 
   /**
    * The current frame, scaled to READ_WIDTH, and (from a camera with more pixels) a way to cut
@@ -309,37 +291,8 @@ export function ScanDesk({
       ctx.putImageData(new ImageData(new Uint8ClampedArray(p.data), p.width, p.height), 0, 0);
       return { frame: p, canvas };
     }
-    const v = video.current;
-    if (!v || v.readyState < 2 || !v.videoWidth) return null;
-    const scale = Math.min(1, READ_WIDTH / v.videoWidth);
-    canvas.width = Math.round(v.videoWidth * scale);
-    canvas.height = Math.round(v.videoHeight * scale);
-    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-    const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const frame = { width: data.width, height: data.height, data: data.data };
-    if (scale >= 1) return { frame, canvas };
-    const full = (box: FrameBox): RgbaImage | null => {
-      const part = document.createElement('canvas');
-      part.width = Math.round(box.width / scale);
-      part.height = Math.round(box.height / scale);
-      const c = part.getContext('2d', { willReadFrequently: true });
-      if (!c || !part.width || !part.height) return null;
-      c.drawImage(
-        v,
-        box.x / scale,
-        box.y / scale,
-        part.width,
-        part.height,
-        0,
-        0,
-        part.width,
-        part.height,
-      );
-      const d = c.getImageData(0, 0, part.width, part.height);
-      return { width: d.width, height: d.height, data: d.data };
-    };
-    return { frame, canvas, full };
-  }, [source]);
+    return grabCamera(video.current, cam.rotation, READ_WIDTH);
+  }, [source, cam.rotation]);
 
   const save = useCallback(async (s: Shown) => {
     if (s.verdict.kind === 'problem' || saving.current) return;
@@ -455,11 +408,12 @@ export function ScanDesk({
       const label = readLabel(got.frame);
       let full: HTMLCanvasElement | null = null;
       const v = video.current;
-      if (source?.kind === 'camera' && v && v.videoWidth > got.frame.width) {
-        full = document.createElement('canvas');
-        full.width = v.videoWidth;
-        full.height = v.videoHeight;
-        full.getContext('2d')?.drawImage(v, 0, 0);
+      if (
+        source?.kind === 'camera' &&
+        v &&
+        Math.max(v.videoWidth, v.videoHeight) > Math.max(got.frame.width, got.frame.height)
+      ) {
+        full = wholeCanvas(v, cam.rotation);
       }
       const camera =
         source?.kind === 'camera'
@@ -491,7 +445,7 @@ export function ScanDesk({
         else setUnreadable({ jpeg: small });
       })();
     },
-    [source, cameras, event.setup.event.code, sendUnread],
+    [source, cameras, event.setup.event.code, sendUnread, cam.rotation],
   );
 
   /** A card read (found by itself, or from its corners): who it's for, then save or show it. */
@@ -882,6 +836,7 @@ export function ScanDesk({
           ]}
           w={320}
         />
+        {source?.kind === 'camera' && <CameraRotate cam={cam} />}
         <Button variant="default" onClick={() => startPractice(false)}>
           {t('scan.practice')}
         </Button>
@@ -899,6 +854,7 @@ export function ScanDesk({
           </Button>
         )}
       </Group>
+      {source?.kind === 'camera' && <CameraDelivered cam={cam} />}
       <Group align="flex-start" gap="lg" wrap="nowrap">
         {still && (
           <CornerPicker
@@ -923,13 +879,7 @@ export function ScanDesk({
           }}
         >
           {source?.kind === 'camera' && (
-            <video
-              ref={video}
-              muted
-              playsInline
-              aria-label={t('scan.cameraView')}
-              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-            />
+            <CameraView ref={video} rotation={cam.rotation} label={t('scan.cameraView')} />
           )}
           {source?.kind === 'practice' && practiceFrame && (
             <img

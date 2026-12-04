@@ -557,7 +557,7 @@
     "tilted": "Turn the card upright.",
     "tooSmall": "The card is too small in the picture: lower the camera or zoom in.",
     "smallTitle": "The cards are small in the picture",
-    "smallBody": "Move the camera closer or zoom in so the card fills more of the picture. tScore reads them, but a bigger picture reads the holes more surely.",
+    "smallBody": "Make the card fill more of the picture: choose Rotate, 90° right (or left) beside the camera so the card runs along the picture's long side, or lower the camera or zoom in. tScore reads them, but a bigger picture reads the holes more surely.",
     "unsure": "Hold the card still…",
     "reading": "Reading…",
     "noLabel": "No label: find the rider by number or name.",
@@ -1714,6 +1714,17 @@
     "STORE_DAMAGED": "The event file failed its integrity check ({{detail}}). Restore it from a backup.",
     "STORE_MOVE_WHILE_OPEN": "Close the event first, then move the events.",
     "STORE_EVENTS_NOT_MOVED": "The events weren't moved ({{detail}}). Nothing was changed: they're all still in {{from}}."
+  },
+  "camera": {
+    "rotate": "Rotate",
+    "turn0": "No rotation",
+    "turn90": "90° right",
+    "turn180": "Upside down",
+    "turn270": "90° left",
+    "delivered": "{{width}} × {{height}}",
+    "deliveredTurned": "{{width}} × {{height}} · turned {{rotation}}°",
+    "croppedWindows": "Windows is rotating this camera and the picture is being cut off. Set Windows' Video rotation to No rotation (Settings, Bluetooth & devices, Cameras) and use tScore's Rotate instead.",
+    "cropped": "The camera's picture is a different shape from its full frame, so part of it may be cut off. Turn off any rotation in the camera's own settings and use tScore's Rotate instead."
   },
   "photo": {
     "title": "Add a card type from one photo",

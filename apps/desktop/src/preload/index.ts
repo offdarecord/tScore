@@ -36,6 +36,7 @@ const api: TscoreApi = {
   copyContactEmail: call(IPC.copyContactEmail),
   keepSetupPhoto: call(IPC.keepSetupPhoto),
   saveSetupPhoto: call(IPC.saveSetupPhoto),
+  cameraStarted: call(IPC.cameraStarted),
   saveProblemReport: call(IPC.saveProblemReport),
   recentEvents: call(IPC.recentEvents),
   createEvent: call(IPC.createEvent),

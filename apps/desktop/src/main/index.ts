@@ -136,6 +136,23 @@ function registerIpc(): void {
   handle(IPC.saveSetupPhoto, (e, name: unknown) =>
     cardSetupHandlers.saveOne(name, BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.cameraStarted, (_e, info: unknown) => {
+    // What the camera delivers, for the log (#237): numbers and the camera's name only.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const size = (x: unknown) => {
+      const s = (x ?? {}) as Record<string, unknown>;
+      return typeof s['width'] === 'number' && typeof s['height'] === 'number'
+        ? `${s['width']}x${s['height']}`
+        : null;
+    };
+    log.info('camera started', {
+      camera: typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '',
+      delivered: size(i['delivered']),
+      whole: size(i['whole']),
+      rotation: typeof i['rotation'] === 'number' ? i['rotation'] : 0,
+      cropped: i['cropped'] === true,
+    });
+  });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
   );

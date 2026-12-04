@@ -92,7 +92,7 @@ test('a club card type is imported, shared, and imported the same on another lap
   const one = await launch();
   const window = one.window;
   await openCardTypes(window);
-  await expect(window.getByText('Regional card, 16 sections')).toBeVisible();
+  await expect(window.getByText('VIC 16 sections')).toBeVisible();
   await expect(window.getByText('No card types imported on this laptop yet.')).toBeVisible();
   await noAxeViolations(window);
 
@@ -189,4 +189,74 @@ test('a club card type is imported, shared, and imported the same on another lap
   expect(readFileSync(join(two.userData, 'card-profiles', 'example-club-10.blank.png'))).toEqual(
     PNG,
   );
+});
+
+test('Card types lists the ways to add one before imports, and renames a card type (#153, #154)', async () => {
+  const { good } = files();
+  const run = await launch();
+  const window = run.window;
+  await openCardTypes(window);
+  // Built in first, then setting up your own card, then imported ones: on screen and for Tab.
+  const sections = await window
+    .getByRole('heading', { level: 3 })
+    .evaluateAll((hs) => hs.map((h) => h.textContent));
+  expect(sections).toEqual([
+    'Built into tScore',
+    'Add a card type from one photo',
+    'Teach a card',
+    'Imported on this laptop',
+  ]);
+  await window.getByRole('button', { name: 'Add a card type from one photo…' }).focus();
+  await window.keyboard.press('Tab');
+  await expect(window.getByRole('button', { name: 'Teach a card…' })).toBeFocused();
+  await window.keyboard.press('Tab');
+  await expect(window.getByRole('button', { name: 'Import card type…' })).toBeFocused();
+  await expect(window.getByText('Every card is read by the camera.')).toBeVisible();
+  await expect(
+    window
+      .getByRole('row', { name: /VIC 16 sections/ })
+      .getByText('Saves clear cards automatically'),
+  ).toBeVisible();
+
+  await pick(run, good);
+  await window.getByRole('button', { name: 'Import card type…' }).click();
+  const row = window.getByRole('row', { name: /Example club card/ });
+  await expect(row).toContainText('You confirm every card, even clear ones');
+  // Built-in card types have no Rename: their names come with tScore.
+  await expect(
+    window.getByRole('row', { name: /VIC 16 sections/ }).getByRole('button'),
+  ).toHaveCount(0);
+
+  await row.getByRole('button', { name: 'Rename Example club card, 10 sections…' }).click();
+  const dialog = window.getByRole('dialog', { name: 'Rename Example club card, 10 sections' });
+  await expect(dialog).toBeVisible();
+  await window.waitForFunction(() =>
+    [...document.querySelectorAll('.mantine-Modal-content, .mantine-Modal-overlay')].every(
+      (el) => getComputedStyle(el).opacity === '1' || getComputedStyle(el).opacity === '0.6',
+    ),
+  );
+  await noAxeViolations(window);
+  const name = dialog.getByLabel('New name');
+  await name.fill('vic 16 sections');
+  await dialog.getByRole('button', { name: 'Rename' }).click();
+  await expect(dialog.getByText('Another card type on this laptop has this name.')).toBeVisible();
+  await name.fill('Example club, Saturday stock');
+  await dialog.getByRole('button', { name: 'Rename' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(window.getByRole('status')).toContainText(
+    'Renamed to Example club, Saturday stock.',
+  );
+  await expect(window.getByRole('row', { name: /Example club, Saturday stock/ })).toBeVisible();
+  // Only the name changed: the same id, kept in the same file.
+  const kept = JSON.parse(
+    readFileSync(join(run.userData, 'card-profiles', 'example-club-10.json'), 'utf8'),
+  ) as Record<string, unknown>;
+  expect([kept['id'], kept['name']]).toEqual(['example-club-10', 'Example club, Saturday stock']);
+
+  // Event setup lists each card type by its own name.
+  await window.getByRole('button', { name: 'All events', exact: true }).click();
+  await window.getByRole('button', { name: 'New event' }).click();
+  const types = window.getByRole('group', { name: /Card types/ });
+  await expect(types.getByRole('checkbox', { name: 'Example club, Saturday stock' })).toBeChecked();
+  await expect(types.getByRole('checkbox', { name: /^VIC 16 sections/ })).toBeVisible();
 });

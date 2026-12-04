@@ -3,7 +3,14 @@ import type { RgbaImage } from '@tscore/vision';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PHOTO_TYPES, readPhotoFile } from './photoFile';
-import { grabVideo } from './teachPictures';
+import { CameraDelivered, CameraRotate, CameraView, grabCamera, useCamera } from '../camera/camera';
+import { turnedSize } from '../camera/cameraLogic';
+
+/** The camera picture is read at most this long, as before (#107). */
+const READ_SIDE = 1600;
+/** The picture shown is this wide, and at most this tall. */
+const VIEW_WIDTH = 480;
+const VIEW_MAX_HEIGHT = 400;
 
 /** The camera the scan desk last used, so the wizard starts with it too. */
 const CAMERA_KEY = 'tscore.scan.camera';
@@ -57,35 +64,18 @@ export function CardCapture(props: {
       .catch(() => setCameras([]));
   }, []);
 
-  useEffect(() => {
-    if (!camera) return;
-    let stream: MediaStream | null = null;
-    let stop = false;
-    void navigator.mediaDevices
-      .getUserMedia({
-        video: { deviceId: { exact: camera }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-      })
-      .then((s) => {
-        if (stop) {
-          s.getTracks().forEach((tr) => tr.stop());
-          return;
-        }
-        stream = s;
-        if (video.current) {
-          video.current.srcObject = s;
-          void video.current.play();
-        }
-        setLiveFor(camera);
-      })
-      .catch(() => onStatus(t('scan.noCamera')));
-    return () => {
-      stop = true;
-      stream?.getTracks().forEach((tr) => tr.stop());
-    };
-  }, [camera, onStatus, t]);
+  // The camera at its whole frame, turned as chosen for it (#237).
+  const cam = useCamera(camera || null, cameras, video, {
+    live: () => setLiveFor(camera),
+    failed: () => onStatus(t('scan.noCamera')),
+  });
+  const shown = cam.delivered ? turnedSize(cam.delivered, cam.rotation) : null;
+  const viewHeight = shown
+    ? Math.min(VIEW_MAX_HEIGHT, Math.round((VIEW_WIDTH * shown.height) / shown.width))
+    : Math.round((VIEW_WIDTH * 9) / 16);
 
   function take() {
-    const frame = grabVideo(video.current);
+    const frame = grabCamera(video.current, cam.rotation, READ_SIDE)?.frame ?? null;
     const i = cameras.findIndex((c) => c.deviceId === camera);
     const name = cameras[i]?.label || (i >= 0 ? t('scan.cameraN', { n: i + 1 }) : null);
     if (frame) props.onPicture(frame, false, name, false);
@@ -123,6 +113,7 @@ export function CardCapture(props: {
           ]}
           w={280}
         />
+        {camera && <CameraRotate cam={cam} w={150} />}
         <Button onClick={take} disabled={!live}>
           {props.takeLabel}
         </Button>
@@ -144,19 +135,14 @@ export function CardCapture(props: {
           </FileButton>
         )}
       </Group>
+      {camera && <CameraDelivered cam={cam} />}
       {camera && (
         <Paper
           withBorder
           radius="md"
-          style={{ width: 480, overflow: 'hidden', background: '#000' }}
+          style={{ width: VIEW_WIDTH, height: viewHeight, overflow: 'hidden', background: '#000' }}
         >
-          <video
-            ref={video}
-            muted
-            playsInline
-            aria-label={t('scan.cameraView')}
-            style={{ width: '100%', display: 'block' }}
-          />
+          <CameraView ref={video} rotation={cam.rotation} label={t('scan.cameraView')} />
         </Paper>
       )}
     </Stack>

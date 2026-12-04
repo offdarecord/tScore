@@ -17,6 +17,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import type {
   AppError,
   AppInfo,
+  ImportedResultsInfo,
   ManagedEventInfo,
   MoveOffer,
   OpenEvent,
@@ -28,6 +29,7 @@ import type { ManageAction } from './manage/ManageEvents';
 import { formatBytes, oldEvents, totalBytes } from './manage/manageLogic';
 import { MoveEventsDialog } from './manage/MoveEvents';
 import { ErrorAlert } from './ErrorAlert';
+import { ResultsFileImported } from './ResultsFileImported';
 import { UpdateNotice } from './Updates';
 
 interface Props {
@@ -48,6 +50,7 @@ export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }:
   const { t } = useTranslation();
   const [recent, setRecent] = useState<RecentEventInfo[] | null>(null);
   const [error, setError] = useState<AppError | null>(null);
+  const [imported, setImported] = useState<ImportedResultsInfo | null>(null);
 
   const [old, setOld] = useState<ManagedEventInfo[]>([]);
   // Events still in a synced Documents folder: offered once each start, with no event open
@@ -84,6 +87,19 @@ export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }:
     } else if (r.value) onOpened(r.value.event);
   }
 
+  /** A past event's results file becomes a new event (#146); what it left out is shown first. */
+  async function importResults() {
+    const r = await window.tscore.importResultsFile();
+    if (!r.ok) {
+      setError(r.error);
+      refresh();
+    } else if (r.value) {
+      if (r.value.notes.length > 0 || r.value.differences.length > 0 || !r.value.final) {
+        setImported(r.value);
+      } else onOpened(r.value.event);
+    }
+  }
+
   return (
     <Stack gap="xl" maw={1040} mx="auto" py="lg">
       <Group justify="space-between" wrap="wrap">
@@ -95,6 +111,9 @@ export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }:
           </Button>
           <Button variant="default" onClick={() => void restore()}>
             {t('home.restore')}
+          </Button>
+          <Button variant="default" onClick={() => void importResults()}>
+            {t('home.importResults')}
           </Button>
           <Button variant="default" onClick={onSeries}>
             {t('home.series')}
@@ -119,6 +138,10 @@ export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }:
             if (moved) refresh();
           }}
         />
+      )}
+
+      {imported && (
+        <ResultsFileImported imported={imported} onOpen={() => onOpened(imported.event)} />
       )}
 
       {error && (

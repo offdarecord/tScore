@@ -21,6 +21,16 @@ test.afterEach(async () => {
 const nav = () => window.getByRole('navigation', { name: 'Event' });
 
 /** A new event (the usual classes, 10 sections × 4 laps) with three riders, at Manual entry. */
+async function accessible(when: string) {
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map((v) => `${when}: ${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+  ).toEqual([]);
+}
+
 async function eventAtManualEntry() {
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
@@ -83,7 +93,27 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
   // Typing a lap that's already in offers to edit it instead.
   await window.getByLabel('Lap', { exact: true }).selectOption('1');
   await expect(window.getByText('Lap 1 for rider 17 is already in.')).toBeVisible();
+  // The preview shows that card as saved, view only, without pressing Edit (#238).
+  const preview = window.getByRole('region', { name: 'Card preview' });
+  await expect(preview.getByText(/^Saved card: typed \d\d:\d\d$/)).toBeVisible();
+  await expect(preview.getByText('View only')).toBeVisible();
+  await expect(window.getByTestId('card-preview')).toContainText('Lap total12');
+  await expect(scores).toBeDisabled();
+  await expect(scores).toHaveValue('');
+  await accessible('Manual entry showing a saved card');
+  await window.screenshot({ path: test.info().outputPath('saved-card-preview.png') });
+  const scheme = window.getByRole('radiogroup', { name: 'Colour scheme' });
+  await scheme.getByText('Dark', { exact: true }).click();
+  await accessible('Manual entry showing a saved card, in Dark');
+  await window.screenshot({ path: test.info().outputPath('saved-card-preview-dark.png') });
+  await scheme.getByText('Light', { exact: true }).click();
+  // Back to a lap not in yet: the blank draft again.
+  await window.getByLabel('Lap', { exact: true }).selectOption('2');
+  await expect(preview.getByText('View only')).toHaveCount(0);
+  await expect(window.getByTestId('card-preview')).not.toContainText('Lap total12');
+  await window.getByLabel('Lap', { exact: true }).selectOption('1');
   await window.getByRole('button', { name: 'Edit that card instead' }).click();
+  await expect(preview.getByText('View only')).toHaveCount(0);
   await expect(window.getByText(/Editing an earlier card: rider 17, lap 1/)).toBeVisible();
   await scores.fill('0102530015');
   await window.getByRole('button', { name: /Save change/ }).click();

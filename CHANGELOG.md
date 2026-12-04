@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.8.5 (test only, do not merge)
+
 ## [0.8.4](https://github.com/offdarecord/tScore/compare/v0.8.3...v0.8.4) (2026-12-03)
 
 
@@ -220,6 +222,8 @@ The installer isn't signed yet, so Windows may still say **Windows protected you
 * event setup and results file formats (draft) ([#4](https://github.com/offdarecord/tScore/issues/4)) ([2c76371](https://github.com/offdarecord/tScore/commit/2c76371246893823c2a7651367530701d3503aa0))
 
 ## Changelog
+
+## 0.8.5 (test only, do not merge)
 
 All notable changes to tScore are recorded here. This file is maintained by
 [release-please](https://github.com/googleapis/release-please) from pull request titles, then

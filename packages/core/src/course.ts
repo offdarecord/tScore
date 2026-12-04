@@ -5,8 +5,10 @@
  * in), riders marked DNF or DNS, and the day's start time. No "back at the pits" button, no
  * reasons, no notes.
  *
- * - A rider is **on course** from the day's start until their last card of the day is in.
- * - They're **accounted for** when that card is in, or they're marked DNF or DNS.
+ * - A rider is **on course** from the day's start until every lap's card for the day is in.
+ *   Cards can arrive in any order, so a rider whose last lap is in but who has an earlier lap
+ *   missing is still out (#213).
+ * - They're **accounted for** when every card is in, or they're marked DNF or DNS.
  * - They're **overdue** when it's been longer than their class's average lap, plus a margin,
  *   since their last card (or the start). Two cards handed in together mean the rider is
  *   carrying laps, so the next card isn't due for two laps' time. Overdue never marks anyone
@@ -163,10 +165,14 @@ export function courseReport(
     const last = [...list].sort((a, b) => a.at - b.at || a.lap - b.lap).at(-1);
     const total = list.reduce((a, c) => a + (c.total ?? 0), 0);
 
+    // Every lap the rider rides today has a card (cards can arrive in any order).
+    let allIn = laps > 0;
+    for (let lap = 1; lap <= laps; lap++) if (!got.has(lap)) allIn = false;
+
     let state: CourseState;
     if (laps === 0) state = 'not_riding';
     else if (entry.status === 'dns') state = 'dns';
-    else if (got.has(laps)) state = 'in';
+    else if (allIn) state = 'in';
     else if (entry.status === 'dnf') state = 'dnf';
     else if (list.length > 0 || (start !== undefined && now >= start)) state = 'out';
     else state = 'waiting';
@@ -178,7 +184,14 @@ export function courseReport(
     const since = last?.at ?? start;
     const minutesOut = state === 'out' && since !== undefined ? (now - since) / MINUTE : undefined;
     const average = averageLap[className];
-    const nextLap = Math.min(laps, Math.max(0, ...list.map((c) => c.lap)) + 1);
+    // The lap being waited for: the lowest lap without a card.
+    let nextLap = laps;
+    for (let lap = 1; lap <= laps; lap++) {
+      if (!got.has(lap)) {
+        nextLap = lap;
+        break;
+      }
+    }
     const allowance = average === undefined ? undefined : average * Math.max(1, carrying) + margin;
     const overdue =
       state === 'out' && minutesOut !== undefined && allowance !== undefined

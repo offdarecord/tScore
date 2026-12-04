@@ -230,7 +230,9 @@ export function EventMain(props: Props) {
   if (!CARD_PAGES.includes(page.name)) return <EventPageMain {...props} />;
   return (
     <>
+      {/* Keyed by page, so a note about an import stays on the page it was made on (#229). */}
       <MissingCardTypes
+        key={page.name}
         event={event}
         onImported={() => setImported((n) => n + 1)}
         {...(page.name !== 'manual' && { onManualEntry: () => onNavigate({ name: 'manual' }) })}
@@ -315,8 +317,8 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props
         mode="edit"
         setup={event.setup}
         ridersByClass={event.ridersByClass}
-        onSave={async (setup) => {
-          const r = await window.tscore.updateSetup(setup);
+        onSave={async (setup, shorten) => {
+          const r = await window.tscore.updateSetup(setup, shorten);
           if (r.ok) onChange(r.value);
           return r;
         }}

@@ -156,11 +156,13 @@ async function eventWithTaughtCard() {
   await window.getByLabel('Laps for Trial 3').fill('2');
   const types = window.getByRole('group', { name: /Card types/ });
   const taught = types.getByRole('checkbox', { name: 'Example club card' });
-  const regional = types.getByRole('checkbox', { name: /^Regional card/ });
-  // Every card type on this laptop to start with; the taught one is marked as confirmed by a person.
+  const regional = types.getByRole('checkbox', { name: /^VIC 16 sections/ });
+  // VIC 16 sections and every card type added on this laptop to start with; the other built-in
+  // one is offered but not ticked (#241). The taught one is marked as confirmed by a person.
   await expect(taught).toBeChecked();
   await expect(regional).toBeChecked();
-  await expect(types.getByText('You confirm every card')).toBeVisible();
+  await expect(types.getByRole('checkbox', { name: /^TAS 15 sections/ })).not.toBeChecked();
+  await expect(types.getByText('You confirm every card').first()).toBeVisible();
   await expect(window.getByLabel('Default card type')).toBeVisible();
   await accessible('Card types in Event setup');
   await regional.uncheck();
@@ -265,8 +267,50 @@ test("an event whose card type isn't on this laptop says so, and Manual entry st
   );
   await pick(file);
   await notice.getByRole('button', { name: 'Import card type…' }).click();
-  await expect(
-    window.getByRole('status').filter({ hasText: 'Imported Example club card' }),
-  ).toBeVisible();
+  const imported = window.getByRole('status').filter({ hasText: 'Imported Example club card' });
+  await expect(imported).toBeVisible();
   await expect(notice).toHaveCount(0);
+  await accessible('Card type imported from the notice');
+
+  // The note stays on the page it was made on (#229): gone on another card page.
+  const nav = window.getByRole('navigation', { name: 'Event' });
+  await nav.getByRole('button', { name: 'Scan desk' }).click();
+  await expect(window.getByRole('heading', { name: 'Scan desk', level: 2 })).toBeVisible();
+  await expect(imported).toHaveCount(0);
+  await nav.getByRole('button', { name: /^Review queue/ }).click();
+  await expect(window.getByRole('heading', { name: 'Review queue', level: 2 })).toBeVisible();
+  await expect(imported).toHaveCount(0);
+});
+
+test('the note after importing a missing card type can be closed (#229)', async () => {
+  await keepTaughtCard(window);
+  await eventWithTaughtCard();
+  const dir = join(run.userData, 'card-profiles');
+  const profile = JSON.parse(readFileSync(join(dir, 'example-club-card.json'), 'utf8')) as Record<
+    string,
+    unknown
+  >;
+  const png = readFileSync(join(dir, 'example-club-card.blank.png'));
+  await run.app.close();
+  rmSync(dir, { recursive: true, force: true });
+  run = await launchApp(run);
+  ({ window } = run);
+  await window.getByRole('button', { name: 'Open Example Club Trial' }).click();
+  const notice = window.getByRole('alert', {
+    name: "This event's card type isn't on this laptop",
+  });
+  const file = join(run.userData, 'example-club-card.tscore-card');
+  writeFileSync(
+    file,
+    zipSync({
+      'profile.json': strToU8(JSON.stringify({ ...profile, blank_image: 'blank.png' })),
+      'blank.png': new Uint8Array(png),
+    }),
+  );
+  await pick(file);
+  await notice.getByRole('button', { name: 'Import card type…' }).click();
+  const imported = window.getByRole('status').filter({ hasText: 'Imported Example club card' });
+  await expect(imported).toBeVisible();
+  await imported.getByRole('button', { name: 'Close' }).click();
+  await expect(imported).toHaveCount(0);
 });

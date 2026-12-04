@@ -65,6 +65,8 @@ test('Event setup and Riders show no English in the pseudo-language', async () =
     'Trial Plus Juniors Sidecar Minder Ñöñé riders csv',
     'tScore rider list',
     'Évént Çlüb',
+    // Built-in card type names are names, like a club's own card type (#241, #153).
+    'VIC TAS sections',
     // Dates keep their fixed Australian form until they follow the region setting (#65).
     'Mon Tue Wed Thu Fri Sat Sun Jan Feb Mar Apr May Jun Jul Aug Sep Sept Oct Nov Dec',
   );

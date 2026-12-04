@@ -91,12 +91,34 @@ export interface ClassResults {
     sections: number;
     laps: number;
     /**
+     * The laps planned for this day when the event was called early and the desk shows it in the heading, e.g. 4 for "3 laps (shortened from 4)". Absent otherwise.
+     */
+    shortened_from?: number;
+    /**
      * Sections not scored for this class, and from which lap.
      */
     skipped?: {
       section: number;
       from_lap: number;
     }[];
+  }[];
+  /**
+   * The desk's note on this class's results, plain text (lines split by
+   * ), printed under the class heading. Absent when there is none.
+   */
+  note?: string;
+  /**
+   * True when the note is tScore's suggested wording (its first sentence is printed in bold), false or absent when the desk wrote it.
+   */
+  note_from_tscore?: boolean;
+  /**
+   * Days this class was called early: the laps planned, the laps counted, and how many cards handed in for the cancelled laps are not counted. Absent when the class wasn't shortened, or the desk marked it a setup mistake.
+   */
+  shortened?: {
+    day: number;
+    planned_laps: number;
+    laps_counted: number;
+    cards_not_counted: number;
   }[];
   /**
    * Entries in display order: competitive finishers by position, then competitive DNFs, then No Award, then non-competitive, then DNS.

@@ -1,6 +1,14 @@
 import type { TeachCheck, TeachLayout } from '@tscore/vision';
 import { describe, expect, it } from 'vitest';
-import { cardTypeId, columnProblems, idClash, sizeProblems, tunedFrom } from './teachLogic';
+import {
+  cardTypeId,
+  columnProblems,
+  idClash,
+  picturesFrom,
+  sizeProblems,
+  taughtFromPhotos,
+  tunedFrom,
+} from './teachLogic';
 
 const LAYOUT: TeachLayout = {
   id: 'example-club-12',
@@ -80,5 +88,35 @@ describe('teach a card: the plain rules', () => {
       date: '2026-11-26',
     });
     expect(tunedFrom(check, false, '2026-11-26').source).toBe('real');
+    expect(tunedFrom(check, false, '2026-11-26', 'photo').pictures).toBe('photo');
+    expect(tunedFrom(check, false, '2026-11-26')).not.toHaveProperty('pictures');
+  });
+
+  it('records whether the pictures came from the camera, photo files or both (#155)', () => {
+    const camera = { drawn: false };
+    const photo = { drawn: false, photo: true };
+    const drawn = { drawn: true };
+    expect(picturesFrom([camera, camera])).toBe('camera');
+    expect(picturesFrom([photo, photo, drawn])).toBe('photo');
+    expect(picturesFrom([camera, photo])).toBe('both');
+    expect(picturesFrom([drawn, drawn])).toBeUndefined();
+    const thresholds = (pictures?: 'camera' | 'photo' | 'both') => ({
+      thresholds: {
+        mark: 0.3,
+        confidence_gap: 0.1,
+        colour_channel: 'luma' as const,
+        tuned_from: {
+          source: 'real' as const,
+          cards: 3,
+          rows: 30,
+          rows_read: 1,
+          wrong_auto_accepts: 0,
+          ...(pictures && { pictures }),
+        },
+      },
+    });
+    expect(taughtFromPhotos(thresholds('photo'))).toBe(true);
+    expect(taughtFromPhotos(thresholds('both'))).toBe(false);
+    expect(taughtFromPhotos(thresholds())).toBe(false);
   });
 });

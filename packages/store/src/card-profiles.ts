@@ -26,6 +26,8 @@ import {
   blankImageName,
   blankImageType,
   canBeTrusted,
+  canonicalCardType,
+  cardTypeNameProblem,
   importedCardProfile,
   sharedCardProfile,
   type BlankImageType,
@@ -147,7 +149,8 @@ export class CardProfileShelf {
 
   /**
    * Every profile: built in first, then the imported ones by name. A kept file that no longer
-   * checks out (edited by hand, or damaged) is left out rather than stopping the app.
+   * checks out (edited by hand, or damaged) is left out rather than stopping the app, and so is
+   * a copy imported before its card type came built in (#241): the built-in one stands for it.
    */
   list(): KnownCardProfile[] {
     const imported: CardProfile[] = [];
@@ -252,9 +255,10 @@ export class CardProfileShelf {
     return this.list().map((k) => k.profile);
   }
 
-  /** The profile with this id, if this laptop knows it. */
+  /** The profile with this id (or a built-in's old id, #241), if this laptop knows it. */
   get(id: string): KnownCardProfile | undefined {
-    return this.list().find((k) => k.profile.id === id);
+    const want = canonicalCardType(id);
+    return this.list().find((k) => k.profile.id === want);
   }
 
   /** The blank card's picture kept with an imported profile, if any. */
@@ -306,7 +310,10 @@ export class CardProfileShelf {
     return { profile, replaced };
   }
 
-  /** Import a `.tscore-card` file from disk. */
+  /**
+   * Import a `.tscore-card` file from disk. A card type this laptop already has keeps the name
+   * it was given here (#153): a newer file updates how it's read, not what it's called.
+   */
   importFile(path: string): { profile: CardProfile; replaced: boolean } {
     let size: number;
     try {
@@ -316,7 +323,28 @@ export class CardProfileShelf {
     }
     if (size > CARD_SHARE_MAX_BYTES) throw badCardFile('it is far too big');
     const shared = unpackCardShare(new Uint8Array(readFileSync(path)));
-    return this.save(shared.profile, shared.image);
+    const here = this.get(shared.profile.id);
+    const profile =
+      here && !here.builtIn ? { ...shared.profile, name: here.profile.name } : shared.profile;
+    return this.save(profile, shared.image);
+  }
+
+  /**
+   * Rename a card type added on this laptop (#153). Only its name changes: its id, how it's
+   * read, its blank card and its trust stay, so events that use it are untouched. A built-in
+   * card type's name comes with tScore. The name must be non-empty and not another card type's.
+   */
+  rename(id: string, name: string): CardProfile {
+    const known = this.get(id);
+    if (!known || known.builtIn) throw new Error(`No card type ${id} on this laptop to rename.`);
+    const problem = cardTypeNameProblem(name, this.list(), id);
+    if (problem) throw new Error(`That name can't be used for a card type (${problem}).`);
+    const file = join(this.#dir, `${id}.json`);
+    const kept = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    const renamed = { ...kept, name: name.trim() };
+    importedCardProfile(renamed, this.#builtIn);
+    writeWhole(file, JSON.stringify(renamed, null, 2) + '\n');
+    return (this.get(id) ?? known).profile;
   }
 
   /** Save a profile this laptop knows as a `.tscore-card` file, with the credit typed in. */

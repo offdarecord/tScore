@@ -5,7 +5,7 @@
  *
  * Kept apart from the screen so it can be tested on drawn cards.
  */
-import type { CardProfile } from '@tscore/core';
+import { canonicalCardType, type CardProfile } from '@tscore/core';
 import {
   blankReferenceFor,
   blankReferenceFromStraight,
@@ -21,6 +21,7 @@ import {
   type ReadResult,
   type RgbaImage,
 } from '@tscore/vision';
+import { builtInBlankUrl } from '../cards/builtInBlanks';
 
 /** A card type the desk can read: its profile, the reader's view of it, and its blank card. */
 export interface DeskReader {
@@ -48,8 +49,9 @@ export type TypedResult =
  * The desk's view of a card type. A type taught or imported on a laptop is assisted (unless the
  * desk chose to trust it here after a run of confirmed cards, #186),
  * whatever its file says: a person confirms every card read with it. Its cells are read against
- * its blank card when it has one (`blank`, the straightened picture kept with it); a built-in
- * type against its drawn blank. Null when the camera can't read this type.
+ * its blank card when it has one (`blank`, the straightened picture kept with it, or shipped with
+ * a built-in type, #241); the regional card against its drawn blank. Null when the camera can't
+ * read this type.
  */
 export function deskReader(
   profile: CardProfile,
@@ -66,7 +68,7 @@ export function deskReader(
     return null; // A locator the camera can't use yet: Manual entry only.
   }
   let reference = blankReferenceFor(reader);
-  if (!builtIn && blank && p.grid.on_card) {
+  if (blank && p.grid.on_card) {
     try {
       reference = blankReferenceFromStraight(blank, p, reader);
     } catch {
@@ -197,10 +199,13 @@ export async function loadDeskReaders(ids: readonly string[]): Promise<DeskReade
   if (!shelf.ok) return [];
   const out: DeskReader[] = [];
   for (const id of ids) {
-    const known = shelf.value.find((k) => k.profile.id === id);
+    const known = shelf.value.find((k) => k.profile.id === canonicalCardType(id));
     if (!known) continue;
     let blank: GreyImage | null = null;
-    if (!known.builtIn && known.profile.blank_image) {
+    if (known.builtIn) {
+      const url = builtInBlankUrl(known.profile.blank_image);
+      if (url) blank = await greyFromUrl(url);
+    } else if (known.profile.blank_image) {
       const image = await window.tscore.cardProfileImage(id);
       if (image.ok && image.value) blank = await greyFromUrl(image.value.url);
     }

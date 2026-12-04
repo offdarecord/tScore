@@ -32,7 +32,8 @@ export function courseView(store: EventStore, requestedDay?: number, now = new D
   const start = localTime(setupDay?.date, setupDay?.start_time);
   const margin = setup.overdue_margin_minutes ?? DEFAULT_OVERDUE_MARGIN_MINUTES;
 
-  const log = store.cardLog();
+  // Cards for laps cancelled when the event was shortened don't count here either (#164).
+  const log = store.cardLog().filter((c) => !c.notCounted);
   const unscored = new Set(log.filter((c) => c.unread).map((c) => `${c.number}/${c.day}/${c.lap}`));
   const cards: CourseCard[] = log.map((c) => ({
     number: c.number,

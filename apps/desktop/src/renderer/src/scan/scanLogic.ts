@@ -315,3 +315,91 @@ export function verdict(
     confirm: clear && extraRows.length === 0,
   };
 }
+
+/**
+ * A new status replaces the one shown only once the frames have asked for it this many times
+ * running (about three quarters of a second), so a hand placing a card doesn't make the desk
+ * flick between messages (#233).
+ */
+export const HOLD_FRAMES = 3;
+
+/**
+ * The desk's status line (#233). What happens (a card saved, a reading to confirm) is said at
+ * once with `say`; what each frame sees goes through `hold`, and replaces the message shown only
+ * when it has held for HOLD_FRAMES frames.
+ */
+export class StatusHold {
+  #shown: string | null = null;
+  #next: string | null = null;
+  #run = 0;
+  /** Say this now. */
+  say(text: string): string {
+    this.#shown = text;
+    this.#next = null;
+    this.#run = 0;
+    return text;
+  }
+  /** A frame's message: the message to show, which stays the old one until the new one holds. */
+  hold(text: string): string {
+    if (this.#shown === null) return this.say(text);
+    if (text === this.#shown) {
+      this.#next = null;
+      this.#run = 0;
+      return text;
+    }
+    this.#run = text === this.#next ? this.#run + 1 : 1;
+    this.#next = text;
+    return this.#run >= HOLD_FRAMES ? this.say(text) : this.#shown;
+  }
+}
+
+/** Frames running with no card before a card taken is counted as lifted off (#233). */
+export const LIFT_FRAMES = 3;
+
+/** A frame cut into this many cells across (and as many down as fit), each its mean grey. */
+const THUMB_CELLS = 32;
+/** A cell changed when its grey moved this much from the last frame (camera noise is far less). */
+const CELL_CHANGE = 24;
+/** The frame is moving when this share of its cells changed: a hand in view, a card slid. */
+const MOVING_SHARE = 0.03;
+
+/** A small grey picture of a frame, to compare with the next (#233). */
+export interface Thumb {
+  readonly width: number;
+  readonly height: number;
+  readonly grey: Float32Array;
+}
+
+export function frameThumb(frame: RgbaImage): Thumb {
+  const width = Math.min(THUMB_CELLS, frame.width);
+  const height = Math.max(1, Math.round((width * frame.height) / frame.width));
+  const grey = new Float32Array(width * height);
+  const counts = new Uint32Array(width * height);
+  // Every second pixel each way is plenty for a mean.
+  for (let y = 0; y < frame.height; y += 2) {
+    const cy = Math.min(height - 1, Math.floor((y * height) / frame.height));
+    for (let x = 0; x < frame.width; x += 2) {
+      const cx = Math.min(width - 1, Math.floor((x * width) / frame.width));
+      const i = (y * frame.width + x) * 4;
+      const c = cy * width + cx;
+      grey[c] =
+        (grey[c] ?? 0) +
+        0.299 * (frame.data[i] ?? 0) +
+        0.587 * (frame.data[i + 1] ?? 0) +
+        0.114 * (frame.data[i + 2] ?? 0);
+      counts[c] = (counts[c] ?? 0) + 1;
+    }
+  }
+  for (let c = 0; c < grey.length; c++) grey[c] = (grey[c] ?? 0) / Math.max(1, counts[c] ?? 1);
+  return { width, height, grey };
+}
+
+/** Whether a frame differs a lot from the last one: something is moving in view (#233). */
+export function frameMoved(last: Thumb | null, now: Thumb): boolean {
+  if (!last || last.width !== now.width || last.height !== now.height) return false;
+  let changed = 0;
+  for (let c = 0; c < now.grey.length; c++) {
+    if (Math.abs((now.grey[c] ?? 0) - (last.grey[c] ?? 0)) > CELL_CHANGE) changed++;
+  }
+  return changed / now.grey.length >= MOVING_SHARE;
+}

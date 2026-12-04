@@ -11,7 +11,7 @@ import type { CardReading } from '@tscore/vision';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CardPreview } from '../cards/CardPreview';
-import type { CardDesk } from '../../../shared/ipc';
+import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
 import { AlreadySaved } from './AlreadySaved';
 import { savedCard } from './savedAgain';
 import type { DeskReader } from './deskCardTypes';
@@ -25,6 +25,8 @@ export interface Shown {
   readonly type: DeskReader;
   readonly verdict: Verdict;
   readonly image: Blob | null;
+  /** Where the card lies in its photo, for the Review queue (#227). */
+  readonly view?: CardPhotoView | null;
 }
 
 /** How the reading box shows a reading (#234): the row of boxes, the card drawn, or both. */

@@ -68,7 +68,7 @@ export interface EntryInput {
   /** One rider, or driver then passenger for a sidecar. */
   readonly riders: readonly PersonInput[];
   readonly club?: string;
-  /** Make and model, e.g. "Beta Evo 300". For the desk only: never in published results. */
+  /** Make and model, e.g. "Beta Evo 300". Printed on the results PDF only, never in the payload. */
   readonly machine?: string;
   readonly competitionStatus: CompetitionStatus;
   readonly status: EntryStatus;

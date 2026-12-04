@@ -70,6 +70,9 @@ jobs:
       - run: npm ci
       - name: Generated schema types and validators are up to date
         run: npm run check:schemas
+      # Only the release build's npm run check ran this before #240.
+      - name: Generated error messages are up to date
+        run: npm run check:errors
       - name: The results credit's logo is up to date
         run: npm run check:credit
       - run: npm run lint

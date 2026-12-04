@@ -35,6 +35,8 @@ export async function launchApp(
       ELECTRON_RENDERER_URL: '',
       TSCORE_TEST_USER_DATA: userData,
       TSCORE_TEST_EVENTS_DIR: eventsDir,
+      // The scan desk's practice cards stand in for a camera (#232); never in a normal build.
+      TSCORE_TEST_PRACTICE_CARDS: '1',
       ...env,
     },
   });

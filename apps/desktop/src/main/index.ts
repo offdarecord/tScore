@@ -190,6 +190,7 @@ function registerIpc(): void {
     eventHandlers.importRiders(choices),
   );
   handle(IPC.cardDesk, () => eventHandlers.cardDesk());
+  handle(IPC.scanStats, () => eventHandlers.scanStats());
   handle(IPC.saveCard, (_e, card: Parameters<typeof eventHandlers.saveCard>[0]) =>
     eventHandlers.saveCard(card),
   );
@@ -307,12 +308,13 @@ function createWindow(): void {
     if (details.reason !== 'clean-exit') win.reload();
   });
 
+  // The scan desk's practice cards stand in for a camera in automated tests only (#232).
+  const practice = !app.isPackaged && !!process.env['TSCORE_TEST_PRACTICE_CARDS'];
+  const query: Record<string, string> = { lang: uiLanguage(), ...(practice && { practice: '1' }) };
   if (RENDERER_DEV_URL && !app.isPackaged) {
-    void win.loadURL(`${RENDERER_DEV_URL}?lang=${encodeURIComponent(uiLanguage())}`);
+    void win.loadURL(`${RENDERER_DEV_URL}?${new URLSearchParams(query).toString()}`);
   } else {
-    void win.loadFile(join(__dirname, '../renderer/index.html'), {
-      query: { lang: uiLanguage() },
-    });
+    void win.loadFile(join(__dirname, '../renderer/index.html'), { query });
   }
 }
 

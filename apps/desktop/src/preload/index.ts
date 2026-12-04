@@ -58,6 +58,7 @@ const api: TscoreApi = {
   saveSampleRiderList: call(IPC.saveSampleRiderList),
   importRiders: call(IPC.importRiders),
   cardDesk: call(IPC.cardDesk),
+  scanStats: call(IPC.scanStats),
   saveCard: call(IPC.saveCard),
   saveScan: call(IPC.saveScan),
   keepUnreadCard: call(IPC.keepUnreadCard),

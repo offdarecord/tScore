@@ -128,6 +128,29 @@ export interface CardSummary {
   readonly unread?: true;
 }
 
+/**
+ * How the scan desk is doing for an event (#230), counted from the stored score versions. Counts
+ * only: no riders.
+ */
+export interface ScanStats {
+  /** Every card in the event. */
+  readonly cards: number;
+  /** Cards first entered from the scan desk. */
+  readonly scanned: number;
+  /** Of those, cards saved with every section read (none sent to the review queue). */
+  readonly unaided: number;
+  /** Of those, cards the desk couldn't read at all (sent to be entered by hand, #207). */
+  readonly notRead: number;
+  /** Cards first typed in on Manual entry. */
+  readonly manual: number;
+  /** Sections sent to the review queue from scanned cards, by the reader's reason. */
+  readonly reasons: Readonly<Record<string, number>>;
+  /** Sections the scan desk read (a score, not sent to review). */
+  readonly sectionsRead: number;
+  /** Of those, sections a person later changed (in Review or on Manual entry). */
+  readonly sectionsChanged: number;
+}
+
 /** A scanned card with sections still to decide (the review queue). */
 export interface ReviewCard {
   readonly number: number;
@@ -737,6 +760,76 @@ export class EventStore {
       });
     });
     return changes.length;
+  }
+
+  /** How the scan desk is doing for this event (#230): counts from the score versions. */
+  scanStats(): ScanStats {
+    const rows = this.#db
+      .prepare(
+        `SELECT card_id, section, value, source, reason, superseded_by
+           FROM score_version ORDER BY rowid`,
+      )
+      .all() as {
+      card_id: string;
+      section: number;
+      value: number | null;
+      source: ScoreSource;
+      reason: string | null;
+      superseded_by: string | null;
+    }[];
+    interface Section {
+      first: (typeof rows)[number];
+      current: (typeof rows)[number];
+    }
+    const cards = new Map<string, Map<number, Section>>();
+    for (const r of rows) {
+      let card = cards.get(r.card_id);
+      if (!card) cards.set(r.card_id, (card = new Map()));
+      const s = card.get(r.section);
+      if (!s) card.set(r.section, { first: r, current: r });
+      else if (r.superseded_by === null) s.current = r;
+    }
+    let scanned = 0;
+    let unaided = 0;
+    let notRead = 0;
+    let manual = 0;
+    let sectionsRead = 0;
+    let sectionsChanged = 0;
+    const reasons: Record<string, number> = {};
+    for (const card of cards.values()) {
+      const sections = [...card.values()];
+      // The card's first entry: its lowest section's first version, as cardLog has it.
+      const source = sections.reduce((a, b) => (b.first.section < a.first.section ? b : a)).first
+        .source;
+      if (source === 'manual') manual++;
+      if (source !== 'scan') continue;
+      scanned++;
+      const firsts = sections.map((s) => s.first);
+      if (firsts.every((f) => f.value === null && f.reason === UNREAD_REASON)) {
+        notRead++;
+        continue;
+      }
+      if (firsts.every((f) => f.value !== null)) unaided++;
+      for (const { first, current } of sections) {
+        if (first.value === null) {
+          const why = first.reason ?? 'OTHER';
+          reasons[why] = (reasons[why] ?? 0) + 1;
+        } else {
+          sectionsRead++;
+          if (current.value !== first.value) sectionsChanged++;
+        }
+      }
+    }
+    return {
+      cards: cards.size,
+      scanned,
+      unaided,
+      notRead,
+      manual,
+      reasons,
+      sectionsRead,
+      sectionsChanged,
+    };
   }
 
   /** Every card with its current scores, newest first, as the desk lists them. */

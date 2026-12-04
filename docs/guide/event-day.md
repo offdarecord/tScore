@@ -83,9 +83,14 @@ works as usual. To fix it, get the card type's `.tscore-card` file from whoever 
 event (they can save one with **Share…** on **Card types**), then choose **Import card type…**
 on the notice.
 
-To try it without a camera, choose **Practice card**: it puts a test card for the first rider on
-the list "under the camera". **Practice card with an unclear row** shows what happens when a
-card needs a look. **Practice card: mark its corners** rehearses marking corners (below).
+To practise, use the [test trial kit](test-trial.md): print its practice cards and scan them
+under the real camera.
+
+Beside the camera choice, **Sound** turns the desk's beep on or off (the screen still says
+what happened), and **Show stats** shows how the desk is doing for this event: cards scanned,
+how many were read without help, the share from the scan desk and from Manual entry, why
+sections went to review, and how many readings a person changed. Both are remembered on this
+laptop.
 
 ### Marking a card's corners
 

@@ -3,7 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { isTestTrialEvent, newEventSetup, withTestTrialPeople } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppInfo, OpenEvent } from '../../shared/ipc';
+import type { AppInfo, OpenEvent, WelcomeState } from '../../shared/ipc';
 import { CardTypes } from './cards/CardTypes';
 import { CardFromPhoto } from './cards/CardFromPhoto';
 import { TeachCard, type TeachStart } from './cards/TeachCard';
@@ -12,6 +12,8 @@ import { EventMain, EventNav, type EventPage } from './EventShell';
 import { today } from './format';
 import { HelpButton, HelpProvider, useHelp } from './help/Help';
 import { HelpPanel } from './help/HelpPanel';
+import { HELP_TOPICS } from './help/topics';
+import { TestTrialReminder, Welcome } from './Welcome';
 import type { HelpTopicName } from './help/topics';
 import { Home } from './Home';
 import { ManageEvents, type ManageAction } from './manage/ManageEvents';
@@ -97,6 +99,8 @@ function Shell() {
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   /** Events whose "saved in a synced folder" warning the desk dismissed this session. */
   const [syncedSeen, setSyncedSeen] = useState<ReadonlySet<string>>(new Set());
+  /** The first-run welcome and the test-trial reminder (#156). */
+  const [welcome, setWelcome] = useState<WelcomeState | null>(null);
 
   useEffect(() => {
     void window.tscore.getAppInfo().then(setInfo);
@@ -107,6 +111,11 @@ function Shell() {
   }, []);
 
   const eventName = screen.kind === 'event' ? screen.event.setup.event.name : null;
+  const eventFolder = screen.kind === 'event' ? screen.event.folder : null;
+  // Asked again as each event opens: a passed test trial stops the reminder (#156).
+  useEffect(() => {
+    void window.tscore.welcomeState().then(setWelcome);
+  }, [eventFolder]);
   useEffect(() => {
     document.title = eventName ? t('app.windowTitle', { event: eventName }) : t('app.name');
   }, [eventName, t]);
@@ -250,6 +259,14 @@ function Shell() {
               {t('eventSynced.body', { service: serviceName(screen.event.syncedBy) })}
             </Alert>
           )}
+        {screen.kind === 'event' &&
+          screen.page.name === 'setup' &&
+          welcome?.remindTestTrial &&
+          !isTestTrialEvent(screen.event.setup.event.name) && (
+            <TestTrialReminder
+              onStop={() => setWelcome((w) => w && { ...w, remindTestTrial: false })}
+            />
+          )}
         {screen.kind === 'event' && (
           <EventMain
             event={screen.event}
@@ -306,6 +323,15 @@ function Shell() {
               variant="default"
               onClick={() => {
                 about.close();
+                help.show(HELP_TOPICS.testTrial);
+              }}
+            >
+              {t('app.runTestTrial')}
+            </Button>
+            <Button
+              variant="default"
+              onClick={() => {
+                about.close();
                 suggest.open();
               }}
             >
@@ -325,6 +351,11 @@ function Shell() {
       </Modal>
 
       <ReportProblem opened={reportOpen} onClose={report.close} />
+
+      <Welcome
+        opened={welcome?.welcome === true && screen.kind === 'home'}
+        onClosed={() => setWelcome((w) => w && { ...w, welcome: false })}
+      />
 
       <SuggestFeature
         opened={suggestOpen}

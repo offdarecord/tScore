@@ -23,6 +23,7 @@ import { cardSetupHandlers } from './card-setup';
 import { manageHandlers } from './manage';
 import { saveSampleRiderList } from './rider-list-sample';
 import { checkForUpdates, startUpdates, updateStatus } from './updates';
+import { closeWelcome, stopTestTrialReminder, welcomeState } from './welcome';
 
 // Automated tests run the app with its own data folder, so they never touch (or get blocked by)
 // a real copy of tScore open on the same machine. Must happen before anything uses userData.
@@ -85,6 +86,9 @@ let unsaved = false;
 let quitting = false;
 
 function registerIpc(): void {
+  handle(IPC.welcomeState, () => welcomeState(eventHandlers.hasEvents));
+  handle(IPC.closeWelcome, () => closeWelcome());
+  handle(IPC.stopTestTrialReminder, () => stopTestTrialReminder());
   handle(IPC.appInfo, (): AppInfo => ({
     name: app.getName(),
     version: app.getVersion(),

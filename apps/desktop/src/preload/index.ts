@@ -8,6 +8,9 @@ const call =
 
 const api: TscoreApi = {
   getAppInfo: call(IPC.appInfo),
+  welcomeState: call(IPC.welcomeState),
+  closeWelcome: call(IPC.closeWelcome),
+  stopTestTrialReminder: call(IPC.stopTestTrialReminder),
   showLogFolder: call(IPC.showLogFolder),
   listSeries: call(IPC.listSeries),
   newSeries: call(IPC.newSeries),

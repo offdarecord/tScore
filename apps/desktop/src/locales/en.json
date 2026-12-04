@@ -13,7 +13,17 @@
     "source": "Source and changelog",
     "suggest": "Suggest a feature",
     "helpPanel": "Help panel",
-    "close": "Close"
+    "close": "Close",
+    "runTestTrial": "Run a test trial"
+  },
+  "welcome": {
+    "title": "Welcome to tScore",
+    "body": "tScore is new. Before you use it at a trial, run a practice event at home: import an entry list, print labels, scan or type some cards and publish results. The <strong>Test trial</strong> kit has everything you need; it takes about an hour.",
+    "start": "Start the test trial",
+    "skip": "Skip: I've done this",
+    "reminder": "You haven't run a test trial on this laptop yet. We recommend one before a real event.",
+    "openTestTrial": "Open the Test trial",
+    "noReminder": "Don't remind me"
   },
   "updates": {
     "downloading": "Downloading tScore {{version}}…",

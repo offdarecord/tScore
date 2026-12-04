@@ -28,6 +28,9 @@ import {
   type EventSetup,
   type PenaltyInput,
   type CompetitionStatus,
+  CLASS_NOTE_MAX,
+  type ClassNoteEdit,
+  type Shortening,
 } from '@tscore/core';
 import { backupTo, openDatabase, transaction } from './database.js';
 import { SetupError, StoreError } from './errors.js';
@@ -80,6 +83,13 @@ export type ScoreSource = 'scan' | 'review' | 'manual' | 'amend' | 'import';
  */
 export const UNREAD_REASON = 'UNREAD';
 
+/**
+ * The reason on every section of a card discarded from the review queue to be scanned again
+ * (#228). Its photo and score history are kept; the desk takes the next scan of that lap as a new
+ * card, and until then the card is not in.
+ */
+export const DISCARDED_REASON = 'DISCARDED';
+
 export interface RecordCard {
   readonly number: number;
   readonly day: number;
@@ -126,6 +136,43 @@ export interface CardSummary {
   readonly cardProfile?: string;
   /** A card the scan desk couldn't read (#207): in, but no score entered yet. */
   readonly unread?: true;
+  /** For a lap the class no longer rides (the event was shortened, #164): kept, not counted. */
+  readonly notCounted?: true;
+}
+
+/**
+ * A class and day whose laps a new setup lowers (#164). Cards for the laps taken away are kept
+ * but not counted.
+ */
+export interface LapChange {
+  readonly className: string;
+  readonly day: number;
+  /** The laps now. */
+  readonly fromLaps: number;
+  /** The laps after the change; 0 when the class no longer rides that day. */
+  readonly toLaps: number;
+  /** A card is already in for this class on this day: the desk says why the laps change. */
+  readonly cardsIn: boolean;
+  /** Cards for the laps taken away, by rider and lap: kept, not counted. */
+  readonly setAside: readonly { readonly number: number; readonly lap: number }[];
+}
+
+/** Why the laps are being lowered after cards are in (#164). */
+export interface ShortenDecision {
+  /** The event was called early (true), or the setup was wrong (false). */
+  readonly calledEarly: boolean;
+  /** Optional, e.g. "weather"; printed in the note. */
+  readonly reason?: string;
+}
+
+/** A change to a class's note on the results (#165). */
+export interface ClassNoteChange {
+  /** The desk's text ('' clears the note); null goes back to tScore's suggested text. */
+  readonly text?: string | null;
+  /** The suggested text the desk was looking at when they edited it. */
+  readonly basis?: string;
+  /** Show "(shortened from N)" in the class heading. */
+  readonly marker?: boolean;
 }
 
 /** A scanned card with sections still to decide (the review queue). */
@@ -307,20 +354,247 @@ export class EventStore {
   /**
    * Replace the event setup (validated first). The event id can't change. Changes after riders
    * and cards exist are allowed (and logged), except ones that would strand them: removing a
-   * class that has riders, or a day, lap or section that already has scores.
+   * class that has riders, or a section that already has scores.
+   *
+   * Lowering a class's laps (or taking away a day) after cards are in is allowed (#164): cards
+   * for the laps taken away are kept but not counted, and count again if the laps are set back.
+   * When a class and day already has a card, `decision` says whether the event was called early
+   * or the setup was wrong; see {@link setupChanges} to ask the desk first.
    */
-  updateSetup(setup: unknown): void {
+  updateSetup(setup: unknown, decision?: ShortenDecision): void {
     this.#assertOpen();
     const valid = checkSetup(setup);
     this.#checkSetupChange(valid);
+    const changes = this.#lapChanges(valid);
+    const asked = changes.filter((c) => c.cardsIn && c.toLaps > 0);
+    if (asked.length > 0 && !decision) {
+      throw new StoreError(
+        'STORE_SHORTEN_UNCONFIRMED',
+        'Cards are already in for laps this change takes away. Say whether the event was called early or the setup was wrong.',
+        { key: 'errors.STORE_SHORTEN_UNCONFIRMED' },
+      );
+    }
     const stored: EventSetup = { ...valid, event: { ...valid.event, id: this.eventId } };
+    const now = stamp(this.#ctx);
+    const reason = decision?.reason?.trim() || null;
     this.#tx(() => {
       this.#db
         .prepare('UPDATE event SET setup_json = ?, updated_at = ?')
-        .run(JSON.stringify(stored), stamp(this.#ctx));
+        .run(JSON.stringify(stored), now);
       this.#audit('setup.update', this.eventId, { before: this.#setup, after: stored });
+
+      const before = this.shortenings();
+      const lapsIn = (className: string, day: number) =>
+        classesFromSetup(stored)
+          .find((c) => c.name === className)
+          ?.days.find((d) => d.day === day)?.laps ?? 0;
+      // Lowered after cards were in: record it (keeping the laps first planned).
+      for (const c of asked) {
+        const was = before.find((r) => r.className === c.className && r.day === c.day);
+        this.#db
+          .prepare(
+            `INSERT INTO class_shortening (class_name, day, from_laps, to_laps, called_early, reason, at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT (class_name, day) DO UPDATE SET to_laps = excluded.to_laps,
+               called_early = excluded.called_early, reason = excluded.reason, at = excluded.at`,
+          )
+          .run(
+            c.className,
+            c.day,
+            was?.fromLaps ?? c.fromLaps,
+            c.toLaps,
+            decision?.calledEarly ? 1 : 0,
+            reason,
+            now,
+          );
+      }
+      // Raised again: back to the laps planned (or more) undoes it; part way, follows the laps.
+      const restored: Shortening[] = [];
+      for (const r of before) {
+        if (asked.some((c) => c.className === r.className && c.day === r.day)) continue;
+        const laps = lapsIn(r.className, r.day);
+        if (laps === 0 || laps >= r.fromLaps) {
+          this.#db
+            .prepare('DELETE FROM class_shortening WHERE class_name = ? AND day = ?')
+            .run(r.className, r.day);
+          restored.push(r);
+        } else if (laps !== r.toLaps) {
+          this.#db
+            .prepare('UPDATE class_shortening SET to_laps = ? WHERE class_name = ? AND day = ?')
+            .run(laps, r.className, r.day);
+        }
+      }
+      // A class no longer shortened loses its marker and note with it.
+      const still = new Set(this.shortenings().map((r) => r.className));
+      for (const name of new Set(restored.map((r) => r.className))) {
+        if (!still.has(name)) {
+          this.#db.prepare('DELETE FROM class_note WHERE class_name = ?').run(name);
+        }
+      }
+      if (changes.length > 0) {
+        this.#audit('laps.shorten', this.eventId, {
+          ...(asked.length > 0 && { calledEarly: decision?.calledEarly === true }),
+          ...(reason !== null && { reason }),
+          changes,
+        });
+      }
+      if (restored.length > 0) {
+        this.#audit('laps.restore', this.eventId, {
+          restored: restored.map((r) => ({
+            className: r.className,
+            day: r.day,
+            laps: lapsIn(r.className, r.day),
+            plannedLaps: r.fromLaps,
+          })),
+        });
+      }
     });
     this.#setup = stored;
+  }
+
+  /**
+   * What a new setup would do to laps that already have cards (#164): each class and day whose
+   * laps it lowers, whether a card is in for it yet, and the cards it would set aside. Nothing is
+   * saved.
+   */
+  setupChanges(setup: unknown): LapChange[] {
+    return this.#lapChanges(checkSetup(setup));
+  }
+
+  #lapChanges(next: EventSetup): LapChange[] {
+    const after = new Map(classesFromSetup(next).map((c) => [c.name, c]));
+    const entries = this.entries();
+    const cards = this.cards();
+    const out: LapChange[] = [];
+    for (const cls of classesFromSetup(this.#setup)) {
+      const numbers = new Set(
+        entries.filter((e) => e.classes.includes(cls.name)).map((e) => e.number),
+      );
+      for (const d of cls.days) {
+        const toLaps = after.get(cls.name)?.days.find((x) => x.day === d.day)?.laps ?? 0;
+        if (toLaps >= d.laps) continue;
+        const theirs = cards.filter((c) => numbers.has(c.number) && c.day === d.day);
+        out.push({
+          className: cls.name,
+          day: d.day,
+          fromLaps: d.laps,
+          toLaps,
+          cardsIn: theirs.length > 0,
+          setAside: theirs
+            .filter((c) => c.lap > toLaps)
+            .map((c) => ({ number: c.number, lap: c.lap }))
+            .sort((a, b) => a.number - b.number || a.lap - b.lap),
+        });
+      }
+    }
+    return out;
+  }
+
+  /** Classes and days shortened after their first card was in (#164). */
+  shortenings(): Shortening[] {
+    const rows = this.#db
+      .prepare('SELECT * FROM class_shortening ORDER BY class_name, day')
+      .all() as {
+      class_name: string;
+      day: number;
+      from_laps: number;
+      to_laps: number;
+      called_early: number;
+      reason: string | null;
+      at: string;
+    }[];
+    return rows.map((r) => ({
+      className: r.class_name,
+      day: r.day,
+      fromLaps: r.from_laps,
+      toLaps: r.to_laps,
+      calledEarly: r.called_early === 1,
+      ...(r.reason !== null && { reason: r.reason }),
+      at: r.at,
+    }));
+  }
+
+  /**
+   * Switch a shortened class between "called early" (the results say so) and "setup mistake"
+   * (the results read as if the new laps had always been set). Marking it a setup mistake also
+   * removes the desk's edits to its note. Logged either way.
+   */
+  setCalledEarly(className: string, calledEarly: boolean): void {
+    this.#assertOpen();
+    const mine = this.shortenings().filter((r) => r.className === className);
+    if (mine.length === 0) return;
+    const note = this.classNoteEdits()[className];
+    this.#tx(() => {
+      this.#db
+        .prepare('UPDATE class_shortening SET called_early = ? WHERE class_name = ?')
+        .run(calledEarly ? 1 : 0, className);
+      if (!calledEarly) {
+        this.#db.prepare('DELETE FROM class_note WHERE class_name = ?').run(className);
+      }
+      this.#audit('laps.called_early', className, {
+        calledEarly,
+        ...(!calledEarly && note && { noteRemoved: note }),
+      });
+    });
+  }
+
+  /** The desk's edits to each class's note (#165), by class name. */
+  classNoteEdits(): Record<string, ClassNoteEdit> {
+    const rows = this.#db.prepare('SELECT * FROM class_note').all() as {
+      class_name: string;
+      text: string | null;
+      basis: string | null;
+      marker: number;
+    }[];
+    return Object.fromEntries(
+      rows.map((r) => [
+        r.class_name,
+        {
+          ...(r.text !== null && { text: r.text }),
+          ...(r.basis !== null && { basis: r.basis }),
+          ...(r.marker === 0 && { marker: false }),
+        },
+      ]),
+    );
+  }
+
+  /** Edit, clear or restore a class's note, or show or hide its heading marker (#165). Logged. */
+  setClassNote(className: string, change: ClassNoteChange): void {
+    this.#assertOpen();
+    if (!this.#classes().has(className)) {
+      throw new StoreError('STORE_NO_CLASS', `There's no class called "${className}".`, {
+        key: 'errors.STORE_NO_CLASS',
+        values: { name: className },
+      });
+    }
+    const text =
+      typeof change.text === 'string' ? change.text.replace(/\r\n?/g, '\n').trim() : change.text;
+    if (typeof text === 'string' && text.length > CLASS_NOTE_MAX) {
+      throw new StoreError(
+        'STORE_NOTE_TOO_LONG',
+        `A note on the results can be up to ${CLASS_NOTE_MAX} characters.`,
+        { key: 'errors.STORE_NOTE_TOO_LONG', values: { max: CLASS_NOTE_MAX } },
+      );
+    }
+    const was = this.classNoteEdits()[className] ?? {};
+    const next = {
+      text: text === undefined ? (was.text ?? null) : text,
+      basis: text === undefined ? (was.basis ?? null) : text === null ? null : (change.basis ?? ''),
+      marker: change.marker ?? was.marker !== false,
+    };
+    this.#tx(() => {
+      this.#db
+        .prepare(
+          `INSERT INTO class_note (class_name, text, basis, marker, updated_at) VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT (class_name) DO UPDATE SET text = excluded.text, basis = excluded.basis,
+             marker = excluded.marker, updated_at = excluded.updated_at`,
+        )
+        .run(className, next.text, next.basis, next.marker ? 1 : 0, stamp(this.#ctx));
+      this.#audit('class.note', className, {
+        from: { text: was.text ?? null, marker: was.marker !== false },
+        to: { text: next.text, marker: next.marker },
+      });
+    });
   }
 
   // ---- Riders ----
@@ -531,6 +805,11 @@ export class EventStore {
    */
   recordCard(card: RecordCard): string {
     this.#assertOpen();
+    // A card discarded from the review queue (#228) is replaced by the new one.
+    if (this.isDiscardedCard(card.number, card.day, card.lap)) {
+      this.#replaceCard(card, 'card.rescan');
+      return this.#cardId(card.number, card.day, card.lap);
+    }
     const sections = this.#sectionsFor(card.number, card.day, card.lap);
     if (card.scores.length !== sections) {
       throw new StoreError(
@@ -623,6 +902,7 @@ export class EventStore {
                 coalesce(c.received_at, c.created_at) AS received_at, s.section, s.reason
            FROM card c JOIN score_version s ON s.card_id = c.id
           WHERE s.superseded_by IS NULL AND s.value IS NULL
+            AND s.reason IS NOT '${DISCARDED_REASON}'
           ORDER BY c.rowid, s.section`,
       )
       .all() as {
@@ -662,7 +942,7 @@ export class EventStore {
   /** Change one section's score. The old score is kept as history, never overwritten. */
   correctScore(change: CorrectScore): void {
     this.#assertOpen();
-    const card = this.#cardId(change.number, change.day, change.lap);
+    const card = this.#liveCardId(change.number, change.day, change.lap);
     this.#checkScore(change.value, change, change.section);
     const current = this.#db
       .prepare(
@@ -698,7 +978,7 @@ export class EventStore {
    */
   amendCard(change: AmendCard): number {
     this.#assertOpen();
-    const card = this.#cardId(change.number, change.day, change.lap);
+    const card = this.#liveCardId(change.number, change.day, change.lap);
     const sections = this.#sectionsFor(change.number, change.day, change.lap);
     if (change.scores.length !== sections) {
       throw new StoreError(
@@ -771,20 +1051,31 @@ export class EventStore {
         scores: (number | null)[];
         edited: boolean;
         unread: boolean;
+        discarded: boolean;
       }
     >();
     for (const r of rows) {
       let c = byCard.get(r.id);
       if (!c) {
-        c = { first: r, scores: [], edited: false, unread: true };
+        c = { first: r, scores: [], edited: false, unread: true, discarded: true };
         byCard.set(r.id, c);
       }
       if (r.superseded_by === null) {
         c.scores[r.section - 1] = r.value;
         if (r.value !== null || r.reason !== UNREAD_REASON) c.unread = false;
+        if (r.value !== null || r.reason !== DISCARDED_REASON) c.discarded = false;
       } else c.edited = true;
     }
-    return [...byCard.values()].map(({ first, scores, edited, unread }) => ({
+    const classes = this.#classes();
+    const firstClass = new Map(this.entries().map((e) => [e.number, e.classes[0] ?? '']));
+    const counted = (number: number, day: number, lap: number) => {
+      const laps = classes.get(firstClass.get(number) ?? '')?.days.find((d) => d.day === day)?.laps;
+      return laps !== undefined && lap <= laps;
+    };
+    // A card discarded to be scanned again (#228) isn't in.
+    const kept = [...byCard.values()].filter((c) => !c.discarded);
+    return kept.map(({ first, scores, edited, unread }) => ({
+      ...(!counted(first.number, first.day, first.lap) && { notCounted: true as const }),
       number: first.number,
       day: first.day,
       lap: first.lap,
@@ -799,6 +1090,16 @@ export class EventStore {
 
   /** Whether a card is in as one the scan desk couldn't read, with no score entered yet (#207). */
   isUnreadCard(number: number, day: number, lap: number): boolean {
+    return this.#allSections(number, day, lap, UNREAD_REASON);
+  }
+
+  /** Whether a card was discarded from the review queue to be scanned again (#228). */
+  isDiscardedCard(number: number, day: number, lap: number): boolean {
+    return this.#allSections(number, day, lap, DISCARDED_REASON);
+  }
+
+  /** Whether a card is in and every section of it is undecided for this reason. */
+  #allSections(number: number, day: number, lap: number, reason: string): boolean {
     const rows = this.#db
       .prepare(
         `SELECT s.value, s.reason FROM card c
@@ -806,7 +1107,44 @@ export class EventStore {
           WHERE c.number = ? AND c.day = ? AND c.lap = ?`,
       )
       .all(number, day, lap) as { value: number | null; reason: string | null }[];
-    return rows.length > 0 && rows.every((r) => r.value === null && r.reason === UNREAD_REASON);
+    return rows.length > 0 && rows.every((r) => r.value === null && r.reason === reason);
+  }
+
+  /**
+   * Discard a card still in the review queue, so it can be scanned again (#228). What was read is
+   * kept as history (every section gets a new, discarded version) and the audit log records it,
+   * with the photo, which stays on disk. The card is then not in, and the next scan or typed card
+   * for that lap replaces it. Throws unless the card has a section still to decide.
+   */
+  discardCard(number: number, day: number, lap: number): void {
+    this.#assertOpen();
+    const cardId = this.#liveCardId(number, day, lap);
+    const current = this.#db
+      .prepare(
+        `SELECT id, section, value, reason FROM score_version
+          WHERE card_id = ? AND superseded_by IS NULL ORDER BY section`,
+      )
+      .all(cardId) as { id: string; section: number; value: number | null; reason: string }[];
+    if (!current.some((c) => c.value === null)) {
+      throw new StoreError(
+        'STORE_NOT_IN_REVIEW',
+        `The card for rider ${number}, day ${day} lap ${lap} isn't waiting in the Review queue, so it can't be discarded. Change it on Manual entry.`,
+        { key: 'errors.STORE_NOT_IN_REVIEW', values: { number, day, lap } },
+      );
+    }
+    const photo = this.#db.prepare('SELECT image_path FROM card WHERE id = ?').get(cardId) as {
+      image_path: string | null;
+    };
+    this.#tx(() => {
+      for (const c of current) {
+        this.#supersede(cardId, c.section, c.id, null, 'review', DISCARDED_REASON);
+      }
+      this.#audit('card.discard', `rider ${number} day ${day} lap ${lap}`, {
+        scores: current.map((c) => c.value),
+        reasons: current.map((c) => c.reason),
+        imagePath: photo.image_path,
+      });
+    });
   }
 
   /**
@@ -816,7 +1154,10 @@ export class EventStore {
    */
   rescanCard(card: RecordCard): void {
     this.#assertOpen();
-    if (!this.isUnreadCard(card.number, card.day, card.lap)) {
+    if (
+      !this.isUnreadCard(card.number, card.day, card.lap) &&
+      !this.isDiscardedCard(card.number, card.day, card.lap)
+    ) {
       throw new StoreError(
         'STORE_DUPLICATE_CARD',
         `The card for rider ${card.number}, day ${card.day} lap ${card.lap} is already in.`,
@@ -826,6 +1167,11 @@ export class EventStore {
         },
       );
     }
+    this.#replaceCard(card, 'card.rescan');
+  }
+
+  /** Replace every section of a card in one go, with the new photo and card type. */
+  #replaceCard(card: RecordCard, kind: string): void {
     const cardId = this.#cardId(card.number, card.day, card.lap);
     const sections = this.#sectionsFor(card.number, card.day, card.lap);
     if (card.scores.length !== sections) {
@@ -877,7 +1223,7 @@ export class EventStore {
           'UPDATE card SET image_path = coalesce(?, image_path), card_profile = ? WHERE id = ?',
         )
         .run(card.imagePath ?? null, card.cardProfile ?? null, cardId);
-      this.#audit('card.rescan', `rider ${card.number} day ${card.day} lap ${card.lap}`, {
+      this.#audit(kind, `rider ${card.number} day ${card.day} lap ${card.lap}`, {
         scores: card.scores,
         source: card.source,
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
@@ -889,7 +1235,7 @@ export class EventStore {
   cards(): CardInput[] {
     const rows = this.#db
       .prepare(
-        `SELECT c.number, c.day, c.lap, s.section, s.value
+        `SELECT c.number, c.day, c.lap, s.section, s.value, s.reason
            FROM card c JOIN score_version s ON s.card_id = c.id AND s.superseded_by IS NULL
           ORDER BY c.number, c.day, c.lap, s.section`,
       )
@@ -899,10 +1245,13 @@ export class EventStore {
       lap: number;
       section: number;
       value: number | null;
+      reason: string | null;
     }[];
     const out: CardInput[] = [];
     let last: { number: number; day: number; lap: number; scores: (number | null)[] } | undefined;
     for (const r of rows) {
+      // A card discarded to be scanned again (#228) isn't in.
+      if (r.reason === DISCARDED_REASON) continue;
       if (!last || last.number !== r.number || last.day !== r.day || last.lap !== r.lap) {
         last = { number: r.number, day: r.day, lap: r.lap, scores: [] };
         out.push(last);
@@ -1385,16 +1734,8 @@ export class EventStore {
     for (const card of this.cards()) {
       const cls = classes.get(byNumber.get(card.number)?.classes[0] ?? '');
       const d = cls?.days.find((x) => x.day === card.day);
-      if (!d || card.lap > d.laps) {
-        throw new StoreError(
-          'STORE_CARD_IN_USE',
-          `Rider ${card.number} already has a card for day ${card.day} lap ${card.lap}, so that lap can't be removed.`,
-          {
-            key: 'errors.STORE_CARD_IN_USE',
-            values: { number: card.number, day: card.day, lap: card.lap },
-          },
-        );
-      }
+      // A lap or day taken away: the card is kept, not counted (#164).
+      if (!d || card.lap > d.laps) continue;
       const scoredTo = card.scores.reduce<number>((n, s, i) => (s === null ? n : i + 1), 0);
       if (scoredTo > d.sections) {
         throw new StoreError(
@@ -1441,6 +1782,16 @@ export class EventStore {
         values: { number, day },
       });
     }
+    const cancelled = this.shortenings().find(
+      (r) => r.className === cls?.name && r.day === day && lap > r.toLaps && lap <= r.fromLaps,
+    );
+    if (lap > d.laps && cancelled) {
+      throw new StoreError(
+        'STORE_LAP_CANCELLED',
+        `Lap ${lap} was cancelled for ${cancelled.className} on day ${day}. This card won't count, so it wasn't saved.`,
+        { key: 'errors.STORE_LAP_CANCELLED', values: { lap, name: cancelled.className, day } },
+      );
+    }
     if (lap < 1 || lap > d.laps) {
       throw new StoreError(
         'STORE_NO_LAP',
@@ -1475,6 +1826,19 @@ export class EventStore {
         },
       );
     }
+  }
+
+  /** A card that's in: not one discarded to be scanned again (#228). */
+  #liveCardId(number: number, day: number, lap: number): string {
+    const id = this.#cardId(number, day, lap);
+    if (this.isDiscardedCard(number, day, lap)) {
+      throw new StoreError(
+        'STORE_NO_CARD',
+        `There's no card yet for rider ${number}, day ${day} lap ${lap}.`,
+        { key: 'errors.STORE_NO_CARD', values: { number, day, lap } },
+      );
+    }
+    return id;
   }
 
   #cardId(number: number, day: number, lap: number): string {

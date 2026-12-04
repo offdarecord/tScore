@@ -127,3 +127,47 @@ describe('progress', () => {
     expect(find(r, 3)?.lapStates.map((l) => l.kind)).toEqual(['dns', 'dns', 'dns']);
   });
 });
+
+describe('cards in any order (#213)', () => {
+  const others = [card(1, 1, 40), card(1, 2, 80), card(2, 1, 40), card(2, 2, 80)];
+
+  it('a rider whose last lap is in first is still out, and laps 1 and 2 are due', () => {
+    const r = report([rider(1), rider(2), rider(3)], [...others, card(3, 3, 40)], 50);
+    expect(find(r, 3)?.state).toBe('out');
+    expect(find(r, 3)?.lapStates.map((l) => l.kind)).toEqual(['due', 'due', 'in']);
+    expect(r.counts).toMatchObject({ out: 3, in: 0 });
+  });
+
+  it('watches the lowest missing lap for overdue, not the lap after the highest', () => {
+    // Rider 3 has laps 1 and 3 in, lap 2 missing; last card at 40 minutes.
+    const cards = [...others, card(3, 1, 30), card(3, 3, 40)];
+    const r = report([rider(1), rider(2), rider(3)], cards, 40 + 71);
+    expect(find(r, 3)?.state).toBe('out');
+    expect(find(r, 3)?.overdue?.lap).toBe(2);
+    expect(find(r, 3)?.lapStates.map((l) => l.kind)).toEqual(['in', 'overdue', 'in']);
+    expect(r.counts.overdue).toBe(1);
+  });
+
+  it('a rider with laps 1 and 3 in and 2 missing is never counted in', () => {
+    const r = report([rider(1)], [card(1, 1, 40), card(1, 3, 120)], 130);
+    expect(find(r, 1)?.state).toBe('out');
+    expect(r.counts.in).toBe(0);
+  });
+
+  it('is in once the missing lap arrives, whatever the order', () => {
+    const r = report([rider(1)], [card(1, 3, 40), card(1, 1, 80), card(1, 2, 120)], 130);
+    expect(find(r, 1)?.state).toBe('in');
+    expect(find(r, 1)?.overdue).toBeUndefined();
+  });
+
+  it('a DNF rider with an earlier lap missing stays DNF, not in', () => {
+    const r = report([rider(1, 'Trial 2', { status: 'dnf' })], [card(1, 3, 40)], 130);
+    expect(find(r, 1)?.state).toBe('dnf');
+  });
+
+  it('normal order is unchanged: next lap after laps 1 and 2 is 3', () => {
+    const cards = [...others, card(3, 1, 40), card(3, 2, 80)];
+    const r = report([rider(1), rider(2), rider(3)], cards, 80 + 71);
+    expect(find(r, 3)?.overdue?.lap).toBe(3);
+  });
+});

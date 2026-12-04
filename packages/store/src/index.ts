@@ -10,6 +10,9 @@ export {
   type AmendCard,
   type AuditEvent,
   type CardSummary,
+  type ClassNoteChange,
+  type LapChange,
+  type ShortenDecision,
   type CorrectScore,
   type FinalState,
   type LabelKey,
@@ -30,6 +33,7 @@ export {
 } from './errors.js';
 export {
   EventLibrary,
+  type ImportedResults,
   type LibraryOptions,
   type MovedEvents,
   type RecentEvent,

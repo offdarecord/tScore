@@ -1,0 +1,27 @@
+/* A row in question on the Review queue's card photo (#227): an amber ring, outlined in black so
+   it shows on light and dark cards, numbered at its left (from data-section, so no extra text). */
+.tscore-ring {
+  position: absolute;
+  border: 3px solid #f59f00;
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 0 1px #000;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.tscore-ring::before {
+  content: attr(data-section);
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 3px;
+  background: #f59f00;
+  color: #000;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+}

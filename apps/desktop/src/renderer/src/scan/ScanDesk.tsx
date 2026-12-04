@@ -8,7 +8,6 @@ import {
   Switch,
   Text,
   Title,
-  useMantineTheme,
 } from '@mantine/core';
 import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
 import {
@@ -20,14 +19,13 @@ import {
   smallInFrame,
   syntheticCard,
   type CardCorners,
-  type CardReading,
   type FrameBox,
   type RgbaImage,
 } from '@tscore/vision';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
-import type { AppError, CardDesk, CardPhotoView, OpenEvent } from '../../../shared/ipc';
+import type { AppError, CardDesk, OpenEvent } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import {
   CameraDelivered,
@@ -39,8 +37,9 @@ import {
 } from '../camera/camera';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
+import { LastCard, type Last } from './LastCard';
+import { ReadingBox, riderName, type Shown } from './ReadingBox';
 import { DeskStats } from './DeskStats';
-import { ReviewCountBadge, useReviewCount } from './ReviewCount';
 import { photoView } from './reviewPhoto';
 import {
   loadDeskReaders,
@@ -67,7 +66,6 @@ import {
   type Identity,
   type Thumb,
   type Unread,
-  type Verdict,
 } from './scanLogic';
 
 /**
@@ -104,17 +102,6 @@ interface Still {
 interface Unreadable {
   /** The frame, as a JPEG. */
   readonly jpeg: Uint8Array;
-}
-
-interface Shown {
-  readonly id: Identity;
-  readonly card: CardReading;
-  /** The card type it was read as (#150). */
-  readonly type: DeskReader;
-  readonly verdict: Verdict;
-  readonly image: Blob | null;
-  /** Where the card lies in its photo, for the Review queue (#227). */
-  readonly view?: CardPhotoView | null;
 }
 
 /**
@@ -210,8 +197,6 @@ export function ScanDesk({
   onSetUpCard?: () => void;
 }) {
   const { t } = useTranslation();
-  const theme = useMantineTheme();
-  const big = theme.other['scanDeskFontSize'] as string;
   const [desk, setDesk] = useState<CardDesk | null>(null);
   // The card types the event accepts that this laptop has (#105, #150): how to read each, its
   // blank card, and whether its cards can save by themselves. The default first. Null while
@@ -263,7 +248,7 @@ export function ScanDesk({
   useEffect(() => {
     shownRef.current = shown;
   }, [shown]);
-  const [last, setLast] = useState<string | null>(null);
+  const [last, setLast] = useState<Last | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [sound, setSound] = useState(() => remembered(SOUND_KEY, true));
   const [showStats, setShowStats] = useState(() => remembered(STATS_KEY, false));
@@ -386,18 +371,13 @@ export function ScanDesk({
       setDesk(r.value);
       countTrustRun(s, setTrustOffer);
       const undecided = v.scores.filter((x) => x === null).length;
-      const words = undecided
-        ? i18next.t('scan.toReview', { number: s.id.number, lap: s.id.lap, count: undecided })
-        : i18next.t('scan.saved', {
-            number: s.id.number,
-            lap: s.id.lap,
-            scores: v.scores.join(' '),
-          });
+      const who = lastWho(r.value, s.id);
       // With more than one card type, say which this card was read as.
+      const readAs = r.value.cardTypes.length > 1 ? s.type.profile.name : null;
       setLast(
-        r.value.cardTypes.length > 1
-          ? `${words} ${i18next.t('scan.readAs', { name: s.type.profile.name })}`
-          : words,
+        undecided
+          ? { kind: 'review', ...who, count: undecided, readAs }
+          : { kind: 'saved', ...who, scores: v.scores.join(' '), readAs },
       );
       beep(undecided === 0);
       setShown(null);
@@ -448,7 +428,7 @@ export function ScanDesk({
       setUnreadable(null);
       setQuery('');
       setPicked(null);
-      setLast(i18next.t('scan.sentUnread', { number: id.number, lap: id.lap }));
+      setLast({ kind: 'unread', ...lastWho(r.value, id) });
       beep(false);
     },
     [say],
@@ -841,7 +821,7 @@ export function ScanDesk({
     const r = await window.tscore.trustCardType(type.profile.id);
     setTrustOffer(null);
     if (!r.ok) return setError(r.error);
-    setLast(t('scan.trusted', { name: type.profile.name }));
+    setLast({ kind: 'note', text: t('scan.trusted', { name: type.profile.name }) });
     if (accepted !== undefined)
       setTypes(await loadDeskReaders(accepted ? accepted.split(',') : []));
   }
@@ -1040,77 +1020,15 @@ export function ScanDesk({
             </Paper>
           )}
           {shown && (
-            <Paper
-              withBorder
-              radius="md"
-              p="md"
-              component="section"
-              aria-label={t('scan.cardRead')}
-            >
-              <Text fz={big} fw={800} lh={1.1}>
-                {shown.id.number}
-              </Text>
-              <Text fz="lg">
-                {t('scan.lapLine', { name: riderName(desk, shown.id.number), lap: shown.id.lap })}
-                {shown.id.from === 'typed' ? t('scan.typed') : ''}
-              </Text>
-              {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
-              <Group gap={6} mt="sm">
-                {shown.card.rows
-                  .slice(
-                    0,
-                    desk?.riders.find((r) => r.number === shown.id.number)?.rides[shown.id.day]
-                      ?.sections ?? 0,
-                  )
-                  .map((r) => (
-                    <Text
-                      key={r.section}
-                      span
-                      fz={28}
-                      fw={800}
-                      px={8}
-                      style={{
-                        borderRadius: 6,
-                        border: '2px solid',
-                        borderColor: r.flag ? '#c92a2a' : 'var(--mantine-color-default-border)',
-                        color: r.flag ? '#a51111' : undefined,
-                      }}
-                      title={r.flag ?? ''}
-                    >
-                      {r.value ?? '?'}
-                    </Text>
-                  ))}
-              </Group>
-              {shown.verdict.kind === 'review' && (
-                <Group mt="md">
-                  <Button onClick={() => void save(shown)}>
-                    {shown.verdict.confirm ? t('scan.saveReading') : t('scan.sendToReview')}
-                  </Button>
-                  <Button
-                    variant="default"
-                    onClick={() => {
-                      readAgain(shown);
-                    }}
-                  >
-                    {t('scan.readAgain')}
-                  </Button>
-                </Group>
-              )}
-              {shown.verdict.kind === 'review' && shown.verdict.extraRows.length > 0 && (
-                <Text mt="sm" c="light-dark(#a51111, #ffa8a8)">
-                  {t('scan.extraRows', { rows: shown.verdict.extraRows.join(', ') })}
-                </Text>
-              )}
-            </Paper>
+            <ReadingBox
+              shown={shown}
+              desk={desk}
+              manyTypes={manyTypes}
+              onSave={() => void save(shown)}
+              onReadAgain={() => readAgain(shown)}
+            />
           )}
-          {last && (
-            <Alert color="gray" role="log" aria-label={t('scan.lastCard')}>
-              <Text fz="lg" fw={700}>
-                {last}
-              </Text>
-              <ReviewWaiting event={event} />
-            </Alert>
-          )}
+          {last && <LastCard last={last} event={event} />}
           {showStats && desk && <DeskStats desk={desk} />}
           {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
           {unknownCard && onSetUpCard && (
@@ -1166,9 +1084,14 @@ export function ScanDesk({
   );
 }
 
-function riderName(desk: CardDesk | null, number: number): string {
-  const r = desk?.riders.find((x) => x.number === number);
-  return r ? r.riders.map((p) => `${p.givenName} ${p.familyName}`).join(' & ') : '';
+/** Whose card the last one was, for the line under the reading (#236). */
+function lastWho(desk: CardDesk, id: Identity) {
+  return {
+    number: id.number,
+    name: riderName(desk, id.number),
+    day: desk.days.length > 1 ? id.day : null,
+    lap: id.lap,
+  };
 }
 
 /** On a multi-day event, today's day if it's one of them, else day 1. */
@@ -1177,17 +1100,4 @@ function todayDay(desk: CardDesk): number {
   const p = (n: number) => String(n).padStart(2, '0');
   const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   return desk.days.find((x) => x.date === today)?.day ?? 1;
-}
-
-/** How many cards wait in the Review queue, beside the last card's message (#201). */
-function ReviewWaiting({ event }: { event: OpenEvent }) {
-  const { t } = useTranslation();
-  const count = useReviewCount(event);
-  if (count <= 0) return null;
-  return (
-    <Group gap="xs" mt="xs">
-      <ReviewCountBadge count={count} />
-      <Text>{t('scan.reviewWaiting', { count })}</Text>
-    </Group>
-  );
 }

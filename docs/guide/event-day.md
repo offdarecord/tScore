@@ -17,7 +17,9 @@ black mat**.
 3. tScore reads the card. A card with a printed label is matched to the rider by the label's
    QR code. For a card with no label, find the rider first: type their number or part of their
    name, as on the Riders screen, and pick them from the list. The lap is the next one not in yet.
-4. **A clear card is saved by itself**, with a high beep, and shown under **Last card**.
+4. **A clear card is saved by itself**, with a high beep. The grey box under the reading says
+   **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an event of more than one day),
+   and its scores underneath.
    **A card that needs a look** (a missed hole, two holes in a row, or a torn one) gets a low
    beep. Press **Enter** to send it to the Review queue with its photo, or **Esc** to read it
    again (for example after straightening it).

@@ -144,7 +144,7 @@ test('a second card in view is refused, and the card is saved once it is taken a
   // Lap 2's card taken away: lap 1's is read, and saved as lap 1.
   await show(lapCard(1, 0.3));
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
-    'Saved rider 7 lap 1:',
+    /Last card saved: 7 · .+ · Lap 1/,
     { timeout: 15_000 },
   );
 });

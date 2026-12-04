@@ -177,7 +177,7 @@ async function confirmNextCard() {
     { timeout: 10_000 },
   );
   await window.keyboard.press('Enter');
-  await expect(window.getByRole('log', { name: 'Last card' })).toContainText('Saved rider');
+  await expect(window.getByRole('log', { name: 'Last card' })).toContainText('Last card saved:');
   await window.getByRole('button', { name: 'Lift the card off' }).click();
   await expect(status()).toHaveText('Place the next card on the mat.', { timeout: 5_000 });
 }
@@ -205,7 +205,7 @@ test('after 20 cards confirmed with no change, the desk is offered to trust the 
   // Now a clear card saves by itself.
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
-    'Saved rider 11 lap 1:',
+    /Last card saved: 11 · .+ · Lap 1/,
     { timeout: 10_000 },
   );
 });

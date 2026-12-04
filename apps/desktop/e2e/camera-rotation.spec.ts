@@ -117,7 +117,7 @@ test('a sideways card is read once the picture is turned, and the turn is rememb
   });
   // Lying on its side, the card isn't read: only its label is, so it goes to the Review queue.
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
-    "Rider 7 lap 1: couldn't read the card.",
+    /Last card sent to review: 7 · .+ · Lap 1Couldn't read the card/,
     { timeout: 15_000 },
   );
 
@@ -126,7 +126,7 @@ test('a sideways card is read once the picture is turned, and the turn is rememb
   await expect(window.getByTestId('camera-delivered')).toHaveText('960 × 720 · turned 90°');
   await expect(window.getByLabel('Camera view')).toHaveAttribute('data-rotation', '90');
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
-    'Saved rider 7 lap 1:',
+    /Last card saved: 7 · .+ · Lap 1/,
     { timeout: 15_000 },
   );
   await accessible('Scan desk: camera turned');

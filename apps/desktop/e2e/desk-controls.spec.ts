@@ -113,7 +113,7 @@ test('with the sound off a card is saved and said without a beep; the stats coun
 
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   const lastCard = window.getByRole('log', { name: 'Last card' });
-  await expect(lastCard).toContainText('Saved rider 7 lap 1:', { timeout: 10_000 });
+  await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await expect(window.getByRole('status').first()).toHaveText('Lift the card off.');
   expect(await tones()).toBe(0);
   await expect(stats()).toContainText('Cards scanned1');
@@ -127,6 +127,6 @@ test('with the sound off a card is saved and said without a beep; the stats coun
     timeout: 5_000,
   });
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
-  await expect(lastCard).toContainText('Saved rider 7 lap 2:', { timeout: 10_000 });
+  await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 2/, { timeout: 10_000 });
   expect(await tones()).toBe(1);
 });

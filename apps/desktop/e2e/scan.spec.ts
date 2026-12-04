@@ -70,7 +70,7 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   // A clear card, with its label: saved by itself.
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   const lastCard = window.getByRole('log', { name: 'Last card' });
-  await expect(lastCard).toContainText('Saved rider 7 lap 1:', { timeout: 10_000 });
+  await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await expect(window.getByRole('status').first()).toHaveText('Lift the card off.');
   await window.getByRole('button', { name: 'Lift the card off' }).click();
   await expect(window.getByRole('status').first()).toHaveText('Place the next card on the mat.', {
@@ -83,7 +83,8 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await expect(read).toContainText('lap 2', { timeout: 10_000 });
   await expect(window.getByRole('status').first()).toContainText('Needs a look');
   await window.keyboard.press('Enter');
-  await expect(lastCard).toContainText('Rider 7 lap 2: sent to Review queue (1 to check).');
+  await expect(lastCard).toContainText(/Last card sent to review: 7 · .+ · Lap 2/);
+  await expect(lastCard).toContainText('1 section to check.');
 
   // The Review queue link shows a red count at once, and the desk says the same (#201).
   const reviewLink = nav().getByRole('button', { name: 'Review queue, 1 waiting' });
@@ -173,7 +174,7 @@ test('a review-queue card can be discarded and scanned again (#228)', async () =
   });
   await window.keyboard.press('Enter');
   const lastCard = window.getByRole('log', { name: 'Last card' });
-  await expect(lastCard).toContainText('Rider 7 lap 1: sent to Review queue (1 to check).');
+  await expect(lastCard).toContainText(/Last card sent to review: 7 · .+ · Lap 1/);
 
   // Discard it, after a confirmation.
   await nav().getByRole('button', { name: 'Review queue, 1 waiting' }).click();
@@ -202,7 +203,7 @@ test('a review-queue card can be discarded and scanned again (#228)', async () =
   // The desk takes lap 1 again as a new card.
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
-  await expect(lastCard).toContainText('Saved rider 7 lap 1:', { timeout: 10_000 });
+  await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await nav().getByRole('button', { name: 'Review queue' }).click();
   await expect(window.getByText('Nothing to review.')).toBeVisible();
 });
@@ -248,7 +249,7 @@ test('a card is saved once, even while the save is slow', async () => {
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   const lastCard = window.getByRole('log', { name: 'Last card' });
-  await expect(lastCard).toContainText('Saved rider 1 lap 1:', { timeout: 10_000 });
+  await expect(lastCard).toContainText(/Last card saved: 1 · .+ · Lap 1/, { timeout: 10_000 });
   await window.waitForTimeout(1_500);
   await expect(window.getByText(/is already in/)).toHaveCount(0);
 });
@@ -352,7 +353,7 @@ test('a card is read from the corners the desk marks, by mouse or keyboard', asy
 
   // Read and saved as usual: the label says who it is.
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
-    'Saved rider 7 lap 1:',
+    /Last card saved: 7 · .+ · Lap 1/,
     { timeout: 10_000 },
   );
   await expect(picture).toHaveCount(0);

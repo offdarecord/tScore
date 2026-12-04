@@ -183,7 +183,9 @@ async function confirmPracticeCard(lap: number, how: 'button' | 'Enter') {
   await expect(read).toContainText('7');
   // Not saved by itself, though every row reads clearly.
   await expect(
-    window.getByRole('log', { name: 'Last card' }).filter({ hasText: `Saved rider 7 lap ${lap}:` }),
+    window
+      .getByRole('log', { name: 'Last card' })
+      .filter({ hasText: new RegExp(`Last card saved: 7 · .+ · Lap ${lap}`) }),
   ).toHaveCount(0);
   if (how === 'button') {
     await accessible('A taught card read at the scan desk');
@@ -192,7 +194,7 @@ async function confirmPracticeCard(lap: number, how: 'button' | 'Enter') {
     await window.keyboard.press('Enter');
   }
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
-    `Saved rider 7 lap ${lap}:`,
+    new RegExp(`Last card saved: 7 · .+ · Lap ${lap}`),
   );
   await window.getByRole('button', { name: 'Lift the card off' }).click();
   await expect(status()).toHaveText('Place the next card on the mat.', { timeout: 5_000 });

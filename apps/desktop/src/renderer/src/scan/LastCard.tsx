@@ -1,0 +1,104 @@
+import { Group, Paper, Text } from '@mantine/core';
+import { Trans, useTranslation } from 'react-i18next';
+import i18next from '../i18n';
+import type { OpenEvent } from '../../../shared/ipc';
+import { ReviewCountBadge, useReviewCount } from './ReviewCount';
+
+/** Whose card it was: number, name, the day (only on a multi-day event) and the lap. */
+export interface LastWho {
+  readonly number: number;
+  readonly name: string;
+  /** Null on a one-day event. */
+  readonly day: number | null;
+  readonly lap: number;
+}
+
+/** What happened to the last card dealt with at the Scan desk (#236). */
+export type Last =
+  | (LastWho & {
+      readonly kind: 'saved';
+      /** Its scores, spaced. */
+      readonly scores: string;
+      /** The card type it was read as, when the event accepts more than one. */
+      readonly readAs: string | null;
+    })
+  | (LastWho & {
+      readonly kind: 'review';
+      /** Sections a person has to check. */
+      readonly count: number;
+      readonly readAs: string | null;
+    })
+  /** A card not read, sent to the Review queue with its photo to enter by hand (#207). */
+  | (LastWho & { readonly kind: 'unread' })
+  /** Anything else worth saying there, such as a card type now trusted. */
+  | { readonly kind: 'note'; readonly text: string };
+
+/**
+ * The line under the reading (#236): "Last card saved: **31 · Alex Marsh · Lap 1**", its scores
+ * smaller underneath, and the Review queue's count. A mid-grey box with a firm border, so it
+ * stands apart from the reading box and from an amber "already saved" box.
+ */
+export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
+  const { t } = useTranslation();
+  return (
+    <Paper
+      role="log"
+      aria-label={t('scan.lastCard')}
+      radius="md"
+      p="md"
+      bg="light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5))"
+      style={{
+        border: '1px solid light-dark(var(--mantine-color-gray-6), var(--mantine-color-dark-2))',
+      }}
+    >
+      {last.kind === 'note' ? (
+        <Text fz="lg">{last.text}</Text>
+      ) : (
+        <>
+          <Text fz="lg">
+            <Trans
+              i18nKey={last.kind === 'saved' ? 'scan.lastSaved' : 'scan.lastReview'}
+              values={{ who: who(last) }}
+              components={{ b: <b /> }}
+            />
+          </Text>
+          <Text>{detail(last)}</Text>
+        </>
+      )}
+      <ReviewWaiting event={event} />
+    </Paper>
+  );
+}
+
+/** "31 · Alex Marsh · Lap 1", with the day on a multi-day event. */
+function who(w: LastWho): string {
+  const values = { number: w.number, name: w.name, lap: w.lap, day: w.day ?? 1 };
+  if (!w.name) {
+    return w.day === null
+      ? i18next.t('scan.whoNoName', values)
+      : i18next.t('scan.whoNoNameDay', values);
+  }
+  return w.day === null ? i18next.t('scan.who', values) : i18next.t('scan.whoDay', values);
+}
+
+/** The second line: the scores saved, or why it went to the Review queue. */
+function detail(last: Exclude<Last, { kind: 'note' }>): string {
+  const readAs =
+    'readAs' in last && last.readAs ? ` ${i18next.t('scan.readAs', { name: last.readAs })}` : '';
+  if (last.kind === 'saved') return `${last.scores}${readAs}`;
+  if (last.kind === 'review') return `${i18next.t('scan.toCheck', { count: last.count })}${readAs}`;
+  return i18next.t('scan.unreadSent');
+}
+
+/** How many cards wait in the Review queue, beside the last card's message (#201). */
+function ReviewWaiting({ event }: { event: OpenEvent }) {
+  const { t } = useTranslation();
+  const count = useReviewCount(event);
+  if (count <= 0) return null;
+  return (
+    <Group gap="xs" mt="xs">
+      <ReviewCountBadge count={count} />
+      <Text>{t('scan.reviewWaiting', { count })}</Text>
+    </Group>
+  );
+}

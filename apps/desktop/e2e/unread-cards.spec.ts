@@ -183,10 +183,9 @@ test('the frame of a card the desk can’t read is kept in the event folder, wit
 test('a card whose label reads but whose grid doesn’t goes to the Review queue, entered by hand', async () => {
   await deskWithOneRider();
   await scanDesk(matFrame(true, label()));
-  await expect(lastCard()).toContainText(
-    "Rider 7 lap 1: couldn't read the card. Sent to the Review queue",
-    { timeout: 10_000 },
-  );
+  await expect(lastCard()).toContainText(/Last card sent to review: 7 · .+ · Lap 1/, {
+    timeout: 10_000,
+  });
 
   // In the Review queue, with its photo, flagged to enter by hand.
   await nav().getByRole('button', { name: 'Review queue' }).click();
@@ -221,7 +220,7 @@ test('a card whose label reads but whose grid doesn’t goes to the Review queue
 test('a card not read is replaced when it’s scanned again and read', async () => {
   await deskWithOneRider();
   await scanDesk(matFrame(true, label()));
-  await expect(lastCard()).toContainText("Rider 7 lap 1: couldn't read the card.", {
+  await expect(lastCard()).toContainText("Couldn't read the card: sent with its photo", {
     timeout: 10_000,
   });
   // Lifted off, then put back flat: read this time, and saved over the item.
@@ -238,7 +237,7 @@ test('a card not read is replaced when it’s scanned again and read', async () 
       angle: 4,
     }),
   );
-  await expect(lastCard()).toContainText('Saved rider 7 lap 1:', { timeout: 10_000 });
+  await expect(lastCard()).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await nav().getByRole('button', { name: 'Review queue' }).click();
   await expect(window.getByText('Nothing to review.')).toBeVisible();
 });
@@ -260,7 +259,7 @@ test('a card with no label read says so, then offers to type the rider number an
   await expect(window.getByLabel('Rider for a card with no label: number or name')).toBeFocused();
   await window.keyboard.type('7');
   await send.click();
-  await expect(lastCard()).toContainText("Rider 7 lap 1: couldn't read the card.");
+  await expect(lastCard()).toContainText("Couldn't read the card: sent with its photo");
   await expect(offer).toHaveCount(0);
   await nav().getByRole('button', { name: 'Review queue' }).click();
   await expect(window.getByText("Couldn't read: enter by hand")).toBeVisible();

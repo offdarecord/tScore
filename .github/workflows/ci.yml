@@ -12,16 +12,61 @@ concurrency:
 permissions:
   contents: read
 
+# Jobs run side by side (#240): none waits for "Lint, types, tests". The end-to-end tests are
+# split across runners (shards); a small job with the old name reports their combined result, so
+# the required checks on main keep their names. Release PRs (version + CHANGELOG only) skip the
+# heavy jobs: a skipped job counts as passed for required checks. No paths-ignore: that would
+# leave required checks waiting forever.
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      release_only: ${{ steps.files.outputs.release_only }}
+    steps:
+      - id: files
+        name: Is this a release PR (only versions and the CHANGELOG change)?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "release_only=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | {filename, patch}' > files.jsonl
+          jq -r .filename files.jsonl
+          # Release PR: it changes the release-please manifest, and otherwise only CHANGELOG.md and
+          # "version" lines in package.json / package-lock.json files. A dependency bump (which
+          # changes package files but not the manifest) still runs everything.
+          release_only=$(jq -s '
+            length > 0
+            and any(.[]; .filename == ".release-please-manifest.json")
+            and all(.[];
+              (.filename == "CHANGELOG.md" or .filename == ".release-please-manifest.json")
+              or ((.filename | test("(^|/)package(-lock)?\\.json$"))
+                  and .patch != null
+                  and ([.patch | split("\n")[] | select(test("^[+-]"))]
+                       | all(test("^[+-]\\s*\"version\": \"[^\"]*\",?$")))))
+          ' files.jsonl)
+          echo "release_only=$release_only" | tee -a "$GITHUB_OUTPUT"
+
   check:
     name: Lint, types, tests
     runs-on: windows-latest
+    needs: changes
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: ~/AppData/Local/electron/Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - name: Generated schema types and validators are up to date
         run: npm run check:schemas
@@ -30,88 +75,184 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
-      - run: npm test
+      # A release PR changes no code: lint, format and types are enough.
+      - if: needs.changes.outputs.release_only != 'true'
+        run: npm test
       - name: No high or critical vulnerabilities in any library (npm audit)
         run: npm run check:audit
       - name: Electron is still a version that gets security fixes
         run: npm run check:electron
 
-  e2e:
-    name: App end-to-end
-    runs-on: windows-latest
-    needs: check
+  # Quick feedback: Linux runners start and run the unit tests fastest. Not a required check.
+  linux-test:
+    name: Linux unit tests
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.release_only != 'true'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/electron
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm test
+
+  e2e-shard:
+    name: App end-to-end shard ${{ matrix.shard }}/3
+    runs-on: windows-latest
+    needs: changes
+    if: needs.changes.outputs.release_only != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: ~/AppData/Local/electron/Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - name: Launch the app and click through it (Playwright, axe accessibility check)
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+        working-directory: apps/desktop
         env:
           CI: 'true'
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-report-${{ github.sha }}
+          name: e2e-report-${{ github.sha }}-shard-${{ matrix.shard }}
           path: |
             apps/desktop/playwright-report
             apps/desktop/test-results
           retention-days: 14
+
+  # The required check: passes only if every shard passed (or all were skipped for a release PR).
+  e2e:
+    name: App end-to-end
+    runs-on: ubuntu-latest
+    needs: [changes, e2e-shard]
+    if: always()
+    steps:
+      - name: All end-to-end shards passed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          RELEASE_ONLY: ${{ needs.changes.outputs.release_only }}
+          SHARDS: ${{ needs.e2e-shard.result }}
+        run: |
+          echo "changes: $CHANGES, release only: $RELEASE_ONLY, shards: $SHARDS"
+          [ "$CHANGES" = success ] || exit 1
+          [ "$SHARDS" = success ] && exit 0
+          [ "$SHARDS" = skipped ] && [ "$RELEASE_ONLY" = true ] && exit 0
+          exit 1
 
   # macOS (#61, beta in 0.8.0): the tests run on a Mac so nothing Windows-only creeps in, and the
   # Mac app is packaged. Free on public repositories. Required checks on main.
   macos-test:
     name: macOS unit tests
     runs-on: macos-latest
-    needs: check
+    needs: changes
+    if: needs.changes.outputs.release_only != 'true'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/electron
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - run: npm test
 
-  macos-e2e:
-    name: macOS app end-to-end
+  macos-e2e-shard:
+    name: macOS app end-to-end shard ${{ matrix.shard }}/3
     runs-on: macos-latest
-    needs: check
+    needs: changes
+    if: needs.changes.outputs.release_only != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/electron
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - if: matrix.shard == 1
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/electron-builder
+          key: electron-builder-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - name: Launch the app and click through it (Playwright, axe accessibility check)
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+        working-directory: apps/desktop
         env:
           CI: 'true'
       - name: The Mac app packages (Apple silicon, not a .dmg)
+        if: matrix.shard == 1
         run: npx electron-builder --mac dir --arm64 --publish never
         working-directory: apps/desktop
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-report-macos-${{ github.sha }}
+          name: e2e-report-macos-${{ github.sha }}-shard-${{ matrix.shard }}
           path: |
             apps/desktop/playwright-report
             apps/desktop/test-results
           retention-days: 14
 
+  macos-e2e:
+    name: macOS app end-to-end
+    runs-on: ubuntu-latest
+    needs: [changes, macos-e2e-shard]
+    if: always()
+    steps:
+      - name: All macOS end-to-end shards passed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          RELEASE_ONLY: ${{ needs.changes.outputs.release_only }}
+          SHARDS: ${{ needs.macos-e2e-shard.result }}
+        run: |
+          echo "changes: $CHANGES, release only: $RELEASE_ONLY, shards: $SHARDS"
+          [ "$CHANGES" = success ] || exit 1
+          [ "$SHARDS" = success ] && exit 0
+          [ "$SHARDS" = skipped ] && [ "$RELEASE_ONLY" = true ] && exit 0
+          exit 1
+
   installer:
     name: Windows installer
     runs-on: windows-latest
-    needs: check
+    needs: changes
+    if: needs.changes.outputs.release_only != 'true'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: electron-builder-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - run: npm run dist
       - uses: actions/upload-artifact@v7

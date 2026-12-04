@@ -126,7 +126,9 @@ At an event with more than one card type, choose the **Card type** in your hand 
 the scores: the Card preview shows its rows, and only the scores its boxes hold are accepted.
 Editing a scanned card uses the type it was read as.
 
-If that lap is already in, tScore says so: choose **Edit that card instead** to change it.
+If that lap is already in, tScore says so, and the **Card preview** shows that card as saved
+(marked **View only**, with when it was scanned or typed; sections still waiting for a person
+show **?** in amber). Choose **Edit that card instead** to change it.
 
 ### Correct a card
 

@@ -222,6 +222,21 @@ describe('importResultsFile', () => {
     ]);
   });
 
+  it('splits a printed "Family, Given" name', () => {
+    const r = importResultsFile(
+      doc({}, [
+        {
+          id: 'a',
+          number: 1,
+          classes: ['c'],
+          people: [{ role: 'rider', person: { name: { as_printed: 'STONE, Avery' } } }],
+          grids: [{ part: 'l1', values: [0] }],
+        },
+      ]),
+    );
+    expect(r.entries[0]?.riders).toEqual([{ givenName: 'Avery', familyName: 'STONE' }]);
+  });
+
   it('gives unique class names and numbers', () => {
     const r = importResultsFile(
       doc(

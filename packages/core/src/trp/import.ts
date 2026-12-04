@@ -884,8 +884,10 @@ function personName(p: JsonObject | undefined): { given: string; family: string 
   const printed = textAt(name, 'display') ?? textAt(name, 'as_printed');
   if (!printed) return undefined;
   // "Family, Given" or "Given Family".
-  const comma = /^([^,]+),\s*(.+)$/.exec(printed);
-  if (comma) return { given: comma[2] ?? '', family: comma[1] ?? '' };
+  const at = printed.indexOf(',');
+  if (at > 0 && at < printed.length - 1) {
+    return { given: printed.slice(at + 1).trim(), family: printed.slice(0, at).trim() };
+  }
   const cut = printed.lastIndexOf(' ');
   return cut < 0
     ? { given: '', family: printed }

@@ -6,6 +6,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import {
   acceptedCardTypes,
+  canonicalCardType,
   cardProfile,
   cardScoreValues,
   classesFromSetup,
@@ -26,8 +27,12 @@ import {
   type SeriesRules,
   publicErrorCode,
   checkTestTrial,
+  isTestTrialEvent,
   isTestTrialKey,
   type TestTrialCheck,
+  importResultsFile,
+  publishedDifferences,
+  ResultsFileError,
 } from '@tscore/core';
 import {
   EventLibrary,
@@ -49,16 +54,21 @@ import { t } from './i18n';
 import type {
   AppError,
   CardDesk,
+  ScanStats,
   DeskCardType,
+  CardKey,
   DecideScores,
   ReviewItem,
   SaveScan,
   DeskRider,
   EntryListFile,
+  BackupFolder,
   BackupStatus,
   PreEventCheck,
+  ClassNoteUpdate,
   CourseView,
   ExportKind,
+  LapChangeInfo,
   LabelOffset,
   NewRider,
   LabelRequest,
@@ -68,6 +78,7 @@ import type {
   MovedEventsInfo,
   MoveOffer,
   NewPenalty,
+  ImportedResultsInfo,
   OpenEvent,
   Outcome,
   PenaltyReason,
@@ -79,11 +90,14 @@ import type {
   RiderChange,
   RiderInfo,
   SaveCard,
+  ShortenChoice,
 } from '../shared/ipc';
 import { backUp, backupStatus, beforeClose, setBackupPhotos, setSecondPlace } from './backups';
 import { preEventCheck } from './check';
+import { testTrialPassed } from './welcome';
 import { folderSyncedBy, movedNotNow, places, rememberNotNow } from './places';
 import { courseView } from './course';
+import { keepPhotoView, photoViewFor, photoViewOf } from './photo-view';
 import { labelsView, saveLabels, saveLabelTestPage, setLabelOffset } from './labels';
 import {
   exportSeries,
@@ -94,6 +108,9 @@ import {
   updateSeries,
 } from './series';
 import { exportResults, liveScores, markFinal, openLastExport, resultsView } from './results';
+
+/** The largest results file read (#146): far more than any real event's. */
+const RESULTS_FILE_MAX_BYTES = 20_000_000;
 
 const PENALTY_REASONS: readonly PenaltyReason[] = [
   'time',
@@ -146,7 +163,7 @@ function cardDesk(store: EventStore): CardDesk {
     riders,
     cards: store.cardLog().map(({ cardProfile: type, ...c }) => ({
       ...c,
-      ...(type !== undefined && { cardType: type }),
+      ...(type !== undefined && { cardType: canonicalCardType(type) }),
     })),
     penalties: store.penaltyList().map((p) => ({
       id: p.id,
@@ -217,7 +234,8 @@ function reviewItems(store: EventStore): ReviewItem[] {
   return store.reviewCards().map((c) => {
     const r = riders.get(c.number);
     // The card type it was read as; the event's default for a card saved before #150.
-    const type = types.find((x) => x.id === c.cardProfile) ?? (c.cardProfile ? null : types[0]);
+    const id = c.cardProfile && canonicalCardType(c.cardProfile);
+    const type = types.find((x) => x.id === id) ?? (id ? null : types[0]);
     return {
       number: c.number,
       day: c.day,
@@ -228,13 +246,10 @@ function reviewItems(store: EventStore): ReviewItem[] {
       receivedAt: c.receivedAt,
       scores: current.get(`${c.number}/${c.day}/${c.lap}`) ?? [],
       sections: c.sections,
-      cardType: type
-        ? { id: type.id, name: type.name }
-        : c.cardProfile
-          ? { id: c.cardProfile, name: c.cardProfile }
-          : null,
+      cardType: type ? { id: type.id, name: type.name } : id ? { id, name: id } : null,
       scoreValues: type?.scoreValues ?? values,
       unread: c.sections.every((s) => s.reason === UNREAD_REASON),
+      view: photoViewFor(store.folder, c.imagePath),
     };
   });
 }
@@ -313,7 +328,40 @@ export function closeEvents(): void {
   library?.close();
 }
 
+/**
+ * The name suggested for an event saved as one file (#169): "<date> <code> <event name>.tscore",
+ * recognisable in an email. Characters a file name can't hold are left out.
+ */
+export function oneFileName(date: string | undefined, code: string, name: string): string {
+  const words = [date ?? '', code, name !== code ? name : '']
+    .join(' ')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[. ]+$/, '')
+    .slice(0, 150)
+    .trim();
+  return `${words || 'event'}.${MOVE_EXTENSION}`;
+}
+
+/**
+ * A short README.txt in the event folder (#169), so someone looking there finds out how to share
+ * or move the event properly instead of copying its working files. Written when missing.
+ */
+function writeReadme(store: EventStore): void {
+  const file = join(store.folder, 'README.txt');
+  if (existsSync(file)) return;
+  try {
+    const text = t('backup.readme', { event: store.setup.event.name });
+    writeFileSync(file, process.platform === 'win32' ? text.replace(/\n/g, '\r\n') : text);
+  } catch (err) {
+    log.warn('could not write the event folder README', err);
+  }
+}
+
 function describe(store: EventStore): OpenEvent {
+  writeReadme(store);
   const ridersByClass: Record<string, number> = {};
   const entries = store.entries();
   for (const e of entries)
@@ -375,6 +423,7 @@ function failed(what: string, err: unknown): { ok: false; error: AppError } {
   } else if (
     err instanceof StoreError ||
     err instanceof ImportError ||
+    err instanceof ResultsFileError ||
     err instanceof CardShareError
   ) {
     // The English is the fallback, so a message missing from the laptop's language still reads.
@@ -440,7 +489,7 @@ export const eventHandlers = {
       title: t('dialog.saveForMove'),
       defaultPath: join(
         app.getPath('documents'),
-        `${date} ${store?.setup.event.code ?? 'event'}.${MOVE_EXTENSION}`.trim(),
+        oneFileName(date, store?.setup.event.code ?? '', store?.setup.event.name ?? ''),
       ),
       filters: [{ name: t('dialog.tscoreEvent'), extensions: [MOVE_EXTENSION] }],
     };
@@ -490,6 +539,21 @@ export const eventHandlers = {
 
   backupStatus(): Outcome<BackupStatus> {
     return attempt('checking backups', () => backupStatus(openStore()));
+  },
+
+  async openBackupFolder(which: BackupFolder): Promise<boolean> {
+    const status = library?.current ? backupStatus(library.current) : null;
+    if (!status) return false;
+    const folder =
+      which === 'backups'
+        ? join(status.folder, 'backups')
+        : which === 'second'
+          ? status.secondPlace
+          : which === 'documents'
+            ? status.documentsCopy
+            : undefined;
+    if (!folder || !existsSync(folder)) return false;
+    return (await shell.openPath(folder)) === '';
   },
 
   backupNow(): Outcome<BackupStatus> {
@@ -554,6 +618,52 @@ export const eventHandlers = {
     });
   },
 
+  /**
+   * Import a Trial Result Protocol results file as a new event (#146): a past event, with its
+   * results marked final when every card is in. Its notes say what the file held that tScore
+   * left out, and its differences where tScore's places differ from the printed ones.
+   */
+  async importResultsFile(win: BrowserWindow | null): Promise<Outcome<ImportedResultsInfo | null>> {
+    const options: Electron.OpenDialogOptions = {
+      title: t('dialog.resultsFile'),
+      properties: ['openFile'],
+      filters: [{ name: t('dialog.resultsFileType'), extensions: ['json'] }],
+    };
+    const picked = win
+      ? await dialog.showOpenDialog(win, options)
+      : await dialog.showOpenDialog(options);
+    const file = picked.filePaths[0];
+    if (picked.canceled || !file) return { ok: true, value: null };
+    return attempt('importing a results file', () => {
+      let data: unknown;
+      try {
+        if (statSync(file).size > RESULTS_FILE_MAX_BYTES) throw new Error('too big');
+        data = JSON.parse(readFileSync(file, 'utf8'));
+      } catch {
+        throw new ResultsFileError('IMPORT_NOT_RESULTS_FILE', []);
+      }
+      const imported = importResultsFile(data);
+      const store = events().createFromResults(imported, `results file ${basename(file)}`);
+      let final = true;
+      try {
+        markFinal(store);
+      } catch (err) {
+        if (!(err instanceof StoreError && err.code === 'APP_RESULTS_INCOMPLETE')) throw err;
+        final = false;
+      }
+      const differences = publishedDifferences(resultsView(store).results, imported.published);
+      log.info('results file imported', {
+        eventId: store.eventId,
+        riders: imported.entries.length,
+        cards: imported.cards.length,
+        notes: imported.notes.length,
+        differences: differences.length,
+        final,
+      });
+      return { event: describe(store), notes: [...imported.notes], differences, final };
+    });
+  },
+
   forget(folder: string): void {
     if (typeof folder === 'string') events().forget(folder);
   },
@@ -602,14 +712,25 @@ export const eventHandlers = {
     return store ? describe(store) : null;
   },
 
-  updateSetup(setup: EventSetup): Outcome<OpenEvent> {
+  updateSetup(setup: EventSetup, shorten?: ShortenChoice): Outcome<OpenEvent> {
     return attempt('saving the event setup', () => {
       checkCardTypes(setup);
-      const store = events().updateSetup(setup);
+      const decision =
+        shorten && typeof shorten === 'object'
+          ? {
+              calledEarly: shorten.calledEarly === true,
+              ...(typeof shorten.reason === 'string' && { reason: shorten.reason.slice(0, 200) }),
+            }
+          : undefined;
+      const store = events().updateSetup(setup, decision);
       log.info('event setup saved', { eventId: store.eventId });
       rememberClubLogo(store);
       return describe(store);
     });
+  },
+
+  setupChanges(setup: EventSetup): Outcome<LapChangeInfo[]> {
+    return attempt('checking the event setup', () => openStore().setupChanges(setup));
   },
 
   close(): void {
@@ -794,6 +915,15 @@ export const eventHandlers = {
     });
   },
 
+  /** This laptop has events already (tScore was in use before the welcome existed). */
+  hasEvents(): boolean {
+    try {
+      return events().recent().length > 0 || events().manageList().length > 0;
+    } catch {
+      return false;
+    }
+  },
+
   /** Check a Test trial rehearsal against the kit's answer key (#81). */
   async checkTestTrial(win: BrowserWindow | null): Promise<Outcome<TestTrialCheck | null>> {
     const options: Electron.OpenDialogOptions = {
@@ -831,12 +961,23 @@ export const eventHandlers = {
         cards: result.cards,
         right: result.right,
       });
+      // All right: no more test-trial reminders on this laptop (#156).
+      if (
+        isTestTrialEvent(store.setup.event.name) &&
+        result.cards > 0 &&
+        result.right === result.cards
+      )
+        testTrialPassed();
       return result;
     });
   },
 
   cardDesk(): Outcome<CardDesk> {
     return attempt('reading the cards', () => cardDesk(openStore()));
+  },
+
+  scanStats(): Outcome<ScanStats> {
+    return attempt('counting the scan desk', () => openStore().scanStats());
   },
 
   saveCard(card: SaveCard): Outcome<CardDesk> {
@@ -910,6 +1051,9 @@ export const eventHandlers = {
       const name = `${scan.number}-${scan.day}-${scan.lap}-${stampNow}.jpg`;
       const imagePath = `cards/${name}`;
       writeFileSync(join(store.folder, 'cards', name), image);
+      // Where the card lies in the photo, for the Review queue (#227).
+      const view = photoViewOf(scan.view);
+      if (view) keepPhotoView(store.folder, imagePath, view);
       // A card in as one the desk couldn't read is replaced by this scan (#207).
       const rescan = store.isUnreadCard(scan.number, scan.day, scan.lap);
       (rescan ? store.rescanCard.bind(store) : store.recordCard.bind(store))({
@@ -1017,6 +1161,25 @@ export const eventHandlers = {
         eventId: store.eventId,
         number: d.number,
         sections: d.scores.length,
+      });
+      return reviewItems(store);
+    });
+  },
+
+  discardCard(c: CardKey): Outcome<ReviewItem[]> {
+    return attempt('discarding a card to scan again', () => {
+      const store = openStore();
+      if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to discard.', {
+          key: 'errors.APP_BAD_REQUEST_DISCARD',
+        });
+      }
+      store.discardCard(c.number, c.day, c.lap);
+      log.info('card discarded to scan again', {
+        eventId: store.eventId,
+        number: c.number,
+        day: c.day,
+        lap: c.lap,
       });
       return reviewItems(store);
     });
@@ -1290,6 +1453,33 @@ export const eventHandlers = {
         eventId: store.eventId,
         revision: store.finalState()?.revision,
       });
+      return resultsView(store);
+    });
+  },
+
+  setClassNote(className: string, change: ClassNoteUpdate): Outcome<ResultsView> {
+    return attempt('saving the note on the results', () => {
+      const store = openStore();
+      if (typeof className !== 'string' || !change || typeof change !== 'object') {
+        throw new StoreError('APP_BAD_REQUEST', 'That note is incomplete.', {
+          key: 'errors.APP_BAD_REQUEST_NOTE',
+        });
+      }
+      store.setClassNote(className, {
+        ...((typeof change.text === 'string' || change.text === null) && { text: change.text }),
+        ...(typeof change.basis === 'string' && { basis: change.basis }),
+        ...(typeof change.marker === 'boolean' && { marker: change.marker }),
+      });
+      log.info('class note changed', { eventId: store.eventId });
+      return resultsView(store);
+    });
+  },
+
+  setCalledEarly(className: string, calledEarly: boolean): Outcome<ResultsView> {
+    return attempt('saving whether the event was called early', () => {
+      const store = openStore();
+      store.setCalledEarly(String(className), calledEarly === true);
+      log.info('called early changed', { eventId: store.eventId, calledEarly });
       return resultsView(store);
     });
   },

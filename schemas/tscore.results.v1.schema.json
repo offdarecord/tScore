@@ -125,6 +125,11 @@
               "day": { "type": "integer", "minimum": 1 },
               "sections": { "type": "integer", "minimum": 1 },
               "laps": { "type": "integer", "minimum": 1 },
+              "shortened_from": {
+                "description": "The laps planned for this day when the event was called early and the desk shows it in the heading, e.g. 4 for \"3 laps (shortened from 4)\". Absent otherwise.",
+                "type": "integer",
+                "minimum": 2
+              },
               "skipped": {
                 "description": "Sections not scored for this class, and from which lap.",
                 "type": "array",
@@ -138,6 +143,31 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "note": {
+          "description": "The desk's note on this class's results, plain text (lines split by \n), printed under the class heading. Absent when there is none.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "note_from_tscore": {
+          "description": "True when the note is tScore's suggested wording (its first sentence is printed in bold), false or absent when the desk wrote it.",
+          "type": "boolean"
+        },
+        "shortened": {
+          "description": "Days this class was called early: the laps planned, the laps counted, and how many cards handed in for the cancelled laps are not counted. Absent when the class wasn't shortened, or the desk marked it a setup mistake.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["day", "planned_laps", "laps_counted", "cards_not_counted"],
+            "additionalProperties": false,
+            "properties": {
+              "day": { "type": "integer", "minimum": 1 },
+              "planned_laps": { "type": "integer", "minimum": 2 },
+              "laps_counted": { "type": "integer", "minimum": 1 },
+              "cards_not_counted": { "type": "integer", "minimum": 0 }
             }
           }
         },

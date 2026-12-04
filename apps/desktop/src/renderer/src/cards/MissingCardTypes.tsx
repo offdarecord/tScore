@@ -55,7 +55,14 @@ export function MissingCardTypes(props: {
 
   if (missing.length === 0) {
     return note ? (
-      <Alert color="green" role="status" mb="md">
+      <Alert
+        color="green"
+        role="status"
+        mb="md"
+        withCloseButton
+        closeButtonLabel={t('errorAlert.close')}
+        onClose={() => setNote(null)}
+      >
         {note}
       </Alert>
     ) : null;

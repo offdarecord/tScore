@@ -1,7 +1,7 @@
 import { Button, Group, Paper, Text, useMantineTheme } from '@mantine/core';
 import type { CardReading } from '@tscore/vision';
 import { useTranslation } from 'react-i18next';
-import type { CardDesk } from '../../../shared/ipc';
+import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
 import type { DeskReader } from './deskCardTypes';
 import type { Identity, Verdict } from './scanLogic';
 
@@ -13,6 +13,8 @@ export interface Shown {
   readonly type: DeskReader;
   readonly verdict: Verdict;
   readonly image: Blob | null;
+  /** Where the card lies in its photo, for the Review queue (#227). */
+  readonly view?: CardPhotoView | null;
 }
 
 /** The rider (or pair) riding a number, as names. */

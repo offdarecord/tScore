@@ -95,6 +95,7 @@ import { preEventCheck } from './check';
 import { testTrialPassed } from './welcome';
 import { folderSyncedBy, movedNotNow, places, rememberNotNow } from './places';
 import { courseView } from './course';
+import { keepPhotoView, photoViewFor, photoViewOf } from './photo-view';
 import { labelsView, saveLabels, saveLabelTestPage, setLabelOffset } from './labels';
 import {
   exportSeries,
@@ -246,6 +247,7 @@ function reviewItems(store: EventStore): ReviewItem[] {
       cardType: type ? { id: type.id, name: type.name } : id ? { id, name: id } : null,
       scoreValues: type?.scoreValues ?? values,
       unread: c.sections.every((s) => s.reason === UNREAD_REASON),
+      view: photoViewFor(store.folder, c.imagePath),
     };
   });
 }
@@ -1043,6 +1045,9 @@ export const eventHandlers = {
       const name = `${scan.number}-${scan.day}-${scan.lap}-${stampNow}.jpg`;
       const imagePath = `cards/${name}`;
       writeFileSync(join(store.folder, 'cards', name), image);
+      // Where the card lies in the photo, for the Review queue (#227).
+      const view = photoViewOf(scan.view);
+      if (view) keepPhotoView(store.folder, imagePath, view);
       // A card in as one the desk couldn't read is replaced by this scan (#207).
       const rescan = store.isUnreadCard(scan.number, scan.day, scan.lap);
       (rescan ? store.rescanCard.bind(store) : store.recordCard.bind(store))({

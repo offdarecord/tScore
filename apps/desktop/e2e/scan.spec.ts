@@ -103,6 +103,31 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await expect(item).toContainText('Section 3: More than one hole');
   await expect(item.getByRole('img', { name: "Photo of rider 7's card" })).toBeVisible();
   await accessible('Review queue');
+  // The card itself, straightened, with the row in question ringed (#227).
+  await expect(item.locator('.tscore-ring')).toHaveCount(1);
+  await expect(item.locator('.tscore-ring')).toHaveAttribute('data-section', '3');
+  await expect(item).toContainText('The sections to decide are ringed.');
+  await window.screenshot({ path: test.info().outputPath('review-photo-light.png') });
+  // Click it to see it large; the whole photo is a switch away.
+  await item.getByRole('button', { name: "Open the photo of rider 7's card large" }).click();
+  const large = window.getByRole('dialog', { name: "Rider 7's card, day 1 lap 2" });
+  await expect(large.getByRole('img', { name: "Photo of rider 7's card" })).toBeVisible();
+  await expect(large.locator('.tscore-ring')).toHaveCount(1);
+  await window.waitForFunction(() =>
+    [...document.querySelectorAll('.mantine-Modal-content, .mantine-Modal-overlay')].every(
+      (el) => getComputedStyle(el).opacity === '1' || getComputedStyle(el).opacity === '0.6',
+    ),
+  );
+  await accessible('Review queue photo, large');
+  await window.screenshot({ path: test.info().outputPath('review-photo-large.png') });
+  await large.getByRole('switch', { name: 'Show the whole photo' }).click();
+  await expect(large.locator('.tscore-ring')).toHaveCount(0);
+  await large.getByRole('button', { name: 'Close the photo' }).click();
+  await expect(large).toHaveCount(0);
+  await scheme.getByText('Dark', { exact: true }).click();
+  await accessible('Review queue, in Dark');
+  await window.screenshot({ path: test.info().outputPath('review-photo-dark.png') });
+  await scheme.getByText('Light', { exact: true }).click();
   await item.getByText('1', { exact: true }).last().click();
   await item.getByRole('button', { name: 'Save scores' }).click();
   await expect(window.getByText('Nothing to review.')).toBeVisible();

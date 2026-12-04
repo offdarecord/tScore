@@ -1,10 +1,23 @@
-import { Button, Group, Paper, SegmentedControl, Stack, Text, Title } from '@mantine/core';
+import {
+  Button,
+  Group,
+  Modal,
+  Paper,
+  SegmentedControl,
+  Stack,
+  Switch,
+  Text,
+  Title,
+  UnstyledButton,
+} from '@mantine/core';
 import { acceptedCardTypes } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppError, OpenEvent, ReviewItem } from '../../../shared/ipc';
+import type { AppError, CardPhotoView, OpenEvent, ReviewItem } from '../../../shared/ipc';
 import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
+import { straightenPhoto } from './reviewPhoto';
+import './reviewPhoto.css';
 
 const REASONS: Record<string, 'review.noPunch' | 'review.multiPunch' | 'review.lowConf'> = {
   NO_PUNCH: 'review.noPunch',
@@ -90,30 +103,149 @@ export function ReviewQueue({
   );
 }
 
-/** The card's photo, or "No photo." */
+/**
+ * The card's photo (#227): the card itself, straightened out of the frame, with the rows in
+ * question ringed. Click it to see it large. A card scanned before 0.9.0 (or not read at all)
+ * shows the whole photo.
+ */
 function Photo({ item }: { item: ReviewItem }) {
   const { t } = useTranslation();
   const [photo, setPhoto] = useState<string | null>(null);
+  const [straight, setStraight] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [whole, setWhole] = useState(false);
+  const { view } = item;
   useEffect(() => {
     if (!item.imagePath) return;
-    void window.tscore.cardImage(item.imagePath).then((r) => r.ok && setPhoto(r.value));
-  }, [item.imagePath]);
-  return photo ? (
-    <img
-      src={photo}
-      alt={t('review.photoAlt', { number: item.number })}
-      style={{
-        width: 300,
-        maxHeight: 420,
-        objectFit: 'contain',
-        background: '#000',
-        borderRadius: 8,
-      }}
-    />
-  ) : (
-    <Text c="dimmed" w={300}>
-      {t('review.noPhoto')}
-    </Text>
+    let live = true;
+    void window.tscore.cardImage(item.imagePath).then((r) => {
+      if (!live || !r.ok) return;
+      setPhoto(r.value);
+      if (!view) return;
+      const img = new Image();
+      img.onload = () => {
+        if (!live) return;
+        const c = straightenPhoto(img, view);
+        if (c) setStraight(c.toDataURL('image/jpeg', 0.92));
+      };
+      img.src = r.value;
+    });
+    return () => {
+      live = false;
+    };
+  }, [item.imagePath, view]);
+  if (!photo) {
+    return (
+      <Text c="dimmed" w={300}>
+        {t('review.noPhoto')}
+      </Text>
+    );
+  }
+  const marked = item.unread ? [] : item.sections.map((s) => s.section);
+  const alt = t('review.photoAlt', { number: item.number });
+  return (
+    <Stack gap={4} align="center" style={{ flexShrink: 0 }}>
+      <UnstyledButton
+        onClick={() => setOpen(true)}
+        aria-label={t('review.openLarge', { number: item.number })}
+        style={{ borderRadius: 8, lineHeight: 0 }}
+      >
+        <CardPicture
+          src={straight ?? photo}
+          alt={alt}
+          view={straight ? view : null}
+          marked={marked}
+          height="min(62vh, 560px)"
+        />
+      </UnstyledButton>
+      <Text size="sm" c="dimmed" maw={260} ta="center">
+        {t(straight && marked.length ? 'review.photoHintRinged' : 'review.photoHint')}
+      </Text>
+      <Modal
+        opened={open}
+        onClose={() => setOpen(false)}
+        fullScreen
+        title={t('review.photoTitle', { number: item.number, day: item.day, lap: item.lap })}
+        closeButtonProps={{ 'aria-label': t('review.closePhoto') }}
+      >
+        <Stack gap="sm" align="center">
+          {straight && (
+            <Switch
+              label={t('review.wholePhoto')}
+              checked={whole}
+              onChange={(e) => setWhole(e.currentTarget.checked)}
+            />
+          )}
+          <CardPicture
+            src={straight && !whole ? straight : photo}
+            alt={alt}
+            view={straight && !whole ? view : null}
+            marked={marked}
+            height="calc(100vh - 150px)"
+            large
+          />
+        </Stack>
+      </Modal>
+    </Stack>
+  );
+}
+
+/**
+ * A card picture at a given height: the straightened card with its rows in question ringed and
+ * numbered (`view` set), or the whole photo.
+ */
+function CardPicture(props: {
+  src: string;
+  alt: string;
+  view: CardPhotoView | null;
+  marked: readonly number[];
+  height: string;
+  large?: boolean;
+}) {
+  const { view } = props;
+  if (!view) {
+    return (
+      <img
+        src={props.src}
+        alt={props.alt}
+        style={{
+          width: props.large ? 'auto' : 380,
+          maxWidth: '100%',
+          height: props.large ? props.height : 'auto',
+          maxHeight: props.height,
+          objectFit: 'contain',
+          background: '#000',
+          borderRadius: 8,
+        }}
+      />
+    );
+  }
+  const H = view.card.height_mm;
+  return (
+    <div style={{ position: 'relative', display: 'inline-block', paddingLeft: 30 }}>
+      <img
+        src={props.src}
+        alt={props.alt}
+        style={{ height: props.height, width: 'auto', display: 'block', borderRadius: 4 }}
+      />
+      {props.marked.map((section) => {
+        const row = view.rows[section - 1];
+        if (!row) return null;
+        return (
+          <div
+            key={section}
+            className="tscore-ring"
+            data-section={section}
+            style={{
+              left: 30 - 4,
+              right: -4,
+              top: `calc(${(row.top / H) * 100}% - 3px)`,
+              height: `calc(${((row.bottom - row.top) / H) * 100}% + 6px)`,
+            }}
+          />
+        );
+      })}
+    </div>
   );
 }
 

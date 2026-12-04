@@ -747,6 +747,24 @@ export interface SaveScan {
   readonly image: Uint8Array;
   /** The card type it was read as (#150). */
   readonly cardType?: string;
+  /** Where the card and its rows are in the photo, so the Review queue can show the card (#227). */
+  readonly view?: CardPhotoView;
+}
+
+/**
+ * Where a scanned card lies in its photo (#227), kept beside the photo: the card's corners in the
+ * frame it was read from, and each section's row on the card, so the Review queue can show the
+ * card straightened and ring the rows in question.
+ */
+export interface CardPhotoView {
+  /** The frame the corners are in, in pixels (the saved photo may be bigger). */
+  readonly width: number;
+  readonly height: number;
+  /** The card's corners: top left, top right, bottom right, bottom left (header at the top). */
+  readonly corners: readonly { readonly x: number; readonly y: number }[];
+  readonly card: { readonly width_mm: number; readonly height_mm: number };
+  /** Each section's row, section 1 first: millimetres down from the card's top edge. */
+  readonly rows: readonly { readonly top: number; readonly bottom: number }[];
 }
 
 /** A scanned card waiting for a person (the Review queue). */
@@ -767,6 +785,8 @@ export interface ReviewItem {
   readonly sections: readonly { readonly section: number; readonly reason: string | null }[];
   /** A card the scan desk couldn't read (#207): every score is entered by hand. */
   readonly unread: boolean;
+  /** Where the card lies in its photo (#227); null for a card scanned before 0.9.0. */
+  readonly view: CardPhotoView | null;
 }
 
 export interface DecideScores {

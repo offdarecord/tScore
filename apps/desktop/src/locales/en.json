@@ -1872,8 +1872,9 @@
         "small": "The card is too small in the picture ({{px}} pixels long; tScore needs at least {{mark}}). Lower the camera or zoom in so the card fills more of the view.",
         "clipped": "Part of the card shows as pure white: the light or the camera is too bright there. Move the lamp, or lower the camera's Brightness or Exposure.",
         "glare": "There's glare on the card: a bright spot where the light reflects into the camera. Move the lamp to one side, or tilt it, and avoid glossy cards.",
+        "columnGlare": "There's glare on the black column: a bright spot where the light reflects into the camera. Move the lamp to one side, or tilt it.",
         "shadow": "A shadow lies across the card. Rows under a hard-edged shadow can't be read reliably. Light the card evenly: the camera's own lamp, or a lamp to each side, not one light overhead.",
-        "noColumn": "tScore can't find the black column on this card. Check it's a scorecard with a black column, lying flat and upright.",
+        "noColumn": "tScore can't find the black column on this card. The camera may be showing it too grey, or the card may not be lying flat and upright.",
         "columnGrey": "The camera shows the black column as grey (column ÷ paper {{share}}; tScore needs {{mark}} or less).",
         "columnGreyTuned": "Even after tuning, the camera shows the black column as grey (column ÷ paper {{share}}; tScore needs {{mark}} or less).",
         "columnGreyNoControls": "The camera shows the black column as grey (column ÷ paper {{share}}; tScore needs {{mark}} or less), and tScore can't change this camera's settings.",
@@ -1895,6 +1896,9 @@
         "contrast": "contrast",
         "sharpness": "sharpness",
         "whiteBalance": "white balance"
+      },
+      "note": {
+        "shadow": "A shadow lies across the card. tScore can read through it, but even light is safer: the camera's own lamp, or a lamp to each side, not one light overhead."
       }
     },
     "test": {

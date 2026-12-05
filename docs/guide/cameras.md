@@ -31,18 +31,20 @@ camera**, or **Not now**). It takes about a minute, in three steps:
 ![tScore's test card: a VIC 16 card with a black dot in each section](images/test-card.svg)
 
 The pass marks are the limits of what tScore's reader handles, as its camera test bench
-measures them, so they move when the reader improves. With tScore 0.9.1:
+measures them, so they move when the reader improves; the check shows each measure next to its
+pass mark. It fails a camera, with the reason, when:
 
-| Measure                    | Passes at               |
-| -------------------------- | ----------------------- |
-| Column ÷ paper             | 0.30 or less            |
-| Mat ÷ paper                | 0.26 or less            |
-| Card length in the picture | 260 pixels or more      |
-| Sharpness (column edges)   | 0.25 or more            |
-| Glare on the card          | +60 grey levels or less |
-| Shadow across the card     | none                    |
+| Measure                    | Fails when                                                    |
+| -------------------------- | ------------------------------------------------------------- |
+| Column ÷ paper             | the black column shows too grey for the reader to find it     |
+| Mat ÷ paper                | the mat is too light against the paper (a mid-grey mat fails) |
+| Card length in the picture | the card is too small (under about 260 pixels long)           |
+| Sharpness (column edges)   | the picture is blurred (about 2 pixels of blur or more)       |
+| Glare                      | a bright spot on the card, or glare on the black column       |
+| Clipped white              | part of the paper shows pure white                            |
 
-A measure within 15% of its limit still passes, marked **Passes, near the limit**.
+A shadow across the card fails the check if the reader can't read through a hard shadow edge;
+where it can, the check points the shadow out without failing, as even light is still safer. A measure within 15% of its limit still passes, marked **Passes, near the limit**.
 
 The result and the settings chosen are kept for that camera on that laptop (by its name and USB
 id), and applied each time the camera is chosen, also after tScore restarts. The scan desk says

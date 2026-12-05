@@ -33,6 +33,9 @@ const through = (steps: readonly CameraStep[], frame = syntheticCard(BLANK)) =>
 
 const kinds = (r: { problems: readonly { kind: string }[] }) => r.problems.map((p) => p.kind);
 
+/** The 0.9.0 reader's envelope, which handles no column above 0.3 and no shadow edge. */
+const STRICT = passMarks({ ...CAMERA_ENVELOPE, columnPaper: 0.3, shadowEdge: null });
+
 describe('the pass marks', () => {
   it('come from the reader envelope the camera bench measured (#276)', () => {
     const marks = passMarks();
@@ -129,10 +132,14 @@ describe('step 2: a blank card', () => {
     ).toBe(true);
   });
 
-  it('fails a camera showing the column as grey', () => {
-    const r = checkBlankCard(syntheticCard({ ...BLANK, columnShare: 0.61 }));
+  it('fails a camera showing the column greyer than the envelope allows', () => {
+    const r = checkBlankCard(syntheticCard({ ...BLANK, columnShare: 0.61 }), STRICT);
     expect(kinds(r)).toEqual(['columnGrey']);
-    expect(r.problems[0]).toMatchObject({ share: 0.61, mark: CAMERA_ENVELOPE.columnPaper });
+    expect(r.problems[0]).toMatchObject({ share: 0.61, mark: 0.3 });
+    // As grey as no reader finds it: the column isn't found at all.
+    expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, columnShare: 0.92 })))).toEqual([
+      'noColumn',
+    ]);
   });
 
   it('fails a card too small in the picture', () => {
@@ -141,9 +148,16 @@ describe('step 2: a blank card', () => {
     expect(r.problems[0]).toMatchObject({ mark: CAMERA_ENVELOPE.cardPx });
   });
 
-  it('fails a mat too light against the paper for holes to show', () => {
-    const r = checkBlankCard(syntheticCard({ ...BLANK, mat: 75 }));
-    expect(kinds(r)).toEqual(['matLight']);
+  it('fails a mid-grey mat, too light against the paper for holes to show', () => {
+    expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, mat: 75 })))).toEqual(['matLight']);
+    expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, mat: 110 })))).toEqual(['matLight']);
+  });
+
+  it('fails glare on the black column', () => {
+    const r = checkBlankCard(
+      through([{ kind: 'glare', at: { x: 0.5, y: 0.5 }, radius: 30, add: 90 }]),
+    );
+    expect(kinds(r)).toEqual(['columnGlare']);
   });
 
   it('fails glare on the card, and passes a little', () => {
@@ -155,7 +169,7 @@ describe('step 2: a blank card', () => {
         ),
       );
     expect(glare(40).ok).toBe(true);
-    expect(kinds(glare(90))).toEqual(['glare']);
+    expect(kinds(glare(90))).toContain('glare');
   });
 
   it('fails clipped white on the card', () => {
@@ -168,22 +182,29 @@ describe('step 2: a blank card', () => {
     ['at a slant', 30, 3],
     ['with a softer edge', 0, 30],
   ])('fails a hard shadow edge across the card, %s', (_name, angle, edge) => {
-    const r = checkBlankCard(
-      through([{ kind: 'shadow', soft: false, depth: 0.5, angle, at: { x: 0.5, y: 0.5 }, edge }]),
-    );
-    expect(kinds(r)).toEqual(['shadow']);
+    const frame = through([
+      { kind: 'shadow', soft: false, depth: 0.5, angle, at: { x: 0.5, y: 0.5 }, edge },
+    ]);
+    // Failed when the reader handles no shadow edge...
+    expect(kinds(checkBlankCard(frame, STRICT))).toEqual(['shadow']);
+    // ...and noted when it handles a hard one.
+    const handled = checkBlankCard(frame, passMarks({ ...CAMERA_ENVELOPE, shadowEdge: 1 }));
+    expect(kinds(handled)).not.toContain('shadow');
+    expect(handled.notes.map((n) => n.kind)).toEqual(['shadow']);
   });
 
   it("fails the camera head's round shadow on the card", () => {
     const r = checkBlankCard(
       syntheticCard({ ...BLANK, light: roundShadow({ u: 6, v: 0.5, radius: 2, depth: 0.5 }) }),
+      STRICT,
     );
     expect(kinds(r)).toEqual(['shadow']);
   });
 
-  it('fails a blurred picture', () => {
-    const r = checkBlankCard(through([{ kind: 'blur', sigma: 3 }]));
-    expect(kinds(r)).toEqual(['blurred']);
+  it('fails a blur of 2 pixels or more, and passes the envelope’s 1.5', () => {
+    expect(kinds(checkBlankCard(through([{ kind: 'blur', sigma: 2 }])))).toEqual(['blurred']);
+    expect(kinds(checkBlankCard(through([{ kind: 'blur', sigma: 3 }])))).toEqual(['blurred']);
+    expect(checkBlankCard(through([{ kind: 'blur', sigma: 1.5 }])).ok).toBe(true);
   });
 
   it('asks for a hand to be taken away, and finds no card on an empty mat', () => {
@@ -199,7 +220,7 @@ describe('tuning: which picture is better', () => {
     checkBlankCard(syntheticCard({ ...BLANK, columnShare, ...extra }));
 
   it('prefers the darker column, then the sharper card, and never glare', () => {
-    const grey = step(0.6);
+    const grey = step(0.92);
     const dark = step(0.2);
     expect(compareForTuning(dark, grey)).toBeLessThan(0);
     expect(compareForTuning(grey, dark)).toBeGreaterThan(0);
@@ -208,7 +229,7 @@ describe('tuning: which picture is better', () => {
     );
     expect(compareForTuning(dark, blurred)).toBeLessThan(0);
     const clipped: CardStep = { ...dark, problems: [{ kind: 'clipped', share: 0.1 }] };
-    expect(compareForTuning(grey, clipped)).toBeLessThan(0);
+    expect(compareForTuning(step(0.6), clipped)).toBeLessThan(0);
   });
 });
 

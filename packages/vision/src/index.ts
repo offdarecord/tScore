@@ -27,6 +27,7 @@ export {
   passMarks,
   WELL_INSIDE,
   type CardProblem,
+  type CardNote,
   type CardStep,
   type MarkState,
   type Marked,

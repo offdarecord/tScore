@@ -83,7 +83,15 @@ const STEPS = ['mat', 'card', 'test'] as const;
 type StepName = (typeof STEPS)[number];
 
 /** Problems tuning the camera can't fix: say them, and don't tune. */
-const NOT_TUNABLE = new Set(['hand', 'noCard', 'small', 'shadow', 'glare', 'matLight']);
+const NOT_TUNABLE = new Set([
+  'hand',
+  'noCard',
+  'small',
+  'shadow',
+  'glare',
+  'columnGlare',
+  'matLight',
+]);
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -403,6 +411,8 @@ export function CameraSetup({
             share: p.share.toFixed(2),
             mark: p.mark.toFixed(2),
           });
+        case 'columnGlare':
+          return t('cameraSetup.card.problem.columnGlare');
         case 'blurred':
           return t('cameraSetup.card.problem.blurred', {
             sharpness: p.sharpness.toFixed(2),
@@ -472,6 +482,11 @@ export function CameraSetup({
               </Stack>
             </Alert>
           )}
+          {cardFound.step.notes.map((n) => (
+            <Alert key={n.kind} color="blue">
+              {t(`cameraSetup.card.note.${n.kind}`)}
+            </Alert>
+          ))}
           {measureRows(cardFound.step).length > 0 && (
             <Table
               withTableBorder

@@ -17,7 +17,7 @@ import { cardLight, matLight, pictureArea, type PictureArea, type PictureBox } f
 import { emptyMat, type ViewSide } from './mat.js';
 import type { FrameMeasures } from './measure.js';
 import { lookOnMat, type CardShape } from './presence.js';
-import { measureFrame, poseAt, readCard, type CardPose, type Point } from './reader.js';
+import { findRows, measureFrame, poseAt, readCard, type CardPose, type Point } from './reader.js';
 import { REGIONAL_EDGES } from './synthetic.js';
 import { TEST_CARD_PATTERN } from './test-card.js';
 
@@ -64,8 +64,8 @@ export interface PassMarks {
    */
   readonly matLevel: number | null;
   /**
-   * A shadow across the card is let through only if the reader handles a hard shadow edge; the
-   * envelope says it doesn't (null), so any shadow across the card fails.
+   * The sharpest shadow edge across a card the reader handles, in pixels. Null: it handles none,
+   * so any shadow #271 sees across the card fails; otherwise a shadow is only noted.
    */
   readonly shadowEdge: number | null;
 }
@@ -261,11 +261,17 @@ export type CardProblem =
   | { readonly kind: 'small'; readonly px: number; readonly mark: number }
   | { readonly kind: 'clipped'; readonly share: number }
   | { readonly kind: 'glare'; readonly add: number; readonly mark: number }
+  /** A bright spot on the black column: it can hide the column, or the holes beside it. */
+  | { readonly kind: 'columnGlare'; readonly add: number; readonly mark: number }
   | { readonly kind: 'shadow'; readonly ratio: number }
   | { readonly kind: 'noColumn' }
   | { readonly kind: 'columnGrey'; readonly share: number; readonly mark: number }
   | { readonly kind: 'matLight'; readonly share: number; readonly mark: number }
   | { readonly kind: 'blurred'; readonly sharpness: number; readonly mark: number };
+
+/** Something the card showed that the reader handles, said but not failed (a shadow, when the
+ * envelope says the reader reads through one). */
+export type CardNote = Extract<CardProblem, { readonly kind: 'shadow' }>;
 
 export interface CardStep {
   readonly ok: boolean;
@@ -283,6 +289,8 @@ export interface CardStep {
   /** The share of the card's parts clipped to white. */
   readonly clipped: number;
   readonly problems: readonly CardProblem[];
+  /** Things seen that the reader handles, worth putting right all the same (a shadow). */
+  readonly notes: readonly CardNote[];
 }
 
 /** A card shape's outline: top left, top right, bottom right, bottom left (short side first). */
@@ -372,13 +380,17 @@ export function checkBlankCard(frame: RgbaImage, marks: PassMarks = passMarks())
   // The card's outline: from its column, where the reader finds one (a VIC 16 card's edges round
   // it), else the light card-shaped area on the mat.
   const read = readCard(frame);
-  const outline = read.ok ? poseOutline(read.card.pose) : paperOutline(frame);
+  // Where the column is: as read, else as found without reading the rows (#186).
+  const found = read.ok ? null : findRows(frame);
+  const pose = read.ok ? read.card.pose : found?.ok ? found.pose : null;
+  const outline = pose ? poseOutline(pose) : paperOutline(frame);
+  const notes: CardNote[] = [];
   // A card too small to look card-shaped to the desk can still have a column the reader finds.
   const px = measures.card?.length ?? view.card?.length ?? null;
   const tooSmall = px !== null && marks.cardPx !== null && px < marks.cardPx;
   if (!outline && !tooSmall) {
     problems.push({ kind: 'noCard' });
-    return { ok: false, measures, card: view.card, clipped: 0, problems };
+    return { ok: false, measures, card: view.card, clipped: 0, problems, notes };
   }
   let size: Marked | undefined;
   if (px !== null) {
@@ -408,13 +420,18 @@ export function checkBlankCard(frame: RgbaImage, marks: PassMarks = passMarks())
     else if (glare.state === 'fail' && (light.even || brightOdd)) {
       problems.push({ kind: 'glare', add: glare.value, mark: glare.mark ?? 0 });
     }
-    // The reader handles no hard shadow across a card (the envelope's shadowEdge is null): any
-    // shadow #271 sees on the card fails.
+    // A shadow #271 sees on the card fails when the reader handles no hard shadow edge (the
+    // envelope's shadowEdge is null), and is noted when it does.
     if (!light.even && !brightOdd) {
-      problems.push({ kind: 'shadow', ratio: light.ratio });
+      (marks.shadowEdge === null ? problems : notes).push({ kind: 'shadow', ratio: light.ratio });
       // The lit paper beside the shadow isn't glare.
       glare = undefined;
     }
+  }
+  // Glare on the black column: a bright spot along it, above the column's own level.
+  if (pose && marks.glare !== null) {
+    const add = columnGlare(frame, pose);
+    if (add > marks.glare) problems.push({ kind: 'columnGlare', add, mark: marks.glare });
   }
   const column =
     measures.columnShare === null
@@ -422,7 +439,10 @@ export function checkBlankCard(frame: RgbaImage, marks: PassMarks = passMarks())
       : marked(measures.columnShare, marks.columnPaper, true);
   if (!column) {
     // Too small, or in shadow: that's the reason to give, not the column.
-    if (!tooSmall && !problems.some((p) => p.kind === 'shadow'))
+    if (
+      !tooSmall &&
+      !problems.some((p) => ['shadow', 'columnGlare', 'clipped', 'glare'].includes(p.kind))
+    )
       problems.push({ kind: 'noColumn' });
   } else if (column.state === 'fail') {
     problems.push({ kind: 'columnGrey', share: column.value, mark: column.mark ?? 0 });
@@ -446,7 +466,36 @@ export function checkBlankCard(frame: RgbaImage, marks: PassMarks = passMarks())
     ...(column && { column }),
     ...(sharp && { sharpness: sharp }),
     problems,
+    notes,
   };
+}
+
+/**
+ * How much brighter the column's brightest stretch is than the column as a whole, in grey
+ * levels: glare on it. Looked at down both sides of the column, clear of its white row marks.
+ */
+function columnGlare(frame: RgbaImage, pose: CardPose): number {
+  const at = poseAt(pose);
+  const span = pose.length / pose.width;
+  const levels: number[] = [];
+  for (let k = 1; k < 60; k++) {
+    const u = (k / 60) * span;
+    let sum = 0;
+    for (const v of [-0.36, 0.36]) {
+      const p = at(u, v);
+      sum += lumaNear(frame, Math.round(p.x), Math.round(p.y));
+    }
+    levels.push(sum / 2);
+  }
+  // Each stretch a column width long, so a single speck of noise doesn't count.
+  const run = Math.max(1, Math.round(60 / span));
+  const stretches = levels.map((_, i) => {
+    const part = levels.slice(i, i + run);
+    return part.reduce((t, v) => t + v, 0) / part.length;
+  });
+  const sorted = [...levels].sort((a, b) => a - b);
+  const typical = sorted[Math.floor(sorted.length / 2)] ?? 0;
+  return Math.max(0, Math.round(Math.max(...stretches) - typical));
 }
 
 /**
@@ -543,7 +592,9 @@ function poseOutline(pose: CardPose): Point[] {
 export function compareForTuning(a: CardStep, b: CardStep): number {
   const blocking = (s: CardStep) =>
     s.problems.filter((p) =>
-      ['noCard', 'hand', 'clipped', 'glare', 'noColumn', 'matLight'].includes(p.kind),
+      ['noCard', 'hand', 'clipped', 'glare', 'columnGlare', 'noColumn', 'matLight'].includes(
+        p.kind,
+      ),
     ).length;
   const ba = blocking(a);
   const bb = blocking(b);

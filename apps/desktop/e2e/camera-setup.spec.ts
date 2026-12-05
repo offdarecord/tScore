@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { drawTestCard, syntheticCard, syntheticMat, type RgbaImage } from '@tscore/vision';
+import {
+  CAMERA_ENVELOPE,
+  drawTestCard,
+  syntheticCard,
+  syntheticMat,
+  type RgbaImage,
+} from '@tscore/vision';
 import { launchApp, type Launched } from './app';
 
 // Camera setup (#277): the check that tests and tunes each camera once, with a pretend camera
@@ -51,8 +57,8 @@ const SCENES = {
   shadowedMat: () =>
     syntheticMat({ ...SIZE, mat: 40, shadow: { x: 0.5, y: 0.45, radius: 0.22, depth: 0.55 } }),
   lightMat: () => syntheticMat({ ...SIZE, mat: 120, noise: 4 }),
-  // The column shown grey (as the KB-700 does), and dark once the contrast is raised.
-  greyCard: () => blank({ columnShare: 0.61 }),
+  // The column shown so grey the reader can't find it, and dark once the contrast is raised.
+  greyCard: () => blank({ columnShare: 0.92 }),
   darkCard: () => blank({ columnShare: 0.15 }),
   testCard: () =>
     drawTestCard({ ...SIZE, columnWidth: 26, at: { x: 0.5, y: 0.5 }, angle: 1, ink: 30 }),
@@ -191,7 +197,9 @@ test('Camera setup checks the mat, tunes the camera on a blank card, reads the t
     'The camera shows this card clearly enough to read.',
   );
   const measures = step.getByRole('table', { name: 'What the camera shows' });
-  await expect(measures.getByRole('row', { name: /Column ÷ paper/ })).toContainText('0.30 or less');
+  await expect(measures.getByRole('row', { name: /Column ÷ paper/ })).toContainText(
+    `${CAMERA_ENVELOPE.columnPaper?.toFixed(2) ?? '?'} or less`,
+  );
   await expect(measures.getByRole('row', { name: /Column ÷ paper/ })).toContainText('Good');
   await expect(measures.getByRole('row', { name: /Card length/ })).toContainText(
     '260 pixels or more',
@@ -255,19 +263,19 @@ test('Camera setup says plainly why a step fails', async () => {
     'This mat is too light for holes to show clearly. Use a darker, matte mat.',
   );
 
-  // A camera with no controls showing the column grey: what to change in Windows.
+  // A camera with no controls showing the column too grey to find: what to change in Windows.
   await window.getByRole('button', { name: 'Next step' }).click();
   await show('greyCard');
   await step.getByRole('button', { name: 'Check and tune' }).click();
   const alert = step.getByRole('alert');
   await expect(alert).toContainText(
-    "The camera shows the black column as grey (column ÷ paper 0.61; tScore needs 0.30 or less), and tScore can't change this camera's settings.",
+    "tScore can't find the black column on this card. The camera may be showing it too grey",
     { timeout: 20_000 },
   );
   await expect(alert).toContainText(
     'In Windows Settings, Bluetooth & devices, Cameras, choose this camera, then:',
   );
-  await expect(alert.getByRole('listitem')).toHaveText(['raise Contrast', 'lower Brightness']);
+  await expect(alert.getByRole('listitem')).toHaveText(['raise Contrast']);
   await expect(
     step.getByText("This camera has no picture settings tScore can change, so it wasn't tuned."),
   ).toBeVisible();

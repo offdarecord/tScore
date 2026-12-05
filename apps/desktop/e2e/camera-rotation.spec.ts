@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -144,4 +144,109 @@ test('a sideways card is read once the picture is turned, and the turn is rememb
   await expect(window.getByTestId('camera-delivered')).toHaveText('960 × 720 · turned 90°', {
     timeout: 15_000,
   });
+});
+
+/**
+ * A pretend camera like the one in #273: it says its largest frame is 3840 × 3120, and asked
+ * for that it stays open but sends 2 × 2 frames. Sizes up to `worksUpTo` wide send a picture (none
+ * when 0); asked for no size, it sends 640 × 480 when it works at all.
+ */
+async function stuckCamera(worksUpTo: number) {
+  await window.evaluate((upTo) => {
+    const picture = (width: number, height: number) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      let shade = 0;
+      // A canvas stream only sends a frame when it changes: keep painting.
+      setInterval(() => {
+        shade = (shade + 1) % 2;
+        if (!ctx) return;
+        ctx.fillStyle = shade ? '#202020' : '#222222';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }, 100);
+      return { canvas, stream: canvas.captureStream(10) };
+    };
+    const camera = {
+      kind: 'videoinput',
+      deviceId: 'example-camera',
+      groupId: 'example',
+      label: 'Example document camera',
+      toJSON: () => ({}),
+    } as MediaDeviceInfo;
+    navigator.mediaDevices.enumerateDevices = () => Promise.resolve([camera]);
+    navigator.mediaDevices.getUserMedia = (asked) => {
+      const video = (asked as MediaStreamConstraints | undefined)?.video as
+        { width?: { ideal?: number }; height?: { ideal?: number } } | undefined;
+      const width = video?.width?.ideal;
+      const height = video?.height?.ideal ?? 0;
+      if (!width) {
+        // Opened with no size: tell tScore the largest frame, which then gives no picture.
+        const p = upTo ? picture(640, 480) : picture(2, 2);
+        const track = p.stream.getVideoTracks()[0];
+        if (track) {
+          track.getCapabilities = () =>
+            ({ width: { max: 3840 }, height: { max: 3120 } }) as MediaTrackCapabilities;
+          track.applyConstraints = (c) => {
+            const w = (c?.width as { ideal?: number } | undefined)?.ideal ?? 0;
+            const h = (c?.height as { ideal?: number } | undefined)?.ideal ?? 0;
+            p.canvas.width = w > upTo ? 2 : w;
+            p.canvas.height = w > upTo ? 2 : h;
+            return Promise.resolve();
+          };
+        }
+        return Promise.resolve(p.stream);
+      }
+      return Promise.resolve(width <= upTo ? picture(width, height).stream : picture(2, 2).stream);
+    };
+  }, worksUpTo);
+}
+
+async function newEvent() {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(nav()).toBeVisible();
+}
+
+test('a camera with no picture at its largest size steps down to one that gives a picture (#273)', async () => {
+  await newEvent();
+  await stuckCamera(2592);
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({
+    label: 'Example document camera',
+  });
+  await expect(window.getByTestId('camera-delivered')).toHaveText('2592 × 1944', {
+    timeout: 15_000,
+  });
+  // A 2 × 2 frame on the way isn't taken for Windows turning the camera.
+  await expect(window.getByText(/Windows is rotating this camera/)).toHaveCount(0);
+  await expect(window.getByText(/isn't sending a picture/)).toHaveCount(0);
+  await accessible('Scan desk: camera stepped down');
+  // The log says which size failed and which was kept.
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
+      timeout: 10_000,
+    })
+    .toMatch(/camera started.*2592x1944.*3840x3120/s);
+});
+
+test('a camera that sends no picture at any size says so, with no rotation warning (#273)', async () => {
+  await newEvent();
+  await stuckCamera(0);
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  const step = window.getByRole('region', { name: 'Camera and mat' });
+  await step.getByLabel('Camera', { exact: true }).selectOption({
+    label: 'Example document camera',
+  });
+  await expect(step.getByRole('alert')).toHaveText(
+    "This camera opened but isn't sending a picture. Close other apps using it, or try another USB port.",
+    { timeout: 20_000 },
+  );
+  await expect(step.getByTestId('camera-delivered')).toHaveText('2 × 2');
+  await expect(window.getByText(/Windows is rotating this camera/)).toHaveCount(0);
+  await expect(step.getByRole('button', { name: 'Look at the empty mat' })).toBeDisabled();
+  await accessible('Pre-event check: camera with no picture');
 });

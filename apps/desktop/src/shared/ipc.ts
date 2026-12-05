@@ -449,6 +449,12 @@ export interface CameraStartedInfo {
   readonly whole: { readonly width: number; readonly height: number } | null;
   readonly rotation: number;
   readonly cropped: boolean;
+  /** A size gave a real picture (#273); if not, `delivered` is what the camera last sent. */
+  readonly picture: boolean;
+  /** The size asked for that was kept, e.g. `2592x1944`, or `default` for none. */
+  readonly asked: string;
+  /** The sizes tried first that gave no picture, largest first. */
+  readonly failed: readonly string[];
 }
 
 export interface CardSetupReadingInfo {

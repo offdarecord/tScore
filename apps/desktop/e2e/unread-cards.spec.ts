@@ -256,6 +256,8 @@ test('the frame of a card the desk can’t read is kept in the event folder, wit
     resolution: { width: 640, height: 900 },
     file: jpg,
   });
+  // What the camera showed (#275): the mat's and the paper's levels at least.
+  expect(record['measured']).toMatchObject({ mat: expect.any(Number), paper: expect.any(Number) });
   await window.waitForTimeout(1500);
   expect(unread()).toHaveLength(2);
 });

@@ -77,8 +77,9 @@ card-shaped (a light, long, narrow shape, wholly in the picture) and has lain st
 so the empty mat (with a shadow on it, or a mesh mat's pattern), a card being slid in or lifted
 off, and a hand over the card never count. While a hand is over the card, the desk says **Take
 your hand away**. After a couple of seconds of a card lying still, the photo is kept in the
-event folder, under `cards/unread`, with a note of why (the latest 200), so the problem can be
-looked at later. The card isn't lost either: if its label reads, it goes to the Review queue
+event folder, under `cards/unread`, with a note of why (the latest 200) and what the camera showed
+(how dark the mat and the column were against the paper, the card's size and how sharp the
+picture was), so the problem can be looked at later. The card isn't lost either: if its label reads, it goes to the Review queue
 as **Couldn't read: enter by hand**, with its photo, and Progress shows it as in but not
 scored. If the label doesn't read either, the desk offers **Type the rider number**, then
 **Send to the review queue**. A card sent this way and then scanned again and read replaces the

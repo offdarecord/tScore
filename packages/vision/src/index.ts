@@ -34,6 +34,7 @@ export {
   PUNCH_THRESHOLD,
   decideRow,
   findRows,
+  measureFrame,
   poseAt,
   poseSpan,
   readCard,
@@ -80,12 +81,17 @@ export {
   type PictureArea,
   type PictureBox,
 } from './lighting.js';
+export { evenLight, paperLight, relativeToPaper, type PaperLight } from './light.js';
+export { type FrameMeasures } from './measure.js';
 export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
 export { lookOnMat, type CardShape, type MatView } from './presence.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,
+  lightAlong,
   lightAt,
+  roundShadow,
+  shadowEdge,
   syntheticCard,
   syntheticMat,
   syntheticLitMat,

@@ -26,12 +26,11 @@ export interface CameraEnvelope {
 }
 
 export const CAMERA_ENVELOPE: CameraEnvelope = {
-  measuredWith: 'tScore 0.9.0 reader',
-  columnPaper: 0.3,
+  measuredWith: 'tScore 0.9.1 reader (#275)',
+  columnPaper: 0.8,
   matPaper: 0.26,
   cardPx: 260,
   blur: 1.5,
-  // Every hard shadow sends a third or more of its rows to review, however soft its edge (#275).
-  shadowEdge: null,
+  shadowEdge: 1,
   glare: 60,
 };

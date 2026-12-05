@@ -213,6 +213,9 @@ export function otherCardInView(frame: RgbaImage, outline: readonly Point[], pos
   const paper = (i: number) => (s.luma[i] ?? 0) >= PAPER_LUMA && (s.colour[i] ?? 0) <= PAPER_COLOUR;
   for (const r of regions(s, paper, skip)) {
     if (r.length < 0.2 * cardArea || r.length > 2.5 * cardArea) continue;
+    // A light surface along a whole side of the picture, corner to corner: the table beyond a
+    // small mat, as a 4:3 picture shows it (#271), not a card.
+    if (acrossASide(r, w, h)) continue;
     // Paper in a card's shape: it fills most of the box around it, as a card does.
     const { length, width } = extent(r, w);
     if (r.length >= 0.55 * length * width) return true;
@@ -226,6 +229,18 @@ export function otherCardInView(frame: RgbaImage, outline: readonly Point[], pos
     if (width >= 0.5 * column && width <= 2 * column && length >= 0.5 * span) return true;
   }
   return false;
+}
+
+/** Whether a region reaches both ends of one side of the picture (both its corners). */
+function acrossASide(pixels: readonly number[], w: number, h: number): boolean {
+  const at = new Set(pixels);
+  const reach = (a: number, b: number) => at.has(a) && at.has(b);
+  return (
+    reach(0, w - 1) ||
+    reach((h - 1) * w, h * w - 1) ||
+    reach(0, (h - 1) * w) ||
+    reach(w - 1, h * w - 1)
+  );
 }
 
 /** What the frame around a card read says about it. */

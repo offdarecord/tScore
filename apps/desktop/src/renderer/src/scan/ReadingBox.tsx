@@ -27,6 +27,8 @@ export interface Shown {
   readonly image: Blob | null;
   /** Where the card lies in its photo, for the Review queue (#227). */
   readonly view?: CardPhotoView | null;
+  /** A shadow on the card's paper (#271). */
+  readonly shadow?: boolean;
 }
 
 /** How the reading box shows a reading (#234): the row of boxes, the card drawn, or both. */
@@ -120,6 +122,11 @@ export function ReadingBox({
         {shown.id.from === 'typed' ? t('scan.typed') : ''}
       </Text>
       {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
+      {shown.shadow && (
+        <Text mt="xs" fw={700} c="light-dark(#8a4b00, #ffd43b)">
+          {t('scan.shadow')}
+        </Text>
+      )}
       {shown.verdict.kind === 'review' && (
         <Group mt="md">
           <Button onClick={onSave}>

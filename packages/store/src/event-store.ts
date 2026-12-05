@@ -110,6 +110,8 @@ export interface RecordCard {
    * handed in earlier. Lap times are worked out from it.
    */
   readonly receivedAt?: string;
+  /** The scan desk saw a shadow on the card's paper (#271): counted in the desk's stats. */
+  readonly shadow?: boolean;
 }
 
 /** Replace a whole card's scores (an edit on Manual entry). Unchanged sections are left alone. */
@@ -196,6 +198,8 @@ export interface ScanStats {
   readonly sectionsRead: number;
   /** Of those, sections a person later changed (in Review or on Manual entry). */
   readonly sectionsChanged: number;
+  /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
+  readonly shadowed: number;
 }
 
 /** A scanned card with sections still to decide (the review queue). */
@@ -909,6 +913,7 @@ export class EventStore {
         source: card.source,
         ...(receivedAt !== now && { receivedAt }),
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
+        ...(card.shadow === true && { shadow: true }),
       });
     });
     return cardId;
@@ -1100,6 +1105,16 @@ export class EventStore {
         }
       }
     }
+    // Cards the desk saw a shadow on (#271): as each card was last scanned, from the audit log.
+    const scans = this.#db
+      .prepare(
+        `SELECT subject, json_extract(detail_json, '$.shadow') AS shadow FROM audit_event
+          WHERE kind IN ('card.record', 'card.rescan') ORDER BY seq`,
+      )
+      .all() as { subject: string | null; shadow: number | null }[];
+    const lastScan = new Map<string, boolean>();
+    for (const r of scans) if (r.subject !== null) lastScan.set(r.subject, r.shadow === 1);
+    const shadowed = [...lastScan.values()].filter(Boolean).length;
     return {
       cards: cards.size,
       scanned,
@@ -1109,6 +1124,7 @@ export class EventStore {
       reasons,
       sectionsRead,
       sectionsChanged,
+      shadowed,
     };
   }
 
@@ -1320,6 +1336,7 @@ export class EventStore {
         scores: card.scores,
         source: card.source,
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
+        ...(card.shadow === true && { shadow: true }),
       });
     });
   }

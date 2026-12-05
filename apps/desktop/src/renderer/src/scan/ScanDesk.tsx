@@ -16,6 +16,7 @@ import {
   cornersFromPose,
   CORNER_ORDER,
   matAround,
+  measureFrame,
   offMatSides,
   readLabel,
   smallInFrame,
@@ -472,6 +473,8 @@ export function ScanDesk({
   const keepUnread = useCallback(
     (got: { frame: RgbaImage; canvas: HTMLCanvasElement }, reason: Unread, tried: Tried) => {
       const label = readLabel(got.frame);
+      // What the camera showed (#275): its levels and sharpness, for checking its tones later.
+      const measured = measureFrame(got.frame);
       let full: HTMLCanvasElement | null = null;
       const v = video.current;
       if (
@@ -503,6 +506,7 @@ export function ScanDesk({
           camera,
           resolution: { width: got.frame.width, height: got.frame.height },
           fullResolution: full && big ? { width: full.width, height: full.height } : null,
+          measured,
         });
         // Its label read: it goes to the Review queue to be entered by hand (#207). If not,
         // the desk offers to send it for a rider typed.

@@ -21,6 +21,14 @@ const INFO = {
   camera: 'Example document camera',
   resolution: { width: 1280, height: 720 },
   fullResolution: { width: 1920, height: 1080 },
+  measured: {
+    mat: 2,
+    paper: 189,
+    matShare: 0.01,
+    columnShare: 0.61,
+    card: { length: 720, width: 210 },
+    sharpness: 0.8,
+  },
 };
 const at = (ms: number) => new Date(Date.UTC(2027, 1, 6, 0, 0, 0) + ms);
 
@@ -58,7 +66,14 @@ describe('frames the scan desk could not read (#203)', () => {
       camera: null,
       resolution: { width: 0, height: 0 },
       fullResolution: null,
+      measured: null,
     });
+    // Measures out of range are left out.
+    expect(unreadReadingOf({ ...INFO, measured: { mat: -1, paper: 300 } }).measured).toBeNull();
+    expect(
+      unreadReadingOf({ ...INFO, measured: { ...INFO.measured, columnShare: 'x', card: 1 } })
+        .measured,
+    ).toEqual({ ...INFO.measured, columnShare: null, card: null });
   });
 
   it(`keeps at most ${UNREAD_KEEP} per event, removing the oldest with their files`, () => {

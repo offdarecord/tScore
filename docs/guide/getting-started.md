@@ -71,7 +71,9 @@ the mat and light to use, and what to look for when buying.
 1. Plug it in. It appears in the Windows **Camera** app with nothing to install.
 2. Put a card on the black mat. The whole card is in view, with a margin, and the label's QR code
    is sharp.
-3. Punched holes look clearly black, with no glare from the light.
+3. Punched holes look clearly black, with no glare from the light. A shadow over part of the
+   card is fine (tScore reads each part against the paper around it), and so is a camera that
+   shows the black column as grey: tScore reads the card relative to its own paper.
 4. Swap cards a few times. Focus settles within about a second.
 5. Then rehearse a whole event with the [Test trial kit](test-trial.md): it checks what tScore
    reads against what you punched.

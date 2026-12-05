@@ -23,3 +23,5 @@ of any screen to open the page for that screen.
 11. [Glossary](glossary.md): trials and tScore words.
 12. [Card types](card-types.md): the scorecards tScore reads, and how to import or share your
     club's own.
+13. [Cameras, mat and light](cameras.md): the cameras tried with tScore, the kit we recommend,
+    and what to look for when buying.

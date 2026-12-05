@@ -18,6 +18,7 @@ export {
   type CardCorners,
   type CornerName,
 } from './corners.js';
+export { CAMERA_ENVELOPE, type CameraEnvelope } from './camera-envelope.js';
 export { cardOutline, checkFrame, otherCardInView, type FrameCheck } from './frame-checks.js';
 export { toGrey, type Channel, type GreyImage, type RgbaImage } from './image.js';
 export {

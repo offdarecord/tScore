@@ -43,6 +43,13 @@ Beside the camera, tScore shows the size of picture the camera sends (for exampl
 rotation setting: Windows' **Video rotation** (Settings, Bluetooth & devices, Cameras) cuts the top
 and bottom off the picture, and tScore warns when it sees that.
 
+tScore asks the camera for its largest picture. If a camera opens at that size but sends no
+picture (a black view, and a tiny size such as **2 × 2**), tScore tries smaller sizes in turn:
+2592 × 1944, then 1920 × 1080, then whatever the camera gives by itself. The size shown beside the
+camera is the one that worked. If none gives a picture, tScore says **This camera opened but isn't
+sending a picture**: close other apps using the camera (such as the Windows Camera app or a video
+call), or plug it into another USB port, then choose the camera again.
+
 A correction punched as every value except the right one is read as that value. tScore never
 guesses: anything unclear goes to a person. An unknown rider or a lap the class doesn't ride is
 refused with the reason; use **Manual entry** for those.

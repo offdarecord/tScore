@@ -91,8 +91,128 @@ export function fullFrame(caps: Capabilities | undefined): Size | null {
  * being turned (by Windows' Video rotation) and the picture cut down to fit.
  */
 export function looksCropped(delivered: Size, whole: Size | null): boolean {
-  if (!whole || !delivered.width || !delivered.height) return false;
+  // Only a real picture: a tiny or empty frame is a camera not sending one, not a turn (#273).
+  if (!whole || !realPicture(delivered)) return false;
   const a = delivered.width / delivered.height;
   const b = whole.width / whole.height;
   return Math.abs(a - b) / b > 0.05;
+}
+
+/** A picture with a side shorter than this isn't a real picture (a camera stuck at 2 × 2, #273). */
+export const MIN_PICTURE_SIDE = 320;
+
+/** How long a size has to show a real picture before tScore tries a smaller one, in ms. */
+export const PICTURE_WAIT_MS = 2000;
+
+/** The size is a real picture, not a tiny or empty frame. */
+export function realPicture(size: Size | null | undefined): boolean {
+  return !!size && size.width >= MIN_PICTURE_SIDE && size.height >= MIN_PICTURE_SIDE;
+}
+
+/** The smaller sizes tried, landscape, largest first, after the camera's whole frame (#273). */
+const STEP_DOWN: readonly Size[] = [
+  { width: 2592, height: 1944 },
+  { width: 1920, height: 1080 },
+];
+
+/**
+ * The sizes to ask of a camera, in turn, until one shows a real picture (#273): its whole frame,
+ * then 2592 × 1944 and 1920 × 1080 (in the camera's own shape, and only if smaller than its whole
+ * frame), then whatever the camera gives when asked for no size (`null`).
+ */
+export function cameraSizes(whole: Size | null): readonly (Size | null)[] {
+  if (!whole) return [null];
+  const tall = whole.height > whole.width;
+  const long = Math.max(whole.width, whole.height);
+  const smaller = STEP_DOWN.filter((s) => s.width < long).map((s) =>
+    tall ? { width: s.height, height: s.width } : s,
+  );
+  return [whole, ...smaller, null];
+}
+
+/** A size as the log shows it: `2592x1944`, or `default` for no size asked. */
+export function sizeWords(size: Size | null): string {
+  return size ? `${size.width}x${size.height}` : 'default';
+}
+
+/** The parts of a video element that show whether a picture is arriving. */
+export interface FrameSource {
+  readonly videoWidth: number;
+  readonly videoHeight: number;
+  readonly readyState: number;
+  requestVideoFrameCallback?(
+    cb: (now: number, meta: { readonly width: number; readonly height: number }) => void,
+  ): number;
+  cancelVideoFrameCallback?(handle: number): void;
+}
+
+/**
+ * Wait until `frames` real-sized frames have arrived (counted with requestVideoFrameCallback), or
+ * `wait` ms have passed (#273). True as soon as they arrive, so a camera that works costs no
+ * more than a couple of frames. If the frames can't be counted (a video not on show), a real-sized
+ * picture loaded by the end of the wait counts.
+ */
+export function waitForPicture(
+  video: FrameSource,
+  { wait = PICTURE_WAIT_MS, frames = 2 }: { readonly wait?: number; readonly frames?: number } = {},
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    let seen = 0;
+    let handle: number | null = null;
+    let done = false;
+    const finish = (ok: boolean) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (handle !== null) video.cancelVideoFrameCallback?.(handle);
+      resolve(ok);
+    };
+    const timer = setTimeout(
+      () =>
+        finish(
+          video.readyState >= 2 &&
+            realPicture({ width: video.videoWidth, height: video.videoHeight }),
+        ),
+      wait,
+    );
+    const next = () => {
+      handle =
+        video.requestVideoFrameCallback?.((_now, meta) => {
+          handle = null;
+          if (realPicture(meta)) seen += 1;
+          if (seen >= frames) finish(true);
+          else if (!done) next();
+        }) ?? null;
+    };
+    next();
+  });
+}
+
+/** How starting a camera went: the size that gave a picture, and the sizes that didn't. */
+export interface Settled {
+  /** A size gave a real picture. */
+  readonly picture: boolean;
+  /** The size asked for that gave it (`null`: no size asked). */
+  readonly size: Size | null;
+  /** The sizes tried first that gave no picture. */
+  readonly failed: readonly (Size | null)[];
+}
+
+/**
+ * Try each size in turn until `tryOne` says it gives a real picture (#273). `stopped` ends the
+ * search early (the camera was changed or closed).
+ */
+export async function settleSize(
+  sizes: readonly (Size | null)[],
+  tryOne: (size: Size | null, first: boolean) => Promise<boolean>,
+  stopped: () => boolean = () => false,
+): Promise<Settled> {
+  const failed: (Size | null)[] = [];
+  for (const [i, size] of sizes.entries()) {
+    const ok = await tryOne(size, i === 0).catch(() => false);
+    if (ok) return { picture: true, size, failed };
+    if (stopped()) break;
+    failed.push(size);
+  }
+  return { picture: false, size: sizes[sizes.length - 1] ?? null, failed };
 }

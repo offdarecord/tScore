@@ -1778,7 +1778,8 @@
     "delivered": "{{width}} × {{height}}",
     "deliveredTurned": "{{width}} × {{height}} · turned {{rotation}}°",
     "croppedWindows": "Windows is rotating this camera and the picture is being cut off. Set Windows' Video rotation to No rotation (Settings, Bluetooth & devices, Cameras) and use tScore's Rotate instead.",
-    "cropped": "The camera's picture is a different shape from its full frame, so part of it may be cut off. Turn off any rotation in the camera's own settings and use tScore's Rotate instead."
+    "cropped": "The camera's picture is a different shape from its full frame, so part of it may be cut off. Turn off any rotation in the camera's own settings and use tScore's Rotate instead.",
+    "noPicture": "This camera opened but isn't sending a picture. Close other apps using it, or try another USB port."
   },
   "photo": {
     "title": "Add a card type from one photo",

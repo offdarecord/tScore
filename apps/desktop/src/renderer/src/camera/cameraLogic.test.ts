@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   cameraKey,
+  cameraSizes,
   fullFrame,
   loadRotation,
   looksCropped,
   readScale,
+  realPicture,
   ROTATION_KEY,
   saveRotation,
+  settleSize,
+  sizeWords,
   turnedSize,
+  waitForPicture,
+  type Size,
 } from './cameraLogic';
 
 function memory(): Pick<Storage, 'getItem' | 'setItem'> & { data: Map<string, string> } {
@@ -77,5 +83,145 @@ describe('the camera’s whole frame (#237)', () => {
     expect(looksCropped({ width: 2448, height: 3264 }, whole)).toBe(false);
     expect(looksCropped({ width: 1224, height: 1632 }, whole)).toBe(false);
     expect(looksCropped({ width: 1920, height: 1080 }, null)).toBe(false);
+  });
+});
+
+/** A pretend camera's video: what it sends now, and whether it sends frames at all. */
+function fakeVideo(size: { width: number; height: number }, sends = true) {
+  const v = {
+    videoWidth: size.width,
+    videoHeight: size.height,
+    readyState: sends ? 4 : 1,
+    requestVideoFrameCallback(cb: (now: number, meta: { width: number; height: number }) => void) {
+      const h = setTimeout(() => {
+        if (sends) cb(0, { width: v.videoWidth, height: v.videoHeight });
+      }, 5);
+      return h as unknown as number;
+    },
+    cancelVideoFrameCallback(h: number) {
+      clearTimeout(h);
+    },
+  };
+  return v;
+}
+
+/**
+ * A pretend camera whose track sends `works(size)`'s picture for each size asked: a tiny frame
+ * when that size fails.
+ */
+function fakeCamera(works: (size: Size | null) => boolean) {
+  const asked: (Size | null)[] = [];
+  const tryOne = (size: Size | null) => {
+    asked.push(size);
+    const shows = works(size) ? (size ?? { width: 640, height: 480 }) : { width: 2, height: 2 };
+    return waitForPicture(fakeVideo(shows), { wait: 60 });
+  };
+  return { asked, tryOne };
+}
+
+describe('stepping down when the largest size gives no picture (#273)', () => {
+  const whole = { width: 3840, height: 3120 };
+
+  it('tries the whole frame, then 2592 × 1944, then 1920 × 1080, then no size', () => {
+    expect(cameraSizes(whole)).toEqual([
+      whole,
+      { width: 2592, height: 1944 },
+      { width: 1920, height: 1080 },
+      null,
+    ]);
+    // A camera standing tall is asked for the smaller sizes tall too.
+    expect(cameraSizes({ width: 2448, height: 3264 })).toEqual([
+      { width: 2448, height: 3264 },
+      { width: 1944, height: 2592 },
+      { width: 1080, height: 1920 },
+      null,
+    ]);
+    // Only sizes smaller than the camera's own.
+    expect(cameraSizes({ width: 1920, height: 1080 })).toEqual([
+      { width: 1920, height: 1080 },
+      null,
+    ]);
+    // A camera that doesn't say its sizes is asked for none.
+    expect(cameraSizes(null)).toEqual([null]);
+  });
+
+  it('counts a picture only at a real size', () => {
+    expect(realPicture({ width: 2, height: 2 })).toBe(false);
+    expect(realPicture({ width: 640, height: 240 })).toBe(false);
+    expect(realPicture({ width: 320, height: 320 })).toBe(true);
+    expect(realPicture(null)).toBe(false);
+  });
+
+  it('waits for real frames, as soon as they come', async () => {
+    const started = Date.now();
+    expect(await waitForPicture(fakeVideo({ width: 3840, height: 3120 }), { wait: 2000 })).toBe(
+      true,
+    );
+    // A camera that works isn't kept waiting for the whole check.
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(await waitForPicture(fakeVideo({ width: 2, height: 2 }), { wait: 60 })).toBe(false);
+    // Frames that can't be counted: a real-sized picture loaded counts, an empty one doesn't.
+    const uncounted = { videoWidth: 1920, videoHeight: 1080, readyState: 4 };
+    expect(await waitForPicture(uncounted, { wait: 20 })).toBe(true);
+    expect(await waitForPicture({ ...uncounted, readyState: 0 }, { wait: 20 })).toBe(false);
+  });
+
+  it('settles on 2592 × 1944 when the largest sends 2 × 2', async () => {
+    const camera = fakeCamera((s) => !!s && s.width <= 2592);
+    const settled = await settleSize(cameraSizes(whole), camera.tryOne);
+    expect(settled).toEqual({
+      picture: true,
+      size: { width: 2592, height: 1944 },
+      failed: [whole],
+    });
+    expect(camera.asked).toEqual([whole, { width: 2592, height: 1944 }]);
+    expect(settled.failed.map(sizeWords)).toEqual(['3840x3120']);
+  });
+
+  it('keeps the largest when it works, trying nothing else', async () => {
+    const camera = fakeCamera(() => true);
+    const settled = await settleSize(cameraSizes(whole), camera.tryOne);
+    expect(settled).toEqual({ picture: true, size: whole, failed: [] });
+    expect(camera.asked).toEqual([whole]);
+  });
+
+  it('says so when no size gives a picture', async () => {
+    const camera = fakeCamera(() => false);
+    const settled = await settleSize(cameraSizes(whole), camera.tryOne);
+    expect(settled.picture).toBe(false);
+    expect(settled.failed.map(sizeWords)).toEqual([
+      '3840x3120',
+      '2592x1944',
+      '1920x1080',
+      'default',
+    ]);
+  });
+
+  it('counts a size that fails to open as no picture, and stops when the camera is changed', async () => {
+    let calls = 0;
+    const settled = await settleSize(cameraSizes(whole), (size) => {
+      calls += 1;
+      return size === null ? Promise.resolve(true) : Promise.reject(new Error('busy'));
+    });
+    expect(settled.size).toBeNull();
+    expect(settled.picture).toBe(true);
+    expect(calls).toBe(4);
+    let stopped = false;
+    const early = await settleSize(
+      cameraSizes(whole),
+      () => {
+        stopped = true;
+        return Promise.resolve(false);
+      },
+      () => stopped,
+    );
+    expect(early.picture).toBe(false);
+    expect(early.failed).toEqual([]);
+  });
+
+  it('gives no rotation warning for a tiny or empty frame', () => {
+    expect(looksCropped({ width: 2, height: 2 }, whole)).toBe(false);
+    expect(looksCropped({ width: 0, height: 0 }, whole)).toBe(false);
+    expect(looksCropped({ width: 1920, height: 1080 }, whole)).toBe(true);
   });
 });

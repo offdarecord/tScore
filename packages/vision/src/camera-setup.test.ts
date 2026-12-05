@@ -55,8 +55,7 @@ describe('the pass marks', () => {
     expect(marks.sharpness).toBe(sharpnessAtBlur(CAMERA_ENVELOPE.blur ?? 0));
     // Paper is never brighter than white: a mat above matPaper of white is too light for any.
     expect(marks.matLevel).toBeCloseTo((CAMERA_ENVELOPE.matPaper ?? 0) * 255);
-    // The reader handles no hard shadow edge, so there's no shadow allowance.
-    expect(marks.shadowEdge).toBeNull();
+    expect(marks.shadowEdge).toBe(CAMERA_ENVELOPE.shadowEdge);
   });
 
   it('move with the envelope', () => {

@@ -67,19 +67,41 @@ export {
   type BlankLayoutProblem,
   type BlankLayoutResult,
 } from './layout.js';
+export {
+  CARD_EVEN_LEVELS,
+  CARD_EVEN_RATIO,
+  cardLight,
+  MAT_EVEN_LEVELS,
+  MAT_EVEN_RATIO,
+  matLight,
+  pictureArea,
+  type CardLight,
+  type MatLight,
+  type PictureArea,
+  type PictureBox,
+} from './lighting.js';
 export { evenLight, paperLight, relativeToPaper, type PaperLight } from './light.js';
 export { type FrameMeasures } from './measure.js';
-export { emptyMat, matAround, type MatCheck, type ViewSide } from './mat.js';
+export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
+export { lookOnMat, type CardShape, type MatView } from './presence.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,
   lightAlong,
+  lightAt,
   roundShadow,
   shadowEdge,
   syntheticCard,
+  syntheticMat,
+  syntheticLitMat,
+  withHand,
   type InkColour,
   type SyntheticCard,
+  type SyntheticHand,
+  type SyntheticLitMat,
+  type SyntheticShadow,
   type SyntheticMarking,
+  type SyntheticMat,
 } from './synthetic.js';
 export {
   blankReferenceFromStraight,

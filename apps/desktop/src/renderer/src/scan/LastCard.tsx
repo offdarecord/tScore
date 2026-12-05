@@ -21,12 +21,15 @@ export type Last =
       readonly scores: string;
       /** The card type it was read as, when the event accepts more than one. */
       readonly readAs: string | null;
+      /** A shadow was seen on the card (#271). */
+      readonly shadow?: boolean;
     })
   | (LastWho & {
       readonly kind: 'review';
       /** Sections a person has to check. */
       readonly count: number;
       readonly readAs: string | null;
+      readonly shadow?: boolean;
     })
   /** A saved card's scores replaced from the Scan desk (#235). */
   | (LastWho & { readonly kind: 'replaced'; readonly scores: string })
@@ -71,6 +74,11 @@ export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
             />
           </Text>
           <Text>{detail(last)}</Text>
+          {'shadow' in last && last.shadow && (
+            <Text fw={700} c="light-dark(#8a4b00, #ffd43b)">
+              {t('scan.shadow')}
+            </Text>
+          )}
         </>
       )}
       <ReviewWaiting event={event} />

@@ -185,3 +185,9 @@ fixes it. Choose **Check again** after fixing.
 mat**. The dark mat should fill the camera's whole view, as tScore reads a hole as the mat
 showing through. If part of the view sees past the mat, tScore says which side: use a larger
 mat, or move the camera lower.
+
+The mat should also be evenly lit. tScore looks past the mat's own texture (a mesh mat shows a
+honeycomb pattern once the camera is close) and warns of a dark patch or a strong gradient:
+**There's a shadow on the mat**. It says where the mat is darkest, and shows the picture with that
+part outlined. Light it evenly: the camera's own lamp, or a lamp low to one side, not one light
+straight overhead (that puts the camera head's round shadow on the mat, and on every card).

@@ -1066,6 +1066,7 @@ export const eventHandlers = {
         reasons: words(scan.reasons),
         imagePath,
         ...(cardType !== undefined && { cardProfile: cardType }),
+        ...(scan.shadow === true && { shadow: true }),
       });
       const undecided = scan.scores.filter((s) => s === null).length;
       const unread =
@@ -1077,6 +1078,7 @@ export const eventHandlers = {
         lap: scan.lap,
         undecided,
         ...(rescan && { replaced: 'unread' }),
+        ...(scan.shadow === true && { shadow: true }),
       });
       return cardDesk(store);
     });

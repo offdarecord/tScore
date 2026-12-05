@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { syntheticLitMat, type RgbaImage } from '@tscore/vision';
 import { launchApp, type Launched } from './app';
 
 // Invented riders only.
@@ -171,5 +172,123 @@ test('the camera and mat step looks at the empty mat, and says where it falls sh
   await window.waitForTimeout(500);
   await look.click();
   await expect(step.getByRole('alert')).toHaveCount(0);
+  await expect(step.getByRole('status')).toHaveText("The black mat fills the camera's view.");
+});
+
+/**
+ * A pretend document camera showing drawn pictures of the empty mat (#271): `mats` by name, the
+ * first to begin with; `showMat(name)` in the page swaps them.
+ */
+async function fakeMatCamera(mats: Record<string, RgbaImage>) {
+  const encoded = Object.fromEntries(
+    Object.entries(mats).map(([name, m]) => [
+      name,
+      { width: m.width, height: m.height, b64: Buffer.from(m.data).toString('base64') },
+    ]),
+  );
+  await window.evaluate((all) => {
+    const frames = Object.fromEntries(
+      Object.entries(all).map(([name, f]) => [
+        name,
+        new ImageData(
+          Uint8ClampedArray.from(atob(f.b64), (c) => c.charCodeAt(0)),
+          f.width,
+          f.height,
+        ),
+      ]),
+    );
+    let frame = Object.values(frames)[0];
+    (globalThis as { showMat?: (name: string) => void }).showMat = (name) => {
+      frame = frames[name];
+    };
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const paint = () => {
+      if (!ctx || !frame) return;
+      canvas.width = frame.width;
+      canvas.height = frame.height;
+      ctx.putImageData(frame, 0, 0);
+    };
+    paint();
+    // A canvas stream only sends a frame when it changes: keep painting.
+    setInterval(paint, 100);
+    const stream = canvas.captureStream(10);
+    const camera = {
+      kind: 'videoinput',
+      deviceId: 'example-camera',
+      groupId: 'example',
+      label: 'Example document camera',
+      toJSON: () => ({}),
+    } as MediaDeviceInfo;
+    navigator.mediaDevices.enumerateDevices = () => Promise.resolve([camera]);
+    navigator.mediaDevices.getUserMedia = () => Promise.resolve(stream);
+  }, encoded);
+}
+
+test('the camera and mat step warns of a shadow on the mat, and shows where', async () => {
+  await newEvent();
+  const mesh = { depth: 14, pitch: 9 } as const;
+  await fakeMatCamera({
+    // The camera head's round shadow over the middle, under one light overhead.
+    round: syntheticLitMat({
+      mat: 40,
+      mesh,
+      shadow: { x: 0.5, y: 0.45, radius: 0.18, depth: 0.55 },
+    }),
+    // Brighter on one side than the other.
+    gradient: syntheticLitMat({ mat: 45, shade: 0.8 }),
+    // A mesh mat close up, evenly lit.
+    even: syntheticLitMat({ mat: 40, mesh, noise: 6 }),
+  });
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  const step = window.getByRole('region', { name: 'Camera and mat' });
+  await step.getByLabel('Camera', { exact: true }).selectOption({
+    label: 'Example document camera',
+  });
+  const look = step.getByRole('button', { name: 'Look at the empty mat' });
+  await expect(look).toBeEnabled({ timeout: 10_000 });
+  // The first frames can be blank: give the stream a moment.
+  await window.waitForTimeout(500);
+  const showMat = async (name: string) => {
+    await window.evaluate(
+      (n) => (globalThis as { showMat?: (n: string) => void }).showMat?.(n),
+      name,
+    );
+    await window.waitForTimeout(500);
+    await look.click();
+  };
+
+  await look.click();
+  const shadow =
+    "There's a shadow on the mat. Light it evenly: the camera's own lamp, or a lamp low to one side, not one light straight overhead.";
+  await expect(step.getByRole('alert')).toHaveText(
+    `${shadow}It's darkest in the middle of the picture.`,
+  );
+  await expect(
+    step.getByRole('img', {
+      name: 'The empty mat as the camera sees it, with the darkest part outlined',
+    }),
+  ).toBeVisible();
+  await window.mouse.move(700, 20);
+  await window.waitForTimeout(300);
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map(
+      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
+    ),
+  ).toEqual([]);
+
+  await showMat('gradient');
+  await expect(step.getByRole('alert')).toHaveText(
+    `${shadow}It's darkest at the bottom right of the picture.`,
+  );
+
+  // Evenly lit, mesh and all: nothing to say.
+  await showMat('even');
+  await expect(step.getByRole('alert')).toHaveCount(0);
+  await expect(step.getByRole('img', { name: /darkest part outlined/ })).toHaveCount(0);
   await expect(step.getByRole('status')).toHaveText("The black mat fills the camera's view.");
 });

@@ -1,7 +1,8 @@
 /**
  * The document camera, shared by the scan desk and Teach a card (#237): starts the camera at its
- * whole frame, turns the picture as the desk chose for that camera, and grabs frames already
- * turned, so reading, the preview and kept pictures all see the card the same way up.
+ * whole frame (or the largest size that gives a real picture, #273), turns the picture as the desk
+ * chose for that camera, and grabs frames already turned, so reading, the preview and kept
+ * pictures all see the card the same way up.
  */
 import { Alert, NativeSelect, Text } from '@mantine/core';
 import type { FrameBox, RgbaImage } from '@tscore/vision';
@@ -9,13 +10,17 @@ import { useEffect, useRef, useState, type CSSProperties, type Ref, type RefObje
 import { useTranslation } from 'react-i18next';
 import {
   cameraKey,
+  cameraSizes,
   fullFrame,
   loadRotation,
   looksCropped,
   readScale,
   ROTATIONS,
   saveRotation,
+  settleSize,
+  sizeWords,
   turnedSize,
+  waitForPicture,
   type Rotation,
   type Size,
 } from './cameraLogic';
@@ -116,12 +121,15 @@ export interface CameraState {
   setRotation(r: Rotation): void;
   /** The camera's picture as it arrives, before turning; null until it shows one. */
   readonly delivered: Size | null;
-  /** The picture is a different shape from the camera's whole frame: likely cut off. */
+  /** The picture is a different shape from the size asked for (the whole frame): likely cut off. */
   readonly cropped: boolean;
+  /** The camera opened, but no size tried gave a real picture (#273). */
+  readonly noPicture: boolean;
 }
 
 /**
- * Start the camera `deviceId` (none: no camera) at its whole frame, showing in `videoRef`. Its turn
+ * Start the camera `deviceId` (none: no camera) at its whole frame, showing in `videoRef`, stepping
+ * down to a smaller size if that gives no real picture (#273); `live` once a picture arrives. Its turn
  * is remembered by the camera's name.
  */
 export function useCamera(
@@ -136,7 +144,9 @@ export function useCamera(
   const store = storage();
   const rotation: Rotation = key ? (turns[key] ?? (store ? loadRotation(store, key) : 0)) : 0;
   const [delivered, setDelivered] = useState<Size | null>(null);
-  const [whole, setWhole] = useState<Size | null>(null);
+  // The shape the picture should have: the size asked for and kept (none: no size asked).
+  const [shape, setShape] = useState<Size | null>(null);
+  const [noPicture, setNoPicture] = useState(false);
   const onRef = useRef(on);
   useEffect(() => {
     onRef.current = on;
@@ -151,63 +161,103 @@ export function useCamera(
     if (!deviceId) return;
     let stream: MediaStream | null = null;
     let stop = false;
-    let logged = false;
     const v = videoRef.current;
-    let wholeFrame: Size | null = null;
     const seen = () => {
       const el = videoRef.current;
       if (!el?.videoWidth) return;
-      const size = { width: el.videoWidth, height: el.videoHeight };
-      setDelivered(size);
-      if (logged) return;
-      logged = true;
-      void window.tscore
-        ?.cameraStarted?.({
-          camera: name,
-          delivered: size,
-          whole: wholeFrame,
-          rotation: rotationRef.current,
-          cropped: looksCropped(size, wholeFrame),
-        })
-        .catch(() => undefined);
+      setDelivered({ width: el.videoWidth, height: el.videoHeight });
     };
     v?.addEventListener('resize', seen);
     v?.addEventListener('loadedmetadata', seen);
+    const show = (s: MediaStream) => {
+      const el = videoRef.current;
+      if (!el) return null;
+      el.srcObject = s;
+      void el.play().catch(() => undefined);
+      return el;
+    };
+    const open = (size: Size | null) =>
+      navigator.mediaDevices.getUserMedia({
+        video: size
+          ? {
+              deviceId: { exact: deviceId },
+              width: { ideal: size.width },
+              height: { ideal: size.height },
+            }
+          : { deviceId: { exact: deviceId } },
+      });
     void (async () => {
+      let first: MediaStream;
       try {
-        const s = await navigator.mediaDevices.getUserMedia({
-          video: { deviceId: { exact: deviceId } },
-        });
-        if (stop) {
-          s.getTracks().forEach((tr) => tr.stop());
-          return;
-        }
-        stream = s;
-        // Ask for the camera's whole frame in its own shape: a fixed landscape size is cut out
-        // of a turned camera's picture (#237).
-        const track = s.getVideoTracks()[0];
-        wholeFrame = fullFrame(track?.getCapabilities?.() as Parameters<typeof fullFrame>[0]);
-        setWhole(wholeFrame);
-        if (track && wholeFrame) {
-          try {
-            await track.applyConstraints({
-              width: { ideal: wholeFrame.width },
-              height: { ideal: wholeFrame.height },
-            });
-          } catch {
-            // Kept at the size it started with.
-          }
-        }
-        if (stop) return;
-        const el = videoRef.current;
-        if (el) {
-          el.srcObject = s;
-          void el.play();
-        }
-        onRef.current.live?.();
+        first = await open(null);
       } catch {
         if (!stop) onRef.current.failed?.();
+        return;
       }
+      if (stop) {
+        first.getTracks().forEach((tr) => tr.stop());
+        return;
+      }
+      stream = first;
+      const track = first.getVideoTracks()[0];
+      const whole = fullFrame(track?.getCapabilities?.() as Parameters<typeof fullFrame>[0]);
+      setShape(whole);
+      // Ask for the camera's whole frame in its own shape (a fixed landscape size is cut out of a
+      // turned camera's picture, #237); if that gives no real picture, step down (#273).
+      const settled = await settleSize(
+        cameraSizes(whole),
+        async (size, isFirst) => {
+          if (stop) return false;
+          if (isFirst) {
+            if (size && track) {
+              try {
+                await track.applyConstraints({
+                  width: { ideal: size.width },
+                  height: { ideal: size.height },
+                });
+              } catch {
+                // Kept at the size it started with.
+              }
+            }
+          } else {
+            // A fresh start at the smaller size: a camera stuck at one size may not change on
+            // request.
+            stream?.getTracks().forEach((tr) => tr.stop());
+            stream = null;
+            const s = await open(size);
+            if (stop) {
+              s.getTracks().forEach((tr) => tr.stop());
+              return false;
+            }
+            stream = s;
+          }
+          if (stop || !stream) return false;
+          const el = show(stream);
+          return !!el && (await waitForPicture(el));
+        },
+        () => stop,
+      );
+      if (stop) return;
+      const el = videoRef.current;
+      const size = el?.videoWidth ? { width: el.videoWidth, height: el.videoHeight } : null;
+      if (size) setDelivered(size);
+      // A smaller size can be a different shape from the whole frame: judge the picture by the
+      // size kept, and not at all when the camera chose (#273).
+      setShape(settled.size);
+      setNoPicture(!settled.picture);
+      void window.tscore
+        ?.cameraStarted?.({
+          camera: name,
+          delivered: size ?? { width: 0, height: 0 },
+          whole,
+          rotation: rotationRef.current,
+          cropped: settled.picture && !!size && looksCropped(size, settled.size),
+          picture: settled.picture,
+          asked: sizeWords(settled.size),
+          failed: settled.failed.map(sizeWords),
+        })
+        .catch(() => undefined);
+      if (settled.picture) onRef.current.live?.();
     })();
     return () => {
       stop = true;
@@ -215,7 +265,8 @@ export function useCamera(
       v?.removeEventListener('resize', seen);
       v?.removeEventListener('loadedmetadata', seen);
       setDelivered(null);
-      setWhole(null);
+      setShape(null);
+      setNoPicture(false);
     };
   }, [deviceId, videoRef, name]);
 
@@ -227,7 +278,8 @@ export function useCamera(
       if (store) saveRotation(store, key, r);
     },
     delivered,
-    cropped: !!delivered && looksCropped(delivered, whole),
+    cropped: !noPicture && !!delivered && looksCropped(delivered, shape),
+    noPicture,
   };
 }
 
@@ -289,10 +341,18 @@ export function CameraRotate({ cam, w = 170 }: { readonly cam: CameraState; read
   );
 }
 
-/** What the camera delivers, e.g. "3264 × 2448 · turned 90°", and a warning if it's cut off. */
+/**
+ * What the camera delivers, e.g. "3264 × 2448 · turned 90°", and a warning if it's cut off or
+ * sends no picture at all.
+ */
 export function CameraDelivered({ cam }: { readonly cam: CameraState }) {
   const { t } = useTranslation();
-  if (!cam.delivered) return null;
+  const noPicture = cam.noPicture && (
+    <Alert color="red" role="alert">
+      <Text size="sm">{t('camera.noPicture')}</Text>
+    </Alert>
+  );
+  if (!cam.delivered) return noPicture || null;
   const windows = /Windows/i.test(navigator.userAgent);
   const { width, height } = cam.delivered;
   return (
@@ -302,7 +362,8 @@ export function CameraDelivered({ cam }: { readonly cam: CameraState }) {
           ? t('camera.deliveredTurned', { width, height, rotation: cam.rotation })
           : t('camera.delivered', { width, height })}
       </Text>
-      {cam.cropped && (
+      {noPicture}
+      {cam.cropped && !cam.noPicture && (
         <Alert color="yellow" role="alert">
           <Text size="sm">{t(windows ? 'camera.croppedWindows' : 'camera.cropped')}</Text>
         </Alert>

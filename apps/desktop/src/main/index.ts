@@ -137,7 +137,8 @@ function registerIpc(): void {
     cardSetupHandlers.saveOne(name, BrowserWindow.fromWebContents(e.sender)),
   );
   handle(IPC.cameraStarted, (_e, info: unknown) => {
-    // What the camera delivers, for the log (#237): numbers and the camera's name only.
+    // What the camera delivers, for the log (#237), and the sizes that gave no picture (#273):
+    // numbers and the camera's name only.
     const i = (info ?? {}) as Record<string, unknown>;
     const size = (x: unknown) => {
       const s = (x ?? {}) as Record<string, unknown>;
@@ -145,12 +146,17 @@ function registerIpc(): void {
         ? `${s['width']}x${s['height']}`
         : null;
     };
+    const sizeWord = (x: unknown) =>
+      typeof x === 'string' && /^(\d{1,5}x\d{1,5}|default)$/.test(x) ? x : null;
     log.info('camera started', {
       camera: typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '',
       delivered: size(i['delivered']),
       whole: size(i['whole']),
       rotation: typeof i['rotation'] === 'number' ? i['rotation'] : 0,
       cropped: i['cropped'] === true,
+      picture: i['picture'] !== false,
+      asked: sizeWord(i['asked']),
+      failed: Array.isArray(i['failed']) ? i['failed'].slice(0, 8).map(sizeWord) : [],
     });
   });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>

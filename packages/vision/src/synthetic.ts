@@ -39,6 +39,8 @@ export interface SyntheticCard {
   readonly at?: { readonly x: number; readonly y: number };
   /** Brightness falls off across the frame by up to this much (0–1). */
   readonly shade?: number;
+  /** A round shadow over part of the picture (#271), such as the camera head's. Unset: none. */
+  readonly shadow?: SyntheticShadow;
   /** Random noise, in grey levels. */
   readonly noise?: number;
   readonly seed?: number;
@@ -116,6 +118,43 @@ export interface CardEdges {
   readonly right: number;
   readonly below: number;
   readonly above: number;
+}
+
+/**
+ * A round shadow (#271): its centre as a share of the picture's width and height, its radius as a
+ * share of the picture's width, and how much of the light it takes away (0–1). Its edge fades over
+ * `edge` of the radius (default 0.15): a hard shadow from one light overhead.
+ */
+export interface SyntheticShadow {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly depth: number;
+  readonly edge?: number;
+}
+
+/**
+ * The light at a point of the picture (1 = full): falling off across it by `shade`, and less under
+ * a round `shadow`.
+ */
+export function lightAt(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  shade = 0,
+  shadow?: SyntheticShadow,
+): number {
+  let light = 1 - shade * (x / width) * 0.6 - shade * (y / height) * 0.4;
+  if (shadow) {
+    const r = shadow.radius * width;
+    const soft = Math.max(1, (shadow.edge ?? 0.15) * r);
+    const d = Math.hypot(x - shadow.x * width, y - shadow.y * height);
+    // 1 inside, 0 outside, a smooth step across the edge.
+    const t = Math.min(1, Math.max(0, (r + soft / 2 - d) / soft));
+    light *= 1 - shadow.depth * t * t * (3 - 2 * t);
+  }
+  return light;
 }
 
 /** The regional card's edges: 43 × 173 mm around its grid. */
@@ -339,10 +378,72 @@ export function syntheticCard(
           sum[ch] = (sum[ch] ?? 0) + (under ? (under[ch] ?? 0) : g * (tint.value?.[ch] ?? 1));
         }
       }
-      const light = 1 - shade * (x / width) * 0.6 - shade * (y / height) * 0.4;
+      const light = card.shadow
+        ? lightAt(x, y, width, height, shade, card.shadow)
+        : 1 - shade * (x / width) * 0.6 - shade * (y / height) * 0.4;
       const grain = (rand() - 0.5) * 2 * noise;
       const i = (y * width + x) * 4;
       for (let ch = 0; ch < 3; ch++) data[i + ch] = ((sum[ch] ?? 0) / 4) * light + grain;
+      data[i + 3] = 255;
+    }
+  }
+  return { width, height, data };
+}
+
+/** The empty mat (#271), as the camera sees it before the event. */
+export interface SyntheticMat {
+  readonly width?: number;
+  readonly height?: number;
+  /** The mat's grey level, evenly lit (default 30). */
+  readonly mat?: number;
+  /** Brightness falls off across the picture by up to this much (0–1), as on a card. */
+  readonly shade?: number;
+  /** A round shadow over part of the mat. */
+  readonly shadow?: SyntheticShadow;
+  /**
+   * A mesh mat's honeycomb texture, as the camera sees it once it's close: how far the grey goes
+   * up and down (grey levels) and how many pixels from one cell to the next. Unset: plain.
+   */
+  readonly mesh?: { readonly depth: number; readonly pitch: number };
+  /** Random noise, in grey levels. */
+  readonly noise?: number;
+  readonly seed?: number;
+  /** What shows where the mat stops (red, green, blue), when `onMat` says a point is off it. */
+  readonly beyond?: readonly [number, number, number];
+  /** Whether a point of the picture is on the mat (default: all of it). */
+  readonly onMat?: (x: number, y: number) => boolean;
+}
+
+/** Draw the empty mat. */
+export function syntheticMat(m: SyntheticMat = {}): RgbaImage {
+  const width = m.width ?? 960;
+  const height = m.height ?? 720;
+  const level = m.mat ?? 30;
+  const rand = random(m.seed ?? 1);
+  const noise = m.noise ?? 0;
+  const data = new Uint8ClampedArray(width * height * 4);
+  const k = m.mesh ? (2 * Math.PI) / m.mesh.pitch : 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const light = lightAt(x + 0.5, y + 0.5, width, height, m.shade, m.shadow);
+      const i = (y * width + x) * 4;
+      if (m.onMat && !m.onMat(x, y)) {
+        const b = m.beyond ?? [200, 190, 175];
+        for (let ch = 0; ch < 3; ch++) data[i + ch] = (b[ch] ?? 0) * light;
+      } else {
+        // Three waves 60 degrees apart make a honeycomb.
+        const mesh = m.mesh
+          ? (m.mesh.depth *
+              (Math.cos(k * x) +
+                Math.cos(k * (x / 2 + (y * Math.sqrt(3)) / 2)) +
+                Math.cos(k * (x / 2 - (y * Math.sqrt(3)) / 2)))) /
+            3
+          : 0;
+        const g = (level + mesh) * light + (rand() - 0.5) * 2 * noise;
+        data[i] = g;
+        data[i + 1] = g;
+        data[i + 2] = g + 2;
+      }
       data[i + 3] = 255;
     }
   }

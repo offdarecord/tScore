@@ -715,6 +715,8 @@ export interface ScanStats {
   readonly sectionsRead: number;
   /** Of those, sections a person later changed. */
   readonly sectionsChanged: number;
+  /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
+  readonly shadowed: number;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */
@@ -783,6 +785,8 @@ export interface SaveScan {
   readonly cardType?: string;
   /** Where the card and its rows are in the photo, so the Review queue can show the card (#227). */
   readonly view?: CardPhotoView;
+  /** The desk saw a shadow on the card's paper (#271). */
+  readonly shadow?: boolean;
 }
 
 /**

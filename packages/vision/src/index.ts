@@ -66,13 +66,30 @@ export {
   type BlankLayoutProblem,
   type BlankLayoutResult,
 } from './layout.js';
-export { emptyMat, matAround, type MatCheck, type ViewSide } from './mat.js';
+export {
+  CARD_EVEN_LEVELS,
+  CARD_EVEN_RATIO,
+  cardLight,
+  MAT_EVEN_LEVELS,
+  MAT_EVEN_RATIO,
+  matLight,
+  pictureArea,
+  type CardLight,
+  type MatLight,
+  type PictureArea,
+  type PictureBox,
+} from './lighting.js';
+export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,
+  lightAt,
   syntheticCard,
+  syntheticMat,
   type InkColour,
   type SyntheticCard,
+  type SyntheticMat,
+  type SyntheticShadow,
   type SyntheticMarking,
 } from './synthetic.js';
 export {

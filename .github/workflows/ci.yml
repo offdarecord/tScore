@@ -104,6 +104,18 @@ jobs:
           key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - run: npm test
+        env:
+          # The camera-variety bench (#276) writes its report here; shown on the run's summary.
+          CAMERA_BENCH_OUT: ${{ github.workspace }}/camera-bench
+      - name: Camera-variety bench report
+        if: always() && hashFiles('camera-bench/camera-bench.md') != ''
+        run: cat camera-bench/camera-bench.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always() && hashFiles('camera-bench/camera-bench.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: camera-bench-${{ github.sha }}
+          path: camera-bench/
+          retention-days: 14
 
   e2e-shard:
     name: App end-to-end shard ${{ matrix.shard }}/3

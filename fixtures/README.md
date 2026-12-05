@@ -4,6 +4,9 @@ Ground truth for automated tests:
 
 - **Card images + expected readings** for the vision accuracy bench
   ([ADR 0003](../docs/adr/0003-single-typescript-vision-module.md)).
+- **Real captures** (`cards/captures/`): blank and test-punched cards photographed through
+  real cameras, with no labels or names, each with a sidecar saying what is punched. Read by
+  `packages/vision/src/captures.test.ts`; see [its README](cards/captures/README.md).
 - **Golden events** (`golden/`): past events whose official results the engine must reproduce.
   Each file holds the event (classes, sections, laps), riders **by number only**, every card's
   section scores, and per class the official totals and order. Sources are clubs' scoring

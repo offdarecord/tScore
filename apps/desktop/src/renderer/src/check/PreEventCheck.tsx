@@ -57,6 +57,8 @@ const clockWords = (iso: string) =>
 export function PreEventCheck(props: {
   event: OpenEvent;
   onFix: (page: NonNullable<CheckItem['fix']>) => void;
+  /** Camera setup (#277), for a full check of a camera. */
+  onCameraSetup?: () => void;
 }) {
   const [check, setCheck] = useState<Check | null>(null);
   const [error, setError] = useState<AppError | null>(null);
@@ -157,7 +159,9 @@ export function PreEventCheck(props: {
           </Stack>
         </Paper>
       )}
-      {check && <CameraAndMat />}
+      {check && (
+        <CameraAndMat {...(props.onCameraSetup && { onCameraSetup: props.onCameraSetup })} />
+      )}
     </Stack>
   );
 }

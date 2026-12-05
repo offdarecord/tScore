@@ -5,7 +5,14 @@
  */
 import i18next from '../i18n';
 import { canAutoAccept, type CardProfile } from '@tscore/core';
-import type { CardReading, LabelId, ReadResult, RgbaImage } from '@tscore/vision';
+import type {
+  CardReading,
+  CardShape,
+  LabelId,
+  MatView,
+  ReadResult,
+  RgbaImage,
+} from '@tscore/vision';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
 
 /**
@@ -118,31 +125,101 @@ export class SteadyGate {
   }
 }
 
-/** The share of the frame a card covers at the least (a card fills about a fifth of it). */
-const ON_MAT_SHARE = 0.03;
+/** How far a card-shaped area may move between frames and still be lying still (#272). */
+const SHAPE_STILL = {
+  /** Its centre, as a share of its length. */
+  shift: 0.04,
+  /** Its length and width, as a share. */
+  size: 0.06,
+  /** Its direction: about 3 degrees. */
+  turn: (3 * Math.PI) / 180,
+};
+
+/** Whether two frames show the card-shaped area in the same place, the same size. */
+export function sameShape(a: CardShape, b: CardShape): boolean {
+  const near = (x: number, y: number) => Math.abs(x - y) <= SHAPE_STILL.size * Math.max(x, y);
+  const turn = Math.abs(a.angle - b.angle) % Math.PI;
+  return (
+    Math.hypot(a.centre.x - b.centre.x, a.centre.y - b.centre.y) <=
+      SHAPE_STILL.shift * Math.max(a.length, b.length) &&
+    near(a.length, b.length) &&
+    near(a.width, b.width) &&
+    Math.min(turn, Math.PI - turn) <= SHAPE_STILL.turn
+  );
+}
 
 /**
- * Whether something lies on the mat (#203, #211): a large light area on the dark mat, such as a
- * card the reader can't place. The mat is the frame's usual brightness; a point is light when it
- * is well above that and bright in itself. An empty mat, or one with a little glare, is not.
+ * Whether a card-shaped area has lain still for the settle time (#272): there, in the same place,
+ * with nothing moving in view, for STEADY_FRAMES frames running (as a card the reader places must
+ * be, #209). A card on its way in or out of view never has.
  */
-export function somethingOnMat(frame: RgbaImage): boolean {
-  const step = Math.max(2, Math.round(Math.max(frame.width, frame.height) / 160));
-  const greys: number[] = [];
-  for (let y = step >> 1; y < frame.height; y += step) {
-    for (let x = step >> 1; x < frame.width; x += step) {
-      const i = (y * frame.width + x) * 4;
-      greys.push(
-        0.299 * (frame.data[i] ?? 0) +
-          0.587 * (frame.data[i + 1] ?? 0) +
-          0.114 * (frame.data[i + 2] ?? 0),
-      );
-    }
+export class SettleWatch {
+  #last: CardShape | null = null;
+  #run = 0;
+  /** Add a frame's card-shaped area (or null) and whether anything moved: true once settled. */
+  push(shape: CardShape | null, moving: boolean): boolean {
+    if (!shape) this.#run = 0;
+    else if (moving) this.#run = 0;
+    else if (this.#last && !sameShape(this.#last, shape)) this.#run = 1;
+    else this.#run++;
+    this.#last = shape;
+    return this.#run >= STEADY_FRAMES;
   }
-  if (greys.length === 0) return false;
-  const mat = [...greys].sort((a, b) => a - b)[Math.floor(greys.length / 2)] ?? 0;
-  const light = greys.filter((g) => g > 110 && g > mat + 60).length;
-  return light / greys.length >= ON_MAT_SHARE;
+  reset(): void {
+    this.#last = null;
+    this.#run = 0;
+  }
+}
+
+/**
+ * What a frame shows, for keeping cards not read (#203, #272): the mat empty; something there
+ * that isn't a card lying still (a card moving, a hand); a card lying still that the reader
+ * can't place; or a card read.
+ */
+export type MatState = 'empty' | 'unsettled' | 'there' | 'read';
+
+/**
+ * A frame's state (#272): a card is there, unread, only when a card-shaped area has lain still
+ * for the settle time and no hand is in view. Not for the empty mat with a shadow or a mesh, a
+ * card being slid in or lifted off, or a hand over a card.
+ */
+export function matState(read: boolean, view: MatView | null, settled: boolean): MatState {
+  if (read) return 'read';
+  if (!view || (!view.card && !view.hand)) return 'empty';
+  return view.card && settled && !view.hand ? 'there' : 'unsettled';
+}
+
+/** The messages said when the reader can't place a card. */
+export type NotReadKey =
+  | 'scan.settling'
+  | 'scan.handAway'
+  | 'scan.cutOff'
+  | 'scan.tilted'
+  | 'scan.tooSmall'
+  | 'scan.unsure'
+  | 'scan.cardThere'
+  | 'scan.place';
+
+/**
+ * What the desk says, as a message key, when the reader can't place a card (#211, #233, #272),
+ * or null to go on saying what it says (a card-shaped area that is settling).
+ */
+export function notReadSays(
+  reason: Unread,
+  seen: { readonly moving: boolean; readonly view: MatView | null; readonly there: boolean },
+): NotReadKey | null {
+  const { moving, view, there } = seen;
+  // While something moves, one calm message, not the reader's reasons (#233).
+  if (moving && (!!view?.card || !!view?.hand || reason !== 'NO_CARD')) return 'scan.settling';
+  if (view?.hand) return 'scan.handAway';
+  if (reason === 'CARD_CUT_OFF') return 'scan.cutOff';
+  if (reason === 'TILTED') return 'scan.tilted';
+  if (reason === 'TOO_SMALL') return 'scan.tooSmall';
+  if (reason === 'UNSURE') return 'scan.unsure';
+  // Something on the mat the reader can't place (#211): not an empty mat.
+  if (there) return 'scan.cardThere';
+  if (view?.card) return null;
+  return 'scan.place';
 }
 
 /**
@@ -153,22 +230,20 @@ export const UNREAD_FRAMES = 8;
 
 /**
  * Watches the frames the reader fails on (#203): says when a card has lain there unread long
- * enough for its frame to be kept, once, until the mat is empty again.
+ * enough for its frame to be kept, once, until the mat is empty again. A hand over the card, or
+ * the card moved, pauses the count but doesn't keep the same card again (#272).
  */
 export class UnreadWatch {
   #run = 0;
   #kept = false;
-  /**
-   * Add a frame: `there` is whether a card is on the mat, `read` whether the reader placed it.
-   * True when this frame should be kept.
-   */
-  push(there: boolean, read: boolean): boolean {
-    if (!there) {
+  /** Add a frame's state. True when this frame should be kept. */
+  push(state: MatState): boolean {
+    if (state === 'empty') {
       this.#run = 0;
       this.#kept = false;
       return false;
     }
-    if (read) {
+    if (state !== 'there') {
       this.#run = 0;
       return false;
     }

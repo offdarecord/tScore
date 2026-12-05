@@ -18,6 +18,32 @@ export {
   type CardCorners,
   type CornerName,
 } from './corners.js';
+export { CAMERA_ENVELOPE, type CameraEnvelope } from './camera-envelope.js';
+export {
+  checkBlankCard,
+  checkMat,
+  checkTestCard,
+  compareForTuning,
+  passMarks,
+  WELL_INSIDE,
+  type CardProblem,
+  type CardNote,
+  type CardStep,
+  type MarkState,
+  type Marked,
+  type MatProblem,
+  type MatStep,
+  type PassMarks,
+  type TestCardStep,
+  type TestRow,
+} from './camera-setup.js';
+export {
+  drawTestCard,
+  TEST_CARD_PATTERN,
+  testCardSvg,
+  type DrawnTestCard,
+  type TestCardWords,
+} from './test-card.js';
 export { cardOutline, checkFrame, otherCardInView, type FrameCheck } from './frame-checks.js';
 export { toGrey, type Channel, type GreyImage, type RgbaImage } from './image.js';
 export {
@@ -33,6 +59,7 @@ export {
   PUNCH_THRESHOLD,
   decideRow,
   findRows,
+  measureFrame,
   poseAt,
   poseSpan,
   readCard,
@@ -66,14 +93,39 @@ export {
   type BlankLayoutProblem,
   type BlankLayoutResult,
 } from './layout.js';
-export { emptyMat, matAround, type MatCheck, type ViewSide } from './mat.js';
+export {
+  CARD_EVEN_LEVELS,
+  CARD_EVEN_RATIO,
+  cardLight,
+  MAT_EVEN_LEVELS,
+  MAT_EVEN_RATIO,
+  matLight,
+  pictureArea,
+  type CardLight,
+  type MatLight,
+  type PictureArea,
+  type PictureBox,
+} from './lighting.js';
+export { evenLight, paperLight, relativeToPaper, type PaperLight } from './light.js';
+export { type FrameMeasures } from './measure.js';
+export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
+export { lookOnMat, type CardShape, type MatView } from './presence.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,
+  lightAlong,
+  lightAt,
+  roundShadow,
+  shadowEdge,
   syntheticCard,
+  syntheticMat,
+  withHand,
   type InkColour,
   type SyntheticCard,
+  type SyntheticHand,
+  type SyntheticShadow,
   type SyntheticMarking,
+  type SyntheticMat,
 } from './synthetic.js';
 export {
   blankReferenceFromStraight,

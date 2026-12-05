@@ -6,12 +6,18 @@
  * in column widths, so camera height and zoom don't matter, and no marker mat is needed. The
  * card sits on a matte black backing, so a hole reads as black.
  *
+ * 0. Even out the light on the card's paper (#270, light.ts): paper in shadow reads as paper in
+ *    the light, and the mat is left as it is.
  * 1. Find the column (on a shrunk copy, for speed), then refine its edges and ends at full size.
+ *    A column a camera shows lifted towards grey is found relative to the card's own paper
+ *    (#275).
  *    If the column doesn't add up, it is measured again as one whose white section numbers
  *    reach nearly to its edges (#178).
  * 2. Find the row pitch from the printed row lines beside the column.
  * 3. Measure each value cell's darkness, normalised between the card's paper and the black of
- *    the column, then decide each row with {@link decodeRow}.
+ *    the column (or of the mat beside the card, when the column is lifted towards grey), then
+ *    decide each row with {@link decodeRow}. What was measured (the mat, the paper, the column,
+ *    the card's size, sharpness) is kept with the reading.
  *
  * Assumes the card is roughly upright (the header at the top, within about 45°), as the rough
  * guide on the mat keeps it.
@@ -27,6 +33,14 @@ import {
   type RgbaImage,
 } from './image.js';
 import { blankReferenceFor, type BlankReference } from './blank-reference.js';
+import {
+  evenLight,
+  matLevelAround,
+  paperLight,
+  relativeToPaper,
+  type PaperLight,
+} from './light.js';
+import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
 import { decodeRow, type RowFlag } from './row-decision.js';
 
 /**
@@ -162,6 +176,8 @@ export interface CardReading {
   /** Darkness levels used: paper and black, in grey levels. */
   readonly paper: number;
   readonly black: number;
+  /** What was measured on the frame (#275): the camera's levels and sharpness. */
+  readonly measured?: FrameMeasures;
 }
 
 export type ReadResult =
@@ -171,6 +187,12 @@ export type ReadResult =
       /** UNSURE: a card is there but its grid doesn't add up (blur, glare, a fold): try again. */
       readonly reason: 'NO_CARD' | 'CARD_CUT_OFF' | 'TOO_SMALL' | 'TILTED' | 'UNSURE';
     };
+
+/**
+ * A column whose black is further than this share of the way from the mat to the paper is one a
+ * camera has lifted towards grey (#275): holes are then read against the mat, not the column.
+ */
+const LIFTED = 0.3;
 
 /** The regional card's punch threshold (its profile's `thresholds.mark`). */
 export const PUNCH_THRESHOLD = REGIONAL_16.markThreshold;
@@ -350,7 +372,8 @@ function axisOf(blob: Blob, w: number): Axis {
  * mat) to Otsu's split between dark and light.
  */
 interface Look {
-  readonly shrink: 'mean' | 'dark';
+  /** `relative`: the picture relative to its paper, dark where a patch is wholly grey. */
+  readonly shrink: 'mean' | 'dark' | 'relative';
   readonly share: number;
 }
 
@@ -359,35 +382,115 @@ interface Look {
  * was, so every card that read before reads exactly as it did. Some cards' black column prints
  * dark grey on camera, about 60 to the mat's 5: at the first cut-off it breaks into pieces or
  * vanishes, so it is looked for again on a dark-favouring shrink and at higher cut-offs (#208).
+ * A camera that lifts its blacks can show the column at 0.4 of the paper or more, as light as or
+ * lighter than the card's printing (#275): it is looked for second, relative to the card's own paper, as the
+ * long stripe that is wholly grey. Black and dark grey columns aren't grey enough to be seen
+ * that way, so they read as they did.
  */
 const LOOKS: readonly Look[] = [
   { shrink: 'mean', share: 0.6 },
+  { shrink: 'relative', share: 0.5 },
   { shrink: 'dark', share: 0.6 },
   { shrink: 'dark', share: 0.8 },
   { shrink: 'mean', share: 0.8 },
   { shrink: 'mean', share: 0.95 },
 ];
 
-type FoundColumn = { axis: Axis; scale: number } | { reason: 'NO_CARD' | 'CARD_CUT_OFF' };
+/**
+ * A column a camera has lifted towards grey (#275) lets through this share of the paper's light:
+ * darker than the paper, lighter than the holes. From 0.33 it takes in a column at 0.4 of the
+ * paper, which the whole-frame looks find only now and then (#276's bench).
+ */
+const LIFTED_BAND = [0.33, 0.9] as const;
+
+/**
+ * A smaller copy of a picture relative to its paper: dark (0) where a patch is wholly as grey as
+ * a lifted column, light (255) elsewhere. The column then stands out whole, while the printing,
+ * the holes and their edges, each with a darker or a paper-white point in every patch, are left
+ * out.
+ */
+function lifted(relative: GreyImage, factor: number): GreyImage {
+  const f = Math.max(1, Math.floor(factor));
+  const w = Math.floor(relative.width / f);
+  const h = Math.floor(relative.height / f);
+  const lo = 255 * LIFTED_BAND[0];
+  const hi = 255 * LIFTED_BAND[1];
+  const d = relative.data;
+  const out = new Uint8Array(w * h).fill(255);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let grey = true;
+      for (let dy = 0; dy < f && grey; dy++) {
+        const row = (y * f + dy) * relative.width + x * f;
+        for (let dx = 0; dx < f; dx++) {
+          const v = d[row + dx] as number;
+          if (v < lo || v > hi) {
+            grey = false;
+            break;
+          }
+        }
+      }
+      if (grey) out[y * w + x] = 0;
+    }
+  }
+  return { width: w, height: h, data: out };
+}
+
+/**
+ * The lifted picture without its lone grey patches: printed rings and lines leave one here and
+ * there, and the widest closing, which bridges a column broken by large section numbers (the TAS
+ * card), would join them to the column and widen it (#276's bench). Kept: dark patches with at
+ * least three dark neighbours.
+ */
+function despeckled(img: GreyImage): GreyImage {
+  const { width: w, height: h, data } = img;
+  const out = data.slice();
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      if (data[y * w + x]) continue;
+      let neighbours = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if ((dx || dy) && !data[(y + dy) * w + x + dx]) neighbours++;
+        }
+      }
+      if (neighbours < 3) out[y * w + x] = 255;
+    }
+  }
+  return { width: w, height: h, data: out };
+}
+
+/** A column found, and whether as a column lifted towards grey (the relative look, #275). */
+type FoundColumn =
+  { axis: Axis; scale: number; lifted: boolean } | { reason: 'NO_CARD' | 'CARD_CUT_OFF' };
 
 /**
  * A finder for the section column in a picture: long, straight, thick, and wholly inside the
  * frame. Each look's shrunk picture is made once.
  */
-function columnFinder(grey: GreyImage): (radius: number, look: Look) => FoundColumn {
+function columnFinder(
+  grey: GreyImage,
+  relative?: () => GreyImage,
+): (radius: number, look: Look) => FoundColumn {
   const scale = Math.max(1, Math.floor(Math.max(grey.width, grey.height) / WORK_SIZE));
   const smalls = new Map<
     Look['shrink'],
     { small: GreyImage; black: number; light: number; bright: number }
   >();
   const found = new Map<string, FoundColumn>();
+  let despeckledSmall: GreyImage | undefined;
   return (radius, look) => {
     const key = `${radius} ${look.shrink} ${look.share}`;
     const known = found.get(key);
     if (known) return known;
     let shrunk = smalls.get(look.shrink);
     if (!shrunk) {
-      const small = look.shrink === 'mean' ? shrink(grey, scale) : shrinkDark(grey, scale);
+      const small =
+        look.shrink === 'relative'
+          ? lifted(relative?.() ?? grey, scale)
+          : look.shrink === 'mean'
+            ? shrink(grey, scale)
+            : shrinkDark(grey, scale);
       // Near-black only: the column and the mat are black, printed rings and lines mid-grey.
       const sorted = Uint8Array.from(small.data).sort();
       shrunk = {
@@ -398,10 +501,21 @@ function columnFinder(grey: GreyImage): (radius: number, look: Look) => FoundCol
       };
       smalls.set(look.shrink, shrunk);
     }
-    const { small, black, light, bright } = shrunk;
+    const { black, light, bright } = shrunk;
+    // The widest closing of a lifted column, without the lone grey patches it would take in.
+    let small = shrunk.small;
+    if (look.shrink === 'relative' && radius >= 3) {
+      despeckledSmall ??= despeckled(small);
+      small = despeckledSmall;
+    }
     // Looking again is only worth it when there is paper in the picture: not on the bare mat.
-    if (look !== LOOKS[0] && bright - black < 40) return { reason: 'NO_CARD' };
-    const threshold = black + (light - black) * look.share;
+    // Relative to the card's own paper (#275): the paper reads 255, the mat round it too, so the
+    // column is the darkest long stripe in it, however light the camera shows it.
+    if (look.shrink === 'relative') {
+      if (!relative) return { reason: 'NO_CARD' };
+    } else if (look !== LOOKS[0] && bright - black < 40) return { reason: 'NO_CARD' };
+    const threshold =
+      look.shrink === 'relative' ? 255 * look.share : black + (light - black) * look.share;
     const minArea = (small.width * small.height) / 2000;
     const at = columnAt(small, threshold, radius, minArea);
     const result: FoundColumn =
@@ -415,6 +529,7 @@ function columnFinder(grey: GreyImage): (radius: number, look: Look) => FoundCol
               width: at.axis.width * scale,
             },
             scale,
+            lifted: look.shrink === 'relative',
           }
         : { reason: at.cutOff ? 'CARD_CUT_OFF' : 'NO_CARD' };
     found.set(key, result);
@@ -499,6 +614,7 @@ function refine(
   grey: GreyImage,
   axis: Axis,
   measure: Measure,
+  lifted = false,
 ): { centre: Point; width: number; top: number; bottom: number } {
   const { up } = axis;
   const right = { x: -up.y, y: up.x };
@@ -513,8 +629,16 @@ function refine(
     const step = Math.max(0.5, axis.width / 60);
     const profile: number[] = [];
     for (let v = -reach; v <= reach; v += step) profile.push(at(u, v));
-    const dark = Math.min(...profile);
+    const darkest = Math.min(...profile);
     const light = Math.max(...profile);
+    // The column is the darkest thing across the card, unless it was found as a column a camera
+    // has lifted towards grey (#275): then the holes beside it are darker, and the column's own
+    // dark is measured inside it. A darker grey column found by the other looks is measured as it
+    // always was: its found shape can take in the holes beside it, and edges at half its own dark
+    // would be found at those holes.
+    const inside = profile.filter((_, i) => Math.abs(-reach + i * step) <= 0.3 * axis.width);
+    const own = inside.length ? Math.min(...inside) : darkest;
+    const dark = lifted && own - darkest > LIFTED * (light - darkest) ? own : darkest;
     const mid = (dark + light) / 2;
     const centre = Math.floor(profile.length / 2);
     const leftEdge = (i: number) => (profile[i] ?? 0) <= mid && (profile[i - 1] ?? 0) > mid;
@@ -1037,11 +1161,13 @@ export type FoundRows =
  * and the count whose row lines stand out most clearly from the paper between them is taken.
  */
 export function findRows(frame: RgbaImage, channel: Channel = 'luma'): FoundRows {
-  const grey = toGrey(frame, channel);
+  const picture = toGrey(frame, channel);
+  const light = paperLight(picture);
+  const grey = evenLight(picture, light);
   let last: FoundRows = { ok: false, reason: 'NO_CARD' };
   const rank = (x: FoundRows) =>
     x.ok ? 0 : x.reason === 'CARD_CUT_OFF' ? 3 : x.reason === 'NO_CARD' ? 1 : 2;
-  const columnAt = columnFinder(grey);
+  const columnAt = columnFinder(grey, relativeOnce(picture, light));
   for (const look of LOOKS) {
     for (const measure of ['small-numbers', 'large-numbers'] as const) {
       for (const radius of [1, 2, 3]) {
@@ -1059,7 +1185,7 @@ function rowsWith(grey: GreyImage, found: FoundColumn, measure: Measure): FoundR
   const { axis } = found;
   if (Math.abs(axis.up.x) > Math.SQRT1_2) return { ok: false, reason: 'TILTED' };
   if (axis.width < 12) return { ok: false, reason: 'TOO_SMALL' };
-  const r = refine(grey, axis, measure);
+  const r = refine(grey, axis, measure, found.lifted);
   const up = axis.up;
   const right = { x: -up.y, y: up.x };
   const bottom = { x: r.centre.x + up.x * r.bottom, y: r.centre.y + up.y * r.bottom };
@@ -1270,16 +1396,19 @@ function clarity(card: CardReading): number {
 
 /** Read the card in a grey picture, and the column last seen, if any. */
 function readGrey(
-  grey: GreyImage,
+  picture: GreyImage,
   profile: ReaderProfile,
   reference: BlankReference,
 ): { result: ReadResult; seen: Axis | null } {
+  // The paper read alike in shadow and out of it (#270).
+  const light = paperLight(picture);
+  const grey = evenLight(picture, light);
   let last: ReadResult = { ok: false, reason: 'NO_CARD' };
   // Report the most useful reason: cut off, then unsure, then no card.
   const rank = (x: ReadResult) =>
     x.ok ? 0 : x.reason === 'CARD_CUT_OFF' ? 3 : x.reason === 'NO_CARD' ? 1 : 2;
   // Each column found is kept for the second measuring.
-  const columnAt = columnFinder(grey);
+  const columnAt = columnFinder(grey, relativeOnce(picture, light));
   // A column found again by another look, where it was found before, reads as it did.
   const tried: { axis: Axis; measure: Measure; result: ReadResult }[] = [];
   const readOnce = (found: FoundColumn, measure: Measure): ReadResult => {
@@ -1292,7 +1421,7 @@ function readGrey(
       a.up.x * axis.up.x + a.up.y * axis.up.y > 0.9999;
     const before = tried.find((t) => t.measure === measure && near(t.axis));
     if (before) return before.result;
-    const result = readWith(grey, profile, reference, found, measure);
+    const result = readWith(grey, profile, reference, found, measure, light);
     tried.push({ axis, measure, result });
     return result;
   };
@@ -1323,13 +1452,14 @@ function readWith(
   reference: BlankReference,
   found: FoundColumn,
   measure: Measure,
+  light: PaperLight,
 ): ReadResult {
   if ('reason' in found) return { ok: false, reason: found.reason };
   const { axis } = found;
   if (Math.abs(axis.up.x) > Math.SQRT1_2) return { ok: false, reason: 'TILTED' };
   if (axis.width < 12) return { ok: false, reason: 'TOO_SMALL' };
 
-  const r = refine(grey, axis, measure);
+  const r = refine(grey, axis, measure, found.lifted);
   const up = axis.up;
   const right = { x: -up.y, y: up.x };
   const bottom = { x: r.centre.x + up.x * r.bottom, y: r.centre.y + up.y * r.bottom };
@@ -1340,7 +1470,15 @@ function readWith(
     { bottom, up, right, width: r.width, length: r.top - r.bottom },
     measure,
     true,
+    light,
   );
+}
+
+/** The picture relative to its paper, made the first time it's wanted. */
+function relativeOnce(picture: GreyImage, light: PaperLight): (() => GreyImage) | undefined {
+  if (!light.hasPaper) return undefined;
+  let relative: GreyImage | null = null;
+  return () => (relative ??= relativeToPaper(picture, light));
 }
 
 /**
@@ -1356,6 +1494,7 @@ function readPosed(
   base: Omit<CardPose, 'pitch'>,
   measure: Measure,
   again: boolean,
+  light: PaperLight,
 ): ReadResult {
   const span = base.length / base.width;
   if (!endsWhereMeasured(grey, base)) return { ok: false, reason: 'UNSURE' };
@@ -1414,13 +1553,38 @@ function readPosed(
   if (truly.measured < profile.rows || Math.abs(truly.width - 1) > 0.05) {
     if (again && truly.measured >= profile.rows && Math.abs(truly.width - 1) <= 0.15) {
       const width = base.width * truly.width;
-      return readPosed(grey, profile, reference, { ...base, width }, measure, false);
+      return readPosed(grey, profile, reference, { ...base, width }, measure, false, light);
     }
     return { ok: false, reason: 'UNSURE' };
   }
 
-  const rows = readCells(at, profile, reference, pitch, paper, black);
-  return { ok: true, card: { profile: profile.id, pose, rows, paper, black } };
+  // Holes show the mat through the card: a column the camera shows much lighter than the mat
+  // (#275) is no measure of a hole's black, so the mat is. Otherwise the column's black, as
+  // always.
+  // The mat beside the card: the darkest large area within the card's reach of its middle.
+  const middle = point(poseSpan(pose) / 2, 0.5);
+  const mat = matLevelAround(light, middle.x, middle.y, (poseSpan(pose) / 2 + 4) * pose.width);
+  const holeBlack = black - mat > LIFTED * (paper - mat) ? mat : black;
+  const rows = readCells(at, profile, reference, pitch, paper, holeBlack);
+  const measured = roundedMeasures({
+    mat,
+    paper,
+    matShare: paper > 0 ? mat / paper : 0,
+    columnShare: paper > 0 ? black / paper : null,
+    card: cardSize(light, middle),
+    sharpness: edgeSharpness(
+      grey,
+      point,
+      poseSpan(pose),
+      1 / pose.width,
+      { paper, column: black },
+      sample,
+    ),
+  });
+  return {
+    ok: true,
+    card: { profile: profile.id, pose, rows, paper, black: holeBlack, measured },
+  };
 }
 
 /**
@@ -1493,4 +1657,63 @@ export function decideRow(
     };
   }
   return { section, darkness, punched, value: decision.value, inverse: decision.inverse, margin };
+}
+
+/**
+ * Measure a frame as the reader sees it (#275), whether or not a card can be read in it: the
+ * mat's and the paper's levels, the card's size, and the column's level and sharpness when a
+ * column is found. Kept with frames the desk couldn't read, so a camera's tones can be checked.
+ */
+export function measureFrame(frame: RgbaImage, channel: Channel = 'luma'): FrameMeasures {
+  const picture = toGrey(frame, channel);
+  const light = paperLight(picture);
+  const grey = evenLight(picture, light);
+  const columnAt = columnFinder(grey, relativeOnce(picture, light));
+  let axis: Axis | null = null;
+  for (const look of LOOKS.slice(0, 2)) {
+    for (const radius of [1, 2, 3]) {
+      const found = columnAt(radius, look);
+      if ('axis' in found) {
+        axis = found.axis;
+        break;
+      }
+    }
+    if (axis) break;
+  }
+  const paper = light.paper;
+  if (!axis || !(axis.width > 0)) {
+    return roundedMeasures({
+      mat: light.mat,
+      paper,
+      matShare: paper > 0 ? light.mat / paper : 0,
+      columnShare: null,
+      card: cardSize(light),
+      sharpness: null,
+    });
+  }
+  const { up, width } = axis;
+  const right = { x: -up.y, y: up.x };
+  const span = axis.length / width;
+  const point = (u: number, v: number) => ({
+    x: axis.cx + (up.x * (u - span / 2) + right.x * v) * width,
+    y: axis.cy + (up.y * (u - span / 2) + right.y * v) * width,
+  });
+  const inColumn: number[] = [];
+  for (let k = 1; k < 20; k++) {
+    for (const v of [-0.3, 0.3]) {
+      const p = point((k / 20) * span, v);
+      inColumn.push(sample(grey, p.x, p.y));
+    }
+  }
+  inColumn.sort((a, b) => a - b);
+  const column = inColumn[Math.floor(inColumn.length / 2)] ?? 0;
+  const mat = matLevelAround(light, axis.cx, axis.cy, axis.length / 2 + 4 * width);
+  return roundedMeasures({
+    mat,
+    paper,
+    matShare: paper > 0 ? mat / paper : 0,
+    columnShare: paper > 0 ? column / paper : null,
+    card: cardSize(light, { x: axis.cx, y: axis.cy }),
+    sharpness: edgeSharpness(grey, point, span, 1 / width, { paper, column }, sample),
+  });
 }

@@ -22,6 +22,7 @@ import { uiLanguage } from './locale';
 import { logFolder, startLogging } from './logging';
 import { copySuggestion, emailSuggestion, saveSuggestion } from './suggestion';
 import { cardProfileHandlers } from './card-profiles';
+import { saveTestCard } from './test-card';
 import { cardSetupHandlers } from './card-setup';
 import { manageHandlers } from './manage';
 import { saveSampleRiderList } from './rider-list-sample';
@@ -136,6 +137,7 @@ function registerIpc(): void {
   handle(IPC.saveSetupPhoto, (e, name: unknown) =>
     cardSetupHandlers.saveOne(name, BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.saveTestCard, (e) => saveTestCard(BrowserWindow.fromWebContents(e.sender)));
   handle(IPC.cameraStarted, (_e, info: unknown) => {
     // What the camera delivers, for the log (#237), and the sizes that gave no picture (#273):
     // numbers and the camera's name only.

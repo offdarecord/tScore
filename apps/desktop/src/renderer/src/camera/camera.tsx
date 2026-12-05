@@ -24,6 +24,8 @@ import {
   type Rotation,
   type Size,
 } from './cameraLogic';
+import { loadSetup } from './setupStore';
+import { sizeOf, toConstraints } from './tuning';
 
 /** Set the canvas up so drawing the camera's picture at (0, 0, width, height) turns it. */
 function turnContext(ctx: CanvasRenderingContext2D, size: Size, rotation: Rotation) {
@@ -125,6 +127,16 @@ export interface CameraState {
   readonly cropped: boolean;
   /** The camera opened, but no size tried gave a real picture (#273). */
   readonly noPicture: boolean;
+  /** The camera's key for what's remembered about it (its name, or its id): null for none. */
+  readonly key: string | null;
+  /** The camera's video track, once it shows a picture (for the Camera setup check, #277). */
+  track(): MediaStreamTrack | null;
+  /** The camera's whole frame, from its capabilities (null: it doesn't say). */
+  readonly whole: Size | null;
+  /** The size asked for that gave the picture (null: none asked). */
+  readonly size: Size | null;
+  /** The settings the Camera setup check chose for this camera were applied (#277). */
+  readonly tuned: boolean;
 }
 
 /**
@@ -147,6 +159,9 @@ export function useCamera(
   // The shape the picture should have: the size asked for and kept (none: no size asked).
   const [shape, setShape] = useState<Size | null>(null);
   const [noPicture, setNoPicture] = useState(false);
+  const [whole, setWhole] = useState<Size | null>(null);
+  const [tuned, setTuned] = useState(false);
+  const trackRef = useRef<MediaStreamTrack | null>(null);
   const onRef = useRef(on);
   useEffect(() => {
     onRef.current = on;
@@ -202,10 +217,20 @@ export function useCamera(
       const track = first.getVideoTracks()[0];
       const whole = fullFrame(track?.getCapabilities?.() as Parameters<typeof fullFrame>[0]);
       setShape(whole);
+      setWhole(whole);
+      // The settings the Camera setup check chose for this camera (#277): its picture size is
+      // asked for first.
+      const setup = key && store ? loadSetup(store, key) : null;
+      const chosen = setup ? sizeOf(setup.settings) : null;
+      const same = (a: Size | null, b: Size | null) =>
+        !!a && !!b && a.width === b.width && a.height === b.height;
+      const sizes = chosen
+        ? [chosen, ...cameraSizes(whole).filter((s) => !same(s, chosen))]
+        : cameraSizes(whole);
       // Ask for the camera's whole frame in its own shape (a fixed landscape size is cut out of a
       // turned camera's picture, #237); if that gives no real picture, step down (#273).
       const settled = await settleSize(
-        cameraSizes(whole),
+        sizes,
         async (size, isFirst) => {
           if (stop) return false;
           if (isFirst) {
@@ -238,6 +263,24 @@ export function useCamera(
         () => stop,
       );
       if (stop) return;
+      trackRef.current = stream?.getVideoTracks()[0] ?? null;
+      // The picture controls the check chose, at the size kept.
+      const controls = setup
+        ? Object.fromEntries(
+            Object.entries(setup.settings).filter(([k]) => k !== 'width' && k !== 'height'),
+          )
+        : {};
+      if (settled.picture && trackRef.current && Object.keys(controls).length) {
+        try {
+          await trackRef.current.applyConstraints(
+            toConstraints({ ...controls, ...(settled.size ?? {}) }),
+          );
+          if (!stop) setTuned(true);
+        } catch {
+          // The camera refused them: it's used as it is.
+        }
+      }
+      if (stop) return;
       const el = videoRef.current;
       const size = el?.videoWidth ? { width: el.videoWidth, height: el.videoHeight } : null;
       if (size) setDelivered(size);
@@ -267,7 +310,12 @@ export function useCamera(
       setDelivered(null);
       setShape(null);
       setNoPicture(false);
+      setWhole(null);
+      setTuned(false);
+      trackRef.current = null;
     };
+    // `key` and `store` follow from the camera chosen and its name.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceId, videoRef, name]);
 
   return {
@@ -280,6 +328,11 @@ export function useCamera(
     delivered,
     cropped: !noPicture && !!delivered && looksCropped(delivered, shape),
     noPicture,
+    key,
+    track: () => trackRef.current,
+    whole,
+    size: shape,
+    tuned,
   };
 }
 

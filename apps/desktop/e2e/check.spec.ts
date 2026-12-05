@@ -230,7 +230,11 @@ test('the camera and mat step warns of a shadow on the mat, and shows where', as
   const mesh = { depth: 14, pitch: 9 } as const;
   await fakeMatCamera({
     // The camera head's round shadow over the middle, under one light overhead.
-    round: syntheticLitMat({ mat: 40, mesh, shadow: { x: 0.5, y: 0.45, radius: 0.18, depth: 0.55 } }),
+    round: syntheticLitMat({
+      mat: 40,
+      mesh,
+      shadow: { x: 0.5, y: 0.45, radius: 0.18, depth: 0.55 },
+    }),
     // Brighter on one side than the other.
     gradient: syntheticLitMat({ mat: 45, shade: 0.8 }),
     // A mesh mat close up, evenly lit.

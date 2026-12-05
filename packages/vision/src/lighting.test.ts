@@ -5,7 +5,12 @@ import type { RgbaImage } from './image.js';
 import { cardLight, matLight, pictureArea } from './lighting.js';
 import { emptyMat, offMatSides } from './mat.js';
 import { readCard, type Point } from './reader.js';
-import { syntheticCard, syntheticLitMat, type SyntheticCard, type SyntheticLitMat } from './synthetic.js';
+import {
+  syntheticCard,
+  syntheticLitMat,
+  type SyntheticCard,
+  type SyntheticLitMat,
+} from './synthetic.js';
 import { cornersFromPose } from './teach.js';
 
 // Synthetic frames only: invented scores, drawn in code (#271).

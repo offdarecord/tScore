@@ -39,6 +39,19 @@ export interface UnreadReading {
   readonly resolution: { readonly width: number; readonly height: number };
   /** The full-resolution frame's size, when one was kept. */
   readonly fullResolution: { readonly width: number; readonly height: number } | null;
+  /**
+   * What the reader measured on the frame (#275), so a camera's tones can be checked: grey
+   * levels (0–255), shares of the paper's level, the card's size in pixels, and how sharp the
+   * column's edges are (0–1). Null when not measured.
+   */
+  readonly measured: {
+    readonly mat: number;
+    readonly paper: number;
+    readonly matShare: number;
+    readonly columnShare: number | null;
+    readonly card: { readonly length: number; readonly width: number } | null;
+    readonly sharpness: number | null;
+  } | null;
 }
 
 /** What's written to the JSON: the reading, with the tScore version, the time and the files. */
@@ -80,6 +93,26 @@ export function unreadReadingOf(raw: unknown): UnreadReading {
     l && event && isWhole(l['number']) && isWhole(l['day']) && isWhole(l['lap'])
       ? { event, number: l['number'], day: l['day'], lap: l['lap'] }
       : null;
+  const m = (r['measured'] ?? null) as Record<string, unknown> | null;
+  const level = (v: unknown) => (isNum(v) && v >= 0 && v <= 255 ? v : null);
+  const share = (v: unknown) => (isNum(v) && v >= 0 && v <= 10 ? v : null);
+  const c = (m?.['card'] ?? null) as Record<string, unknown> | null;
+  const mat = level(m?.['mat']);
+  const paper = level(m?.['paper']);
+  const measured =
+    m && mat !== null && paper !== null
+      ? {
+          mat,
+          paper,
+          matShare: share(m['matShare']) ?? 0,
+          columnShare: share(m['columnShare']),
+          card:
+            c && isNum(c['length']) && isNum(c['width'])
+              ? { length: c['length'], width: c['width'] }
+              : null,
+          sharpness: share(m['sharpness']),
+        }
+      : null;
   return {
     reason: code(r['reason']),
     tried,
@@ -87,6 +120,7 @@ export function unreadReadingOf(raw: unknown): UnreadReading {
     camera: short(r['camera'], 200) ?? null,
     resolution: size(r['resolution']),
     fullResolution: r['fullResolution'] ? size(r['fullResolution']) : null,
+    measured,
   };
 }
 

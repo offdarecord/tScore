@@ -477,6 +477,15 @@ export interface UnreadCardInfo {
   readonly camera: string | null;
   readonly resolution: { readonly width: number; readonly height: number };
   readonly fullResolution: { readonly width: number; readonly height: number } | null;
+  /** What the reader measured on the frame (#275): the camera's levels and sharpness. */
+  readonly measured: {
+    readonly mat: number;
+    readonly paper: number;
+    readonly matShare: number;
+    readonly columnShare: number | null;
+    readonly card: { readonly length: number; readonly width: number } | null;
+    readonly sharpness: number | null;
+  } | null;
 }
 
 /** A label's QR as read: the event's code, rider, day and lap. */

@@ -27,6 +27,7 @@ import {
 } from '@tscore/core';
 import type { CardCorners } from './corners.js';
 import { otsu, sample, shrink, toGrey, type GreyImage, type RgbaImage } from './image.js';
+import { evenLight } from './light.js';
 import {
   findRows,
   poseAt,
@@ -455,7 +456,8 @@ export function readBlankLayout(frame: RgbaImage): BlankLayoutResult {
   // The column, its rows and the camera's lean as findRows placed them from the printed row
   // lines: measuring the column again could end it inside a large section number (#194).
   const { rows, pose } = counted;
-  const grey = toGrey(frame, 'luma');
+  // As findRows saw it: the light on the paper evened out (#270).
+  const grey = evenLight(toGrey(frame, 'luma'));
   const edges = edgesOf(grey, pose, rows, counted.black);
   if (edges === 'cut') return { ok: false, problem: 'CARD_CUT_OFF', found: { rows } };
   if (!edges) return byEdges('NO_ROWS');

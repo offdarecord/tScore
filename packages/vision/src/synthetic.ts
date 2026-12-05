@@ -100,6 +100,78 @@ export interface SyntheticCard {
    * reads as dark grey on camera, about 60 (#208).
    */
   readonly columnInk?: number;
+  /**
+   * Light falling on the card and the mat round it, as a share of full light (0–1), at a place
+   * in the card's column widths: u up from the grid's bottom, v across from the column's centre
+   * (#270: a shadow over part of the card). Unset: even light. See {@link roundShadow},
+   * {@link shadowEdge} and {@link lightAlong}.
+   */
+  readonly light?: (u: number, v: number) => number;
+  /**
+   * The section column's grey level as a share of the paper's (#275): a camera that lifts its
+   * blacks shows the column about 0.6 of the paper. Overrides `columnInk`.
+   */
+  readonly columnShare?: number;
+  /**
+   * A fine honeycomb texture over the whole picture, as a camera's sharpening adds (#275), this
+   * many grey levels either way. Unset: none.
+   */
+  readonly honeycomb?: number;
+}
+
+/**
+ * A round shadow (the camera's head, under one overhead light), centred at (u, v) on the card in
+ * column widths: inside it the light falls to `depth`, over a soft rim `soft` wide.
+ */
+export function roundShadow(shadow: {
+  readonly u: number;
+  readonly v: number;
+  readonly radius: number;
+  readonly depth: number;
+  readonly soft?: number;
+}): (u: number, v: number) => number {
+  const soft = shadow.soft ?? 0;
+  return (u, v) => {
+    const d = Math.hypot(u - shadow.u, v - shadow.v) - shadow.radius;
+    const t = soft > 0 ? Math.min(1, Math.max(0, d / soft + 0.5)) : d < 0 ? 0 : 1;
+    return shadow.depth + (1 - shadow.depth) * t;
+  };
+}
+
+/**
+ * A hard shadow's straight edge running down the card, across from the column's centre by
+ * `v` column widths (and leaning by `slope` across per column width up): beyond it, on the
+ * right (or the left), the light falls to `depth`, over a soft edge `soft` wide.
+ */
+export function shadowEdge(edge: {
+  readonly v: number;
+  readonly depth: number;
+  readonly side?: 'left' | 'right';
+  readonly slope?: number;
+  readonly soft?: number;
+}): (u: number, v: number) => number {
+  const soft = edge.soft ?? 0;
+  const sign = edge.side === 'left' ? -1 : 1;
+  return (u, v) => {
+    const d = sign * (v - edge.v - (edge.slope ?? 0) * u);
+    const t = soft > 0 ? Math.min(1, Math.max(0, 0.5 - d / soft)) : d > 0 ? 0 : 1;
+    return edge.depth + (1 - edge.depth) * t;
+  };
+}
+
+/**
+ * Light changing evenly along the card from end to end: `bottom` at the grid's bottom (u = 0)
+ * to `top` at u = `length` column widths up, and on beyond the ends.
+ */
+export function lightAlong(light: {
+  readonly bottom: number;
+  readonly top: number;
+  readonly length: number;
+}): (u: number, v: number) => number {
+  return (u) => {
+    const t = u / light.length;
+    return Math.max(0, light.bottom + (light.top - light.bottom) * t);
+  };
 }
 
 /**
@@ -201,7 +273,7 @@ function cardAt(
     ) {
       return paper;
     }
-    return card.columnInk ?? INK;
+    return card.columnShare !== undefined ? card.columnShare * paper : (card.columnInk ?? INK);
   }
   // Printed row lines across the card.
   if (u >= -0.02 && u <= gridTop + 0.02) {
@@ -291,6 +363,15 @@ function inked(dx: number, dy: number, cell: number): boolean {
   return stroke - Math.floor(stroke) < 0.75;
 }
 
+/** A honeycomb pattern about 4 pixels across, from -1 to 1. */
+function cells(x: number, y: number): number {
+  const k = (2 * Math.PI) / 4;
+  const a = Math.cos(k * x);
+  const b = Math.cos(k * (-0.5 * x + 0.866 * y));
+  const c = Math.cos(k * (-0.5 * x - 0.866 * y));
+  return (a + b + c) / 3;
+}
+
 /** Draw the card. */
 export function syntheticCard(
   card: SyntheticCard,
@@ -335,12 +416,14 @@ export function syntheticCard(
         const mat = card.mat ?? MAT;
         const g = scale > 0 ? cardAt(u, v, card, profile, paper, tint) : mat;
         const under = g === mat && card.background ? card.background(x + ox, y + oy) : null;
+        const lit = card.light ? card.light(u, v) : 1;
         for (let ch = 0; ch < 3; ch++) {
-          sum[ch] = (sum[ch] ?? 0) + (under ? (under[ch] ?? 0) : g * (tint.value?.[ch] ?? 1));
+          sum[ch] = (sum[ch] ?? 0) + lit * (under ? (under[ch] ?? 0) : g * (tint.value?.[ch] ?? 1));
         }
       }
       const light = 1 - shade * (x / width) * 0.6 - shade * (y / height) * 0.4;
-      const grain = (rand() - 0.5) * 2 * noise;
+      const grain =
+        (rand() - 0.5) * 2 * noise + (card.honeycomb ? card.honeycomb * cells(x, y) : 0);
       const i = (y * width + x) * 4;
       for (let ch = 0; ch < 3; ch++) data[i + ch] = ((sum[ch] ?? 0) / 4) * light + grain;
       data[i + 3] = 255;

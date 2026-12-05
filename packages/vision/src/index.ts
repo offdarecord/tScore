@@ -33,6 +33,7 @@ export {
   PUNCH_THRESHOLD,
   decideRow,
   findRows,
+  measureFrame,
   poseAt,
   poseSpan,
   readCard,
@@ -66,10 +67,15 @@ export {
   type BlankLayoutProblem,
   type BlankLayoutResult,
 } from './layout.js';
+export { evenLight, paperLight, relativeToPaper, type PaperLight } from './light.js';
+export { type FrameMeasures } from './measure.js';
 export { emptyMat, matAround, type MatCheck, type ViewSide } from './mat.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,
+  lightAlong,
+  roundShadow,
+  shadowEdge,
   syntheticCard,
   type InkColour,
   type SyntheticCard,

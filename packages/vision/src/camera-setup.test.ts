@@ -36,6 +36,9 @@ const kinds = (r: { problems: readonly { kind: string }[] }) => r.problems.map((
 /** The 0.9.0 reader's envelope, which handles no column above 0.3 and no shadow edge. */
 const STRICT = passMarks({ ...CAMERA_ENVELOPE, columnPaper: 0.3, shadowEdge: null });
 
+/** Tests that draw and read whole pictures: slower on CI runners than locally. */
+const SLOW = { timeout: 30_000 };
+
 describe('the pass marks', () => {
   it('come from the reader envelope the camera bench measured (#276)', () => {
     const marks = passMarks();
@@ -115,7 +118,7 @@ describe('step 1: the empty mat', () => {
 });
 
 describe('step 2: a blank card', () => {
-  it('passes a blank card under a good camera, with every measure inside its mark', () => {
+  it('passes a blank card under a good camera, with every measure inside its mark', SLOW, () => {
     const r = checkBlankCard(syntheticCard({ ...BLANK, noise: 4 }));
     expect(r.ok).toBe(true);
     for (const m of [r.column, r.mat, r.size, r.sharpness, r.glare]) {
@@ -124,7 +127,7 @@ describe('step 2: a blank card', () => {
     expect(r.size?.value).toBeGreaterThan(500);
   });
 
-  it('passes the first document camera the bench measured', () => {
+  it('passes the first document camera the bench measured', SLOW, () => {
     const first = CAMERA_SETTINGS.find((s) => s.name.startsWith('first document camera'));
     expect(first).toBeDefined();
     expect(
@@ -132,7 +135,7 @@ describe('step 2: a blank card', () => {
     ).toBe(true);
   });
 
-  it('fails a camera showing the column greyer than the envelope allows', () => {
+  it('fails a camera showing the column greyer than the envelope allows', SLOW, () => {
     const r = checkBlankCard(syntheticCard({ ...BLANK, columnShare: 0.61 }), STRICT);
     expect(kinds(r)).toEqual(['columnGrey']);
     expect(r.problems[0]).toMatchObject({ share: 0.61, mark: 0.3 });
@@ -142,25 +145,25 @@ describe('step 2: a blank card', () => {
     ]);
   });
 
-  it('fails a card too small in the picture', () => {
+  it('fails a card too small in the picture', SLOW, () => {
     const r = checkBlankCard(syntheticCard({ ...BLANK, columnWidth: 12 }));
     expect(kinds(r)).toEqual(['small']);
     expect(r.problems[0]).toMatchObject({ mark: CAMERA_ENVELOPE.cardPx });
   });
 
-  it('fails a mid-grey mat, too light against the paper for holes to show', () => {
+  it('fails a mid-grey mat, too light against the paper for holes to show', SLOW, () => {
     expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, mat: 75 })))).toEqual(['matLight']);
     expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, mat: 110 })))).toEqual(['matLight']);
   });
 
-  it('fails glare on the black column', () => {
+  it('fails glare on the black column', SLOW, () => {
     const r = checkBlankCard(
       through([{ kind: 'glare', at: { x: 0.5, y: 0.5 }, radius: 30, add: 90 }]),
     );
     expect(kinds(r)).toEqual(['columnGlare']);
   });
 
-  it('fails glare on the card, and passes a little', () => {
+  it('fails glare on the card, and passes a little', SLOW, () => {
     const glare = (add: number) =>
       checkBlankCard(
         through(
@@ -172,7 +175,7 @@ describe('step 2: a blank card', () => {
     expect(kinds(glare(90))).toContain('glare');
   });
 
-  it('fails clipped white on the card', () => {
+  it('fails clipped white on the card', SLOW, () => {
     const r = checkBlankCard(through([{ kind: 'clip', at: { x: 0.5, y: 0.6 }, radius: 30 }]));
     expect(kinds(r)).toContain('clipped');
   });
@@ -193,7 +196,7 @@ describe('step 2: a blank card', () => {
     expect(handled.notes.map((n) => n.kind)).toEqual(['shadow']);
   });
 
-  it("fails the camera head's round shadow on the card", () => {
+  it("fails the camera head's round shadow on the card", SLOW, () => {
     const r = checkBlankCard(
       syntheticCard({ ...BLANK, light: roundShadow({ u: 6, v: 0.5, radius: 2, depth: 0.5 }) }),
       STRICT,
@@ -201,13 +204,13 @@ describe('step 2: a blank card', () => {
     expect(kinds(r)).toEqual(['shadow']);
   });
 
-  it('fails a blur of 2 pixels or more, and passes the envelope’s 1.5', () => {
+  it('fails a blur of 2 pixels or more, and passes the envelope’s 1.5', SLOW, () => {
     expect(kinds(checkBlankCard(through([{ kind: 'blur', sigma: 2 }])))).toEqual(['blurred']);
     expect(kinds(checkBlankCard(through([{ kind: 'blur', sigma: 3 }])))).toEqual(['blurred']);
     expect(checkBlankCard(through([{ kind: 'blur', sigma: 1.5 }])).ok).toBe(true);
   });
 
-  it('asks for a hand to be taken away, and finds no card on an empty mat', () => {
+  it('asks for a hand to be taken away, and finds no card on an empty mat', SLOW, () => {
     expect(
       kinds(checkBlankCard(withHand(syntheticCard(BLANK), { from: 'right', at: 0.6, reach: 0.4 }))),
     ).toContain('hand');
@@ -219,7 +222,7 @@ describe('tuning: which picture is better', () => {
   const step = (columnShare: number, extra = {}) =>
     checkBlankCard(syntheticCard({ ...BLANK, columnShare, ...extra }));
 
-  it('prefers the darker column, then the sharper card, and never glare', () => {
+  it('prefers the darker column, then the sharper card, and never glare', SLOW, () => {
     const grey = step(0.92);
     const dark = step(0.2);
     expect(compareForTuning(dark, grey)).toBeLessThan(0);
@@ -234,7 +237,7 @@ describe('tuning: which picture is better', () => {
 });
 
 describe('step 3: the test card', () => {
-  it('reads the printed test card, every row as printed', () => {
+  it('reads the printed test card, every row as printed', SLOW, () => {
     const r = checkTestCard(
       drawTestCard({ width: 960, height: 1280, columnWidth: 34, angle: 3, at: { x: 0.5, y: 0.5 } }),
     );
@@ -242,7 +245,7 @@ describe('step 3: the test card', () => {
     expect(r.found && r.rows.map((x) => x.read)).toEqual(TEST_CARD_PATTERN);
   });
 
-  it('shows a wrong row as failed', () => {
+  it('shows a wrong row as failed', SLOW, () => {
     const other = [...TEST_CARD_PATTERN];
     other[4] = 1;
     const r = checkTestCard(drawTestCard({ pattern: other }));
@@ -250,7 +253,7 @@ describe('step 3: the test card', () => {
     expect(r.found && r.rows.filter((x) => !x.ok).map((x) => x.section)).toEqual([5]);
   });
 
-  it('says when no card is found', () => {
+  it('says when no card is found', SLOW, () => {
     expect(checkTestCard(syntheticMat())).toMatchObject({ ok: false, found: false });
   });
 });

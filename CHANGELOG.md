@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.1](https://github.com/offdarecord/tScore/compare/v0.9.0...v0.9.1) (2026-12-05)
+
+
+### Added
+
+* camera setup check that tests and tunes each camera once ([#277](https://github.com/offdarecord/tScore/issues/277)) ([#283](https://github.com/offdarecord/tScore/issues/283)) ([60664bf](https://github.com/offdarecord/tScore/commit/60664bfddb740aa7306814808fbb1680283c6169))
+* camera-variety test bench, a slot for no-name real captures, and a tested-camera list ([#276](https://github.com/offdarecord/tScore/issues/276)) ([#281](https://github.com/offdarecord/tScore/issues/281)) ([e434681](https://github.com/offdarecord/tScore/commit/e43468131bbee1b754814b48a347d4aa8cd34f13))
+* read cards relative to the card's own paper, whatever the camera's tones ([#275](https://github.com/offdarecord/tScore/issues/275)) ([#282](https://github.com/offdarecord/tScore/issues/282)) ([4fbda63](https://github.com/offdarecord/tScore/commit/4fbda638727508ed4afbe3fde009419ac9999a5a))
+* warn about shadows and uneven light on the mat and the card ([#271](https://github.com/offdarecord/tScore/issues/271)) ([#280](https://github.com/offdarecord/tScore/issues/280)) ([81dba08](https://github.com/offdarecord/tScore/commit/81dba08607493c6d2a882fad9532961d1990eedb))
+
+
+### Fixed
+
+* no card-not-read record for an empty mat, a moving card or a hand ([#272](https://github.com/offdarecord/tScore/issues/272)) ([#279](https://github.com/offdarecord/tScore/issues/279)) ([bbb922f](https://github.com/offdarecord/tScore/commit/bbb922f7de5714026636a8ea6fce64a8a0b80d44))
+* step down to a smaller camera size when the largest gives no picture ([#273](https://github.com/offdarecord/tScore/issues/273)) ([#274](https://github.com/offdarecord/tScore/issues/274)) ([c382742](https://github.com/offdarecord/tScore/commit/c382742f7e92c853453f1bcbbbc5e96829958c46))
+
 ## [0.9.0](https://github.com/offdarecord/tScore/compare/v0.8.4...v0.9.0) (2026-12-05)
 
 

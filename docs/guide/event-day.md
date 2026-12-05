@@ -25,6 +25,12 @@ black mat**.
    again (for example after straightening it).
 5. Lift the card off, and put the next one on.
 
+A reading waiting for **Enter** can be shown as the **Row** of score boxes, the **Card** drawn as
+it's printed (only the sections the rider rides, each score where its punch should be, unclear
+rows in red), or **Both**: hold the real card next to the drawing to check the punches at a
+glance. The switch is above the reading, and this laptop remembers the choice. A wide screen
+starts with both; a narrow one with the row.
+
 If the cards keep coming out small in the picture, the Scan desk suggests making them bigger. A
 tall card in a wide picture uses only a narrow strip of it: choose **Rotate**, **90° right** (or
 **90° left**) beside the camera so the card runs along the picture's long side, or lower the camera

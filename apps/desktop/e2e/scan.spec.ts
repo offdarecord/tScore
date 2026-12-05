@@ -339,6 +339,73 @@ test('a card already saved shows amber, says whether it matches, and can be repl
   ).toBeVisible();
 });
 
+test('a reading shows as the row, the card drawn with only the rider’s sections, or both (#234)', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const csv = join(run.userData, 'riders.csv');
+  writeFileSync(
+    csv,
+    'Number,Given name,Family name,Class,Club,Competition status\r\n7,Avery,Stone,Trial 3,,\r\n',
+  );
+  await run.app.evaluate(({ dialog }, picked) => {
+    dialog.showOpenDialog = (() =>
+      Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
+  }, csv);
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  await window.getByRole('button', { name: 'Import from entry list…' }).click();
+  await window.getByRole('button', { name: 'Import 1 rider' }).click();
+  await expect(window.getByText('1 rider imported.')).toBeVisible();
+  const sections = await window.evaluate(async () => {
+    const r = await (
+      window as unknown as {
+        tscore: {
+          cardDesk(): Promise<
+            | {
+                ok: true;
+                value: {
+                  riders: { number: number; rides: Record<number, { sections: number }> }[];
+                };
+              }
+            | { ok: false }
+          >;
+        };
+      }
+    ).tscore.cardDesk();
+    return r.ok ? (r.value.riders[0]?.rides[1]?.sections ?? 0) : 0;
+  });
+  expect(sections).toBeGreaterThan(0);
+
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
+  const read = window.getByRole('region', { name: 'Card read' });
+  await expect(read).toBeVisible({ timeout: 10_000 });
+  const view = read.getByRole('radiogroup', { name: 'Show the reading as' });
+  const preview = read.getByTestId('card-preview');
+  await expect(view).toBeVisible();
+
+  // The card drawn: header, score heads, one row per section ridden, and the total.
+  await view.getByText('Card', { exact: true }).click();
+  await expect(preview).toBeVisible();
+  await expect(preview.locator(':scope > div')).toHaveCount(sections + 3);
+  await accessible('A reading shown as the card');
+  await view.getByText('Both', { exact: true }).click();
+  await expect(preview).toBeVisible();
+  await view.getByText('Row', { exact: true }).click();
+  await expect(preview).toHaveCount(0);
+  await view.getByText('Card', { exact: true }).click();
+
+  // Remembered on this laptop: still the card after leaving the desk and coming back.
+  await nav().getByRole('button', { name: 'Manual entry' }).click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
+  await expect(read).toBeVisible({ timeout: 10_000 });
+  await expect(preview).toBeVisible();
+});
+
 /**
  * Where the practice card's corners are in its picture (640 × 900, column 36 px wide, turned
  * 4°), from the regional card's profile: 43 × 173 mm, grid origin 19.06, 15.64 mm, 9.773 mm a unit.

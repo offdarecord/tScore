@@ -1,6 +1,16 @@
-import { Button, Group, Paper, Text, useMantineTheme } from '@mantine/core';
+import {
+  Button,
+  Group,
+  Paper,
+  SegmentedControl,
+  Text,
+  useMantineTheme,
+  VisuallyHidden,
+} from '@mantine/core';
 import type { CardReading } from '@tscore/vision';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CardPreview } from '../cards/CardPreview';
 import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
 import { AlreadySaved } from './AlreadySaved';
 import { savedCard } from './savedAgain';
@@ -17,6 +27,30 @@ export interface Shown {
   readonly image: Blob | null;
   /** Where the card lies in its photo, for the Review queue (#227). */
   readonly view?: CardPhotoView | null;
+}
+
+/** How the reading box shows a reading (#234): the row of boxes, the card drawn, or both. */
+export type ReadingView = 'row' | 'card' | 'both';
+
+const VIEW_KEY = 'tscore.scan.readingView';
+
+/** The view chosen on this laptop; by default both on a wide screen, the row on a narrow one. */
+export function savedView(): ReadingView {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    if (v === 'row' || v === 'card' || v === 'both') return v;
+  } catch {
+    // Storage unavailable: the default.
+  }
+  return typeof window !== 'undefined' && window.innerWidth >= 1280 ? 'both' : 'row';
+}
+
+function keepView(v: ReadingView) {
+  try {
+    localStorage.setItem(VIEW_KEY, v);
+  } catch {
+    // Not remembered: fine.
+  }
 }
 
 /** The rider (or pair) riding a number, as names. */
@@ -52,6 +86,7 @@ export function ReadingBox({
   const { t } = useTranslation();
   const theme = useMantineTheme();
   const big = theme.other['scanDeskFontSize'] as string;
+  const [view, setView] = useState<ReadingView>(savedView);
   // A card that's already saved, scanned again: its own amber box (#235).
   const saved =
     shown.verdict.kind === 'problem' && desk ? savedCard(desk.cards, shown.id) : undefined;
@@ -68,6 +103,13 @@ export function ReadingBox({
       />
     );
   }
+  const rider = desk?.riders.find((r) => r.number === shown.id.number);
+  // Only the sections this rider rides on this day (#234).
+  const rows = shown.card.rows.slice(0, rider?.rides[shown.id.day]?.sections ?? 0);
+  const scoreValues =
+    desk?.cardTypes.find((c) => c.id === shown.type.profile.id)?.scoreValues ??
+    desk?.scoreValues ??
+    [];
   return (
     <Paper withBorder radius="md" p="md" component="section" aria-label={t('scan.cardRead')}>
       <Text fz={big} fw={800} lh={1.1}>
@@ -78,32 +120,6 @@ export function ReadingBox({
         {shown.id.from === 'typed' ? t('scan.typed') : ''}
       </Text>
       {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
-      <Group gap={6} mt="sm">
-        {shown.card.rows
-          .slice(
-            0,
-            desk?.riders.find((r) => r.number === shown.id.number)?.rides[shown.id.day]?.sections ??
-              0,
-          )
-          .map((r) => (
-            <Text
-              key={r.section}
-              span
-              fz={28}
-              fw={800}
-              px={8}
-              style={{
-                borderRadius: 6,
-                border: '2px solid',
-                borderColor: r.flag ? '#c92a2a' : 'var(--mantine-color-default-border)',
-                color: r.flag ? '#a51111' : undefined,
-              }}
-              title={r.flag ?? ''}
-            >
-              {r.value ?? '?'}
-            </Text>
-          ))}
-      </Group>
       {shown.verdict.kind === 'review' && (
         <Group mt="md">
           <Button onClick={onSave}>
@@ -114,6 +130,74 @@ export function ReadingBox({
           </Button>
         </Group>
       )}
+      <SegmentedControl
+        mt="md"
+        size="xs"
+        aria-label={t('scan.viewLabel')}
+        value={view}
+        onChange={(v) => {
+          setView(v as ReadingView);
+          keepView(v as ReadingView);
+        }}
+        data={[
+          { value: 'row', label: t('scan.viewRow') },
+          { value: 'card', label: t('scan.viewCard') },
+          { value: 'both', label: t('scan.viewBoth') },
+        ]}
+      />
+      <Group gap="lg" mt="sm" align="flex-start">
+        {view !== 'card' && (
+          <Group gap={6}>
+            {rows.map((r) => (
+              <Text
+                key={r.section}
+                span
+                fz={28}
+                fw={800}
+                px={8}
+                style={{
+                  borderRadius: 6,
+                  border: '2px solid',
+                  borderColor: r.flag ? '#c92a2a' : 'var(--mantine-color-default-border)',
+                  color: r.flag ? '#a51111' : undefined,
+                }}
+                title={r.flag ?? ''}
+              >
+                {r.value ?? '?'}
+              </Text>
+            ))}
+          </Group>
+        )}
+        {view === 'card' && (
+          <VisuallyHidden>{rows.map((r) => r.value ?? '?').join(' ')}</VisuallyHidden>
+        )}
+        {view !== 'row' && (
+          <CardPreview
+            rows={rows.length}
+            sections={rows.length}
+            tokens={rows.map((r) => (r.flag || r.value === null ? '?' : String(r.value)))}
+            scores={rows.map((r) => (r.flag ? null : r.value))}
+            scoreValues={scoreValues}
+            active={false}
+            total={
+              rows.every((r) => !r.flag && r.value !== null)
+                ? rows.reduce((sum, r) => sum + (r.value ?? 0), 0)
+                : null
+            }
+            label={{
+              number: String(shown.id.number),
+              name: riderName(desk, shown.id.number),
+              detail: rider
+                ? t('manual.previewDetail', {
+                    class: rider.classes[0] ?? '',
+                    lap: shown.id.lap,
+                    laps: rider.rides[shown.id.day]?.laps ?? 0,
+                  })
+                : '',
+            }}
+          />
+        )}
+      </Group>
       {shown.verdict.kind === 'review' && shown.verdict.extraRows.length > 0 && (
         <Text mt="sm" c="light-dark(#a51111, #ffa8a8)">
           {t('scan.extraRows', { rows: shown.verdict.extraRows.join(', ') })}

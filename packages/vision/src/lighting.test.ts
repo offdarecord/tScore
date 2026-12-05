@@ -5,7 +5,12 @@ import type { RgbaImage } from './image.js';
 import { cardLight, matLight, pictureArea } from './lighting.js';
 import { emptyMat, offMatSides } from './mat.js';
 import { readCard, type Point } from './reader.js';
-import { syntheticCard, syntheticMat, type SyntheticCard, type SyntheticMat } from './synthetic.js';
+import {
+  syntheticCard,
+  syntheticLitMat,
+  type SyntheticCard,
+  type SyntheticLitMat,
+} from './synthetic.js';
 import { cornersFromPose } from './teach.js';
 
 // Synthetic frames only: invented scores, drawn in code (#271).
@@ -21,7 +26,7 @@ const HEAD = { x: 0.5, y: 0.4, radius: 0.18, depth: 0.55 } as const;
 const MESH = { depth: 14, pitch: 9 } as const;
 
 describe('the light on the empty mat (#271)', () => {
-  it.each<[string, SyntheticMat]>([
+  it.each<[string, SyntheticLitMat]>([
     ['plain', {}],
     ['with camera noise', { noise: 10, seed: 3 }],
     ['with a fine mesh texture', { mesh: MESH, noise: 6 }],
@@ -31,10 +36,10 @@ describe('the light on the empty mat (#271)', () => {
     ['in a 1280 × 720 picture', { width: 1280, height: 720, mesh: MESH }],
     ['with the table showing below it', { onMat: (_x, y) => y < 640 }],
   ])('never warns for an evenly lit mat, %s', (_name, mat) => {
-    expect(matLight(syntheticMat(mat))).toMatchObject({ even: true, dark: null, where: null });
+    expect(matLight(syntheticLitMat(mat))).toMatchObject({ even: true, dark: null, where: null });
   });
 
-  it.each<[string, SyntheticMat, string]>([
+  it.each<[string, SyntheticLitMat, string]>([
     ["the camera head's round shadow", { mat: 40, shadow: HEAD }, 'middle'],
     ['a round shadow on a mesh mat', { mat: 40, mesh: MESH, noise: 6, shadow: HEAD }, 'middle'],
     [
@@ -44,16 +49,16 @@ describe('the light on the empty mat (#271)', () => {
     ],
     ['a strong gradient', { mat: 45, shade: 0.8 }, 'bottom-right'],
   ])('warns for %s, and says where', (_name, mat, where) => {
-    const light = matLight(syntheticMat(mat));
+    const light = matLight(syntheticLitMat(mat));
     expect(light.even).toBe(false);
     expect(light.where).toBe(where);
     expect(light.ratio).toBeLessThan(0.6);
     // The mat still fills the view: the shadow is the only thing to say.
-    expect(emptyMat(syntheticMat(mat)).onMat).toBe(true);
+    expect(emptyMat(syntheticLitMat(mat)).onMat).toBe(true);
   });
 
   it('outlines the shadow', () => {
-    const { dark } = matLight(syntheticMat({ mat: 40, shadow: HEAD }));
+    const { dark } = matLight(syntheticLitMat({ mat: 40, shadow: HEAD }));
     expect(dark).not.toBeNull();
     const box = dark as NonNullable<typeof dark>;
     // Round the shadow's middle, and not the whole view.

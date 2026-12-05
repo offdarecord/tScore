@@ -13,7 +13,13 @@ import {
 } from './camera-setup.js';
 import { simulateCamera, type CameraStep } from './camera-sim.js';
 import { measureFrame } from './reader.js';
-import { roundShadow, syntheticCard, syntheticMat, withHand } from './synthetic.js';
+import {
+  roundShadow,
+  syntheticCard,
+  syntheticLitMat,
+  syntheticMat,
+  withHand,
+} from './synthetic.js';
 import { drawTestCard, TEST_CARD_PATTERN } from './test-card.js';
 
 // The Camera setup check (#277), on drawn mats and cards only, through the camera simulator.
@@ -79,11 +85,11 @@ describe('step 1: the empty mat', () => {
     ['with a soft mesh texture', { mat: 30, mesh: { depth: 14, pitch: 9 }, noise: 6 }],
     ['with a gentle gradient', { mat: 40, shade: 0.3 }],
   ])('passes a mat that is %s', (_name, mat) => {
-    expect(checkMat(syntheticMat(mat))).toMatchObject({ ok: true, problems: [] });
+    expect(checkMat(syntheticLitMat(mat))).toMatchObject({ ok: true, problems: [] });
   });
 
   it('fails a mat too light for holes to show clearly', () => {
-    const r = checkMat(syntheticMat({ mat: 110, noise: 6 }));
+    const r = checkMat(syntheticLitMat({ mat: 110, noise: 6 }));
     expect(kinds(r)).toEqual(['tooLight']);
     expect(r.problems[0]).toMatchObject({ limit: passMarks().matLevel });
   });
@@ -91,7 +97,7 @@ describe('step 1: the empty mat', () => {
   it('fails a shiny mat, and says where it shines', () => {
     const shiny = through(
       [{ kind: 'glare', at: { x: 0.5, y: 0.5 }, radius: 90, add: 120 }],
-      syntheticMat({ mat: 30 }),
+      syntheticLitMat({ mat: 30 }),
     );
     const r = checkMat(shiny);
     expect(kinds(r)).toEqual(['shiny']);
@@ -105,14 +111,14 @@ describe('step 1: the empty mat', () => {
 
   it('fails a shadowed mat (#271), and says where', () => {
     const r = checkMat(
-      syntheticMat({ mat: 40, shadow: { x: 0.5, y: 0.45, radius: 0.18, depth: 0.55 } }),
+      syntheticLitMat({ mat: 40, shadow: { x: 0.5, y: 0.45, radius: 0.18, depth: 0.55 } }),
     );
     expect(kinds(r)).toEqual(['shadow']);
     expect(r.problems[0]).toMatchObject({ where: 'middle' });
   });
 
   it('says which side of the picture is off the mat', () => {
-    const r = checkMat(syntheticMat({ onMat: (_x, y) => y < 620 }));
+    const r = checkMat(syntheticLitMat({ onMat: (_x, y) => y < 620 }));
     expect(r.problems).toEqual([{ kind: 'notFilling', sides: ['bottom'] }]);
   });
 });

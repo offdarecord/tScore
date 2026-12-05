@@ -4,6 +4,7 @@ import {
   CAMERA_ENVELOPE,
   drawTestCard,
   syntheticCard,
+  syntheticLitMat,
   syntheticMat,
   type RgbaImage,
 } from '@tscore/vision';
@@ -55,7 +56,7 @@ const blank = (extra: Parameters<typeof syntheticCard>[0] extends infer C ? Part
 const SCENES = {
   mat: () => syntheticMat({ ...SIZE, mat: 28, noise: 4 }),
   shadowedMat: () =>
-    syntheticMat({ ...SIZE, mat: 40, shadow: { x: 0.5, y: 0.45, radius: 0.22, depth: 0.55 } }),
+    syntheticLitMat({ ...SIZE, mat: 40, shadow: { x: 0.5, y: 0.45, radius: 0.22, depth: 0.55 } }),
   lightMat: () => syntheticMat({ ...SIZE, mat: 120, noise: 4 }),
   // The column shown so grey the reader can't find it, and dark once the contrast is raised.
   greyCard: () => blank({ columnShare: 0.92 }),

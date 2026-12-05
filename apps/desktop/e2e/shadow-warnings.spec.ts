@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
-import { syntheticCard, syntheticMat, type RgbaImage, type SyntheticCard } from '@tscore/vision';
+import { syntheticCard, syntheticLitMat, type RgbaImage, type SyntheticCard } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
 import { launchApp, type Launched } from './app';
 
@@ -139,7 +139,7 @@ test('a card read with a shadow on it says so, and the stats count it', async ()
   await expect(stats()).toContainText('Cards with a shadow on them0');
 
   // Lifted off, then a card with the camera head's round shadow over it.
-  await show(syntheticMat({ width: 640, height: 900 }));
+  await show(syntheticLitMat({ width: 640, height: 900 }));
   await expect(window.getByRole('status').first()).toHaveText('Place the next card on the mat.', {
     timeout: 10_000,
   });
@@ -163,7 +163,7 @@ test('a picture that shows the table below the mat says which side, but not whil
   const table = (_x: number, y: number) =>
     y > 850 ? ([200, 190, 175] as const) : ([22, 22, 22] as const);
   await scanDesk(
-    syntheticMat({ width: 640, height: 900, mat: 22, onMat: (x, y) => table(x, y)[0] === 22 }),
+    syntheticLitMat({ width: 640, height: 900, mat: 22, onMat: (x, y) => table(x, y)[0] === 22 }),
   );
   const side = window
     .getByRole('alert')

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { syntheticMat, type RgbaImage } from '@tscore/vision';
+import { syntheticLitMat, type RgbaImage } from '@tscore/vision';
 import { launchApp, type Launched } from './app';
 
 // Invented riders only.
@@ -230,11 +230,15 @@ test('the camera and mat step warns of a shadow on the mat, and shows where', as
   const mesh = { depth: 14, pitch: 9 } as const;
   await fakeMatCamera({
     // The camera head's round shadow over the middle, under one light overhead.
-    round: syntheticMat({ mat: 40, mesh, shadow: { x: 0.5, y: 0.45, radius: 0.18, depth: 0.55 } }),
+    round: syntheticLitMat({
+      mat: 40,
+      mesh,
+      shadow: { x: 0.5, y: 0.45, radius: 0.18, depth: 0.55 },
+    }),
     // Brighter on one side than the other.
-    gradient: syntheticMat({ mat: 45, shade: 0.8 }),
+    gradient: syntheticLitMat({ mat: 45, shade: 0.8 }),
     // A mesh mat close up, evenly lit.
-    even: syntheticMat({ mat: 40, mesh, noise: 6 }),
+    even: syntheticLitMat({ mat: 40, mesh, noise: 6 }),
   });
   await nav().getByRole('button', { name: 'Pre-event check' }).click();
   const step = window.getByRole('region', { name: 'Camera and mat' });

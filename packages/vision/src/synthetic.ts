@@ -473,7 +473,10 @@ export function syntheticCard(
   return { width, height, data };
 }
 
-/** The empty mat (#271), as the camera sees it before the event. */
+/**
+ * An empty mat drawn for tests (#271, #272), as the camera sees it before the event or between
+ * cards: evenly lit, with the camera's shadow on it, a gradient, or a mesh.
+ */
 export interface SyntheticMat {
   readonly width?: number;
   readonly height?: number;
@@ -481,13 +484,23 @@ export interface SyntheticMat {
   readonly mat?: number;
   /** Brightness falls off across the picture by up to this much (0–1), as on a card. */
   readonly shade?: number;
-  /** A round shadow over part of the mat. */
-  readonly shadow?: SyntheticShadow;
   /**
-   * A mesh mat's honeycomb texture, as the camera sees it once it's close: how far the grey goes
-   * up and down (grey levels) and how many pixels from one cell to the next. Unset: plain.
+   * A round shadow over part of the mat: either a `SyntheticShadow` that takes away a share of
+   * the light (#271), or a hard shadow at a set grey level (#272): its centre as a share of the
+   * picture, its radius as a share of the picture's width, and its grey level.
    */
-  readonly mesh?: { readonly depth: number; readonly pitch: number };
+  readonly shadow?:
+    | SyntheticShadow
+    | { readonly x: number; readonly y: number; readonly radius: number; readonly grey: number };
+  /**
+   * A mesh mat's texture, as the camera sees it once it's close: either a smooth honeycomb, how
+   * far the grey goes up and down (grey levels) and how many pixels from one cell to the next
+   * (#271); or fine threads round cells `cell` pixels across, catching the light at grey level
+   * `grey`, `thread` pixels thick (default 1.5) (#272). Unset: plain.
+   */
+  readonly mesh?:
+    | { readonly depth: number; readonly pitch: number }
+    | { readonly cell: number; readonly grey: number; readonly thread?: number };
   /** Random noise, in grey levels. */
   readonly noise?: number;
   readonly seed?: number;
@@ -495,6 +508,29 @@ export interface SyntheticMat {
   readonly beyond?: readonly [number, number, number];
   /** Whether a point of the picture is on the mat (default: all of it). */
   readonly onMat?: (x: number, y: number) => boolean;
+}
+
+/** How far a point is from a honeycomb's nearest thread, in pixels (cells `cell` across). */
+function fromThread(x: number, y: number, cell: number): number {
+  const s = cell / Math.sqrt(3);
+  // The nearest cell centres: round to the lattice, then look round it.
+  const q = ((Math.sqrt(3) / 3) * x - y / 3) / s;
+  const r = ((2 / 3) * y) / s;
+  const rq = Math.round(q);
+  const rr = Math.round(r);
+  let first = Infinity;
+  let second = Infinity;
+  for (let dq = -1; dq <= 1; dq++) {
+    for (let dr = -1; dr <= 1; dr++) {
+      const cq = rq + dq;
+      const cr = rr + dr;
+      const d = Math.hypot(x - s * Math.sqrt(3) * (cq + cr / 2), y - s * 1.5 * cr);
+      if (d < first) [first, second] = [d, first];
+      else if (d < second) second = d;
+    }
+  }
+  // A thread runs where the two nearest centres are about as near.
+  return (second - first) / 2;
 }
 
 /** Draw the empty mat. */
@@ -505,29 +541,92 @@ export function syntheticMat(m: SyntheticMat = {}): RgbaImage {
   const rand = random(m.seed ?? 1);
   const noise = m.noise ?? 0;
   const data = new Uint8ClampedArray(width * height * 4);
-  const k = m.mesh ? (2 * Math.PI) / m.mesh.pitch : 0;
+  const wave = m.mesh && 'pitch' in m.mesh ? m.mesh : null;
+  const threads = m.mesh && 'cell' in m.mesh ? m.mesh : null;
+  const k = wave ? (2 * Math.PI) / wave.pitch : 0;
+  const lightShadow = m.shadow && 'depth' in m.shadow ? m.shadow : undefined;
+  const greyShadow = m.shadow && 'grey' in m.shadow ? m.shadow : null;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const light = lightAt(x + 0.5, y + 0.5, width, height, m.shade, m.shadow);
+      const light = lightAt(x + 0.5, y + 0.5, width, height, m.shade, lightShadow);
       const i = (y * width + x) * 4;
       if (m.onMat && !m.onMat(x, y)) {
         const b = m.beyond ?? [200, 190, 175];
         for (let ch = 0; ch < 3; ch++) data[i + ch] = (b[ch] ?? 0) * light;
       } else {
         // Three waves 60 degrees apart make a honeycomb.
-        const mesh = m.mesh
-          ? (m.mesh.depth *
+        const smooth = wave
+          ? (wave.depth *
               (Math.cos(k * x) +
                 Math.cos(k * (x / 2 + (y * Math.sqrt(3)) / 2)) +
                 Math.cos(k * (x / 2 - (y * Math.sqrt(3)) / 2)))) /
             3
           : 0;
-        const g = (level + mesh) * light + (rand() - 0.5) * 2 * noise;
+        let g = level + smooth;
+        if (threads) {
+          const near = fromThread(x, y, threads.cell);
+          const half = (threads.thread ?? 1.5) / 2;
+          // The thread, with a soft edge.
+          const on = Math.max(0, Math.min(1, half + 0.5 - near));
+          g = g + (threads.grey - g) * on;
+        }
+        if (greyShadow) {
+          const d = Math.hypot(x - greyShadow.x * width, y - greyShadow.y * height);
+          const r = greyShadow.radius * width;
+          // A hard shadow with a short soft edge.
+          const inShadow = Math.max(0, Math.min(1, (r - d) / (0.04 * r) + 0.5));
+          g = g + (greyShadow.grey - level) * inShadow;
+        }
+        g = g * light + (rand() - 0.5) * 2 * noise;
         data[i] = g;
         data[i + 1] = g;
         data[i + 2] = g + 2;
       }
       data[i + 3] = 255;
+    }
+  }
+  return { width, height, data };
+}
+
+/** A hand drawn over a picture for tests (#272): an arm in from one side, a palm at its end. */
+export interface SyntheticHand {
+  /** The side of the picture the arm comes in from. */
+  readonly from: 'top' | 'bottom' | 'left' | 'right';
+  /** Where along that side, as a share of it. */
+  readonly at: number;
+  /** How far in the palm's centre reaches, as a share of the picture across from that side. */
+  readonly reach: number;
+  /** The arm's width in pixels (default: a tenth of the picture's width). */
+  readonly width?: number;
+  /** Skin colour, red, green and blue (default: a light skin tone). */
+  readonly skin?: readonly [number, number, number];
+}
+
+/** A copy of the frame with a hand over it. */
+export function withHand(frame: RgbaImage, hand: SyntheticHand): RgbaImage {
+  const { width, height } = frame;
+  const data = new Uint8ClampedArray(frame.data);
+  const arm = hand.width ?? width / 10;
+  const skin = hand.skin ?? [222, 170, 138];
+  const across = hand.from === 'top' || hand.from === 'bottom';
+  // The palm's centre.
+  const px = across
+    ? hand.at * width
+    : hand.from === 'left'
+      ? hand.reach * width
+      : (1 - hand.reach) * width;
+  const py = across
+    ? hand.from === 'top'
+      ? hand.reach * height
+      : (1 - hand.reach) * height
+    : hand.at * height;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const onArm = across
+        ? Math.abs(x - px) <= arm / 2 && (hand.from === 'top' ? y <= py : y >= py)
+        : Math.abs(y - py) <= arm / 2 && (hand.from === 'left' ? x <= px : x >= px);
+      const onPalm = Math.hypot(x - px, y - py) <= arm * 0.8;
+      if (onArm || onPalm) data.set([skin[0], skin[1], skin[2], 255], (y * width + x) * 4);
     }
   }
   return { width, height, data };

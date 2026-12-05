@@ -67,13 +67,18 @@ export {
   type BlankLayoutResult,
 } from './layout.js';
 export { emptyMat, matAround, type MatCheck, type ViewSide } from './mat.js';
+export { lookOnMat, type CardShape, type MatView } from './presence.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,
   syntheticCard,
+  syntheticMat,
+  withHand,
   type InkColour,
   type SyntheticCard,
+  type SyntheticHand,
   type SyntheticMarking,
+  type SyntheticMat,
 } from './synthetic.js';
 export {
   blankReferenceFromStraight,

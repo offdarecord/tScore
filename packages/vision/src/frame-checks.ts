@@ -79,7 +79,7 @@ function area(outline: readonly Point[]): number {
 /** A smaller copy of the frame in colour, about this many pixels on its long side. */
 const WORK_SIZE = 320;
 
-interface Small {
+export interface Small {
   readonly width: number;
   readonly height: number;
   /** How many frame pixels one of these is across. */
@@ -89,7 +89,7 @@ interface Small {
   readonly colour: Float32Array;
 }
 
-function smallCopy(frame: RgbaImage): Small {
+export function smallCopy(frame: RgbaImage): Small {
   const factor = Math.max(1, Math.floor(Math.max(frame.width, frame.height) / WORK_SIZE));
   const width = Math.floor(frame.width / factor);
   const height = Math.floor(frame.height / factor);
@@ -127,7 +127,7 @@ const PAPER_COLOUR = 45;
 const COLUMN_LUMA = 70;
 
 /** Connected regions (4-connected) of the pixels `take` picks, outside `skip`. */
-function regions(s: Small, take: (i: number) => boolean, skip: Uint8Array): number[][] {
+export function regions(s: Small, take: (i: number) => boolean, skip: Uint8Array): number[][] {
   const { width: w, height: h } = s;
   const seen = new Uint8Array(w * h);
   const out: number[][] = [];
@@ -153,7 +153,7 @@ function regions(s: Small, take: (i: number) => boolean, skip: Uint8Array): numb
 }
 
 /** A region's length and width along and across its main axis, in its own pixels. */
-function extent(pixels: readonly number[], w: number): { length: number; width: number } {
+export function extent(pixels: readonly number[], w: number): { length: number; width: number } {
   let sx = 0;
   let sy = 0;
   for (const p of pixels) {

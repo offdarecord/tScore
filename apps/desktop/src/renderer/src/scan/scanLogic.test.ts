@@ -1,8 +1,11 @@
 import { cardProfile, checkCardProfile, type CardProfile } from '@tscore/core';
 import {
+  lookOnMat,
   readCard,
   REGIONAL_16,
   syntheticCard,
+  syntheticMat,
+  withHand,
   type CardReading,
   type RgbaImage,
 } from '@tscore/vision';
@@ -14,15 +17,21 @@ import {
   fromLabel,
   HOLD_FRAMES,
   identityProblem,
+  matState,
   nextLap,
   NO_ROW,
+  notReadSays,
   readingKey,
-  somethingOnMat,
+  sameShape,
+  SettleWatch,
   StatusHold,
+  STEADY_FRAMES,
   SteadyGate,
   UNREAD_FRAMES,
   UnreadWatch,
   verdict,
+  type Thumb,
+  type Unread,
 } from './scanLogic';
 
 // Invented riders only.
@@ -207,43 +216,149 @@ describe('a card read with another number of rows than its type (#186)', () => {
   });
 });
 
-describe('a card there but not read (#203)', () => {
-  const mat = (card: boolean): RgbaImage => {
-    const width = 320;
-    const height = 180;
-    const data = new Uint8ClampedArray(width * height * 4);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const light = card && x >= 130 && x < 175 && y >= 30 && y < 155;
-        const g = light ? 240 : 26;
-        data.set([g, g, g, 255], (y * width + x) * 4);
+describe('a card there but not read (#203, #272)', () => {
+  const SIZE = { width: 480, height: 640 } as const;
+  /** The dark mat, with a plain white card on it (the reader can't place it) at `left`, `top`. */
+  const plain = (left: number, top = 120, w = 90, h = 330): RgbaImage => {
+    const frame = syntheticMat({ ...SIZE });
+    const data = new Uint8ClampedArray(frame.data);
+    for (let y = Math.max(0, top); y < Math.min(SIZE.height, top + h); y++) {
+      for (let x = Math.max(0, left); x < Math.min(SIZE.width, left + w); x++) {
+        data.set([238, 238, 238, 255], (y * SIZE.width + x) * 4);
       }
     }
-    return { width, height, data };
+    return { ...SIZE, data };
   };
 
-  it('tells an empty mat from one with a card on it', () => {
-    expect(somethingOnMat(mat(false))).toBe(false);
-    expect(somethingOnMat(mat(true))).toBe(true);
-    const drawn = syntheticCard({ punches: ten(0), width: 600, height: 860, columnWidth: 34 });
-    expect(somethingOnMat(drawn)).toBe(true);
-  });
+  /**
+   * The desk's frame loop for cards not read, over these frames: how many frames it keeps, and
+   * what it says (the message keys, null to go on saying what it says).
+   */
+  const read = new WeakMap<RgbaImage, ReturnType<typeof readCard>>();
+  function desk(frames: readonly RgbaImage[]) {
+    const settle = new SettleWatch();
+    const watch = new UnreadWatch();
+    let last: Thumb | null = null;
+    let kept = 0;
+    const said: (string | null)[] = [];
+    for (const f of frames) {
+      // The reader is slow: once for each picture.
+      const r = read.get(f) ?? readCard(f);
+      read.set(f, r);
+      const thumb = frameThumb(f);
+      const moving = frameMoved(last, thumb);
+      last = thumb;
+      const view = r.ok ? null : lookOnMat(f);
+      const state = matState(r.ok, view, settle.push(view?.card ?? null, moving));
+      if (watch.push(state)) kept++;
+      if (!r.ok) said.push(notReadSays(r.reason, { moving, view, there: state === 'there' }));
+    }
+    return { kept, said };
+  }
+  const still = (f: RgbaImage, n = 20) => Array.from({ length: n }, () => f);
+
+  it('keeps a still card the reader can’t place, once, and says a card is there', () => {
+    const { kept, said } = desk(still(plain(190)));
+    expect(kept).toBe(1);
+    expect(said[said.length - 1]).toBe('scan.cardThere');
+    // A drawn card turned too far to read (TILTED).
+    const drawn = syntheticCard({
+      punches: ten(0),
+      ...SIZE,
+      columnWidth: 16,
+      angle: 60,
+      at: { x: 0.5, y: 0.5 },
+    });
+    expect(desk(still(drawn)).kept).toBe(1);
+  }, 30_000);
+
+  it('keeps nothing for an empty mat with the camera’s shadow or a mesh, and says to place a card', () => {
+    for (const mat of [
+      syntheticMat({ ...SIZE }),
+      syntheticMat({ ...SIZE, mat: 140, shadow: { x: 0.5, y: 0.5, radius: 0.45, grey: 30 } }),
+      syntheticMat({ ...SIZE, mat: 120, shadow: { x: 0.4, y: 0.6, radius: 0.7, grey: 20 } }),
+      syntheticMat({ ...SIZE, mesh: { cell: 12, grey: 200, thread: 2 }, noise: 4 }),
+      syntheticMat({ ...SIZE, mesh: { cell: 8, grey: 255, thread: 2 } }),
+    ]) {
+      const { kept, said } = desk(still(mat));
+      expect(kept).toBe(0);
+      expect(said).not.toContain('scan.cardThere');
+    }
+  }, 30_000);
+
+  it('keeps nothing for a card moving on its way in or out of view', () => {
+    // Slid in from the left a little each frame, then out to the right.
+    const path = Array.from({ length: 16 }, (_, i) => plain(-90 + i * 36, 120 + (i % 3) * 4));
+    const { kept, said } = desk(path);
+    expect(kept).toBe(0);
+    expect(said).not.toContain('scan.cardThere');
+    expect(said).toContain('scan.settling');
+  }, 30_000);
+
+  it('keeps nothing while a hand is over a card, and asks for it to be taken away', () => {
+    const card = plain(190);
+    const hand = withHand(card, { from: 'right', at: 0.5, reach: 0.45 });
+    const { kept, said } = desk(still(hand));
+    expect(kept).toBe(0);
+    expect(said[said.length - 1]).toBe('scan.handAway');
+    // The hand taken away: the card lying there is kept, once; a hand back over it doesn't
+    // keep it again.
+    const after = desk([...still(hand, 5), ...still(card), ...still(hand, 5), ...still(card)]);
+    expect(after.kept).toBe(1);
+  }, 30_000);
 
   it('keeps one frame once a card has lain there unread for a while, until the mat is empty', () => {
     const watch = new UnreadWatch();
-    const kept = () => Array.from({ length: 20 }, () => watch.push(true, false)).filter(Boolean);
+    const kept = () => Array.from({ length: 20 }, () => watch.push('there')).filter(Boolean);
     expect(kept()).toHaveLength(1);
     expect(watch.run).toBe(20);
-    expect(watch.push(true, true)).toBe(false);
+    expect(watch.push('read')).toBe(false);
     expect(kept()).toHaveLength(0);
-    watch.push(false, false);
+    watch.push('unsettled');
+    expect(kept()).toHaveLength(0);
+    watch.push('empty');
     expect(kept()).toHaveLength(1);
   });
 
   it('waits the full run before keeping one', () => {
     const watch = new UnreadWatch();
-    for (let i = 1; i < UNREAD_FRAMES; i++) expect(watch.push(true, false)).toBe(false);
-    expect(watch.push(true, false)).toBe(true);
+    for (let i = 1; i < UNREAD_FRAMES; i++) expect(watch.push('there')).toBe(false);
+    expect(watch.push('there')).toBe(true);
+  });
+
+  it('a card-shaped area settles once still for the settle time, with nothing moving', () => {
+    const shape = { centre: { x: 200, y: 300 }, length: 300, width: 80, angle: Math.PI / 2 };
+    const settle = new SettleWatch();
+    expect(settle.push(shape, true)).toBe(false);
+    for (let i = 1; i < STEADY_FRAMES; i++) expect(settle.push(shape, false)).toBe(false);
+    expect(settle.push(shape, false)).toBe(true);
+    // Moved a little more than it may: settling again.
+    const moved = { ...shape, centre: { x: 220, y: 300 } };
+    expect(settle.push(moved, false)).toBe(false);
+    expect(settle.push(null, false)).toBe(false);
+    // Turned past the half turn is the same direction.
+    expect(sameShape(shape, { ...shape, angle: Math.PI / 2 + 0.01 })).toBe(true);
+    expect(sameShape({ ...shape, angle: 0.01 }, { ...shape, angle: Math.PI - 0.01 })).toBe(true);
+    expect(sameShape(shape, { ...shape, length: 340 })).toBe(false);
+  });
+
+  it('what the desk says while a card isn’t read', () => {
+    const view = (card: boolean, hand: boolean) => ({
+      card: card ? { centre: { x: 0, y: 0 }, length: 300, width: 80, angle: 0 } : null,
+      hand,
+    });
+    const say = (reason: Unread, moving: boolean, v: ReturnType<typeof view>, there = false) =>
+      notReadSays(reason, { moving, view: v, there });
+    expect(say('NO_CARD', false, view(false, false))).toBe('scan.place');
+    expect(say('NO_CARD', true, view(false, false))).toBe('scan.place');
+    expect(say('NO_CARD', true, view(true, false))).toBe('scan.settling');
+    expect(say('NO_CARD', false, view(true, false))).toBeNull();
+    expect(say('NO_CARD', false, view(true, false), true)).toBe('scan.cardThere');
+    expect(say('NO_CARD', false, view(true, true))).toBe('scan.handAway');
+    expect(say('NO_CARD', false, view(false, true))).toBe('scan.handAway');
+    expect(say('NO_CARD', true, view(true, true))).toBe('scan.settling');
+    expect(say('CARD_CUT_OFF', false, view(false, false))).toBe('scan.cutOff');
+    expect(say('UNSURE', true, view(false, false))).toBe('scan.settling');
   });
 });
 

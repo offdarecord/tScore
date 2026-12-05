@@ -58,12 +58,18 @@ entry** opens the card there.
 
 When a card lies on the mat and tScore can't read it, the desk says **A card is there but it
 can't be read** (it says **Place a card on the mat** only when the mat is empty): hold the card
-still, flat and square to the camera. After a couple of seconds the photo is kept in the event
-folder, under `cards/unread`, with a note of why (the latest 200), so the problem can be looked
-at later. The card isn't lost either: if its label reads, it goes to the Review queue as **Couldn't read: enter
-by hand**, with its photo, and Progress shows it as in but not scored. If the label doesn't read
-either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
-this way and then scanned again and read replaces the item.
+still, flat and square to the camera. tScore only takes something for a card when it's
+card-shaped (a light, long, narrow shape, wholly in the picture) and has lain still for a moment,
+so the empty mat (with a shadow on it, or a mesh mat's pattern), a card being slid in or lifted
+off, and a hand over the card never count. While a hand is over the card, the desk says **Take
+your hand away**. After a couple of seconds of a card lying still, the photo is kept in the
+event folder, under `cards/unread`, with a note of why (the latest 200), so the problem can be
+looked at later. The card isn't lost either: if its label reads, it goes to the Review queue
+as **Couldn't read: enter by hand**, with its photo, and Progress shows it as in but not
+scored. If the label doesn't read either, the desk offers **Type the rider number**, then
+**Send to the review queue**. A card sent this way and then scanned again and read replaces the
+item. Cards sent to the Review queue this way are what **Cards not read at all** counts in the
+desk stats.
 
 The desk keeps calm while a card is being placed: a message only changes once it has held for
 about a second, and while a hand or a sliding card is in view it just says **Waiting for the card

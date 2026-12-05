@@ -50,6 +50,13 @@ Beside the camera, tScore shows the size of picture the camera sends (for exampl
 rotation setting: Windows' **Video rotation** (Settings, Bluetooth & devices, Cameras) cuts the top
 and bottom off the picture, and tScore warns when it sees that.
 
+tScore asks the camera for its largest picture. If a camera opens at that size but sends no
+picture (a black view, and a tiny size such as **2 × 2**), tScore tries smaller sizes in turn:
+2592 × 1944, then 1920 × 1080, then whatever the camera gives by itself. The size shown beside the
+camera is the one that worked. If none gives a picture, tScore says **This camera opened but isn't
+sending a picture**: close other apps using the camera (such as the Windows Camera app or a video
+call), or plug it into another USB port, then choose the camera again.
+
 A correction punched as every value except the right one is read as that value. tScore never
 guesses: anything unclear goes to a person. An unknown rider or a lap the class doesn't ride is
 refused with the reason; use **Manual entry** for those.
@@ -65,12 +72,18 @@ entry** opens the card there.
 
 When a card lies on the mat and tScore can't read it, the desk says **A card is there but it
 can't be read** (it says **Place a card on the mat** only when the mat is empty): hold the card
-still, flat and square to the camera. After a couple of seconds the photo is kept in the event
-folder, under `cards/unread`, with a note of why (the latest 200), so the problem can be looked
-at later. The card isn't lost either: if its label reads, it goes to the Review queue as **Couldn't read: enter
-by hand**, with its photo, and Progress shows it as in but not scored. If the label doesn't read
-either, the desk offers **Type the rider number**, then **Send to the review queue**. A card sent
-this way and then scanned again and read replaces the item.
+still, flat and square to the camera. tScore only takes something for a card when it's
+card-shaped (a light, long, narrow shape, wholly in the picture) and has lain still for a moment,
+so the empty mat (with a shadow on it, or a mesh mat's pattern), a card being slid in or lifted
+off, and a hand over the card never count. While a hand is over the card, the desk says **Take
+your hand away**. After a couple of seconds of a card lying still, the photo is kept in the
+event folder, under `cards/unread`, with a note of why (the latest 200), so the problem can be
+looked at later. The card isn't lost either: if its label reads, it goes to the Review queue
+as **Couldn't read: enter by hand**, with its photo, and Progress shows it as in but not
+scored. If the label doesn't read either, the desk offers **Type the rider number**, then
+**Send to the review queue**. A card sent this way and then scanned again and read replaces the
+item. Cards sent to the Review queue this way are what **Cards not read at all** counts in the
+desk stats.
 
 The desk keeps calm while a card is being placed: a message only changes once it has held for
 about a second, and while a hand or a sliding card is in view it just says **Waiting for the card

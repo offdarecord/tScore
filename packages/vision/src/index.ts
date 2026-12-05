@@ -80,17 +80,22 @@ export {
   type PictureBox,
 } from './lighting.js';
 export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
+export { lookOnMat, type CardShape, type MatView } from './presence.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,
   lightAt,
   syntheticCard,
   syntheticMat,
+  syntheticLitMat,
+  withHand,
   type InkColour,
   type SyntheticCard,
-  type SyntheticMat,
+  type SyntheticHand,
+  type SyntheticLitMat,
   type SyntheticShadow,
   type SyntheticMarking,
+  type SyntheticMat,
 } from './synthetic.js';
 export {
   blankReferenceFromStraight,

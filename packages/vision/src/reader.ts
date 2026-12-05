@@ -42,6 +42,13 @@ import {
 } from './light.js';
 import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
 import { decodeRow, type RowFlag } from './row-decision.js';
+import {
+  adaptiveLimits,
+  cardThreshold,
+  rowThreshold,
+  type AdaptiveThresholds,
+  type RowThreshold,
+} from './thresholds.js';
 
 /**
  * What the reader needs from a card profile (presets/card-profiles/, #105): geometry in column
@@ -62,6 +69,11 @@ export interface ReaderProfile {
   readonly markThreshold: number;
   /** Below this margin a row is LOW_CONF: torn or partial holes go to a person. */
   readonly minMargin: number;
+  /**
+   * Limits for setting each row's threshold from its own cells (#285); null: every row uses
+   * `markThreshold`.
+   */
+  readonly adaptive: AdaptiveThresholds | null;
   /** The colour darkness is measured in. */
   readonly channel: Channel;
   /** Whether all-but-one marks read as a correction to the unmarked value. */
@@ -87,6 +99,7 @@ export function readerProfile(profile: CardProfile): ReaderProfile {
     cellRadius: profile.grid.cell_radius,
     markThreshold: profile.thresholds.mark,
     minMargin: profile.thresholds.confidence_gap,
+    adaptive: adaptiveLimits(profile.thresholds.mark, profile.thresholds.adaptive),
     channel: profile.thresholds.colour_channel,
     inverseCorrections: profile.correction_rules === 'inverse-all-but-one',
   };
@@ -167,6 +180,8 @@ export interface RowReading {
   readonly flag?: RowFlag | 'LOW_CONF';
   /** How clearly punched and unpunched cells differ (0 = not at all, 1 = perfectly). */
   readonly margin: number;
+  /** The threshold the row was read with, and where it came from (#285). */
+  readonly threshold?: RowThreshold;
 }
 
 export interface CardReading {
@@ -1601,7 +1616,7 @@ export function readCells(
   black: number,
 ): RowReading[] {
   const points = reference.points;
-  const rows: RowReading[] = [];
+  const cells: number[][] = [];
   for (let k = 0; k < profile.rows; k++) {
     const section = k + 1;
     const u = (profile.rows - section + 0.5) * pitch;
@@ -1618,9 +1633,32 @@ export function readCells(
       });
       return Math.min(1, Math.max(0, change / Math.max(room, 1e-9)));
     });
-    rows.push(decideRow(section, darkness, profile));
+    cells.push(darkness);
   }
-  return rows;
+  return decideCard(cells, profile);
+}
+
+/**
+ * Decide every row of a card from its cells' change from the blank card (0–1), each row with its
+ * own threshold where the profile sets limits for one (#285).
+ */
+export function decideCard(
+  cells: readonly (readonly number[])[],
+  profile: Pick<
+    ReaderProfile,
+    'values' | 'markThreshold' | 'minMargin' | 'inverseCorrections' | 'adaptive'
+  >,
+): RowReading[] {
+  const { adaptive, markThreshold: mark } = profile;
+  const card = adaptive ? cardThreshold(cells, mark, adaptive) : undefined;
+  return cells.map((darkness, k) =>
+    decideRow(
+      k + 1,
+      darkness,
+      profile,
+      adaptive && card ? rowThreshold(darkness, mark, adaptive, card) : undefined,
+    ),
+  );
 }
 
 /**
@@ -1630,10 +1668,17 @@ export function readCells(
 export function decideRow(
   section: number,
   darkness: readonly number[],
-  profile: Pick<ReaderProfile, 'values' | 'markThreshold' | 'minMargin' | 'inverseCorrections'>,
+  profile: Pick<ReaderProfile, 'values' | 'markThreshold' | 'minMargin' | 'inverseCorrections'> & {
+    readonly adaptive?: AdaptiveThresholds | null;
+  },
+  set: RowThreshold = { source: 'fixed', value: profile.markThreshold },
 ): RowReading {
-  const threshold = profile.markThreshold;
-  const punched = darkness.map((d) => d >= threshold);
+  const threshold = set.value;
+  const limits = profile.adaptive;
+  // Whatever the threshold, a cell barely changed is never marked and one nearly black always is.
+  const punched = darkness.map((d) =>
+    limits ? d > limits.ceiling || (d >= threshold && d >= limits.floor) : d >= threshold,
+  );
   const holes = darkness.filter((_, i) => punched[i]);
   const open = darkness.filter((_, i) => !punched[i]);
   const margin =
@@ -1643,7 +1688,16 @@ export function decideRow(
     ) / Math.max(threshold, 1 - threshold);
   const decision = decodeRow(profile.values, punched, { inverse: profile.inverseCorrections });
   if (decision.kind === 'flag') {
-    return { section, darkness, punched, value: null, inverse: false, flag: decision.flag, margin };
+    return {
+      section,
+      darkness,
+      punched,
+      value: null,
+      inverse: false,
+      flag: decision.flag,
+      margin,
+      threshold: set,
+    };
   }
   if (margin < profile.minMargin || open.some((d) => d > threshold * PARTIAL)) {
     return {
@@ -1654,9 +1708,18 @@ export function decideRow(
       inverse: decision.inverse,
       flag: 'LOW_CONF',
       margin,
+      threshold: set,
     };
   }
-  return { section, darkness, punched, value: decision.value, inverse: decision.inverse, margin };
+  return {
+    section,
+    darkness,
+    punched,
+    value: decision.value,
+    inverse: decision.inverse,
+    margin,
+    threshold: set,
+  };
 }
 
 /**

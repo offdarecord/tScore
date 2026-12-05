@@ -43,6 +43,22 @@ describe('photoViewOf (#227)', () => {
 });
 
 describe('the view beside the photo', () => {
+  it('keeps how each row read (#285), or drops it if it is not sensible', () => {
+    const reading = [
+      { cells: [0.02, 0.91, 0.03, 0.01, 0.04], threshold: 0.47, from: 'row', margin: 0.8 },
+      { cells: [0.02, 0.01, 0.03, 0.01, 0.04], threshold: 0.5, from: 'card', margin: 1 },
+    ];
+    expect(photoViewOf({ ...VIEW, reading })).toEqual({ ...VIEW, reading });
+    for (const bad of [
+      [{ ...reading[0], cells: [2] }],
+      [{ ...reading[0], from: 'guess' }],
+      [{ ...reading[0], threshold: -1 }],
+      'rows',
+    ]) {
+      expect(photoViewOf({ ...VIEW, reading: bad })).toEqual(VIEW);
+    }
+  });
+
   it('is kept beside the photo and read back', () => {
     const folder = mkdtempSync(join(tmpdir(), 'tscore-view-'));
     mkdirSync(join(folder, 'cards'));

@@ -57,6 +57,7 @@ export {
 export {
   MIN_MARGIN,
   PUNCH_THRESHOLD,
+  decideCard,
   decideRow,
   findRows,
   measureFrame,
@@ -165,3 +166,12 @@ export {
   type TeachRow,
   type TeachVerdict,
 } from './teach.js';
+export {
+  adaptiveLimits,
+  cardThreshold,
+  middleOfGap,
+  rowThreshold,
+  type AdaptiveSettings,
+  type AdaptiveThresholds,
+  type RowThreshold,
+} from './thresholds.js';

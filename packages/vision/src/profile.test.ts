@@ -20,6 +20,8 @@ describe('reading from a card profile', () => {
       cellRadius: 0.15,
       markThreshold: 0.55,
       minMargin: 0.2,
+      // Each row's own threshold (#285), within these limits.
+      adaptive: { minJump: 0.275, range: 0.183, floor: 0.275, ceiling: 0.82 },
       channel: 'luma',
       inverseCorrections: true,
     });

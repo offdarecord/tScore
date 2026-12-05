@@ -819,6 +819,20 @@ export interface CardPhotoView {
   readonly card: { readonly width_mm: number; readonly height_mm: number };
   /** Each section's row, section 1 first: millimetres down from the card's top edge. */
   readonly rows: readonly { readonly top: number; readonly bottom: number }[];
+  /**
+   * How the desk read each row, section 1 first (#285): each value cell's change from the blank
+   * card (0–1), the threshold used and where it came from, and the margin. Kept so the reader can
+   * be checked and tuned against real cards later; cards scanned before 0.9.2 have none.
+   */
+  readonly reading?: readonly RowReadingKept[];
+}
+
+/** One row as the desk read it (#285). */
+export interface RowReadingKept {
+  readonly cells: readonly number[];
+  readonly threshold: number;
+  readonly from: 'row' | 'card' | 'fixed';
+  readonly margin: number;
 }
 
 /** A scanned card waiting for a person (the Review queue). */

@@ -6,6 +6,7 @@ import {
   project,
   rowCentresMm,
   type CardPose,
+  type RowReading,
 } from '@tscore/vision';
 import type { CardPhotoView } from '../../../shared/ipc';
 
@@ -18,6 +19,7 @@ export function photoView(
   pose: CardPose,
   profile: CardProfile,
   frame: { readonly width: number; readonly height: number },
+  read: readonly RowReading[] = [],
 ): CardPhotoView | null {
   const corners = cornersFromPose(pose, profile);
   const onCard = profile.grid.on_card;
@@ -34,6 +36,15 @@ export function photoView(
       top: round(Math.max(0, H - c - half)),
       bottom: round(Math.min(H, H - c + half)),
     })),
+    // How each row read (#285), so real cards can tune the reader later.
+    ...(read.length > 0 && {
+      reading: read.map((r) => ({
+        cells: r.darkness.map((d) => Math.round(d * 1000) / 1000),
+        threshold: Math.round((r.threshold?.value ?? 0) * 1000) / 1000,
+        from: r.threshold?.source ?? 'fixed',
+        margin: Math.round(r.margin * 1000) / 1000,
+      })),
+    }),
   };
 }
 

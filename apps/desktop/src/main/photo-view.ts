@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CardPhotoView } from '../shared/ipc';
+import type { CardPhotoView, RowReadingKept } from '../shared/ipc';
 
 /**
  * Where a scanned card lies in its photo (#227), kept as JSON beside the photo
@@ -46,7 +46,31 @@ export function photoViewOf(v: unknown): CardPhotoView | null {
       top: r.top,
       bottom: r.bottom,
     })),
+    ...readingOf(x.reading),
   };
+}
+
+const share = (n: unknown): n is number => finite(n, 1) && n >= 0;
+
+/** How each row read (#285), if sent and sensible; otherwise nothing. */
+function readingOf(r: unknown): { reading?: RowReadingKept[] } {
+  if (!Array.isArray(r) || r.length === 0 || r.length > 60) return {};
+  const rows: RowReadingKept[] = [];
+  for (const row of r as Record<string, unknown>[]) {
+    const { cells, threshold, from, margin } = row ?? {};
+    if (
+      !Array.isArray(cells) ||
+      cells.length > 20 ||
+      !cells.every(share) ||
+      !share(threshold) ||
+      (from !== 'row' && from !== 'card' && from !== 'fixed') ||
+      !finite(margin, 10)
+    ) {
+      return {};
+    }
+    rows.push({ cells: [...(cells as number[])], threshold, from, margin });
+  }
+  return { reading: rows };
 }
 
 /** The JSON file beside a card photo. */

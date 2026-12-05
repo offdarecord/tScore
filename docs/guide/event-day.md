@@ -7,8 +7,15 @@ hand in their cards, enter each one. The screens under **On the day** are for th
 
 Read cards with a USB document camera pointing down at a matte black mat. tScore reads a hole as
 the mat showing through, so the area round each card must be the dark mat: on a light, coloured or
-patterned surface, or with part of the view off a small mat, the desk says **Put the card on the
-black mat**.
+patterned surface, the desk says **Put the card on the black mat**. When only part of the picture
+is off the mat (a 4:3 picture can show the table below a small mat), it says which side instead,
+for example **The bottom of the picture isn't on the mat**, and only while no card is being read:
+use a larger mat, or move the camera so the mat fills the picture.
+
+Light the mat evenly: the camera's own lamp, or a lamp low to one side, not one light straight
+overhead, which puts the camera head's shadow on the cards. When a card is read with a shadow on
+its paper, the desk says **There's a shadow on the card** with the reading (and under **Last card
+saved**). Holes in the shadow can read less surely, so even out the light before the next card.
 
 1. On **Scan desk**, choose the camera. tScore remembers it on this laptop.
 2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment. Keep other
@@ -129,8 +136,8 @@ under the real camera.
 Beside the camera choice, **Sound** turns the desk's beep on or off (the screen still says
 what happened), and **Show stats** shows how the desk is doing for this event: cards scanned,
 how many were read without help, the share from the scan desk and from Manual entry, why
-sections went to review, and how many readings a person changed. Both are remembered on this
-laptop.
+sections went to review, how many readings a person changed, and how many cards had a shadow on
+them. Both are remembered on this laptop.
 
 ### Marking a card's corners
 

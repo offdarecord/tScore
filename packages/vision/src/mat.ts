@@ -122,25 +122,53 @@ export function matAround(frame: RgbaImage, outline: readonly Point[] | null): M
 /** The four sides of the camera's view. */
 export type ViewSide = 'top' | 'bottom' | 'left' | 'right';
 
+/** Each side's band of the view, without the corners it shares with the sides next to it. */
+function bands(frame: RgbaImage): Record<ViewSide, (x: number, y: number) => boolean> {
+  const bx = 0.15 * frame.width;
+  const by = 0.15 * frame.height;
+  const across = (x: number) => x >= bx && x <= frame.width - bx;
+  const down = (y: number) => y >= by && y <= frame.height - by;
+  return {
+    top: (x, y) => y < by && across(x),
+    bottom: (x, y) => y > frame.height - by && across(x),
+    left: (x, y) => x < bx && down(y),
+    right: (x, y) => x > frame.width - bx && down(y),
+  };
+}
+
+const SIDES: readonly ViewSide[] = ['top', 'bottom', 'left', 'right'];
+
 /**
  * The empty mat, before the event (#205): does the dark mat fill the camera's whole view? Also
  * which sides of the view see past the mat, to say where it falls short.
  */
 export function emptyMat(frame: RgbaImage): MatCheck & { readonly short: readonly ViewSide[] } {
   const all = measure(frame, () => true);
-  const bx = 0.15 * frame.width;
-  const by = 0.15 * frame.height;
-  // Each side's band, without the corners it shares with the sides next to it.
-  const across = (x: number) => x >= bx && x <= frame.width - bx;
-  const down = (y: number) => y >= by && y <= frame.height - by;
-  const bands: Record<ViewSide, (x: number, y: number) => boolean> = {
-    top: (x, y) => y < by && across(x),
-    bottom: (x, y) => y > frame.height - by && across(x),
-    left: (x, y) => x < bx && down(y),
-    right: (x, y) => x > frame.width - bx && down(y),
-  };
-  const short = (Object.keys(bands) as ViewSide[]).filter(
-    (side) => measure(frame, bands[side]).offMat > EMPTY,
-  );
+  const band = bands(frame);
+  const short = SIDES.filter((side) => measure(frame, band[side]).offMat > EMPTY);
   return { ...all, onMat: all.offMat <= EMPTY, short };
+}
+
+/**
+ * Which sides of the view see something other than the mat round a card (#271): a 4:3 picture
+ * can show the table below the mat. Each side's band is looked at outside the card's outline
+ * (grown as `matAround` grows it); none when the card wasn't found.
+ */
+export function offMatSides(
+  frame: RgbaImage,
+  outline: readonly Point[] | null,
+): readonly ViewSide[] {
+  let off: (x: number, y: number) => boolean = () => false;
+  if (outline && outline.length >= 3) {
+    const sides = outline.map((p, i) => {
+      const q = outline[(i + 1) % outline.length] ?? p;
+      return Math.hypot(q.x - p.x, q.y - p.y);
+    });
+    const card = grown(outline, 0.12 * Math.min(...sides));
+    off = (x, y) => inside({ x, y }, card);
+  }
+  const band = bands(frame);
+  return SIDES.filter(
+    (side) => measure(frame, (x, y) => band[side](x, y) && !off(x, y)).offMat > AROUND_CARD,
+  );
 }

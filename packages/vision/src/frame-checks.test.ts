@@ -70,6 +70,28 @@ describe('one card at a time (#202)', () => {
     });
   });
 
+  it('passes a card with the table showing below a small mat, with its label (#271)', () => {
+    // A 4:3 picture shows the table along the bottom, from corner to corner: not a second card.
+    const frame = syntheticCard({
+      punches: scores.slice(0, 10).map((s) => [s]),
+      label: qrMatrix(qrPayload('EX', 7, 1, 1)),
+      width: 640,
+      height: 900,
+      columnWidth: 36,
+      angle: 3,
+      background: (_x, y) => (y > 850 ? [200, 190, 175] : [22, 22, 22]),
+    });
+    expect(checkFrame(frame, read(frame), REGIONAL)).toEqual({
+      ok: true,
+      label: { event: 'EX', number: 7, day: 1, lap: 1 },
+    });
+  });
+
+  it('still refuses a second card cut off by the bottom of the picture', () => {
+    const frame = together(card({ at: { x: 0.3, y: 0.5 } }), card({ at: { x: 0.75, y: 0.85 } }));
+    expect(checkFrame(frame, read(frame), REGIONAL)).toEqual({ ok: false, reason: 'MANY_CARDS' });
+  });
+
   it('passes a card with no label, with no identity', () => {
     const frame = card({ angle: -4 });
     expect(checkFrame(frame, read(frame))).toEqual({ ok: true, label: null });

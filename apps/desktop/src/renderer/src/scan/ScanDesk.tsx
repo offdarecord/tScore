@@ -11,17 +11,20 @@ import {
 } from '@mantine/core';
 import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
 import {
+  cardLight,
   checkFrame,
   cornersFromPose,
   CORNER_ORDER,
   lookOnMat,
   matAround,
+  offMatSides,
   readLabel,
   smallInFrame,
   syntheticCard,
   type CardCorners,
   type FrameBox,
   type RgbaImage,
+  type ViewSide,
 } from '@tscore/vision';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -290,9 +293,10 @@ export function ScanDesk({
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
-  // Frames running whose card wasn't on the black mat (#205), and whether to say so.
+  // Frames running whose card wasn't on the black mat (#205), and whether to say so: with the
+  // sides of the picture that show something else, when only some do (#271).
   const offMatRun = useRef(0);
-  const [offMat, setOffMat] = useState(false);
+  const [offMat, setOffMat] = useState<{ readonly sides: readonly ViewSide[] } | null>(null);
   // "One card at a time" has been said (and beeped) for the cards in view now (#202).
   const oneCardSaid = useRef(false);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
@@ -376,6 +380,7 @@ export function ScanDesk({
           image,
           cardType: s.type.profile.id,
           ...(s.view && { view: s.view }),
+          ...(s.shadow && { shadow: true }),
         });
       } finally {
         saving.current = false;
@@ -391,10 +396,11 @@ export function ScanDesk({
       const who = lastWho(r.value, s.id);
       // With more than one card type, say which this card was read as.
       const readAs = r.value.cardTypes.length > 1 ? s.type.profile.name : null;
+      const shadow = s.shadow === true;
       setLast(
         undecided
-          ? { kind: 'review', ...who, count: undecided, readAs }
-          : { kind: 'saved', ...who, scores: v.scores.join(' '), readAs },
+          ? { kind: 'review', ...who, count: undecided, readAs, shadow }
+          : { kind: 'saved', ...who, scores: v.scores.join(' '), readAs, shadow },
       );
       beep(undecided === 0);
       setShown(null);
@@ -546,7 +552,11 @@ export function ScanDesk({
       }
       // A taught or imported card type's readings are always confirmed by a person.
       const v = verdict(card, id, current.riders, current.cards, type.profile);
-      const shownNow: Shown = { id, card, type, verdict: v, image: null };
+      // A shadow on the card's paper (#271): said with the reading, and counted.
+      const c = cornersFromPose(card.pose, type.profile);
+      const shadow =
+        !!c && !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]).even;
+      const shownNow: Shown = { id, card, type, verdict: v, image: null, shadow };
       if (v.kind === 'problem') {
         setShown(shownNow);
         say(v.message);
@@ -614,7 +624,15 @@ export function ScanDesk({
             c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft],
           );
           offMatRun.current = mat.onMat ? 0 : offMatRun.current + 1;
-          setOffMat(offMatRun.current >= 3);
+          const off = offMatRun.current >= 3;
+          // Which sides of the picture show something else (#271): a 4:3 picture can show the
+          // table below the mat.
+          const sides = off
+            ? offMatSides(got.frame, c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft])
+            : [];
+          setOffMat((was) =>
+            !off ? null : was && was.sides.join() === sides.join() ? was : { sides },
+          );
         }
         if (card) {
           smallRun.current = smallInFrame(card.pose) ? smallRun.current + 1 : 0;
@@ -977,16 +995,7 @@ export function ScanDesk({
           )}
           {/* On the picture, so it never pushes the reading down (#233). */}
           {offMat && !shown && phase !== 'read' && (
-            <Alert
-              color="yellow"
-              variant="filled"
-              role="alert"
-              style={{ position: 'absolute', left: 8, right: 8, bottom: 8 }}
-            >
-              <Text fz="lg" fw={700} c="black">
-                {t('scan.offMat')}
-              </Text>
-            </Alert>
+            <MatWarning sides={offMat.sides} searching={phase === 'searching'} />
           )}
         </Paper>
         <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
@@ -1145,4 +1154,32 @@ function todayDay(desk: CardDesk): number {
   const p = (n: number) => String(n).padStart(2, '0');
   const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   return desk.days.find((x) => x.date === today)?.day ?? 1;
+}
+
+/**
+ * The mat warning on the picture (#205, #271). When some sides of the picture show something
+ * other than the mat (the table below a small mat), it says which, and only while no card is being
+ * read: the card itself is on the mat. Otherwise it asks for the card on the black mat.
+ */
+function MatWarning({ sides, searching }: { sides: readonly ViewSide[]; searching: boolean }) {
+  const { t } = useTranslation();
+  const some = sides.length > 0 && sides.length < 4;
+  if (some && !searching) return null;
+  return (
+    <Alert
+      color="yellow"
+      variant="filled"
+      role="alert"
+      style={{ position: 'absolute', left: 8, right: 8, bottom: 8 }}
+    >
+      <Text fz="lg" fw={700} c="black">
+        {some
+          ? t('scan.offMatSide', {
+              count: sides.length,
+              sides: sides.map((side) => t(`scan.side.${side}`)).join(t('scan.sidesAnd')),
+            })
+          : t('scan.offMat')}
+      </Text>
+    </Alert>
+  );
 }

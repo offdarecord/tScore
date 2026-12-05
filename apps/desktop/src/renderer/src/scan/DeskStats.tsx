@@ -56,6 +56,7 @@ export function DeskStats({ desk }: { desk: CardDesk }) {
       t('scan.stats.changedValue', { changed: stats.sectionsChanged, read: stats.sectionsRead }),
     ],
     [t('scan.stats.notRead'), String(stats.notRead)],
+    [t('scan.stats.shadowed'), String(stats.shadowed)],
   ];
   return (
     <Paper withBorder radius="md" p="sm" component="section" aria-label={t('scan.stats.title')}>

@@ -570,6 +570,16 @@
     "handAway": "Take your hand away.",
     "noLabel": "No label: find the rider by number or name.",
     "offMat": "Put the card on the black mat.",
+    "offMatSide_one": "The {{sides}} of the picture isn't on the mat.",
+    "offMatSide_other": "The {{sides}} of the picture aren't on the mat.",
+    "side": {
+      "top": "top",
+      "bottom": "bottom",
+      "left": "left side",
+      "right": "right side"
+    },
+    "sidesAnd": " and ",
+    "shadow": "There's a shadow on the card. Light the mat evenly.",
     "oneCard": "One card at a time: take the other cards out of view.",
     "needsLook": "Needs a look: press Enter to send it to the Review queue, or Esc to read it again.",
     "confirm": "Check the reading against the card: a person confirms every card of this type. Press Enter to save it, or Esc to read it again.",
@@ -662,7 +672,8 @@
       },
       "changed": "Readings changed by a person",
       "changedValue": "{{changed}} of {{read}} sections read",
-      "notRead": "Cards not read at all"
+      "notRead": "Cards not read at all",
+      "shadowed": "Cards with a shadow on them"
     }
   },
   "review": {
@@ -1167,7 +1178,21 @@
         "left": "on the left",
         "right": "on the right"
       },
-      "and": " and "
+      "and": " and ",
+      "shadow": "There's a shadow on the mat. Light it evenly: the camera's own lamp, or a lamp low to one side, not one light straight overhead.",
+      "shadowWhere": "It's darkest {{where}} of the picture.",
+      "where": {
+        "top-left": "at the top left",
+        "top": "at the top",
+        "top-right": "at the top right",
+        "left": "on the left",
+        "middle": "in the middle",
+        "right": "on the right",
+        "bottom-left": "at the bottom left",
+        "bottom": "at the bottom",
+        "bottom-right": "at the bottom right"
+      },
+      "shadowPicture": "The empty mat as the camera sees it, with the darkest part outlined"
     }
   },
   "cardTypes": {

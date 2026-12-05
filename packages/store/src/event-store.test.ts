@@ -340,6 +340,8 @@ describe('cards and scores', () => {
       scores: [0, null, 0, null],
       source: 'scan',
       reasons: [null, 'LOW_CONF', null, 'MULTI_PUNCH'],
+      // The desk saw a shadow on it (#271).
+      shadow: true,
     });
     store.correctScore({ number: 2, day: 1, lap: 1, section: 2, value: 1, source: 'review' });
     // Not read at all.
@@ -361,6 +363,7 @@ describe('cards and scores', () => {
       reasons: { LOW_CONF: 1, MULTI_PUNCH: 1 },
       sectionsRead: 6,
       sectionsChanged: 1,
+      shadowed: 1,
     });
   });
 
@@ -774,9 +777,12 @@ describe('a review-queue card discarded to be scanned again (#228)', () => {
   it('is replaced by the next scan of that lap, or a typed card', () => {
     const store = newEvent();
     store.addEntry(rider(1));
-    store.recordCard(partial);
+    // Scanned with a shadow on it (#271), then again without: counted as last scanned.
+    store.recordCard({ ...partial, shadow: true });
+    expect(store.scanStats().shadowed).toBe(1);
     store.discardCard(1, 1, 1);
     store.recordCard({ ...partial, scores: [0, 2, 1, 3], imagePath: 'cards/1-1-1-b.jpg' });
+    expect(store.scanStats().shadowed).toBe(0);
     expect(store.isDiscardedCard(1, 1, 1)).toBe(false);
     expect(store.cardLog()).toMatchObject([{ number: 1, lap: 1, scores: [0, 2, 1, 3] }]);
     expect(store.cards()).toHaveLength(1);

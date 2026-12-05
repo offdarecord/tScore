@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
-import { syntheticCard } from '@tscore/vision';
+import { syntheticCard, syntheticMat, withHand } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
 import { launchApp, type Launched } from './app';
 
@@ -109,6 +109,18 @@ function matFrame(card: boolean, qr?: readonly (readonly boolean[])[]): Frame {
   return { width, height, data };
 }
 
+/** The empty mat, with the camera's round shadow across it or a fine mesh catching the light. */
+const shadowMat = () =>
+  syntheticMat({
+    width: 640,
+    height: 900,
+    mat: 140,
+    shadow: { x: 0.45, y: 0.55, radius: 0.6, grey: 26 },
+    noise: 3,
+  });
+const meshMat = () =>
+  syntheticMat({ width: 640, height: 900, mesh: { cell: 12, grey: 210, thread: 2 }, noise: 3 });
+
 /** Show a frame on the pretend camera, until the next. */
 async function show(frame: Frame) {
   await window.evaluate(
@@ -146,6 +158,46 @@ async function glimpse(frame: Frame, ms: number, after: Frame) {
     { a: encode(frame), b: encode(after), ms },
   );
   await window.waitForTimeout(ms);
+}
+
+/**
+ * A plain white card slid across the mat, its left edge at each of `lefts` in turn for `ms`, then
+ * the empty mat. The frames are drawn and swapped by a timer in the page, so each lasts as long
+ * as asked whatever a round trip takes. Resolves once the card is gone.
+ */
+async function slide(lefts: readonly number[], ms: number) {
+  await window.evaluate(
+    ({ lefts, ms }) => {
+      const draw = (left: number | null) => {
+        const width = 640;
+        const height = 900;
+        const data = new Uint8ClampedArray(width * height * 4);
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const card = left !== null && x >= left && x < left + 240 && y >= 100 && y < 820;
+            const g = card ? 240 : 26;
+            data.set([g, g, g, 255], (y * width + x) * 4);
+          }
+        }
+        return new ImageData(data, width, height);
+      };
+      const frames = [...lefts.map(draw), draw(null)];
+      const w = window as unknown as { __frame: ImageData };
+      return new Promise<void>((done) => {
+        let i = 0;
+        w.__frame = frames[0] as ImageData;
+        const timer = setInterval(() => {
+          i++;
+          w.__frame = frames[i] as ImageData;
+          if (i === frames.length - 1) {
+            clearInterval(timer);
+            done();
+          }
+        }, ms);
+      });
+    },
+    { lefts, ms },
+  );
 }
 
 /** A pretend camera, showing the frames the test draws (see `show`). */
@@ -188,7 +240,7 @@ test('the frame of a card the desk can’t read is kept in the event folder, wit
   await scanDesk(matFrame(true));
 
   // After a couple of seconds of a card lying there unread, its frame is kept: once.
-  await expect.poll(unread, { timeout: 10_000 }).toHaveLength(2);
+  await expect.poll(unread, { timeout: 15_000 }).toHaveLength(2);
   const [jpg, json] = unread();
   expect(jpg).toMatch(/\.jpg$/);
   const record = JSON.parse(readFileSync(join(unreadDir(), json ?? ''), 'utf8')) as Record<
@@ -345,4 +397,96 @@ test('a message holds for a moment before it changes, so a passing card doesn’
   expect(await said()).toBe(
     "A card is there but it can't be read. Hold it still, flat and square to the camera.",
   );
+});
+
+/** Note every message the status line shows from now on; `said` lists them. */
+async function noteSaid() {
+  await window.evaluate(() => {
+    const w = window as unknown as { __said: string[] };
+    w.__said = [];
+    const line = document.querySelector('[role="status"]');
+    if (!line) throw new Error('no status line');
+    new MutationObserver(() => {
+      const text = line.textContent ?? '';
+      if (w.__said[w.__said.length - 1] !== text) w.__said.push(text);
+    }).observe(line, { childList: true, characterData: true, subtree: true });
+  });
+}
+const said = () => window.evaluate(() => (window as unknown as { __said: string[] }).__said);
+const status = () => window.getByRole('status').first();
+const offer = () => window.getByRole('region', { name: 'Card not read' });
+const CARD_THERE =
+  "A card is there but it can't be read. Hold it still, flat and square to the camera.";
+
+test('an empty mat with the camera’s shadow or a mesh keeps nothing and offers nothing (#272)', async () => {
+  await deskWithOneRider();
+  await scanDesk(shadowMat());
+  await expect(status()).toHaveText('Place a card on the mat.', { timeout: 5_000 });
+  await noteSaid();
+  await window.waitForTimeout(3_500);
+  await show(meshMat());
+  await window.waitForTimeout(3_500);
+  expect(await said()).not.toContain(CARD_THERE);
+  await expect(status()).toHaveText('Place a card on the mat.');
+  await expect(offer()).toHaveCount(0);
+  expect(unread()).toEqual([]);
+});
+
+test('a card slid across the mat and off keeps nothing and offers nothing (#272)', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(false));
+  await expect(status()).toHaveText('Place a card on the mat.', { timeout: 5_000 });
+  await noteSaid();
+  // In from the left, across, out to the right and back: about seven seconds, never still.
+  const across = Array.from({ length: 22 }, (_, i) => -220 + i * 30);
+  await slide([...across, ...[...across].reverse()], 160);
+  await window.waitForTimeout(1_500);
+  expect(await said()).not.toContain(CARD_THERE);
+  await expect(offer()).toHaveCount(0);
+  expect(unread()).toEqual([]);
+});
+
+test('a hand over a card says to take it away, and the card is kept once it has gone (#272)', async () => {
+  await deskWithOneRider();
+  const hand = withHand(matFrame(true), { from: 'right', at: 0.5, reach: 0.4 });
+  await scanDesk(hand);
+  await expect(status()).toHaveText('Take your hand away.', { timeout: 5_000 });
+  await window.waitForTimeout(3_500);
+  await expect(status()).toHaveText('Take your hand away.');
+  await expect(offer()).toHaveCount(0);
+  expect(unread()).toEqual([]);
+  await accessible('Scan desk asking for a hand to be taken away');
+
+  // The hand taken away: the card lying there is kept, once.
+  await show(matFrame(true));
+  await expect(status()).toHaveText(CARD_THERE, { timeout: 5_000 });
+  await expect.poll(unread, { timeout: 15_000 }).toHaveLength(2);
+  await expect(offer()).toBeVisible();
+  // A hand back over it, then gone again: not kept a second time.
+  await show(hand);
+  await expect(status()).toHaveText('Take your hand away.', { timeout: 5_000 });
+  await show(matFrame(true));
+  await expect(status()).toHaveText(CARD_THERE, { timeout: 5_000 });
+  await window.waitForTimeout(3_000);
+  expect(unread()).toHaveLength(2);
+});
+
+test('the desk stats count a card as not read only once it has lain still (#272)', async () => {
+  await deskWithOneRider();
+  const labelled = matFrame(true, label());
+  await scanDesk(withHand(labelled, { from: 'bottom', at: 0.55, reach: 0.3 }));
+  await window.getByRole('switch', { name: 'Show stats' }).click({ force: true });
+  const stats = window.getByRole('region', { name: 'Scan desk stats for this event' });
+  await expect(stats).toContainText('Cards not read at all0');
+  await expect(status()).toHaveText('Take your hand away.', { timeout: 5_000 });
+  await window.waitForTimeout(3_500);
+  await expect(stats).toContainText('Cards not read at all0');
+  expect(unread()).toEqual([]);
+
+  // Lying still with no hand: sent to the Review queue, and counted.
+  await show(labelled);
+  await expect(lastCard()).toContainText(/Last card sent to review: 7 · .+ · Lap 1/, {
+    timeout: 10_000,
+  });
+  await expect(stats).toContainText('Cards not read at all1');
 });

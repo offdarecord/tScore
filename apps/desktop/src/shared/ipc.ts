@@ -449,6 +449,12 @@ export interface CameraStartedInfo {
   readonly whole: { readonly width: number; readonly height: number } | null;
   readonly rotation: number;
   readonly cropped: boolean;
+  /** A size gave a real picture (#273); if not, `delivered` is what the camera last sent. */
+  readonly picture: boolean;
+  /** The size asked for that was kept, e.g. `2592x1944`, or `default` for none. */
+  readonly asked: string;
+  /** The sizes tried first that gave no picture, largest first. */
+  readonly failed: readonly string[];
 }
 
 export interface CardSetupReadingInfo {
@@ -715,6 +721,8 @@ export interface ScanStats {
   readonly sectionsRead: number;
   /** Of those, sections a person later changed. */
   readonly sectionsChanged: number;
+  /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
+  readonly shadowed: number;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */
@@ -783,6 +791,8 @@ export interface SaveScan {
   readonly cardType?: string;
   /** Where the card and its rows are in the photo, so the Review queue can show the card (#227). */
   readonly view?: CardPhotoView;
+  /** The desk saw a shadow on the card's paper (#271). */
+  readonly shadow?: boolean;
 }
 
 /**

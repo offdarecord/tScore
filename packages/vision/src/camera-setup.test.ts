@@ -157,13 +157,18 @@ describe('step 2: a blank card', () => {
   });
 
   it('fails a mid-grey mat, too light against the paper for holes to show', SLOW, () => {
-    expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, mat: 75 })))).toEqual(['matLight']);
-    expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, mat: 110 })))).toEqual(['matLight']);
+    expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, mat: 100 })))).toEqual(['matLight']);
+    expect(kinds(checkBlankCard(syntheticCard({ ...BLANK, mat: 130 })))).toEqual(['matLight']);
   });
+
+  // A glare limit of +60 grey levels, as the reader had before #285, so glare fails without
+  // clipping the drawn card's paper.
+  const GLARE_60 = passMarks({ ...CAMERA_ENVELOPE, glare: 60 });
 
   it('fails glare on the black column', SLOW, () => {
     const r = checkBlankCard(
       through([{ kind: 'glare', at: { x: 0.5, y: 0.5 }, radius: 30, add: 90 }]),
+      GLARE_60,
     );
     expect(kinds(r)).toEqual(['columnGlare']);
   });
@@ -175,6 +180,7 @@ describe('step 2: a blank card', () => {
           [{ kind: 'glare', at: { x: 0.5, y: 0.6 }, radius: 40, add }],
           syntheticCard({ ...BLANK, paper: 150, noise: 4 }),
         ),
+        GLARE_60,
       );
     expect(glare(40).ok).toBe(true);
     expect(kinds(glare(90))).toContain('glare');

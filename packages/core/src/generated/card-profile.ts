@@ -122,6 +122,7 @@ export interface Thresholds {
    */
   colour_channel: 'luma' | 'red' | 'green' | 'blue';
   tuned_from: TunedFrom;
+  adaptive?: Adaptive;
 }
 /**
  * The cards the thresholds were tuned on, and how well they read.
@@ -152,4 +153,28 @@ export interface TunedFrom {
    * When the thresholds were tuned (YYYY-MM-DD).
    */
   date?: string;
+}
+/**
+ * Limits on setting each row's threshold from its own cells: the middle of the biggest gap between them, or across the whole card when a row has no clear gap, or mark when the card has none. Each is optional; the defaults scale with mark.
+ *
+ * This interface was referenced by `CardProfile`'s JSON-Schema
+ * via the `definition` "Adaptive".
+ */
+export interface Adaptive {
+  /**
+   * The least gap between neighbouring cells that counts as clear (0–1). Default: half of mark.
+   */
+  min_jump?: number;
+  /**
+   * How far a row's or the card's threshold may move from mark, either way (0–1). Default: a third of mark. 0 keeps every row at mark.
+   */
+  range?: number;
+  /**
+   * A cell changed less than this is never marked, whatever the threshold (0–1). Default: half of mark.
+   */
+  floor?: number;
+  /**
+   * A cell changed more than this is always marked, whatever the threshold (0–1). Default: 60% of the way from mark to 1.
+   */
+  ceiling?: number;
 }

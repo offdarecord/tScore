@@ -171,7 +171,39 @@
           "description": "Which colour the reader measures change in. luma: ordinary brightness, which sees black, blue and red ink. For ink, one colour can be chosen instead: red sees blue ink most strongly, but not red ink.",
           "enum": ["luma", "red", "green", "blue"]
         },
-        "tuned_from": { "$ref": "#/$defs/TunedFrom" }
+        "tuned_from": { "$ref": "#/$defs/TunedFrom" },
+        "adaptive": { "$ref": "#/$defs/Adaptive" }
+      }
+    },
+    "Adaptive": {
+      "description": "Limits on setting each row's threshold from its own cells: the middle of the biggest gap between them, or across the whole card when a row has no clear gap, or mark when the card has none. Each is optional; the defaults scale with mark.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_jump": {
+          "description": "The least gap between neighbouring cells that counts as clear (0–1). Default: half of mark.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "range": {
+          "description": "How far a row's or the card's threshold may move from mark, either way (0–1). Default: a third of mark. 0 keeps every row at mark.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "floor": {
+          "description": "A cell changed less than this is never marked, whatever the threshold (0–1). Default: half of mark.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ceiling": {
+          "description": "A cell changed more than this is always marked, whatever the threshold (0–1). Default: 60% of the way from mark to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
       }
     },
     "TunedFrom": {

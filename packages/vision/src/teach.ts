@@ -30,8 +30,9 @@ import {
   type CardCorners,
 } from './corners.js';
 import { sample, toGrey, type GreyImage, type RgbaImage } from './image.js';
+import { adaptiveLimits } from './thresholds.js';
 import {
-  decideRow,
+  decideCard,
   poseAt,
   readCard,
   readerProfile,
@@ -315,6 +316,8 @@ export function checkThresholds(
     ...reader,
     markThreshold: thresholds.mark,
     minMargin: thresholds.confidence_gap,
+    // As the desk reads (#285): each row's threshold from its own cells, within these limits.
+    adaptive: adaptiveLimits(thresholds.mark),
   };
   let rows = 0;
   let right = 0;
@@ -322,8 +325,7 @@ export function checkThresholds(
   let wrong = 0;
   let leastMargin = 1;
   const readings = cards.map((card) =>
-    card.darkness.map((darkness, k) => {
-      const reading = decideRow(k + 1, darkness, profile);
+    decideCard(card.darkness, profile).map((reading, k) => {
       const answer = card.answers[k] ?? null;
       const verdict = verdictOf(reading, answer);
       rows++;

@@ -26,11 +26,11 @@ export interface CameraEnvelope {
 }
 
 export const CAMERA_ENVELOPE: CameraEnvelope = {
-  measuredWith: 'tScore 0.9.1 reader (#275)',
+  measuredWith: 'tScore 0.9.2 reader, a threshold for each row (#285)',
   columnPaper: 0.8,
-  matPaper: 0.26,
+  matPaper: 0.39,
   cardPx: 260,
   blur: 1.5,
   shadowEdge: 1,
-  glare: 60,
+  glare: 120,
 };

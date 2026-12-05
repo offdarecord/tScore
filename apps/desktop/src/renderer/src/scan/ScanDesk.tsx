@@ -585,7 +585,7 @@ export function ScanDesk({
           const withImage = {
             ...shownNow,
             image: blob,
-            view: photoView(card.pose, type.profile, got.frame),
+            view: photoView(card.pose, type.profile, got.frame, card.rows),
           };
           if (v.kind === 'save') void save(withImage);
           else {

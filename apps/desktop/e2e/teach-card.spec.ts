@@ -199,9 +199,10 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await expect(
     window.getByText('48 of 48 rows on 3 cards read right, 0 left to a person, 0 read wrong.'),
   ).toBeVisible();
-  // A threshold too high leaves every marked row to a person; the proposal puts it back.
+  // Each row sets its own threshold from its cells (#285), near the mark: a mark set high still
+  // reads these clear cards. The proposal puts the mark back.
   await window.getByLabel('Mark threshold').fill('0.95');
-  await expect(window.getByText(/left to a person/)).not.toContainText(' 0 left to a person');
+  await expect(window.getByText(/^48 of 48 rows/)).toBeVisible();
   await window.getByRole('button', { name: "Use tScore's proposal" }).click();
   await expect(window.getByText(/^48 of 48 rows/)).toBeVisible();
   // The guides line up, so there's no warning.

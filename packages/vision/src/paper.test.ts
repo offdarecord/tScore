@@ -161,7 +161,7 @@ describe('reading cards in shadow (#270)', () => {
 });
 
 describe('reading cards from cameras that lift the black column towards grey (#275)', () => {
-  it.each([0.6, 0.7])(
+  it.each([0.4, 0.6, 0.7])(
     'reads a column %f of the paper as a black one',
     (columnShare) => {
       readsAsEven({ columnShare, mat: 2 });

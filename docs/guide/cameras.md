@@ -55,15 +55,16 @@ still go to the Review queue.
 
 Tried with real punched cards on a black mat, at the scan desk.
 
-| Camera                    | tScore | Result                                                                                                                                                                        | Settings needed |
-| ------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Our first document camera | 0.9.0  | **Reads.** The black column shows dark (about a quarter as bright as the paper).                                                                                              | None            |
-| Gawervan KB-700           | 0.9.0  | **Doesn't read: no cards found.** It shows the black column as brown-grey (about 0.6 as bright as the paper) and adds a fine honeycomb texture. tScore can't find the column. | None found yet  |
+| Camera                    | tScore | Result                                                                                                                                                                                                        | Settings needed |
+| ------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Our first document camera | 0.9.0  | **Reads.** The black column shows dark (about a quarter as bright as the paper).                                                                                                                              | None            |
+| Gawervan KB-700           | 0.9.0  | **Doesn't read: no cards found.** It shows the black column as brown-grey (about 0.6 as bright as the paper) and adds a fine honeycomb texture. tScore can't find the column.                                 | None found yet  |
+| Gawervan KB-700           | 0.9.1  | **Should read; not yet tried with real cards.** tScore 0.9.1 judges the column against the card's own paper. On the test bench, drawn cards with the KB-700's grey column and honeycomb all read, none wrong. | Not known yet   |
 
 A camera that doesn't read never gives wrong scores: cards stay unread, and you type them in on
-**Manual entry**. A reader that judges the column against the card's own paper, so cameras like
-the KB-700 read, is being built
-([#275](https://github.com/offdarecord/tScore/issues/275)).
+**Manual entry**. From tScore 0.9.1 the reader judges the column against the card's own paper
+([#275](https://github.com/offdarecord/tScore/issues/275)), so cameras that show it grey, like
+the KB-700, should read.
 
 > [!TIP]
 > Tried another camera? Tell us how it went
@@ -93,11 +94,11 @@ the KB-700 read, is being built
 ## What to look for when buying
 
 tScore's test bench puts drawn cards through the things cameras do to their picture. With tScore
-0.9, on that bench:
+0.9.1, on that bench:
 
-- **Blacks that look black.** The column reads when it shows up to about 0.3 as bright as the
-  paper. Cameras that "lift" blacks to grey (as the KB-700 does) don't read yet. Look at a black
-  card in the shop's or seller's sample photos: it should look black, not grey.
+- **Blacks that look black.** The column reads when it shows up to about 0.8 as bright as the
+  paper, so cameras that "lift" blacks to grey (as the KB-700 does) read. Darker is still safer:
+  look at a black card in the shop's or seller's sample photos.
 - **Sharp enough.** Cards read with a slight blur (about 1.5 pixels) but not a soft focus.
   Autofocus that settles, or a fixed focus set for the desk.
 - **Big enough in the picture.** A card read down to about 260 pixels long, but larger is

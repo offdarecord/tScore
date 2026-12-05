@@ -281,14 +281,23 @@ test('the camera and mat step warns of a shadow on the mat, and shows where', as
     ),
   ).toEqual([]);
 
+  // The camera's picture can lag the frame shown when the laptop is busy: look again until the
+  // new mat is the one measured.
   await showMat('gradient');
-  await expect(step.getByRole('alert')).toHaveText(
-    `${shadow}It's darkest at the bottom right of the picture.`,
-  );
+  await expect(async () => {
+    await look.click();
+    await expect(step.getByRole('alert')).toHaveText(
+      `${shadow}It's darkest at the bottom right of the picture.`,
+      { timeout: 1_000 },
+    );
+  }).toPass({ timeout: 10_000 });
 
   // Evenly lit, mesh and all: nothing to say.
   await showMat('even');
-  await expect(step.getByRole('alert')).toHaveCount(0);
+  await expect(async () => {
+    await look.click();
+    await expect(step.getByRole('alert')).toHaveCount(0, { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
   await expect(step.getByRole('img', { name: /darkest part outlined/ })).toHaveCount(0);
   await expect(step.getByRole('status')).toHaveText("The black mat fills the camera's view.");
 });

@@ -37,6 +37,8 @@ interface Props {
   readonly onNew: () => void;
   readonly onSeries: () => void;
   readonly onCardTypes: () => void;
+  /** Camera setup (#277). */
+  readonly onCameraSetup?: () => void;
   /** Manage events, with these events ticked and optionally a dialog open. */
   readonly onManage: (preselect?: string[], action?: ManageAction) => void;
   readonly onOpened: (event: OpenEvent) => void;
@@ -46,7 +48,15 @@ interface Props {
 let moveAsked = false;
 
 /** The start screen: no event open. New event, open one, or pick up a recent one. */
-export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }: Props) {
+export function Home({
+  info,
+  onNew,
+  onSeries,
+  onCardTypes,
+  onCameraSetup,
+  onManage,
+  onOpened,
+}: Props) {
   const { t } = useTranslation();
   const [recent, setRecent] = useState<RecentEventInfo[] | null>(null);
   const [error, setError] = useState<AppError | null>(null);
@@ -124,6 +134,11 @@ export function Home({ info, onNew, onSeries, onCardTypes, onManage, onOpened }:
           <Button variant="default" onClick={onCardTypes}>
             {t('home.cardTypes')}
           </Button>
+          {onCameraSetup && (
+            <Button variant="default" onClick={onCameraSetup}>
+              {t('home.cameraSetup')}
+            </Button>
+          )}
         </Group>
       </Group>
 

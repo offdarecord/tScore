@@ -25,6 +25,7 @@ export const HELP_TOPICS = {
   series: { page: 'series' },
   cardTypes: { page: 'card-types' },
   teachCard: { page: 'card-types', anchor: 'teach-tscore-your-card' },
+  cameraSetup: { page: 'cameras', anchor: 'camera-setup' },
   checklist: { page: 'checklist' },
   testTrial: { page: 'test-trial' },
   errors: { page: 'errors' },

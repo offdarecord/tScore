@@ -1,7 +1,53 @@
 # Cameras, mat and light
 
 Which document cameras have been tried with tScore, the kit we recommend, and what to look for
-when buying. For setting the camera up, see [Getting started](getting-started.md#what-you-need).
+when buying. For setting the camera up, see [Getting started](getting-started.md#what-you-need)
+and [Camera setup](#camera-setup) below.
+
+## Camera setup
+
+Check each camera once on each laptop, at home before the first event: **Camera setup** on the
+home screen. The scan desk offers it too, for a camera that hasn't been checked (**Check this
+camera**, or **Not now**). It takes about a minute, in three steps:
+
+1. **Empty mat.** Clear the mat. tScore checks the mat fills the view, is dark enough (holes
+   show as the mat through the card), is matte and plain (no shiny patch, no light weave), and
+   is evenly lit (no shadow).
+2. **Blank card.** Lay a blank scorecard on the mat, upright as cards are read at the desk.
+   tScore finds the card and measures what the camera shows: how dark the black column is
+   against the paper, how dark the mat is against the paper, the card's length in pixels, how
+   sharp the picture is, and any glare. It also looks for clipped (pure white) paper and a
+   shadow across the card. Then, where the camera lets it, **tScore tunes the camera**: it tries
+   the camera's picture size, focus, exposure, brightness, contrast, sharpness and white balance,
+   and keeps the settings that show the darkest column against the paper and the sharpest card.
+   A camera with no settings tScore can change gets advice instead: which Windows camera settings
+   to change (Settings, Bluetooth & devices, Cameras), such as raising Contrast.
+3. **Test card.** Print tScore's test card (**Save the test card (PDF)**) at actual size (100%,
+   not "Fit to page"), cut it out at the corner marks and lay it on the mat, header at the top.
+   Its black dots stand for punched holes, one in each section, so no punching is needed. Or
+   punch a blank VIC 16 card to the pattern shown. tScore reads it and shows each row right or
+   wrong.
+
+![tScore's test card: a VIC 16 card with a black dot in each section](images/test-card.svg)
+
+The pass marks are the limits of what tScore's reader handles, as its camera test bench
+measures them, so they move when the reader improves. With tScore 0.9.1:
+
+| Measure                    | Passes at               |
+| -------------------------- | ----------------------- |
+| Column ÷ paper             | 0.30 or less            |
+| Mat ÷ paper                | 0.26 or less            |
+| Card length in the picture | 260 pixels or more      |
+| Sharpness (column edges)   | 0.25 or more            |
+| Glare on the card          | +60 grey levels or less |
+| Shadow across the card     | none                    |
+
+A measure within 15% of its limit still passes, marked **Passes, near the limit**.
+
+The result and the settings chosen are kept for that camera on that laptop (by its name and USB
+id), and applied each time the camera is chosen, also after tScore restarts. The scan desk says
+under the camera whether it passed. Skipping is fine: the desk still works, and doubtful cards
+still go to the Review queue.
 
 ## Tested cameras
 

@@ -19,6 +19,30 @@ export {
   type CornerName,
 } from './corners.js';
 export { CAMERA_ENVELOPE, type CameraEnvelope } from './camera-envelope.js';
+export {
+  checkBlankCard,
+  checkMat,
+  checkTestCard,
+  compareForTuning,
+  passMarks,
+  WELL_INSIDE,
+  type CardProblem,
+  type CardStep,
+  type MarkState,
+  type Marked,
+  type MatProblem,
+  type MatStep,
+  type PassMarks,
+  type TestCardStep,
+  type TestRow,
+} from './camera-setup.js';
+export {
+  drawTestCard,
+  TEST_CARD_PATTERN,
+  testCardSvg,
+  type DrawnTestCard,
+  type TestCardWords,
+} from './test-card.js';
 export { cardOutline, checkFrame, otherCardInView, type FrameCheck } from './frame-checks.js';
 export { toGrey, type Channel, type GreyImage, type RgbaImage } from './image.js';
 export {

@@ -1,0 +1,329 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { drawTestCard, syntheticCard, syntheticMat, type RgbaImage } from '@tscore/vision';
+import { launchApp, type Launched } from './app';
+
+// Camera setup (#277): the check that tests and tunes each camera once, with a pretend camera
+// whose picture controls (getCapabilities / applyConstraints) are faked. Drawn mats and cards
+// only.
+
+let run: Launched;
+let window: Page;
+
+test.beforeEach(async () => {
+  run = await launchApp();
+  ({ window } = run);
+});
+
+test.afterEach(async () => {
+  await run?.app.close();
+});
+
+async function accessible(name: string) {
+  await window.mouse.move(700, 20);
+  await window.waitForTimeout(300);
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map(
+      (v) => `${name}: ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+    ),
+  ).toEqual([]);
+}
+
+const SIZE = { width: 720, height: 960 } as const;
+/** A blank VIC 16 card, upright on the black mat, as the camera shows it. */
+const blank = (extra: Parameters<typeof syntheticCard>[0] extends infer C ? Partial<C> : never) =>
+  syntheticCard({
+    punches: [],
+    ...SIZE,
+    columnWidth: 26,
+    at: { x: 0.5, y: 0.5 },
+    noise: 3,
+    ...extra,
+  });
+
+/** The scenes the pretend camera can show. */
+const SCENES = {
+  mat: () => syntheticMat({ ...SIZE, mat: 28, noise: 4 }),
+  shadowedMat: () =>
+    syntheticMat({ ...SIZE, mat: 40, shadow: { x: 0.5, y: 0.45, radius: 0.22, depth: 0.55 } }),
+  lightMat: () => syntheticMat({ ...SIZE, mat: 120, noise: 4 }),
+  // The column shown grey (as the KB-700 does), and dark once the contrast is raised.
+  greyCard: () => blank({ columnShare: 0.61 }),
+  darkCard: () => blank({ columnShare: 0.15 }),
+  testCard: () =>
+    drawTestCard({ ...SIZE, columnWidth: 26, at: { x: 0.5, y: 0.5 }, angle: 1, ink: 30 }),
+} satisfies Record<string, () => RgbaImage>;
+type Scene = keyof typeof SCENES;
+
+/**
+ * A pretend document camera. `controls`: it reports a contrast control (0–100) and its picture
+ * follows it: a blank card's column shows grey below 60 and dark from 60. Without, it has no
+ * controls. `show(scene)` in the page changes what lies under it; `__applied` lists the
+ * constraints applied.
+ */
+async function fakeCamera(controls: boolean, scenes: readonly Scene[]) {
+  const encoded = Object.fromEntries(
+    scenes.flatMap((name) => {
+      const all = name === 'greyCard' && controls ? (['greyCard', 'darkCard'] as const) : [name];
+      return all.map((n) => {
+        const f = SCENES[n]();
+        return [
+          n,
+          { width: f.width, height: f.height, b64: Buffer.from(f.data).toString('base64') },
+        ];
+      });
+    }),
+  );
+  await window.evaluate(
+    ({ all, controls }) => {
+      const frames = Object.fromEntries(
+        Object.entries(all).map(([name, f]) => [
+          name,
+          new ImageData(
+            Uint8ClampedArray.from(atob(f.b64), (c) => c.charCodeAt(0)),
+            f.width,
+            f.height,
+          ),
+        ]),
+      );
+      const g = globalThis as unknown as {
+        show: (scene: string) => void;
+        __applied: unknown[];
+        __tscoreTuneSettleMs: number;
+      };
+      let scene = Object.keys(frames)[0] ?? '';
+      let contrast = 50;
+      g.show = (s) => {
+        scene = s;
+      };
+      g.__applied = [];
+      g.__tscoreTuneSettleMs = 400;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const paint = () => {
+        const name = scene === 'greyCard' && contrast >= 60 ? 'darkCard' : scene;
+        const frame = frames[name];
+        if (!ctx || !frame) return;
+        canvas.width = frame.width;
+        canvas.height = frame.height;
+        ctx.putImageData(frame, 0, 0);
+      };
+      paint();
+      // A canvas stream only sends a frame when it changes: keep painting, so a change of
+      // scene or contrast shows within a frame or two.
+      setInterval(paint, 100);
+      const open = () => {
+        const stream = canvas.captureStream(10);
+        const track = stream.getVideoTracks()[0] as MediaStreamTrack;
+        const settings = track.getSettings.bind(track);
+        track.getCapabilities = () =>
+          (controls ? { contrast: { min: 0, max: 100, step: 1 } } : {}) as MediaTrackCapabilities;
+        track.getSettings = () => ({ ...settings(), ...(controls && { contrast }) });
+        track.applyConstraints = (c?: MediaTrackConstraints) => {
+          g.__applied.push(JSON.parse(JSON.stringify(c ?? {})));
+          for (const set of c?.advanced ?? []) {
+            const v = (set as Record<string, unknown>)['contrast'];
+            if (controls && typeof v === 'number') contrast = v;
+          }
+          return Promise.resolve();
+        };
+        return stream;
+      };
+      const camera = {
+        kind: 'videoinput',
+        deviceId: 'example-camera',
+        groupId: 'example',
+        label: 'Example document camera (1234:abcd)',
+        toJSON: () => ({}),
+      } as MediaDeviceInfo;
+      navigator.mediaDevices.enumerateDevices = () => Promise.resolve([camera]);
+      navigator.mediaDevices.getUserMedia = () => Promise.resolve(open());
+    },
+    { all: encoded, controls },
+  );
+}
+
+async function show(scene: Scene) {
+  await window.evaluate(
+    (s) => (globalThis as unknown as { show: (s: string) => void }).show(s),
+    scene,
+  );
+  await window.waitForTimeout(500);
+}
+
+const CAMERA = 'Example document camera (1234:abcd)';
+
+async function openCameraSetup() {
+  await window.getByRole('button', { name: 'Camera setup' }).click();
+  await expect(window.getByRole('heading', { name: 'Camera setup', level: 2 })).toBeVisible();
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+}
+
+test('Camera setup checks the mat, tunes the camera on a blank card, reads the test card, and keeps the result', async () => {
+  test.setTimeout(120_000);
+  await fakeCamera(true, ['mat', 'greyCard', 'testCard']);
+  await openCameraSetup();
+  const step = window.getByRole('region', { name: /^Step \d of 3/ });
+
+  // 1. The empty mat.
+  await expect(step).toHaveAccessibleName('Step 1 of 3: Empty mat');
+  const checkMat = step.getByRole('button', { name: 'Check the empty mat' });
+  await expect(checkMat).toBeEnabled({ timeout: 10_000 });
+  await window.waitForTimeout(500);
+  await checkMat.click();
+  await expect(step.getByRole('status')).toHaveText('The mat is dark, matte and evenly lit.');
+  await accessible('Camera setup: empty mat');
+
+  // 2. A blank card: the camera shows its column grey until tScore raises the contrast.
+  await window.getByRole('button', { name: 'Next step' }).click();
+  await expect(step).toHaveAccessibleName('Step 2 of 3: Blank card');
+  await show('greyCard');
+  await step.getByRole('button', { name: 'Check and tune' }).click();
+  await expect(step.getByTestId('tuned')).toHaveText(
+    'tScore tuned the camera (5 settings tried) and kept: contrast 75.',
+    { timeout: 60_000 },
+  );
+  await expect(step.getByRole('status')).toHaveText(
+    'The camera shows this card clearly enough to read.',
+  );
+  const measures = step.getByRole('table', { name: 'What the camera shows' });
+  await expect(measures.getByRole('row', { name: /Column ÷ paper/ })).toContainText('0.30 or less');
+  await expect(measures.getByRole('row', { name: /Column ÷ paper/ })).toContainText('Good');
+  await expect(measures.getByRole('row', { name: /Card length/ })).toContainText(
+    '260 pixels or more',
+  );
+  await accessible('Camera setup: blank card tuned');
+
+  // 3. The test card, read row by row.
+  await window.getByRole('button', { name: 'Next step' }).click();
+  await expect(step).toHaveAccessibleName('Step 3 of 3: Test card');
+  await expect(step.getByTestId('pattern')).toContainText('1: 0 · 2: 1 · 3: 2');
+  await show('testCard');
+  await step.getByRole('button', { name: 'Read the test card' }).click();
+  await expect(step.getByRole('status')).toHaveText('Every row read right.', { timeout: 15_000 });
+  const rows = step.getByRole('table', { name: 'Test card' }).getByRole('row');
+  await expect(rows).toHaveCount(17);
+  await expect(rows.nth(5)).toHaveText('555✓ Right');
+  await expect(window.getByTestId('setup-result')).toHaveText(
+    'This camera passed. Its settings are saved and applied each time it is chosen on this laptop.',
+  );
+  const checked = window.getByRole('table', { name: 'Cameras checked on this laptop' });
+  await expect(
+    checked.getByRole('row', { name: /Example document camera.*1234:abcd.*Passed/ }),
+  ).toBeVisible();
+  await accessible('Camera setup: passed');
+
+  // After a restart the camera's settings are applied again when it is chosen.
+  await run.app.close();
+  run = await launchApp(run);
+  ({ window } = run);
+  await fakeCamera(true, ['mat']);
+  await openCameraSetup();
+  await expect(
+    window
+      .getByRole('table', { name: 'Cameras checked on this laptop' })
+      .getByRole('row', { name: /Passed/ }),
+  ).toBeVisible();
+  await expect
+    .poll(
+      () => window.evaluate(() => (globalThis as unknown as { __applied: unknown[] }).__applied),
+      { timeout: 15_000 },
+    )
+    .toContainEqual({ advanced: [{ contrast: 75 }] });
+});
+
+test('Camera setup says plainly why a step fails', async () => {
+  test.setTimeout(90_000);
+  await fakeCamera(false, ['shadowedMat', 'lightMat', 'greyCard']);
+  await openCameraSetup();
+  const step = window.getByRole('region', { name: /^Step \d of 3/ });
+  const checkMat = step.getByRole('button', { name: 'Check the empty mat' });
+  await expect(checkMat).toBeEnabled({ timeout: 10_000 });
+  await window.waitForTimeout(500);
+
+  await checkMat.click();
+  await expect(step.getByRole('alert')).toHaveText(
+    "There's a shadow on the mat, darkest in the middle of the picture. Light it evenly: the camera's own lamp, or a lamp low to one side, not one light straight overhead.",
+  );
+  await show('lightMat');
+  await checkMat.click();
+  await expect(step.getByRole('alert')).toHaveText(
+    'This mat is too light for holes to show clearly. Use a darker, matte mat.',
+  );
+
+  // A camera with no controls showing the column grey: what to change in Windows.
+  await window.getByRole('button', { name: 'Next step' }).click();
+  await show('greyCard');
+  await step.getByRole('button', { name: 'Check and tune' }).click();
+  const alert = step.getByRole('alert');
+  await expect(alert).toContainText(
+    "The camera shows the black column as grey (column ÷ paper 0.61; tScore needs 0.30 or less), and tScore can't change this camera's settings.",
+    { timeout: 20_000 },
+  );
+  await expect(alert).toContainText(
+    'In Windows Settings, Bluetooth & devices, Cameras, choose this camera, then:',
+  );
+  await expect(alert.getByRole('listitem')).toHaveText(['raise Contrast', 'lower Brightness']);
+  await expect(
+    step.getByText("This camera has no picture settings tScore can change, so it wasn't tuned."),
+  ).toBeVisible();
+  await expect(window.getByTestId('setup-result')).toContainText(
+    "This camera didn't pass every step.",
+  );
+  await accessible('Camera setup: failed steps');
+});
+
+test('the scan desk offers the check for a camera not checked, and says when one passed', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await fakeCamera(true, ['mat']);
+  const nav = () => window.getByRole('navigation', { name: 'Event' });
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+  const offer = window.getByTestId('camera-setup-status');
+  await expect(offer).toContainText(
+    "This camera hasn't had its Camera setup check on this laptop.",
+  );
+  await accessible('Scan desk: Camera setup offered');
+
+  // The check opens for this camera; skipping it goes back to the desk.
+  await offer.getByRole('button', { name: 'Check this camera' }).click();
+  await expect(window.getByRole('heading', { name: 'Camera setup', level: 2 })).toBeVisible();
+  await expect(window.getByLabel('Camera', { exact: true })).toHaveValue('example-camera');
+  await window.getByRole('button', { name: 'Skip for now' }).click();
+  await expect(window.getByRole('heading', { name: 'Scan desk' })).toBeVisible();
+
+  // Not now: the desk stops offering it.
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+  await offer.getByRole('button', { name: 'Not now' }).click();
+  await expect(offer).toHaveCount(0);
+
+  // A camera that passed says so.
+  await window.evaluate((name) => {
+    localStorage.setItem(
+      'tscore.camera.setup',
+      JSON.stringify({
+        [name]: {
+          name,
+          usb: '1234:abcd',
+          result: 'passed',
+          steps: { mat: true, card: true, test: true },
+          at: '2026-12-05T10:00:00.000Z',
+          settings: { contrast: 75 },
+        },
+      }),
+    );
+  }, CAMERA);
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+  await expect(offer).toHaveText('Camera setup: passed on 5 Dec 2026; its settings are applied.', {
+    timeout: 10_000,
+  });
+});

@@ -4,6 +4,7 @@ import { isTestTrialEvent, newEventSetup, withTestTrialPeople } from '@tscore/co
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppInfo, OpenEvent, WelcomeState } from '../../shared/ipc';
+import { CameraSetup } from './camera/CameraSetup';
 import { CardTypes } from './cards/CardTypes';
 import { CardFromPhoto } from './cards/CardFromPhoto';
 import { TeachCard, type TeachStart } from './cards/TeachCard';
@@ -34,6 +35,8 @@ type Screen =
   /** A card type from one photo (#186); back to Card types, or to the event it was offered from. */
   | { kind: 'cardFromPhoto'; back?: Screen }
   | { kind: 'manage'; preselect?: string[]; action?: ManageAction }
+  /** Camera setup (#277): from Home, or offered by the desk or the pre-event check. */
+  | { kind: 'cameraSetup'; camera?: string; back?: Screen }
   | { kind: 'event'; event: OpenEvent; page: EventPage };
 
 export function App() {
@@ -75,7 +78,9 @@ const screenName = (s: Screen) =>
               ? 'Teach a card'
               : s.kind === 'cardFromPhoto'
                 ? 'Card type from a photo'
-                : SCREEN_NAMES[s.page.name];
+                : s.kind === 'cameraSetup'
+                  ? 'Camera setup'
+                  : SCREEN_NAMES[s.page.name];
 
 /** The guide page for the screen in front of the desk. */
 function topicFor(screen: Screen): HelpTopicName {
@@ -86,6 +91,7 @@ function topicFor(screen: Screen): HelpTopicName {
   if (screen.kind === 'cardTypes') return 'cardTypes';
   if (screen.kind === 'teachCard') return 'teachCard';
   if (screen.kind === 'cardFromPhoto') return 'cardTypes';
+  if (screen.kind === 'cameraSetup') return 'cameraSetup';
   return screen.page.name;
 }
 
@@ -183,6 +189,7 @@ function Shell() {
             onNew={() => setScreen({ kind: 'new' })}
             onSeries={() => setScreen({ kind: 'series' })}
             onCardTypes={() => setScreen({ kind: 'cardTypes' })}
+            onCameraSetup={() => setScreen({ kind: 'cameraSetup' })}
             onManage={(preselect, action) =>
               setScreen({
                 kind: 'manage',
@@ -219,6 +226,19 @@ function Shell() {
             onTeach={(start) =>
               setScreen({ kind: 'teachCard', start, ...(screen.back && { back: screen.back }) })
             }
+          />
+        )}
+        {screen.kind === 'cameraSetup' && (
+          <CameraSetup
+            onBack={() => setScreen(screen.back ?? { kind: 'home' })}
+            backTo={t(
+              screen.back?.kind === 'event'
+                ? screen.back.page.name === 'scan'
+                  ? 'cameraSetup.backDesk'
+                  : 'cameraSetup.backCheck'
+                : 'cameraSetup.backHome',
+            )}
+            {...(screen.camera && { camera: screen.camera })}
           />
         )}
         {screen.kind === 'manage' && (
@@ -274,6 +294,11 @@ function Shell() {
             onChange={open}
             onNavigate={navigate}
             onSetUpCard={() => leave(() => setScreen({ kind: 'cardFromPhoto', back: screen }))}
+            onCameraSetup={(camera) =>
+              leave(() =>
+                setScreen({ kind: 'cameraSetup', back: screen, ...(camera && { camera }) }),
+              )
+            }
           />
         )}
       </AppShell.Main>

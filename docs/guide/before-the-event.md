@@ -191,3 +191,7 @@ honeycomb pattern once the camera is close) and warns of a dark patch or a stron
 **There's a shadow on the mat**. It says where the mat is darkest, and shows the picture with that
 part outlined. Light it evenly: the camera's own lamp, or a lamp low to one side, not one light
 straight overhead (that puts the camera head's round shadow on the mat, and on every card).
+
+This step only looks at the mat. For a camera not yet checked on this laptop, run
+[**Camera setup**](cameras.md#camera-setup) too (the step has a **Camera setup** button): it
+checks a blank card and the test card as well, and tunes the camera.

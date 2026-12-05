@@ -348,3 +348,129 @@ export function syntheticCard(
   }
   return { width, height, data };
 }
+
+/** An empty mat drawn for tests (#272): evenly lit, or with the camera's shadow, or a mesh. */
+export interface SyntheticMat {
+  readonly width?: number;
+  readonly height?: number;
+  /** The mat's grey level (default: the drawn mat's). */
+  readonly mat?: number;
+  /**
+   * A round shadow (the camera's own, under an overhead light): its centre as a share of the
+   * picture, its radius as a share of the picture's width, and its grey level. The mat round it
+   * is lit, at `mat`.
+   */
+  readonly shadow?: {
+    readonly x: number;
+    readonly y: number;
+    readonly radius: number;
+    readonly grey: number;
+  };
+  /**
+   * A fine mesh (a honeycomb mat close to the camera): cells this many pixels across, their
+   * threads catching the light at this grey level, this many pixels thick (default 1.5).
+   */
+  readonly mesh?: { readonly cell: number; readonly grey: number; readonly thread?: number };
+  /** Random noise, in grey levels. */
+  readonly noise?: number;
+  readonly seed?: number;
+}
+
+/** How far a point is from a honeycomb's nearest thread, in pixels (cells `cell` across). */
+function fromThread(x: number, y: number, cell: number): number {
+  const s = cell / Math.sqrt(3);
+  // The nearest cell centres: round to the lattice, then look round it.
+  const q = ((Math.sqrt(3) / 3) * x - y / 3) / s;
+  const r = ((2 / 3) * y) / s;
+  const rq = Math.round(q);
+  const rr = Math.round(r);
+  let first = Infinity;
+  let second = Infinity;
+  for (let dq = -1; dq <= 1; dq++) {
+    for (let dr = -1; dr <= 1; dr++) {
+      const cq = rq + dq;
+      const cr = rr + dr;
+      const d = Math.hypot(x - s * Math.sqrt(3) * (cq + cr / 2), y - s * 1.5 * cr);
+      if (d < first) [first, second] = [d, first];
+      else if (d < second) second = d;
+    }
+  }
+  // A thread runs where the two nearest centres are about as near.
+  return (second - first) / 2;
+}
+
+/** Draw an empty mat. */
+export function syntheticMat(m: SyntheticMat = {}): RgbaImage {
+  const width = m.width ?? 720;
+  const height = m.height ?? 960;
+  const base = m.mat ?? MAT;
+  const rand = random(m.seed ?? 1);
+  const noise = m.noise ?? 0;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let g = base;
+      if (m.mesh) {
+        const near = fromThread(x, y, m.mesh.cell);
+        const half = (m.mesh.thread ?? 1.5) / 2;
+        // The thread, with a soft edge.
+        const on = Math.max(0, Math.min(1, half + 0.5 - near));
+        g = g + (m.mesh.grey - g) * on;
+      }
+      if (m.shadow) {
+        const d = Math.hypot(x - m.shadow.x * width, y - m.shadow.y * height);
+        const r = m.shadow.radius * width;
+        // A hard shadow with a short soft edge.
+        const inShadow = Math.max(0, Math.min(1, (r - d) / (0.04 * r) + 0.5));
+        g = g + (m.shadow.grey - base) * inShadow;
+      }
+      const v = g + (rand() - 0.5) * 2 * noise;
+      data.set([v, v, v, 255], (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+}
+
+/** A hand drawn over a picture for tests (#272): an arm in from one side, a palm at its end. */
+export interface SyntheticHand {
+  /** The side of the picture the arm comes in from. */
+  readonly from: 'top' | 'bottom' | 'left' | 'right';
+  /** Where along that side, as a share of it. */
+  readonly at: number;
+  /** How far in the palm's centre reaches, as a share of the picture across from that side. */
+  readonly reach: number;
+  /** The arm's width in pixels (default: a tenth of the picture's width). */
+  readonly width?: number;
+  /** Skin colour, red, green and blue (default: a light skin tone). */
+  readonly skin?: readonly [number, number, number];
+}
+
+/** A copy of the frame with a hand over it. */
+export function withHand(frame: RgbaImage, hand: SyntheticHand): RgbaImage {
+  const { width, height } = frame;
+  const data = new Uint8ClampedArray(frame.data);
+  const arm = hand.width ?? width / 10;
+  const skin = hand.skin ?? [222, 170, 138];
+  const across = hand.from === 'top' || hand.from === 'bottom';
+  // The palm's centre.
+  const px = across
+    ? hand.at * width
+    : hand.from === 'left'
+      ? hand.reach * width
+      : (1 - hand.reach) * width;
+  const py = across
+    ? hand.from === 'top'
+      ? hand.reach * height
+      : (1 - hand.reach) * height
+    : hand.at * height;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const onArm = across
+        ? Math.abs(x - px) <= arm / 2 && (hand.from === 'top' ? y <= py : y >= py)
+        : Math.abs(y - py) <= arm / 2 && (hand.from === 'left' ? x <= px : x >= px);
+      const onPalm = Math.hypot(x - px, y - py) <= arm * 0.8;
+      if (onArm || onPalm) data.set([skin[0], skin[1], skin[2], 255], (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+}

@@ -14,6 +14,7 @@ import {
   checkFrame,
   cornersFromPose,
   CORNER_ORDER,
+  lookOnMat,
   matAround,
   readLabel,
   smallInFrame,
@@ -58,8 +59,10 @@ import {
   fromLabel,
   identityProblem,
   LIFT_FRAMES,
+  matState,
   nextLap,
-  somethingOnMat,
+  notReadSays,
+  SettleWatch,
   StatusHold,
   SteadyGate,
   UNREAD_REASON,
@@ -270,6 +273,8 @@ export function ScanDesk({
   const gate = useRef(new SteadyGate());
   // A card lying there that the reader can't place: its frame is kept once (#203).
   const unread = useRef(new UnreadWatch());
+  // Whether a card-shaped area has lain still for the settle time, so is a card there (#272).
+  const settle = useRef(new SettleWatch());
   // Such a card with no label read: offered to the Review queue for a rider typed (#207).
   const [unreadable, setUnreadable] = useState<Unreadable | null>(null);
   const riderInput = useRef<HTMLInputElement>(null);
@@ -633,6 +638,7 @@ export function ScanDesk({
             liftRun.current = 0;
             gate.current.reset();
             unread.current.reset();
+            settle.current.reset();
             setShown(null);
             setPhase('searching');
             say(i18next.t('scan.placeNext'));
@@ -645,32 +651,21 @@ export function ScanDesk({
           unknownOffered = true;
           setUnknownCard(true);
         }
-        // A card there that can't be read: keep its frame, once (#203).
-        const there = !r.ok && (r.reason !== 'NO_CARD' || (!!got && somethingOnMat(got.frame)));
-        if (unread.current.push(r.ok || there, r.ok) && got && !r.ok) {
+        // A card there that can't be read: keep its frame, once (#203). Only a card-shaped area
+        // lying still, with no hand in view: not the empty mat's shadow or mesh, a card moving,
+        // or a hand (#272).
+        const view = !r.ok && got ? lookOnMat(got.frame) : null;
+        const settled = settle.current.push(view?.card ?? null, moving);
+        const state = matState(r.ok, view, settled);
+        if (unread.current.push(state) && got && !r.ok) {
           keepUnread(got, r.reason, r.tried ?? []);
         }
         if (!r.ok) {
           oneCardSaid.current = false;
           gate.current.push(null);
           setPhase('searching');
-          // While something moves, one calm message, not the reader's reasons (#233).
-          sayHeld(
-            moving && there
-              ? i18next.t('scan.settling')
-              : r.reason === 'CARD_CUT_OFF'
-                ? i18next.t('scan.cutOff')
-                : r.reason === 'TILTED'
-                  ? i18next.t('scan.tilted')
-                  : r.reason === 'TOO_SMALL'
-                    ? i18next.t('scan.tooSmall')
-                    : r.reason === 'UNSURE'
-                      ? i18next.t('scan.unsure')
-                      : // Something on the mat the reader can't place (#211): not an empty mat.
-                        there
-                        ? i18next.t('scan.cardThere')
-                        : i18next.t('scan.place'),
-          );
+          const says = notReadSays(r.reason, { moving, view, there: state === 'there' });
+          if (says) sayHeld(i18next.t(says));
           return;
         }
         // The card's frames combined row by row once it has lain still (#209).

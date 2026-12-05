@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.9.0](https://github.com/offdarecord/tScore/compare/v0.8.4...v0.9.0) (2026-12-05)
+
+
+### Added
+
+* a bigger, zoomable card photo on the review queue ([#255](https://github.com/offdarecord/tScore/issues/255)) ([9538572](https://github.com/offdarecord/tScore/commit/9538572df8094e4684570ee9179aef1aaec61a40))
+* call an event early by lowering laps, with editable class notes ([#266](https://github.com/offdarecord/tScore/issues/266)) ([541b1ee](https://github.com/offdarecord/tScore/commit/541b1ee18c85d65cec5aacfd1d685c3e1fb2eb4c))
+* camera rotation and full-resolution capture ([#261](https://github.com/offdarecord/tScore/issues/261)) ([afd2ad9](https://github.com/offdarecord/tScore/commit/afd2ad9b20c774f226e7229b9b31fa237baf21a5))
+* card preview of a scan desk reading, with a row / card / both switch ([#258](https://github.com/offdarecord/tScore/issues/258)) ([76f14e1](https://github.com/offdarecord/tScore/commit/76f14e10c1eac3b847f76120f60477f3b8612458))
+* clearer last-card-saved line on the scan desk ([#251](https://github.com/offdarecord/tScore/issues/251)) ([a122f38](https://github.com/offdarecord/tScore/commit/a122f389578fb164b528c8fb8bde3ea18d8d0cf2))
+* discard a review-queue card so it can be scanned again ([#262](https://github.com/offdarecord/tScore/issues/262)) ([d5c4c9e](https://github.com/offdarecord/tScore/commit/d5c4c9ec05de40741d7dcca422e31c7103a37df0))
+* first-run welcome and test-trial reminder before the first real event ([#254](https://github.com/offdarecord/tScore/issues/254)) ([b7ac6fb](https://github.com/offdarecord/tScore/commit/b7ac6fb1a87a083df278856394d06f6abe3879a6))
+* import trial result protocol results files as past events ([#257](https://github.com/offdarecord/tScore/issues/257)) ([124f366](https://github.com/offdarecord/tScore/commit/124f3669d0f01591541a20488fe5183800c8a340))
+* make already-saved cards stand out on the scan desk, and allow replacing from there ([#253](https://github.com/offdarecord/tScore/issues/253)) ([a68cf40](https://github.com/offdarecord/tScore/commit/a68cf40b22dd61b4ac8911e62b9cb3e1dabb708e))
+* manual entry shows a saved card in the card preview when the lap is already in ([#263](https://github.com/offdarecord/tScore/issues/263)) ([8ebed3d](https://github.com/offdarecord/tScore/commit/8ebed3d6bae568d2a001c5e5c292f6ff9fcda8b3))
+* open folder button beside the event's saved location in event setup ([#245](https://github.com/offdarecord/tScore/issues/245)) ([ea61088](https://github.com/offdarecord/tScore/commit/ea61088e9d1c0040fef1a40566274862d92d7ca6))
+* rename card types, clearer reading labels, and set-up before import on card types ([#259](https://github.com/offdarecord/tScore/issues/259)) ([8ffe1a4](https://github.com/offdarecord/tScore/commit/8ffe1a411e34c3f5b6e072e970ab1e64355bb060))
+* scan desk sound switch and stats toggle; practice-card buttons only under test ([#252](https://github.com/offdarecord/tScore/issues/252)) ([a819557](https://github.com/offdarecord/tScore/commit/a819557cd2d137576b1be78733dac9f829338503))
+* share or move this event, saved as one file ([#249](https://github.com/offdarecord/tScore/issues/249)) ([d0d31cc](https://github.com/offdarecord/tScore/commit/d0d31ccb72f428dd56d93434b8071fb78628fc0c))
+* ship TAS 15 sections built in and call the regional card VIC 16 sections ([#256](https://github.com/offdarecord/tScore/issues/256)) ([be59e8b](https://github.com/offdarecord/tScore/commit/be59e8b272030b60d2eee2b867086a90077d0944))
+* show every section's score on results pdfs, csv and exports ([#246](https://github.com/offdarecord/tScore/issues/246)) ([6f825e1](https://github.com/offdarecord/tScore/commit/6f825e12813d69f9d04df0fce934f25edf42225f))
+* show what good looks like on teach a card's columns step ([#265](https://github.com/offdarecord/tScore/issues/265)) ([3fff137](https://github.com/offdarecord/tScore/commit/3fff1375656f7d0b021793b7d3ba89ed09c53255))
+* teach a card from photo files as well as the live camera ([#267](https://github.com/offdarecord/tScore/issues/267)) ([f8d5ded](https://github.com/offdarecord/tScore/commit/f8d5ded4ee4ff0a8ea74527219e7e5e4ee3c38f5))
+
+
+### Fixed
+
+* a calmer scan desk: messages hold before they change, steady layout, one state at a time ([#248](https://github.com/offdarecord/tScore/issues/248)) ([8b3389c](https://github.com/offdarecord/tScore/commit/8b3389c615ed3945dd29d8c8eaf5cb39250839b2))
+* a rider is in only when every lap's card is in ([#244](https://github.com/offdarecord/tScore/issues/244)) ([5f1b723](https://github.com/offdarecord/tScore/commit/5f1b7234affed1e87fcf87cb65b34a288499641a))
+* clear the card type imported note on changing pages, and let it be closed ([#260](https://github.com/offdarecord/tScore/issues/260)) ([e9ed9ea](https://github.com/offdarecord/tScore/commit/e9ed9ea13ce24b5937558728184211d64bfc731f))
+* provisional results rank riders with scores first, by laps in ([#247](https://github.com/offdarecord/tScore/issues/247)) ([e32aa31](https://github.com/offdarecord/tScore/commit/e32aa31fb99ce2ad6d7de5e107caf6904062ecce))
+
 ## [0.8.4](https://github.com/offdarecord/tScore/compare/v0.8.3...v0.8.4) (2026-12-03)
 
 

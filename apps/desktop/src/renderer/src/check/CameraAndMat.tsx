@@ -1,4 +1,4 @@
-import { Alert, Paper, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { emptyMat, matLight, type PictureBox, type RgbaImage } from '@tscore/vision';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,7 @@ const SHADOW_WIDTH = 320;
  * camera's whole view; if it doesn't, say where it falls short. Then the mat must be evenly lit
  * (#271): a shadow on it falls on the cards too, so say so, and show where.
  */
-export function CameraAndMat() {
+export function CameraAndMat({ onCameraSetup }: { readonly onCameraSetup?: () => void } = {}) {
   const { t } = useTranslation();
   const [seen, setSeen] = useState<Seen | null>(null);
   const [status, setStatus] = useState('');
@@ -63,6 +63,14 @@ export function CameraAndMat() {
           {t('check.mat.title')}
         </Title>
         <Text>{t('check.mat.intro')}</Text>
+        {onCameraSetup && (
+          <Group gap="sm">
+            <Text size="sm">{t('check.mat.cameraSetup')}</Text>
+            <Button size="compact-sm" variant="default" onClick={onCameraSetup}>
+              {t('check.mat.openCameraSetup')}
+            </Button>
+          </Group>
+        )}
         <CardCapture takeLabel={t('check.mat.look')} onPicture={picture} onStatus={say} />
         {status && <Text role="status">{status}</Text>}
         {seen &&

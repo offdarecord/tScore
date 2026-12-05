@@ -108,7 +108,8 @@
     "showInFolder": "Show in folder",
     "removeScans": "Remove card scans…",
     "deleteEvent": "Delete event…",
-    "offline": "Works offline. New events are saved in {{folder}}."
+    "offline": "Works offline. New events are saved in {{folder}}.",
+    "cameraSetup": "Camera setup"
   },
   "resultsFile": {
     "title": "{{name}} imported",
@@ -1192,7 +1193,9 @@
         "bottom": "at the bottom",
         "bottom-right": "at the bottom right"
       },
-      "shadowPicture": "The empty mat as the camera sees it, with the darkest part outlined"
+      "shadowPicture": "The empty mat as the camera sees it, with the darkest part outlined",
+      "cameraSetup": "For a full check of a camera, with tuning and a test card, use Camera setup.",
+      "openCameraSetup": "Camera setup"
     }
   },
   "cardTypes": {
@@ -1688,7 +1691,8 @@
     "zip": "Zip file",
     "text": "Text",
     "produced": "Produced by tScore {{version}} on {{when}}.",
-    "markedFinal": " Marked final {{when}}."
+    "markedFinal": " Marked final {{when}}.",
+    "testCard": "Save the test card"
   },
   "errors": {
     "STORE_ENTRY_FILE_TYPE": "Choose an Excel workbook (.xlsx or .xls) or a CSV file.",
@@ -1805,6 +1809,156 @@
     "croppedWindows": "Windows is rotating this camera and the picture is being cut off. Set Windows' Video rotation to No rotation (Settings, Bluetooth & devices, Cameras) and use tScore's Rotate instead.",
     "cropped": "The camera's picture is a different shape from its full frame, so part of it may be cut off. Turn off any rotation in the camera's own settings and use tScore's Rotate instead.",
     "noPicture": "This camera opened but isn't sending a picture. Close other apps using it, or try another USB port."
+  },
+  "cameraSetup": {
+    "title": "Camera setup",
+    "intro": "Check each camera once on this laptop: about a minute, in three steps. tScore tunes the camera where it can, and remembers the result and settings for that camera.",
+    "back": "Skip for now",
+    "done": "Done",
+    "backHome": "Home",
+    "backDesk": "Scan desk",
+    "backCheck": "Pre-event check",
+    "chooseFirst": "Choose the document camera to check.",
+    "stepOf": "Step {{n}} of 3: {{name}}",
+    "step": {
+      "mat": "Empty mat",
+      "card": "Blank card",
+      "test": "Test card"
+    },
+    "next": "Next step",
+    "previous": "Previous step",
+    "looking": "Looking…",
+    "notReady": "The camera isn't showing a picture yet.",
+    "mat": {
+      "intro": "Clear the mat so it fills the camera's whole view, with nothing on it.",
+      "check": "Check the empty mat",
+      "ok": "The mat is dark, matte and evenly lit.",
+      "tooLight": "This mat is too light for holes to show clearly. Use a darker, matte mat.",
+      "shiny": "Part of the mat is too bright ({{where}}): it may be shiny, or reflecting a lamp. Use a matte mat, and move the light so it doesn't shine back into the camera.",
+      "patterned": "This mat has a light pattern or weave that could hide holes or look like them. Use a plain, dark, matte mat.",
+      "notFilling": "Part of the camera's view isn't on the mat ({{sides}}). Use a larger mat, or move the camera lower.",
+      "shadow": "There's a shadow on the mat, darkest {{where}} of the picture. Light it evenly: the camera's own lamp, or a lamp low to one side, not one light straight overhead.",
+      "level": "Mat level: {{level}} (needs {{limit}} or less)"
+    },
+    "card": {
+      "intro": "Lay a blank scorecard flat on the mat, upright as cards are read at the desk, all of it in view. tScore checks it, then tunes the camera where it can.",
+      "check": "Check and tune",
+      "checkAgain": "Check again",
+      "trying": "Tuning: trying {{control}}…",
+      "ok": "The camera shows this card clearly enough to read.",
+      "tuned": "tScore tuned the camera ({{count}} settings tried) and kept: {{settings}}.",
+      "tunedNone": "tScore tried {{count}} settings and kept the camera as it was.",
+      "noControls": "This camera has no picture settings tScore can change, so it wasn't tuned.",
+      "measures": "What the camera shows",
+      "measure": {
+        "column": "Column ÷ paper",
+        "mat": "Mat ÷ paper",
+        "size": "Card length",
+        "sharpness": "Sharpness",
+        "glare": "Glare on the card"
+      },
+      "needsMost": "{{mark}} or less",
+      "needsLeast": "{{mark}} or more",
+      "pixels": "{{value}} pixels",
+      "greyLevels": "+{{value}} grey levels",
+      "state": {
+        "good": "Good",
+        "near": "Passes, near the limit",
+        "fail": "Fails"
+      },
+      "problem": {
+        "hand": "Take your hand away from the card.",
+        "noCard": "No card found. Lay a blank card flat on the mat, all of it in view.",
+        "small": "The card is too small in the picture ({{px}} pixels long; tScore needs at least {{mark}}). Lower the camera or zoom in so the card fills more of the view.",
+        "clipped": "Part of the card shows as pure white: the light or the camera is too bright there. Move the lamp, or lower the camera's Brightness or Exposure.",
+        "glare": "There's glare on the card: a bright spot where the light reflects into the camera. Move the lamp to one side, or tilt it, and avoid glossy cards.",
+        "columnGlare": "There's glare on the black column: a bright spot where the light reflects into the camera. Move the lamp to one side, or tilt it.",
+        "shadow": "A shadow lies across the card. Rows under a hard-edged shadow can't be read reliably. Light the card evenly: the camera's own lamp, or a lamp to each side, not one light overhead.",
+        "noColumn": "tScore can't find the black column on this card. The camera may be showing it too grey, or the card may not be lying flat and upright.",
+        "columnGrey": "The camera shows the black column as grey (column ÷ paper {{share}}; tScore needs {{mark}} or less).",
+        "columnGreyTuned": "Even after tuning, the camera shows the black column as grey (column ÷ paper {{share}}; tScore needs {{mark}} or less).",
+        "columnGreyNoControls": "The camera shows the black column as grey (column ÷ paper {{share}}; tScore needs {{mark}} or less), and tScore can't change this camera's settings.",
+        "matLight": "Holes won't show clearly against this mat (mat ÷ paper {{share}}; tScore needs {{mark}} or less). Use a darker, matte mat.",
+        "blurred": "The picture isn't sharp enough (sharpness {{sharpness}}; tScore needs {{mark}} or more). Focus the camera on the card, and keep the camera and the card still."
+      },
+      "adviceIntro": "In Windows Settings, Bluetooth & devices, Cameras, choose this camera, then:",
+      "advice": {
+        "raiseContrast": "raise Contrast",
+        "lowerBrightness": "lower Brightness",
+        "focus": "set the focus for the card on the mat (or turn on autofocus)"
+      },
+      "adviceThen": "Then check again.",
+      "control": {
+        "size": "the picture size",
+        "focus": "focus",
+        "exposure": "exposure",
+        "brightness": "brightness",
+        "contrast": "contrast",
+        "sharpness": "sharpness",
+        "whiteBalance": "white balance"
+      },
+      "note": {
+        "shadow": "A shadow lies across the card. tScore can read through it, but even light is safer: the camera's own lamp, or a lamp to each side, not one light overhead."
+      }
+    },
+    "test": {
+      "intro": "Print tScore's test card at actual size and cut it out, or punch a blank VIC 16 card to the pattern below. Lay it on the mat, upright, then read it.",
+      "save": "Save the test card (PDF)…",
+      "saved": "Saved: {{path}}. Print it at actual size (100%).",
+      "pattern": "The pattern: one hole in each section",
+      "read": "Read the test card",
+      "ok": "Every row read right.",
+      "wrong": "{{count}} of 16 rows read wrong or not at all. Check the light and the card, then read it again.",
+      "notFound": {
+        "NO_CARD": "No card found. Lay the test card flat on the mat, all of it in view.",
+        "CARD_CUT_OFF": "Part of the card is out of the picture. Move it so all of it is in view.",
+        "TOO_SMALL": "The card is too small in the picture. Lower the camera or zoom in.",
+        "TILTED": "The card isn't upright. Turn it so its header is at the top, or turn the picture with Rotate.",
+        "UNSURE": "The card's rows don't add up. Hold it flat and still, check the light, then read it again."
+      },
+      "section": "Section",
+      "printed": "Printed",
+      "readValue": "Read",
+      "result": "Result",
+      "right": "Right",
+      "wrongRow": "Wrong",
+      "none": "–"
+    },
+    "result": {
+      "passed": "This camera passed. Its settings are saved and applied each time it is chosen on this laptop.",
+      "failed": "This camera didn't pass every step. It can still be used: doubtful cards go to the Review queue. Fix what's shown and check again."
+    },
+    "checked": "Cameras checked on this laptop",
+    "none": "No camera has been checked on this laptop yet.",
+    "table": {
+      "camera": "Camera",
+      "usb": "USB id",
+      "result": "Result",
+      "when": "Checked"
+    },
+    "state": {
+      "passed": "Passed",
+      "failed": "Not passed",
+      "unfinished": "Not finished"
+    },
+    "desk": {
+      "passed": "Camera setup: passed on {{date}}.",
+      "passedTuned": "Camera setup: passed on {{date}}; its settings are applied.",
+      "failed": "Camera setup: didn't pass on {{date}}.",
+      "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute, and tunes the camera for reading cards.",
+      "check": "Check this camera",
+      "checkAgain": "Check again",
+      "notNow": "Not now"
+    },
+    "sheet": {
+      "title": "tScore test card",
+      "line1": "For step 3 of tScore's Camera setup check.",
+      "line2": "Print at actual size (100%), not \"Fit to page\".",
+      "line3": "Cut the card out at the corner marks.",
+      "line4": "If the paper curls, glue it to thin card.",
+      "line5": "Lay it on the mat, header at the top.",
+      "line6": "Each black dot stands for a punched hole."
+    }
   },
   "photo": {
     "title": "Add a card type from one photo",

@@ -41,6 +41,8 @@ import {
   useCamera,
   wholeCanvas,
 } from '../camera/camera';
+import { CameraSetupStatus } from '../camera/CameraSetup';
+import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
 import { LastCard, type Last } from './LastCard';
@@ -88,7 +90,7 @@ let unknownOffered = false;
 /** How often a frame is read. */
 const EVERY_MS = 250;
 /** Frames are read at most this long, which keeps each read well under the interval. */
-const READ_WIDTH = 1280;
+const READ_WIDTH = DESK_READ_SIDE;
 /**
  * Cards read small in the frame this many frames running (about three seconds) suggest moving
  * the camera closer (#206).
@@ -208,12 +210,15 @@ export function ScanDesk({
   event,
   onSetUpCard,
   onManualEntry,
+  onCameraSetup,
 }: {
   event: OpenEvent;
   /** Set up a new card type from one photo (#186): offered once for a card not recognised. */
   onSetUpCard?: () => void;
   /** Open a card on Manual entry (#235). */
   onManualEntry?: (card: CardToEnter) => void;
+  /** Camera setup (#277) for this camera (its device id): offered for one not checked. */
+  onCameraSetup?: (camera: string) => void;
 }) {
   const { t } = useTranslation();
   const [desk, setDesk] = useState<CardDesk | null>(null);
@@ -961,6 +966,13 @@ export function ScanDesk({
         )}
       </Group>
       {source?.kind === 'camera' && <CameraDelivered cam={cam} />}
+      {source?.kind === 'camera' && (
+        <CameraSetupStatus
+          cameraKey={cam.key}
+          tuned={cam.tuned}
+          {...(onCameraSetup && { onCheck: () => onCameraSetup(source.deviceId) })}
+        />
+      )}
       <Group align="flex-start" gap="lg" wrap="nowrap">
         {still && (
           <CornerPicker

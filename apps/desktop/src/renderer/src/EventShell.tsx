@@ -43,6 +43,8 @@ interface Props {
   readonly onNavigate: (page: EventPage) => void;
   /** Set up a new card type from one photo (#186), offered by the scan desk. */
   readonly onSetUpCard?: () => void;
+  /** Camera setup (#277), for this camera (its device id) or none chosen yet. */
+  readonly onCameraSetup?: (camera?: string) => void;
 }
 
 /** The event's side navigation, for the AppShell navbar. */
@@ -244,7 +246,7 @@ export function EventMain(props: Props) {
   );
 }
 
-function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props) {
+function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard, onCameraSetup }: Props) {
   if (page.name === 'manual') {
     return <ManualEntry event={event} {...(page.card && { open: page.card })} />;
   }
@@ -253,6 +255,7 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props
       <ScanDesk
         event={event}
         {...(onSetUpCard && { onSetUpCard })}
+        {...(onCameraSetup && { onCameraSetup })}
         onManualEntry={(card) => onNavigate({ name: 'manual', card })}
       />
     );
@@ -273,6 +276,7 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard }: Props
         onFix={(fix) =>
           onNavigate({ name: fix === 'backup' ? 'setup' : fix === 'labels' ? 'labels' : fix })
         }
+        {...(onCameraSetup && { onCameraSetup: () => onCameraSetup() })}
       />
     );
   }

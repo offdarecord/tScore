@@ -54,6 +54,7 @@ export const IPC = {
   keepSetupPhoto: 'card-setup:keep',
   saveSetupPhoto: 'card-setup:save',
   cameraStarted: 'camera:started',
+  saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
   createEvent: 'events:create',
@@ -959,6 +960,11 @@ export interface TscoreApi {
   saveSetupPhoto(name: string): Promise<Outcome<string | null>>;
   /** Logs what a camera delivers when it starts (#237). */
   cameraStarted(info: CameraStartedInfo): Promise<void>;
+  /**
+   * Camera setup (#277): shows the save dialog, then saves tScore's printable test card as a
+   * PDF. The path, or `null` if cancelled.
+   */
+  saveTestCard(): Promise<Outcome<string | null>>;
   /**
    * Report a problem: shows the save dialog, then saves a zip of the logs and versions, with the
    * card setup photos and the open event's unread scan desk frames (#203) only when

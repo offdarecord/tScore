@@ -16,6 +16,9 @@ export interface Size {
   readonly height: number;
 }
 
+/** The scan desk reads the camera's picture with its long side this many pixels (or fewer). */
+export const DESK_READ_SIDE = 1280;
+
 /** The largest frame asked of a camera: no wider or taller than this. */
 const MAX_SIDE = 4096;
 

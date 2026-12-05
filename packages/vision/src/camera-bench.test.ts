@@ -29,12 +29,8 @@ const OUT = process.env['CAMERA_BENCH_OUT'];
  * reader (#275). Their "no wrong score" check is enabled once it lands; they are still run
  * and reported. Empty: every setting is checked.
  */
-const AWAITING_275: ReadonlySet<string> = new Set<string>([
-  // Bench of 12 cards a design on 0.9.0's reader: 3 wrong rows (VIC 16 cards 4 and 9, section 16:
-  // 0 and 1 swapped; TAS 15 card 12, an unpunched section 1 read as 5). CI's first 2 cards of
-  // each design don't hit them, but the setting is held here until #275 is in.
-  'deep hard shadow along the column',
-]);
+// None now: #275's reader gives no wrong rows on any setting (bench of 12 cards a design).
+const AWAITING_275: ReadonlySet<string> = new Set<string>([]);
 
 /** Settings the reader must handle today: every card found, ≥ 95% of rows read, none wrong. */
 const MUST_READ = [

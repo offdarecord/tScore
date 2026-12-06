@@ -45,6 +45,7 @@ import { CameraSetupStatus } from '../camera/CameraSetup';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
+import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
 import { LastCard, type Last } from './LastCard';
 import { ReadingBox, riderName, type Shown } from './ReadingBox';
 import { DeskStats } from './DeskStats';
@@ -288,6 +289,9 @@ export function ScanDesk({
     shownRef.current = shown;
   }, [shown]);
   const [last, setLast] = useState<Last | null>(null);
+  // The desk's recent actions change outside React (deskUndo): count them to show Undo afresh.
+  const [, setActions] = useState(0);
+  const undoing = useRef(false);
   const [error, setError] = useState<AppError | null>(null);
   const [sound, setSound] = useState(() => remembered(SOUND_KEY, true));
   const [showStats, setShowStats] = useState(() => remembered(STATS_KEY, false));
@@ -423,6 +427,17 @@ export function ScanDesk({
       // With more than one card type, say which this card was read as.
       const readAs = r.value.cardTypes.length > 1 ? s.type.profile.name : null;
       const shadow = s.shadow === true;
+      // Noted for Undo (#292): what the desk did, and the reading it chose for.
+      noteAction(event.folder, {
+        number: s.id.number,
+        day: s.id.day,
+        lap: s.id.lap,
+        action: missed.length > 0 ? 'missed' : undecided ? 'review' : 'saved',
+        at: Date.now(),
+        ...(missed.length > 0 && { missed }),
+        ...(s.verdict.kind === 'review' && { shown: s }),
+      });
+      setActions((n) => n + 1);
       setLast(
         undecided
           ? { kind: 'review', ...who, count: undecided, readAs, shadow }
@@ -442,7 +457,7 @@ export function ScanDesk({
       waitingForLift.current = true;
       say(i18next.t('scan.lift'));
     },
-    [say],
+    [say, event.folder],
   );
 
   /**
@@ -899,6 +914,72 @@ export function ScanDesk({
     setStill(null);
   }
 
+  /** What Undo offers now (#292): the desk's newest action, if its card is still as saved. */
+  const undo = desk ? undoOffer(deskActions(event.folder), desk.cards, Date.now()) : null;
+
+  /**
+   * Undo the desk's newest action (#292): the card is taken out, kept in its history. A card
+   * sent to review or scored as missed comes back as the reading, to choose again.
+   */
+  async function undoLast() {
+    const offer = deskRef.current
+      ? undoOffer(deskActions(event.folder), deskRef.current.cards, Date.now())
+      : null;
+    if (offer?.kind !== 'undo' || undoing.current) return;
+    const { number, day, lap, shown: again } = offer.entry;
+    undoing.current = true;
+    let r: Awaited<ReturnType<typeof window.tscore.undoScan>>;
+    try {
+      r = await window.tscore.undoScan({ number, day, lap });
+    } finally {
+      undoing.current = false;
+    }
+    if (!r.ok) {
+      setError(r.error);
+      beep(false);
+      setActions((n) => n + 1);
+      return;
+    }
+    dropNewest(event.folder);
+    setActions((n) => n + 1);
+    setDesk(r.value);
+    if (again && !shownRef.current) {
+      // Back to the reading, as before the choice.
+      setShown(again);
+      setLast({ kind: 'note', text: t('scan.undoneChoose', { number, lap }) });
+      waitingForLift.current = true;
+      liftRun.current = 0;
+      setPhase('read');
+      const missed = missedSections(again.verdict);
+      say(
+        missed.length > 0
+          ? t('scan.missedAsk', { count: missed.length, sections: sectionList(missed) })
+          : t(
+              again.verdict.kind === 'review' && again.verdict.confirm
+                ? 'scan.confirm'
+                : 'scan.needsLook',
+            ),
+      );
+    } else {
+      setLast({ kind: 'note', text: t('scan.undone', { number, lap }) });
+    }
+  }
+  const undoRef = useRef(undoLast);
+  undoRef.current = undoLast;
+
+  // Ctrl+Z undoes the desk's newest action (#292), unless typing in a box (its own undo).
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey && !e.altKey && !e.shiftKey) {
+        if (typingIn(e.target)) return;
+        e.preventDefault();
+        void undoRef.current();
+      }
+    };
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  }, []);
+
   /** Read a card shown again: the person didn't take the reading as it was. */
   function readAgain(s: Shown) {
     if (!s.type.builtIn && s.type.profile.trust !== 'trusted') {
@@ -1155,7 +1236,15 @@ export function ScanDesk({
               })}
             />
           )}
-          {last && <LastCard last={last} event={event} />}
+          {(last || undo) && (
+            <LastCard
+              last={last}
+              event={event}
+              undo={undo}
+              oneDay={(desk?.days.length ?? 1) <= 1}
+              onUndo={() => void undoLast()}
+            />
+          )}
           {showStats && desk && <DeskStats desk={desk} />}
           {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
           {unknownCard && onSetUpCard && (

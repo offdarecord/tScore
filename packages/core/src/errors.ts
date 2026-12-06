@@ -474,6 +474,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'To change a settled card, open it on **Manual entry** and edit it.',
     internal: ['STORE_NOT_IN_REVIEW'],
   },
+  {
+    code: 'TS-CARD-015',
+    title: 'That card was changed since it was scanned',
+    meaning:
+      "The scan desk's **Undo** only takes back a card as the desk saved it. This card has been changed since, on **Manual entry**, in the **Review queue** or by a correction, so it wasn't undone.",
+    fix: 'Open the card on **Manual entry** and change it there.',
+    internal: ['STORE_NOT_AS_SCANNED'],
+  },
 
   // Results and penalties
   {

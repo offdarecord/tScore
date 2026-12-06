@@ -211,6 +211,85 @@ async function newEvent() {
   await expect(nav()).toBeVisible();
 }
 
+/**
+ * A pretend camera like the KB-700 in #298: its whole frame is 1600 × 1300, but while another
+ * app holds it, it sends a widescreen 1280 × 720 picture whatever is asked. `release()` in the
+ * page lets it go, so the next opening sends the whole frame; `__opens` counts the openings.
+ */
+async function heldCamera() {
+  await window.evaluate(() => {
+    const g = globalThis as unknown as { __opens: number; release: () => void };
+    let held = true;
+    g.__opens = 0;
+    g.release = () => {
+      held = false;
+    };
+    const camera = {
+      kind: 'videoinput',
+      deviceId: 'example-camera',
+      groupId: 'example',
+      label: 'Example document camera',
+      toJSON: () => ({}),
+    } as MediaDeviceInfo;
+    navigator.mediaDevices.enumerateDevices = () => Promise.resolve([camera]);
+    navigator.mediaDevices.getUserMedia = () => {
+      g.__opens++;
+      const canvas = document.createElement('canvas');
+      canvas.width = held ? 1280 : 1600;
+      canvas.height = held ? 720 : 1300;
+      const ctx = canvas.getContext('2d');
+      let shade = 0;
+      setInterval(() => {
+        shade = (shade + 1) % 2;
+        if (!ctx) return;
+        ctx.fillStyle = shade ? '#202020' : '#222222';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }, 100);
+      const stream = canvas.captureStream(10);
+      const track = stream.getVideoTracks()[0];
+      if (track) {
+        track.getCapabilities = () =>
+          ({ width: { max: 1600 }, height: { max: 1300 } }) as MediaTrackCapabilities;
+        track.applyConstraints = () => Promise.resolve();
+      }
+      return Promise.resolve(stream);
+    };
+  });
+}
+
+test('a camera sending another shape is asked again, then explained with Try again, not blamed on rotation (#298)', async () => {
+  await newEvent();
+  await heldCamera();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({
+    label: 'Example document camera',
+  });
+  const alert = window.getByRole('alert').filter({ hasText: 'widescreen' });
+  await expect(alert).toContainText(
+    'The camera is sending a widescreen picture (1280 × 720), so the ends of the card may be cut off. Close other apps using the camera',
+    { timeout: 15_000 },
+  );
+  await expect(window.getByText(/rotating this camera/)).toHaveCount(0);
+  // Asked once more by itself before saying so.
+  expect(await window.evaluate(() => (globalThis as unknown as { __opens: number }).__opens)).toBe(
+    2,
+  );
+  await accessible('Scan desk: camera sending another shape');
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
+      timeout: 10_000,
+    })
+    .toMatch(/camera started.*1280x720.*1600x1300.*wrongShape.*retried\W+true/s);
+
+  // The other app closed: Try again gets the whole frame.
+  await window.evaluate(() => (globalThis as unknown as { release: () => void }).release());
+  await alert.getByRole('button', { name: 'Try again' }).click();
+  await expect(window.getByTestId('camera-delivered')).toHaveText('1600 × 1300', {
+    timeout: 15_000,
+  });
+  await expect(alert).toHaveCount(0);
+});
+
 test('a camera with no picture at its largest size steps down to one that gives a picture (#273)', async () => {
   await newEvent();
   await stuckCamera(2592);

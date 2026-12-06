@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.2](https://github.com/offdarecord/tScore/compare/v0.9.1...v0.9.2) (2026-12-05)
+
+
+### Added
+
+* set the punch threshold for each row from its own cells, with a card-wide fallback ([#285](https://github.com/offdarecord/tScore/issues/285)) ([#287](https://github.com/offdarecord/tScore/issues/287)) ([dba7b8e](https://github.com/offdarecord/tScore/commit/dba7b8e4890530c46e844fa6436b3266d1a7981e))
+
 ## [0.9.1](https://github.com/offdarecord/tScore/compare/v0.9.0...v0.9.1) (2026-12-05)
 
 

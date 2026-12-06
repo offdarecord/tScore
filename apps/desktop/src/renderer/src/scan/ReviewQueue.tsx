@@ -13,10 +13,19 @@ import {
 import { acceptedCardTypes } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppError, CardPhotoView, OpenEvent, ReviewItem } from '../../../shared/ipc';
+import type {
+  AppError,
+  CardPhotoView,
+  DecideScores,
+  OpenEvent,
+  ReviewItem,
+} from '../../../shared/ipc';
 import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
+import { MISSED_SCORE } from '../../../shared/ipc';
+import { WarningIcon } from './AlreadySaved';
 import { straightenPhoto } from './reviewPhoto';
+import { sectionList } from './scanLogic';
 import './reviewPhoto.css';
 
 const REASONS: Record<string, 'review.noPunch' | 'review.multiPunch' | 'review.lowConf'> = {
@@ -321,6 +330,18 @@ function ReviewCard(props: {
   const [picked, setPicked] = useState<Record<number, string>>({});
 
   const ready = item.sections.every((s) => picked[s.section] !== undefined);
+  // Every undecided section has no punch at all: the desk may score them as missed (#291).
+  const missed = item.sections.every((s) => s.reason === 'NO_PUNCH')
+    ? item.sections.map((s) => s.section)
+    : [];
+  const decide = (scores: DecideScores['scores']) =>
+    void window.tscore
+      .decideScores({ number: item.number, day: item.day, lap: item.lap, scores })
+      .then((r) =>
+        r.ok
+          ? props.onSaved(r.value, t('review.saved', { number: item.number, lap: item.lap }))
+          : props.onError(r.error),
+      );
   const label = t('review.label', {
     number: item.number,
     name: item.name ? t('review.labelName', { name: item.name }) : '',
@@ -368,28 +389,34 @@ function ReviewCard(props: {
             <Button
               disabled={!ready}
               onClick={() =>
-                void window.tscore
-                  .decideScores({
-                    number: item.number,
-                    day: item.day,
-                    lap: item.lap,
-                    scores: item.sections.map((s) => ({
-                      section: s.section,
-                      value: Number(picked[s.section]),
-                    })),
-                  })
-                  .then((r) =>
-                    r.ok
-                      ? props.onSaved(
-                          r.value,
-                          t('review.saved', { number: item.number, lap: item.lap }),
-                        )
-                      : props.onError(r.error),
-                  )
+                decide(
+                  item.sections.map((s) => ({
+                    section: s.section,
+                    value: Number(picked[s.section]),
+                  })),
+                )
               }
             >
               {t('review.save')}
             </Button>
+            {missed.length > 0 && (
+              <Button
+                color="yellow.5"
+                c="black"
+                leftSection={<WarningIcon />}
+                onClick={() =>
+                  decide(
+                    missed.map((section) => ({
+                      section,
+                      value: MISSED_SCORE,
+                      missed: true as const,
+                    })),
+                  )
+                }
+              >
+                {t('review.scoreMissed', { count: missed.length, sections: sectionList(missed) })}
+              </Button>
+            )}
             <DiscardButton item={item} onDiscarded={props.onSaved} onError={props.onError} />
           </Group>
         </Stack>

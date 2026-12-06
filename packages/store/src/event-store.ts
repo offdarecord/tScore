@@ -90,6 +90,18 @@ export const UNREAD_REASON = 'UNREAD';
  */
 export const DISCARDED_REASON = 'DISCARDED';
 
+/**
+ * The reason on a section the reader found no punch in, that a person chose to score as missed:
+ * 5, as a missed section scores (MoMS 15.12.3; #291). tScore never scores a miss by itself
+ * (decision 21): this is recorded only when the desk or the Review queue chose it.
+ */
+export const MISSED_REASON = 'MISSED';
+
+/** The sections of a card scored as missed (#291), from its reasons. */
+function missedOf(reasons: readonly (string | null)[] | undefined): number[] {
+  return (reasons ?? []).flatMap((r, i) => (r === MISSED_REASON ? [i + 1] : []));
+}
+
 export interface RecordCard {
   readonly number: number;
   readonly day: number;
@@ -138,6 +150,11 @@ export interface CardSummary {
   readonly cardProfile?: string;
   /** A card the scan desk couldn't read (#207): in, but no score entered yet. */
   readonly unread?: true;
+  /**
+   * Every score is as the scan desk last saved it (#292): nothing changed since on another
+   * screen, so the desk's Undo may take it back.
+   */
+  readonly asScanned?: true;
   /** For a lap the class no longer rides (the event was shortened, #164): kept, not counted. */
   readonly notCounted?: true;
 }
@@ -914,6 +931,7 @@ export class EventStore {
         ...(receivedAt !== now && { receivedAt }),
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
         ...(card.shadow === true && { shadow: true }),
+        ...(missedOf(card.reasons).length > 0 && { missed: missedOf(card.reasons) }),
       });
     });
     return cardId;
@@ -1094,10 +1112,12 @@ export class EventStore {
         notRead++;
         continue;
       }
-      if (firsts.every((f) => f.value !== null)) unaided++;
+      // A section scored as missed at the desk (#291) wasn't read: the reader found no punch.
+      const read = (f: (typeof rows)[number]) => f.value !== null && f.reason !== MISSED_REASON;
+      if (firsts.every(read)) unaided++;
       for (const { first, current } of sections) {
-        if (first.value === null) {
-          const why = first.reason ?? 'OTHER';
+        if (!read(first)) {
+          const why = first.reason === MISSED_REASON ? 'NO_PUNCH' : (first.reason ?? 'OTHER');
           reasons[why] = (reasons[why] ?? 0) + 1;
         } else {
           sectionsRead++;
@@ -1133,7 +1153,7 @@ export class EventStore {
     const rows = this.#db
       .prepare(
         `SELECT c.id, c.number, c.day, c.lap, coalesce(c.received_at, c.created_at) AS received_at,
-                c.card_profile, s.section, s.value, s.reason, s.superseded_by,
+                c.card_profile, s.section, s.value, s.source, s.reason, s.superseded_by,
                 (SELECT f.source FROM score_version f WHERE f.card_id = c.id
                   ORDER BY f.rowid LIMIT 1) AS first_source
            FROM card c JOIN score_version s ON s.card_id = c.id
@@ -1148,6 +1168,7 @@ export class EventStore {
       card_profile: string | null;
       section: number;
       value: number | null;
+      source: ScoreSource;
       reason: string | null;
       superseded_by: string | null;
       first_source: ScoreSource;
@@ -1161,18 +1182,27 @@ export class EventStore {
         edited: boolean;
         unread: boolean;
         discarded: boolean;
+        asScanned: boolean;
       }
     >();
     for (const r of rows) {
       let c = byCard.get(r.id);
       if (!c) {
-        c = { first: r, scores: [], edited: false, unread: true, discarded: true };
+        c = {
+          first: r,
+          scores: [],
+          edited: false,
+          unread: true,
+          discarded: true,
+          asScanned: true,
+        };
         byCard.set(r.id, c);
       }
       if (r.superseded_by === null) {
         c.scores[r.section - 1] = r.value;
         if (r.value !== null || r.reason !== UNREAD_REASON) c.unread = false;
         if (r.value !== null || r.reason !== DISCARDED_REASON) c.discarded = false;
+        if (r.source !== 'scan') c.asScanned = false;
       } else c.edited = true;
     }
     const classes = this.#classes();
@@ -1183,7 +1213,7 @@ export class EventStore {
     };
     // A card discarded to be scanned again (#228) isn't in.
     const kept = [...byCard.values()].filter((c) => !c.discarded);
-    return kept.map(({ first, scores, edited, unread }) => ({
+    return kept.map(({ first, scores, edited, unread, asScanned }) => ({
       ...(!counted(first.number, first.day, first.lap) && { notCounted: true as const }),
       number: first.number,
       day: first.day,
@@ -1194,6 +1224,7 @@ export class EventStore {
       edited,
       ...(first.card_profile !== null && { cardProfile: first.card_profile }),
       ...(unread && { unread: true as const }),
+      ...(asScanned && { asScanned: true as const }),
     }));
   }
 
@@ -1249,6 +1280,50 @@ export class EventStore {
         this.#supersede(cardId, c.section, c.id, null, 'review', DISCARDED_REASON);
       }
       this.#audit('card.discard', `rider ${number} day ${day} lap ${lap}`, {
+        scores: current.map((c) => c.value),
+        reasons: current.map((c) => c.reason),
+        imagePath: photo.image_path,
+      });
+    });
+  }
+
+  /**
+   * Undo a card the scan desk saved (#292): as discardCard, but for a card still exactly as the
+   * desk saved it (every score from the scan, decided or not). Every section gets a new, discarded
+   * version, so the history keeps the save and the undo, and the audit log records `card.undo`.
+   * The card is then not in: the desk can scan it again, or it can be typed. Throws if it has been
+   * changed since on another screen.
+   */
+  undoScan(number: number, day: number, lap: number): void {
+    this.#assertOpen();
+    const cardId = this.#liveCardId(number, day, lap);
+    const current = this.#db
+      .prepare(
+        `SELECT id, section, value, source, reason FROM score_version
+          WHERE card_id = ? AND superseded_by IS NULL ORDER BY section`,
+      )
+      .all(cardId) as {
+      id: string;
+      section: number;
+      value: number | null;
+      source: ScoreSource;
+      reason: string | null;
+    }[];
+    if (current.length === 0 || !current.every((c) => c.source === 'scan')) {
+      throw new StoreError(
+        'STORE_NOT_AS_SCANNED',
+        `The card for rider ${number}, day ${day} lap ${lap} was changed after the scan desk saved it, so it can't be undone. Change it on Manual entry.`,
+        { key: 'errors.STORE_NOT_AS_SCANNED', values: { number, day, lap } },
+      );
+    }
+    const photo = this.#db.prepare('SELECT image_path FROM card WHERE id = ?').get(cardId) as {
+      image_path: string | null;
+    };
+    this.#tx(() => {
+      for (const c of current) {
+        this.#supersede(cardId, c.section, c.id, null, 'scan', DISCARDED_REASON);
+      }
+      this.#audit('card.undo', `rider ${number} day ${day} lap ${lap}`, {
         scores: current.map((c) => c.value),
         reasons: current.map((c) => c.reason),
         imagePath: photo.image_path,
@@ -1337,6 +1412,7 @@ export class EventStore {
         source: card.source,
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
         ...(card.shadow === true && { shadow: true }),
+        ...(missedOf(card.reasons).length > 0 && { missed: missedOf(card.reasons) }),
       });
     });
   }

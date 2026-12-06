@@ -45,6 +45,7 @@ import { CameraSetupStatus } from '../camera/CameraSetup';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
+import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
 import { LastCard, type Last } from './LastCard';
 import { ReadingBox, riderName, type Shown } from './ReadingBox';
 import { DeskStats } from './DeskStats';
@@ -66,6 +67,9 @@ import {
   identityProblem,
   LIFT_FRAMES,
   matState,
+  missedSections,
+  scoredMissed,
+  sectionList,
   nextLap,
   notReadSays,
   SettleWatch,
@@ -107,6 +111,18 @@ interface Still {
   readonly frame: RgbaImage;
   readonly canvas: HTMLCanvasElement;
   readonly image: string;
+}
+
+/** Whether a key goes into a box being typed in (a switch or a radio button isn't one). */
+function typingIn(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
+    return true;
+  }
+  return (
+    target instanceof HTMLInputElement &&
+    !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color'].includes(target.type)
+  );
 }
 
 /** A card the desk couldn't read and whose label didn't read: offered to the Review queue (#207). */
@@ -273,6 +289,9 @@ export function ScanDesk({
     shownRef.current = shown;
   }, [shown]);
   const [last, setLast] = useState<Last | null>(null);
+  // The desk's recent actions change outside React (deskUndo): count them to show Undo afresh.
+  const [, setActions] = useState(0);
+  const undoing = useRef(false);
   const [error, setError] = useState<AppError | null>(null);
   const [sound, setSound] = useState(() => remembered(SOUND_KEY, true));
   const [showStats, setShowStats] = useState(() => remembered(STATS_KEY, false));
@@ -369,10 +388,15 @@ export function ScanDesk({
   }, [source, cam.rotation]);
 
   const save = useCallback(
-    async (s: Shown) => {
+    /** Save the card; `missed`: the empty sections the desk chose to score as missed (#291). */
+    async (s: Shown, missed: readonly number[] = []) => {
       if (s.verdict.kind === 'problem' || saving.current) return;
+      if (missed.length > 0 && s.verdict.kind !== 'review') return;
       saving.current = true;
-      const v = s.verdict;
+      const v =
+        s.verdict.kind === 'review' && missed.length > 0
+          ? { ...s.verdict, ...scoredMissed(s.verdict, missed) }
+          : s.verdict;
       let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
       try {
         const image = s.image ? new Uint8Array(await s.image.arrayBuffer()) : new Uint8Array();
@@ -403,10 +427,28 @@ export function ScanDesk({
       // With more than one card type, say which this card was read as.
       const readAs = r.value.cardTypes.length > 1 ? s.type.profile.name : null;
       const shadow = s.shadow === true;
+      // Noted for Undo (#292): what the desk did, and the reading it chose for.
+      noteAction(event.folder, {
+        number: s.id.number,
+        day: s.id.day,
+        lap: s.id.lap,
+        action: missed.length > 0 ? 'missed' : undecided ? 'review' : 'saved',
+        at: Date.now(),
+        ...(missed.length > 0 && { missed }),
+        ...(s.verdict.kind === 'review' && { shown: s }),
+      });
+      setActions((n) => n + 1);
       setLast(
         undecided
           ? { kind: 'review', ...who, count: undecided, readAs, shadow }
-          : { kind: 'saved', ...who, scores: v.scores.join(' '), readAs, shadow },
+          : {
+              kind: 'saved',
+              ...who,
+              scores: v.scores.join(' '),
+              readAs,
+              shadow,
+              ...(missed.length > 0 && { missed }),
+            },
       );
       beep(undecided === 0);
       setShown(null);
@@ -415,7 +457,7 @@ export function ScanDesk({
       waitingForLift.current = true;
       say(i18next.t('scan.lift'));
     },
-    [say],
+    [say, event.folder],
   );
 
   /**
@@ -590,7 +632,15 @@ export function ScanDesk({
           if (v.kind === 'save') void save(withImage);
           else {
             setShown(withImage);
-            say(i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook'));
+            const missed = missedSections(v);
+            say(
+              missed.length > 0
+                ? i18next.t('scan.missedAsk', {
+                    count: missed.length,
+                    sections: sectionList(missed),
+                  })
+                : i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook'),
+            );
           }
         },
         'image/jpeg',
@@ -721,11 +771,24 @@ export function ScanDesk({
         return;
       }
       if (!shown || shown.verdict.kind !== 'review') return;
-      if (e.key === 'Enter' && (e.target as HTMLElement | null)?.tagName !== 'INPUT') {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (e.key === 'Enter' && tag !== 'INPUT') {
         e.preventDefault();
         void save(shown);
       } else if (e.key === 'Escape') {
         readAgain(shown);
+      } else if (
+        // "5" scores the empty sections as missed (#291), never while typing a rider.
+        e.key === '5' &&
+        !typingIn(e.target) &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey
+      ) {
+        const missed = missedSections(shown.verdict);
+        if (missed.length === 0) return;
+        e.preventDefault();
+        void save(shown, missed);
       }
     };
     window.addEventListener('keydown', keys);
@@ -783,7 +846,11 @@ export function ScanDesk({
     return () => window.removeEventListener('keydown', keys);
   }, [corners, source, still, markCorners]);
 
-  function startPractice(unclear: boolean, byCorners = false) {
+  /**
+   * Draw a practice card: every row clear; section 3 with two holes (unclear); or sections 6
+   * and 7 with no punch (empty, #291).
+   */
+  function startPractice(kind: 'clear' | 'unclear' | 'empty', byCorners = false) {
     const d = deskRef.current;
     // The first rider still owed a card on day 1, so practice cards go round the riders.
     // (Only automated tests draw practice cards, #232: they import riders first.)
@@ -802,7 +869,8 @@ export function ScanDesk({
     const punches = Array.from({ length: sections }, (_, i) => [
       values[(i * 7 + lap) % values.length] ?? 0,
     ]);
-    if (unclear && punches[2]) punches[2] = [values[0] ?? 0, values[1] ?? 1];
+    if (kind === 'unclear' && punches[2]) punches[2] = [values[0] ?? 0, values[1] ?? 1];
+    if (kind === 'empty') for (const i of [5, 6]) if (punches[i]) punches[i] = [];
     // Drawn as the event's default card type, when it has a black column as the drawn card does.
     const first = types?.[0];
     const frame = syntheticCard(
@@ -845,6 +913,72 @@ export function ScanDesk({
     setPracticeFrame(null);
     setStill(null);
   }
+
+  /** What Undo offers now (#292): the desk's newest action, if its card is still as saved. */
+  const undo = desk ? undoOffer(deskActions(event.folder), desk.cards, Date.now()) : null;
+
+  /**
+   * Undo the desk's newest action (#292): the card is taken out, kept in its history. A card
+   * sent to review or scored as missed comes back as the reading, to choose again.
+   */
+  async function undoLast() {
+    const offer = deskRef.current
+      ? undoOffer(deskActions(event.folder), deskRef.current.cards, Date.now())
+      : null;
+    if (offer?.kind !== 'undo' || undoing.current) return;
+    const { number, day, lap, shown: again } = offer.entry;
+    undoing.current = true;
+    let r: Awaited<ReturnType<typeof window.tscore.undoScan>>;
+    try {
+      r = await window.tscore.undoScan({ number, day, lap });
+    } finally {
+      undoing.current = false;
+    }
+    if (!r.ok) {
+      setError(r.error);
+      beep(false);
+      setActions((n) => n + 1);
+      return;
+    }
+    dropNewest(event.folder);
+    setActions((n) => n + 1);
+    setDesk(r.value);
+    if (again && !shownRef.current) {
+      // Back to the reading, as before the choice.
+      setShown(again);
+      setLast({ kind: 'note', text: t('scan.undoneChoose', { number, lap }) });
+      waitingForLift.current = true;
+      liftRun.current = 0;
+      setPhase('read');
+      const missed = missedSections(again.verdict);
+      say(
+        missed.length > 0
+          ? t('scan.missedAsk', { count: missed.length, sections: sectionList(missed) })
+          : t(
+              again.verdict.kind === 'review' && again.verdict.confirm
+                ? 'scan.confirm'
+                : 'scan.needsLook',
+            ),
+      );
+    } else {
+      setLast({ kind: 'note', text: t('scan.undone', { number, lap }) });
+    }
+  }
+  const undoRef = useRef(undoLast);
+  undoRef.current = undoLast;
+
+  // Ctrl+Z undoes the desk's newest action (#292), unless typing in a box (its own undo).
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey && !e.altKey && !e.shiftKey) {
+        if (typingIn(e.target)) return;
+        e.preventDefault();
+        void undoRef.current();
+      }
+    };
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  }, []);
 
   /** Read a card shown again: the person didn't take the reading as it was. */
   function readAgain(s: Shown) {
@@ -926,14 +1060,17 @@ export function ScanDesk({
         {source?.kind === 'camera' && <CameraRotate cam={cam} />}
         {PRACTICE && (
           <>
-            <Button variant="default" onClick={() => startPractice(false)}>
+            <Button variant="default" onClick={() => startPractice('clear')}>
               {t('scan.practice')}
             </Button>
-            <Button variant="default" onClick={() => startPractice(true)}>
+            <Button variant="default" onClick={() => startPractice('unclear')}>
               {t('scan.practiceUnclear')}
             </Button>
+            <Button variant="default" onClick={() => startPractice('empty')}>
+              {t('scan.practiceEmpty')}
+            </Button>
             {corners && (
-              <Button variant="default" onClick={() => startPractice(false, true)}>
+              <Button variant="default" onClick={() => startPractice('clear', true)}>
                 {t('scan.practiceCorners')}
               </Button>
             )}
@@ -1085,6 +1222,7 @@ export function ScanDesk({
               desk={desk}
               manyTypes={manyTypes}
               onSave={() => void save(shown)}
+              onScoreMissed={(missed) => void save(shown, missed)}
               onReadAgain={() => readAgain(shown)}
               onReplace={(scores) => void replaceSaved(shown, scores)}
               {...(onManualEntry && {
@@ -1098,7 +1236,15 @@ export function ScanDesk({
               })}
             />
           )}
-          {last && <LastCard last={last} event={event} />}
+          {(last || undo) && (
+            <LastCard
+              last={last}
+              event={event}
+              undo={undo}
+              oneDay={(desk?.days.length ?? 1) <= 1}
+              onUndo={() => void undoLast()}
+            />
+          )}
           {showStats && desk && <DeskStats desk={desk} />}
           {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
           {unknownCard && onSetUpCard && (

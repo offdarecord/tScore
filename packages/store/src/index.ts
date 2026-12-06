@@ -24,6 +24,7 @@ export {
   type ScoreVersion,
   type StoreContext,
   UNREAD_REASON,
+  MISSED_REASON,
 } from './event-store.js';
 export {
   StoreError,

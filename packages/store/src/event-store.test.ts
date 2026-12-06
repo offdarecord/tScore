@@ -4,7 +4,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { computeResults, DEFAULT_SCORING, type EntryInput, type EventInput } from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NewerFileError, SetupError, StoreError } from './errors.js';
-import { DISCARDED_REASON, EVENT_FILE, EventStore, UNREAD_REASON } from './event-store.js';
+import {
+  DISCARDED_REASON,
+  EVENT_FILE,
+  EventStore,
+  MISSED_REASON,
+  UNREAD_REASON,
+} from './event-store.js';
 import { SCHEMA_VERSION } from './migrations.js';
 import { SETUP, tempFolder, testContext } from './test-support.js';
 
@@ -365,6 +371,101 @@ describe('cards and scores', () => {
       sectionsChanged: 1,
       shadowed: 1,
     });
+  });
+
+  it('records sections the desk scored as missed (#291), and counts them as not read', () => {
+    const store = withRider();
+    store.addEntry(rider(2));
+    // At the scan desk: sections 2 and 3 had no punch, and the desk scored them as missed.
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, 5, 5, 1],
+      source: 'scan',
+      reasons: [null, MISSED_REASON, MISSED_REASON, null],
+    });
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'card.record',
+      detail: { scores: [0, 5, 5, 1], missed: [2, 3] },
+    });
+    expect(store.scoreHistory(1, 1, 1, 2)).toMatchObject([{ value: 5, reason: MISSED_REASON }]);
+    // In the Review queue: section 4 had no punch, scored as missed there.
+    store.recordCard({
+      number: 2,
+      day: 1,
+      lap: 1,
+      scores: [0, 0, 0, null],
+      source: 'scan',
+      reasons: [null, null, null, 'NO_PUNCH'],
+    });
+    store.correctScore({
+      number: 2,
+      day: 1,
+      lap: 1,
+      section: 4,
+      value: 5,
+      source: 'review',
+      reason: MISSED_REASON,
+    });
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'score.correct',
+      detail: { from: null, to: 5, reason: MISSED_REASON },
+    });
+    expect(store.reviewCards()).toEqual([]);
+    // Neither card read by itself: the reader found no punch in those sections.
+    expect(store.scanStats()).toMatchObject({
+      scanned: 2,
+      unaided: 0,
+      reasons: { NO_PUNCH: 3 },
+      sectionsRead: 5,
+    });
+  });
+
+  it('undoes a card as the scan desk saved it, keeping both in the history (#292)', () => {
+    const store = withRider();
+    store.addEntry(rider(2));
+    store.addEntry(rider(3));
+    const scan = { day: 1, lap: 1, source: 'scan' as const, imagePath: 'cards/a.jpg' };
+    // Saved by itself; sent to review; and with sections scored as missed (#291).
+    store.recordCard({ ...scan, number: 1, scores: [0, 1, 0, 0] });
+    store.recordCard({
+      ...scan,
+      number: 2,
+      scores: [0, null, 0, 0],
+      reasons: [null, 'LOW_CONF', null, null],
+    });
+    store.recordCard({
+      ...scan,
+      number: 3,
+      scores: [0, 5, 0, 0],
+      reasons: [null, MISSED_REASON, null, null],
+    });
+    expect(store.cardLog().every((c) => c.asScanned)).toBe(true);
+
+    for (const n of [3, 2, 1]) store.undoScan(n, 1, 1);
+    expect(store.cardLog()).toEqual([]);
+    expect(store.reviewCards()).toEqual([]);
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'card.undo',
+      subject: 'rider 1 day 1 lap 1',
+      detail: { scores: [0, 1, 0, 0], imagePath: 'cards/a.jpg' },
+    });
+    expect(store.scoreHistory(1, 1, 1, 2).map((v) => v.value)).toEqual([1, null]);
+    // Undone twice: there's nothing to undo.
+    expect(code(() => store.undoScan(1, 1, 1))).toBe('STORE_NO_CARD');
+
+    // Scanned again: in as usual, no "already in", and it can be undone again.
+    store.recordCard({ ...scan, number: 1, scores: [0, 2, 0, 0] });
+    expect(store.cardLog()).toMatchObject([{ number: 1, scores: [0, 2, 0, 0], asScanned: true }]);
+    expect(store.auditLog().at(-1)).toMatchObject({ kind: 'card.rescan' });
+
+    // Changed since on another screen: not undone.
+    store.correctScore({ number: 1, day: 1, lap: 1, section: 2, value: 3, source: 'amend' });
+    expect(store.cardLog()[0]?.asScanned).toBeUndefined();
+    expect(code(() => store.undoScan(1, 1, 1))).toBe('STORE_NOT_AS_SCANNED');
+    store.recordCard({ number: 2, day: 1, lap: 1, scores: [1, 1, 1, 1], source: 'manual' });
+    expect(code(() => store.undoScan(2, 1, 1))).toBe('STORE_NOT_AS_SCANNED');
   });
 
   it('does nothing when a correction does not change the score', () => {

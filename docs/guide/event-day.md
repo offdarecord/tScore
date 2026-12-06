@@ -30,6 +30,20 @@ saved**). Holes in the shadow can read less surely, so even out the light before
    **A card that needs a look** (a missed hole, two holes in a row, or a torn one) gets a low
    beep. Press **Enter** to send it to the Review queue with its photo, or **Esc** to read it
    again (for example after straightening it).
+   **A card whose only unread sections have no punch at all** (usually a missed section) also
+   offers **Score sections 6 and 7 as missed: 5**, in amber, or press **5**. The empty sections
+   show **5?** in amber until you choose. tScore never scores a miss by itself: choosing it saves
+   the card with 5 in those sections, the audit log records each as missed at the scan desk, and
+   the grey box says **S6, S7 missed (5)** with an amber edge until the next card. If any section
+   is unclear (a faint mark, two punches), only Enter and Esc are offered.
+   **Undo (Ctrl+Z)**, in the grey box, takes back the desk's last action, and says exactly what
+   it will undo, for example **Undo: rider 12, lap 1 saved 14:32**. A saved card is taken out, as
+   if it was never scanned: scan it again or enter it by hand. A card sent to the Review queue
+   comes back out, and one with sections scored as missed loses its 5s; both come back as the
+   reading, to choose again. Press it again to step back through the desk's last 10 actions (in
+   the last 10 minutes). Nothing is deleted: the card's history and the audit log keep both the
+   save and the undo. Undo stops at a card changed since on another screen (Manual entry, the
+   Review queue, a correction): change that one on Manual entry.
 5. Lift the card off, and put the next one on.
 
 A reading waiting for **Enter** can be shown as the **Row** of score boxes, the **Card** drawn as
@@ -164,7 +178,9 @@ The photo shows the card itself, straightened, with the sections to decide ringe
 and numbered. Click it to see it large; **Show the whole photo** there shows the camera's whole
 picture. (Cards scanned before tScore 0.9.0 show the whole photo.)
 A card that can't be read at all is quicker typed in: **Go to Manual entry**, at the bottom of
-the queue, takes you there. A card the scan desk couldn't read shows its photo and **Enter by
+the queue, takes you there. A card whose sections to decide all have no punch also offers
+**Score sections … as missed: 5**, the same choice as on the Scan desk.
+A card the scan desk couldn't read shows its photo and **Enter by
 hand**, which opens that card on Manual entry; saving its scores there clears it from the queue.
 
 A card that read badly (moved, curled, poorly lit, or read as the wrong card type) is often

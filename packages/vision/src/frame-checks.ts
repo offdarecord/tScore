@@ -7,8 +7,21 @@
  */
 import type { CardProfile } from '@tscore/core';
 import type { RgbaImage } from './image.js';
-import { findLabels, locateLabel, type FoundLabel, type LabelId } from './label.js';
-import { poseAt, poseSpan, type CardPose, type CardReading, type Point } from './reader.js';
+import {
+  findLabels,
+  locateLabel,
+  locateLabelFullSize,
+  type FoundLabel,
+  type LabelId,
+} from './label.js';
+import {
+  poseAt,
+  poseSpan,
+  type CardPose,
+  type CardReading,
+  type FrameBox,
+  type Point,
+} from './reader.js';
 
 /**
  * A card's edges around its grid when its card type doesn't say where its grid sits, in column
@@ -245,8 +258,12 @@ function acrossASide(pixels: readonly number[], w: number, h: number): boolean {
 
 /** What the frame around a card read says about it. */
 export type FrameCheck =
-  /** One card, and its label (if any) on it: `label` is the card's identity, or null for none. */
-  | { readonly ok: true; readonly label: LabelId | null }
+  /**
+   * One card, and its label (if any) on it: `label` is the card's identity, or null for none.
+   * `fullSize`: the label was only read from the camera's full-size picture (#299), or (false)
+   * that was tried and it wasn't.
+   */
+  | { readonly ok: true; readonly label: LabelId | null; readonly fullSize?: boolean }
   /**
    * More than one card in view, more than one label, or the label not on the card read: refuse,
    * and say "One card at a time".
@@ -262,16 +279,25 @@ export function checkFrame(
   frame: RgbaImage,
   card: CardReading,
   type?: Pick<CardProfile, 'card' | 'grid'>,
+  /** The camera's full-size picture, cut to a box in `frame` (#206), to look for a label in. */
+  fullResolution?: (box: FrameBox) => RgbaImage | null,
 ): FrameCheck {
   const outline = cardOutline(card.pose, type);
   if (otherCardInView(frame, outline, card.pose)) return { ok: false, reason: 'MANY_CARDS' };
   const labels: FoundLabel[] = findLabels(frame);
   if (labels.length > 1) return { ok: false, reason: 'MANY_LABELS' };
   // The whole frame can miss a small label the card's own header shows clearly.
-  const label = labels[0] ?? locateLabel(frame, card.pose);
-  if (!label) return { ok: true, label: null };
+  let label = labels[0] ?? locateLabel(frame, card.pose);
+  // …and the reading frame one the full-size picture shows clearly (#299).
+  let fullSize: boolean | undefined;
+  if (!label && fullResolution) {
+    label = locateLabelFullSize(frame, card.pose, fullResolution).found;
+    fullSize = !!label;
+  }
+  const more = fullSize === undefined ? {} : { fullSize };
+  if (!label) return { ok: true, label: null, ...more };
   // Its corners inside the card, with a little room for the grid not being placed exactly.
   const room = grown(outline, 0.3 * card.pose.width);
   if (!label.corners.every((c) => inside(c, room))) return { ok: false, reason: 'LABEL_OFF_CARD' };
-  return { ok: true, label: label.id };
+  return { ok: true, label: label.id, ...more };
 }

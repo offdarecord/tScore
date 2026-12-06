@@ -1,9 +1,10 @@
 name: Website
 
 # The project website on GitHub Pages (https://offdarecord.github.io/tScore/): site/ plus the
-# README pictures and banner, built by scripts/build-site.mjs. Runs when they change and after
-# each release. Needs Settings → Pages → Source: GitHub Actions; until then the deploy job fails
-# harmlessly and nothing is published.
+# README pictures and banner, built by scripts/build-site.mjs. Runs when they change, from main
+# only. Not on a release: the page looks up the latest release in the visitor's browser
+# (site/download.js), so a release changes nothing here, and the github-pages environment only
+# accepts deploys from main, not a release's tag. Needs Settings → Pages → Source: GitHub Actions.
 on:
   push:
     branches: [main]
@@ -13,8 +14,6 @@ on:
       - assets/tscore-banner.jpg
       - scripts/build-site.mjs
       - .github/workflows/pages.yml
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:

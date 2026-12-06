@@ -1970,7 +1970,9 @@
       "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute, and tunes the camera for reading cards.",
       "check": "Check this camera",
       "checkAgain": "Check again",
-      "notNow": "Not now"
+      "notNow": "Not now",
+      "dismiss": "Dismiss",
+      "dismissTip": "Hide until this camera is checked again"
     },
     "sheet": {
       "title": "tScore test card",

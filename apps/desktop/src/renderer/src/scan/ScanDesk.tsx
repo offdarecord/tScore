@@ -1025,6 +1025,7 @@ export function ScanDesk({
       {source?.kind === 'camera' && (
         <CameraSetupStatus
           cameraKey={cam.key}
+          cameraName={cameras.find((c) => c.deviceId === source.deviceId)?.label ?? ''}
           tuned={cam.tuned}
           {...(onCameraSetup && { onCheck: () => onCameraSetup(source.deviceId) })}
         />

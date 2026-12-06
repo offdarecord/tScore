@@ -37,6 +37,11 @@ export interface CameraSetupRecord {
   readonly settings: TunedSettings;
   /** What the blank card step found wrong (its problems' kinds), to say why it didn't pass. */
   readonly problems?: readonly string[];
+  /**
+   * The desk was told to stop showing this check's result (#297): the check's time (`at`) when
+   * it was, so a new check, which has a new time, shows again.
+   */
+  readonly dismissed?: string;
   /** What the blank card showed with those settings (#275's measures), for the record. */
   readonly measures?: {
     readonly columnPaper: number | null;
@@ -134,6 +139,40 @@ export function deleteSetup(store: Store, key: string): void {
     store.setItem(SETUP_KEY, JSON.stringify(rest));
   } catch {
     // Storage unavailable: nothing was kept.
+  }
+}
+
+/** Stop the desk showing this camera's check result, until it is checked again (#297). */
+export function dismissSetup(store: Store, key: string): void {
+  const record = loadSetup(store, key);
+  if (record) saveSetup(store, key, { ...record, dismissed: record.at });
+}
+
+/** The desk was told to stop showing this check's result, and it hasn't been checked since. */
+export function isDismissed(record: CameraSetupRecord): boolean {
+  return record.dismissed === record.at;
+}
+
+/** Where the cameras the desk was told "Not now" for are kept (#297). */
+export const NOT_NOW_KEY = 'tscore.camera.setupNotNow';
+
+/** The cameras the desk was told "Not now" for, by key. */
+export function notNowCameras(store: Store): readonly string[] {
+  try {
+    const parsed: unknown = JSON.parse(store.getItem(NOT_NOW_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** "Not now" for checking this camera: remembered until it is checked (#297). */
+export function saveNotNow(store: Store, key: string): void {
+  try {
+    const all = notNowCameras(store);
+    if (!all.includes(key)) store.setItem(NOT_NOW_KEY, JSON.stringify([...all, key]));
+  } catch {
+    // Storage unavailable: asked again next time.
   }
 }
 

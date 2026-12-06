@@ -89,6 +89,7 @@ export const IPC = {
   cardImage: 'scan:image',
   decideScores: 'scan:decide',
   discardCard: 'scan:discard',
+  undoScan: 'scan:undo',
   addPenalty: 'penalties:add',
   removePenalty: 'penalties:remove',
   results: 'results:view',
@@ -709,6 +710,8 @@ export interface CardRow {
   readonly cardType?: string;
   /** A card the scan desk couldn't read (#207): in, with no score entered yet. */
   readonly unread?: true;
+  /** Every score is as the scan desk last saved it, so its Undo may take it back (#292). */
+  readonly asScanned?: true;
   /** For a lap cancelled when the event was shortened (#164): kept, not counted. */
   readonly notCounted?: true;
 }
@@ -1066,6 +1069,8 @@ export interface TscoreApi {
    * set aside (kept as history, audited), its photo stays. The queue as it is now.
    */
   discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
+  /** Undo a card the scan desk saved, still as it saved it (#292). */
+  undoScan(card: CardKey): Promise<Outcome<CardDesk>>;
   removePenalty(id: string): Promise<Outcome<CardDesk>>;
   results(): Promise<Outcome<ResultsView>>;
   /** Shows the open dialog for a Test trial answer key, then checks the event against it. */

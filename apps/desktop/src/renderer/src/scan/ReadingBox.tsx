@@ -12,10 +12,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CardPreview } from '../cards/CardPreview';
 import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
-import { AlreadySaved } from './AlreadySaved';
+import { AlreadySaved, WarningIcon } from './AlreadySaved';
 import { savedCard } from './savedAgain';
 import type { DeskReader } from './deskCardTypes';
-import type { Identity, Verdict } from './scanLogic';
+import { missedSections, sectionList, type Identity, type Verdict } from './scanLogic';
+
+/** A section the desk may score as missed (#291): amber, "you decide", not red "can't tell". */
+const MISSED_RING = '#e67700';
+const MISSED_TEXT = 'light-dark(#8a4b00, #ffd43b)';
 
 /** A card read at the Scan desk, shown for a person to look at. */
 export interface Shown {
@@ -70,6 +74,7 @@ export function ReadingBox({
   desk,
   manyTypes,
   onSave,
+  onScoreMissed,
   onReadAgain,
   onReplace,
   onManualEntry,
@@ -79,6 +84,8 @@ export function ReadingBox({
   /** The event accepts more than one card type: say which this card was read as. */
   manyTypes: boolean;
   onSave: () => void;
+  /** Save the card with these empty sections scored as missed, 5 (#291). */
+  onScoreMissed?: (sections: number[]) => void;
   onReadAgain: () => void;
   /** Replace the saved card's scores with this reading's (#235). */
   onReplace: (scores: number[]) => void;
@@ -108,6 +115,9 @@ export function ReadingBox({
   const rider = desk?.riders.find((r) => r.number === shown.id.number);
   // Only the sections this rider rides on this day (#234).
   const rows = shown.card.rows.slice(0, rider?.rides[shown.id.day]?.sections ?? 0);
+  // Every unread row is empty: the desk may score them as missed (#291).
+  const missed = onScoreMissed ? missedSections(shown.verdict) : [];
+  const isMissed = (section: number) => missed.includes(section);
   const scoreValues =
     desk?.cardTypes.find((c) => c.id === shown.type.profile.id)?.scoreValues ??
     desk?.scoreValues ??
@@ -132,6 +142,17 @@ export function ReadingBox({
           <Button onClick={onSave}>
             {shown.verdict.confirm ? t('scan.saveReading') : t('scan.sendToReview')}
           </Button>
+          {missed.length > 0 && (
+            <Button
+              color="yellow.5"
+              c="black"
+              leftSection={<WarningIcon />}
+              aria-keyshortcuts="5"
+              onClick={() => onScoreMissed?.(missed)}
+            >
+              {t('scan.scoreMissed', { count: missed.length, sections: sectionList(missed) })}
+            </Button>
+          )}
           <Button variant="default" onClick={onReadAgain}>
             {t('scan.readAgain')}
           </Button>
@@ -165,25 +186,34 @@ export function ReadingBox({
                 style={{
                   borderRadius: 6,
                   border: '2px solid',
-                  borderColor: r.flag ? '#c92a2a' : 'var(--mantine-color-default-border)',
-                  color: r.flag ? '#a51111' : undefined,
+                  borderColor: isMissed(r.section)
+                    ? MISSED_RING
+                    : r.flag
+                      ? '#c92a2a'
+                      : 'var(--mantine-color-default-border)',
+                  color: isMissed(r.section) ? MISSED_TEXT : r.flag ? '#a51111' : undefined,
                 }}
-                title={r.flag ?? ''}
+                title={isMissed(r.section) ? t('scan.missedRow') : (r.flag ?? '')}
               >
-                {r.value ?? '?'}
+                {isMissed(r.section) ? '5?' : (r.value ?? '?')}
               </Text>
             ))}
           </Group>
         )}
         {view === 'card' && (
-          <VisuallyHidden>{rows.map((r) => r.value ?? '?').join(' ')}</VisuallyHidden>
+          <VisuallyHidden>
+            {rows.map((r) => (isMissed(r.section) ? '5?' : (r.value ?? '?'))).join(' ')}
+          </VisuallyHidden>
         )}
         {view !== 'row' && (
           <CardPreview
             rows={rows.length}
             sections={rows.length}
-            tokens={rows.map((r) => (r.flag || r.value === null ? '?' : String(r.value)))}
+            tokens={rows.map((r) =>
+              isMissed(r.section) ? '5?' : r.flag || r.value === null ? '?' : String(r.value),
+            )}
             scores={rows.map((r) => (r.flag ? null : r.value))}
+            {...(missed.length > 0 && { undecided: rows.map((r) => isMissed(r.section)) })}
             scoreValues={scoreValues}
             active={false}
             total={

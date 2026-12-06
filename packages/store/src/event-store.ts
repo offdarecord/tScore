@@ -90,6 +90,18 @@ export const UNREAD_REASON = 'UNREAD';
  */
 export const DISCARDED_REASON = 'DISCARDED';
 
+/**
+ * The reason on a section the reader found no punch in, that a person chose to score as missed:
+ * 5, as a missed section scores (MoMS 15.12.3; #291). tScore never scores a miss by itself
+ * (decision 21): this is recorded only when the desk or the Review queue chose it.
+ */
+export const MISSED_REASON = 'MISSED';
+
+/** The sections of a card scored as missed (#291), from its reasons. */
+function missedOf(reasons: readonly (string | null)[] | undefined): number[] {
+  return (reasons ?? []).flatMap((r, i) => (r === MISSED_REASON ? [i + 1] : []));
+}
+
 export interface RecordCard {
   readonly number: number;
   readonly day: number;
@@ -914,6 +926,7 @@ export class EventStore {
         ...(receivedAt !== now && { receivedAt }),
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
         ...(card.shadow === true && { shadow: true }),
+        ...(missedOf(card.reasons).length > 0 && { missed: missedOf(card.reasons) }),
       });
     });
     return cardId;
@@ -1094,10 +1107,12 @@ export class EventStore {
         notRead++;
         continue;
       }
-      if (firsts.every((f) => f.value !== null)) unaided++;
+      // A section scored as missed at the desk (#291) wasn't read: the reader found no punch.
+      const read = (f: (typeof rows)[number]) => f.value !== null && f.reason !== MISSED_REASON;
+      if (firsts.every(read)) unaided++;
       for (const { first, current } of sections) {
-        if (first.value === null) {
-          const why = first.reason ?? 'OTHER';
+        if (!read(first)) {
+          const why = first.reason === MISSED_REASON ? 'NO_PUNCH' : (first.reason ?? 'OTHER');
           reasons[why] = (reasons[why] ?? 0) + 1;
         } else {
           sectionsRead++;
@@ -1337,6 +1352,7 @@ export class EventStore {
         source: card.source,
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
         ...(card.shadow === true && { shadow: true }),
+        ...(missedOf(card.reasons).length > 0 && { missed: missedOf(card.reasons) }),
       });
     });
   }

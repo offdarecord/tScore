@@ -43,6 +43,7 @@ import {
   SetupError,
   StoreError,
   UNREAD_REASON,
+  MISSED_REASON,
   UnreadCards,
   unreadReadingOf,
   type EventStore,
@@ -92,6 +93,7 @@ import type {
   SaveCard,
   ShortenChoice,
 } from '../shared/ipc';
+import { MISSED_SCORE } from '../shared/ipc';
 import { backUp, backupStatus, beforeClose, setBackupPhotos, setSecondPlace } from './backups';
 import { preEventCheck } from './check';
 import { testTrialPassed } from './welcome';
@@ -1037,6 +1039,13 @@ export const eventHandlers = {
       }
       const words = (xs: unknown) =>
         Array.isArray(xs) ? xs.map((x) => (typeof x === 'string' ? x.slice(0, 20) : null)) : [];
+      // A section scored as missed (#291) is scored 5, never anything else.
+      const missed = words(scan.reasons).flatMap((r, i) => (r === MISSED_REASON ? [i + 1] : []));
+      if (missed.some((section) => scan.scores[section - 1] !== MISSED_SCORE)) {
+        throw new StoreError('APP_BAD_REQUEST', 'That scan is incomplete.', {
+          key: 'errors.APP_BAD_REQUEST_17',
+        });
+      }
       const nums = (xs: unknown) =>
         Array.isArray(xs)
           ? xs.map((x) => (typeof x === 'number' && x >= 0 && x <= 1 ? x : null))
@@ -1079,6 +1088,7 @@ export const eventHandlers = {
         undecided,
         ...(rescan && { replaced: 'unread' }),
         ...(scan.shadow === true && { shadow: true }),
+        ...(missed.length > 0 && { missed }),
       });
       return cardDesk(store);
     });
@@ -1143,7 +1153,12 @@ export const eventHandlers = {
         !isWhole(d.day) ||
         !isWhole(d.lap) ||
         !Array.isArray(d.scores) ||
-        !d.scores.every((s) => isWhole(s?.section) && isWhole(s.value, 0))
+        !d.scores.every(
+          (s) =>
+            isWhole(s?.section) &&
+            isWhole(s.value, 0) &&
+            (s.missed === undefined || (s.missed === true && s.value === MISSED_SCORE)),
+        )
       ) {
         throw new StoreError('APP_BAD_REQUEST', 'Choose a score for each section.', {
           key: 'errors.APP_BAD_REQUEST_19',
@@ -1157,12 +1172,17 @@ export const eventHandlers = {
           section: s.section,
           value: s.value,
           source: 'review',
+          // Scored as missed (#291): recorded as such in the history and the audit log.
+          ...(s.missed === true && { reason: MISSED_REASON }),
         });
       }
       log.info('scan reviewed', {
         eventId: store.eventId,
         number: d.number,
         sections: d.scores.length,
+        ...(d.scores.some((s) => s.missed === true) && {
+          missed: d.scores.filter((s) => s.missed === true).map((s) => s.section),
+        }),
       });
       return reviewItems(store);
     });

@@ -2,6 +2,7 @@ import { Group, Paper, Text } from '@mantine/core';
 import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type { OpenEvent } from '../../../shared/ipc';
+import { AMBER_BORDER, WarningIcon } from './AlreadySaved';
 import { ReviewCountBadge, useReviewCount } from './ReviewCount';
 
 /** Whose card it was: number, name, the day (only on a multi-day event) and the lap. */
@@ -23,6 +24,8 @@ export type Last =
       readonly readAs: string | null;
       /** A shadow was seen on the card (#271). */
       readonly shadow?: boolean;
+      /** Empty sections the desk scored as missed, 5 (#291). */
+      readonly missed?: readonly number[];
     })
   | (LastWho & {
       readonly kind: 'review';
@@ -45,6 +48,8 @@ export type Last =
  */
 export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
   const { t } = useTranslation();
+  // A 5 added for a missed section (#291): a thin amber edge until the next card.
+  const missed = last.kind === 'saved' && last.missed && last.missed.length > 0;
   return (
     <Paper
       role="log"
@@ -54,6 +59,7 @@ export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
       bg="light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5))"
       style={{
         border: '1px solid light-dark(var(--mantine-color-gray-6), var(--mantine-color-dark-2))',
+        ...(missed && { borderLeft: `6px solid ${AMBER_BORDER}` }),
       }}
     >
       {last.kind === 'note' ? (
@@ -74,6 +80,16 @@ export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
             />
           </Text>
           <Text>{detail(last)}</Text>
+          {last.kind === 'saved' && last.missed && last.missed.length > 0 && (
+            <Group gap="xs" wrap="nowrap">
+              <WarningIcon />
+              <Text fw={700} c="light-dark(#8a4b00, #ffd43b)">
+                {t('scan.missedSaved', {
+                  sections: last.missed.map((n) => t('scan.sectionShort', { n })).join(', '),
+                })}
+              </Text>
+            </Group>
+          )}
           {'shadow' in last && last.shadow && (
             <Text fw={700} c="light-dark(#8a4b00, #ffd43b)">
               {t('scan.shadow')}

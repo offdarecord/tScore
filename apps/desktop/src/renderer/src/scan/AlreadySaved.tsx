@@ -6,12 +6,13 @@ import { changedSections, clearScores, readingScores } from './savedAgain';
 import type { Shown } from './ReadingBox';
 
 /** Amber: attention, not an error. Dark text on the light tint, light text on the dark one. */
-const AMBER_BORDER = 'light-dark(var(--mantine-color-yellow-8), var(--mantine-color-yellow-5))';
-const AMBER_TINT = 'light-dark(var(--mantine-color-yellow-0), rgba(250, 176, 5, 0.12))';
+export const AMBER_BORDER =
+  'light-dark(var(--mantine-color-yellow-8), var(--mantine-color-yellow-5))';
+export const AMBER_TINT = 'light-dark(var(--mantine-color-yellow-0), rgba(250, 176, 5, 0.12))';
 const CHANGED = 'light-dark(#a51111, #ffa8a8)';
 
 /** A warning triangle, drawn so it needs no icon set. */
-function WarningIcon() {
+export function WarningIcon() {
   return (
     <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
       <path d="M12 2 1 21h22L12 2z" fill="var(--mantine-color-yellow-5)" stroke="#5c3c00" />

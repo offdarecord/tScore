@@ -4,7 +4,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { computeResults, DEFAULT_SCORING, type EntryInput, type EventInput } from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NewerFileError, SetupError, StoreError } from './errors.js';
-import { DISCARDED_REASON, EVENT_FILE, EventStore, UNREAD_REASON } from './event-store.js';
+import {
+  DISCARDED_REASON,
+  EVENT_FILE,
+  EventStore,
+  MISSED_REASON,
+  UNREAD_REASON,
+} from './event-store.js';
 import { SCHEMA_VERSION } from './migrations.js';
 import { SETUP, tempFolder, testContext } from './test-support.js';
 
@@ -364,6 +370,55 @@ describe('cards and scores', () => {
       sectionsRead: 6,
       sectionsChanged: 1,
       shadowed: 1,
+    });
+  });
+
+  it('records sections the desk scored as missed (#291), and counts them as not read', () => {
+    const store = withRider();
+    store.addEntry(rider(2));
+    // At the scan desk: sections 2 and 3 had no punch, and the desk scored them as missed.
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, 5, 5, 1],
+      source: 'scan',
+      reasons: [null, MISSED_REASON, MISSED_REASON, null],
+    });
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'card.record',
+      detail: { scores: [0, 5, 5, 1], missed: [2, 3] },
+    });
+    expect(store.scoreHistory(1, 1, 1, 2)).toMatchObject([{ value: 5, reason: MISSED_REASON }]);
+    // In the Review queue: section 4 had no punch, scored as missed there.
+    store.recordCard({
+      number: 2,
+      day: 1,
+      lap: 1,
+      scores: [0, 0, 0, null],
+      source: 'scan',
+      reasons: [null, null, null, 'NO_PUNCH'],
+    });
+    store.correctScore({
+      number: 2,
+      day: 1,
+      lap: 1,
+      section: 4,
+      value: 5,
+      source: 'review',
+      reason: MISSED_REASON,
+    });
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'score.correct',
+      detail: { from: null, to: 5, reason: MISSED_REASON },
+    });
+    expect(store.reviewCards()).toEqual([]);
+    // Neither card read by itself: the reader found no punch in those sections.
+    expect(store.scanStats()).toMatchObject({
+      scanned: 2,
+      unaided: 0,
+      reasons: { NO_PUNCH: 3 },
+      sectionsRead: 5,
     });
   });
 

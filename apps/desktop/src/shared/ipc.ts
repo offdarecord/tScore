@@ -868,8 +868,16 @@ export interface DecideScores {
   readonly number: number;
   readonly day: number;
   readonly lap: number;
-  readonly scores: readonly { readonly section: number; readonly value: number }[];
+  readonly scores: readonly {
+    readonly section: number;
+    readonly value: number;
+    /** Scored as a missed section (#291): the value is MISSED_SCORE. */
+    readonly missed?: true;
+  }[];
 }
+
+/** What a missed section scores (MoMS 15.12.3): chosen by a person, never filled in (#291). */
+export const MISSED_SCORE = 5;
 
 export interface NewPenalty {
   readonly number: number;

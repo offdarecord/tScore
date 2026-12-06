@@ -13,7 +13,7 @@ import type {
   ReadResult,
   RgbaImage,
 } from '@tscore/vision';
-import type { CardRow, DeskRider } from '../../../shared/ipc';
+import { MISSED_SCORE, type CardRow, type DeskRider } from '../../../shared/ipc';
 
 /**
  * The card lying still this many frames running (about 0.75 s) before its readings are combined
@@ -390,6 +390,42 @@ export function verdict(
     confirm: clear && extraRows.length === 0,
   };
 }
+
+/**
+ * The sections the desk may score as missed (#291): every undecided section has no punch at
+ * all, and nothing else on the card is in doubt (no punch past the class's sections, no section
+ * the card has no row for). Empty when the choice isn't offered. tScore never scores a miss by
+ * itself (decision 21): this only says the desk may choose to.
+ */
+export function missedSections(v: Verdict): number[] {
+  if (v.kind !== 'review' || v.extraRows.length > 0) return [];
+  const undecided = v.scores.flatMap((score, i) => (score === null ? [i] : []));
+  if (undecided.length === 0) return [];
+  if (!undecided.every((i) => v.reasons[i] === 'NO_PUNCH')) return [];
+  return undecided.map((i) => i + 1);
+}
+
+/** A reading with its empty sections scored as missed (#291): 5, with the reason MISSED. */
+export function scoredMissed(
+  v: Extract<Verdict, { kind: 'review' }>,
+  missed: readonly number[],
+): { scores: number[]; reasons: (string | null)[] } {
+  const isMissed = (i: number) => missed.includes(i + 1);
+  return {
+    scores: v.scores.map((score, i) => (isMissed(i) ? MISSED_SCORE : (score ?? 0))),
+    reasons: v.reasons.map((reason, i) => (isMissed(i) ? MISSED_REASON : reason)),
+  };
+}
+
+/** Sections as words, in the app's language: "6 and 7", "3, 6 and 7". */
+export function sectionList(sections: readonly number[]): string {
+  return new Intl.ListFormat(i18next.language || 'en', { type: 'conjunction' }).format(
+    sections.map(String),
+  );
+}
+
+/** The reason kept with a section scored as missed (#291), as the store has it. */
+export const MISSED_REASON = 'MISSED';
 
 /**
  * A new status replaces the one shown only once the frames have asked for it this many times

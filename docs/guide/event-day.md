@@ -30,6 +30,12 @@ saved**). Holes in the shadow can read less surely, so even out the light before
    **A card that needs a look** (a missed hole, two holes in a row, or a torn one) gets a low
    beep. Press **Enter** to send it to the Review queue with its photo, or **Esc** to read it
    again (for example after straightening it).
+   **A card whose only unread sections have no punch at all** (usually a missed section) also
+   offers **Score sections 6 and 7 as missed: 5**, in amber, or press **5**. The empty sections
+   show **5?** in amber until you choose. tScore never scores a miss by itself: choosing it saves
+   the card with 5 in those sections, the audit log records each as missed at the scan desk, and
+   the grey box says **S6, S7 missed (5)** with an amber edge until the next card. If any section
+   is unclear (a faint mark, two punches), only Enter and Esc are offered.
 5. Lift the card off, and put the next one on.
 
 A reading waiting for **Enter** can be shown as the **Row** of score boxes, the **Card** drawn as
@@ -164,7 +170,9 @@ The photo shows the card itself, straightened, with the sections to decide ringe
 and numbered. Click it to see it large; **Show the whole photo** there shows the camera's whole
 picture. (Cards scanned before tScore 0.9.0 show the whole photo.)
 A card that can't be read at all is quicker typed in: **Go to Manual entry**, at the bottom of
-the queue, takes you there. A card the scan desk couldn't read shows its photo and **Enter by
+the queue, takes you there. A card whose sections to decide all have no punch also offers
+**Score sections … as missed: 5**, the same choice as on the Scan desk.
+A card the scan desk couldn't read shows its photo and **Enter by
 hand**, which opens that card on Manual entry; saving its scores there clears it from the queue.
 
 A card that read badly (moved, curled, poorly lit, or read as the wrong card type) is often

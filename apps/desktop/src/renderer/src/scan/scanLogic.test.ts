@@ -18,11 +18,14 @@ import {
   HOLD_FRAMES,
   identityProblem,
   matState,
+  missedSections,
   nextLap,
   NO_ROW,
   notReadSays,
   readingKey,
   sameShape,
+  scoredMissed,
+  sectionList,
   SettleWatch,
   StatusHold,
   STEADY_FRAMES,
@@ -518,5 +521,52 @@ describe('frameMoved (#233)', () => {
     expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(card(160))))).toBe(true);
     const hand = (x: number, y: number) => (x < 120 ? 150 : card(100)(x, y));
     expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(hand)))).toBe(true);
+  });
+});
+
+describe('scoring missed sections as 5 (#291)', () => {
+  const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
+  const read = (punches: number[][]) => verdict(reading(punches), id, [rider], [], REGIONAL);
+
+  it('offers it when every unread row is empty, naming those sections', () => {
+    const punches = ten(1);
+    punches[5] = [];
+    punches[6] = [];
+    const v = read(punches);
+    expect(missedSections(v)).toEqual([6, 7]);
+    expect(sectionList([6, 7])).toBe('6 and 7');
+    if (v.kind !== 'review') throw new Error(v.kind);
+    // Never filled in by itself: the reading still waits for the desk (decision 21).
+    expect(v.scores[5]).toBeNull();
+    expect(scoredMissed(v, [6, 7])).toEqual({
+      scores: [1, 1, 1, 1, 1, 5, 5, 1, 1, 1],
+      reasons: [null, null, null, null, null, 'MISSED', 'MISSED', null, null, null],
+    });
+  });
+
+  it("doesn't offer it when a row is unsure, alone or with empty rows", () => {
+    const unsure = ten(1);
+    unsure[3] = [1, 2];
+    expect(missedSections(read(unsure))).toEqual([]);
+    const mixed = ten(1);
+    mixed[3] = [1, 2];
+    mixed[6] = [];
+    expect(missedSections(read(mixed))).toEqual([]);
+  });
+
+  it("counts only the sections the class rides, not the card's other rows", () => {
+    // Rows 11 to 16 are empty on every card of a 10-section class: not missed sections.
+    expect(read(ten(0)).kind).toBe('save');
+    const punches = ten(0);
+    punches[9] = [];
+    expect(missedSections(read(punches))).toEqual([10]);
+  });
+
+  it("doesn't offer it with a punch past the class's sections, or on a clear card", () => {
+    const punches = ten(0);
+    punches[2] = [];
+    punches[12] = [3];
+    expect(missedSections(read(punches))).toEqual([]);
+    expect(missedSections(read(ten(2)))).toEqual([]);
   });
 });

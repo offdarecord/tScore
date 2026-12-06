@@ -172,6 +172,9 @@ export function useCamera(
   const [tuned, setTuned] = useState(false);
   // Bumped by "Try again", to open the camera again (#298).
   const [attempt, setAttempt] = useState(0);
+  // The camera has finished opening (its size settled, and asked again if need be): only then
+  // is its picture's shape judged, so nothing is said before tScore has asked again (#298).
+  const [opened, setOpened] = useState(false);
   const trackRef = useRef<MediaStreamTrack | null>(null);
   const onRef = useRef(on);
   useEffect(() => {
@@ -331,6 +334,7 @@ export function useCamera(
       // A smaller size can be a different shape from the whole frame: judge the picture by the
       // size kept, and not at all when the camera chose (#273).
       setShape(settled.size);
+      setOpened(true);
       setNoPicture(!settled.picture);
       void window.tscore
         ?.cameraStarted?.({
@@ -358,6 +362,7 @@ export function useCamera(
       setNoPicture(false);
       setWhole(null);
       setTuned(false);
+      setOpened(false);
       trackRef.current = null;
     };
     // `key` and `store` follow from the camera chosen and its name.
@@ -372,7 +377,7 @@ export function useCamera(
       if (store) saveRotation(store, key, r);
     },
     delivered,
-    misshapen: !noPicture && delivered ? pictureShape(delivered, shape) : 'ok',
+    misshapen: opened && !noPicture && delivered ? pictureShape(delivered, shape) : 'ok',
     asked: shape,
     retry: () => setAttempt((n) => n + 1),
     noPicture,

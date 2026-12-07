@@ -431,6 +431,10 @@ function practiceCorners() {
 }
 
 test('a card is read from the corners the desk marks, by mouse or keyboard', async () => {
+  // Hidden on the desk (#158); kept behind its internal flag, which this test turns on.
+  await run.app.close();
+  run = await launchApp(undefined, { TSCORE_DESK_CORNERS: '1' });
+  ({ window } = run);
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

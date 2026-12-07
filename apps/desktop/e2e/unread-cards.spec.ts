@@ -347,6 +347,35 @@ test('a card with no label read says so, then offers to type the rider number an
   await expect(window.getByText("Couldn't read: enter by hand")).toBeVisible();
 });
 
+test('a card the desk can’t find points to Manual entry, with no corners to mark (#158)', async () => {
+  await deskWithOneRider();
+  await scanDesk(matFrame(true));
+  await expect(window.getByRole('status').first()).toHaveText(
+    "A card is there but it can't be read. Hold it still, flat and square to the camera.",
+    { timeout: 5_000 },
+  );
+  const hint = window.getByTestId('not-found');
+  await expect(hint).toContainText(
+    "Can't find the card? Move it into the middle of the mat, or type it in.",
+  );
+  // Marking corners is gone from the desk: no button, hint, prompt or M key.
+  await expect(window.getByRole('button', { name: /Mark the corners/ })).toHaveCount(0);
+  await expect(window.getByRole('button', { name: /mark its corners/ })).toHaveCount(0);
+  await expect(window.getByText(/mark its four corners|mark them on the picture/)).toHaveCount(0);
+  await window.locator('body').click({ position: { x: 5, y: 5 } });
+  await window.keyboard.press('m');
+  await expect(window.getByRole('application', { name: /mark its corners/ })).toHaveCount(0);
+  await expect(window.getByText(/top-left corner/)).toHaveCount(0);
+  await accessible('Scan desk pointing to Manual entry');
+
+  // With the rider typed, Manual entry opens ready for their next lap.
+  await window.getByLabel('Rider for a card with no label: number or name').fill('7');
+  await hint.getByRole('button', { name: 'Manual entry' }).click();
+  await expect(window.getByRole('heading', { name: 'Manual entry', level: 2 })).toBeVisible();
+  await expect(window.getByLabel(/^Rider: number or name/)).toHaveValue('7 Avery Stone');
+  await expect(window.getByRole('textbox', { name: /^Scores/ })).toBeFocused();
+});
+
 test('an empty mat still says to place a card, and nothing is kept or offered', async () => {
   await deskWithOneRider();
   await scanDesk(matFrame(false));

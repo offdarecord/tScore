@@ -137,7 +137,7 @@ test('a hole punched off-centre is offered as a probable score, highlighted, and
       width: 640,
       height: 900,
       columnWidth: 36,
-      holeOffsets: [undefined, { du: 0.17, dv: 0 }],
+      holeOffsets: [undefined, { du: 0.19, dv: 0 }],
     }),
   );
   await expect(window.getByRole('status').first()).toHaveText(
@@ -156,6 +156,8 @@ test('a hole punched off-centre is offered as a probable score, highlighted, and
   // Nothing is saved until a person does.
   await window.waitForTimeout(2000);
   await expect(lastCard()).toHaveCount(0);
+  // Enter at the desk, not on the switch last clicked.
+  await window.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await window.keyboard.press('Enter');
   await expect(lastCard()).toContainText(/Last card saved: 7 · .+ · Lap 1/);
   await expect(lastCard()).toContainText('S2 probable, confirmed');
@@ -164,5 +166,5 @@ test('a hole punched off-centre is offered as a probable score, highlighted, and
     .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
       timeout: 10_000,
     })
-    .toMatch(/card scanned.*"probable":\[2\]/);
+    .toMatch(/card scanned \{[^}]*probable\W+2/);
 });

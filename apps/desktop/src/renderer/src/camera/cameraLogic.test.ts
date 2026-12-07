@@ -5,6 +5,7 @@ import {
   fullFrame,
   loadRotation,
   looksCropped,
+  pictureShape,
   readScale,
   realPicture,
   ROTATION_KEY,
@@ -13,6 +14,7 @@ import {
   sizeWords,
   turnedSize,
   waitForPicture,
+  widescreen,
   type Size,
 } from './cameraLogic';
 
@@ -83,6 +85,33 @@ describe('the camera’s whole frame (#237)', () => {
     expect(looksCropped({ width: 2448, height: 3264 }, whole)).toBe(false);
     expect(looksCropped({ width: 1224, height: 1632 }, whole)).toBe(false);
     expect(looksCropped({ width: 1920, height: 1080 }, null)).toBe(false);
+  });
+
+  it('tells a turned picture from one of another shape (#298)', () => {
+    // A 3840 × 3120 camera, and a 4:3 one, sending widescreen: another shape, not a turn.
+    expect(pictureShape({ width: 2560, height: 1440 }, { width: 3840, height: 3120 })).toBe(
+      'wrongShape',
+    );
+    expect(pictureShape({ width: 2560, height: 1440 }, { width: 2592, height: 1944 })).toBe(
+      'wrongShape',
+    );
+    // The whole frame turned a quarter: being rotated.
+    expect(pictureShape({ width: 3120, height: 3840 }, { width: 3840, height: 3120 })).toBe(
+      'turned',
+    );
+    expect(pictureShape({ width: 1944, height: 2592 }, { width: 2592, height: 1944 })).toBe(
+      'turned',
+    );
+    // The same shape, smaller; no real picture; nothing asked.
+    expect(pictureShape({ width: 1296, height: 972 }, { width: 2592, height: 1944 })).toBe('ok');
+    expect(pictureShape({ width: 2, height: 2 }, { width: 2592, height: 1944 })).toBe('ok');
+    expect(pictureShape({ width: 2560, height: 1440 }, null)).toBe('ok');
+  });
+
+  it('knows a widescreen picture either way up', () => {
+    expect(widescreen({ width: 2560, height: 1440 })).toBe(true);
+    expect(widescreen({ width: 1080, height: 1920 })).toBe(true);
+    expect(widescreen({ width: 2592, height: 1944 })).toBe(false);
   });
 });
 

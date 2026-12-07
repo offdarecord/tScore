@@ -1826,8 +1826,13 @@
     "turn270": "90° left",
     "delivered": "{{width}} × {{height}}",
     "deliveredTurned": "{{width}} × {{height}} · turned {{rotation}}°",
-    "croppedWindows": "Windows is rotating this camera and the picture is being cut off. Set Windows' Video rotation to No rotation (Settings, Bluetooth & devices, Cameras) and use tScore's Rotate instead.",
-    "cropped": "The camera's picture is a different shape from its full frame, so part of it may be cut off. Turn off any rotation in the camera's own settings and use tScore's Rotate instead.",
+    "croppedWindows": "Windows is rotating this camera's picture, so part of it may be cut off. Set Windows' Video rotation to No rotation (Settings, Bluetooth & devices, Cameras) and use tScore's Rotate instead.",
+    "cropped": "The camera's picture is turned from its full frame, so part of it may be cut off. Turn off any rotation in the camera's own settings and use tScore's Rotate instead.",
+    "wrongShapeWide": "The camera is sending a widescreen picture ({{width}} × {{height}}), so the ends of the card may be cut off.",
+    "wrongShape": "The camera is sending a picture of a different shape ({{width}} × {{height}}) from its full frame, so the ends of the card may be cut off.",
+    "wrongShapeFixWindows": "Close other apps using the camera (such as the camera page in Windows Settings), then press Try again.",
+    "wrongShapeFix": "Close other apps using the camera, then press Try again.",
+    "tryAgain": "Try again",
     "noPicture": "This camera opened but isn't sending a picture. Close other apps using it, or try another USB port."
   },
   "cameraSetup": {
@@ -1839,6 +1844,8 @@
     "backDesk": "Scan desk",
     "backCheck": "Pre-event check",
     "chooseFirst": "Choose the document camera to check.",
+    "reset": "Reset this camera to its own settings",
+    "resetDone": "This camera is back on its own settings (autofocus, and automatic exposure and white balance where it has them), and its check is cleared.",
     "stepOf": "Step {{n}} of 3: {{name}}",
     "step": {
       "mat": "Empty mat",
@@ -1965,10 +1972,22 @@
       "passed": "Camera setup: passed on {{date}}.",
       "passedTuned": "Camera setup: passed on {{date}}; its settings are applied.",
       "failed": "Camera setup: didn't pass on {{date}}.",
+      "failedWhy": "Camera setup: didn't pass on {{date}} ({{why}}).",
+      "why": {
+        "mat": "the empty mat wasn't right",
+        "blurred": "the blank card was blurred",
+        "columnGrey": "the card's black column showed too grey",
+        "small": "the card was too small in the picture",
+        "glare": "there was glare on the card",
+        "card": "the blank card wasn't clear enough",
+        "test": "the test card didn't read right"
+      },
       "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute, and tunes the camera for reading cards.",
       "check": "Check this camera",
       "checkAgain": "Check again",
-      "notNow": "Not now"
+      "notNow": "Not now",
+      "dismiss": "Dismiss",
+      "dismissTip": "Hide until this camera is checked again"
     },
     "sheet": {
       "title": "tScore test card",

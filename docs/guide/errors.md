@@ -350,6 +350,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** To change a settled card, open it on **Manual entry** and edit it.
 
+### TS-CARD-015
+
+**That card was changed since it was scanned.** The scan desk's **Undo** only takes back a card as the desk saved it. This card has been changed since, on **Manual entry**, in the **Review queue** or by a correction, so it wasn't undone.
+
+**What to do:** Open the card on **Manual entry** and change it there.
+
 ## Results and penalties
 
 ### TS-RES-001

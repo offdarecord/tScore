@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   appliedSettings,
   deleteSetup,
+  dismissSetup,
   failedWhy,
+  isDismissed,
   loadSetup,
   loadSetups,
+  notNowCameras,
   resultOf,
+  saveNotNow,
   saveSetup,
   SETUP_KEY,
   usbId,
@@ -282,6 +286,29 @@ describe('the saved check, per camera', () => {
     saveSetup(store, 'B', { ...failed, name: 'B' });
     deleteSetup(store, 'A');
     expect(Object.keys(loadSetups(store))).toEqual(['B']);
+  });
+
+  it('hides a dismissed result until the camera is checked again, per camera (#297)', () => {
+    const store = memory();
+    saveSetup(store, 'A', failed);
+    saveSetup(store, 'B', { ...failed, name: 'B' });
+    dismissSetup(store, 'A');
+    expect(isDismissed(loadSetup(store, 'A') ?? failed)).toBe(true);
+    expect(isDismissed(loadSetup(store, 'B') ?? failed)).toBe(false);
+    // A new check, passed or failed, has a new time: shown again.
+    saveSetup(store, 'A', { ...failed, at: '2026-12-08T09:00:00.000Z' });
+    expect(isDismissed(loadSetup(store, 'A') ?? failed)).toBe(false);
+    dismissSetup(store, 'C');
+    expect(loadSetup(store, 'C')).toBeNull();
+  });
+
+  it('remembers "Not now" for a camera on this laptop (#297)', () => {
+    const store = memory();
+    expect(notNowCameras(store)).toEqual([]);
+    saveNotNow(store, 'A');
+    saveNotNow(store, 'A');
+    saveNotNow(store, 'B');
+    expect(notNowCameras(store)).toEqual(['A', 'B']);
   });
 
   it('finds the USB id in a camera’s name', () => {

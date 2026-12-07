@@ -53,7 +53,9 @@ The result and the settings chosen are kept for that camera on that laptop (by i
 id). Once the camera passes, they are applied each time it is chosen, also after tScore
 restarts. A check that doesn't pass changes nothing: the camera is left on its own settings. The
 scan desk says under the camera whether it passed, and if not, which step failed, such as "the
-blank card was blurred", with **Check again** beside it.
+blank card was blurred", with **Check again** beside it. **Dismiss** hides that line for that
+camera on that laptop until it is checked again (the result stays in Camera setup's table), and
+**Not now** on the offer to check a camera is remembered the same way.
 
 **Reset this camera to its own settings**, beside the camera's name in Camera setup, clears its
 check and its settings and puts its autofocus, automatic exposure and automatic white balance

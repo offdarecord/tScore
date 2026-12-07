@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -367,6 +369,56 @@ test('the scan desk offers the check for a camera not checked, and says when one
   await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
   await offer.getByRole('button', { name: 'Not now' }).click();
   await expect(offer).toHaveCount(0);
+  // Kept on this laptop until the camera is checked (#297).
+  expect(await window.evaluate(() => localStorage.getItem('tscore.camera.setupNotNow'))).toContain(
+    CAMERA,
+  );
+
+  // A camera that didn't pass says why, and its settings aren't applied (#296).
+  await window.evaluate((name) => {
+    localStorage.setItem(
+      'tscore.camera.setup',
+      JSON.stringify({
+        [name]: {
+          name,
+          usb: '1234:abcd',
+          result: 'failed',
+          steps: { mat: true, card: false },
+          at: '2026-12-07T03:00:00.000Z',
+          settings: { contrast: 25 },
+          problems: ['blurred'],
+        },
+      }),
+    );
+  }, CAMERA);
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+  await expect(offer).toContainText(
+    "Camera setup: didn't pass on 7 Dec 2026 (the blank card was blurred).",
+    { timeout: 10_000 },
+  );
+  await expect(offer.getByRole('button', { name: 'Check again' })).toBeVisible();
+  await window.waitForTimeout(1000);
+  expect(await advancedSets()).not.toContainEqual({ contrast: 25 });
+
+  // Dismissed: hidden for this camera until it is checked again, also after changing screens
+  // (#297), and logged.
+  await offer.getByRole('button', { name: 'Dismiss' }).hover();
+  await expect(window.getByRole('tooltip')).toHaveText('Hide until this camera is checked again');
+  await accessible('Scan desk: Camera setup line with Dismiss');
+  await offer.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(offer).toHaveCount(0);
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+  await expect(window.getByTestId('camera-delivered')).toBeVisible({ timeout: 10_000 });
+  await expect(offer).toHaveCount(0);
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
+      timeout: 10_000,
+    })
+    .toMatch(/camera-setup: dismissed.*Example document camera/s);
 
   // A camera that didn't pass says why, and its settings aren't applied (#296).
   await window.evaluate((name) => {

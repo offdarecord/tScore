@@ -16,6 +16,7 @@ import {
   Table,
   Text,
   Title,
+  Tooltip,
 } from '@mantine/core';
 import {
   checkBlankCard,
@@ -44,10 +45,14 @@ import {
 } from './cameraLogic';
 import {
   deleteSetup,
+  dismissSetup,
   failedWhy,
+  isDismissed,
   loadSetup,
   loadSetups,
+  notNowCameras,
   resultOf,
+  saveNotNow,
   saveSetup,
   usbId,
   windowStore,
@@ -814,10 +819,13 @@ export function dateWords(iso: string): string {
  */
 export function CameraSetupStatus({
   cameraKey: key,
+  cameraName,
   tuned,
   onCheck,
 }: {
   readonly cameraKey: string | null;
+  /** The camera's name, for the log. */
+  readonly cameraName?: string;
   readonly tuned: boolean;
   readonly onCheck?: () => void;
 }) {
@@ -826,6 +834,17 @@ export function CameraSetupStatus({
   if (!key) return null;
   const store = windowStore();
   const record = store ? loadSetup(store, key) : null;
+  // Hidden until this camera is checked again (#297).
+  if (record && isDismissed(record)) return null;
+  const logDismissed = () =>
+    void window.tscore
+      ?.cameraSetupEvent?.({ camera: cameraName ?? key, what: 'dismissed' })
+      .catch(() => undefined);
+  const dismiss = () => {
+    if (store) dismissSetup(store, key);
+    refresh((n) => n + 1);
+    logDismissed();
+  };
   if (record?.result === 'passed') {
     return (
       <Text size="sm" c="dimmed" data-testid="camera-setup-status">
@@ -852,10 +871,15 @@ export function CameraSetupStatus({
             {t('cameraSetup.desk.checkAgain')}
           </Button>
         )}
+        <Tooltip label={t('cameraSetup.desk.dismissTip')}>
+          <Button size="compact-sm" variant="subtle" onClick={dismiss}>
+            {t('cameraSetup.desk.dismiss')}
+          </Button>
+        </Tooltip>
       </Group>
     );
   }
-  if (notNow.has(key) || !onCheck) return null;
+  if (!onCheck || notNow.has(key) || (store && notNowCameras(store).includes(key))) return null;
   return (
     <Alert color="blue" data-testid="camera-setup-status">
       <Stack gap="xs">
@@ -868,8 +892,11 @@ export function CameraSetupStatus({
             size="compact-sm"
             variant="default"
             onClick={() => {
+              // Remembered on this laptop until the camera is checked (#297).
               notNow.add(key);
+              if (store) saveNotNow(store, key);
               refresh((n) => n + 1);
+              logDismissed();
             }}
           >
             {t('cameraSetup.desk.notNow')}
@@ -880,5 +907,5 @@ export function CameraSetupStatus({
   );
 }
 
-/** Cameras whose check the desk was told "Not now" this session. */
+/** Cameras the desk was told "Not now" for this session (also kept in storage, where there is one). */
 const notNow = new Set<string>();

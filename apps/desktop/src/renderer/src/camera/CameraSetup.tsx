@@ -822,12 +822,18 @@ export function CameraSetupStatus({
   cameraName,
   tuned,
   onCheck,
+  show = 'all',
 }: {
   readonly cameraKey: string | null;
   /** The camera's name, for the log. */
   readonly cameraName?: string;
   readonly tuned: boolean;
   readonly onCheck?: () => void;
+  /**
+   * What to show: the offer to check a camera not checked, the last check's result, or either
+   * (the scan desk puts the offer at the top and the result in its Camera section, #305).
+   */
+  readonly show?: 'all' | 'offer' | 'result';
 }) {
   const { t } = useTranslation();
   const [, refresh] = useState(0);
@@ -845,6 +851,7 @@ export function CameraSetupStatus({
     refresh((n) => n + 1);
     logDismissed();
   };
+  if (record && show === 'offer') return null;
   if (record?.result === 'passed') {
     return (
       <Text size="sm" c="dimmed" data-testid="camera-setup-status">
@@ -879,6 +886,7 @@ export function CameraSetupStatus({
       </Group>
     );
   }
+  if (show === 'result') return null;
   if (!onCheck || notNow.has(key) || (store && notNowCameras(store).includes(key))) return null;
   return (
     <Alert color="blue" data-testid="camera-setup-status">

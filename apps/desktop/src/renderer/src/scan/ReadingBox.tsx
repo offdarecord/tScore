@@ -137,42 +137,45 @@ export function ReadingBox({
           {t('scan.shadow')}
         </Text>
       )}
-      {shown.verdict.kind === 'review' && (
-        <Group mt="md">
-          <Button onClick={onSave}>
-            {shown.verdict.confirm ? t('scan.saveReading') : t('scan.sendToReview')}
-          </Button>
-          {missed.length > 0 && (
-            <Button
-              color="yellow.5"
-              c="black"
-              leftSection={<WarningIcon />}
-              aria-keyshortcuts="5"
-              onClick={() => onScoreMissed?.(missed)}
-            >
-              {t('scan.scoreMissed', { count: missed.length, sections: sectionList(missed) })}
+      {/* The choices and the view on one line, so the scores stay in view on a laptop (#305). */}
+      <Group mt="md" gap="sm" align="center">
+        {shown.verdict.kind === 'review' && (
+          <>
+            <Button onClick={onSave}>
+              {shown.verdict.confirm ? t('scan.saveReading') : t('scan.sendToReview')}
             </Button>
-          )}
-          <Button variant="default" onClick={onReadAgain}>
-            {t('scan.readAgain')}
-          </Button>
-        </Group>
-      )}
-      <SegmentedControl
-        mt="md"
-        size="xs"
-        aria-label={t('scan.viewLabel')}
-        value={view}
-        onChange={(v) => {
-          setView(v as ReadingView);
-          keepView(v as ReadingView);
-        }}
-        data={[
-          { value: 'row', label: t('scan.viewRow') },
-          { value: 'card', label: t('scan.viewCard') },
-          { value: 'both', label: t('scan.viewBoth') },
-        ]}
-      />
+            {missed.length > 0 && (
+              <Button
+                color="yellow.5"
+                c="black"
+                leftSection={<WarningIcon />}
+                aria-keyshortcuts="5"
+                onClick={() => onScoreMissed?.(missed)}
+              >
+                {t('scan.scoreMissed', { count: missed.length, sections: sectionList(missed) })}
+              </Button>
+            )}
+            <Button variant="default" onClick={onReadAgain}>
+              {t('scan.readAgain')}
+            </Button>
+          </>
+        )}
+        <SegmentedControl
+          ml="auto"
+          size="xs"
+          aria-label={t('scan.viewLabel')}
+          value={view}
+          onChange={(v) => {
+            setView(v as ReadingView);
+            keepView(v as ReadingView);
+          }}
+          data={[
+            { value: 'row', label: t('scan.viewRow') },
+            { value: 'card', label: t('scan.viewCard') },
+            { value: 'both', label: t('scan.viewBoth') },
+          ]}
+        />
+      </Group>
       <Group gap="lg" mt="sm" align="flex-start">
         {view !== 'card' && (
           <Group gap={6}>

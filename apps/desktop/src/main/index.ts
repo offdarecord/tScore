@@ -159,6 +159,8 @@ function registerIpc(): void {
       picture: i['picture'] !== false,
       asked: sizeWord(i['asked']),
       failed: Array.isArray(i['failed']) ? i['failed'].slice(0, 8).map(sizeWord) : [],
+      shape: i['shape'] === 'turned' || i['shape'] === 'wrongShape' ? i['shape'] : ('ok' as const),
+      retried: i['retried'] === true,
     });
   });
   handle(IPC.cameraSetupEvent, (_e, info: unknown) => {

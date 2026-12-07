@@ -458,6 +458,13 @@ export interface CameraStartedInfo {
   readonly asked: string;
   /** The sizes tried first that gave no picture, largest first. */
   readonly failed: readonly string[];
+  /**
+   * The picture's shape against the size kept (#298): `turned` (being rotated) or `wrongShape`
+   * (another shape, not a turn), which the desk explains.
+   */
+  readonly shape?: 'ok' | 'turned' | 'wrongShape';
+  /** It was another shape, so the camera was opened once more asking for the size (#298). */
+  readonly retried?: boolean;
 }
 
 /** Something done in Camera setup that the log should show (#296). */

@@ -100,6 +100,11 @@ const READ_WIDTH = DESK_READ_SIDE;
  * the camera closer (#206).
  */
 const SMALL_FRAMES = 12;
+/**
+ * A card read with no label is looked for again on this many steady frames (each with the
+ * full-size picture, #299) before the desk says "No label".
+ */
+const NO_LABEL_FRAMES = 3;
 
 type Source =
   | { kind: 'camera'; deviceId: string }
@@ -324,6 +329,8 @@ export function ScanDesk({
   const [offMat, setOffMat] = useState<{ readonly sides: readonly ViewSide[] } | null>(null);
   // "One card at a time" has been said (and beeped) for the cards in view now (#202).
   const oneCardSaid = useRef(false);
+  // Steady frames running in which a card read but no label was found (#299).
+  const noLabelRun = useRef(0);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
   const saving = useRef(false);
   const deskRef = useRef<CardDesk | null>(null);
@@ -572,13 +579,22 @@ export function ScanDesk({
 
   /** A card read (found by itself, or from its corners): who it's for, then save or show it. */
   const take = useCallback(
-    ({ card, type }: TypedReading, got: { frame: RgbaImage; canvas: HTMLCanvasElement }) => {
+    (
+      { card, type }: TypedReading,
+      got: {
+        frame: RgbaImage;
+        canvas: HTMLCanvasElement;
+        full?: (box: FrameBox) => RgbaImage | null;
+      },
+    ) => {
       const current = deskRef.current;
       if (!current) return;
       setUnreadable(null);
       // One card at a time (#202): another card in view, two labels, or a label not on this
       // card, and nothing is read, so a reading never takes another card's identity.
-      const framed = checkFrame(got.frame, card, type.profile);
+      // A label the reading frame misses is looked for again in the camera's full-size
+      // picture (#299).
+      const framed = checkFrame(got.frame, card, type.profile, got.full);
       if (!framed.ok) {
         setShown(null);
         say(i18next.t('scan.oneCard'));
@@ -590,12 +606,16 @@ export function ScanDesk({
       }
       oneCardSaid.current = false;
       let id = fromLabel(framed.label, event.setup.event.code);
+      if (id) noLabelRun.current = 0;
       if (!id) {
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
         if (!rider) {
-          sayHeld(i18next.t('scan.noLabel'));
           setShown(null);
+          // Looked for again on the next few steady frames before saying so (#299).
+          noLabelRun.current++;
+          if (noLabelRun.current < NO_LABEL_FRAMES) say(i18next.t('scan.reading'));
+          else sayHeld(i18next.t('scan.noLabel'));
           return;
         }
         const day = current.days.length > 1 ? todayDay(current) : 1;
@@ -739,6 +759,7 @@ export function ScanDesk({
         }
         if (!r.ok) {
           oneCardSaid.current = false;
+          noLabelRun.current = 0;
           gate.current.push(null);
           setPhase('searching');
           const says = notReadSays(r.reason, { moving, view, there: state === 'there' });

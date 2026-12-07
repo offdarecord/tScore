@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.9.3](https://github.com/offdarecord/tScore/compare/v0.9.2...v0.9.3) (2026-12-07)
+
+
+### Added
+
+* dismiss the scan desk's camera setup line until the camera is checked again ([#303](https://github.com/offdarecord/tScore/issues/303)) ([5c15f37](https://github.com/offdarecord/tScore/commit/5c15f374d90fd7e94444a9ba96b1b79727c5e733))
+* hide mark the corners on the scan desk; point to manual entry instead ([#306](https://github.com/offdarecord/tScore/issues/306)) ([7d9db27](https://github.com/offdarecord/tScore/commit/7d9db278b3ff78ab3a6becf3b97a48b8005fb3cf))
+* move the scan desk's camera settings below the camera view ([#312](https://github.com/offdarecord/tScore/issues/312)) ([be8e491](https://github.com/offdarecord/tScore/commit/be8e491fb30e12d523ae2995fe2c29d59db60808))
+* retry the label QR at full size before saying no label ([#304](https://github.com/offdarecord/tScore/issues/304)) ([89706b9](https://github.com/offdarecord/tScore/commit/89706b9d873e4645c256548b999c3eed15092cdf))
+* scan desk choice to score missed (unpunched) sections as 5 ([#293](https://github.com/offdarecord/tScore/issues/293)) ([72bc67a](https://github.com/offdarecord/tScore/commit/72bc67a00b8fe7092f677aff9867e6dde897b0cf))
+* tune built-in card types' thresholds from real event cards ([#309](https://github.com/offdarecord/tScore/issues/309)) ([ef5106b](https://github.com/offdarecord/tScore/commit/ef5106be8a3d19cbeb48bc6eb9ff349f30f86d05))
+* undo on the scan desk for the last saved card or choice ([#294](https://github.com/offdarecord/tScore/issues/294)) ([7374081](https://github.com/offdarecord/tScore/commit/737408195d044c41b9041018569896238b8cd36d))
+
+
+### Fixed
+
+* camera setup keeps autofocus, and a failed check changes nothing ([#301](https://github.com/offdarecord/tScore/issues/301)) ([e1dfa9b](https://github.com/offdarecord/tScore/commit/e1dfa9b4576ae82da78c7e9bc4bc88f212427171))
+* don't blame Windows rotation when the camera sends a different-shaped picture ([#302](https://github.com/offdarecord/tScore/issues/302)) ([1fde78b](https://github.com/offdarecord/tScore/commit/1fde78bee4fe2ad330a0d84632791bb5c871696e))
+
 ## [0.9.2](https://github.com/offdarecord/tScore/compare/v0.9.1...v0.9.2) (2026-12-05)
 
 

@@ -131,6 +131,13 @@ export function ManualEntry({
   const [photo, setPhoto] = useState<{ where: Where; url: string } | null>(null);
 
   const rider = desk?.riders.find((r) => r.number === sel) ?? null;
+  // The scores box is to have the cursor once the rider is in and it's enabled (#158).
+  const scoresNext = useRef(false);
+  useEffect(() => {
+    if (!rider || !scoresNext.current) return;
+    scoresNext.current = false;
+    scoresRef.current?.focus();
+  }, [rider]);
   const rides = rider?.rides[day];
   const sections = rides?.sections ?? 0;
   const cardType = desk?.cardTypes.find((c) => c.id === cardTypeId) ?? desk?.cardTypes[0];
@@ -237,7 +244,7 @@ export function ManualEntry({
           setQuery(pickedText(who));
           setDay(open.day);
           setLap(open.lap);
-          setTimeout(() => scoresRef.current?.focus(), 0);
+          scoresNext.current = true;
         }
       }
       if (open.imagePath) {

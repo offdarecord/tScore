@@ -20,6 +20,8 @@ export {
   type RecordCard,
   type ReviewCard,
   type ScanStats,
+  type RiderFound,
+  type RiderSource,
   type ScoreSource,
   type ScoreVersion,
   type StoreContext,

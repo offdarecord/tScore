@@ -13,6 +13,7 @@ import {
 import { acceptedCardTypes } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { riderFoundWords } from './riderFound';
 import type {
   AppError,
   CardPhotoView,
@@ -267,6 +268,16 @@ function CardPicture(props: {
  * A card the scan desk couldn't read (#207): its photo, and Enter by hand, which opens it on
  * Manual entry. Saving its scores there clears it from the queue.
  */
+/** How the desk found the card's rider (#313); nothing for a card scanned before 0.9.4. */
+function RiderFoundLine({ item }: { item: ReviewItem }) {
+  const words = riderFoundWords(item.rider);
+  return words ? (
+    <Text size="sm" c="dimmed" mt={-8}>
+      {words}
+    </Text>
+  ) : null;
+}
+
 function UnreadCard(props: {
   item: ReviewItem;
   onEnter?: (card: CardToEnter) => void;
@@ -290,6 +301,7 @@ function UnreadCard(props: {
           <Title order={3} size="h4">
             {label}
           </Title>
+          <RiderFoundLine item={item} />
           <Text fw={700} c="light-dark(#a51111, #ffa8a8)">
             {t('review.unread')}
           </Text>
@@ -358,6 +370,7 @@ function ReviewCard(props: {
           <Title order={3} size="h4">
             {label}
           </Title>
+          <RiderFoundLine item={item} />
           {props.showType && item.cardType && (
             <Text>{t('scan.readAs', { name: item.cardType.name })}</Text>
           )}

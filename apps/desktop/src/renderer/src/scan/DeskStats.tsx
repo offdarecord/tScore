@@ -1,3 +1,4 @@
+import i18next from '../i18n';
 import { Paper, Table, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,38 @@ function percent(part: number, whole: number): string {
 
 /** The reader's reasons, in the order they're listed (#230). */
 const REASONS = ['LOW_CONF', 'MULTI_PUNCH', 'NO_PUNCH'] as const;
+
+/**
+ * How the desk found its cards' riders (#313), as shares of the cards it recorded it for:
+ * "QR code 41 (93%) · printed number 2 (5%, 1 changed) · typed 1 (2%)".
+ */
+export function riderFoundText(r: ScanStats['riderFound']): string {
+  const whole = r.qr + r.printedNumber + r.typed;
+  const parts = [
+    ...(r.qr > 0
+      ? [i18next.t('scan.stats.riderQr', { count: r.qr, share: percent(r.qr, whole) })]
+      : []),
+    ...(r.printedNumber > 0
+      ? [
+          i18next.t(
+            r.printedChanged > 0 ? 'scan.stats.riderPrintedChanged' : 'scan.stats.riderPrinted',
+            {
+              count: r.printedNumber,
+              share: percent(r.printedNumber, whole),
+              changed: r.printedChanged,
+            },
+          ),
+        ]
+      : []),
+    ...(r.typed > 0
+      ? [i18next.t('scan.stats.riderTyped', { count: r.typed, share: percent(r.typed, whole) })]
+      : []),
+    ...(r.notRecorded > 0
+      ? [i18next.t('scan.stats.riderNotRecorded', { count: r.notRecorded })]
+      : []),
+  ];
+  return parts.length > 0 ? parts.join(' · ') : '0';
+}
 
 /**
  * How the scan desk is doing for this event (#230): counts only, no riders. Read again whenever
@@ -57,6 +90,7 @@ export function DeskStats({ desk }: { desk: CardDesk }) {
     ],
     [t('scan.stats.notRead'), String(stats.notRead)],
     [t('scan.stats.shadowed'), String(stats.shadowed)],
+    [t('scan.stats.riderFound'), riderFoundText(stats.riderFound)],
   ];
   return (
     <Paper withBorder radius="md" p="sm" component="section" aria-label={t('scan.stats.title')}>

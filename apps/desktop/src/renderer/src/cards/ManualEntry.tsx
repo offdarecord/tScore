@@ -28,6 +28,7 @@ import type {
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { riderName } from '../riders/Riders';
 import { CardPreview } from './CardPreview';
+import { riderFoundWords } from '../scan/riderFound';
 import { ErrorAlert } from '../ErrorAlert';
 import { coreT } from '../i18n';
 
@@ -692,6 +693,11 @@ export function ManualEntry({
                             style={{ background: how.bg, color: how.fg, borderRadius: 999 }}
                           >
                             {t(how.label)}
+                          </Text>
+                        )}
+                        {c.source === 'scan' && riderFoundWords(c.rider) && (
+                          <Text span size="xs" c="dimmed" display="block" mt={2}>
+                            {riderFoundWords(c.rider)}
                           </Text>
                         )}
                       </Table.Td>

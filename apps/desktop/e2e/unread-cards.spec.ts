@@ -345,6 +345,13 @@ test('a card with no label read says so, then offers to type the rider number an
   await expect(offer).toHaveCount(0);
   await nav().getByRole('button', { name: 'Review queue' }).click();
   await expect(window.getByText("Couldn't read: enter by hand")).toBeVisible();
+  // The rider was typed, and that's kept with the card (#313).
+  await expect(window.getByText('Rider typed')).toBeVisible();
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
+      timeout: 10_000,
+    })
+    .toMatch(/card not read: sent to review \{[^}]*rider\W+typed/);
 });
 
 test('a card the desk can’t find points to Manual entry, with no corners to mark (#158)', async () => {

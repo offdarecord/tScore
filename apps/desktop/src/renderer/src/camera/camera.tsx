@@ -4,7 +4,7 @@
  * chose for that camera, and grabs frames already turned, so reading, the preview and kept
  * pictures all see the card the same way up.
  */
-import { Alert, NativeSelect, Text } from '@mantine/core';
+import { Alert, Button, NativeSelect, Stack, Text } from '@mantine/core';
 import type { FrameBox, RgbaImage } from '@tscore/vision';
 import { useEffect, useRef, useState, type CSSProperties, type Ref, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,7 @@ import {
   cameraSizes,
   fullFrame,
   loadRotation,
-  looksCropped,
+  pictureShape,
   readScale,
   ROTATIONS,
   saveRotation,
@@ -21,10 +21,12 @@ import {
   sizeWords,
   turnedSize,
   waitForPicture,
+  widescreen,
+  type PictureShape,
   type Rotation,
   type Size,
 } from './cameraLogic';
-import { loadSetup } from './setupStore';
+import { appliedSettings, loadSetup } from './setupStore';
 import { sizeOf, toConstraints } from './tuning';
 
 /** Set the canvas up so drawing the camera's picture at (0, 0, width, height) turns it. */
@@ -123,8 +125,15 @@ export interface CameraState {
   setRotation(r: Rotation): void;
   /** The camera's picture as it arrives, before turning; null until it shows one. */
   readonly delivered: Size | null;
-  /** The picture is a different shape from the size asked for (the whole frame): likely cut off. */
-  readonly cropped: boolean;
+  /**
+   * The picture's shape against the size asked for (#298): turned (the picture is being rotated,
+   * such as by Windows), or another shape (likely cut off: another app holding the camera).
+   */
+  readonly misshapen: PictureShape;
+  /** The shape asked for (the whole frame, or the size kept): null when none was asked. */
+  readonly asked: Size | null;
+  /** Open the camera again, asking for its proper size ("Try again", #298). */
+  retry(): void;
   /** The camera opened, but no size tried gave a real picture (#273). */
   readonly noPicture: boolean;
   /** The camera's key for what's remembered about it (its name, or its id): null for none. */
@@ -161,6 +170,11 @@ export function useCamera(
   const [noPicture, setNoPicture] = useState(false);
   const [whole, setWhole] = useState<Size | null>(null);
   const [tuned, setTuned] = useState(false);
+  // Bumped by "Try again", to open the camera again (#298).
+  const [attempt, setAttempt] = useState(0);
+  // The camera has finished opening (its size settled, and asked again if need be): only then
+  // is its picture's shape judged, so nothing is said before tScore has asked again (#298).
+  const [opened, setOpened] = useState(false);
   const trackRef = useRef<MediaStreamTrack | null>(null);
   const onRef = useRef(on);
   useEffect(() => {
@@ -218,10 +232,10 @@ export function useCamera(
       const whole = fullFrame(track?.getCapabilities?.() as Parameters<typeof fullFrame>[0]);
       setShape(whole);
       setWhole(whole);
-      // The settings the Camera setup check chose for this camera (#277): its picture size is
-      // asked for first.
-      const setup = key && store ? loadSetup(store, key) : null;
-      const chosen = setup ? sizeOf(setup.settings) : null;
+      // The settings the Camera setup check chose for this camera (#277), once it passed (#296):
+      // its picture size is asked for first.
+      const setup = appliedSettings(key && store ? loadSetup(store, key) : null);
+      const chosen = sizeOf(setup);
       const same = (a: Size | null, b: Size | null) =>
         !!a && !!b && a.width === b.width && a.height === b.height;
       const sizes = chosen
@@ -265,11 +279,9 @@ export function useCamera(
       if (stop) return;
       trackRef.current = stream?.getVideoTracks()[0] ?? null;
       // The picture controls the check chose, at the size kept.
-      const controls = setup
-        ? Object.fromEntries(
-            Object.entries(setup.settings).filter(([k]) => k !== 'width' && k !== 'height'),
-          )
-        : {};
+      const controls = Object.fromEntries(
+        Object.entries(setup).filter(([k]) => k !== 'width' && k !== 'height'),
+      );
       if (settled.picture && trackRef.current && Object.keys(controls).length) {
         try {
           await trackRef.current.applyConstraints(
@@ -281,12 +293,46 @@ export function useCamera(
         }
       }
       if (stop) return;
-      const el = videoRef.current;
-      const size = el?.videoWidth ? { width: el.videoWidth, height: el.videoHeight } : null;
+      const measure = () => {
+        const el = videoRef.current;
+        return el?.videoWidth ? { width: el.videoWidth, height: el.videoHeight } : null;
+      };
+      let size = measure();
+      // Another shape, not a turn: likely another app holding the camera in its own format, or
+      // the camera's nearest mode. Ask once more, afresh, for the size kept (#298).
+      let retried = false;
+      if (settled.picture && size && pictureShape(size, settled.size) === 'wrongShape') {
+        retried = true;
+        stream?.getTracks().forEach((tr) => tr.stop());
+        stream = null;
+        try {
+          const s = await open(settled.size);
+          if (stop) {
+            s.getTracks().forEach((tr) => tr.stop());
+            return;
+          }
+          stream = s;
+          const el = show(s);
+          if (el) await waitForPicture(el);
+          if (stop) return;
+          trackRef.current = s.getVideoTracks()[0] ?? null;
+          if (trackRef.current && Object.keys(controls).length) {
+            await trackRef.current
+              .applyConstraints(toConstraints({ ...controls, ...(settled.size ?? {}) }))
+              .catch(() => undefined);
+          }
+          size = measure() ?? size;
+        } catch {
+          if (!stop) onRef.current.failed?.();
+          return;
+        }
+      }
       if (size) setDelivered(size);
+      const shapeNow = size ? pictureShape(size, settled.size) : 'ok';
       // A smaller size can be a different shape from the whole frame: judge the picture by the
       // size kept, and not at all when the camera chose (#273).
       setShape(settled.size);
+      setOpened(true);
       setNoPicture(!settled.picture);
       void window.tscore
         ?.cameraStarted?.({
@@ -294,7 +340,9 @@ export function useCamera(
           delivered: size ?? { width: 0, height: 0 },
           whole,
           rotation: rotationRef.current,
-          cropped: settled.picture && !!size && looksCropped(size, settled.size),
+          cropped: settled.picture && shapeNow !== 'ok',
+          shape: settled.picture ? shapeNow : 'ok',
+          retried,
           picture: settled.picture,
           asked: sizeWords(settled.size),
           failed: settled.failed.map(sizeWords),
@@ -312,11 +360,12 @@ export function useCamera(
       setNoPicture(false);
       setWhole(null);
       setTuned(false);
+      setOpened(false);
       trackRef.current = null;
     };
     // `key` and `store` follow from the camera chosen and its name.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deviceId, videoRef, name]);
+  }, [deviceId, videoRef, name, attempt]);
 
   return {
     rotation,
@@ -326,7 +375,9 @@ export function useCamera(
       if (store) saveRotation(store, key, r);
     },
     delivered,
-    cropped: !noPicture && !!delivered && looksCropped(delivered, shape),
+    misshapen: opened && !noPicture && delivered ? pictureShape(delivered, shape) : 'ok',
+    asked: shape,
+    retry: () => setAttempt((n) => n + 1),
     noPicture,
     key,
     track: () => trackRef.current,
@@ -416,9 +467,25 @@ export function CameraDelivered({ cam }: { readonly cam: CameraState }) {
           : t('camera.delivered', { width, height })}
       </Text>
       {noPicture}
-      {cam.cropped && !cam.noPicture && (
+      {cam.misshapen === 'turned' && (
         <Alert color="yellow" role="alert">
           <Text size="sm">{t(windows ? 'camera.croppedWindows' : 'camera.cropped')}</Text>
+        </Alert>
+      )}
+      {cam.misshapen === 'wrongShape' && (
+        <Alert color="yellow" role="alert">
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">
+              {t(widescreen(cam.delivered) ? 'camera.wrongShapeWide' : 'camera.wrongShape', {
+                width,
+                height,
+              })}{' '}
+              {t(windows ? 'camera.wrongShapeFixWindows' : 'camera.wrongShapeFix')}
+            </Text>
+            <Button size="compact-sm" variant="default" onClick={cam.retry}>
+              {t('camera.tryAgain')}
+            </Button>
+          </Stack>
         </Alert>
       )}
     </>

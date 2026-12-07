@@ -31,10 +31,17 @@ export interface CameraSetupRecord {
   /** When it was last checked (ISO time). */
   readonly at: string;
   /**
-   * The controls tScore set, applied each time the camera is chosen, and the picture size chosen
-   * (`width` and `height`), asked for first.
+   * The controls tScore set, and the picture size chosen (`width` and `height`): applied each
+   * time the camera is chosen, but only once the check passed (#296).
    */
   readonly settings: TunedSettings;
+  /** What the blank card step found wrong (its problems' kinds), to say why it didn't pass. */
+  readonly problems?: readonly string[];
+  /**
+   * The desk was told to stop showing this check's result (#297): the check's time (`at`) when
+   * it was, so a new check, which has a new time, shows again.
+   */
+  readonly dismissed?: string;
   /** What the blank card showed with those settings (#275's measures), for the record. */
   readonly measures?: {
     readonly columnPaper: number | null;
@@ -54,6 +61,32 @@ export function usbId(name: string): string | null {
 export function resultOf(steps: SetupSteps): SetupResult {
   if (steps.mat === false || steps.card === false || steps.test === false) return 'failed';
   return steps.mat && steps.card && steps.test ? 'passed' : 'unfinished';
+}
+
+/**
+ * The settings to apply when the camera is chosen: those of a check that passed, and none
+ * otherwise (#296). A failed check's settings may be what made the picture worse.
+ */
+export function appliedSettings(record: CameraSetupRecord | null): TunedSettings {
+  return record?.result === 'passed' ? record.settings : {};
+}
+
+/** Why a camera's check didn't pass, as the scan desk says it (#296). */
+export type FailedWhy = 'mat' | 'blurred' | 'columnGrey' | 'small' | 'glare' | 'card' | 'test';
+
+/** The first step that failed, and for the blank card, its main problem. Null: none failed. */
+export function failedWhy(record: CameraSetupRecord): FailedWhy | null {
+  if (record.result !== 'failed') return null;
+  if (record.steps.mat === false) return 'mat';
+  if (record.steps.card === false) {
+    const has = (...kinds: string[]) => kinds.some((k) => record.problems?.includes(k));
+    if (has('blurred')) return 'blurred';
+    if (has('columnGrey', 'noColumn')) return 'columnGrey';
+    if (has('small')) return 'small';
+    if (has('glare', 'columnGlare', 'clipped')) return 'glare';
+    return 'card';
+  }
+  return record.steps.test === false ? 'test' : null;
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -96,6 +129,50 @@ export function saveSetup(store: Store, key: string, record: CameraSetupRecord):
     store.setItem(SETUP_KEY, JSON.stringify({ ...loadSetups(store), [key]: record }));
   } catch {
     // Storage unavailable: the result lasts until tScore closes.
+  }
+}
+
+/** Forget this camera's check and its settings ("Reset this camera", #296). */
+export function deleteSetup(store: Store, key: string): void {
+  try {
+    const rest = Object.fromEntries(Object.entries(loadSetups(store)).filter(([k]) => k !== key));
+    store.setItem(SETUP_KEY, JSON.stringify(rest));
+  } catch {
+    // Storage unavailable: nothing was kept.
+  }
+}
+
+/** Stop the desk showing this camera's check result, until it is checked again (#297). */
+export function dismissSetup(store: Store, key: string): void {
+  const record = loadSetup(store, key);
+  if (record) saveSetup(store, key, { ...record, dismissed: record.at });
+}
+
+/** The desk was told to stop showing this check's result, and it hasn't been checked since. */
+export function isDismissed(record: CameraSetupRecord): boolean {
+  return record.dismissed === record.at;
+}
+
+/** Where the cameras the desk was told "Not now" for are kept (#297). */
+export const NOT_NOW_KEY = 'tscore.camera.setupNotNow';
+
+/** The cameras the desk was told "Not now" for, by key. */
+export function notNowCameras(store: Store): readonly string[] {
+  try {
+    const parsed: unknown = JSON.parse(store.getItem(NOT_NOW_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** "Not now" for checking this camera: remembered until it is checked (#297). */
+export function saveNotNow(store: Store, key: string): void {
+  try {
+    const all = notNowCameras(store);
+    if (!all.includes(key)) store.setItem(NOT_NOW_KEY, JSON.stringify([...all, key]));
+  } catch {
+    // Storage unavailable: asked again next time.
   }
 }
 

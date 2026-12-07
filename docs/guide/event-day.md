@@ -62,7 +62,13 @@ picture reads its holes more surely.
 Beside the camera, tScore shows the size of picture the camera sends (for example
 **3264 × 2448 · turned 90°**). Use tScore's Rotate rather than the camera's or the computer's own
 rotation setting: Windows' **Video rotation** (Settings, Bluetooth & devices, Cameras) cuts the top
-and bottom off the picture, and tScore warns when it sees that.
+and bottom off the picture, and tScore warns when it sees the picture turned.
+
+If the camera sends a picture of another shape, such as a widescreen **2560 × 1440** from a camera
+whose full frame is 4:3, the ends of the card may be cut off. That usually means another app has
+the camera open in its own format (such as the camera page in Windows Settings, Teams or the Camera
+app). tScore asks the camera again by itself once; if the shape is still wrong it says so, with
+**Try again**: close the other app, then press it.
 
 tScore asks the camera for its largest picture. If a camera opens at that size but sends no
 picture (a black view, and a tiny size such as **2 × 2**), tScore tries smaller sizes in turn:
@@ -154,17 +160,14 @@ how many were read without help, the share from the scan desk and from Manual en
 sections went to review, how many readings a person changed, and how many cards had a shadow on
 them. Both are remembered on this laptop.
 
-### Marking a card's corners
+### A card the camera can't find
 
-If a card isn't found by itself, choose **Mark the corners** (or press **M**). The picture
-stops, and you mark the card's four corners on it: top-left, top-right, bottom-right, then
-bottom-left, going round clockwise. The line above the picture says which corner is next.
-Click each corner, or move the cross with the arrow keys (hold **Shift** for small steps) and
-press **Enter**. **Backspace** takes the last corner back; **Esc** stops. tScore straightens the
-card from its corners and reads it as usual. If the corners don't fit the card (marked in the
-wrong order, or only part of the card), it says so and you mark them again.
+If the camera can't find or read a card, the desk says so, with **Can't find the card? Move it
+into the middle of the mat, or type it in.** and a **Manual entry** button beside it. With the
+rider's number typed in the rider box, Manual entry opens ready for that rider's next lap.
 
-Some card types have no feature tScore can find by itself. Those are always read this way.
+Some card types have no feature tScore can find by itself. The desk can't read those; type them
+in on Manual entry.
 
 ## Review queue
 

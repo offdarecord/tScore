@@ -159,7 +159,17 @@ function registerIpc(): void {
       picture: i['picture'] !== false,
       asked: sizeWord(i['asked']),
       failed: Array.isArray(i['failed']) ? i['failed'].slice(0, 8).map(sizeWord) : [],
+      shape: i['shape'] === 'turned' || i['shape'] === 'wrongShape' ? i['shape'] : ('ok' as const),
+      retried: i['retried'] === true,
     });
+  });
+  handle(IPC.cameraSetupEvent, (_e, info: unknown) => {
+    // The camera's name and what was done, from a fixed list (#296).
+    const i = (info ?? {}) as Record<string, unknown>;
+    const what = i['what'];
+    if (what !== 'reset' && what !== 'restored' && what !== 'dismissed') return;
+    const camera = typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '';
+    log.info(`camera-setup: ${what}`, { camera });
   });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
@@ -365,7 +375,13 @@ function createWindow(): void {
 
   // The scan desk's practice cards stand in for a camera in automated tests only (#232).
   const practice = !app.isPackaged && !!process.env['TSCORE_TEST_PRACTICE_CARDS'];
-  const query: Record<string, string> = { lang: uiLanguage(), ...(practice && { practice: '1' }) };
+  // Marking corners on the scan desk is hidden (#158); this brings it back, for tests or support.
+  const deskCorners = process.env['TSCORE_DESK_CORNERS'] === '1';
+  const query: Record<string, string> = {
+    lang: uiLanguage(),
+    ...(practice && { practice: '1' }),
+    ...(deskCorners && { deskCorners: '1' }),
+  };
   if (RENDERER_DEV_URL && !app.isPackaged) {
     void win.loadURL(`${RENDERER_DEV_URL}?${new URLSearchParams(query).toString()}`);
   } else {

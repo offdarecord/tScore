@@ -148,7 +148,8 @@ goes to an earlier one at any time.
 2. **Size and rows.** Type a name for the card type, the card's width and height in millimetres
    (measured with a ruler) and how many section rows it has.
 3. **Finding the card.** If the card has a solid black column down the middle, tScore finds each
-   card by itself. Otherwise the desk marks each card's four corners when it's read.
+   card by itself. Otherwise the scan desk can't read it, and its cards are typed in on Manual
+   entry.
 4. **Columns.** The blank card is shown straightened, with guides drawn on it: the rows in blue,
    each score's column in orange and the circle read in each cell in red. Change the numbers
    until the guides sit on your card's rows and score boxes, and set the score each column

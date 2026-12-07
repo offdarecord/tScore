@@ -1207,6 +1207,26 @@ export const eventHandlers = {
     });
   },
 
+  /** Undo a card the scan desk saved (#292), if nothing has changed it since. */
+  undoScan(c: CardKey): Outcome<CardDesk> {
+    return attempt('undoing a card at the scan desk', () => {
+      const store = openStore();
+      if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to undo.', {
+          key: 'errors.APP_BAD_REQUEST_UNDO',
+        });
+      }
+      store.undoScan(c.number, c.day, c.lap);
+      log.info('card undone at the scan desk', {
+        eventId: store.eventId,
+        number: c.number,
+        day: c.day,
+        lap: c.lap,
+      });
+      return cardDesk(store);
+    });
+  },
+
   addPenalty(p: NewPenalty): Outcome<CardDesk> {
     return attempt('adding a penalty', () => {
       const store = openStore();

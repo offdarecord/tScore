@@ -1,8 +1,9 @@
-import { Group, Paper, Text } from '@mantine/core';
+import { Button, Group, Paper, Text } from '@mantine/core';
 import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type { OpenEvent } from '../../../shared/ipc';
 import { AMBER_BORDER, WarningIcon } from './AlreadySaved';
+import type { UndoEntry, UndoOffer } from './deskUndo';
 import { ReviewCountBadge, useReviewCount } from './ReviewCount';
 
 /** Whose card it was: number, name, the day (only on a multi-day event) and the lap. */
@@ -46,10 +47,25 @@ export type Last =
  * smaller underneath, and the Review queue's count. A mid-grey box with a firm border, so it
  * stands apart from the reading box and from an amber "already saved" box.
  */
-export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
+export function LastCard({
+  last,
+  event,
+  undo = null,
+  oneDay = true,
+  onUndo,
+}: {
+  /** Null when there's only Undo to show (back on the desk after another screen). */
+  last: Last | null;
+  event: OpenEvent;
+  /** What Undo offers (#292). */
+  undo?: UndoOffer;
+  /** A one-day event: Undo's label doesn't name the day. */
+  oneDay?: boolean;
+  onUndo?: () => void;
+}) {
   const { t } = useTranslation();
   // A 5 added for a missed section (#291): a thin amber edge until the next card.
-  const missed = last.kind === 'saved' && last.missed && last.missed.length > 0;
+  const missed = last?.kind === 'saved' && last.missed && last.missed.length > 0;
   return (
     <Paper
       role="log"
@@ -62,7 +78,7 @@ export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
         ...(missed && { borderLeft: `6px solid ${AMBER_BORDER}` }),
       }}
     >
-      {last.kind === 'note' ? (
+      {last === null ? null : last.kind === 'note' ? (
         <Text fz="lg">{last.text}</Text>
       ) : (
         <>
@@ -97,9 +113,41 @@ export function LastCard({ last, event }: { last: Last; event: OpenEvent }) {
           )}
         </>
       )}
+      {undo?.kind === 'undo' && onUndo && (
+        <Button
+          mt="xs"
+          variant="default"
+          onClick={onUndo}
+          aria-keyshortcuts="Control+Z"
+          h="auto"
+          py={6}
+          maw="100%"
+          styles={{ label: { whiteSpace: 'normal', textAlign: 'left' } }}
+        >
+          {undoLabel(undo.entry, oneDay)}
+        </Button>
+      )}
+      {undo?.kind === 'changed' && (
+        <Text mt="xs">{t('scan.undoChanged', { who: undoWho(undo.entry, oneDay) })}</Text>
+      )}
       <ReviewWaiting event={event} />
     </Paper>
   );
+}
+
+/** "rider 12, lap 1", with the day on an event of more than one day. No name (#292). */
+function undoWho(e: UndoEntry, oneDay: boolean): string {
+  return oneDay
+    ? i18next.t('scan.undoWho', { number: e.number, lap: e.lap })
+    : i18next.t('scan.undoWhoDay', { number: e.number, day: e.day, lap: e.lap });
+}
+
+/** "Undo: rider 12, lap 1 saved 14:32": exactly what Undo will take back. */
+export function undoLabel(e: UndoEntry, oneDay: boolean): string {
+  // 24-hour, as Manual entry's time in.
+  const at = new Date(e.at);
+  const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return i18next.t(`scan.undo_${e.action}`, { who: undoWho(e, oneDay), time });
 }
 
 /** "31 · Alex Marsh · Lap 1", with the day on a multi-day event. */

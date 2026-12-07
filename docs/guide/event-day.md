@@ -62,7 +62,13 @@ picture reads its holes more surely.
 Beside the camera, tScore shows the size of picture the camera sends (for example
 **3264 × 2448 · turned 90°**). Use tScore's Rotate rather than the camera's or the computer's own
 rotation setting: Windows' **Video rotation** (Settings, Bluetooth & devices, Cameras) cuts the top
-and bottom off the picture, and tScore warns when it sees that.
+and bottom off the picture, and tScore warns when it sees the picture turned.
+
+If the camera sends a picture of another shape, such as a widescreen **2560 × 1440** from a camera
+whose full frame is 4:3, the ends of the card may be cut off. That usually means another app has
+the camera open in its own format (such as the camera page in Windows Settings, Teams or the Camera
+app). tScore asks the camera again by itself once; if the shape is still wrong it says so, with
+**Try again**: close the other app, then press it.
 
 tScore asks the camera for its largest picture. If a camera opens at that size but sends no
 picture (a black view, and a tiny size such as **2 × 2**), tScore tries smaller sizes in turn:

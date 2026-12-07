@@ -90,15 +90,40 @@ export function fullFrame(caps: Capabilities | undefined): Size | null {
 }
 
 /**
- * The camera delivers a picture of a different shape from its whole frame: a sign that it is
- * being turned (by Windows' Video rotation) and the picture cut down to fit.
+ * How the picture's shape compares with the shape asked for (the camera's whole frame, or the
+ * size kept) (#298):
+ * - `ok`: the same shape, or not a real picture (a tiny or empty frame is a camera not sending
+ *   one, #273), or nothing to compare with;
+ * - `turned`: the shape turned a quarter (wide for tall): the camera's picture is being rotated,
+ *   such as by Windows' Video rotation;
+ * - `wrongShape`: any other shape, such as a widescreen picture from a 4:3 camera. That comes from
+ *   another app holding the camera in its own format, or the camera choosing its nearest mode,
+ *   not from rotation.
  */
-export function looksCropped(delivered: Size, whole: Size | null): boolean {
-  // Only a real picture: a tiny or empty frame is a camera not sending one, not a turn (#273).
-  if (!whole || !realPicture(delivered)) return false;
+export type PictureShape = 'ok' | 'turned' | 'wrongShape';
+
+/** Shapes within this share of each other count as the same. */
+const SAME_SHAPE = 0.05;
+
+export function pictureShape(delivered: Size, asked: Size | null): PictureShape {
+  if (!asked || !realPicture(delivered) || !realPicture(asked)) return 'ok';
   const a = delivered.width / delivered.height;
-  const b = whole.width / whole.height;
-  return Math.abs(a - b) / b > 0.05;
+  const b = asked.width / asked.height;
+  const near = (x: number, y: number) => Math.abs(x - y) / y <= SAME_SHAPE;
+  if (near(a, b)) return 'ok';
+  if (near(a, 1 / b)) return 'turned';
+  return 'wrongShape';
+}
+
+/** The picture is widescreen (about 16:9), either way up. */
+export function widescreen(size: Size): boolean {
+  const r = Math.max(size.width, size.height) / Math.min(size.width, size.height);
+  return r >= 1.7 && r <= 1.85;
+}
+
+/** The picture isn't the shape asked for, either way (#237, #298). */
+export function looksCropped(delivered: Size, whole: Size | null): boolean {
+  return pictureShape(delivered, whole) !== 'ok';
 }
 
 /** A picture with a side shorter than this isn't a real picture (a camera stuck at 2 × 2, #273). */

@@ -42,3 +42,4 @@ dist-kit/
 
 # Camera-variety bench report (npm run bench:camera)
 camera-bench/
+tune-report/

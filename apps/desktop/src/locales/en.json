@@ -588,6 +588,12 @@
     "missedRow": "No punch: missed?",
     "missedSaved": "{{sections}} missed (5)",
     "sectionShort": "S{{n}}",
+    "probableAsk_one": "Check section {{sections}} against the card: its score is probable, not clear. Press Enter to save it, or Esc to read it again.",
+    "probableAsk_other": "Check sections {{sections}} against the card: their scores are probable, not clear. Press Enter to save it, or Esc to read it again.",
+    "probableRow": "Probable: check it against the card",
+    "probableLine_one": "Probable, not clear: section {{sections}}. Check it against the card.",
+    "probableLine_other": "Probable, not clear: sections {{sections}}. Check them against the card.",
+    "probableSaved": "{{sections}} probable, confirmed",
     "undoWho": "rider {{number}}, lap {{lap}}",
     "undoWhoDay": "rider {{number}}, day {{day}} lap {{lap}}",
     "undo_saved": "Undo: {{who}} saved {{time}} (Ctrl+Z)",
@@ -698,6 +704,8 @@
       },
       "changed": "Readings changed by a person",
       "changedValue": "{{changed}} of {{read}} sections read",
+      "probable": "Probable readings",
+      "probableValue": "{{count}}, changed by a person {{changed}}",
       "notRead": "Cards not read at all",
       "shadowed": "Cards with a shadow on them"
     }
@@ -1444,7 +1452,8 @@
     "flag": {
       "NO_PUNCH": "No mark",
       "MULTI_PUNCH": "Two marks",
-      "LOW_CONF": "Not clear"
+      "LOW_CONF": "Not clear",
+      "PROBABLE": "Probable"
     },
     "verdict": {
       "right": "Right",

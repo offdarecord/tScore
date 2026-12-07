@@ -17,6 +17,12 @@
  */
 export type RowFlag = 'NO_PUNCH' | 'MULTI_PUNCH';
 
+/**
+ * A row with one clear winner the reader isn't sure of (#315): its likely score is filled in for a
+ * person to confirm by eye. Kept with the score as its reason.
+ */
+export const PROBABLE = 'PROBABLE';
+
 export type RowDecision<V> =
   | { readonly kind: 'value'; readonly value: V; readonly inverse: boolean }
   | { readonly kind: 'flag'; readonly flag: RowFlag };

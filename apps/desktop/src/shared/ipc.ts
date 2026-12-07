@@ -754,6 +754,10 @@ export interface ScanStats {
   readonly sectionsChanged: number;
   /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
   readonly shadowed: number;
+  /** Sections saved from a probable reading a person confirmed at the desk (#315). */
+  readonly probable: number;
+  /** Of those, sections a person later changed (in Review or on Manual entry). */
+  readonly probableChanged: number;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */

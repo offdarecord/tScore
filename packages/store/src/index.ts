@@ -25,6 +25,7 @@ export {
   type StoreContext,
   UNREAD_REASON,
   MISSED_REASON,
+  PROBABLE_REASON,
 } from './event-store.js';
 export {
   StoreError,

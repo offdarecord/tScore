@@ -97,6 +97,9 @@ export const DISCARDED_REASON = 'DISCARDED';
  */
 export const MISSED_REASON = 'MISSED';
 
+/** The reason kept with a score the desk confirmed from a probable reading (#315). */
+export const PROBABLE_REASON = 'PROBABLE';
+
 /** The sections of a card scored as missed (#291), from its reasons. */
 function missedOf(reasons: readonly (string | null)[] | undefined): number[] {
   return (reasons ?? []).flatMap((r, i) => (r === MISSED_REASON ? [i + 1] : []));
@@ -217,6 +220,10 @@ export interface ScanStats {
   readonly sectionsChanged: number;
   /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
   readonly shadowed: number;
+  /** Sections saved from a probable reading a person confirmed at the desk (#315). */
+  readonly probable: number;
+  /** Of those, sections a person later changed (in Review or on Manual entry). */
+  readonly probableChanged: number;
 }
 
 /** A scanned card with sections still to decide (the review queue). */
@@ -1098,6 +1105,8 @@ export class EventStore {
     let manual = 0;
     let sectionsRead = 0;
     let sectionsChanged = 0;
+    let probable = 0;
+    let probableChanged = 0;
     const reasons: Record<string, number> = {};
     for (const card of cards.values()) {
       const sections = [...card.values()];
@@ -1112,11 +1121,16 @@ export class EventStore {
         notRead++;
         continue;
       }
-      // A section scored as missed at the desk (#291) wasn't read: the reader found no punch.
-      const read = (f: (typeof rows)[number]) => f.value !== null && f.reason !== MISSED_REASON;
+      // A section scored as missed at the desk (#291) wasn't read: the reader found no punch. One
+      // confirmed from a probable reading (#315) wasn't read clearly: counted on its own.
+      const read = (f: (typeof rows)[number]) =>
+        f.value !== null && f.reason !== MISSED_REASON && f.reason !== PROBABLE_REASON;
       if (firsts.every(read)) unaided++;
       for (const { first, current } of sections) {
-        if (!read(first)) {
+        if (first.value !== null && first.reason === PROBABLE_REASON) {
+          probable++;
+          if (current.value !== first.value) probableChanged++;
+        } else if (!read(first)) {
           const why = first.reason === MISSED_REASON ? 'NO_PUNCH' : (first.reason ?? 'OTHER');
           reasons[why] = (reasons[why] ?? 0) + 1;
         } else {
@@ -1145,6 +1159,8 @@ export class EventStore {
       sectionsRead,
       sectionsChanged,
       shadowed,
+      probable,
+      probableChanged,
     };
   }
 

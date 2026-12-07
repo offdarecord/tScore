@@ -78,6 +78,7 @@ import {
   SteadyGate,
   UNREAD_REASON,
   UnreadWatch,
+  type Verdict,
   verdict,
   type Identity,
   type Thumb,
@@ -135,6 +136,25 @@ function typingIn(target: EventTarget | null): boolean {
 interface Unreadable {
   /** The frame, as a JPEG. */
   readonly jpeg: Uint8Array;
+}
+
+/**
+ * What the desk asks of a reading waiting for a person: score missed sections (#291), check the
+ * probable ones (#315), confirm it, or send it to review.
+ */
+function readingAsk(v: Verdict): string {
+  if (v.kind !== 'review') return '';
+  const missed = missedSections(v);
+  if (missed.length > 0) {
+    return i18next.t('scan.missedAsk', { count: missed.length, sections: sectionList(missed) });
+  }
+  if (v.probable.length > 0) {
+    return i18next.t('scan.probableAsk', {
+      count: v.probable.length,
+      sections: sectionList(v.probable),
+    });
+  }
+  return i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook');
 }
 
 /**
@@ -531,6 +551,7 @@ export function ScanDesk({
               readAs,
               shadow,
               ...(missed.length > 0 && { missed }),
+              ...(v.kind === 'review' && v.probable.length > 0 && { probable: v.probable }),
             },
       );
       beep(undecided === 0);
@@ -742,15 +763,7 @@ export function ScanDesk({
           if (v.kind === 'save') void save(withImage);
           else {
             setShown(withImage);
-            const missed = missedSections(v);
-            say(
-              missed.length > 0
-                ? i18next.t('scan.missedAsk', {
-                    count: missed.length,
-                    sections: sectionList(missed),
-                  })
-                : i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook'),
-            );
+            say(readingAsk(v));
           }
         },
         'image/jpeg',
@@ -1069,16 +1082,7 @@ export function ScanDesk({
       waitingForLift.current = true;
       liftRun.current = 0;
       setPhase('read');
-      const missed = missedSections(again.verdict);
-      say(
-        missed.length > 0
-          ? t('scan.missedAsk', { count: missed.length, sections: sectionList(missed) })
-          : t(
-              again.verdict.kind === 'review' && again.verdict.confirm
-                ? 'scan.confirm'
-                : 'scan.needsLook',
-            ),
-      );
+      say(readingAsk(again.verdict));
     } else {
       setLast({ kind: 'note', text: t('scan.undone', { number, lap }) });
     }

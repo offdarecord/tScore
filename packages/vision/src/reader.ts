@@ -41,7 +41,7 @@ import {
   type PaperLight,
 } from './light.js';
 import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
-import { decodeRow, type RowFlag } from './row-decision.js';
+import { decodeRow, PROBABLE, type RowFlag } from './row-decision.js';
 import {
   adaptiveLimits,
   cardThreshold,
@@ -177,7 +177,11 @@ export interface RowReading {
   /** The score read, or null with a flag. */
   readonly value: number | null;
   readonly inverse: boolean;
-  readonly flag?: RowFlag | 'LOW_CONF';
+  /**
+   * Why the row isn't read clearly. PROBABLE (#315): one clear winner, its likely score in
+   * `value`, for a person to confirm; never saved by itself.
+   */
+  readonly flag?: RowFlag | 'LOW_CONF' | typeof PROBABLE;
   /** How clearly punched and unpunched cells differ (0 = not at all, 1 = perfectly). */
   readonly margin: number;
   /** The threshold the row was read with, and where it came from (#285). */
@@ -220,6 +224,37 @@ export const MIN_MARGIN = REGIONAL_16.minMargin;
  * part-way (a torn or half-made hole, a smudge, a faint mark) goes to a person.
  */
 const PARTIAL = 0.5;
+
+/**
+ * A row not read clearly is probable (#315) when one cell is at least this share of the mark
+ * (0.4 on a punched card), at least PROBABLE_RATIO times the next cell, and every other cell is
+ * near blank (under the floor). Starting numbers, to be set on the bench.
+ */
+export const PROBABLE_SHARE = 0.72;
+export const PROBABLE_RATIO = 3;
+
+/**
+ * The one clear winner of a row not read clearly (#315), or null: a cell well marked, at least
+ * PROBABLE_RATIO times the next one, with every other cell near blank. A hole sitting between two
+ * cells (both about 0.3), no mark at all, or two marks are never probable.
+ */
+export function probableCell(
+  darkness: readonly number[],
+  mark: number,
+  limits?: AdaptiveThresholds | null,
+): number | null {
+  if (darkness.length < 2) return null;
+  const floor = limits?.floor ?? mark * 0.5;
+  let top = -1;
+  for (let i = 0; i < darkness.length; i++) {
+    if (top < 0 || (darkness[i] ?? 0) > (darkness[top] ?? 0)) top = i;
+  }
+  const winner = darkness[top] ?? 0;
+  const next = Math.max(...darkness.filter((_, i) => i !== top));
+  if (winner < mark * PROBABLE_SHARE) return null;
+  if (next * PROBABLE_RATIO > winner || next >= floor) return null;
+  return top;
+}
 
 /** The work size for finding the card: about 320 pixels on the long side. */
 const WORK_SIZE = 320;
@@ -1687,7 +1722,27 @@ export function decideRow(
       open.length ? threshold - Math.max(...open) : 1,
     ) / Math.max(threshold, 1 - threshold);
   const decision = decodeRow(profile.values, punched, { inverse: profile.inverseCorrections });
+  // Not clear, but one cell stands out: its likely score, for a person to confirm (#315).
+  const probable = (): RowReading | null => {
+    const at = probableCell(darkness, profile.markThreshold, limits);
+    if (at === null) return null;
+    const one = darkness.map((_, i) => i === at);
+    const d = decodeRow(profile.values, one, { inverse: profile.inverseCorrections });
+    if (d.kind !== 'value') return null;
+    return {
+      section,
+      darkness,
+      punched: one,
+      value: d.value,
+      inverse: false,
+      flag: PROBABLE,
+      margin,
+      threshold: set,
+    };
+  };
   if (decision.kind === 'flag') {
+    const likely = probable();
+    if (likely) return likely;
     return {
       section,
       darkness,
@@ -1700,6 +1755,8 @@ export function decideRow(
     };
   }
   if (margin < profile.minMargin || open.some((d) => d > threshold * PARTIAL)) {
+    const likely = probable();
+    if (likely) return likely;
     return {
       section,
       darkness,

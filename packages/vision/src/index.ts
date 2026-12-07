@@ -49,9 +49,11 @@ export { toGrey, type Channel, type GreyImage, type RgbaImage } from './image.js
 export {
   findLabels,
   locateLabel,
+  locateLabelFullSize,
   parseLabel,
   readLabel,
   type FoundLabel,
+  type FullSizeLook,
   type LabelId,
 } from './label.js';
 export {

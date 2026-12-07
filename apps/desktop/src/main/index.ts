@@ -159,7 +159,17 @@ function registerIpc(): void {
       picture: i['picture'] !== false,
       asked: sizeWord(i['asked']),
       failed: Array.isArray(i['failed']) ? i['failed'].slice(0, 8).map(sizeWord) : [],
+      shape: i['shape'] === 'turned' || i['shape'] === 'wrongShape' ? i['shape'] : ('ok' as const),
+      retried: i['retried'] === true,
     });
+  });
+  handle(IPC.cameraSetupEvent, (_e, info: unknown) => {
+    // The camera's name and what was done, from a fixed list (#296).
+    const i = (info ?? {}) as Record<string, unknown>;
+    const what = i['what'];
+    if (what !== 'reset' && what !== 'restored' && what !== 'dismissed') return;
+    const camera = typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '';
+    log.info(`camera-setup: ${what}`, { camera });
   });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),

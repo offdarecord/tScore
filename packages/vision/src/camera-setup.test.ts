@@ -245,6 +245,20 @@ describe('tuning: which picture is better', () => {
     const clipped: CardStep = { ...dark, problems: [{ kind: 'clipped', share: 0.1 }] };
     expect(compareForTuning(step(0.6), clipped)).toBeLessThan(0);
   });
+
+  it('counts a picture as sharper only when clearly so (#296)', () => {
+    const dark = step(0.2);
+    const sharpness = dark.sharpness;
+    if (!sharpness) throw new Error('no sharpness measured');
+    const by = (k: number): CardStep => ({
+      ...dark,
+      sharpness: { ...sharpness, value: sharpness.value * k },
+    });
+    expect(compareForTuning(by(1.05), dark)).toBe(0);
+    expect(compareForTuning(dark, by(1.05))).toBe(0);
+    expect(compareForTuning(by(1.2), dark)).toBeLessThan(0);
+    expect(compareForTuning(dark, by(1.2))).toBeGreaterThan(0);
+  });
 });
 
 describe('step 3: the test card', () => {

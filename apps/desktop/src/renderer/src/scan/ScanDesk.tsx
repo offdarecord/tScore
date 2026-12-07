@@ -1226,7 +1226,7 @@ export function ScanDesk({
           data-phase={phase}
           style={{
             // As tall as fits under the title (640 at most), so on a laptop screen the reading
-            // and the last card stay in view beside it (#305); always the camera's 3:4.
+            // stays in view beside it (#305); always the camera's 3:4.
             height: VIEW_HEIGHT,
             aspectRatio: '3 / 4',
             overflow: 'hidden',
@@ -1276,16 +1276,24 @@ export function ScanDesk({
               </Text>
             </Group>
           )}
-          {/* Above the reading, so it stays put as readings come and go, and in view (#305). */}
-          {(last || undo) && (
-            <LastCard
-              last={last}
-              event={event}
-              undo={undo}
-              oneDay={(desk?.days.length ?? 1) <= 1}
-              onUndo={() => void undoLast()}
-            />
-          )}
+          {/* Whose card, then the reading and its choices: used on every card (#316). */}
+          <RiderPicker
+            ref={riderInput}
+            label={t('scan.noLabelRider')}
+            placeholder={t('scan.riderPlaceholder')}
+            riders={desk?.riders}
+            query={query}
+            picked={picked !== null}
+            onQueryChange={(q) => {
+              setQuery(q);
+              setPicked(null);
+            }}
+            onPick={(r) => {
+              setPicked(r.number);
+              setQuery(pickedText(r));
+            }}
+            maw={420}
+          />
           {/* The reading's place, kept while there is none, so nothing below it jumps (#233). */}
           {!shown && !unreadable && <div aria-hidden="true" style={{ minHeight: RESULT_SPACE }} />}
           {/* One state at a time: a reading waiting is never shown beside "Card not read". */}
@@ -1339,23 +1347,6 @@ export function ScanDesk({
               })}
             />
           )}
-          <RiderPicker
-            ref={riderInput}
-            label={t('scan.noLabelRider')}
-            placeholder={t('scan.riderPlaceholder')}
-            riders={desk?.riders}
-            query={query}
-            picked={picked !== null}
-            onQueryChange={(q) => {
-              setQuery(q);
-              setPicked(null);
-            }}
-            onPick={(r) => {
-              setPicked(r.number);
-              setQuery(pickedText(r));
-            }}
-            maw={420}
-          />
           {showStats && desk && <DeskStats desk={desk} />}
           {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
           {unknownCard && onSetUpCard && (
@@ -1407,6 +1398,16 @@ export function ScanDesk({
           )}
         </Stack>
       </Group>
+      {/* Useful now and then, so under the picture and the reading, full width (#316). */}
+      {(last || undo) && (
+        <LastCard
+          last={last}
+          event={event}
+          undo={undo}
+          oneDay={(desk?.days.length ?? 1) <= 1}
+          onUndo={() => void undoLast()}
+        />
+      )}
       {/* Chosen once an event, so below what the desk watches all day (#305). */}
       <Paper withBorder radius="md" p="md" component="section" id="scan-camera">
         <Stack gap="sm">

@@ -43,6 +43,8 @@ import {
   type Size,
 } from './cameraLogic';
 import {
+  deleteSetup,
+  failedWhy,
   loadSetup,
   loadSetups,
   resultOf,
@@ -55,7 +57,9 @@ import {
 } from './setupStore';
 import {
   adviceFor,
+  autoSettings,
   hasControls,
+  sameSettings,
   sizeOf,
   toConstraints,
   tune,
@@ -76,8 +80,15 @@ const CAMERA_KEY = 'tscore.scan.camera';
  * Tests set `window.__tscoreTuneSettleMs` lower.
  */
 const SETTLE_MS = 800;
-const settleMs = () =>
-  (window as unknown as { __tscoreTuneSettleMs?: number }).__tscoreTuneSettleMs ?? SETTLE_MS;
+/** …and after its lens moves to a new focus distance, longer (#296). */
+const FOCUS_SETTLE_MS = 2500;
+const settleMs = (slow = false) =>
+  (window as unknown as { __tscoreTuneSettleMs?: number }).__tscoreTuneSettleMs ??
+  (slow ? FOCUS_SETTLE_MS : SETTLE_MS);
+
+/** While tuning, each setting is judged on this many frames, apart by this long (#296). */
+const TUNE_FRAMES = 3;
+const FRAME_GAP_MS = 150;
 
 const STEPS = ['mat', 'card', 'test'] as const;
 type StepName = (typeof STEPS)[number];
@@ -212,6 +223,8 @@ export function CameraSetup({
       steps: next,
       at: new Date().toISOString(),
       settings: settings ?? before?.settings ?? {},
+      ...((measured && { problems: measured.problems.map((p) => p.kind) }) ??
+        (before?.problems && { problems: before.problems })),
       ...((m && {
         measures: {
           columnPaper: m.columnShare,
@@ -279,7 +292,27 @@ export function CameraSetup({
       }
       // The size that gave a picture, when sizes are tried.
       if (settledSize && keys.has('width')) Object.assign(start, settledSize);
-      const apply = async (settings: TunedSettings): Promise<CardStep | null> => {
+      // A camera that focuses itself keeps doing so (#296), and is asked to again in case an
+      // earlier check left it on a fixed distance.
+      const autofocus = autoSettings(caps)['focusMode'];
+      if (autofocus) start['focusMode'] = autofocus;
+      // Judged on several frames, keeping the worst, so one lucky frame doesn't win (#296).
+      const judge = async (slow: boolean): Promise<CardStep | null> => {
+        await wait(settleMs(slow));
+        let worst: CardStep | null = null;
+        for (let i = 0; i < TUNE_FRAMES; i++) {
+          if (i > 0) await wait(FRAME_GAP_MS);
+          const seen = await look(checkBlankCard);
+          if (!seen) return null;
+          if (!worst || compareForTuning(seen, worst) > 0) worst = seen;
+        }
+        return worst;
+      };
+      let startSeen: CardStep | null = null;
+      const apply = async (
+        settings: TunedSettings,
+        changed?: { readonly slow?: true },
+      ): Promise<CardStep | null> => {
         try {
           await track.applyConstraints(toConstraints(settings));
         } catch {
@@ -287,8 +320,10 @@ export function CameraSetup({
         }
         const el = video.current;
         if (sizeOf(settings) && el && !(await waitForPicture(el))) return null;
-        await wait(settleMs());
-        return look(checkBlankCard);
+        // The start is judged as the options are: a focus change and the start both settle long.
+        const seen = await judge(!changed || !!changed.slow);
+        if (!changed) startSeen = seen;
+        return seen;
       };
       const r = await tune(plan, start, apply, compareForTuning, {
         trying: (control: TunedControl) =>
@@ -299,14 +334,31 @@ export function CameraSetup({
       });
       if (stopped.current) return;
       // Leave the camera on what was kept, and judge it once more.
-      try {
-        await track.applyConstraints(toConstraints(r.settings));
-      } catch {
-        // Kept as it is.
+      const putOn = async (settings: TunedSettings) => {
+        try {
+          await track.applyConstraints(toConstraints(settings));
+        } catch {
+          // Kept as it is.
+        }
+      };
+      await putOn(r.settings);
+      step = (await judge(true)) ?? r.seen ?? first;
+      let kept = r.settings;
+      // Never leave a camera worse than it started (#296): its own settings back, if so.
+      const before: CardStep | null = startSeen;
+      if (before && compareForTuning(step, before) > 0) {
+        await putOn(start);
+        kept = start;
+        step = (await judge(true)) ?? before;
       }
-      await wait(settleMs());
-      step = (await look(checkBlankCard)) ?? r.seen ?? first;
-      tuned = { settings: r.settings, tried: r.tried };
+      // A check that didn't pass leaves the camera as it was (#296).
+      if (!step.ok && !sameSettings(kept, start)) {
+        await putOn(start);
+        void window.tscore
+          ?.cameraSetupEvent?.({ camera: device?.label ?? '', what: 'restored' })
+          .catch(() => undefined);
+      }
+      tuned = { settings: kept, tried: r.tried };
     }
     setBusy(false);
     setStatus('');
@@ -323,6 +375,31 @@ export function CameraSetup({
     if (!found) return;
     setTestFound(found);
     keep({ ...steps, test: found.ok });
+  }
+
+  /** Forget this camera's check and put it back on its own automatic settings (#296). */
+  async function resetCamera() {
+    if (!key || !store) return;
+    deleteSetup(store, key);
+    setRecords(loadSetups(store));
+    setActive(0);
+    setMatFound(null);
+    setCardFound(null);
+    setTestFound(null);
+    setSteps({});
+    const track = cam.track();
+    const own = autoSettings((track?.getCapabilities?.() ?? {}) as Record<string, unknown>);
+    if (track && Object.keys(own).length) {
+      try {
+        await track.applyConstraints(toConstraints(own));
+      } catch {
+        // The camera refused: it's on whatever it had.
+      }
+    }
+    setStatus(t('cameraSetup.resetDone'));
+    void window.tscore
+      ?.cameraSetupEvent?.({ camera: device?.label ?? '', what: 'reset' })
+      .catch(() => undefined);
   }
 
   async function saveTestCard() {
@@ -608,6 +685,11 @@ export function CameraSetup({
           w={320}
         />
         {camera && <CameraRotate cam={cam} w={150} />}
+        {camera && key && (
+          <Button variant="default" onClick={() => void resetCamera()} disabled={busy}>
+            {t('cameraSetup.reset')}
+          </Button>
+        )}
       </Group>
       {camera && <CameraDelivered cam={cam} />}
       {!camera && <Text>{t('cameraSetup.chooseFirst')}</Text>}
@@ -754,9 +836,17 @@ export function CameraSetupStatus({
     );
   }
   if (record?.result === 'failed') {
+    const why = failedWhy(record);
     return (
       <Group gap="xs" data-testid="camera-setup-status">
-        <Text size="sm">{t('cameraSetup.desk.failed', { date: dateWords(record.at) })}</Text>
+        <Text size="sm">
+          {why
+            ? t('cameraSetup.desk.failedWhy', {
+                date: dateWords(record.at),
+                why: t(`cameraSetup.desk.why.${why}`),
+              })
+            : t('cameraSetup.desk.failed', { date: dateWords(record.at) })}
+        </Text>
         {onCheck && (
           <Button size="compact-sm" variant="default" onClick={onCheck}>
             {t('cameraSetup.desk.checkAgain')}

@@ -31,10 +31,12 @@ export interface CameraSetupRecord {
   /** When it was last checked (ISO time). */
   readonly at: string;
   /**
-   * The controls tScore set, applied each time the camera is chosen, and the picture size chosen
-   * (`width` and `height`), asked for first.
+   * The controls tScore set, and the picture size chosen (`width` and `height`): applied each
+   * time the camera is chosen, but only once the check passed (#296).
    */
   readonly settings: TunedSettings;
+  /** What the blank card step found wrong (its problems' kinds), to say why it didn't pass. */
+  readonly problems?: readonly string[];
   /** What the blank card showed with those settings (#275's measures), for the record. */
   readonly measures?: {
     readonly columnPaper: number | null;
@@ -54,6 +56,32 @@ export function usbId(name: string): string | null {
 export function resultOf(steps: SetupSteps): SetupResult {
   if (steps.mat === false || steps.card === false || steps.test === false) return 'failed';
   return steps.mat && steps.card && steps.test ? 'passed' : 'unfinished';
+}
+
+/**
+ * The settings to apply when the camera is chosen: those of a check that passed, and none
+ * otherwise (#296). A failed check's settings may be what made the picture worse.
+ */
+export function appliedSettings(record: CameraSetupRecord | null): TunedSettings {
+  return record?.result === 'passed' ? record.settings : {};
+}
+
+/** Why a camera's check didn't pass, as the scan desk says it (#296). */
+export type FailedWhy = 'mat' | 'blurred' | 'columnGrey' | 'small' | 'glare' | 'card' | 'test';
+
+/** The first step that failed, and for the blank card, its main problem. Null: none failed. */
+export function failedWhy(record: CameraSetupRecord): FailedWhy | null {
+  if (record.result !== 'failed') return null;
+  if (record.steps.mat === false) return 'mat';
+  if (record.steps.card === false) {
+    const has = (...kinds: string[]) => kinds.some((k) => record.problems?.includes(k));
+    if (has('blurred')) return 'blurred';
+    if (has('columnGrey', 'noColumn')) return 'columnGrey';
+    if (has('small')) return 'small';
+    if (has('glare', 'columnGlare', 'clipped')) return 'glare';
+    return 'card';
+  }
+  return record.steps.test === false ? 'test' : null;
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -96,6 +124,16 @@ export function saveSetup(store: Store, key: string, record: CameraSetupRecord):
     store.setItem(SETUP_KEY, JSON.stringify({ ...loadSetups(store), [key]: record }));
   } catch {
     // Storage unavailable: the result lasts until tScore closes.
+  }
+}
+
+/** Forget this camera's check and its settings ("Reset this camera", #296). */
+export function deleteSetup(store: Store, key: string): void {
+  try {
+    const rest = Object.fromEntries(Object.entries(loadSetups(store)).filter(([k]) => k !== key));
+    store.setItem(SETUP_KEY, JSON.stringify(rest));
+  } catch {
+    // Storage unavailable: nothing was kept.
   }
 }
 

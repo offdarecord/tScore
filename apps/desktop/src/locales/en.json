@@ -1839,6 +1839,8 @@
     "backDesk": "Scan desk",
     "backCheck": "Pre-event check",
     "chooseFirst": "Choose the document camera to check.",
+    "reset": "Reset this camera to its own settings",
+    "resetDone": "This camera is back on its own settings (autofocus, and automatic exposure and white balance where it has them), and its check is cleared.",
     "stepOf": "Step {{n}} of 3: {{name}}",
     "step": {
       "mat": "Empty mat",
@@ -1965,6 +1967,16 @@
       "passed": "Camera setup: passed on {{date}}.",
       "passedTuned": "Camera setup: passed on {{date}}; its settings are applied.",
       "failed": "Camera setup: didn't pass on {{date}}.",
+      "failedWhy": "Camera setup: didn't pass on {{date}} ({{why}}).",
+      "why": {
+        "mat": "the empty mat wasn't right",
+        "blurred": "the blank card was blurred",
+        "columnGrey": "the card's black column showed too grey",
+        "small": "the card was too small in the picture",
+        "glare": "there was glare on the card",
+        "card": "the blank card wasn't clear enough",
+        "test": "the test card didn't read right"
+      },
       "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute, and tunes the camera for reading cards.",
       "check": "Check this camera",
       "checkAgain": "Check again",

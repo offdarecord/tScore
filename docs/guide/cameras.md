@@ -18,8 +18,11 @@ camera**, or **Not now**). It takes about a minute, in three steps:
    against the paper, how dark the mat is against the paper, the card's length in pixels, how
    sharp the picture is, and any glare. It also looks for clipped (pure white) paper and a
    shadow across the card. Then, where the camera lets it, **tScore tunes the camera**: it tries
-   the camera's picture size, focus, exposure, brightness, contrast, sharpness and white balance,
-   and keeps the settings that show the darkest column against the paper and the sharpest card.
+   the camera's picture size, exposure, brightness, contrast, sharpness and white balance, and
+   keeps the settings that show the darkest column against the paper and the sharpest card. Each
+   setting is judged on several pictures, and kept only when clearly better than the camera's
+   own; a camera is never left worse than it started. A camera that focuses itself keeps its
+   autofocus. Only one without autofocus has its focus distance tuned, slowly and finely.
    A camera with no settings tScore can change gets advice instead: which Windows camera settings
    to change (Settings, Bluetooth & devices, Cameras), such as raising Contrast.
 3. **Test card.** Print tScore's test card (**Save the test card (PDF)**) at actual size (100%,
@@ -47,8 +50,14 @@ A shadow across the card fails the check if the reader can't read through a hard
 where it can, the check points the shadow out without failing, as even light is still safer. A measure within 15% of its limit still passes, marked **Passes, near the limit**.
 
 The result and the settings chosen are kept for that camera on that laptop (by its name and USB
-id), and applied each time the camera is chosen, also after tScore restarts. The scan desk says
-under the camera whether it passed. Skipping is fine: the desk still works, and doubtful cards
+id). Once the camera passes, they are applied each time it is chosen, also after tScore
+restarts. A check that doesn't pass changes nothing: the camera is left on its own settings. The
+scan desk says under the camera whether it passed, and if not, which step failed, such as "the
+blank card was blurred", with **Check again** beside it.
+
+**Reset this camera to its own settings**, beside the camera's name in Camera setup, clears its
+check and its settings and puts its autofocus, automatic exposure and automatic white balance
+back on. Skipping is fine: the desk still works, and doubtful cards
 still go to the Review queue.
 
 ## Tested cameras

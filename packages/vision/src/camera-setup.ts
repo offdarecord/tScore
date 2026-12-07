@@ -584,10 +584,16 @@ function poseOutline(pose: CardPose): Point[] {
 }
 
 /**
+ * How much sharper a picture must be to count as better when tuning (#296): a tenth, so one
+ * frame's noise doesn't swap a camera's own settings for others no better.
+ */
+export const SHARPER_BY = 1.1;
+
+/**
  * Which of two blank-card pictures (taken with different camera settings) is better for
  * reading, for tuning the camera: one with a card and no glare, clipped white or other
  * new problem first; then the darker column against the paper (by more than a little); then
- * the sharper card. Negative: `a` is better.
+ * the clearly sharper card (by `SHARPER_BY`). Negative: `a` is better; zero: neither clearly is.
  */
 export function compareForTuning(a: CardStep, b: CardStep): number {
   const blocking = (s: CardStep) =>
@@ -602,7 +608,10 @@ export function compareForTuning(a: CardStep, b: CardStep): number {
   const ca = a.column?.value ?? 1;
   const cb = b.column?.value ?? 1;
   if (Math.abs(ca - cb) > 0.02) return ca - cb;
-  return (b.sharpness?.value ?? 0) - (a.sharpness?.value ?? 0);
+  const sa = a.sharpness?.value ?? 0;
+  const sb = b.sharpness?.value ?? 0;
+  if (sa > sb * SHARPER_BY || sb > sa * SHARPER_BY) return sb - sa;
+  return 0;
 }
 
 // ---- Step 3: the test card ------------------------------------------------------------------

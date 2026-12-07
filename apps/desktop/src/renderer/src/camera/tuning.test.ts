@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { loadSetup, loadSetups, resultOf, saveSetup, SETUP_KEY, usbId } from './setupStore';
+import {
+  appliedSettings,
+  deleteSetup,
+  failedWhy,
+  loadSetup,
+  loadSetups,
+  resultOf,
+  saveSetup,
+  SETUP_KEY,
+  usbId,
+  type CameraSetupRecord,
+} from './setupStore';
 import {
   adviceFor,
+  autoSettings,
   hasControls,
   sizeOf,
   toConstraints,
@@ -26,14 +38,14 @@ const CAPS: Capabilities = {
 };
 
 describe('the tuning plan', () => {
-  it('tries every control the camera reports, across its range', () => {
+  it('tries every control the camera reports, across its range, leaving autofocus on', () => {
     const plan = tuningPlan(CAPS, [
       { width: 3264, height: 2448 },
       { width: 2592, height: 1944 },
     ]);
+    // A camera that focuses itself isn't given a fixed focus (#296).
     expect(plan.map((p) => p.control)).toEqual([
       'size',
-      'focus',
       'exposure',
       'brightness',
       'contrast',
@@ -54,6 +66,36 @@ describe('the tuning plan', () => {
       exposureTime: 1,
     });
     expect(hasControls(plan)).toBe(true);
+  });
+
+  it('tunes the focus only of a camera without autofocus: coarsely, then finely (#296)', () => {
+    const { focusMode: _modes, ...rest } = CAPS;
+    void _modes;
+    const plan = tuningPlan({ ...rest, focusMode: ['manual'] });
+    const focus = plan.find((p) => p.control === 'focus');
+    expect(focus?.slow).toBe(true);
+    expect(focus?.options).toEqual(
+      [0, 256, 512, 767, 1023].map((d) => ({ focusMode: 'manual', focusDistance: d })),
+    );
+    expect(focus?.refine?.({ focusMode: 'manual', focusDistance: 256 })).toEqual(
+      [192, 128, 320, 384].map((d) => ({ focusMode: 'manual', focusDistance: d })),
+    );
+    expect(focus?.refine?.({ focusMode: 'manual', focusDistance: 0 })).toEqual(
+      [64, 128].map((d) => ({ focusMode: 'manual', focusDistance: d })),
+    );
+    expect(focus?.refine?.({ focusMode: 'continuous' })).toEqual([]);
+  });
+
+  it('knows a camera’s own automatic settings, for a reset (#296)', () => {
+    expect(autoSettings(CAPS)).toEqual({
+      focusMode: 'continuous',
+      exposureMode: 'continuous',
+      whiteBalanceMode: 'continuous',
+    });
+    expect(autoSettings({ focusMode: ['manual'], exposureMode: ['continuous'] })).toEqual({
+      exposureMode: 'continuous',
+    });
+    expect(autoSettings({})).toEqual({});
   });
 
   it('has nothing to tune on a camera with no controls (the size aside)', () => {
@@ -139,6 +181,50 @@ describe('tuning', () => {
     expect(r.settings).toEqual({ width: 1920, height: 1080 });
   });
 
+  it('searches finely around the best focus distance, settling longer for it (#296)', async () => {
+    const plan = tuningPlan({
+      focusMode: ['manual'],
+      focusDistance: { min: 0, max: 1000, step: 1 },
+    });
+    // Sharpest at 300: between the coarse steps 250 and 500.
+    const changes: (boolean | undefined)[] = [];
+    const r = await tune(
+      plan,
+      { focusMode: 'manual', focusDistance: 1000 },
+      (s, changed) => {
+        changes.push(changed?.slow);
+        return Promise.resolve({ blur: Math.abs(Number(s['focusDistance']) - 300) });
+      },
+      (a, b) => a.blur - b.blur,
+    );
+    expect(r.settings).toEqual({ focusMode: 'manual', focusDistance: 313 });
+    expect(changes[0]).toBeUndefined();
+    expect(changes.slice(1).every((s) => s === true)).toBe(true);
+  });
+
+  it('doesn’t try the settings it has again, whatever their order', async () => {
+    const plan = tuningPlan(CAPS).filter((p) => p.control === 'contrast');
+    let looks = 0;
+    await tune(
+      plan,
+      { contrast: 50, focusMode: 'continuous' },
+      () => Promise.resolve(++looks),
+      () => 0,
+    );
+    expect(looks).toBe(5);
+  });
+
+  it('keeps what was there when an option is no better, only as good', async () => {
+    const plan = tuningPlan(CAPS).filter((p) => p.control === 'contrast');
+    const r = await tune(
+      plan,
+      { contrast: 50 },
+      () => Promise.resolve({ column: 0.3 }),
+      (a, b) => a.column - b.column,
+    );
+    expect(r.settings).toEqual({ contrast: 50 });
+  });
+
   it('stops when asked', async () => {
     let n = 0;
     const r = await tune(tuningPlan(CAPS), {}, look, better, { stopped: () => ++n > 2 });
@@ -163,6 +249,40 @@ describe('the saved check, per camera', () => {
       setItem: (k: string, v: string) => void m.set(k, v),
     };
   };
+
+  const failed: CameraSetupRecord = {
+    name: 'Camera A (1111:2222)',
+    usb: '1111:2222',
+    result: 'failed',
+    steps: { mat: true, card: false },
+    at: '2026-12-07T10:00:00.000Z',
+    settings: { focusMode: 'manual', focusDistance: 256 },
+    problems: ['blurred'],
+  };
+
+  it('applies a check’s settings only once it passed (#296)', () => {
+    expect(appliedSettings(failed)).toEqual({});
+    expect(appliedSettings({ ...failed, result: 'unfinished' })).toEqual({});
+    expect(appliedSettings({ ...failed, result: 'passed' })).toEqual(failed.settings);
+    expect(appliedSettings(null)).toEqual({});
+  });
+
+  it('says which step didn’t pass, and why (#296)', () => {
+    expect(failedWhy(failed)).toBe('blurred');
+    expect(failedWhy({ ...failed, problems: ['noColumn'] })).toBe('columnGrey');
+    expect(failedWhy({ ...failed, problems: [] })).toBe('card');
+    expect(failedWhy({ ...failed, steps: { mat: false } })).toBe('mat');
+    expect(failedWhy({ ...failed, steps: { mat: true, card: true, test: false } })).toBe('test');
+    expect(failedWhy({ ...failed, result: 'passed' })).toBeNull();
+  });
+
+  it('forgets one camera’s check on a reset (#296)', () => {
+    const store = memory();
+    saveSetup(store, 'A', failed);
+    saveSetup(store, 'B', { ...failed, name: 'B' });
+    deleteSetup(store, 'A');
+    expect(Object.keys(loadSetups(store))).toEqual(['B']);
+  });
 
   it('finds the USB id in a camera’s name', () => {
     expect(usbId('USB Document Camera (2bcf:38C4)')).toBe('2bcf:38c4');

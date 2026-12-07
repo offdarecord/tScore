@@ -229,6 +229,17 @@ export function ManualEntry({
         (x) => x.number === open.number && x.day === open.day && x.lap === open.lap,
       );
       if (c) edit(c, r.value);
+      else {
+        // Not in yet (from the scan desk, #158): ready to type in for that rider and lap.
+        const who = r.value.riders.find((x) => x.number === open.number);
+        if (who?.rides[open.day]) {
+          setSel(who.number);
+          setQuery(pickedText(who));
+          setDay(open.day);
+          setLap(open.lap);
+          setTimeout(() => scoresRef.current?.focus(), 0);
+        }
+      }
       if (open.imagePath) {
         void window.tscore.cardImage(open.imagePath).then((p) => {
           if (p.ok) setPhoto({ where: open, url: p.value });

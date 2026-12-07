@@ -54,6 +54,7 @@ export const IPC = {
   keepSetupPhoto: 'card-setup:keep',
   saveSetupPhoto: 'card-setup:save',
   cameraStarted: 'camera:started',
+  cameraSetupEvent: 'camera:setup-event',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
@@ -457,6 +458,16 @@ export interface CameraStartedInfo {
   readonly asked: string;
   /** The sizes tried first that gave no picture, largest first. */
   readonly failed: readonly string[];
+}
+
+/** Something done in Camera setup that the log should show (#296). */
+export interface CameraSetupEventInfo {
+  readonly camera: string;
+  /**
+   * `reset`: put back on the camera's own settings; `restored`: a failed check left the camera as
+   * it was; `dismissed`: the desk hid its Camera setup line (#297).
+   */
+  readonly what: 'reset' | 'restored' | 'dismissed';
 }
 
 export interface CardSetupReadingInfo {
@@ -985,6 +996,8 @@ export interface TscoreApi {
   saveSetupPhoto(name: string): Promise<Outcome<string | null>>;
   /** Logs what a camera delivers when it starts (#237). */
   cameraStarted(info: CameraStartedInfo): Promise<void>;
+  /** Logs a Camera setup event (#296): `camera-setup: reset`, and so on. */
+  cameraSetupEvent(info: CameraSetupEventInfo): Promise<void>;
   /**
    * Camera setup (#277): shows the save dialog, then saves tScore's printable test card as a
    * PDF. The path, or `null` if cancelled.

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -69,10 +71,11 @@ type Scene = keyof typeof SCENES;
 /**
  * A pretend document camera. `controls`: it reports a contrast control (0–100) and its picture
  * follows it: a blank card's column shows grey below 60 and dark from 60. Without, it has no
- * controls. `show(scene)` in the page changes what lies under it; `__applied` lists the
- * constraints applied.
+ * controls. `focus`: it also reports autofocus and a manual focus distance (#296).
+ * `show(scene)` in the page changes what lies under it; `__applied` lists the constraints
+ * applied.
  */
-async function fakeCamera(controls: boolean, scenes: readonly Scene[]) {
+async function fakeCamera(controls: boolean, scenes: readonly Scene[], focus = false) {
   const encoded = Object.fromEntries(
     scenes.flatMap((name) => {
       const all = name === 'greyCard' && controls ? (['greyCard', 'darkCard'] as const) : [name];
@@ -86,7 +89,7 @@ async function fakeCamera(controls: boolean, scenes: readonly Scene[]) {
     }),
   );
   await window.evaluate(
-    ({ all, controls }) => {
+    ({ all, controls, focus }) => {
       const frames = Object.fromEntries(
         Object.entries(all).map(([name, f]) => [
           name,
@@ -128,8 +131,18 @@ async function fakeCamera(controls: boolean, scenes: readonly Scene[]) {
         const track = stream.getVideoTracks()[0] as MediaStreamTrack;
         const settings = track.getSettings.bind(track);
         track.getCapabilities = () =>
-          (controls ? { contrast: { min: 0, max: 100, step: 1 } } : {}) as MediaTrackCapabilities;
-        track.getSettings = () => ({ ...settings(), ...(controls && { contrast }) });
+          ({
+            ...(controls && { contrast: { min: 0, max: 100, step: 1 } }),
+            ...(focus && {
+              focusMode: ['manual', 'continuous'],
+              focusDistance: { min: 0, max: 1023, step: 1 },
+            }),
+          }) as MediaTrackCapabilities;
+        track.getSettings = () => ({
+          ...settings(),
+          ...(controls && { contrast }),
+          ...(focus && { focusMode: 'continuous' }),
+        });
         track.applyConstraints = (c?: MediaTrackConstraints) => {
           g.__applied.push(JSON.parse(JSON.stringify(c ?? {})));
           for (const set of c?.advanced ?? []) {
@@ -150,7 +163,7 @@ async function fakeCamera(controls: boolean, scenes: readonly Scene[]) {
       navigator.mediaDevices.enumerateDevices = () => Promise.resolve([camera]);
       navigator.mediaDevices.getUserMedia = () => Promise.resolve(open());
     },
-    { all: encoded, controls },
+    { all: encoded, controls, focus },
   );
 }
 
@@ -163,6 +176,15 @@ async function show(scene: Scene) {
 }
 
 const CAMERA = 'Example document camera (1234:abcd)';
+
+/** The constraints applied to the pretend camera so far. */
+const applied = () =>
+  window.evaluate(() => (globalThis as unknown as { __applied: unknown[] }).__applied);
+/** The `advanced` sets among them. */
+const advancedSets = async () =>
+  ((await applied()) as { advanced?: Record<string, unknown>[] }[]).flatMap(
+    (c) => c.advanced ?? [],
+  );
 
 async function openCameraSetup() {
   await window.getByRole('button', { name: 'Camera setup' }).click();
@@ -245,6 +267,41 @@ test('Camera setup checks the mat, tunes the camera on a blank card, reads the t
     .toContainEqual({ advanced: [{ contrast: 75 }] });
 });
 
+test('a camera that focuses itself keeps autofocus through the check, and Reset puts it back on its own settings', async () => {
+  test.setTimeout(120_000);
+  await fakeCamera(true, ['greyCard'], true);
+  await openCameraSetup();
+  const step = window.getByRole('region', { name: /^Step \d of 3/ });
+  await window.getByRole('button', { name: 'Next step' }).click();
+  const tuneButton = step.getByRole('button', { name: 'Check and tune' });
+  await expect(tuneButton).toBeEnabled({ timeout: 10_000 });
+  await window.waitForTimeout(500);
+  await tuneButton.click();
+  await expect(step.getByTestId('tuned')).toContainText(/5 settings tried.*contrast (75|100)/, {
+    timeout: 60_000,
+  });
+  // Never a fixed focus distance (#296), and autofocus asked for.
+  const sets = await advancedSets();
+  expect(sets.filter((c) => 'focusDistance' in c || c['focusMode'] === 'manual')).toEqual([]);
+  expect(sets).toContainEqual({ focusMode: 'continuous' });
+
+  const checked = window.getByRole('region', { name: 'Cameras checked on this laptop' });
+  await expect(checked.getByRole('row', { name: /Example document camera/ })).toBeVisible();
+  await window.evaluate(() => {
+    (globalThis as unknown as { __applied: unknown[] }).__applied.length = 0;
+  });
+  await window.getByRole('button', { name: 'Reset this camera to its own settings' }).click();
+  await expect(
+    window.getByText(
+      'This camera is back on its own settings (autofocus, and automatic exposure and white balance where it has them), and its check is cleared.',
+    ),
+  ).toBeVisible();
+  await expect(checked.getByRole('row', { name: /Example document camera/ })).toHaveCount(0);
+  expect(await advancedSets()).toEqual([{ focusMode: 'continuous' }]);
+  await expect(step).toHaveAccessibleName('Step 1 of 3: Empty mat');
+  await accessible('Camera setup: reset');
+});
+
 test('Camera setup says plainly why a step fails', async () => {
   test.setTimeout(90_000);
   await fakeCamera(false, ['shadowedMat', 'lightMat', 'greyCard']);
@@ -312,6 +369,56 @@ test('the scan desk offers the check for a camera not checked, and says when one
   await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
   await offer.getByRole('button', { name: 'Not now' }).click();
   await expect(offer).toHaveCount(0);
+  // Kept on this laptop until the camera is checked (#297).
+  expect(await window.evaluate(() => localStorage.getItem('tscore.camera.setupNotNow'))).toContain(
+    CAMERA,
+  );
+
+  // A camera that didn't pass says why, and its settings aren't applied (#296).
+  await window.evaluate((name) => {
+    localStorage.setItem(
+      'tscore.camera.setup',
+      JSON.stringify({
+        [name]: {
+          name,
+          usb: '1234:abcd',
+          result: 'failed',
+          steps: { mat: true, card: false },
+          at: '2026-12-07T03:00:00.000Z',
+          settings: { contrast: 25 },
+          problems: ['blurred'],
+        },
+      }),
+    );
+  }, CAMERA);
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+  await expect(offer).toContainText(
+    "Camera setup: didn't pass on 7 Dec 2026 (the blank card was blurred).",
+    { timeout: 10_000 },
+  );
+  await expect(offer.getByRole('button', { name: 'Check again' })).toBeVisible();
+  await window.waitForTimeout(1000);
+  expect(await advancedSets()).not.toContainEqual({ contrast: 25 });
+
+  // Dismissed: hidden for this camera until it is checked again, also after changing screens
+  // (#297), and logged.
+  await offer.getByRole('button', { name: 'Dismiss' }).hover();
+  await expect(window.getByRole('tooltip')).toHaveText('Hide until this camera is checked again');
+  await accessible('Scan desk: Camera setup line with Dismiss');
+  await offer.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(offer).toHaveCount(0);
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+  await expect(window.getByTestId('camera-delivered')).toBeVisible({ timeout: 10_000 });
+  await expect(offer).toHaveCount(0);
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
+      timeout: 10_000,
+    })
+    .toMatch(/camera-setup: dismissed.*Example document camera/s);
 
   // A camera that passed says so.
   await window.evaluate((name) => {

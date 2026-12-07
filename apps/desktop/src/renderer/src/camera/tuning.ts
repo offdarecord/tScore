@@ -44,6 +44,13 @@ export type Capabilities = Readonly<Record<string, unknown>>;
 export interface ControlPlan {
   readonly control: TunedControl;
   readonly options: readonly TunedSettings[];
+  /**
+   * Settings to try next, close to the best of `options` (a finer search): for a manual focus
+   * distance, between the best coarse step and its neighbours (#296).
+   */
+  readonly refine?: (best: TunedSettings) => readonly TunedSettings[];
+  /** The camera needs longer to settle after this control changes (a lens moving, #296). */
+  readonly slow?: true;
 }
 
 /** Points tried across a control's range: its ends, and evenly between. */
@@ -77,6 +84,44 @@ function across(r: Range, count = STEPS): number[] {
 }
 
 /**
+ * Focus distances between the best coarse step and its neighbours: a quarter and a half of the
+ * way to each, on the camera's steps, leaving out the coarse steps already tried.
+ */
+function finer(r: Range, coarse: readonly number[], best: unknown): TunedSettings[] {
+  if (typeof best !== 'number') return [];
+  const i = coarse.indexOf(best);
+  if (i < 0) return [];
+  const min = r.min ?? 0;
+  const max = r.max ?? 0;
+  const step = r.step && r.step > 0 ? r.step : 0;
+  const out: number[] = [];
+  for (const n of [coarse[i - 1], coarse[i + 1]]) {
+    if (n === undefined) continue;
+    for (const share of [0.25, 0.5]) {
+      let v = best + (n - best) * share;
+      if (step) v = min + Math.round((v - min) / step) * step;
+      v = Math.round(Math.min(max, Math.max(min, v)) * 1000) / 1000;
+      if (!coarse.includes(v) && !out.includes(v)) out.push(v);
+    }
+  }
+  return out.map((d) => ({ focusMode: 'manual', focusDistance: d }));
+}
+
+/**
+ * The camera's own automatic settings (#296): autofocus, auto exposure and auto white balance,
+ * for each it has. "Reset this camera" asks for these, and the check starts from autofocus.
+ */
+export function autoSettings(caps: Capabilities): TunedSettings {
+  const out: Record<string, string> = {};
+  if (modes(caps, 'focusMode').includes('continuous')) out['focusMode'] = 'continuous';
+  if (modes(caps, 'exposureMode').includes('continuous')) out['exposureMode'] = 'continuous';
+  if (modes(caps, 'whiteBalanceMode').includes('continuous')) {
+    out['whiteBalanceMode'] = 'continuous';
+  }
+  return out;
+}
+
+/**
  * The controls this camera has, and the settings to try for each. `sizes` are the picture
  * sizes worth trying (from #273's step-down list); none, or only one, and size isn't tuned.
  */
@@ -88,15 +133,19 @@ export function tuningPlan(caps: Capabilities, sizes: readonly Size[] = []): Con
       options: sizes.map((s) => ({ width: s.width, height: s.height })),
     });
   }
+  // Focus: a camera that focuses itself is left to (#296). One picture after a manual jump
+  // doesn't give its autofocus time to find the card again, so a fixed distance that happened
+  // to be near won, and a card at another height then stayed blurred. Only a camera without
+  // autofocus has its focus distance tuned: coarsely, then finely around the best.
   const focus = range(caps, 'focusDistance');
   const focusModes = modes(caps, 'focusMode');
-  if (focus && focusModes.includes('manual')) {
+  if (focus && focusModes.includes('manual') && !focusModes.includes('continuous')) {
+    const coarse = across(focus);
     plan.push({
       control: 'focus',
-      options: [
-        ...(focusModes.includes('continuous') ? [{ focusMode: 'continuous' }] : []),
-        ...across(focus).map((d) => ({ focusMode: 'manual', focusDistance: d })),
-      ],
+      options: coarse.map((d) => ({ focusMode: 'manual', focusDistance: d })),
+      refine: (best) => finer(focus, coarse, best['focusDistance']),
+      slow: true,
     });
   }
   const time = range(caps, 'exposureTime');
@@ -174,6 +223,12 @@ export function toConstraints(settings: TunedSettings): MediaTrackConstraints {
   };
 }
 
+/** The same settings, whatever order their keys are in. */
+export function sameSettings(a: TunedSettings, b: TunedSettings): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
+}
+
 /** What tuning found. */
 export interface Tuned<T> {
   /** The settings kept (empty: the camera as it was). */
@@ -185,15 +240,16 @@ export interface Tuned<T> {
 }
 
 /**
- * Try each control's options in turn, starting from `start` (the camera as it is, or settings
- * kept before), keeping an option when `look` finds its picture better (`better(a, b) < 0`:
- * `a` is better). `look` applies the settings and judges the picture; null means it gave no
- * picture. `trying` is told each option as it is tried; `stopped` ends tuning early.
+ * Try each control's options in turn, then its finer ones (`refine`), starting from `start` (the
+ * camera as it is, or settings kept before), keeping an option only when `look` finds its picture
+ * better (`better(a, b) < 0`: `a` is better; a tie keeps what was there). `look` applies the
+ * settings and judges the picture, told which control changed (none: the start); null means it
+ * gave no picture. `trying` is told each option as it is tried; `stopped` ends tuning early.
  */
 export async function tune<T>(
   plan: readonly ControlPlan[],
   start: TunedSettings,
-  look: (settings: TunedSettings) => Promise<T | null>,
+  look: (settings: TunedSettings, changed?: ControlPlan) => Promise<T | null>,
   better: (a: T, b: T) => number,
   hooks: {
     readonly trying?: (control: TunedControl, option: TunedSettings) => void;
@@ -203,19 +259,24 @@ export async function tune<T>(
   let settings = start;
   let seen = await look(settings);
   let tried = 1;
-  for (const { control, options } of plan) {
+  const tryEach = async (p: ControlPlan, options: readonly TunedSettings[]) => {
     for (const option of options) {
-      if (hooks.stopped?.()) return { settings, seen, tried };
-      const candidate = { ...without(settings, control), ...option };
-      if (JSON.stringify(candidate) === JSON.stringify(settings)) continue;
-      hooks.trying?.(control, option);
-      const now = await look(candidate);
+      if (hooks.stopped?.()) return false;
+      const candidate = { ...without(settings, p.control), ...option };
+      if (sameSettings(candidate, settings)) continue;
+      hooks.trying?.(p.control, option);
+      const now = await look(candidate, p);
       tried++;
       if (now !== null && (seen === null || better(now, seen) < 0)) {
         settings = candidate;
         seen = now;
       }
     }
+    return true;
+  };
+  for (const p of plan) {
+    if (!(await tryEach(p, p.options))) break;
+    if (p.refine && !(await tryEach(p, p.refine(settings)))) break;
   }
   return { settings, seen, tried };
 }

@@ -131,6 +131,13 @@ export function ManualEntry({
   const [photo, setPhoto] = useState<{ where: Where; url: string } | null>(null);
 
   const rider = desk?.riders.find((r) => r.number === sel) ?? null;
+  // The scores box is to have the cursor once the rider is in and it's enabled (#158).
+  const scoresNext = useRef(false);
+  useEffect(() => {
+    if (!rider || !scoresNext.current) return;
+    scoresNext.current = false;
+    scoresRef.current?.focus();
+  }, [rider]);
   const rides = rider?.rides[day];
   const sections = rides?.sections ?? 0;
   const cardType = desk?.cardTypes.find((c) => c.id === cardTypeId) ?? desk?.cardTypes[0];
@@ -229,6 +236,17 @@ export function ManualEntry({
         (x) => x.number === open.number && x.day === open.day && x.lap === open.lap,
       );
       if (c) edit(c, r.value);
+      else {
+        // Not in yet (from the scan desk, #158): ready to type in for that rider and lap.
+        const who = r.value.riders.find((x) => x.number === open.number);
+        if (who?.rides[open.day]) {
+          setSel(who.number);
+          setQuery(pickedText(who));
+          setDay(open.day);
+          setLap(open.lap);
+          scoresNext.current = true;
+        }
+      }
       if (open.imagePath) {
         void window.tscore.cardImage(open.imagePath).then((p) => {
           if (p.ok) setPhoto({ where: open, url: p.value });

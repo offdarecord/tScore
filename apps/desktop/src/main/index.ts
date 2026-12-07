@@ -373,7 +373,13 @@ function createWindow(): void {
 
   // The scan desk's practice cards stand in for a camera in automated tests only (#232).
   const practice = !app.isPackaged && !!process.env['TSCORE_TEST_PRACTICE_CARDS'];
-  const query: Record<string, string> = { lang: uiLanguage(), ...(practice && { practice: '1' }) };
+  // Marking corners on the scan desk is hidden (#158); this brings it back, for tests or support.
+  const deskCorners = process.env['TSCORE_DESK_CORNERS'] === '1';
+  const query: Record<string, string> = {
+    lang: uiLanguage(),
+    ...(practice && { practice: '1' }),
+    ...(deskCorners && { deskCorners: '1' }),
+  };
   if (RENDERER_DEV_URL && !app.isPackaged) {
     void win.loadURL(`${RENDERER_DEV_URL}?${new URLSearchParams(query).toString()}`);
   } else {

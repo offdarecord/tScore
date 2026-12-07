@@ -223,6 +223,17 @@ export function notReadSays(
 }
 
 /**
+ * What the desk says when a card is there but it can't find or read it, so it points to Manual
+ * entry beside (#158). Not "Place a card", a hand, a card moving, or a moment's "Hold it still".
+ */
+export const NOT_FOUND_SAYS: ReadonlySet<NotReadKey> = new Set([
+  'scan.cardThere',
+  'scan.cutOff',
+  'scan.tilted',
+  'scan.tooSmall',
+]);
+
+/**
  * A card there but not read this many frames running (about two seconds) before its frame is
  * kept (#203).
  */

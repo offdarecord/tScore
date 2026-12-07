@@ -71,6 +71,7 @@ import {
   scoredMissed,
   sectionList,
   nextLap,
+  NOT_FOUND_SAYS,
   notReadSays,
   SettleWatch,
   StatusHold,
@@ -187,6 +188,14 @@ function remember(key: string, on: boolean) {
 const PRACTICE = new URLSearchParams(window.location.search).get('practice') === '1';
 
 /**
+ * Marking a card's corners on the desk (#106) is hidden (#158): a card the camera doesn't find
+ * goes to Manual entry instead. The code stays, behind this internal flag (`deskCorners=1`, from
+ * the `TSCORE_DESK_CORNERS` environment variable), so it can come back without rework. Teach a
+ * card keeps its own corner step.
+ */
+const DESK_CORNERS = new URLSearchParams(window.location.search).get('deskCorners') === '1';
+
+/**
  * A short tone: high for saved, low for "needs a look", and two quick mid notes for a card
  * that's already saved (#235). Silent with the sound off (#231).
  */
@@ -236,8 +245,8 @@ export function ScanDesk({
   event: OpenEvent;
   /** Set up a new card type from one photo (#186): offered once for a card not recognised. */
   onSetUpCard?: () => void;
-  /** Open a card on Manual entry (#235). */
-  onManualEntry?: (card: CardToEnter) => void;
+  /** Open a card on Manual entry (#235), or Manual entry itself when the card isn't known (#158). */
+  onManualEntry?: (card?: CardToEnter) => void;
   /** Camera setup (#277) for this camera (its device id): offered for one not checked. */
   onCameraSetup?: (camera: string) => void;
 }) {
@@ -264,7 +273,7 @@ export function ScanDesk({
   }, [accepted]);
   // Cards found by the desk clicking their corners (#106): always for a manual-corners card,
   // and as the fallback for any card whose profile says where its grid sits.
-  const corners = !!types?.some((t) => t.profile.grid.on_card !== undefined);
+  const corners = DESK_CORNERS && !!types?.some((t) => t.profile.grid.on_card !== undefined);
   const cornersOnly = !!types?.length && selfFinding(types).length === 0;
   const [still, setStill] = useState<Still | null>(null);
   const stillRef = useRef<Still | null>(null);
@@ -310,6 +319,8 @@ export function ScanDesk({
   const settle = useRef(new SettleWatch());
   // Such a card with no label read: offered to the Review queue for a rider typed (#207).
   const [unreadable, setUnreadable] = useState<Unreadable | null>(null);
+  // A card is there but the desk can't find or read it (#158).
+  const [notFound, setNotFound] = useState(false);
   const riderInput = useRef<HTMLInputElement>(null);
   // Frames running that showed a card no accepted type matches, and the offer to set it up.
   const unknownRun = useRef(0);
@@ -512,6 +523,20 @@ export function ScanDesk({
     [say],
   );
 
+  /**
+   * Open Manual entry (#158): for the rider typed, at their next lap, when one is; otherwise
+   * Manual entry itself.
+   */
+  function enterByHand() {
+    if (!onManualEntry) return;
+    const current = deskRef.current;
+    const n = Number(typedRef.current);
+    const rider = current?.riders.find((x) => x.number === n);
+    if (!current || !rider) return onManualEntry();
+    const day = current.days.length > 1 ? todayDay(current) : 1;
+    onManualEntry({ number: n, day, lap: nextLap(rider, day, current.cards), imagePath: null });
+  }
+
   /** Send the card not read to the Review queue for the rider typed (#207). */
   function sendTyped() {
     const current = deskRef.current;
@@ -686,6 +711,11 @@ export function ScanDesk({
           return;
         }
         if (stillRef.current) return;
+        if (cornersOnly && !DESK_CORNERS) {
+          // Read only from corners marked on the desk, which is hidden (#158): Manual entry.
+          say(i18next.t('scan.cantReadCard'));
+          return;
+        }
         if (cornersOnly || (source.kind === 'practice' && source.corners)) {
           if (!waitingForLift.current) say(i18next.t('scan.markCornersPrompt'));
           return;
@@ -764,8 +794,11 @@ export function ScanDesk({
           setPhase('searching');
           const says = notReadSays(r.reason, { moving, view, there: state === 'there' });
           if (says) sayHeld(i18next.t(says));
+          // A card there but not found or read: point to Manual entry (#158).
+          setNotFound(!!says && NOT_FOUND_SAYS.has(says));
           return;
         }
+        setNotFound(false);
         // The card's frames combined row by row once it has lain still (#209).
         const steady = gate.current.push(r.reading.card);
         if (!steady) {
@@ -1178,6 +1211,14 @@ export function ScanDesk({
           <Text role="status" fz="xl" fw={700} mih="4rem">
             {status}
           </Text>
+          {!corners && onManualEntry && source && !still && !shown && (notFound || unreadable) && (
+            <Group gap="xs" data-testid="not-found">
+              <Text size="sm">{t('scan.notFoundHint')}</Text>
+              <Button size="compact-sm" variant="default" onClick={enterByHand}>
+                {t('scan.manualEntry')}
+              </Button>
+            </Group>
+          )}
           {corners && source && !still && (
             <Group>
               <Button variant="default" onClick={markCorners}>

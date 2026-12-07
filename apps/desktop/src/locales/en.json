@@ -655,6 +655,8 @@
     "cornersOnlyHint": "This card type is read from its four corners: mark them on the picture.",
     "markCornersPrompt": "Place a card on the mat, then press Mark the corners (M).",
     "practiceCorners": "Practice card: mark its corners",
+    "notFoundHint": "Can't find the card? Move it into the middle of the mat, or type it in.",
+    "manualEntry": "Manual entry",
     "corner1": "Mark the card's top-left corner (1 of 4).",
     "corner2": "Mark the card's top-right corner (2 of 4).",
     "corner3": "Mark the card's bottom-right corner (3 of 4).",

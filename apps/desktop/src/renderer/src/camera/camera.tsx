@@ -26,7 +26,7 @@ import {
   type Rotation,
   type Size,
 } from './cameraLogic';
-import { loadSetup } from './setupStore';
+import { appliedSettings, loadSetup } from './setupStore';
 import { sizeOf, toConstraints } from './tuning';
 
 /** Set the canvas up so drawing the camera's picture at (0, 0, width, height) turns it. */
@@ -232,10 +232,10 @@ export function useCamera(
       const whole = fullFrame(track?.getCapabilities?.() as Parameters<typeof fullFrame>[0]);
       setShape(whole);
       setWhole(whole);
-      // The settings the Camera setup check chose for this camera (#277): its picture size is
-      // asked for first.
-      const setup = key && store ? loadSetup(store, key) : null;
-      const chosen = setup ? sizeOf(setup.settings) : null;
+      // The settings the Camera setup check chose for this camera (#277), once it passed (#296):
+      // its picture size is asked for first.
+      const setup = appliedSettings(key && store ? loadSetup(store, key) : null);
+      const chosen = sizeOf(setup);
       const same = (a: Size | null, b: Size | null) =>
         !!a && !!b && a.width === b.width && a.height === b.height;
       const sizes = chosen
@@ -279,11 +279,9 @@ export function useCamera(
       if (stop) return;
       trackRef.current = stream?.getVideoTracks()[0] ?? null;
       // The picture controls the check chose, at the size kept.
-      const controls = setup
-        ? Object.fromEntries(
-            Object.entries(setup.settings).filter(([k]) => k !== 'width' && k !== 'height'),
-          )
-        : {};
+      const controls = Object.fromEntries(
+        Object.entries(setup).filter(([k]) => k !== 'width' && k !== 'height'),
+      );
       if (settled.picture && trackRef.current && Object.keys(controls).length) {
         try {
           await trackRef.current.applyConstraints(

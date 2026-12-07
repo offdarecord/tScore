@@ -163,6 +163,14 @@ function registerIpc(): void {
       retried: i['retried'] === true,
     });
   });
+  handle(IPC.cameraSetupEvent, (_e, info: unknown) => {
+    // The camera's name and what was done, from a fixed list (#296).
+    const i = (info ?? {}) as Record<string, unknown>;
+    const what = i['what'];
+    if (what !== 'reset' && what !== 'restored' && what !== 'dismissed') return;
+    const camera = typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '';
+    log.info(`camera-setup: ${what}`, { camera });
+  });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
   );
@@ -247,6 +255,7 @@ function registerIpc(): void {
   handle(IPC.cardImage, (_e, path: string) => eventHandlers.cardImage(path));
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));
   handle(IPC.discardCard, (_e, c: CardKey) => eventHandlers.discardCard(c));
+  handle(IPC.undoScan, (_e, c: CardKey) => eventHandlers.undoScan(c));
   handle(IPC.addPenalty, (_e, penalty: Parameters<typeof eventHandlers.addPenalty>[0]) =>
     eventHandlers.addPenalty(penalty),
   );

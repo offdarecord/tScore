@@ -422,6 +422,52 @@ describe('cards and scores', () => {
     });
   });
 
+  it('undoes a card as the scan desk saved it, keeping both in the history (#292)', () => {
+    const store = withRider();
+    store.addEntry(rider(2));
+    store.addEntry(rider(3));
+    const scan = { day: 1, lap: 1, source: 'scan' as const, imagePath: 'cards/a.jpg' };
+    // Saved by itself; sent to review; and with sections scored as missed (#291).
+    store.recordCard({ ...scan, number: 1, scores: [0, 1, 0, 0] });
+    store.recordCard({
+      ...scan,
+      number: 2,
+      scores: [0, null, 0, 0],
+      reasons: [null, 'LOW_CONF', null, null],
+    });
+    store.recordCard({
+      ...scan,
+      number: 3,
+      scores: [0, 5, 0, 0],
+      reasons: [null, MISSED_REASON, null, null],
+    });
+    expect(store.cardLog().every((c) => c.asScanned)).toBe(true);
+
+    for (const n of [3, 2, 1]) store.undoScan(n, 1, 1);
+    expect(store.cardLog()).toEqual([]);
+    expect(store.reviewCards()).toEqual([]);
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'card.undo',
+      subject: 'rider 1 day 1 lap 1',
+      detail: { scores: [0, 1, 0, 0], imagePath: 'cards/a.jpg' },
+    });
+    expect(store.scoreHistory(1, 1, 1, 2).map((v) => v.value)).toEqual([1, null]);
+    // Undone twice: there's nothing to undo.
+    expect(code(() => store.undoScan(1, 1, 1))).toBe('STORE_NO_CARD');
+
+    // Scanned again: in as usual, no "already in", and it can be undone again.
+    store.recordCard({ ...scan, number: 1, scores: [0, 2, 0, 0] });
+    expect(store.cardLog()).toMatchObject([{ number: 1, scores: [0, 2, 0, 0], asScanned: true }]);
+    expect(store.auditLog().at(-1)).toMatchObject({ kind: 'card.rescan' });
+
+    // Changed since on another screen: not undone.
+    store.correctScore({ number: 1, day: 1, lap: 1, section: 2, value: 3, source: 'amend' });
+    expect(store.cardLog()[0]?.asScanned).toBeUndefined();
+    expect(code(() => store.undoScan(1, 1, 1))).toBe('STORE_NOT_AS_SCANNED');
+    store.recordCard({ number: 2, day: 1, lap: 1, scores: [1, 1, 1, 1], source: 'manual' });
+    expect(code(() => store.undoScan(2, 1, 1))).toBe('STORE_NOT_AS_SCANNED');
+  });
+
   it('does nothing when a correction does not change the score', () => {
     const store = withRider();
     store.recordCard({ number: 1, day: 1, lap: 1, scores: [0, 0, 0, 0], source: 'scan' });

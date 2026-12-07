@@ -54,6 +54,7 @@ export const IPC = {
   keepSetupPhoto: 'card-setup:keep',
   saveSetupPhoto: 'card-setup:save',
   cameraStarted: 'camera:started',
+  cameraSetupEvent: 'camera:setup-event',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
@@ -89,6 +90,7 @@ export const IPC = {
   cardImage: 'scan:image',
   decideScores: 'scan:decide',
   discardCard: 'scan:discard',
+  undoScan: 'scan:undo',
   addPenalty: 'penalties:add',
   removePenalty: 'penalties:remove',
   results: 'results:view',
@@ -465,6 +467,16 @@ export interface CameraStartedInfo {
   readonly retried?: boolean;
 }
 
+/** Something done in Camera setup that the log should show (#296). */
+export interface CameraSetupEventInfo {
+  readonly camera: string;
+  /**
+   * `reset`: put back on the camera's own settings; `restored`: a failed check left the camera as
+   * it was; `dismissed`: the desk hid its Camera setup line (#297).
+   */
+  readonly what: 'reset' | 'restored' | 'dismissed';
+}
+
 export interface CardSetupReadingInfo {
   /** `ok`, or the problem's code, such as `NO_ROWS`. */
   readonly result: string;
@@ -716,6 +728,8 @@ export interface CardRow {
   readonly cardType?: string;
   /** A card the scan desk couldn't read (#207): in, with no score entered yet. */
   readonly unread?: true;
+  /** Every score is as the scan desk last saved it, so its Undo may take it back (#292). */
+  readonly asScanned?: true;
   /** For a lap cancelled when the event was shortened (#164): kept, not counted. */
   readonly notCounted?: true;
 }
@@ -989,6 +1003,8 @@ export interface TscoreApi {
   saveSetupPhoto(name: string): Promise<Outcome<string | null>>;
   /** Logs what a camera delivers when it starts (#237). */
   cameraStarted(info: CameraStartedInfo): Promise<void>;
+  /** Logs a Camera setup event (#296): `camera-setup: reset`, and so on. */
+  cameraSetupEvent(info: CameraSetupEventInfo): Promise<void>;
   /**
    * Camera setup (#277): shows the save dialog, then saves tScore's printable test card as a
    * PDF. The path, or `null` if cancelled.
@@ -1073,6 +1089,8 @@ export interface TscoreApi {
    * set aside (kept as history, audited), its photo stays. The queue as it is now.
    */
   discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
+  /** Undo a card the scan desk saved, still as it saved it (#292). */
+  undoScan(card: CardKey): Promise<Outcome<CardDesk>>;
   removePenalty(id: string): Promise<Outcome<CardDesk>>;
   results(): Promise<Outcome<ResultsView>>;
   /** Shows the open dialog for a Test trial answer key, then checks the event against it. */

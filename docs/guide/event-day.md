@@ -36,6 +36,14 @@ saved**). Holes in the shadow can read less surely, so even out the light before
    the card with 5 in those sections, the audit log records each as missed at the scan desk, and
    the grey box says **S6, S7 missed (5)** with an amber edge until the next card. If any section
    is unclear (a faint mark, two punches), only Enter and Esc are offered.
+   **Undo (Ctrl+Z)**, in the grey box, takes back the desk's last action, and says exactly what
+   it will undo, for example **Undo: rider 12, lap 1 saved 14:32**. A saved card is taken out, as
+   if it was never scanned: scan it again or enter it by hand. A card sent to the Review queue
+   comes back out, and one with sections scored as missed loses its 5s; both come back as the
+   reading, to choose again. Press it again to step back through the desk's last 10 actions (in
+   the last 10 minutes). Nothing is deleted: the card's history and the audit log keep both the
+   save and the undo. Undo stops at a card changed since on another screen (Manual entry, the
+   Review queue, a correction): change that one on Manual entry.
 5. Lift the card off, and put the next one on.
 
 A reading waiting for **Enter** can be shown as the **Row** of score boxes, the **Card** drawn as

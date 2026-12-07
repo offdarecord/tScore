@@ -232,6 +232,49 @@ const PHASE_COLOUR = {
 const RESULT_SPACE = 240;
 
 /**
+ * The camera view's height: what's left under the app's header and the desk's title, between
+ * 360 and 640 pixels (#305). On a 1366 × 768 laptop screen that leaves the reading and the last
+ * card in view without scrolling.
+ */
+const VIEW_HEIGHT = 'clamp(360px, calc(100vh - 220px), 640px)';
+
+/** What the desk's camera needs, said at the top of the desk (#305). */
+type CameraAttention = 'none' | 'gone' | 'choose' | 'noPicture';
+
+/**
+ * The short line at the top of the desk when the camera needs something, with a button to the
+ * Camera section below. Something gone wrong is announced; a camera not yet chosen isn't.
+ */
+function CameraAttentionAlert({
+  what,
+  onCamera,
+}: {
+  readonly what: CameraAttention;
+  readonly onCamera: () => void;
+}) {
+  const { t } = useTranslation();
+  const urgent = what === 'gone' || what === 'noPicture';
+  return (
+    <Alert
+      color={urgent ? 'red' : 'blue'}
+      data-testid="camera-attention"
+      data-what={what}
+      {...(!urgent && { role: 'note' })}
+      py="xs"
+    >
+      <Group gap="sm" wrap="nowrap" justify="space-between">
+        <Text size="sm">
+          {what === 'noPicture' ? t('camera.noPicture') : t(`scan.attention.${what}`)}
+        </Text>
+        <Button size="compact-sm" variant="default" onClick={onCamera} style={{ flex: 'none' }}>
+          {t('scan.toCameraSection')}
+        </Button>
+      </Group>
+    </Alert>
+  );
+}
+
+/**
  * Scan desk: hold each card under the document camera. A card is read when the reading has
  * been steady for a moment, saved straight away when every section is clear, or sent to the
  * Review queue with its photo when a person needs to look. Then lift it off for the next.
@@ -282,6 +325,11 @@ export function ScanDesk({
   }, [still]);
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [source, setSource] = useState<Source | null>(null);
+  /** The cameras have been listed (until then, "no camera" isn't known). */
+  const [listed, setListed] = useState(false);
+  /** The camera this desk uses isn't plugged in (#305). */
+  const [gone, setGone] = useState(false);
+  const cameraSection = useRef<HTMLSelectElement>(null);
   // What happens is said at once; what each frame sees only once it has held (#233).
   const hold = useRef(new StatusHold());
   const [status, setStatus] = useState(() => hold.current.say(i18next.t('scan.start')));
@@ -359,21 +407,38 @@ export function ScanDesk({
 
   useEffect(() => {
     void window.tscore.cardDesk().then((r) => (r.ok ? setDesk(r.value) : setError(r.error)));
-    void navigator.mediaDevices
-      ?.enumerateDevices()
-      .then((all) => {
-        const cams = all.filter((d) => d.kind === 'videoinput');
-        setCameras(cams);
-        let saved: string | null = null;
-        try {
-          saved = localStorage.getItem(CAMERA_KEY);
-        } catch {
-          // Storage unavailable: just don't remember the camera.
-        }
-        const pick = cams.find((c) => c.deviceId === saved);
-        if (pick) setSource({ kind: 'camera', deviceId: pick.deviceId });
-      })
-      .catch(() => setCameras([]));
+    const media = navigator.mediaDevices;
+    if (!media) return;
+    // The cameras, again whenever one is plugged in or out: the desk's camera, unplugged, is
+    // said at the top, and picked up again when it's back (#305).
+    const list = () =>
+      void media
+        .enumerateDevices()
+        .then((all) => {
+          const cams = all.filter((d) => d.kind === 'videoinput');
+          setCameras(cams);
+          setListed(true);
+          let saved: string | null = null;
+          try {
+            saved = localStorage.getItem(CAMERA_KEY);
+          } catch {
+            // Storage unavailable: just don't remember the camera.
+          }
+          const pick = cams.find((c) => c.deviceId === saved);
+          setGone(Boolean(saved) && !pick);
+          setSource((s) => {
+            if (s?.kind === 'practice') return s;
+            if (s?.kind === 'camera' && cams.some((c) => c.deviceId === s.deviceId)) return s;
+            return pick ? { kind: 'camera', deviceId: pick.deviceId } : null;
+          });
+        })
+        .catch(() => {
+          setCameras([]);
+          setListed(true);
+        });
+    list();
+    media.addEventListener?.('devicechange', list);
+    return () => media.removeEventListener?.('devicechange', list);
   }, [event]);
 
   // Start the camera, at its whole frame and turned as chosen for it (#237).
@@ -1082,85 +1147,65 @@ export function ScanDesk({
     if (!r.ok) setError(r.error);
   }
 
+  const cameraName =
+    source?.kind === 'camera'
+      ? (cameras.find((c) => c.deviceId === source.deviceId)?.label ?? '')
+      : '';
+  /** What the camera needs, said at the top of the desk; null: nothing (#305). */
+  const attention: CameraAttention | null =
+    source?.kind === 'practice'
+      ? null
+      : gone
+        ? 'gone'
+        : !listed
+          ? null
+          : cameras.length === 0
+            ? 'none'
+            : !source
+              ? 'choose'
+              : cam.noPicture
+                ? 'noPicture'
+                : null;
+  const toCameraSection = () => {
+    cameraSection.current?.scrollIntoView({ block: 'center' });
+    cameraSection.current?.focus();
+  };
+
   return (
-    <Stack gap="lg" maw={1300}>
-      <div>
-        <Title order={2}>{t('scan.title')}</Title>
-        <Text c="dimmed">{t('scan.intro')}</Text>
-      </div>
-      <Group align="flex-end" gap="sm">
-        <NativeSelect
-          label={t('scan.camera')}
-          value={source?.kind === 'camera' ? source.deviceId : ''}
-          onChange={(e) => {
-            const id = e.currentTarget.value;
-            try {
-              localStorage.setItem(CAMERA_KEY, id);
-            } catch {
-              // Not remembered: fine.
-            }
-            liftPractice();
-            setSource(id ? { kind: 'camera', deviceId: id } : null);
-          }}
-          data={[
-            { value: '', label: cameras.length ? t('scan.chooseCamera') : t('scan.noneFound') },
-            ...cameras.map((c, i) => ({
-              value: c.deviceId,
-              label: c.label || t('scan.cameraN', { n: i + 1 }),
-            })),
-          ]}
-          w={320}
-        />
-        {source?.kind === 'camera' && <CameraRotate cam={cam} />}
-        {PRACTICE && (
-          <>
-            <Button variant="default" onClick={() => startPractice('clear')}>
-              {t('scan.practice')}
-            </Button>
-            <Button variant="default" onClick={() => startPractice('unclear')}>
-              {t('scan.practiceUnclear')}
-            </Button>
-            <Button variant="default" onClick={() => startPractice('empty')}>
-              {t('scan.practiceEmpty')}
-            </Button>
-            {corners && (
-              <Button variant="default" onClick={() => startPractice('clear', true)}>
-                {t('scan.practiceCorners')}
-              </Button>
-            )}
-          </>
-        )}
-        <Switch
-          label={t('scan.sound')}
-          checked={sound}
-          onChange={(e) => {
-            const on = e.currentTarget.checked;
-            setSound(on);
-            remember(SOUND_KEY, on);
-          }}
-          mb={8}
-        />
-        <Switch
-          label={t('scan.showStats')}
-          checked={showStats}
-          onChange={(e) => {
-            const on = e.currentTarget.checked;
-            setShowStats(on);
-            remember(STATS_KEY, on);
-          }}
-          mb={8}
-        />
-        {source?.kind === 'practice' && practiceFrame && (
-          <Button variant="subtle" color="gray" onClick={liftPractice}>
-            {t('scan.liftButton')}
-          </Button>
-        )}
+    <Stack gap="md" maw={1300}>
+      <Group justify="space-between" align="flex-start" wrap="nowrap" gap="lg">
+        <div>
+          <Title order={2}>{t('scan.title')}</Title>
+          <Text c="dimmed">{t('scan.intro')}</Text>
+        </div>
+        {/* Toggled at the venue, so kept at the top; small (#305). */}
+        <Group gap="md" wrap="nowrap" mt={8} style={{ flex: 'none' }}>
+          <Switch
+            label={t('scan.sound')}
+            checked={sound}
+            onChange={(e) => {
+              const on = e.currentTarget.checked;
+              setSound(on);
+              remember(SOUND_KEY, on);
+            }}
+          />
+          <Switch
+            label={t('scan.showStats')}
+            checked={showStats}
+            onChange={(e) => {
+              const on = e.currentTarget.checked;
+              setShowStats(on);
+              remember(STATS_KEY, on);
+            }}
+          />
+        </Group>
       </Group>
-      {source?.kind === 'camera' && <CameraDelivered cam={cam} />}
-      {source?.kind === 'camera' && (
+      {attention && <CameraAttentionAlert what={attention} onCamera={toCameraSection} />}
+      {!attention && source?.kind === 'camera' && (
         <CameraSetupStatus
+          show="offer"
           cameraKey={cam.key}
-          cameraName={cameras.find((c) => c.deviceId === source.deviceId)?.label ?? ''}
+          cameraName={cameraName}
           tuned={cam.tuned}
           {...(onCameraSetup && { onCheck: () => onCameraSetup(source.deviceId) })}
         />
@@ -1180,8 +1225,10 @@ export function ScanDesk({
           radius="md"
           data-phase={phase}
           style={{
-            width: 480,
-            height: 640,
+            // As tall as fits under the title (640 at most), so on a laptop screen the reading
+            // and the last card stay in view beside it (#305); always the camera's 3:4.
+            height: VIEW_HEIGHT,
+            aspectRatio: '3 / 4',
             overflow: 'hidden',
             background: '#000',
             flex: 'none',
@@ -1229,23 +1276,16 @@ export function ScanDesk({
               </Text>
             </Group>
           )}
-          <RiderPicker
-            ref={riderInput}
-            label={t('scan.noLabelRider')}
-            placeholder={t('scan.riderPlaceholder')}
-            riders={desk?.riders}
-            query={query}
-            picked={picked !== null}
-            onQueryChange={(q) => {
-              setQuery(q);
-              setPicked(null);
-            }}
-            onPick={(r) => {
-              setPicked(r.number);
-              setQuery(pickedText(r));
-            }}
-            maw={420}
-          />
+          {/* Above the reading, so it stays put as readings come and go, and in view (#305). */}
+          {(last || undo) && (
+            <LastCard
+              last={last}
+              event={event}
+              undo={undo}
+              oneDay={(desk?.days.length ?? 1) <= 1}
+              onUndo={() => void undoLast()}
+            />
+          )}
           {/* The reading's place, kept while there is none, so nothing below it jumps (#233). */}
           {!shown && !unreadable && <div aria-hidden="true" style={{ minHeight: RESULT_SPACE }} />}
           {/* One state at a time: a reading waiting is never shown beside "Card not read". */}
@@ -1299,15 +1339,23 @@ export function ScanDesk({
               })}
             />
           )}
-          {(last || undo) && (
-            <LastCard
-              last={last}
-              event={event}
-              undo={undo}
-              oneDay={(desk?.days.length ?? 1) <= 1}
-              onUndo={() => void undoLast()}
-            />
-          )}
+          <RiderPicker
+            ref={riderInput}
+            label={t('scan.noLabelRider')}
+            placeholder={t('scan.riderPlaceholder')}
+            riders={desk?.riders}
+            query={query}
+            picked={picked !== null}
+            onQueryChange={(q) => {
+              setQuery(q);
+              setPicked(null);
+            }}
+            onPick={(r) => {
+              setPicked(r.number);
+              setQuery(pickedText(r));
+            }}
+            maw={420}
+          />
           {showStats && desk && <DeskStats desk={desk} />}
           {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
           {unknownCard && onSetUpCard && (
@@ -1359,6 +1407,74 @@ export function ScanDesk({
           )}
         </Stack>
       </Group>
+      {/* Chosen once an event, so below what the desk watches all day (#305). */}
+      <Paper withBorder radius="md" p="md" component="section" id="scan-camera">
+        <Stack gap="sm">
+          <Title order={3} size="h4">
+            {t('scan.cameraSection')}
+          </Title>
+          <Group align="flex-end" gap="sm">
+            <NativeSelect
+              ref={cameraSection}
+              label={t('scan.camera')}
+              value={source?.kind === 'camera' ? source.deviceId : ''}
+              onChange={(e) => {
+                const id = e.currentTarget.value;
+                try {
+                  localStorage.setItem(CAMERA_KEY, id);
+                } catch {
+                  // Not remembered: fine.
+                }
+                liftPractice();
+                setGone(false);
+                setSource(id ? { kind: 'camera', deviceId: id } : null);
+              }}
+              data={[
+                { value: '', label: cameras.length ? t('scan.chooseCamera') : t('scan.noneFound') },
+                ...cameras.map((c, i) => ({
+                  value: c.deviceId,
+                  label: c.label || t('scan.cameraN', { n: i + 1 }),
+                })),
+              ]}
+              w={320}
+            />
+            {source?.kind === 'camera' && <CameraRotate cam={cam} />}
+            {PRACTICE && (
+              <>
+                <Button variant="default" onClick={() => startPractice('clear')}>
+                  {t('scan.practice')}
+                </Button>
+                <Button variant="default" onClick={() => startPractice('unclear')}>
+                  {t('scan.practiceUnclear')}
+                </Button>
+                <Button variant="default" onClick={() => startPractice('empty')}>
+                  {t('scan.practiceEmpty')}
+                </Button>
+                {corners && (
+                  <Button variant="default" onClick={() => startPractice('clear', true)}>
+                    {t('scan.practiceCorners')}
+                  </Button>
+                )}
+              </>
+            )}
+            {source?.kind === 'practice' && practiceFrame && (
+              <Button variant="subtle" color="gray" onClick={liftPractice}>
+                {t('scan.liftButton')}
+              </Button>
+            )}
+          </Group>
+          {source?.kind === 'camera' && <CameraDelivered cam={cam} noPictureShown />}
+          {source?.kind === 'camera' && (
+            <CameraSetupStatus
+              show="result"
+              cameraKey={cam.key}
+              cameraName={cameraName}
+              tuned={cam.tuned}
+              {...(onCameraSetup && { onCheck: () => onCameraSetup(source.deviceId) })}
+            />
+          )}
+        </Stack>
+      </Paper>
     </Stack>
   );
 }

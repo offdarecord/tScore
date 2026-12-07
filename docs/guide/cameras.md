@@ -7,7 +7,7 @@ and [Camera setup](#camera-setup) below.
 ## Camera setup
 
 Check each camera once on each laptop, at home before the first event: **Camera setup** on the
-home screen. The scan desk offers it too, for a camera that hasn't been checked (**Check this
+home screen. The scan desk offers it too, above the camera view, for a camera that hasn't been checked (**Check this
 camera**, or **Not now**). It takes about a minute, in three steps:
 
 1. **Empty mat.** Clear the mat. tScore checks the mat fills the view, is dark enough (holes

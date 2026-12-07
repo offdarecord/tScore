@@ -17,7 +17,8 @@ overhead, which puts the camera head's shadow on the cards. When a card is read 
 its paper, the desk says **There's a shadow on the card** with the reading (and under **Last card
 saved**). Holes in the shadow can read less surely, so even out the light before the next card.
 
-1. On **Scan desk**, choose the camera. tScore remembers it on this laptop.
+1. On **Scan desk**, choose the camera under **Camera**, below the camera view and the reading.
+   tScore remembers it on this laptop.
 2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment. Keep other
    cards out of the camera's view: with two cards, or two labels, in view, tScore says **One card
    at a time** and reads neither, so a card is never saved under another card's label.
@@ -49,17 +50,17 @@ saved**). Holes in the shadow can read less surely, so even out the light before
 A reading waiting for **Enter** can be shown as the **Row** of score boxes, the **Card** drawn as
 it's printed (only the sections the rider rides, each score where its punch should be, unclear
 rows in red), or **Both**: hold the real card next to the drawing to check the punches at a
-glance. The switch is above the reading, and this laptop remembers the choice. A wide screen
+glance. The switch is on the line with the reading's buttons, and this laptop remembers the choice. A wide screen
 starts with both; a narrow one with the row.
 
 If the cards keep coming out small in the picture, the Scan desk suggests making them bigger. A
 tall card in a wide picture uses only a narrow strip of it: choose **Rotate**, **90° right** (or
-**90° left**) beside the camera so the card runs along the picture's long side, or lower the camera
+**90° left**) under **Camera** so the card runs along the picture's long side, or lower the camera
 or zoom in. tScore remembers each camera's rotation on this laptop, and uses it in Teach a card too.
 tScore reads a small card again from the camera's full picture, but a card that fills more of the
 picture reads its holes more surely.
 
-Beside the camera, tScore shows the size of picture the camera sends (for example
+Under **Camera**, tScore shows the size of picture the camera sends (for example
 **3264 × 2448 · turned 90°**). Use tScore's Rotate rather than the camera's or the computer's own
 rotation setting: Windows' **Video rotation** (Settings, Bluetooth & devices, Cameras) cuts the top
 and bottom off the picture, and tScore warns when it sees the picture turned.
@@ -72,8 +73,8 @@ app). tScore asks the camera again by itself once; if the shape is still wrong i
 
 tScore asks the camera for its largest picture. If a camera opens at that size but sends no
 picture (a black view, and a tiny size such as **2 × 2**), tScore tries smaller sizes in turn:
-2592 × 1944, then 1920 × 1080, then whatever the camera gives by itself. The size shown beside the
-camera is the one that worked. If none gives a picture, tScore says **This camera opened but isn't
+2592 × 1944, then 1920 × 1080, then whatever the camera gives by itself. The size shown under
+**Camera** is the one that worked. If none gives a picture, tScore says **This camera opened but isn't
 sending a picture**: close other apps using the camera (such as the Windows Camera app or a video
 call), or plug it into another USB port, then choose the camera again.
 
@@ -154,11 +155,18 @@ on the notice.
 To practise, use the [test trial kit](test-trial.md): print its practice cards and scan them
 under the real camera.
 
-Beside the camera choice, **Sound** turns the desk's beep on or off (the screen still says
+At the top right of the desk, **Sound** turns the desk's beep on or off (the screen still says
 what happened), and **Show stats** shows how the desk is doing for this event: cards scanned,
 how many were read without help, the share from the scan desk and from Manual entry, why
 sections went to review, how many readings a person changed, and how many cards had a shadow on
 them. Both are remembered on this laptop.
+
+The top of the desk keeps to what you watch all day: the camera view, the reading and **Last card
+saved**. The camera's settings (the camera, **Rotate**, the picture's size and its Camera setup
+result) are in the **Camera** section below. When the camera needs something, a short line says so
+above the camera view, with a **Camera settings** button: no camera found, the desk's camera
+unplugged (tScore picks it up again when it's plugged back in), a camera not chosen yet, or one
+sending no picture. A camera not yet checked shows the offer to check it there too.
 
 ### A card the camera can't find
 

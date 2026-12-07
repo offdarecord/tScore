@@ -676,6 +676,13 @@
     "trusted": "{{name}} is now trusted on this laptop: its clear cards save by themselves.",
     "sound": "Sound",
     "showStats": "Show stats",
+    "cameraSection": "Camera",
+    "toCameraSection": "Camera settings",
+    "attention": {
+      "none": "No camera found. Plug in the document camera.",
+      "gone": "The desk's camera isn't plugged in. Plug it back in, or choose another camera.",
+      "choose": "Choose the document camera to start scanning."
+    },
     "stats": {
       "title": "Scan desk stats for this event",
       "scanned": "Cards scanned",
@@ -1984,7 +1991,7 @@
         "card": "the blank card wasn't clear enough",
         "test": "the test card didn't read right"
       },
-      "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute, and tunes the camera for reading cards.",
+      "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute.",
       "check": "Check this camera",
       "checkAgain": "Check again",
       "notNow": "Not now",

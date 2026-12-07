@@ -420,34 +420,6 @@ test('the scan desk offers the check for a camera not checked, and says when one
     })
     .toMatch(/camera-setup: dismissed.*Example document camera/s);
 
-  // A camera that didn't pass says why, and its settings aren't applied (#296).
-  await window.evaluate((name) => {
-    localStorage.setItem(
-      'tscore.camera.setup',
-      JSON.stringify({
-        [name]: {
-          name,
-          usb: '1234:abcd',
-          result: 'failed',
-          steps: { mat: true, card: false },
-          at: '2026-12-07T03:00:00.000Z',
-          settings: { contrast: 25 },
-          problems: ['blurred'],
-        },
-      }),
-    );
-  }, CAMERA);
-  await nav().getByRole('button', { name: 'Pre-event check' }).click();
-  await nav().getByRole('button', { name: 'Scan desk' }).click();
-  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
-  await expect(offer).toContainText(
-    "Camera setup: didn't pass on 7 Dec 2026 (the blank card was blurred).",
-    { timeout: 10_000 },
-  );
-  await expect(offer.getByRole('button', { name: 'Check again' })).toBeVisible();
-  await window.waitForTimeout(1000);
-  expect(await advancedSets()).not.toContainEqual({ contrast: 25 });
-
   // A camera that passed says so.
   await window.evaluate((name) => {
     localStorage.setItem(

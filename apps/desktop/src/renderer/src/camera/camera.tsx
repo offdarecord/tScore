@@ -449,9 +449,16 @@ export function CameraRotate({ cam, w = 170 }: { readonly cam: CameraState; read
  * What the camera delivers, e.g. "3264 × 2448 · turned 90°", and a warning if it's cut off or
  * sends no picture at all.
  */
-export function CameraDelivered({ cam }: { readonly cam: CameraState }) {
+export function CameraDelivered({
+  cam,
+  noPictureShown = false,
+}: {
+  readonly cam: CameraState;
+  /** The "no picture" warning is shown elsewhere (at the top of the scan desk, #305). */
+  readonly noPictureShown?: boolean;
+}) {
   const { t } = useTranslation();
-  const noPicture = cam.noPicture && (
+  const noPicture = cam.noPicture && !noPictureShown && (
     <Alert color="red" role="alert">
       <Text size="sm">{t('camera.noPicture')}</Text>
     </Alert>

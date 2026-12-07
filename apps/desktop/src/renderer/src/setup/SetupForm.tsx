@@ -540,14 +540,17 @@ function CardTypesField(props: {
       id: k.profile.id,
       // Each card type's own name, as Card types shows it (#153).
       name: k.profile.name,
-      help: t(
-        k.builtIn && k.profile.trust === 'trusted' ? 'cardTypes.trusted' : 'cardTypes.assisted',
-      ),
+      help: null,
       cantFind: cantFindItself(k.profile),
     })),
     ...draft.cardTypes
       .filter((id) => !here.some((k) => k.profile.id === id))
-      .map((id) => ({ id, name: id, help: t('setup.notOnLaptop'), cantFind: false })),
+      .map((id) => ({
+        id,
+        name: id,
+        help: t('setup.notOnLaptop') as string | null,
+        cantFind: false,
+      })),
   ];
   const chosen = options.filter((o) => draft.cardTypes.includes(o.id));
   const preferred = draft.cardTypes.includes(draft.defaultCardType)
@@ -574,7 +577,7 @@ function CardTypesField(props: {
         <Stack gap={6} mt={6}>
           {options.map((o) => (
             <Fragment key={o.id}>
-              <Checkbox value={o.id} label={o.name} description={o.help} />
+              <Checkbox value={o.id} label={o.name} description={o.help ?? undefined} />
               {/* An accepted type the desk would never try: its cards are read as another (#204). */}
               {o.cantFind && draft.cardTypes.includes(o.id) && (
                 <NotSelfFinding name={o.name} {...(props.onSetUp && { onSetUp: props.onSetUp })} />

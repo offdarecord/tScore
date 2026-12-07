@@ -106,7 +106,7 @@ test('a club card type is imported, shared, and imported the same on another lap
   await window.getByRole('button', { name: 'Import card type…' }).click();
   await expect(window.getByRole('status')).toContainText('Imported Example club card');
   const row = window.getByRole('row', { name: /Example club card/ });
-  await expect(row).toContainText('You confirm every card');
+  await expect(row).not.toContainText('You confirm every card');
 
   // Share: what the file holds, the credit, then save and email.
   await row.getByRole('button', { name: 'Share Example club card, 10 sections…' }).click();
@@ -212,16 +212,13 @@ test('Card types lists the ways to add one before imports, and renames a card ty
   await window.keyboard.press('Tab');
   await expect(window.getByRole('button', { name: 'Import card type…' })).toBeFocused();
   await expect(window.getByText('Every card is read by the camera.')).toBeVisible();
-  await expect(
-    window
-      .getByRole('row', { name: /VIC 16 sections/ })
-      .getByText('Saves clear cards automatically'),
-  ).toBeVisible();
+  // Saving is set at the scan desk, not shown under each card type (#314).
+  await expect(window.getByText('Saves clear cards automatically')).toHaveCount(0);
 
   await pick(run, good);
   await window.getByRole('button', { name: 'Import card type…' }).click();
   const row = window.getByRole('row', { name: /Example club card/ });
-  await expect(row).toContainText('You confirm every card, even clear ones');
+  await expect(row).not.toContainText('You confirm every card');
   // Built-in card types have no Rename: their names come with tScore.
   await expect(
     window.getByRole('row', { name: /VIC 16 sections/ }).getByRole('button'),

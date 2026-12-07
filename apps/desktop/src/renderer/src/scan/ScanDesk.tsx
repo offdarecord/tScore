@@ -30,7 +30,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
-import type { AppError, CardDesk, OpenEvent } from '../../../shared/ipc';
+import type { AppError, AutoSavingSetting, CardDesk, OpenEvent } from '../../../shared/ipc';
 import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
 import {
@@ -47,6 +47,7 @@ import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
 import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
 import { LastCard, type Last } from './LastCard';
+import { AutoSaving } from './AutoSaving';
 import { ReadingBox, riderName, type Shown } from './ReadingBox';
 import { DeskStats } from './DeskStats';
 import { photoView } from './reviewPhoto';
@@ -712,7 +713,15 @@ export function ScanDesk({
         id = { number: n, day, lap: nextLap(rider, day, current.cards), from: 'typed' };
       }
       // A taught or imported card type's readings are always confirmed by a person.
-      const v = verdict(card, id, current.riders, current.cards, type.profile);
+      // Saved by itself only with automatic saving on, and a trusted card type (#314).
+      const v = verdict(
+        card,
+        id,
+        current.riders,
+        current.cards,
+        type.profile,
+        current.autoSaving.on,
+      );
       // A shadow on the card's paper (#271): said with the reading, and counted.
       const c = cornersFromPose(card.pose, type.profile);
       const shadow =
@@ -739,8 +748,14 @@ export function ScanDesk({
             image: blob,
             view: photoView(card.pose, type.profile, got.frame, card.rows),
           };
-          if (v.kind === 'save') void save(withImage);
-          else {
+          if (v.kind === 'save') {
+            // After the desk's delay, counting down where Esc stops it (#314).
+            if (current.autoSaving.delaySeconds === 0) void save(withImage);
+            else {
+              setShown(withImage);
+              say(i18next.t('scan.autoSaving.counting'));
+            }
+          } else {
             setShown(withImage);
             const missed = missedSections(v);
             say(
@@ -881,12 +896,35 @@ export function ScanDesk({
     return () => clearInterval(timer);
   }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread, say, sayHeld]);
 
+  /** Esc while a clear card counts down (#314): it waits for a person, as with saving off. */
+  const stopAutoSave = useCallback(
+    (s: Shown) => {
+      const current = deskRef.current;
+      if (!current) return;
+      const v = verdict(s.card, s.id, current.riders, current.cards, s.type.profile, false);
+      setShown({ ...s, verdict: v });
+      say(i18next.t('scan.confirm'));
+    },
+    [say],
+  );
+
   // Enter sends a card that needs a look to review; Esc reads it again. A card already saved
   // can be read again with Esc, but Enter never replaces it (#235).
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if (shown?.verdict.kind === 'problem' && e.key === 'Escape') {
         if (savedCard(deskRef.current?.cards ?? [], shown.id)) readAgain(shown);
+        return;
+      }
+      // Counting down to save by itself (#314): Enter saves now, Esc stops it for a person.
+      if (shown?.verdict.kind === 'save') {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (e.key === 'Enter' && tag !== 'INPUT') {
+          e.preventDefault();
+          void save(shown);
+        } else if (e.key === 'Escape') {
+          stopAutoSave(shown);
+        }
         return;
       }
       if (!shown || shown.verdict.kind !== 'review') return;
@@ -912,7 +950,38 @@ export function ScanDesk({
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
+  }, [shown, save, stopAutoSave]);
+
+  // A clear card saving by itself (#314): counts down the desk's delay, then saves. Lifting the
+  // card off (the reading cleared), Esc or Enter end it first.
+  const [ticked, setTicked] = useState<{ for: Shown; left: number } | null>(null);
+  const countdown =
+    shown?.verdict.kind !== 'save'
+      ? null
+      : ticked?.for === shown
+        ? ticked.left
+        : (desk?.autoSaving.delaySeconds ?? 0);
+  useEffect(() => {
+    if (shown?.verdict.kind !== 'save') return;
+    const total = deskRef.current?.autoSaving.delaySeconds ?? 0;
+    const start = Date.now();
+    const tick = setInterval(() => {
+      const left = total - (Date.now() - start) / 1000;
+      if (left > 0) {
+        setTicked({ for: shown, left });
+        return;
+      }
+      clearInterval(tick);
+      void save(shown);
+    }, 100);
+    return () => clearInterval(tick);
   }, [shown, save]);
+
+  const changeAutoSaving = useCallback(async (next: AutoSavingSetting) => {
+    const r = await window.tscore.setAutoSaving(next);
+    if (r.ok) setDesk(r.value);
+    else setError(r.error);
+  }, []);
 
   /** Freeze the picture so the desk can mark the card's corners on it. */
   const markCorners = useCallback(() => {
@@ -1328,6 +1397,14 @@ export function ScanDesk({
               onScoreMissed={(missed) => void save(shown, missed)}
               onReadAgain={() => readAgain(shown)}
               onReplace={(scores) => void replaceSaved(shown, scores)}
+              {...(shown.verdict.kind === 'save' &&
+                countdown !== null && {
+                  countdown: {
+                    left: countdown,
+                    total: desk?.autoSaving.delaySeconds ?? 0,
+                    onStop: () => stopAutoSave(shown),
+                  },
+                })}
               {...(onManualEntry && {
                 onManualEntry: () =>
                   onManualEntry({
@@ -1407,6 +1484,15 @@ export function ScanDesk({
           )}
         </Stack>
       </Group>
+      {/* Set for the event, so below what the desk watches all day (#314). */}
+      {desk && types && (
+        <AutoSaving
+          key={desk.autoSaving.delaySeconds}
+          setting={desk.autoSaving}
+          types={types}
+          onChange={(next) => void changeAutoSaving(next)}
+        />
+      )}
       {/* Chosen once an event, so below what the desk watches all day (#305). */}
       <Paper withBorder radius="md" p="md" component="section" id="scan-camera">
         <Stack gap="sm">

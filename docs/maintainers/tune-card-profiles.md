@@ -51,9 +51,11 @@ Riders' names, photos and scores never leave the laptop: only the counts go into
 | Card type   | Date       | Cards | Rows | Person-decided rows | Read  | Wrong | Thresholds                    |
 | ----------- | ---------- | ----- | ---- | ------------------- | ----- | ----- | ----------------------------- |
 | tas-15      | 2026-12-07 | 56    | 392  | 23                  | 96.4% | 0     | kept (0.55, 0.20)             |
+| tas-15      | 2026-12-08 | 123   | 861  | 31                  | 96.3% | 0     | kept (0.55, 0.20)             |
 | regional-16 | 2026-12-07 | 4     | 40   | 1                   | 97.5% | 0     | kept; too few cards to record |
 
-On these cards every pair tried read the same rows: punched cells measure near 1 and open ones
+On these cards the pairs tried read nearly the same rows (on 123 tas-15 cards, at best 96.5%
+against 96.3% as shipped, so the shipped pair stays): punched cells measure near 1 and open ones
 near 0, so the rows left to a person were partly punched or punched twice, not near a
 threshold. regional-16 keeps its synthetic record until more of its real cards have every row
 decided.

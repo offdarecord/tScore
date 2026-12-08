@@ -164,6 +164,28 @@ function registerIpc(): void {
       retried: i['retried'] === true,
     });
   });
+  handle(IPC.cameraFound, (_e, info: unknown) => {
+    // The desk's remembered camera (#324): names and USB ids only, checked and cut short.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const what = i['what'];
+    if (what !== 'matched' && what !== 'missing' && what !== 'ambiguous') return;
+    const text = (x: unknown) => (typeof x === 'string' ? x.slice(0, 120) : '');
+    const listed = Array.isArray(i['listed'])
+      ? (i['listed'] as unknown[]).slice(0, 12).map((c) => {
+          const o = (c ?? {}) as Record<string, unknown>;
+          return { name: text(o['name']), usb: text(o['usb']) || null };
+        })
+      : [];
+    log.info(
+      what === 'matched'
+        ? 'camera: matched by USB id'
+        : what === 'missing'
+          ? "camera: the desk's camera isn't listed"
+          : "camera: more than one camera like the desk's",
+      { camera: text(i['camera']), usb: text(i['usb']) || null, listed },
+    );
+  });
+
   handle(IPC.cameraLightAdjusted, (_e, info: unknown) => {
     // The desk stepping the camera for the light, or asking for its button (#326): checked fields.
     const i = (info ?? {}) as Record<string, unknown>;

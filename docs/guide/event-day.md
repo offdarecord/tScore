@@ -220,6 +220,13 @@ above the camera view, with a **Camera settings** button: no camera found, the d
 unplugged (tScore picks it up again when it's plugged back in), a camera not chosen yet, or one
 sending no picture. A camera not yet checked shows the offer to check it there too.
 
+tScore remembers the desk's camera by its name and USB id as well as Windows' own id for it, so
+a camera that comes back from a moment off USB with a new id (cheap cameras can, after their
+settings change) is picked up again without asking. The line names the camera when it isn't
+plugged in, and if two cameras of the same model are plugged in it asks which one. **Camera
+settings** takes you to the Camera section, outlines it in red for a moment, and puts you in
+the Camera list. Camera setup also notices a camera plugged in or out while it's open.
+
 ### A card the camera can't find
 
 If the camera can't find or read a card, the desk says so, with **Can't find the card? Move it

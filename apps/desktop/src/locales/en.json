@@ -692,7 +692,15 @@
     "attention": {
       "none": "No camera found. Plug in the document camera.",
       "gone": "The desk's camera isn't plugged in. Plug it back in, or choose another camera.",
-      "choose": "Choose the document camera to start scanning."
+      "choose": "Choose the document camera to start scanning.",
+      "goneNamed": "The desk's camera ({{camera}}) isn't plugged in. Plug it back in, or choose another camera.",
+      "ambiguous": "More than one camera like the desk's ({{camera}}) is plugged in. Choose which one under Camera."
+    },
+    "riderBy": {
+      "qr": "Rider from the QR code",
+      "printed": "Rider from the printed number (confirmed)",
+      "printedChanged": "Rider typed (the printed number suggested {{suggested}})",
+      "typed": "Rider typed"
     },
     "riderBy": {
       "qr": "Rider from the QR code",

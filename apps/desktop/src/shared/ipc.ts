@@ -55,6 +55,7 @@ export const IPC = {
   saveSetupPhoto: 'card-setup:save',
   cameraStarted: 'camera:started',
   cameraSetupEvent: 'camera:setup-event',
+  cameraFound: 'camera:found',
   deskCutOffRun: 'scan:cut-off-run',
   cameraLightAdjusted: 'camera:light-adjusted',
   saveTestCard: 'camera:save-test-card',
@@ -471,6 +472,17 @@ export interface CameraStartedInfo {
 }
 
 /** Something done in Camera setup that the log should show (#296). */
+/**
+ * The desk's remembered camera, looked for among those listed (#324): matched by its USB id and
+ * name after its deviceId changed, not listed, or more than one like it. Names and USB ids only.
+ */
+export interface CameraFoundInfo {
+  readonly what: 'matched' | 'missing' | 'ambiguous';
+  readonly camera: string;
+  readonly usb: string | null;
+  readonly listed: readonly { readonly name: string; readonly usb: string | null }[];
+}
+
 /**
  * The scan desk saw "card cut off" for a long run with nothing on the mat (#328): logged once,
  * with the picture's levels, to diagnose a light mat taken for a card's edge.
@@ -1078,6 +1090,8 @@ export interface TscoreApi {
   cameraStarted(info: CameraStartedInfo): Promise<void>;
   /** Logs a Camera setup event (#296): `camera-setup: reset`, and so on. */
   cameraSetupEvent(info: CameraSetupEventInfo): Promise<void>;
+  /** Log how the desk's remembered camera was found, or not (#324). */
+  cameraFound(info: CameraFoundInfo): Promise<void>;
   /** Log a long run of "card cut off" on an empty mat (#328). */
   deskCutOffRun(info: DeskCutOffRunInfo): Promise<void>;
   /** Logs the scan desk adjusting the camera for the light (#326), or asking for its button. */

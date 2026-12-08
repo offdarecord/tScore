@@ -9,6 +9,7 @@
  * Kept apart from the reader, as the mat checks are: these only say what they see.
  */
 import type { RgbaImage } from './image.js';
+import { matColoured } from './mat.js';
 import type { Point } from './reader.js';
 
 /** Where in the picture, in nine parts. */
@@ -66,7 +67,6 @@ const MAT_CELLS = 10;
  * paper in view isn't counted in the mat's light.
  */
 const MAT_LUMA = 95;
-const MAT_COLOUR = 45;
 /** A cell is measured when at least this share of it is mat. */
 const MAT_CELL_SHARE = 0.5;
 /**
@@ -155,7 +155,7 @@ export function matLight(frame: RgbaImage): MatLight {
       const c = cy * across + cx;
       totals[c] = (totals[c] ?? 0) + 1;
       const luma = (r * 299 + g * 587 + b * 114) / 1000;
-      if (luma > MAT_LUMA || Math.max(r, g, b) - Math.min(r, g, b) > MAT_COLOUR) continue;
+      if (luma > MAT_LUMA || matColoured(r, g, b)) continue;
       sums[c] = (sums[c] ?? 0) + luma;
       counts[c] = (counts[c] ?? 0) + 1;
     }

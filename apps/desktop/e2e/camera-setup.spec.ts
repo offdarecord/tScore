@@ -60,6 +60,17 @@ const SCENES = {
   shadowedMat: () =>
     syntheticLitMat({ ...SIZE, mat: 40, shadow: { x: 0.5, y: 0.45, radius: 0.22, depth: 0.55 } }),
   lightMat: () => syntheticMat({ ...SIZE, mat: 120, noise: 4 }),
+  // A black mat as a camera with its white balance at the coolest shows it: navy (#325).
+  blueMat: () => {
+    const m = syntheticMat({ ...SIZE, mat: 28, noise: 3 });
+    for (let i = 0; i < m.data.length; i += 4) {
+      const g = m.data[i] ?? 0;
+      m.data[i] = g * 0.05;
+      m.data[i + 1] = g * 0.1;
+      m.data[i + 2] = g * 1.8;
+    }
+    return m;
+  },
   // The column shown so grey the reader can't find it, and dark once the contrast is raised.
   greyCard: () => blank({ columnShare: 0.92 }),
   darkCard: () => blank({ columnShare: 0.15 }),
@@ -340,7 +351,32 @@ test('Camera setup says plainly why a step fails', async () => {
   await expect(window.getByTestId('setup-result')).toContainText(
     "This camera didn't pass every step.",
   );
+  // The step that failed, and why, in the result and in the table (#325).
+  await expect(window.getByTestId('setup-result')).toContainText(
+    'Not passed: empty mat (the mat is too light).',
+  );
+  await expect(
+    window.getByRole('table', { name: 'Cameras checked on this laptop' }).getByRole('row'),
+  ).toContainText([/Not passed: empty mat \(the mat is too light\)/]);
   await accessible('Camera setup: failed steps');
+});
+
+test('a black mat under a blue colour cast passes, and the cast is pointed out with Reset (#325)', async () => {
+  test.setTimeout(60_000);
+  await fakeCamera(true, ['blueMat']);
+  await openCameraSetup();
+  const step = window.getByRole('region', { name: /^Step \d of 3/ });
+  const checkMat = step.getByRole('button', { name: 'Check the empty mat' });
+  await expect(checkMat).toBeEnabled({ timeout: 10_000 });
+  await window.waitForTimeout(500);
+  await checkMat.click();
+  await expect(step.getByRole('status')).toHaveText('The mat is dark, matte and evenly lit.');
+  const cast = step.getByTestId('mat-cast');
+  await expect(cast).toContainText('The picture has a colour cast: the mat looks blue, not black.');
+  await expect(
+    cast.getByRole('button', { name: 'Reset this camera to its own settings' }),
+  ).toBeVisible();
+  await accessible('Camera setup: a colour cast');
 });
 
 test('the scan desk offers the check for a camera not checked, and says when one passed', async () => {

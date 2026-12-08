@@ -12,7 +12,11 @@ camera**, or **Not now**). It takes about a minute, in three steps:
 
 1. **Empty mat.** Clear the mat. tScore checks the mat fills the view, is dark enough (holes
    show as the mat through the card), is matte and plain (no shiny patch, no light weave), and
-   is evenly lit (no shadow).
+   is evenly lit (no shadow). A black mat counts as black even when the camera's colour shows
+   it dark blue or orange; a dark blue or red cloth still fails. When the picture has a strong
+   colour cast, tScore says so and offers **Reset this camera to its own settings**: a cast like
+   that is usually a setting left on the camera from before, such as white balance at its
+   coolest.
 2. **Blank card.** Lay a blank scorecard on the mat, upright as cards are read at the desk.
    tScore finds the card and measures what the camera shows: how dark the black column is
    against the paper, how dark the mat is against the paper, the card's length in pixels, how
@@ -21,7 +25,12 @@ camera**, or **Not now**). It takes about a minute, in three steps:
    the camera's picture size, exposure, brightness, contrast, sharpness and white balance, and
    keeps the settings that show the darkest column against the paper and the sharpest card. Each
    setting is judged on several pictures, and kept only when clearly better than the camera's
-   own; a camera is never left worse than it started. A camera that focuses itself keeps its
+   own; a camera is never left worse than it started. White balance is judged by how neutral the
+   card's paper looks. When settings read the card equally well, tScore keeps automatic exposure
+   and white balance (they follow the light through the day), a value away from the very end
+   of a control's range, and the largest picture size. If it does keep a fixed exposure, it
+   says **Exposure fixed for this light**: check again if the light changes, for example
+   outdoors or in a different room. A camera that focuses itself keeps its
    autofocus. Only one without autofocus has its focus distance tuned, slowly and finely.
    A camera with no settings tScore can change gets advice instead: which Windows camera settings
    to change (Settings, Bluetooth & devices, Cameras), such as raising Contrast.
@@ -51,8 +60,10 @@ where it can, the check points the shadow out without failing, as even light is 
 
 The result and the settings chosen are kept for that camera on that laptop (by its name and USB
 id). Once the camera passes, they are applied each time it is chosen, also after tScore
-restarts. A check that doesn't pass changes nothing: the camera is left on its own settings. The
-scan desk says under the camera whether it passed, and if not, which step failed, such as "the
+restarts. A check that doesn't pass changes nothing: the camera is left on its own settings. The result
+and the **Cameras checked** table say which step didn't pass and why, for example **Not passed:
+empty mat (part of the view isn't on the mat)**. The scan desk says under the camera whether it
+passed, and if not, which step failed, such as "the
 blank card was blurred", with **Check again** beside it. **Dismiss** hides that line for that
 camera on that laptop until it is checked again (the result stays in Camera setup's table), and
 **Not now** on the offer to check a camera is remembered the same way.

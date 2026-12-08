@@ -146,6 +146,8 @@ export interface CameraState {
   readonly size: Size | null;
   /** The settings the Camera setup check chose for this camera were applied (#277). */
   readonly tuned: boolean;
+  /** Look again at the picture's size, after its settings changed (#325: tuning's size). */
+  remeasure(): void;
 }
 
 /**
@@ -378,6 +380,14 @@ export function useCamera(
     misshapen: opened && !noPicture && delivered ? pictureShape(delivered, shape) : 'ok',
     asked: shape,
     retry: () => setAttempt((n) => n + 1),
+    remeasure: () => {
+      // The size the camera says it sends now, else the picture's own.
+      const s = trackRef.current?.getSettings?.();
+      const el = videoRef.current;
+      const width = s?.width ?? el?.videoWidth ?? 0;
+      const height = s?.height ?? el?.videoHeight ?? 0;
+      if (width > 0 && height > 0) setDelivered({ width, height });
+    },
     noPicture,
     key,
     track: () => trackRef.current,

@@ -6,6 +6,7 @@ import {
   checkMat,
   checkTestCard,
   compareForTuning,
+  compareWhiteBalance,
   passMarks,
   SHARPNESS_AT_BLUR,
   sharpnessAtBlur,
@@ -280,5 +281,43 @@ describe('step 3: the test card', () => {
 
   it('says when no card is found', SLOW, () => {
     expect(checkTestCard(syntheticMat())).toMatchObject({ ok: false, found: false });
+  });
+});
+
+describe('a camera colour cast (#325)', () => {
+  const casts = CAMERA_SETTINGS.filter((s) => s.family === 'colour');
+
+  it.each(casts.map((s) => [s.name, s] as const))(
+    'passes a black mat under the bench’s %s',
+    (_, setting) => {
+      const seen = simulateCamera(syntheticLitMat({ mat: 30, noise: 3 }), setting, 1);
+      const r = checkMat(seen);
+      expect(r.problems).toEqual([]);
+      expect(r.ok).toBe(true);
+    },
+  );
+
+  it('names a strong cast on the mat, and none on a plain black mat', () => {
+    const blue = casts.find((s) => s.name.startsWith('strong blue'))!;
+    expect(checkMat(simulateCamera(syntheticLitMat({ mat: 30, noise: 3 }), blue, 1)).cast).toBe(
+      'blue',
+    );
+    expect(checkMat(syntheticLitMat({ mat: 30, noise: 3 })).cast).toBeUndefined();
+  });
+
+  it('judges white balance by the paper: the neutral one is better', SLOW, () => {
+    const card = syntheticCard({ ...BLANK, noise: 3 });
+    const neutral = checkBlankCard(card);
+    const blue = checkBlankCard(
+      simulateCamera(
+        card,
+        { name: 'cool', steps: [{ kind: 'colour', gains: [0.8, 0.9, 1.25] }] },
+        1,
+      ),
+    );
+    expect(neutral.paperCast).toBeLessThan(0.05);
+    expect(blue.paperCast).toBeGreaterThan(0.2);
+    expect(compareWhiteBalance(neutral, blue)).toBeLessThan(0);
+    expect(compareWhiteBalance(neutral, neutral)).toBe(0);
   });
 });

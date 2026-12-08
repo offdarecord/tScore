@@ -198,6 +198,12 @@ export const CAMERA_SETTINGS: readonly BenchSetting[] = [
     family: 'colour',
     steps: [{ kind: 'colour', gains: [0.85, 1.12, 0.85] }],
   },
+  {
+    // Manual white balance at its coolest (#325): the black mat shows about (0, 2, 50).
+    name: 'strong blue cast (white balance at its coolest)',
+    family: 'colour',
+    steps: [{ kind: 'colour', gains: [0.15, 0.3, 1.7] }],
+  },
   // Sharpening and texture.
   {
     name: 'sharpening halos',

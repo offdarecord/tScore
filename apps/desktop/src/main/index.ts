@@ -171,6 +171,18 @@ function registerIpc(): void {
     const camera = typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '';
     log.info(`camera-setup: ${what}`, { camera });
   });
+  handle(IPC.deskCutOffRun, (_e, info: unknown) => {
+    // A long run of "card cut off" with nothing on the mat (#328): numbers only.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const m = (i['measures'] ?? {}) as Record<string, unknown>;
+    const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+    log.info('scan desk: card cut off with nothing on the mat', {
+      frames: num(i['frames']),
+      mat: num(m['mat']),
+      paper: num(m['paper']),
+      matShare: num(m['matShare']),
+    });
+  });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
   );

@@ -15,6 +15,7 @@ import {
   benchSetting,
   CAMERA_SETTINGS,
 } from './camera-bench.js';
+import { emptyMatRun, emptyMatWords } from './empty-mats.js';
 
 const args = process.argv.slice(2);
 const arg = (name: string) => {
@@ -35,12 +36,16 @@ const results = settings.map((s) => {
   );
   return r;
 });
-const report = benchReport(results);
+// Empty light mats with shadows, read as a sequence: never "card cut off" (#328).
+const empty = !only || 'empty mats'.includes(only) ? emptyMatRun() : [];
+const report = [benchReport(results), ...(empty.length ? ['', ...emptyMatWords(empty)] : [])].join(
+  '\n',
+);
 console.log(report);
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'camera-bench.md'), report + '\n');
 writeFileSync(
   join(out, 'camera-bench.json'),
-  JSON.stringify(benchJson(results, perDesign), null, 2) + '\n',
+  JSON.stringify({ ...benchJson(results, perDesign), emptyMats: empty }, null, 2) + '\n',
 );
 console.error(`Written to ${join(out, 'camera-bench.md')} and camera-bench.json`);

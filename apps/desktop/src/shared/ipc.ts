@@ -55,6 +55,7 @@ export const IPC = {
   saveSetupPhoto: 'card-setup:save',
   cameraStarted: 'camera:started',
   cameraSetupEvent: 'camera:setup-event',
+  deskCutOffRun: 'scan:cut-off-run',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
@@ -468,6 +469,15 @@ export interface CameraStartedInfo {
 }
 
 /** Something done in Camera setup that the log should show (#296). */
+/**
+ * The scan desk saw "card cut off" for a long run with nothing on the mat (#328): logged once,
+ * with the picture's levels, to diagnose a light mat taken for a card's edge.
+ */
+export interface DeskCutOffRunInfo {
+  readonly frames: number;
+  readonly measures: { readonly mat: number; readonly paper: number; readonly matShare: number };
+}
+
 export interface CameraSetupEventInfo {
   readonly camera: string;
   /**
@@ -1005,6 +1015,8 @@ export interface TscoreApi {
   cameraStarted(info: CameraStartedInfo): Promise<void>;
   /** Logs a Camera setup event (#296): `camera-setup: reset`, and so on. */
   cameraSetupEvent(info: CameraSetupEventInfo): Promise<void>;
+  /** Log a long run of "card cut off" on an empty mat (#328). */
+  deskCutOffRun(info: DeskCutOffRunInfo): Promise<void>;
   /**
    * Camera setup (#277): shows the save dialog, then saves tScore's printable test card as a
    * PDF. The path, or `null` if cancelled.

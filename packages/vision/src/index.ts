@@ -177,3 +177,11 @@ export {
   type AdaptiveThresholds,
   type RowThreshold,
 } from './thresholds.js';
+export {
+  EMPTY_MATS,
+  emptyMatFrame,
+  emptyMatRun,
+  emptyMatWords,
+  type EmptyMat,
+  type EmptyMatResult,
+} from './empty-mats.js';

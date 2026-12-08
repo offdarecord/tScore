@@ -172,7 +172,10 @@ sending no picture. A camera not yet checked shows the offer to check it there t
 
 If the camera can't find or read a card, the desk says so, with **Can't find the card? Move it
 into the middle of the mat, or type it in.** and a **Manual entry** button beside it. With the
-rider's number typed in the rider box, Manual entry opens ready for that rider's next lap.
+rider's number typed in the rider box, Manual entry opens ready for that rider's next lap. The line
+appears and goes with the message above it, and keeps its room while hidden, so nothing below
+it moves. On an empty mat the desk says **Place a card on the mat**, even on a light mat with
+a shadow or a dark strip at the edge of the view.
 
 Some card types have no feature tScore can find by itself. The desk can't read those; type them
 in on Manual entry.

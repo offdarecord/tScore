@@ -532,7 +532,7 @@ function columnFinder(
     const threshold =
       look.shrink === 'relative' ? 255 * look.share : black + (light - black) * look.share;
     const minArea = (small.width * small.height) / 2000;
-    const at = columnAt(small, threshold, radius, minArea);
+    const at = columnAt(small, threshold, radius, minArea, look.shrink !== 'relative');
     const result: FoundColumn =
       'axis' in at
         ? {
@@ -580,11 +580,39 @@ function shrinkDark(img: GreyImage, factor: number): GreyImage {
 }
 
 /** The column in the shrunk picture, at one dark cut-off. */
+/** Paper is at least this much brighter than most of the picture (the mat) (#328). */
+const PAPER_OVER_MAT = 40;
+
+/**
+ * Whether there's paper beside a dark stripe: the picture beside it, on both sides along its
+ * length (where a card's column has its card's paper), is much brighter than the picture's
+ * middle level, which is the mat's when no card fills most of the view (#328).
+ */
+function paperBeside(small: GreyImage, axis: Axis): boolean {
+  const { width: w, height: h, data } = small;
+  const across = { x: -axis.up.y, y: axis.up.x };
+  const away = axis.width * 1.1;
+  const beside: number[] = [];
+  for (let k = -4; k <= 4; k++) {
+    const along = (k / 10) * axis.length;
+    for (const side of [-1, 1]) {
+      const x = Math.round(axis.cx + axis.up.x * along + across.x * side * away);
+      const y = Math.round(axis.cy + axis.up.y * along + across.y * side * away);
+      if (x >= 0 && y >= 0 && x < w && y < h) beside.push(data[y * w + x] ?? 0);
+    }
+  }
+  if (beside.length < 4) return false;
+  const middle = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
+  const mat = middle(Array.from(data));
+  return middle(beside) - mat >= PAPER_OVER_MAT;
+}
+
 function columnAt(
   small: GreyImage,
   threshold: number,
   radius: number,
   minArea: number,
+  paperCheck = true,
 ): { axis: Axis } | { cutOff: boolean } {
   // Opening (erode then dilate the dark areas) removes thin printed lines, which would
   // otherwise join the column to the card's edge and the mat.
@@ -606,7 +634,9 @@ function columnAt(
     const fill = blob.pixels.length / (axis.length * axis.width);
     if (fill < 0.55) continue;
     if (blob.touchesEdge) {
-      cutOff = true;
+      // A card cut off at the view's edge only when there's paper beside the stripe: a dark
+      // strip at the edge of a light mat isn't one (#328).
+      if (!paperCheck || paperBeside(small, axis)) cutOff = true;
       continue;
     }
     const score = blob.pixels.length;

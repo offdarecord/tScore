@@ -264,11 +264,29 @@ describe('the saved check, per camera', () => {
     problems: ['blurred'],
   };
 
-  it('applies a check’s settings only once it passed (#296)', () => {
+  it('applies a check’s settings only once its blank card step passed with them (#296, #323)', () => {
+    // The blank card step failed: the camera keeps its own settings.
     expect(appliedSettings(failed)).toEqual({});
-    expect(appliedSettings({ ...failed, result: 'unfinished' })).toEqual({});
-    expect(appliedSettings({ ...failed, result: 'passed' })).toEqual(failed.settings);
+    expect(appliedSettings({ ...failed, result: 'unfinished', steps: { mat: true } })).toEqual({});
     expect(appliedSettings(null)).toEqual({});
+    // It passed: its settings are applied, whatever the empty mat and test card steps did.
+    const tuned = { ...failed, problems: [] };
+    expect(
+      appliedSettings({ ...tuned, result: 'passed', steps: { mat: true, card: true, test: true } }),
+    ).toEqual(failed.settings);
+    expect(
+      appliedSettings({ ...tuned, result: 'failed', steps: { mat: false, card: true } }),
+    ).toEqual(failed.settings);
+    expect(
+      appliedSettings({
+        ...tuned,
+        result: 'failed',
+        steps: { mat: true, card: true, test: false },
+      }),
+    ).toEqual(failed.settings);
+    expect(
+      appliedSettings({ ...tuned, result: 'unfinished', steps: { mat: true, card: true } }),
+    ).toEqual(failed.settings);
   });
 
   it('says which step didn’t pass, and why (#296)', () => {

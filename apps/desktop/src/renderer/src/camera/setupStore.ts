@@ -32,7 +32,7 @@ export interface CameraSetupRecord {
   readonly at: string;
   /**
    * The controls tScore set, and the picture size chosen (`width` and `height`): applied each
-   * time the camera is chosen, but only once the check passed (#296).
+   * time the camera is chosen, once the blank card step passed with them (#296, #323).
    */
   readonly settings: TunedSettings;
   /** What the blank card step found wrong (its problems' kinds), to say why it didn't pass. */
@@ -64,11 +64,14 @@ export function resultOf(steps: SetupSteps): SetupResult {
 }
 
 /**
- * The settings to apply when the camera is chosen: those of a check that passed, and none
- * otherwise (#296). A failed check's settings may be what made the picture worse.
+ * The settings to apply when the camera is chosen: those the blank card step passed with
+ * (#323), whatever the empty mat and test card steps did, since neither is about the picture's
+ * sharpness, contrast or colour. None when the blank card step didn't pass (#296): its settings
+ * may be what made the picture worse. The step keeps the camera's own settings whenever the
+ * tuned ones judge no better, so a step that passed never keeps worse ones.
  */
 export function appliedSettings(record: CameraSetupRecord | null): TunedSettings {
-  return record?.result === 'passed' ? record.settings : {};
+  return record?.steps.card === true ? record.settings : {};
 }
 
 /** Why a camera's check didn't pass, as the scan desk says it (#296). */

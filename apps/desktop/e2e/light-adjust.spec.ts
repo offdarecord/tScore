@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, syntheticLitMat, type RgbaImage } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // The scan desk keeping the camera right for the light (#326): cards coming out too bright step
 // the camera's brightness down between cards, the desk says so, and switching it off puts
@@ -166,10 +166,12 @@ const setTo = async (name: string) =>
       ),
   );
 
-/** Read rider 7's laps 1–3 on paper this bright, lifting each off; the last lift steps. */
+/** Read and save rider 7's laps 1–3 on paper this bright, lifting each off; the last lift steps. */
 async function threeCards(paper: number) {
   for (const lap of [1, 2, 3]) {
     await show(card(lap, paper));
+    // Every card is confirmed (#314).
+    await confirmReading(window);
     await expect(lastCard()).toContainText(new RegExp(`Last card saved: 7 · .+ · Lap ${lap}`), {
       timeout: 15_000,
     });

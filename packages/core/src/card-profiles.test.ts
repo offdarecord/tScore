@@ -3,6 +3,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   acceptedCardTypes,
+  AWAITING_REAL_RUN,
+  notTrustedReason,
+  REAL_CARDS_TO_TRUST,
+  trustFromRecord,
   CARD_PROFILES,
   canAutoAccept,
   canonicalCardType,
@@ -99,10 +103,10 @@ describe('card profiles', () => {
     expect(CARD_PROFILE_ROWS).toEqual({ 'regional-16': 16, 'tas-15': 15 });
   });
 
-  it('ships VIC 16 sections and TAS 15 sections (#241), the Tasmanian one assisted', () => {
+  it('ships VIC 16 sections and TAS 15 sections (#241), both trusted (#338)', () => {
     expect(CARD_PROFILES.map((p) => [p.id, p.name, p.trust])).toEqual([
       ['regional-16', 'VIC 16 sections', 'trusted'],
-      ['tas-15', 'TAS 15 sections', 'assisted'],
+      ['tas-15', 'TAS 15 sections', 'trusted'],
     ]);
     const tas = cardProfile('tas-15') as CardProfile;
     expect(tas).toMatchObject({ rows: 15, locator: 'black-column', marking_style: 'punch' });
@@ -282,6 +286,50 @@ describe('card profiles', () => {
     expect(() => checkCardProfile(changed(EVERY_FIELD, { thresholds }))).not.toThrow();
     expect(() => checkCardProfile(changed(EVERY_FIELD, { thresholds, trust: 'trusted' }))).toThrow(
       /only be assisted/,
+    );
+  });
+
+  it("ties each built-in card type's trust to its testing record (#338)", () => {
+    for (const p of CARD_PROFILES) {
+      if (AWAITING_REAL_RUN.includes(p.id)) {
+        // Kept trusted until its real-card run is recorded; then it must leave this list.
+        expect(trustFromRecord(p.thresholds.tuned_from), p.id).toBe('assisted');
+        continue;
+      }
+      expect(p.trust, p.id).toBe(trustFromRecord(p.thresholds.tuned_from));
+    }
+    expect(AWAITING_REAL_RUN.every((id) => cardProfile(id))).toBe(true);
+  });
+
+  it('trusts a testing record only with enough real cards and no wrong score (#338)', () => {
+    const real = {
+      source: 'real',
+      cards: REAL_CARDS_TO_TRUST,
+      rows: 1500,
+      rows_read: 0.96,
+      wrong_auto_accepts: 0,
+    } as const;
+    expect(trustFromRecord(real)).toBe('trusted');
+    expect(trustFromRecord({ ...real, cards: REAL_CARDS_TO_TRUST - 1 })).toBe('assisted');
+    expect(trustFromRecord({ ...real, wrong_auto_accepts: 1 })).toBe('assisted');
+    expect(trustFromRecord({ ...real, source: 'synthetic' })).toBe('assisted');
+  });
+
+  it('gives the true reason a card type is not trusted (#338)', () => {
+    const tuned = EVERY_FIELD.thresholds.tuned_from;
+    const as = (t: Partial<typeof tuned>, trust: 'trusted' | 'assisted' = 'assisted') => ({
+      trust,
+      thresholds: { ...EVERY_FIELD.thresholds, tuned_from: { ...tuned, ...t } },
+    });
+    expect(notTrustedReason(as({}, 'trusted'), true)).toBeNull();
+    expect(notTrustedReason(as({ wrong_auto_accepts: 2 }), true)).toBe('wrong-read');
+    expect(notTrustedReason(as({ wrong_auto_accepts: 2 }), false)).toBe('wrong-read');
+    expect(notTrustedReason(as({ wrong_auto_accepts: 0 }), false)).toBe('added-here');
+    expect(notTrustedReason(as({ wrong_auto_accepts: 0, source: 'synthetic' }), true)).toBe(
+      'drawn-only',
+    );
+    expect(notTrustedReason(as({ wrong_auto_accepts: 0, source: 'real', cards: 12 }), true)).toBe(
+      'few-real',
     );
   });
 

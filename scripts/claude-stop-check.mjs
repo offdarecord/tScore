@@ -11,7 +11,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const input = (() => {
   try {
@@ -58,16 +58,22 @@ const stamp = join(git('rev-parse', '--git-path', 'claude-stop-check'));
 const digest = hash.digest('hex');
 if (existsSync(stamp) && readFileSync(stamp, 'utf8') === digest) process.exit(0);
 
-const quote = (a) => (/^[\w./@:-]+$/.test(a) ? a : `"${a.replace(/"/g, '\\"')}"`);
-const run = (cmd, args) => {
-  // One command line: Windows needs a shell to find npx and npm.
-  const r = spawnSync([cmd, ...args].map(quote).join(' '), { encoding: 'utf8', shell: true });
+// Run the tools' own scripts with this Node, never through a shell: file names are passed as
+// arguments as they are, with nothing to quote.
+const npmCli = [
+  join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js'),
+  join(dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js'),
+].find((p) => existsSync(p));
+const eslintCli = join(root, 'node_modules/eslint/bin/eslint.js');
+if (!npmCli || !existsSync(eslintCli)) process.exit(0); // Not installed: CI still checks.
+const run = (script, args) => {
+  const r = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
   return { ok: r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim() };
 };
 const problems = [];
-const lint = run('npx', ['eslint', '--no-warn-ignored', ...files]);
+const lint = run(eslintCli, ['--no-warn-ignored', ...files]);
 if (!lint.ok) problems.push(`Lint (CLAUDE.md → Lessons explains each rule):\n${lint.out}`);
-const types = run('npm', ['run', 'typecheck', '--silent']);
+const types = run(npmCli, ['run', 'typecheck', '--silent']);
 if (!types.ok) problems.push(`Type check:\n${types.out}`);
 
 if (problems.length) {

@@ -34,6 +34,15 @@ saved**). Holes in the shadow can read less surely, so even out the light before
    **A card that needs a look** (a missed hole, two holes in a row, or a torn one) gets a low
    beep. Press **Enter** to send it to the Review queue with its photo, or **Esc** to read it
    again (for example after straightening it).
+   **A card with a hole punched off-centre** (over the edge of its circle, or half torn) may show
+   that section's likely score in **blue, with a dashed box**, and say **Check section 2 against
+   the card: its score is probable, not clear**. The drawn card shows the same section in blue.
+   Look at the card: if the score is right, press **Enter** to save it; if not, press **Esc** to
+   read it again, or save and change it in Manual entry. tScore only offers a probable score when
+   one cell stands out clearly and the rest of the row is blank; two marks, or a hole between two
+   cells, still need a look. A card with a probable section never saves by itself, and the grey
+   box says **S2 probable, confirmed** once it's saved. **Show stats** counts probable readings,
+   and how many a person changed later.
    **A card whose only unread sections have no punch at all** (usually a missed section) also
    offers **Score sections 6 and 7 as missed: 5**, in amber, or press **5**. The empty sections
    show **5?** in amber until you choose. tScore never scores a miss by itself: choosing it saves

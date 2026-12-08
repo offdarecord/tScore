@@ -44,6 +44,7 @@ import {
   StoreError,
   UNREAD_REASON,
   MISSED_REASON,
+  PROBABLE_REASON,
   UnreadCards,
   unreadReadingOf,
   type EventStore,
@@ -1048,6 +1049,10 @@ export const eventHandlers = {
           key: 'errors.APP_BAD_REQUEST_17',
         });
       }
+      // Sections confirmed from a probable reading (#315): logged, and counted in the desk stats.
+      const probable = words(scan.reasons).flatMap((r, i) =>
+        r === PROBABLE_REASON && scan.scores[i] !== null ? [i + 1] : [],
+      );
       const nums = (xs: unknown) =>
         Array.isArray(xs)
           ? xs.map((x) => (typeof x === 'number' && x >= 0 && x <= 1 ? x : null))
@@ -1091,6 +1096,7 @@ export const eventHandlers = {
         ...(rescan && { replaced: 'unread' }),
         ...(scan.shadow === true && { shadow: true }),
         ...(missed.length > 0 && { missed }),
+        ...(probable.length > 0 && { probable }),
       });
       return cardDesk(store);
     });

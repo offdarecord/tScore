@@ -84,6 +84,8 @@ export interface SyntheticCard {
   readonly headerLine?: number;
   /** How far each punched hole is from its cell's centre, in column widths (#206). */
   readonly holeOffset?: { readonly du: number; readonly dv: number };
+  /** Per section (index 0 = section 1): its holes' offset, instead of `holeOffset` (#315). */
+  readonly holeOffsets?: readonly ({ readonly du: number; readonly dv: number } | undefined)[];
   /**
    * A camera that isn't square to the card (#194), leaning along the column as the reader's
    * `CardPose.lean` does: the card's scale across falls by this share per column width up the
@@ -283,8 +285,9 @@ function cardAt(
       const value = profile.values[c] ?? 0;
       const dx = v - (profile.cellOffsets[c] ?? 0);
       const dy = u - uc;
-      const hx = dx - (card.holeOffset?.dv ?? 0);
-      const hy = dy - (card.holeOffset?.du ?? 0);
+      const offset = card.holeOffsets?.[k] ?? card.holeOffset;
+      const hx = dx - (offset?.dv ?? 0);
+      const hy = dy - (offset?.du ?? 0);
       const r2 = hx * hx + hy * hy;
       const punched = card.punches[k]?.includes(value);
       const torn = card.torn?.[k]?.includes(value);

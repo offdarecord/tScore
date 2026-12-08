@@ -55,6 +55,13 @@ export function DeskStats({ desk }: { desk: CardDesk }) {
       t('scan.stats.changed'),
       t('scan.stats.changedValue', { changed: stats.sectionsChanged, read: stats.sectionsRead }),
     ],
+    [
+      t('scan.stats.probable'),
+      t('scan.stats.probableValue', {
+        count: stats.probable,
+        changed: stats.probableChanged,
+      }),
+    ],
     [t('scan.stats.notRead'), String(stats.notRead)],
     [t('scan.stats.shadowed'), String(stats.shadowed)],
   ];

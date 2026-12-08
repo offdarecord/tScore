@@ -12,7 +12,7 @@ import {
 import type { CardReading } from '@tscore/vision';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CardPreview } from '../cards/CardPreview';
+import { CardPreview, PROBABLE_COLOUR, PROBABLE_TEXT } from '../cards/CardPreview';
 import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
 import { AlreadySaved, WarningIcon } from './AlreadySaved';
 import { savedCard } from './savedAgain';
@@ -123,6 +123,9 @@ export function ReadingBox({
   // Every unread row is empty: the desk may score them as missed (#291).
   const missed = onScoreMissed ? missedSections(shown.verdict) : [];
   const isMissed = (section: number) => missed.includes(section);
+  // Read as probable (#315): the likely score, in blue, for a person to check against the card.
+  const probable = shown.verdict.kind === 'review' ? shown.verdict.probable : [];
+  const isProbable = (section: number) => probable.includes(section);
   const scoreValues =
     desk?.cardTypes.find((c) => c.id === shown.type.profile.id)?.scoreValues ??
     desk?.scoreValues ??
@@ -220,21 +223,44 @@ export function ReadingBox({
                   border: '2px solid',
                   borderColor: isMissed(r.section)
                     ? MISSED_RING
-                    : r.flag
-                      ? '#c92a2a'
-                      : 'var(--mantine-color-default-border)',
-                  color: isMissed(r.section) ? MISSED_TEXT : r.flag ? '#a51111' : undefined,
+                    : isProbable(r.section)
+                      ? PROBABLE_COLOUR.ring
+                      : r.flag
+                        ? '#c92a2a'
+                        : 'var(--mantine-color-default-border)',
+                  borderStyle: isProbable(r.section) ? 'dashed' : 'solid',
+                  color: isMissed(r.section)
+                    ? MISSED_TEXT
+                    : isProbable(r.section)
+                      ? PROBABLE_TEXT
+                      : r.flag
+                        ? '#a51111'
+                        : undefined,
                 }}
-                title={isMissed(r.section) ? t('scan.missedRow') : (r.flag ?? '')}
+                title={
+                  isMissed(r.section)
+                    ? t('scan.missedRow')
+                    : isProbable(r.section)
+                      ? t('scan.probableRow')
+                      : (r.flag ?? '')
+                }
               >
-                {isMissed(r.section) ? '5?' : (r.value ?? '?')}
+                {isMissed(r.section) ? '5?' : isProbable(r.section) ? r.value : (r.value ?? '?')}
               </Text>
             ))}
           </Group>
         )}
         {view === 'card' && (
           <VisuallyHidden>
-            {rows.map((r) => (isMissed(r.section) ? '5?' : (r.value ?? '?'))).join(' ')}
+            {rows
+              .map((r) =>
+                isMissed(r.section)
+                  ? '5?'
+                  : isProbable(r.section)
+                    ? `${r.value}?`
+                    : (r.value ?? '?'),
+              )
+              .join(' ')}
           </VisuallyHidden>
         )}
         {view !== 'row' && (
@@ -242,14 +268,21 @@ export function ReadingBox({
             rows={rows.length}
             sections={rows.length}
             tokens={rows.map((r) =>
-              isMissed(r.section) ? '5?' : r.flag || r.value === null ? '?' : String(r.value),
+              isMissed(r.section)
+                ? '5?'
+                : isProbable(r.section)
+                  ? String(r.value)
+                  : r.flag || r.value === null
+                    ? '?'
+                    : String(r.value),
             )}
-            scores={rows.map((r) => (r.flag ? null : r.value))}
+            scores={rows.map((r) => (isProbable(r.section) ? r.value : r.flag ? null : r.value))}
             {...(missed.length > 0 && { undecided: rows.map((r) => isMissed(r.section)) })}
+            {...(probable.length > 0 && { probable: rows.map((r) => isProbable(r.section)) })}
             scoreValues={scoreValues}
             active={false}
             total={
-              rows.every((r) => !r.flag && r.value !== null)
+              rows.every((r) => (!r.flag || isProbable(r.section)) && r.value !== null)
                 ? rows.reduce((sum, r) => sum + (r.value ?? 0), 0)
                 : null
             }
@@ -267,6 +300,11 @@ export function ReadingBox({
           />
         )}
       </Group>
+      {probable.length > 0 && (
+        <Text mt="sm" fw={700} c={PROBABLE_TEXT}>
+          {t('scan.probableLine', { count: probable.length, sections: sectionList(probable) })}
+        </Text>
+      )}
       {shown.verdict.kind === 'review' && shown.verdict.extraRows.length > 0 && (
         <Text mt="sm" c="light-dark(#a51111, #ffa8a8)">
           {t('scan.extraRows', { rows: shown.verdict.extraRows.join(', ') })}

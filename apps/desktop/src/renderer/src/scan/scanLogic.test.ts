@@ -606,3 +606,68 @@ describe('scoring missed sections as 5 (#291)', () => {
     expect(missedSections(read(ten(2)))).toEqual([]);
   });
 });
+
+describe('probable readings (#315)', () => {
+  const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
+  const ten = (v: number) => Array.from({ length: 10 }, () => [v]);
+  /** A clear card with these sections read only as probable. */
+  function withProbable(sections: number[], also: (r: CardReading) => CardReading = (r) => r) {
+    const base = reading(ten(1));
+    return also({
+      ...base,
+      rows: base.rows.map((r) =>
+        sections.includes(r.section) ? { ...r, flag: 'PROBABLE' as const } : r,
+      ),
+    });
+  }
+
+  it('fills in the likely score for a person to confirm, with its reason', () => {
+    const v = verdict(withProbable([1, 6]), id, [rider], [], REGIONAL);
+    expect(v).toMatchObject({ kind: 'review', confirm: true, probable: [1, 6] });
+    if (v.kind !== 'review') throw new Error(v.kind);
+    expect(v.scores).toEqual(Array(10).fill(1));
+    expect(v.reasons[0]).toBe('PROBABLE');
+    expect(v.reasons[5]).toBe('PROBABLE');
+    expect(v.reasons[1]).toBeNull();
+    expect(missedSections(v)).toEqual([]);
+  });
+
+  it('never saves a card with a probable row by itself, even on a trusted card type', () => {
+    expect(verdict(withProbable([3]), id, [rider], [], REGIONAL).kind).toBe('review');
+  });
+
+  it('with another row unclear, sends the card to review with the probable rows undecided', () => {
+    const v = verdict(
+      withProbable([1], (r) => ({
+        ...r,
+        rows: r.rows.map((x) =>
+          x.section === 4 ? { ...x, value: null, flag: 'MULTI_PUNCH' as const } : x,
+        ),
+      })),
+      id,
+      [rider],
+      [],
+      REGIONAL,
+    );
+    expect(v).toMatchObject({ kind: 'review', confirm: false, probable: [] });
+    if (v.kind !== 'review') throw new Error(v.kind);
+    expect(v.scores[0]).toBeNull();
+    expect(v.reasons[0]).toBe('LOW_CONF');
+  });
+
+  it('stays probable across steady frames that agree, and reads clearly when most frames do', () => {
+    const probable = withProbable([2]);
+    const clear = reading(ten(1));
+    const gate = new SteadyGate();
+    let got: CardReading | null = null;
+    for (let i = 0; i < 12 && !got; i++) got = gate.push(probable);
+    expect(got?.rows[1]).toMatchObject({ value: 1, flag: 'PROBABLE' });
+    const mixed = new SteadyGate();
+    got = null;
+    for (const f of [probable, clear, clear, clear, clear, clear, clear, clear]) {
+      got = mixed.push(f) ?? got;
+      if (got) break;
+    }
+    expect(got?.rows[1]?.flag).toBeUndefined();
+  });
+});

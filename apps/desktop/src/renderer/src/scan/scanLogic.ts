@@ -14,6 +14,7 @@ import type {
   RgbaImage,
 } from '@tscore/vision';
 import { MISSED_SCORE, type CardRow, type DeskRider } from '../../../shared/ipc';
+import { PROBABLE } from '@tscore/vision';
 
 /**
  * The card lying still this many frames running (about 0.75 s) before its readings are combined
@@ -81,9 +82,16 @@ function combineRow(rows: readonly Row[], last: boolean): Row | null {
   }
   if (clear.length > 0 && !last) return null;
   if (!clearRow(latest)) return latest;
-  // Read clearly once only: a person looks.
+  // Read clearly once only: a person looks. Probable in the other frames, with the same score:
+  // still probable, for a person to confirm (#315).
   const flagged = rows.filter((r) => !clearRow(r));
   const other = flagged[flagged.length - 1];
+  if (
+    other?.flag === PROBABLE &&
+    flagged.every((r) => r.flag === PROBABLE && r.value === latest.value)
+  ) {
+    return { ...latest, inverse: false, flag: PROBABLE };
+  }
   return { ...latest, value: null, inverse: false, flag: other?.flag ?? 'LOW_CONF' };
 }
 
@@ -320,6 +328,12 @@ export type Verdict =
        * as automatic saving is off or the card's type can't save by itself.
        */
       readonly confirm: boolean;
+      /**
+       * Sections read as probable (#315): their likely score filled in, for a person to check by
+       * eye before Save. Only on a card that is otherwise clear; with anything else unclear they
+       * go to the Review queue undecided, as before.
+       */
+      readonly probable: readonly number[];
     }
   | { readonly kind: 'problem'; readonly message: string };
 
@@ -384,6 +398,17 @@ export function verdict(
   // a person, never scored.
   const missing = Math.max(0, ride.sections - active.length);
   const clear = missing === 0 && active.every((r) => r.value !== null && !r.flag);
+  // Every section read, some only as probable (#315): a person confirms it, never saved by itself.
+  const isProbable = (r: (typeof active)[number]) => r.flag === PROBABLE && r.value !== null;
+  const confirmable =
+    missing === 0 &&
+    extraRows.length === 0 &&
+    active.every((r) => (r.value !== null && !r.flag) || isProbable(r));
+  const probable = confirmable ? active.filter(isProbable).map((r) => r.section) : [];
+  const kept = (r: (typeof active)[number]) =>
+    confirmable && isProbable(r) ? r.value : r.flag ? null : r.value;
+  const why = (r: (typeof active)[number]) =>
+    isProbable(r) ? (confirmable ? PROBABLE : 'LOW_CONF') : (r.flag ?? null);
   // A card read with another row count than its profile's (#186) is always confirmed.
   const sameRows = profile.rows === undefined || card.rows.length === profile.rows;
   if (autoSaving && clear && extraRows.length === 0 && sameRows && canAutoAccept(profile)) {
@@ -397,11 +422,12 @@ export function verdict(
   const none = Array.from({ length: missing }, () => null);
   return {
     kind: 'review',
-    scores: [...active.map((r) => (r.flag ? null : r.value)), ...none],
+    scores: [...active.map(kept), ...none],
     confidence: [...active.map((r) => r.margin), ...none],
-    reasons: [...active.map((r) => r.flag ?? null), ...none.map(() => NO_ROW)],
+    reasons: [...active.map(why), ...none.map(() => NO_ROW)],
     extraRows,
-    confirm: clear && extraRows.length === 0,
+    confirm: confirmable,
+    probable,
   };
 }
 

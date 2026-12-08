@@ -370,6 +370,41 @@ describe('cards and scores', () => {
       sectionsRead: 6,
       sectionsChanged: 1,
       shadowed: 1,
+      probable: 0,
+      probableChanged: 0,
+    });
+  });
+
+  it('counts sections confirmed from a probable reading (#315), and those changed later', () => {
+    const store = withRider();
+    store.addEntry(rider(2));
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [1, 5, 0, 0],
+      source: 'scan',
+      reasons: ['PROBABLE', 'PROBABLE', null, null],
+    });
+    store.recordCard({
+      number: 2,
+      day: 1,
+      lap: 1,
+      scores: [0, 0, 2, 0],
+      source: 'scan',
+      reasons: [null, null, 'PROBABLE', null],
+    });
+    // A person found the second card's section 3 was a 3.
+    store.correctScore({ number: 2, day: 1, lap: 1, section: 3, value: 3, source: 'amend' });
+    expect(store.scoreHistory(1, 1, 1, 1)).toMatchObject([{ value: 1, reason: 'PROBABLE' }]);
+    expect(store.scanStats()).toMatchObject({
+      scanned: 2,
+      // Not read clearly: confirmed by a person.
+      unaided: 0,
+      sectionsRead: 5,
+      probable: 3,
+      probableChanged: 1,
+      reasons: {},
     });
   });
 

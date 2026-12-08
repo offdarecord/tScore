@@ -106,7 +106,8 @@ test('a card type from one photo: found, checked on one screen, saved assisted',
   const imported = window.getByRole('region', { name: 'Imported on this laptop' });
   const row = imported.getByRole('row').filter({ hasText: 'Example photo card' });
   await expect(row).toContainText('16');
-  await expect(row).toContainText('You confirm every card');
+  // No saving line under a card type any more (#314): saving is set at the scan desk.
+  await expect(row).not.toContainText('You confirm every card');
 });
 
 test('Not quite opens Teach a card with what was found, and nothing is saved', async () => {
@@ -173,7 +174,7 @@ async function eventWithPhotoCard() {
 async function confirmNextCard() {
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   await expect(status()).toHaveText(
-    'Check the reading against the card: a person confirms every card of this type. Press Enter to save it, or Esc to read it again.',
+    'Check the reading against the card. Press Enter to save it, or Esc to read it again.',
     { timeout: 10_000 },
   );
   await window.keyboard.press('Enter');
@@ -202,7 +203,15 @@ test('after 20 cards confirmed with no change, the desk is offered to trust the 
     'Example photo card is now trusted on this laptop',
   );
 
-  // Now a clear card saves by itself.
+  // Now it may save by itself: with automatic saving switched on at the desk (#314), no delay.
+  const autoSave = window.getByRole('switch', { name: 'Save clear cards automatically' });
+  await expect(autoSave).toBeEnabled();
+  await autoSave.click({ force: true });
+  await expect(autoSave).toBeChecked();
+  const delay = window.getByLabel('After a delay of (seconds)');
+  await delay.fill('0');
+  await delay.blur();
+  await expect(delay).toHaveValue('0');
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
     /Last card saved: 11 · .+ · Lap 1/,

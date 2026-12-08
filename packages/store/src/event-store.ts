@@ -122,6 +122,15 @@ function riderDetail(r: RiderFound): Record<string, unknown> {
     ...(r.by === 'printed-number' && r.accepted !== undefined && { accepted: r.accepted }),
   };
 }
+/** The reason kept with a score the desk confirmed from a probable reading (#315). */
+export const PROBABLE_REASON = 'PROBABLE';
+/**
+ * A score read from a half-moon punched over the card's edge and confirmed at the desk (#317): a
+ * probable reading of its own kind.
+ */
+export const EDGE_NOTCH_REASON = 'EDGE_NOTCH';
+/** Reasons a score was confirmed from a probable reading (#315, #317). */
+const PROBABLE_REASONS: readonly (string | null)[] = [PROBABLE_REASON, EDGE_NOTCH_REASON];
 
 /** The sections of a card scored as missed (#291), from its reasons. */
 function missedOf(reasons: readonly (string | null)[] | undefined): number[] {
@@ -257,9 +266,29 @@ export interface ScanStats {
     /** Cards scanned before this was kept. */
     readonly notRecorded: number;
   };
+  /** Sections saved from a probable reading a person confirmed at the desk (#315). */
+  readonly probable: number;
+  /** Of those, sections a person later changed (in Review or on Manual entry). */
+  readonly probableChanged: number;
 }
 
 /** A scanned card with sections still to decide (the review queue). */
+/**
+ * The scan desk's automatic saving for this event (#314): off unless the desk switches it on,
+ * then clear cards of a trusted card type save themselves after `delaySeconds`.
+ */
+export interface AutoSaving {
+  readonly on: boolean;
+  /** 0 to 10 seconds. */
+  readonly delaySeconds: number;
+}
+
+/** Automatic saving as a new event starts: off, with a 3 second delay once switched on. */
+export const AUTO_SAVING_OFF: AutoSaving = { on: false, delaySeconds: 3 };
+
+/** The longest delay the desk can set before a clear card saves itself (#314). */
+export const AUTO_SAVING_MAX_DELAY = 10;
+
 export interface ReviewCard {
   readonly number: number;
   readonly day: number;
@@ -1112,6 +1141,54 @@ export class EventStore {
     return changes.length;
   }
 
+  /** The scan desk's automatic saving for this event (#314); off for a new event. */
+  autoSaving(): AutoSaving {
+    const row = this.#db.prepare("SELECT value FROM meta WHERE key = 'scan.auto_saving'").get() as
+      { value: string } | undefined;
+    if (!row) return AUTO_SAVING_OFF;
+    try {
+      const v = JSON.parse(row.value) as Partial<AutoSaving>;
+      const delay = Number(v.delaySeconds);
+      return {
+        on: v.on === true,
+        delaySeconds:
+          Number.isInteger(delay) && delay >= 0 && delay <= AUTO_SAVING_MAX_DELAY
+            ? delay
+            : AUTO_SAVING_OFF.delaySeconds,
+      };
+    } catch {
+      return AUTO_SAVING_OFF;
+    }
+  }
+
+  /**
+   * Switch the scan desk's automatic saving on or off, or change its delay (#314). Kept with the
+   * event, and every change is in the audit log as `scan.auto_saving`.
+   */
+  setAutoSaving(v: AutoSaving): AutoSaving {
+    // Not held back by final results: how the desk saves doesn't change any score.
+    if (
+      typeof v?.on !== 'boolean' ||
+      !Number.isInteger(v.delaySeconds) ||
+      v.delaySeconds < 0 ||
+      v.delaySeconds > AUTO_SAVING_MAX_DELAY
+    ) {
+      throw new StoreError(
+        'STORE_BAD_AUTO_SAVING',
+        `Automatic saving needs on or off, and a delay of 0 to ${AUTO_SAVING_MAX_DELAY} seconds.`,
+        { key: 'errors.STORE_BAD_AUTO_SAVING', values: { max: AUTO_SAVING_MAX_DELAY } },
+      );
+    }
+    const next: AutoSaving = { on: v.on, delaySeconds: v.delaySeconds };
+    const was = this.autoSaving();
+    if (was.on === next.on && was.delaySeconds === next.delaySeconds) return was;
+    this.#tx(() => {
+      setMeta(this.#db, 'scan.auto_saving', JSON.stringify(next));
+      this.#audit('scan.auto_saving', null, { ...next, was });
+    });
+    return next;
+  }
+
   /** How the scan desk is doing for this event (#230): counts from the score versions. */
   scanStats(): ScanStats {
     const rows = this.#db
@@ -1145,6 +1222,8 @@ export class EventStore {
     let manual = 0;
     let sectionsRead = 0;
     let sectionsChanged = 0;
+    let probable = 0;
+    let probableChanged = 0;
     const reasons: Record<string, number> = {};
     for (const card of cards.values()) {
       const sections = [...card.values()];
@@ -1159,11 +1238,16 @@ export class EventStore {
         notRead++;
         continue;
       }
-      // A section scored as missed at the desk (#291) wasn't read: the reader found no punch.
-      const read = (f: (typeof rows)[number]) => f.value !== null && f.reason !== MISSED_REASON;
+      // A section scored as missed at the desk (#291) wasn't read: the reader found no punch. One
+      // confirmed from a probable reading (#315) wasn't read clearly: counted on its own.
+      const read = (f: (typeof rows)[number]) =>
+        f.value !== null && f.reason !== MISSED_REASON && !PROBABLE_REASONS.includes(f.reason);
       if (firsts.every(read)) unaided++;
       for (const { first, current } of sections) {
-        if (!read(first)) {
+        if (first.value !== null && PROBABLE_REASONS.includes(first.reason)) {
+          probable++;
+          if (current.value !== first.value) probableChanged++;
+        } else if (!read(first)) {
           const why = first.reason === MISSED_REASON ? 'NO_PUNCH' : (first.reason ?? 'OTHER');
           reasons[why] = (reasons[why] ?? 0) + 1;
         } else {
@@ -1195,6 +1279,8 @@ export class EventStore {
       sectionsChanged,
       shadowed,
       riderFound,
+      probable,
+      probableChanged,
     };
   }
 

@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // Invented riders only. A practice card stands in for the camera: its label's QR code doesn't
 // read, and its number is printed in this computer's Arial (#299).
@@ -71,6 +71,8 @@ test('a label with only its printed number suggests the rider, and nothing is sa
   const find = window.getByLabel('Rider for a card with no label: number or name');
   await find.fill(other.name.split(' ')[1] ?? '');
   await window.getByRole('option', { name: new RegExp(`${other.n}\\s*${other.name}`) }).click();
+  // Read again for that rider; every card is confirmed (#314).
+  await confirmReading(window);
   await expect(lastCard).toContainText(new RegExp(`Last card saved: ${other.n} · `), {
     timeout: 10_000,
   });

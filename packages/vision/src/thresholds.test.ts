@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { decideCard, decideRow, REGIONAL_16 } from './reader.js';
-import { adaptiveLimits, cardThreshold, middleOfGap, rowThreshold } from './thresholds.js';
+import { decideCard, decideRow, probableCell, REGIONAL_16 } from './reader.js';
+import {
+  adaptiveLimits,
+  cardThreshold,
+  middleOfFirstGap,
+  middleOfGap,
+  rowThreshold,
+} from './thresholds.js';
 
 // The regional card: values 0 1 2 3 5, mark 0.55, inverse corrections.
 const profile = REGIONAL_16;
@@ -63,7 +69,10 @@ describe('a threshold for each row (#285)', () => {
 
   it('reads a row whose values are all shifted down, which the fixed mark misses', () => {
     const faint = [0.02, 0.01, 0.52, 0.03, 0.02];
-    expect(decideRow(1, faint, { ...profile, adaptive: null }).value).toBeNull();
+    // With the fixed mark it isn't read clearly: at best probable, for a person (#315).
+    expect(decideRow(1, faint, { ...profile, adaptive: null })).toMatchObject({
+      flag: 'PROBABLE',
+    });
     const [row] = read([faint]);
     expect(row?.value).toBe(2);
   });
@@ -93,5 +102,80 @@ describe('a threshold for each row (#285)', () => {
     expect(cardWide.source).toBe('card');
     const row = rowThreshold([0.01, 0.02, 0.2, 0.01, 0.02], 0.55, limits, cardWide);
     expect(row.value).toBeGreaterThanOrEqual(0.55 - limits.range - 1e-9);
+  });
+});
+
+describe('holes punched off-centre (#315)', () => {
+  // The real card of 7 Dec: section 1 and 6 punched off-centre, section 7 centred, on a card
+  // whose other rows are centred holes. Cells 0, 1, 2, 3, 5; 1.0 = fully punched.
+  const S1 = [0.07, 0.53, 0, 0.13, 0];
+  const S6 = [0.12, 0, 0, 0.03, 0.55];
+  const S7 = [0.17, 0, 0, 0.03, 0.93];
+
+  it('sets the card threshold from the first clear gap above blank, not the biggest', () => {
+    expect(middleOfFirstGap([0.02, 0.05, 0.17, 0.53, 0.55, 0.93, 1], 0.275)).toBeCloseTo(0.35);
+    expect(middleOfFirstGap([0.02, 0.05, 0.17, 0.2], 0.275)).toBeNull();
+    // The biggest gap is between the off-centre holes and the centred ones.
+    const rows = card([S1, [0.02, 0.98, 0.03, 0.01, 0.02], [0.01, 0.02, 0.97, 0.01, 0.02]]);
+    rows[5] = S6;
+    rows[6] = S7;
+    expect(cardThreshold(rows, 0.55, limits).value).toBeLessThan(0.5);
+  });
+
+  it('reads the card of 7 Dec: its off-centre holes are clear, or probable at worst', () => {
+    const rows = card([S1]);
+    rows[5] = S6;
+    rows[6] = S7;
+    const read7 = decideCard(rows, profile);
+    for (const [i, value] of [
+      [0, 1],
+      [5, 5],
+      [6, 5],
+    ] as const) {
+      const row = read7[i];
+      expect(row?.value, `section ${i + 1}`).toBe(value);
+      expect([undefined, 'PROBABLE'], `section ${i + 1}`).toContain(row?.flag);
+    }
+  });
+
+  it('finds one clear winner, at least 3 times the next cell, the rest near blank', () => {
+    expect(probableCell(S1, 0.55, limits)).toBe(1);
+    expect(probableCell(S6, 0.55, limits)).toBe(4);
+    expect(probableCell([0.02, 0.45, 0.03, 0.01, 0.02], 0.55, limits)).toBe(1);
+  });
+
+  it('never makes a probable reading of no mark, two marks, or a hole between two cells', () => {
+    // No mark: nothing reaches 0.4.
+    expect(probableCell([0.02, 0.3, 0.03, 0.01, 0.02], 0.55, limits)).toBeNull();
+    // A hole between two cells: both about 0.3.
+    expect(probableCell([0.02, 0.31, 0.29, 0.01, 0.02], 0.55, limits)).toBeNull();
+    // Two marks.
+    expect(probableCell([0.02, 0.9, 0.5, 0.01, 0.02], 0.55, limits)).toBeNull();
+    // A winner under 3 times the next cell.
+    expect(probableCell([0.02, 0.6, 0.25, 0.01, 0.02], 0.55, limits)).toBeNull();
+    // And as read: unclear stays unclear.
+    for (const cells of [
+      [0.02, 0.03, 0.01, 0.02, 0.01],
+      [0.02, 0.31, 0.29, 0.01, 0.02],
+      [0.02, 0.9, 0.5, 0.01, 0.02],
+    ]) {
+      const row = decideRow(1, cells, { ...profile, adaptive: limits });
+      expect(row.flag, cells.join()).not.toBe('PROBABLE');
+      expect(row.value === null || row.flag === undefined, cells.join()).toBe(true);
+    }
+  });
+
+  it('fills in the likely score of a probable row, never as clear', () => {
+    const row = decideRow(
+      1,
+      [0.02, 0.5, 0.03, 0.01, 0.02],
+      {
+        ...profile,
+        adaptive: limits,
+      },
+      { source: 'fixed', value: 0.55 },
+    );
+    expect(row).toMatchObject({ value: 1, flag: 'PROBABLE', inverse: false });
+    expect(row.punched).toEqual([false, true, false, false, false]);
   });
 });

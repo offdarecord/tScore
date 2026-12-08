@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // The scan desk's layout on a laptop screen (#305): what the desk watches all day at the top,
 // the camera's settings below. Invented riders only. Practice cards stand in for the camera.
@@ -112,7 +112,7 @@ async function inView(what: Locator, name: string) {
   expect(box.x + box.width, `${name}: right`).toBeLessThanOrEqual(LAPTOP.width);
 }
 
-test('on a laptop screen the camera view, the reading and the last card fit without scrolling (#305)', async () => {
+test('on a laptop screen the camera view, whose card and the reading fit without scrolling; the last card is below (#305, #316)', async () => {
   await window.setViewportSize(LAPTOP);
   await deskWithOneRider();
   await nav().getByRole('button', { name: 'Scan desk' }).click();
@@ -120,6 +120,7 @@ test('on a laptop screen the camera view, the reading and the last card fit with
 
   // One card saved, then one that needs a look: the reading, its choices and the last card.
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await window.getByRole('button', { name: 'Lift the card off' }).click();
   await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
@@ -134,11 +135,24 @@ test('on a laptop screen the camera view, the reading and the last card fit with
   await inView(read.getByText('Avery Stone · lap 2'), 'the reading: whose card');
   await inView(read.getByRole('button').last(), "the reading's last choice");
   await inView(read.locator('span[title]').last(), 'the last score read');
-  await inView(lastCard, 'last card');
+  await inView(
+    window.getByLabel('Rider for a card with no label: number or name'),
+    'the rider box',
+  );
   await inView(window.getByRole('switch', { name: 'Sound' }), 'Sound');
   await inView(window.getByRole('switch', { name: 'Show stats' }), 'Show stats');
 
-  // The camera's settings are below the last card.
+  // The last card is under both the camera view and the reading (#316), the rider box above the
+  // reading, and the camera's settings below the last card.
+  const view = await window.locator('[data-phase]').boundingBox();
+  const reading = await read.boundingBox();
+  const rider = await window
+    .getByLabel('Rider for a card with no label: number or name')
+    .boundingBox();
+  const lastBox = await lastCard.boundingBox();
+  expect(view && lastBox && lastBox.y >= view.y + view.height).toBe(true);
+  expect(reading && lastBox && lastBox.y >= reading.y + reading.height).toBe(true);
+  expect(rider && reading && rider.y < reading.y).toBe(true);
   const section = window.getByRole('heading', { name: 'Camera', level: 3 });
   const below = await section.boundingBox();
   const last = await lastCard.boundingBox();

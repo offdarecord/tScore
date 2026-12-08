@@ -9,6 +9,9 @@ export {
   type LogoRole,
   type AmendCard,
   type AuditEvent,
+  type AutoSaving,
+  AUTO_SAVING_MAX_DELAY,
+  AUTO_SAVING_OFF,
   type CardSummary,
   type ClassNoteChange,
   type LapChange,
@@ -27,6 +30,8 @@ export {
   type StoreContext,
   UNREAD_REASON,
   MISSED_REASON,
+  PROBABLE_REASON,
+  EDGE_NOTCH_REASON,
 } from './event-store.js';
 export {
   StoreError,

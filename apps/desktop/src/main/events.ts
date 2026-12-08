@@ -44,6 +44,8 @@ import {
   StoreError,
   UNREAD_REASON,
   MISSED_REASON,
+  PROBABLE_REASON,
+  EDGE_NOTCH_REASON,
   UnreadCards,
   unreadReadingOf,
   type EventStore,
@@ -54,6 +56,7 @@ import { cardProfileShelf } from './card-profiles';
 import { t } from './i18n';
 import type {
   AppError,
+  AutoSavingSetting,
   CardDesk,
   ScanStats,
   DeskCardType,
@@ -195,6 +198,7 @@ function cardDesk(store: EventStore): CardDesk {
     cardRows: cardTypes[0]?.rows ?? 16,
     cardTypes,
     days: store.setup.days.map((d) => ({ day: d.day, ...(d.date ? { date: d.date } : {}) })),
+    autoSaving: store.autoSaving(),
   };
 }
 
@@ -1061,6 +1065,14 @@ export const eventHandlers = {
           key: 'errors.APP_BAD_REQUEST_17',
         });
       }
+      // Sections confirmed from a probable reading (#315): logged, and counted in the desk stats.
+      const confirmed = (reason: string) =>
+        words(scan.reasons).flatMap((r, i) =>
+          r === reason && scan.scores[i] !== null ? [i + 1] : [],
+        );
+      // Of those, read from a half-moon punched over the card's edge (#317).
+      const edgeNotch = confirmed(EDGE_NOTCH_REASON);
+      const probable = [...confirmed(PROBABLE_REASON), ...edgeNotch].sort((a, b) => a - b);
       const nums = (xs: unknown) =>
         Array.isArray(xs)
           ? xs.map((x) => (typeof x === 'number' && x >= 0 && x <= 1 ? x : null))
@@ -1109,6 +1121,8 @@ export const eventHandlers = {
         ...(rider && { rider: rider.by }),
         ...(rider?.suggested !== undefined && { suggested: rider.suggested }),
         ...(rider?.accepted !== undefined && { accepted: rider.accepted }),
+        ...(probable.length > 0 && { probable }),
+        ...(edgeNotch.length > 0 && { edgeNotch }),
       });
       return cardDesk(store);
     });
@@ -1243,6 +1257,21 @@ export const eventHandlers = {
         day: c.day,
         lap: c.lap,
       });
+      return cardDesk(store);
+    });
+  },
+
+  /** Automatic saving at the scan desk for the open event (#314): kept with it, and audited. */
+  setAutoSaving(v: AutoSavingSetting): Outcome<CardDesk> {
+    return attempt('changing automatic saving at the scan desk', () => {
+      const store = openStore();
+      const was = store.autoSaving();
+      const now = store.setAutoSaving(v);
+      if (was.on !== now.on || was.delaySeconds !== now.delaySeconds) {
+        log.info(`scan: automatic saving ${now.on ? 'on' : 'off'}, ${now.delaySeconds} s`, {
+          eventId: store.eventId,
+        });
+      }
       return cardDesk(store);
     });
   },

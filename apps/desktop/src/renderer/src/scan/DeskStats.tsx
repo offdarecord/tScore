@@ -10,7 +10,7 @@ function percent(part: number, whole: number): string {
 }
 
 /** The reader's reasons, in the order they're listed (#230). */
-const REASONS = ['LOW_CONF', 'MULTI_PUNCH', 'NO_PUNCH'] as const;
+const REASONS = ['LOW_CONF', 'MULTI_PUNCH', 'NO_PUNCH', 'EDGE_DAMAGED'] as const;
 
 /**
  * How the desk found its cards' riders (#313), as shares of the cards it recorded it for:
@@ -87,6 +87,13 @@ export function DeskStats({ desk }: { desk: CardDesk }) {
     [
       t('scan.stats.changed'),
       t('scan.stats.changedValue', { changed: stats.sectionsChanged, read: stats.sectionsRead }),
+    ],
+    [
+      t('scan.stats.probable'),
+      t('scan.stats.probableValue', {
+        count: stats.probable,
+        changed: stats.probableChanged,
+      }),
     ],
     [t('scan.stats.notRead'), String(stats.notRead)],
     [t('scan.stats.shadowed'), String(stats.shadowed)],

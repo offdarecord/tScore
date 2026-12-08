@@ -84,6 +84,10 @@ export interface SyntheticCard {
   readonly headerLine?: number;
   /** How far each punched hole is from its cell's centre, in column widths (#206). */
   readonly holeOffset?: { readonly du: number; readonly dv: number };
+  /** Cuts, tears and creases at the card's left or right edge (#317). */
+  readonly edgeCuts?: readonly EdgeCut[];
+  /** Per section (index 0 = section 1): its holes' offset, instead of `holeOffset` (#315). */
+  readonly holeOffsets?: readonly ({ readonly du: number; readonly dv: number } | undefined)[];
   /**
    * A camera that isn't square to the card (#194), leaning along the column as the reader's
    * `CardPose.lean` does: the card's scale across falls by this share per column width up the
@@ -119,6 +123,63 @@ export interface SyntheticCard {
    * many grey levels either way. Unset: none.
    */
   readonly honeycomb?: number;
+}
+
+/**
+ * Something at the card's left or right edge (#317), in column widths, `u` up from the grid's
+ * bottom (a row's middle is `(rows - section + 0.5) * pitch`):
+ * - `half-moon`: a punched hole over the edge, `depth` of it on the card (radius 0.2, as the
+ *   drawn holes).
+ * - `tear`: paper torn away from `from` to `to`, `depth` deep, with straight sides.
+ * - `chewed`: a ragged edge from `from` to `to`, up to `depth` deep.
+ * - `crease`: a fold line across the edge at `u`, `length` in from it, a darker grey.
+ */
+export type EdgeCut =
+  | {
+      readonly kind: 'half-moon';
+      readonly side: 'left' | 'right';
+      readonly u: number;
+      readonly depth: number;
+    }
+  | {
+      readonly kind: 'tear' | 'chewed';
+      readonly side: 'left' | 'right';
+      readonly from: number;
+      readonly to: number;
+      readonly depth: number;
+    }
+  | {
+      readonly kind: 'crease';
+      readonly side: 'left' | 'right';
+      readonly u: number;
+      readonly length: number;
+    };
+
+/** The drawn holes' radius, in column widths. */
+const HOLE = 0.2;
+
+/** What an edge cut makes of a point on the card: cut away, a crease's grey, or nothing. */
+function edgeCutAt(
+  cut: EdgeCut,
+  u: number,
+  v: number,
+  e: CardEdges,
+  paper: number,
+): 'cut' | number | null {
+  // How far in from this side's edge the point is.
+  const inside = cut.side === 'left' ? v + e.left : e.right - v;
+  if (cut.kind === 'half-moon') {
+    const centre = cut.depth - HOLE;
+    return Math.hypot(inside - centre, u - cut.u) < HOLE ? 'cut' : null;
+  }
+  if (cut.kind === 'crease') {
+    return Math.abs(u - cut.u) < 0.02 && inside < cut.length ? paper * 0.7 : null;
+  }
+  if (u < cut.from || u > cut.to) return null;
+  if (cut.kind === 'tear') return inside < cut.depth ? 'cut' : null;
+  // Ragged: the depth wanders along the edge.
+  const wander = 0.5 + 0.3 * Math.sin(u * 37) + 0.2 * Math.sin(u * 91 + 1.3);
+  return inside < cut.depth * wander ? 'cut' : null;
 }
 
 /**
@@ -264,6 +325,11 @@ function cardAt(
   const e = card.edges ?? REGIONAL_EDGES;
   const mat = card.mat ?? MAT;
   if (v < -e.left || v > e.right || u < -e.below || u > gridTop + e.above) return mat;
+  for (const cut of card.edgeCuts ?? []) {
+    const at = edgeCutAt(cut, u, v, e, paper);
+    if (at === 'cut') return mat;
+    if (at !== null) return at;
+  }
   // The label's QR, about 3.4 column widths square, with a white quiet zone.
   const labelFrom = gridTop + 0.4 - (card.labelOver === undefined ? 0 : 0.4 + card.labelOver);
   if (card.label && u > labelFrom && u < gridTop + 4.4 && v > -1.7 && v < 2.3) {
@@ -283,8 +349,9 @@ function cardAt(
       const value = profile.values[c] ?? 0;
       const dx = v - (profile.cellOffsets[c] ?? 0);
       const dy = u - uc;
-      const hx = dx - (card.holeOffset?.dv ?? 0);
-      const hy = dy - (card.holeOffset?.du ?? 0);
+      const offset = card.holeOffsets?.[k] ?? card.holeOffset;
+      const hx = dx - (offset?.dv ?? 0);
+      const hy = dy - (offset?.du ?? 0);
       const r2 = hx * hx + hy * hy;
       const punched = card.punches[k]?.includes(value);
       const torn = card.torn?.[k]?.includes(value);

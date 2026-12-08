@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // The scan desk's own controls (#230, #231, #232): Sound, Show stats, and no practice cards in a
 // normal build. Invented riders only. Practice cards stand in for the camera where needed.
@@ -113,6 +113,7 @@ test('with the sound off a card is saved and said without a beep; the stats coun
 
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   const lastCard = window.getByRole('log', { name: 'Last card' });
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await expect(window.getByRole('status').first()).toHaveText('Lift the card off.');
   expect(await tones()).toBe(0);
@@ -134,6 +135,7 @@ test('with the sound off a card is saved and said without a beep; the stats coun
     timeout: 5_000,
   });
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 2/, { timeout: 10_000 });
   expect(await tones()).toBe(1);
 });

@@ -61,6 +61,9 @@ export {
   PUNCH_THRESHOLD,
   decideCard,
   decideRow,
+  probableCell,
+  PROBABLE_RATIO,
+  PROBABLE_SHARE,
   findRows,
   measureFrame,
   poseAt,
@@ -73,6 +76,8 @@ export {
   type FrameBox,
   type ReadOptions,
   readCells,
+  withEdges,
+  holeRadius,
   readerProfile,
   REGIONAL_16,
   type CardPose,
@@ -113,7 +118,15 @@ export { evenLight, paperLight, relativeToPaper, type PaperLight } from './light
 export { type FrameMeasures } from './measure.js';
 export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
 export { lookOnMat, type CardShape, type MatView } from './presence.js';
-export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
+export {
+  decodeRow,
+  EDGE_DAMAGED,
+  EDGE_NOTCH,
+  PROBABLE,
+  type RowDecision,
+  type RowFlag,
+} from './row-decision.js';
+export { edgeMarks, roundNotch, type CardSides, type EdgeMark, type RowEdges } from './edges.js';
 export {
   INK_COLOURS,
   lightAlong,
@@ -126,6 +139,7 @@ export {
   withHand,
   type InkColour,
   type SyntheticCard,
+  type EdgeCut,
   type SyntheticHand,
   type SyntheticLitMat,
   type SyntheticShadow,

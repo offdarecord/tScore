@@ -29,10 +29,14 @@ import { straightenPhoto } from './reviewPhoto';
 import { sectionList } from './scanLogic';
 import './reviewPhoto.css';
 
-const REASONS: Record<string, 'review.noPunch' | 'review.multiPunch' | 'review.lowConf'> = {
+const REASONS: Record<
+  string,
+  'review.noPunch' | 'review.multiPunch' | 'review.lowConf' | 'review.edgeDamaged'
+> = {
   NO_PUNCH: 'review.noPunch',
   MULTI_PUNCH: 'review.multiPunch',
   LOW_CONF: 'review.lowConf',
+  EDGE_DAMAGED: 'review.edgeDamaged',
 };
 
 /**

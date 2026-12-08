@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.9.4](https://github.com/offdarecord/tScore/compare/v0.9.3...v0.9.4) (2026-12-08)
+
+
+### Added
+
+* adjust the camera for the light between cards ([#331](https://github.com/offdarecord/tScore/issues/331)) ([95c6833](https://github.com/offdarecord/tScore/commit/95c68331a1f39c1452b76ccc5cb5d932184b9088))
+* confirm every card by default; automatic saving becomes a scan desk switch with a delay ([#320](https://github.com/offdarecord/tScore/issues/320)) ([c1a0278](https://github.com/offdarecord/tScore/commit/c1a027819d4cfa8ff4bc3c4f437c51072c32ae4e))
+* keep how the scan desk found each card's rider ([#313](https://github.com/offdarecord/tScore/issues/313)) ([#322](https://github.com/offdarecord/tScore/issues/322)) ([abba4e6](https://github.com/offdarecord/tScore/commit/abba4e66c1f1c7e104ae67ebf985bafa3291fd81))
+* keep the blank-card tune when only the test card fails ([#329](https://github.com/offdarecord/tScore/issues/329)) ([0cd1909](https://github.com/offdarecord/tScore/commit/0cd19095bfb18da210215383d21bc003b42a5b4f))
+* offer a probable reading for an off-centre hole, for a person to confirm ([#315](https://github.com/offdarecord/tScore/issues/315)) ([#321](https://github.com/offdarecord/tScore/issues/321)) ([efe50fa](https://github.com/offdarecord/tScore/commit/efe50fa0994e049f28cfa5ba793c467e37d5f87a))
+* read a half-moon punched over the card edge as a probable 0 or 5 ([#327](https://github.com/offdarecord/tScore/issues/327)) ([b18e076](https://github.com/offdarecord/tScore/commit/b18e076c45211c6449a7d9d90cada69d78537f81))
+* suggest the rider from the label's printed number when its QR code doesn't read ([#335](https://github.com/offdarecord/tScore/issues/335)) ([85d6df7](https://github.com/offdarecord/tScore/commit/85d6df794688d2de5a37eba22f88ed331ecb90a0))
+
+
+### Fixed
+
+* a camera colour cast no longer fails the mat, and tuning keeps automatic settings ([#333](https://github.com/offdarecord/tScore/issues/333)) ([d037802](https://github.com/offdarecord/tScore/commit/d037802bc9ec542a26751ea802348d7521b617e3))
+* find the desk's camera by its USB id and name when its id changes ([#334](https://github.com/offdarecord/tScore/issues/334)) ([53dcfd4](https://github.com/offdarecord/tScore/commit/53dcfd4e2743deefe4af4f03ef9cd584c4cd5baf))
+* keep the scan desk still on an empty light mat ([#332](https://github.com/offdarecord/tScore/issues/332)) ([3cf4b23](https://github.com/offdarecord/tScore/commit/3cf4b23bfd779d2557b2760c896f108f9a1d5c20))
+* put the scan desk's last card below the card image and reading ([#319](https://github.com/offdarecord/tScore/issues/319)) ([478059b](https://github.com/offdarecord/tScore/commit/478059b3ae284da53b4b800343de0412ab41559b))
+
+
+### Tests
+
+* give the store's file tests time on a busy CI runner, and release as 0.9.4 ([#337](https://github.com/offdarecord/tScore/issues/337)) ([c11c7a7](https://github.com/offdarecord/tScore/commit/c11c7a78ed9fb8bfc7d67aaaff6dd7659da8ae68))
+
 ## [0.9.3](https://github.com/offdarecord/tScore/compare/v0.9.2...v0.9.3) (2026-12-07)
 
 

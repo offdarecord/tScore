@@ -100,8 +100,8 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
 
 ## Find your way around
 
-- **Home** lists your recent events. From here: **New event**, **Open event file…** and
-  **Restore from backup…**.
+- **Home** lists your recent events. From here: **New event**, **Open event file…** (see
+  [Open an event file](#open-an-event-file)) and **Restore from backup…**.
 - With an event open, the list on the left has the screens in the order you need them: **Before
   the event** (Pre-event check, Event setup, Riders, Card labels), then **On the day** (Scan
   desk, Manual entry, Review queue, Progress, Still on course, Results). **← All events** goes back to Home.
@@ -138,6 +138,28 @@ Backups go in the event's `backups` folder, and to a USB stick if you choose one
 
 To share an event or move it to another laptop, see
 [Share or move this event](backups.md#share-or-move-this-event).
+
+## Open an event file
+
+**Open event file…** on Home opens an event that isn't in **Recent events**. Pick one of two
+kinds of file:
+
+- **`event.sqlite`, in an event's folder.** tScore opens the event where it is, copies nothing,
+  and puts it back in **Recent events**. Use this for an event you took off the list with
+  **Remove from list**, one whose folder you moved or renamed (Home says **Can't find its
+  folder**), or one kept on a USB stick or in another folder.
+- **A `.tscore` file, saved on another laptop** with **Save the event as one file…**. tScore
+  checks the file is complete and undamaged, then opens it as a new event folder on this laptop,
+  with its card photos. Nothing already on this laptop is changed. Use this to carry on scoring
+  on this laptop (see [Share or move this event](backups.md#share-or-move-this-event)), or, as
+  the series keeper, to bring in a club's round (see
+  [On the series keeper's laptop](series-across-clubs.md#on-the-series-keepers-laptop)).
+
+A `.tscore` file always opens as a separate copy: it never joins up with an event already on
+this laptop. To get an event back from one of its backups, use **Restore from backup…** instead
+(see [Restore an event from a backup](backups.md#restore-an-event-from-a-backup)). For a past
+event's results saved as a Trial Result Protocol `.json` file, use **Import a results file…**
+(see [Import a results file](results.md#import-a-results-file)).
 
 ## Manage events: tidy up old events
 

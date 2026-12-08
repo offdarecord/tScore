@@ -13,9 +13,10 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'))
 
 let app: ElectronApplication | undefined;
 let window: Page;
+let userData = '';
 
 async function launch(scenario: string, from?: { userData: string; eventsDir: string }) {
-  ({ app, window } = await launchApp(from, { TSCORE_TEST_UPDATER: scenario }));
+  ({ app, window, userData } = await launchApp(from, { TSCORE_TEST_UPDATER: scenario }));
 }
 
 test.afterEach(async () => {
@@ -46,18 +47,50 @@ async function expectNoAxeViolations() {
   ).toEqual([]);
 }
 
-test('a new version downloads at start, then Home and About say it installs on close', async () => {
+test('a new version downloads at start, then Home and About offer Restart and update (#250)', async () => {
   await launch('update');
   await expect(
-    window.getByText('tScore 9.9.9 is ready: it installs when you close tScore.'),
+    window.getByText(
+      'tScore 9.9.9 is ready. Restart and update now, or it installs next time you close tScore.',
+    ),
   ).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Restart and update' })).toBeVisible();
   await expectNoAxeViolations();
 
   const dialog = await about();
   await expect(dialog.getByText(`Version ${pkg.version}`)).toBeVisible();
-  await expect(dialog.getByText('Ready: close tScore to install 9.9.9.')).toBeVisible();
+  await expect(
+    dialog.getByText(
+      'tScore 9.9.9 is ready: restart to update, or it installs when you close tScore.',
+    ),
+  ).toBeVisible();
   await expect(dialog.getByText(/^Last checked /)).toBeVisible();
   await expectNoAxeViolations();
+
+  // Only by choice: pressing it is what restarts tScore onto the new version.
+  await dialog.getByRole('button', { name: 'Restart and update' }).click();
+  await expect
+    .poll(() => readFileSync(join(userData, 'logs', 'main.log'), 'utf8'), { timeout: 10_000 })
+    .toMatch(
+      /update: restart to install chosen[\s\S]*update: \(test\) would close, install and open again/,
+    );
+});
+
+test('with an event open, Restart and update waits until the event is closed (#250)', async () => {
+  await launch('update');
+  await expect(window.getByRole('button', { name: 'Restart and update' })).toBeVisible();
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+
+  const dialog = await about();
+  await expect(dialog.getByText('Close the event first to restart and update now.')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Restart and update' })).toHaveCount(0);
+  expect(readFileSync(join(userData, 'logs', 'main.log'), 'utf8')).not.toMatch(
+    /restart to install chosen/,
+  );
 });
 
 test('Home shows a download in progress', async () => {
@@ -75,7 +108,7 @@ test('Check for updates says when this is the latest version', async () => {
   await expect(dialog.getByText(/^Last checked /)).toBeVisible();
   // Nothing to say on Home.
   await window.keyboard.press('Escape');
-  await expect(window.getByText(/ready: it installs/)).toHaveCount(0);
+  await expect(window.getByText(/is ready/)).toHaveCount(0);
 });
 
 test('Check for updates says when there is no internet', async () => {

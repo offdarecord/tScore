@@ -27,7 +27,7 @@ import { saveTestCard } from './test-card';
 import { cardSetupHandlers } from './card-setup';
 import { manageHandlers } from './manage';
 import { saveSampleRiderList } from './rider-list-sample';
-import { checkForUpdates, startUpdates, updateStatus } from './updates';
+import { checkForUpdates, restartToUpdate, startUpdates, updateStatus } from './updates';
 import { closeWelcome, stopTestTrialReminder, welcomeState } from './welcome';
 
 // Automated tests run the app with its own data folder, so they never touch (or get blocked by)
@@ -379,6 +379,7 @@ function registerIpc(): void {
   handle(IPC.toggleLiveFullScreen, () => toggleLiveFullScreen());
   handle(IPC.updateStatus, () => updateStatus());
   handle(IPC.checkForUpdates, () => checkForUpdates());
+  handle(IPC.restartToUpdate, () => restartToUpdate());
   handle(IPC.setUnsaved, (_e, on: unknown) => {
     unsaved = on === true;
   });

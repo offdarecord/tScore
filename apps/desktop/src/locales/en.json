@@ -2021,6 +2021,8 @@
       "passedTuned": "Camera setup: passed on {{date}}; its settings are applied.",
       "failed": "Camera setup: didn't pass on {{date}}.",
       "failedWhy": "Camera setup: didn't pass on {{date}} ({{why}}).",
+      "failedTuned": "Camera tuned on {{date}}; check not passed.",
+      "failedTunedWhy": "Camera tuned on {{date}}; check not passed: {{why}}.",
       "why": {
         "mat": "the empty mat wasn't right",
         "blurred": "the blank card was blurred",

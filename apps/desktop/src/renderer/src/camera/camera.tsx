@@ -232,7 +232,8 @@ export function useCamera(
       const whole = fullFrame(track?.getCapabilities?.() as Parameters<typeof fullFrame>[0]);
       setShape(whole);
       setWhole(whole);
-      // The settings the Camera setup check chose for this camera (#277), once it passed (#296):
+      // The settings the Camera setup check chose for this camera (#277), once its blank card step
+      // passed with them (#296, #323):
       // its picture size is asked for first.
       const setup = appliedSettings(key && store ? loadSetup(store, key) : null);
       const chosen = sizeOf(setup);

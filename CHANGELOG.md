@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.9.4](https://github.com/offdarecord/tScore/compare/v0.9.3...v0.9.4) (2026-12-08)
+
+
+### Changed
+
+* **Every card is now confirmed before it's saved.** The scan desk shows what it read and waits for you to press **Save this reading** (or Enter). To have clear cards save themselves after a short countdown, turn on **Save clear cards automatically** under **Automatic saving** on the scan desk; the setting is kept with the event ([#320](https://github.com/offdarecord/tScore/issues/320))
+
+### Added
+
+* When a hole is punched off-centre, or half over the card's edge, the desk offers its best guess (for example "probably 0") for you to confirm, instead of giving up on the row ([#321](https://github.com/offdarecord/tScore/issues/321), [#327](https://github.com/offdarecord/tScore/issues/327))
+* When a label's QR code won't read, the desk reads the rider number printed on the label and suggests that rider for you to confirm ([#335](https://github.com/offdarecord/tScore/issues/335))
+* Each saved card records how its rider was found: QR code, printed number or typed in ([#322](https://github.com/offdarecord/tScore/issues/322))
+* The desk adjusts the camera's brightness between cards as the light changes through the day, and says when it has. If the camera can't go any further, it asks you to press the camera's own brightness button ([#331](https://github.com/offdarecord/tScore/issues/331))
+* Camera setup keeps the blank-card tuning when only the printed test card fails, so you don't have to start again ([#329](https://github.com/offdarecord/tScore/issues/329))
+
+### Fixed
+
+* The scan desk no longer jumps about or says "card cut off" on an empty light mat with a shadow across it ([#332](https://github.com/offdarecord/tScore/issues/332))
+* A camera with a colour tint no longer fails the mat check, and tuning leaves the camera's automatic settings on ([#333](https://github.com/offdarecord/tScore/issues/333))
+* The desk finds its camera again after Windows gives it a new id, for example when it's plugged into a different USB port ([#334](https://github.com/offdarecord/tScore/issues/334))
+* The last saved card now sits below the card picture and reading, so the card in front of you stays at the top ([#319](https://github.com/offdarecord/tScore/issues/319))
+
 ## [0.9.3](https://github.com/offdarecord/tScore/compare/v0.9.2...v0.9.3) (2026-12-07)
 
 

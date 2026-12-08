@@ -91,6 +91,7 @@ export const IPC = {
   decideScores: 'scan:decide',
   discardCard: 'scan:discard',
   undoScan: 'scan:undo',
+  setAutoSaving: 'scan:auto-saving',
   addPenalty: 'penalties:add',
   removePenalty: 'penalties:remove',
   results: 'results:view',
@@ -799,6 +800,15 @@ export interface CardDesk {
   /** Every card type the event accepts (#150), the default first. */
   readonly cardTypes: readonly DeskCardType[];
   readonly days: readonly { readonly day: number; readonly date?: string }[];
+  /** The scan desk's automatic saving for this event (#314): off until the desk switches it on. */
+  readonly autoSaving: AutoSavingSetting;
+}
+
+/** Automatic saving at the scan desk (#314): clear cards of a trusted type save after a delay. */
+export interface AutoSavingSetting {
+  readonly on: boolean;
+  /** 0 to 10 seconds. */
+  readonly delaySeconds: number;
 }
 
 export interface SaveCard {
@@ -1095,6 +1105,8 @@ export interface TscoreApi {
   discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
   /** Undo a card the scan desk saved, still as it saved it (#292). */
   undoScan(card: CardKey): Promise<Outcome<CardDesk>>;
+  /** Switch automatic saving on or off for the open event, or change its delay (#314); audited. */
+  setAutoSaving(setting: AutoSavingSetting): Promise<Outcome<CardDesk>>;
   removePenalty(id: string): Promise<Outcome<CardDesk>>;
   results(): Promise<Outcome<ResultsView>>;
   /** Shows the open dialog for a Test trial answer key, then checks the event against it. */

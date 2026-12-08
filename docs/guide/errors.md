@@ -356,6 +356,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Open the card on **Manual entry** and change it there.
 
+### TS-CARD-016
+
+**Automatic saving couldn't be changed.** Automatic saving at the scan desk is either on or off, with a delay of 0 to 10 whole seconds. The setting asked for was outside that, so it was left as it was.
+
+**What to do:** Choose a delay from 0 to 10 seconds under **Automatic saving** on the Scan desk.
+
 ## Results and penalties
 
 ### TS-RES-001

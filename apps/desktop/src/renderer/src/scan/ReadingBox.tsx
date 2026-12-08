@@ -2,7 +2,9 @@ import {
   Button,
   Group,
   Paper,
+  Progress,
   SegmentedControl,
+  Stack,
   Text,
   useMantineTheme,
   VisuallyHidden,
@@ -78,6 +80,7 @@ export function ReadingBox({
   onReadAgain,
   onReplace,
   onManualEntry,
+  countdown,
 }: {
   shown: Shown;
   desk: CardDesk | null;
@@ -91,6 +94,8 @@ export function ReadingBox({
   onReplace: (scores: number[]) => void;
   /** Open the card on Manual entry. */
   onManualEntry?: () => void;
+  /** A clear card saving by itself (#314): seconds left of `total`; Esc or Stop ends it. */
+  countdown?: { left: number; total: number; onStop: () => void };
 }) {
   const { t } = useTranslation();
   const theme = useMantineTheme();
@@ -146,6 +151,14 @@ export function ReadingBox({
       )}
       {/* The choices and the view on one line, so the scores stay in view on a laptop (#305). */}
       <Group mt="md" gap="sm" align="center">
+        {shown.verdict.kind === 'save' && countdown && (
+          <>
+            <Button onClick={onSave}>{t('scan.autoSaving.now')}</Button>
+            <Button variant="default" onClick={countdown.onStop}>
+              {t('scan.autoSaving.stop')}
+            </Button>
+          </>
+        )}
         {shown.verdict.kind === 'review' && (
           <>
             <Button onClick={onSave}>
@@ -183,6 +196,22 @@ export function ReadingBox({
           ]}
         />
       </Group>
+      {shown.verdict.kind === 'save' && countdown && (
+        <Stack gap={4} mt="sm" data-testid="auto-save-countdown">
+          <Text fw={700}>
+            {t('scan.autoSaving.saving', { seconds: Math.max(1, Math.ceil(countdown.left)) })}
+          </Text>
+          <Progress
+            aria-label={t('scan.autoSaving.progress')}
+            value={
+              countdown.total > 0
+                ? Math.min(100, ((countdown.total - countdown.left) / countdown.total) * 100)
+                : 100
+            }
+            transitionDuration={100}
+          />
+        </Stack>
+      )}
       <Group gap="lg" mt="sm" align="flex-start">
         {view !== 'card' && (
           <Group gap={6}>

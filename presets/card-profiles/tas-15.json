@@ -26,12 +26,12 @@
     "colour_channel": "luma",
     "tuned_from": {
       "source": "real",
-      "cards": 56,
-      "rows": 392,
-      "rows_read": 0.964,
+      "cards": 123,
+      "rows": 861,
+      "rows_read": 0.963,
       "wrong_auto_accepts": 0,
       "pictures": "camera",
-      "date": "2026-12-07"
+      "date": "2026-12-08"
     }
   },
   "trust": "assisted",

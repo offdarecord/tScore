@@ -605,10 +605,10 @@
     "undoChanged": "Can't undo {{who}}: it was changed on another screen since. Change it on Manual entry.",
     "undone": "Card for rider {{number}}, lap {{lap}} undone. Scan it again or enter it by hand.",
     "undoneChoose": "Card for rider {{number}}, lap {{lap}} undone: choose again.",
-    "confirm": "Check the reading against the card: a person confirms every card of this type. Press Enter to save it, or Esc to read it again.",
+    "confirm": "Check the reading against the card. Press Enter to save it, or Esc to read it again.",
     "cantReadCard": "tScore can't read this event's scorecards with the camera yet. Type them in on Manual entry.",
     "title": "Scan desk",
-    "intro": "Put each card on the black mat under the camera. Clear cards are saved by themselves; anything unclear goes to the Review queue with its photo.",
+    "intro": "Put each card on the black mat under the camera. Check each reading and press Enter to save it; anything unclear goes to the Review queue with its photo.",
     "camera": "Camera",
     "chooseCamera": "Choose a camera…",
     "noneFound": "No camera found",
@@ -680,9 +680,9 @@
     "unknownSetUp": "Add a card type from one photo…",
     "notNow": "Not now",
     "trustTitle": "Trust {{name}}?",
-    "trustBody": "The last {{count}} cards of this type were each confirmed with no change, every row read clearly. Trust it to save clear cards by itself on this laptop? Cards with an unclear row still go to the Review queue.",
+    "trustBody": "The last {{count}} cards of this type were each confirmed with no change, every row read clearly. Trust it on this laptop, so its clear cards can save by themselves with automatic saving on? Cards with an unclear row still go to the Review queue.",
     "trustIt": "Trust it",
-    "trusted": "{{name}} is now trusted on this laptop: its clear cards save by themselves.",
+    "trusted": "{{name}} is now trusted on this laptop: with automatic saving on, its clear cards save by themselves.",
     "sound": "Sound",
     "showStats": "Show stats",
     "cameraSection": "Camera",
@@ -712,6 +712,18 @@
       "probableValue": "{{count}}, changed by a person {{changed}}",
       "notRead": "Cards not read at all",
       "shadowed": "Cards with a shadow on them"
+    },
+    "autoSaving": {
+      "title": "Automatic saving",
+      "switch": "Save clear cards automatically",
+      "delay": "After a delay of (seconds)",
+      "help": "Off: you confirm every card with Enter. On: a clear card counts down and then saves itself; press Enter to save it now or Esc to stop, and lifting the card off stops it too. A card with an unclear section always goes to the Review queue. Kept with this event.",
+      "untested": "Not available for {{name}} until it's been tested on real cards.",
+      "counting": "Clear card: saving by itself. Enter to save now, Esc to stop.",
+      "saving": "Saving in {{seconds}}… (Enter to save now, Esc to stop)",
+      "progress": "Time until the card saves itself",
+      "now": "Save now (Enter)",
+      "stop": "Stop (Esc)"
     }
   },
   "review": {
@@ -1252,12 +1264,9 @@
     "importedName": "Imported {{name}}. tScore suggests each reading and a person confirms every card.",
     "name": "Card type",
     "sections": "Sections",
-    "reading": "Reading",
     "from": "From",
     "actions": "Actions",
-    "trusted": "Saves clear cards automatically",
-    "assisted": "You confirm every card, even clear ones",
-    "readingHelp": "Every card is read by the camera. Saves clear cards automatically: a card read clearly is saved straight away. You confirm every card: tScore shows what it read and waits for you to press Save this reading (Enter). Either way, a card with an unclear section is sent to the Review queue, and every saved card keeps its photo.",
+    "readingHelp": "Every card is read by the camera. tScore shows what it read and waits for you to press Save this reading (Enter); automatic saving can be switched on at the scan desk. A card with an unclear section is sent to the Review queue, and every saved card keeps its photo.",
     "rename": "Rename…",
     "renameNamed": "Rename {{name}}…",
     "renamed": "Renamed to {{name}}. Events that use it are unchanged.",
@@ -1840,7 +1849,8 @@
     "STORE_NEWER_FILE": "This event was saved by a newer version of tScore (file version {{fileVersion}}; this version reads up to {{supportedVersion}}). Update tScore to open it.",
     "STORE_DAMAGED": "The event file failed its integrity check ({{detail}}). Restore it from a backup.",
     "STORE_MOVE_WHILE_OPEN": "Close the event first, then move the events.",
-    "STORE_EVENTS_NOT_MOVED": "The events weren't moved ({{detail}}). Nothing was changed: they're all still in {{from}}."
+    "STORE_EVENTS_NOT_MOVED": "The events weren't moved ({{detail}}). Nothing was changed: they're all still in {{from}}.",
+    "STORE_BAD_AUTO_SAVING": "Automatic saving needs on or off, and a delay of 0 to {{max}} seconds."
   },
   "camera": {
     "rotate": "Rotate",

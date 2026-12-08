@@ -44,3 +44,8 @@ export async function launchApp(
   await window.waitForLoadState('domcontentloaded');
   return { app, window, eventsDir, userData };
 }
+
+/** Confirm the clear reading the scan desk shows (#314): by default a person confirms every card. */
+export async function confirmReading(window: Page, timeout = 15_000): Promise<void> {
+  await window.getByRole('button', { name: 'Save this reading (Enter)' }).click({ timeout });
+}

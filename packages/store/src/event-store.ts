@@ -234,6 +234,22 @@ export interface ScanStats {
 }
 
 /** A scanned card with sections still to decide (the review queue). */
+/**
+ * The scan desk's automatic saving for this event (#314): off unless the desk switches it on,
+ * then clear cards of a trusted card type save themselves after `delaySeconds`.
+ */
+export interface AutoSaving {
+  readonly on: boolean;
+  /** 0 to 10 seconds. */
+  readonly delaySeconds: number;
+}
+
+/** Automatic saving as a new event starts: off, with a 3 second delay once switched on. */
+export const AUTO_SAVING_OFF: AutoSaving = { on: false, delaySeconds: 3 };
+
+/** The longest delay the desk can set before a clear card saves itself (#314). */
+export const AUTO_SAVING_MAX_DELAY = 10;
+
 export interface ReviewCard {
   readonly number: number;
   readonly day: number;
@@ -1077,6 +1093,54 @@ export class EventStore {
       });
     });
     return changes.length;
+  }
+
+  /** The scan desk's automatic saving for this event (#314); off for a new event. */
+  autoSaving(): AutoSaving {
+    const row = this.#db.prepare("SELECT value FROM meta WHERE key = 'scan.auto_saving'").get() as
+      { value: string } | undefined;
+    if (!row) return AUTO_SAVING_OFF;
+    try {
+      const v = JSON.parse(row.value) as Partial<AutoSaving>;
+      const delay = Number(v.delaySeconds);
+      return {
+        on: v.on === true,
+        delaySeconds:
+          Number.isInteger(delay) && delay >= 0 && delay <= AUTO_SAVING_MAX_DELAY
+            ? delay
+            : AUTO_SAVING_OFF.delaySeconds,
+      };
+    } catch {
+      return AUTO_SAVING_OFF;
+    }
+  }
+
+  /**
+   * Switch the scan desk's automatic saving on or off, or change its delay (#314). Kept with the
+   * event, and every change is in the audit log as `scan.auto_saving`.
+   */
+  setAutoSaving(v: AutoSaving): AutoSaving {
+    // Not held back by final results: how the desk saves doesn't change any score.
+    if (
+      typeof v?.on !== 'boolean' ||
+      !Number.isInteger(v.delaySeconds) ||
+      v.delaySeconds < 0 ||
+      v.delaySeconds > AUTO_SAVING_MAX_DELAY
+    ) {
+      throw new StoreError(
+        'STORE_BAD_AUTO_SAVING',
+        `Automatic saving needs on or off, and a delay of 0 to ${AUTO_SAVING_MAX_DELAY} seconds.`,
+        { key: 'errors.STORE_BAD_AUTO_SAVING', values: { max: AUTO_SAVING_MAX_DELAY } },
+      );
+    }
+    const next: AutoSaving = { on: v.on, delaySeconds: v.delaySeconds };
+    const was = this.autoSaving();
+    if (was.on === next.on && was.delaySeconds === next.delaySeconds) return was;
+    this.#tx(() => {
+      setMeta(this.#db, 'scan.auto_saving', JSON.stringify(next));
+      this.#audit('scan.auto_saving', null, { ...next, was });
+    });
+    return next;
   }
 
   /** How the scan desk is doing for this event (#230): counts from the score versions. */

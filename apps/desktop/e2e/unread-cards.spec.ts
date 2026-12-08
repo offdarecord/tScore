@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, syntheticMat, withHand } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // A card the scan desk can't read: its photo kept (#203), and sent to the Review queue (#207). Invented riders only; every picture is drawn by the
 // test: no real cards.
@@ -319,6 +319,7 @@ test('a card not read is replaced when it’s scanned again and read', async () 
       angle: 4,
     }),
   );
+  await confirmReading(window);
   await expect(lastCard()).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await nav().getByRole('button', { name: 'Review queue' }).click();
   await expect(window.getByText('Nothing to review.')).toBeVisible();

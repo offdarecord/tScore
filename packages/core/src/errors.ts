@@ -482,6 +482,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Open the card on **Manual entry** and change it there.',
     internal: ['STORE_NOT_AS_SCANNED'],
   },
+  {
+    code: 'TS-CARD-016',
+    title: "Automatic saving couldn't be changed",
+    meaning:
+      'Automatic saving at the scan desk is either on or off, with a delay of 0 to 10 whole seconds. The setting asked for was outside that, so it was left as it was.',
+    fix: 'Choose a delay from 0 to 10 seconds under **Automatic saving** on the Scan desk.',
+    internal: ['STORE_BAD_AUTO_SAVING'],
+  },
 
   // Results and penalties
   {

@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // Invented riders only. Practice cards stand in for the camera.
 
@@ -73,8 +73,9 @@ test('Undo takes back the desk’s last card, then the one before (#292)', async
   const undo = lastCard.getByRole('button', { name: /^Undo: / });
   const reviewLink = () => nav().getByRole('button', { name: /^Review queue/ });
 
-  // Lap 1 saved by itself; lap 2 sent to review; lap 3 with its empty sections scored 5.
+  // Lap 1 saved; lap 2 sent to review; lap 3 with its empty sections scored 5.
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await expect(undo).toHaveText(/^Undo: rider 7, lap 1 saved \d\d:\d\d/);
   await liftOff();

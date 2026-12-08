@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // The scan desk's layout on a laptop screen (#305): what the desk watches all day at the top,
 // the camera's settings below. Invented riders only. Practice cards stand in for the camera.
@@ -120,6 +120,7 @@ test('on a laptop screen the camera view, whose card and the reading fit without
 
   // One card saved, then one that needs a look: the reading, its choices and the last card.
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await window.getByRole('button', { name: 'Lift the card off' }).click();
   await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();

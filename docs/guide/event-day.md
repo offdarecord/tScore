@@ -25,9 +25,12 @@ saved**). Holes in the shadow can read less surely, so even out the light before
 3. tScore reads the card. A card with a printed label is matched to the rider by the label's
    QR code. For a card with no label, find the rider first: type their number or part of their
    name, as on the Riders screen, and pick them from the list. The lap is the next one not in yet.
-4. **A clear card is saved by itself**, with a high beep. The grey box under the camera view and the reading says
-   **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an event of more than one day),
-   and its scores underneath.
+4. **A clear card shows what tScore read**: check it against the card and press **Save this
+   reading** (Enter), or **Esc** to read it again. It saves with a high beep, and the grey box
+   under the camera view and the reading says **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an
+   event of more than one day), and its scores underneath. With
+   [automatic saving](#automatic-saving) switched on, a clear card saves itself after a short
+   countdown.
    **A card that needs a look** (a missed hole, two holes in a row, or a torn one) gets a low
    beep. Press **Enter** to send it to the Review queue with its photo, or **Esc** to read it
    again (for example after straightening it).
@@ -113,13 +116,28 @@ to settle**. The outline round the picture shows the same from across the desk: 
 looking for a card, amber while the card steadies, green once it's read. While a reading waits
 for **Enter** or **Esc**, nothing else is said until it's dealt with.
 
-Each scorecard design has a card profile. The VIC 16 sections card's profile is **trusted**
-(**Saves clear cards automatically**), so clear cards save by themselves as above. A card type
-that is new to tScore starts as **assisted** (**You confirm every card, even clear ones**):
-tScore shows its reading of every card, and a person checks it against the card and presses
-**Save this reading** (Enter) to save it (or **Esc** to read it again). No card of an assisted
-type is ever saved by itself. [What happens when a card is read](card-types.md#what-happens-when-a-card-is-read)
-sets it out in a table.
+### Automatic saving
+
+By default a person confirms every card, as above: nothing is saved until you press **Save this
+reading** (Enter). **Automatic saving**, below the camera view on the Scan desk, changes that for
+this event:
+
+- **Save clear cards automatically**: off for every new event.
+- **After a delay of (seconds)**: 3 to start with, anything from 0 to 10. While it counts down,
+  the reading says **Saving in 3… (Enter to save now, Esc to stop)** above a bar. **Enter** saves
+  straight away, **Esc** stops it so the card waits for you as with saving off, and lifting the
+  card off the mat stops it too, with nothing saved.
+
+The setting is kept with the event, and each change is in its audit log. A card with an unclear
+section always goes to the Review queue, whatever the setting.
+
+Only a card type tested on real cards can save by itself: VIC 16 sections, or a card type you've
+[trusted on this laptop](card-types.md#trusting-a-card-type). For one not tested yet, such as TAS
+15 sections today or a taught or imported type, the desk says **Not available for TAS 15
+sections until it's been tested on real cards**, and its cards always wait for Enter. With only
+such types in the event, the switch is off and can't be switched on.
+[What happens when a card is read](card-types.md#what-happens-when-a-card-is-read) sets it out in
+a table.
 
 tScore compares each box with how the card looks blank, so the printed number is never taken
 for a mark. That lets it read cards marked with a pen poked through the number, or ink over

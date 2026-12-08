@@ -37,6 +37,8 @@ export interface CameraSetupRecord {
   readonly settings: TunedSettings;
   /** What the blank card step found wrong (its problems' kinds), to say why it didn't pass. */
   readonly problems?: readonly string[];
+  /** What the empty mat step found wrong (its problems' kinds), likewise (#325). */
+  readonly matProblems?: readonly string[];
   /**
    * The desk was told to stop showing this check's result (#297): the check's time (`at`) when
    * it was, so a new check, which has a new time, shows again.
@@ -77,12 +79,40 @@ export function appliedSettings(record: CameraSetupRecord | null): TunedSettings
 }
 
 /** Why a camera's check didn't pass, as the scan desk says it (#296). */
-export type FailedWhy = 'mat' | 'blurred' | 'columnGrey' | 'small' | 'glare' | 'card' | 'test';
+export type FailedWhy =
+  | 'mat'
+  | 'matNotFilling'
+  | 'matTooLight'
+  | 'matShiny'
+  | 'matPatterned'
+  | 'matShadow'
+  | 'blurred'
+  | 'columnGrey'
+  | 'small'
+  | 'glare'
+  | 'card'
+  | 'test';
+
+/** The step a reason belongs to (#325: the result names it). */
+export function failedStep(why: FailedWhy): 'mat' | 'card' | 'test' {
+  return why.startsWith('mat') ? 'mat' : why === 'test' ? 'test' : 'card';
+}
+
+const MAT_WHY: Readonly<Record<string, FailedWhy>> = {
+  notFilling: 'matNotFilling',
+  tooLight: 'matTooLight',
+  shiny: 'matShiny',
+  patterned: 'matPatterned',
+  shadow: 'matShadow',
+};
 
 /** The first step that failed, and for the blank card, its main problem. Null: none failed. */
 export function failedWhy(record: CameraSetupRecord): FailedWhy | null {
   if (record.result !== 'failed') return null;
-  if (record.steps.mat === false) return 'mat';
+  if (record.steps.mat === false) {
+    const first = record.matProblems?.find((k) => MAT_WHY[k]);
+    return (first ? MAT_WHY[first] : undefined) ?? 'mat';
+  }
   if (record.steps.card === false) {
     const has = (...kinds: string[]) => kinds.some((k) => record.problems?.includes(k));
     if (has('blurred')) return 'blurred';

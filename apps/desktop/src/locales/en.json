@@ -1921,7 +1921,13 @@
       "patterned": "This mat has a light pattern or weave that could hide holes or look like them. Use a plain, dark, matte mat.",
       "notFilling": "Part of the camera's view isn't on the mat ({{sides}}). Use a larger mat, or move the camera lower.",
       "shadow": "There's a shadow on the mat, darkest {{where}} of the picture. Light it evenly: the camera's own lamp, or a lamp low to one side, not one light straight overhead.",
-      "level": "Mat level: {{level}} (needs {{limit}} or less)"
+      "level": "Mat level: {{level}} (needs {{limit}} or less)",
+      "cast": "The picture has a colour cast: the mat looks {{colour}}, not black. A camera setting left from before is the likely cause. Reset this camera to its own settings, then check the mat again.",
+      "colour": {
+        "blue": "blue",
+        "red": "red or orange",
+        "green": "green"
+      }
     },
     "card": {
       "intro": "Lay a blank scorecard flat on the mat, upright as cards are read at the desk, all of it in view. tScore checks it, then tunes the camera where it can.",
@@ -1983,6 +1989,7 @@
       "note": {
         "shadow": "A shadow lies across the card. tScore can read through it, but even light is safer: the camera's own lamp, or a lamp to each side, not one light overhead."
       },
+      "exposureFixed": "Exposure fixed for this light. Check again if the light changes (outdoors, a different room).",
       "lightEndBright": "Tuning kept the camera's brightness at the bottom of its range. If cards still come out too bright, press the camera's own brightness − button: tScore can't turn it down further.",
       "lightEndDark": "Tuning kept the camera's brightness at the top of its range. If cards still come out too dark, press the camera's own brightness + button: tScore can't turn it up further."
     },
@@ -2011,7 +2018,8 @@
     },
     "result": {
       "passed": "This camera passed. Its settings are saved and applied each time it is chosen on this laptop.",
-      "failed": "This camera didn't pass every step. It can still be used: doubtful cards go to the Review queue. Fix what's shown and check again."
+      "failed": "This camera didn't pass every step. It can still be used: doubtful cards go to the Review queue. Fix what's shown and check again.",
+      "failedStep": "Not passed: {{step}} ({{why}})."
     },
     "checked": "Cameras checked on this laptop",
     "none": "No camera has been checked on this laptop yet.",
@@ -2024,7 +2032,8 @@
     "state": {
       "passed": "Passed",
       "failed": "Not passed",
-      "unfinished": "Not finished"
+      "unfinished": "Not finished",
+      "failedWhy": "Not passed: {{step}} ({{why}})"
     },
     "desk": {
       "passed": "Camera setup: passed on {{date}}.",
@@ -2040,7 +2049,12 @@
         "small": "the card was too small in the picture",
         "glare": "there was glare on the card",
         "card": "the blank card wasn't clear enough",
-        "test": "the test card didn't read right"
+        "test": "the test card didn't read right",
+        "matNotFilling": "part of the view isn't on the mat",
+        "matTooLight": "the mat is too light",
+        "matShiny": "part of the mat is too bright",
+        "matPatterned": "the mat has a light pattern",
+        "matShadow": "there's a shadow on the mat"
       },
       "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute.",
       "check": "Check this camera",

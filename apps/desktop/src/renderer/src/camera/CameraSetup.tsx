@@ -23,6 +23,7 @@ import {
   checkMat,
   checkTestCard,
   compareForTuning,
+  compareWhiteBalance,
   TEST_CARD_PATTERN,
   type CardStep,
   type Marked,
@@ -46,6 +47,7 @@ import {
 import {
   deleteSetup,
   dismissSetup,
+  failedStep,
   failedWhy,
   isDismissed,
   loadSetup,
@@ -63,7 +65,9 @@ import {
 import {
   adviceFor,
   autoSettings,
+  exposureFixed,
   hasControls,
+  preferSettings,
   lightAtEnd,
   sameSettings,
   sizeOf,
@@ -219,7 +223,12 @@ export function CameraSetup({
   );
 
   /** Keep what this camera's check found so far. */
-  function keep(next: SetupSteps, settings?: TunedSettings, measured?: CardStep) {
+  function keep(
+    next: SetupSteps,
+    settings?: TunedSettings,
+    measured?: CardStep,
+    matProblems?: readonly string[],
+  ) {
     setSteps(next);
     if (!store || !key || !device) return;
     const before = loadSetup(store, key);
@@ -233,6 +242,8 @@ export function CameraSetup({
       settings: settings ?? before?.settings ?? {},
       ...((measured && { problems: measured.problems.map((p) => p.kind) }) ??
         (before?.problems && { problems: before.problems })),
+      ...((matProblems && { matProblems }) ??
+        (before?.matProblems && { matProblems: before.matProblems })),
       ...((m && {
         measures: {
           columnPaper: m.columnShare,
@@ -264,7 +275,12 @@ export function CameraSetup({
     setStatus(found ? '' : t('cameraSetup.notReady'));
     if (!found) return;
     setMatFound(found);
-    keep({ ...steps, mat: found.ok });
+    keep(
+      { ...steps, mat: found.ok },
+      undefined,
+      undefined,
+      found.problems.map((p) => p.kind),
+    );
   }
 
   async function checkCardStep() {
@@ -324,6 +340,7 @@ export function CameraSetup({
       ): Promise<CardStep | null> => {
         try {
           await track.applyConstraints(toConstraints(settings));
+          cam.remeasure();
         } catch {
           return null;
         }
@@ -334,7 +351,11 @@ export function CameraSetup({
         if (!changed) startSeen = seen;
         return seen;
       };
-      const r = await tune(plan, start, apply, compareForTuning, {
+      // White balance is judged by how neutral the paper is, not the column (#325).
+      const better = (a: CardStep, b: CardStep, control: TunedControl) =>
+        control === 'whiteBalance' ? compareWhiteBalance(a, b) : compareForTuning(a, b);
+      const r = await tune(plan, start, apply, better, {
+        prefer: preferSettings(caps),
         trying: (control: TunedControl) =>
           setStatus(
             t('cameraSetup.card.trying', { control: t(`cameraSetup.card.control.${control}`) }),
@@ -346,6 +367,7 @@ export function CameraSetup({
       const putOn = async (settings: TunedSettings) => {
         try {
           await track.applyConstraints(toConstraints(settings));
+          cam.remeasure();
         } catch {
           // Kept as it is.
         }
@@ -425,6 +447,9 @@ export function CameraSetup({
   }
 
   const result = resultOf(steps);
+  // The step that failed, and why, from what was kept (#325).
+  const kept = key ? records[key] : undefined;
+  const whyNow = kept ? failedWhy(kept) : null;
   const step: StepName = STEPS[active] ?? 'mat';
 
   const matScreen = (
@@ -435,6 +460,20 @@ export function CameraSetup({
           {t('cameraSetup.mat.check')}
         </Button>
       </Group>
+      {matFound?.cast && (
+        <Alert color="yellow" data-testid="mat-cast">
+          <Stack gap="xs" align="flex-start">
+            <Text>
+              {t('cameraSetup.mat.cast', {
+                colour: t(`cameraSetup.mat.colour.${matFound.cast}`),
+              })}
+            </Text>
+            <Button variant="default" onClick={() => void resetCamera()} disabled={busy}>
+              {t('cameraSetup.reset')}
+            </Button>
+          </Stack>
+        </Alert>
+      )}
       {matFound &&
         (matFound.ok ? (
           <Alert color="green" role="status">
@@ -549,6 +588,9 @@ export function CameraSetup({
                 {t('cameraSetup.card.tunedNone', { count: cardFound.tuned.tried })}
               </Text>
             ))}
+          {cardFound.tuned && exposureFixed(cardFound.tuned.settings) && (
+            <Text data-testid="exposure-fixed">{t('cameraSetup.card.exposureFixed')}</Text>
+          )}
           {cardFound.lightEnd && (
             <Alert color="yellow" data-testid="light-end">
               {t(
@@ -762,6 +804,14 @@ export function CameraSetup({
             {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
             {result !== 'unfinished' && (
               <Alert color={result === 'passed' ? 'green' : 'yellow'} data-testid="setup-result">
+                {result === 'failed' && whyNow && (
+                  <Text fw={700} span>
+                    {t('cameraSetup.result.failedStep', {
+                      step: t(`cameraSetup.step.${failedStep(whyNow)}`).toLowerCase(),
+                      why: t(`cameraSetup.desk.why.${whyNow}`),
+                    })}{' '}
+                  </Text>
+                )}
                 {t(`cameraSetup.result.${result}`)}
               </Alert>
             )}
@@ -812,7 +862,17 @@ export function CameraSetup({
                 <Table.Tr key={k}>
                   <Table.Td>{r.name}</Table.Td>
                   <Table.Td>{r.usb ?? '–'}</Table.Td>
-                  <Table.Td>{t(`cameraSetup.state.${r.result}`)}</Table.Td>
+                  <Table.Td>
+                    {(() => {
+                      const why = failedWhy(r);
+                      return why
+                        ? t('cameraSetup.state.failedWhy', {
+                            step: t(`cameraSetup.step.${failedStep(why)}`).toLowerCase(),
+                            why: t(`cameraSetup.desk.why.${why}`),
+                          })
+                        : t(`cameraSetup.state.${r.result}`);
+                    })()}
+                  </Table.Td>
                   <Table.Td>{dateWords(r.at)}</Table.Td>
                 </Table.Tr>
               ))}

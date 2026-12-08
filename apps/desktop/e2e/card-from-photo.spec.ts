@@ -122,8 +122,8 @@ test('Not quite opens Teach a card with what was found, and nothing is saved', a
   await accessible('Teach a card, from the photo');
 
   // Back over the earlier steps: what was found is filled in.
-  await window.getByRole('button', { name: 'Back', exact: true }).click();
-  await window.getByRole('button', { name: 'Back', exact: true }).click();
+  await window.getByRole('button', { name: 'Previous step', exact: true }).click();
+  await window.getByRole('button', { name: 'Previous step', exact: true }).click();
   await expect(window.getByLabel('Card type name')).toHaveValue('Example club card');
   await expect(window.getByLabel('Section rows')).toHaveValue('16');
   await expect(window.getByLabel('Height (mm)')).toHaveValue('173');

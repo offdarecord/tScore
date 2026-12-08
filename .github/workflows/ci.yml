@@ -76,6 +76,8 @@ jobs:
       - name: The results credit's logo is up to date
         run: npm run check:credit
       - run: npm run lint
+      - name: No new copied code (jscpd, CLAUDE.md → Lessons)
+        run: npm run check:dupes
       - run: npm run format:check
       - run: npm run typecheck
       # A release PR changes no code: lint, format and types are enough.

@@ -142,7 +142,7 @@ card without a black section column), or to change what the photo found. It take
 minutes and needs a blank card, 5 to 10 marked cards (invented scores are fine), a ruler and the
 document camera on its black mat, or photos of the cards (see [Teach from photos](#teach-from-photos)).
 
-Open **Card types**, then choose **Teach a card…**. The wizard has nine short steps; **Back**
+Open **Card types**, then choose **Teach a card…**. The wizard has nine short steps; **Previous step**
 goes to an earlier one at any time.
 
 1. **Blank card.** Lay a blank card on the mat, header at the top, and choose **Take a picture

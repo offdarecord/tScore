@@ -177,3 +177,22 @@ export {
   type AdaptiveThresholds,
   type RowThreshold,
 } from './thresholds.js';
+export {
+  judgeLight,
+  LIGHT_EVERY,
+  LIGHT_WINDOW,
+  LightAdjuster,
+  lightControl,
+  lightRange,
+  type LightControl,
+  type LightDecision,
+  type LightJudged,
+  type LightRange,
+} from './light-adjust.js';
+export {
+  LIGHT_DRIFTS,
+  lightDriftRun,
+  lightDriftWords,
+  type DriftResult,
+  type LightDrift,
+} from './light-drift.js';

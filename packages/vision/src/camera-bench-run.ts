@@ -15,6 +15,7 @@ import {
   benchSetting,
   CAMERA_SETTINGS,
 } from './camera-bench.js';
+import { LIGHT_DRIFTS, lightDriftRun, lightDriftWords } from './light-drift.js';
 
 const args = process.argv.slice(2);
 const arg = (name: string) => {
@@ -35,7 +36,21 @@ const results = settings.map((s) => {
   );
   return r;
 });
-const report = benchReport(results);
+// The light drifting through a run of cards, with and without the desk's adjustment (#326).
+const drifts = LIGHT_DRIFTS.filter((d) => !only || d.name.toLowerCase().includes(only)).flatMap(
+  (d) =>
+    [false, true].map((adjust) => {
+      const r = lightDriftRun(d, frames, adjust);
+      console.error(
+        `${d.name}, ${adjust ? 'adjusted' : 'not adjusted'}: ${r.found}/${r.cards} found`,
+      );
+      return r;
+    }),
+);
+const report = [
+  benchReport(results),
+  ...(drifts.length ? ['', ...lightDriftWords(drifts)] : []),
+].join('\n');
 console.log(report);
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'camera-bench.md'), report + '\n');

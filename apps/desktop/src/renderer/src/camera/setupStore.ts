@@ -48,6 +48,8 @@ export interface CameraSetupRecord {
     readonly matPaper: number;
     readonly cardPx: number | null;
     readonly sharpness: number | null;
+    /** The paper's grey level (#326: the scan desk keeps the camera near it). */
+    readonly paper?: number;
   };
 }
 

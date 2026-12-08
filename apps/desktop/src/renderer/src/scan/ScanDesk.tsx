@@ -42,6 +42,7 @@ import {
   wholeCanvas,
 } from '../camera/camera';
 import { CameraSetupStatus } from '../camera/CameraSetup';
+import { LightAdjustControls, useLightAdjust } from './LightAdjust';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
@@ -446,6 +447,15 @@ export function ScanDesk({
     live: () => say(i18next.t('scan.place')),
     failed: () => say(i18next.t('scan.noCamera')),
   });
+  // The camera kept right for the light between cards (#326); a ref for the frame loop.
+  const light = useLightAdjust(
+    source?.kind === 'camera' ? cam : null,
+    source?.kind === 'camera'
+      ? (cameras.find((c) => c.deviceId === source.deviceId)?.label ?? '')
+      : '',
+  );
+  const lightRef = useRef(light);
+  lightRef.current = light;
 
   /**
    * The current frame, scaled to READ_WIDTH, and (from a camera with more pixels) a way to cut
@@ -718,6 +728,7 @@ export function ScanDesk({
       const shadow =
         !!c && !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]).even;
       const shownNow: Shown = { id, card, type, verdict: v, image: null, shadow };
+      lightRef.current.add(card.measured);
       if (v.kind === 'problem') {
         setShown(shownNow);
         say(v.message);
@@ -834,6 +845,8 @@ export function ScanDesk({
             setShown(null);
             setPhase('searching');
             say(i18next.t('scan.placeNext'));
+            // The mat is clear: the moment to step the camera for the light (#326).
+            lightRef.current.between();
           }
           return;
         }
@@ -1464,6 +1477,7 @@ export function ScanDesk({
             )}
           </Group>
           {source?.kind === 'camera' && <CameraDelivered cam={cam} noPictureShown />}
+          {source?.kind === 'camera' && <LightAdjustControls light={light} />}
           {source?.kind === 'camera' && (
             <CameraSetupStatus
               show="result"

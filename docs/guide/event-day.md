@@ -17,6 +17,12 @@ overhead, which puts the camera head's shadow on the cards. When a card is read 
 its paper, the desk says **There's a shadow on the card** with the reading (and under **Last card
 saved**). Holes in the shadow can read less surely, so even out the light before the next card.
 
+As the light changes through the day, the desk keeps the camera right for it: with **Adjust the
+camera for the light** on (in the Camera section, on by default), it steps the camera's
+brightness a little between cards when cards keep coming out too bright or too dark, and says
+so under the camera. If the camera can't go further, it asks you to press the camera's own
+brightness button. See [Cameras, mat and light](cameras.md#when-the-light-changes-during-the-day).
+
 1. On **Scan desk**, choose the camera under **Camera**, below the camera view and the reading.
    tScore remembers it on this laptop.
 2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment. Keep other

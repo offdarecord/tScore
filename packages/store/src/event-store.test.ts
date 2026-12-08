@@ -621,6 +621,54 @@ describe('penalties', () => {
   });
 });
 
+describe('automatic saving at the scan desk (#314)', () => {
+  it('is off for a new event, kept with the event when changed, and every change is audited', () => {
+    const folder = tempFolder();
+    const store = track(EventStore.create(folder, SETUP, testContext()));
+    expect(store.autoSaving()).toEqual({ on: false, delaySeconds: 3 });
+    expect(store.setAutoSaving({ on: true, delaySeconds: 3 })).toEqual({
+      on: true,
+      delaySeconds: 3,
+    });
+    store.setAutoSaving({ on: true, delaySeconds: 5 });
+    // The same again changes nothing and isn't logged twice.
+    store.setAutoSaving({ on: true, delaySeconds: 5 });
+    const changes = store.auditLog().filter((a) => a.kind === 'scan.auto_saving');
+    expect(changes.map((a) => a.detail)).toEqual([
+      { on: true, delaySeconds: 3, was: { on: false, delaySeconds: 3 } },
+      { on: true, delaySeconds: 5, was: { on: true, delaySeconds: 3 } },
+    ]);
+    store.close();
+    open.pop();
+    const again = track(EventStore.open(folder, testContext()));
+    expect(again.autoSaving()).toEqual({ on: true, delaySeconds: 5 });
+  });
+
+  it('is read, and can be changed, while results are final', () => {
+    const store = newEvent();
+    store.markFinal(1, { status: 'final', revision: 1 });
+    expect(store.autoSaving()).toEqual({ on: false, delaySeconds: 3 });
+    expect(store.setAutoSaving({ on: true, delaySeconds: 2 })).toEqual({
+      on: true,
+      delaySeconds: 2,
+    });
+  });
+
+  it('refuses a delay outside 0 to 10 whole seconds', () => {
+    const store = newEvent();
+    for (const delaySeconds of [-1, 11, 2.5, Number.NaN]) {
+      expect(code(() => store.setAutoSaving({ on: true, delaySeconds }))).toBe(
+        'STORE_BAD_AUTO_SAVING',
+      );
+    }
+    expect(store.setAutoSaving({ on: true, delaySeconds: 0 })).toEqual({
+      on: true,
+      delaySeconds: 0,
+    });
+    expect(store.autoSaving()).toEqual({ on: true, delaySeconds: 0 });
+  });
+});
+
 describe('results', () => {
   it('gives the results engine exactly what it would get from the cards directly (golden event)', () => {
     // A real club event (anonymised), loaded into the store the way the app will: setup,

@@ -79,7 +79,7 @@ describe('the scan desk', () => {
     expect(gate.push(null)).toBeNull();
   });
 
-  it('saves a clear card straight away, scores for the class’s sections only', () => {
+  it('waits for a person to confirm a clear card by default (#314)', () => {
     const v = verdict(
       reading(ten(1)),
       { number: 12, day: 1, lap: 1, from: 'label' },
@@ -87,7 +87,38 @@ describe('the scan desk', () => {
       [],
       REGIONAL,
     );
+    expect(v).toMatchObject({
+      kind: 'review',
+      confirm: true,
+      scores: Array(10).fill(1),
+      reasons: Array(10).fill(null),
+    });
+  });
+
+  it('with automatic saving on, saves a clear card by itself, scores for the class’s sections only', () => {
+    const v = verdict(
+      reading(ten(1)),
+      { number: 12, day: 1, lap: 1, from: 'label' },
+      [rider],
+      [],
+      REGIONAL,
+      true,
+    );
     expect(v).toMatchObject({ kind: 'save', scores: Array(10).fill(1) });
+  });
+
+  it('with automatic saving on, still sends an unclear card to review (#314)', () => {
+    const punches = ten(0);
+    punches[3] = [1, 2];
+    const v = verdict(
+      reading(punches),
+      { number: 12, day: 1, lap: 1, from: 'label' },
+      [rider],
+      [],
+      REGIONAL,
+      true,
+    );
+    expect(v).toMatchObject({ kind: 'review', confirm: false });
   });
 
   it('sends a card with an unclear row to review, with the reason', () => {
@@ -146,8 +177,9 @@ describe('the scan desk', () => {
       reasons: Array(10).fill(null),
       extraRows: [],
     });
-    // The same reading on the trusted regional card is saved straight away.
-    expect(verdict(reading(ten(2)), id, [rider], [], REGIONAL).kind).toBe('save');
+    // Even with automatic saving on (#314); the trusted regional card's is saved by itself.
+    expect(verdict(reading(ten(2)), id, [rider], [], ASSISTED, true).kind).toBe('review');
+    expect(verdict(reading(ten(2)), id, [rider], [], REGIONAL, true).kind).toBe('save');
   });
 
   it('keeps an assisted card’s unclear rows for the review queue, not for confirming', () => {
@@ -371,7 +403,10 @@ describe('a card the desk couldn’t read, in the review queue (#207)', () => {
   it('is replaced by a reading of the same card, never refused as already in', () => {
     const unread: CardRow = { ...card(1), scores: Array(10).fill(null), unread: true };
     expect(identityProblem(id, [rider], [unread])).toBeNull();
-    expect(verdict(reading(ten(1)), id, [rider], [unread], REGIONAL).kind).toBe('save');
+    expect(verdict(reading(ten(1)), id, [rider], [unread], REGIONAL)).toMatchObject({
+      kind: 'review',
+      confirm: true,
+    });
     expect(identityProblem(id, [rider], [card(1)])).toContain('already saved');
   });
 
@@ -556,7 +591,8 @@ describe('scoring missed sections as 5 (#291)', () => {
 
   it("counts only the sections the class rides, not the card's other rows", () => {
     // Rows 11 to 16 are empty on every card of a 10-section class: not missed sections.
-    expect(read(ten(0)).kind).toBe('save');
+    expect(read(ten(0))).toMatchObject({ kind: 'review', confirm: true });
+    expect(missedSections(read(ten(0)))).toEqual([]);
     const punches = ten(0);
     punches[9] = [];
     expect(missedSections(read(punches))).toEqual([10]);

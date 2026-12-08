@@ -149,3 +149,74 @@ test('the help panel meets WCAG 2.2 AA (automated accessibility check)', async (
     results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.html).join(' ')})`),
   ).toEqual([]);
 });
+
+// Searching the guide (#349).
+const search = () => panel().getByRole('textbox', { name: 'Search help' });
+const results = () => panel().getByRole('navigation', { name: 'Search results' });
+const onPage = () => panel().getByRole('status');
+/** How many words are highlighted on the open page. */
+const highlighted = () => window.evaluate(() => CSS.highlights.get('help-found')?.size ?? 0);
+
+test('searching the guide lists pages and headings, and opens one at its heading', async () => {
+  // A maximised window on a 1366 × 768 laptop.
+  await window.setViewportSize({ width: 1366, height: 689 });
+  await window.keyboard.press('F1');
+  await search().fill('backup');
+  await expect(results()).toContainText('Backups and restore');
+  const heading = results().getByRole('button', {
+    name: /^Backups and restore › Restore an event from a backup/,
+  });
+  await expect(heading).toBeInViewport();
+  await heading.click();
+  await expect(
+    panel().getByRole('heading', { name: 'Restore an event from a backup' }),
+  ).toBeInViewport();
+  await expect(results()).toBeHidden();
+  // The word stays highlighted on the page that opened.
+  await expect.poll(highlighted).toBeGreaterThan(0);
+
+  // Nothing found says so.
+  await search().fill('zzqx');
+  await expect(results()).toContainText('Not found in the guide');
+});
+
+test('Ctrl+F in help finds words on the page; Enter steps through them, Esc clears then closes', async () => {
+  await helpButton().click();
+  await panel().getByRole('button', { name: 'Checklist' }).click();
+  await panel().getByRole('heading', { name: 'Event-day checklist' }).click();
+  await window.keyboard.press('ControlOrMeta+f');
+  await expect(search()).toBeFocused();
+
+  await window.keyboard.type('card');
+  const count = await highlighted();
+  expect(count).toBeGreaterThan(1);
+  await expect(onPage()).toHaveText(`${count} on this page`);
+  await window.keyboard.press('Enter');
+  await expect(onPage()).toHaveText(`1 of ${count}`);
+  await window.keyboard.press('Enter');
+  await expect(onPage()).toHaveText(`2 of ${count}`);
+  await window.keyboard.press('Shift+Enter');
+  await expect(onPage()).toHaveText(`1 of ${count}`);
+
+  // Clear in light and dark (WCAG 2.2 AA), with the results shown.
+  await search().fill('card');
+  for (const scheme of ['Light', 'Dark']) {
+    await window
+      .getByRole('radiogroup', { name: 'Colour scheme' })
+      .getByText(scheme, { exact: true })
+      .click();
+    const check = await new AxeBuilder({ page: window })
+      .setLegacyMode(true)
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(check.violations.map((v) => `${scheme}: ${v.id}: ${v.help}`)).toEqual([]);
+  }
+
+  // Esc clears the search first; the second closes help.
+  await search().press('Escape');
+  await expect(search()).toHaveValue('');
+  await expect.poll(highlighted).toBe(0);
+  await expect(panel()).toBeVisible();
+  await search().press('Escape');
+  await expect(panel()).toBeHidden();
+});

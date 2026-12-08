@@ -17,8 +17,10 @@ import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import { CONTENTS, GUIDE, guideImage } from './guide';
 import { useHelp } from './Help';
+import { HelpSearch, type HelpSearchHandle } from './HelpSearch';
 import { calloutOf, resolveLink, type Callout, type GuidePage } from './markdown';
 import { HELP_TOPICS } from './topics';
+import './help.css';
 import './print.css';
 
 /** Element ids in the panel are prefixed, so a heading never clashes with the app's own ids. */
@@ -33,6 +35,7 @@ export function HelpPanel() {
   const help = useHelp();
   const topic = help.history.at(-1);
   const scroller = useRef<HTMLDivElement>(null);
+  const search = useRef<HelpSearchHandle>(null);
   const page = topic ? (GUIDE.get(topic.page) ?? GUIDE.get(CONTENTS)) : undefined;
 
   // Show the topic's heading, or the top of the page.
@@ -63,9 +66,18 @@ export function HelpPanel() {
       role="region"
       aria-label={t('help.panel')}
       style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
-      // Esc closes help only from inside it: screens use Esc for their own Cancel.
+      // Esc closes help only from inside it: screens use Esc for their own Cancel. With a
+      // search typed, the first Esc clears it (#349).
       onKeyDown={(e) => {
-        if (e.key === 'Escape') help.close();
+        if (e.key === 'Escape') {
+          if (!search.current?.clear()) help.close();
+          e.preventDefault();
+        }
+        // Ctrl+F (Cmd+F on a Mac) searches the guide; Electron has no find of its own.
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          search.current?.focus();
+        }
       }}
     >
       <Group
@@ -121,6 +133,7 @@ export function HelpPanel() {
           </Button>
         </Group>
       </Group>
+      <HelpSearch ref={search} scroller={scroller} page={page.id} />
       <div
         ref={scroller}
         className="help-page"

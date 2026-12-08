@@ -5,7 +5,8 @@
  * changed. After a change, a backup is made at most every five minutes, and always as the event
  * closes. Each backup goes in the event's own `backups\` folder (the newest 20 automatic ones
  * kept; named ones never pruned), and is copied to a second place if the desk chose one: a USB
- * stick or another drive, so a dead laptop doesn't take the event with it.
+ * stick or another drive, so a dead laptop doesn't take the event with it. Card photos go to
+ * every copy off this laptop only if the desk turns that on.
  *
  * The second place belongs to this laptop, not the event, so it lives in the app's settings.
  *
@@ -35,6 +36,34 @@ interface Seen {
 
 let seen: Seen | null = null;
 let last: { at: string; file: string; secondCopy: boolean; problem?: string } | null = null;
+
+/** Each copy off this laptop, for the open event: when it last worked, or why it failed (#307). */
+interface CopyResult {
+  readonly folder: string;
+  readonly at?: string;
+  readonly problem?: string;
+}
+let secondCopy: CopyResult | null = null;
+let documentsCopy: CopyResult | null = null;
+
+/** The last time the open event was saved as one file, this session (#307). */
+let savedAsFile: { folder: string; file: string; at: string } | null = null;
+
+/** Note the event was saved as one file, for the card's "Last saved as a file" line. */
+export function noteSavedAsFile(folder: string, file: string): void {
+  savedAsFile = { folder, file, at: new Date().toISOString() };
+}
+
+/** The file the open event was last saved as, for Show in folder (#307). */
+export function lastSavedFile(folder: string): string | null {
+  return savedAsFile?.folder === folder ? savedAsFile.file : null;
+}
+
+function result(folder: string, at: string, problem: string | undefined, was: CopyResult | null) {
+  return problem === undefined
+    ? { folder, at }
+    : { folder, problem, ...(was?.folder === folder && was.at && { at: was.at }) };
+}
 
 const settingsFile = () => join(app.getPath('userData'), 'backup.json');
 
@@ -85,7 +114,10 @@ function copyToSecondPlace(store: EventStore, file: string): string | undefined 
     return t('errors.BACKUP_PLACE_MISSING', { place });
   }
   try {
-    copyBackup(join(place, BACKUPS_FOLDER), store.folder, file, { keep: KEEP });
+    copyBackup(join(place, BACKUPS_FOLDER), store.folder, file, {
+      keep: KEEP,
+      photos: settings().photos === true,
+    });
     return undefined;
   } catch (err) {
     return t('errors.BACKUP_COPY_FAILED', { place, problem: (err as Error).message });
@@ -110,8 +142,13 @@ export function backUp(store: EventStore, label = 'auto'): string {
   const secondProblem = copyToSecondPlace(store, file);
   const documentsProblem = copyToDocuments(store, file);
   const problem = secondProblem ?? documentsProblem;
+  const at = new Date().toISOString();
+  const second = secondPlace();
+  secondCopy = second ? result(store.folder, at, secondProblem, secondCopy) : null;
+  const documents = places().backupsCopyDir;
+  documentsCopy = documents ? result(store.folder, at, documentsProblem, documentsCopy) : null;
   last = {
-    at: new Date().toISOString(),
+    at,
     file,
     secondCopy: secondPlace() !== null && secondProblem === undefined,
     ...(problem !== undefined && { problem }),
@@ -170,10 +207,22 @@ export function backupStatus(store: EventStore): BackupStatus {
     ...(last && last.file.startsWith(store.folder) && { lastAt: last.at }),
     ...(place && { secondPlace: place, secondPlaceAvailable: existsSync(place) }),
     ...(last?.problem && last.file.startsWith(store.folder) && { problem: last.problem }),
+    ...copyStatus('second', secondCopy, store.folder),
+    ...copyStatus('documents', documentsCopy, store.folder),
+    ...(savedAsFile?.folder === store.folder && { savedAsFileAt: savedAsFile.at }),
+    ...((place || backupsCopyDir) && { documentsCopyPhotos: settings().photos === true }),
     ...(backupsCopyDir && {
       documentsCopy: backupsCopyDir,
-      documentsCopyPhotos: settings().photos === true,
       ...(documentsSyncedBy && { documentsCopySyncedBy: documentsSyncedBy }),
     }),
+  };
+}
+
+/** A copy's last time and problem, for the event that made it. */
+function copyStatus(which: 'second' | 'documents', copy: CopyResult | null, folder: string) {
+  if (copy?.folder !== folder) return {};
+  return {
+    ...(copy.at && { [`${which}LastAt`]: copy.at }),
+    ...(copy.problem && { [`${which}Problem`]: copy.problem }),
   };
 }

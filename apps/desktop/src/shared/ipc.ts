@@ -110,6 +110,7 @@ export const IPC = {
   restoreFromBackup: 'backup:restore',
   importResultsFile: 'events:import-results-file',
   saveForMove: 'event:save-for-move',
+  showSavedFile: 'event:show-saved-file',
   preEventCheck: 'check:pre-event',
   markFinal: 'results:mark-final',
   reopenResults: 'results:reopen',
@@ -288,8 +289,16 @@ export interface BackupStatus {
    */
   readonly documentsCopy?: string;
   readonly documentsCopySyncedBy?: SyncService;
-  /** The card photos are copied there too (off unless the desk turns it on). */
+  /** The card photos are copied to every copy off this laptop too (off unless turned on). */
   readonly documentsCopyPhotos?: boolean;
+  /** When a backup was last copied to the second place / Documents copy, this session (#307). */
+  readonly secondLastAt?: string;
+  readonly documentsLastAt?: string;
+  /** Why the last copy there failed. */
+  readonly secondProblem?: string;
+  readonly documentsProblem?: string;
+  /** When the event was last saved as one file, this session. */
+  readonly savedAsFileAt?: string;
 }
 
 /** The backup places Event setup can open: automatic backups, the second copy, Documents. */
@@ -1213,6 +1222,8 @@ export interface TscoreApi {
   saveForMove(): Promise<
     Outcome<{ readonly file: string; readonly bytes: number; readonly files: number } | null>
   >;
+  /** Show the file the event was last saved as, in its folder (#307). False if it's gone. */
+  showSavedFile(): Promise<boolean>;
   /** Check the event is ready for the first card. */
   preEventCheck(): Promise<Outcome<PreEventCheck>>;
   restoreFromBackup(): Promise<

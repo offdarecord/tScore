@@ -350,6 +350,7 @@ function registerIpc(): void {
   handle(IPC.saveForMove, (e) =>
     eventHandlers.saveForMove(BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.showSavedFile, () => eventHandlers.showSavedFile());
   handle(IPC.markFinal, () => eventHandlers.markFinal());
   handle(IPC.reopenResults, (_e, reason: string) => eventHandlers.reopenResults(reason));
   handle(IPC.setClassNote, (_e, className: string, change: ClassNoteUpdate) =>

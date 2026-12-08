@@ -93,6 +93,7 @@ const api: TscoreApi = {
   restoreFromBackup: call(IPC.restoreFromBackup),
   importResultsFile: call(IPC.importResultsFile),
   saveForMove: call(IPC.saveForMove),
+  showSavedFile: call(IPC.showSavedFile),
   preEventCheck: call(IPC.preEventCheck),
   markFinal: call(IPC.markFinal),
   reopenResults: call(IPC.reopenResults),

@@ -96,17 +96,17 @@ read against its own paper, and doubtful rows still go to the Review queue.
 
 Tried with real punched cards on a black mat, at the scan desk.
 
-| Camera                          | tScore | Result                                                                                                                                                                                                                                                                                                                                              | Settings needed             |
-| ------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Our first document camera       | 0.9.0  | **Reads.** The black column shows dark (about a quarter as bright as the paper).                                                                                                                                                                                                                                                                    | None                        |
-| Gawervan KB-700                 | 0.9.0  | **Doesn't read: no cards found.** It shows the black column as brown-grey (about 0.6 as bright as the paper) and adds a fine honeycomb texture. tScore can't find the column.                                                                                                                                                                       | None found yet              |
-| Document camera (USB 04fc:2680) | 0.9.3  | **Reads, after pressing the camera's own brightness − button.** It has two brightness controls that add together: its own buttons (tScore and Windows can't see or set these), and Windows' Brightness slider, which tScore sets. Camera setup kept Windows' brightness at the bottom of its range, so only the buttons could turn it down further. | Its own brightness − button |
-| Gawervan KB-700                 | 0.9.1  | **Should read; not yet tried with real cards.** tScore 0.9.1 judges the column against the card's own paper. On the test bench, drawn cards with the KB-700's grey column and honeycomb all read, none wrong.                                                                                                                                       | Not known yet               |
+| Camera          | tScore | Result                                                                                                                                                                                                                                                                                                                                              | Settings needed             |
+| --------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| INSWAN INS-1    | 0.9.0  | **Reads.** The black column shows dark (about a quarter as bright as the paper).                                                                                                                                                                                                                                                                    | None                        |
+| Gawervan KB-700 | 0.9.0  | **Doesn't read: no cards found.** It shows the black column as brown-grey (about 0.6 as bright as the paper) and adds a fine honeycomb texture. tScore can't find the column.                                                                                                                                                                       | None found yet              |
+| Gawervan KB-700 | 0.9.3  | **Reads.** Tried with real punched cards.                                                                                                                                                                                                                                                                                                           | None                        |
+| INSWAN INS-1    | 0.9.3  | **Reads, after pressing the camera's own brightness − button.** It has two brightness controls that add together: its own buttons (tScore and Windows can't see or set these), and Windows' Brightness slider, which tScore sets. Camera setup kept Windows' brightness at the bottom of its range, so only the buttons could turn it down further. | Its own brightness − button |
 
 A camera that doesn't read never gives wrong scores: cards stay unread, and you type them in on
 **Manual entry**. From tScore 0.9.1 the reader judges the column against the card's own paper
-([#275](https://github.com/offdarecord/tScore/issues/275)), so cameras that show it grey, like
-the KB-700, should read.
+([#275](https://github.com/offdarecord/tScore/issues/275)), so cameras that show it grey read:
+the KB-700 reads with tScore 0.9.3.
 
 > [!TIP]
 > Tried another camera? Tell us how it went
@@ -147,7 +147,7 @@ tScore's test bench puts drawn cards through the things cameras do to their pict
   safer: Full HD (1920 × 1080) or better, with the card filling a good part of the view.
 - **Picture settings you can change** in Windows (Settings, Bluetooth & devices, Cameras):
   contrast, sharpness and brightness. On the bench, strong sharpening sends a third of rows to
-  review. Whether raising the contrast lets a camera like the KB-700 read isn't tested yet.
+  review.
 - **Little or no "HDR" or "WDR"** processing, or a way to turn it off: it lightens dark areas,
   including the column.
 - **A diffused light:** a built-in light that spreads its light, not a bare bright spot over

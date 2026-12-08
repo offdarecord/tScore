@@ -106,8 +106,11 @@ describe('card types at the scan desk', () => {
       types,
     );
     if (!a.ok || !b.ok) throw new Error('not read');
-    expect(verdict(a.reading.card, id, [rider], [], a.reading.type.profile).kind).toBe('save');
-    expect(verdict(b.reading.card, id, [rider], [], b.reading.type.profile)).toMatchObject({
+    // With automatic saving on (#314).
+    expect(verdict(a.reading.card, id, [rider], [], a.reading.type.profile, true).kind).toBe(
+      'save',
+    );
+    expect(verdict(b.reading.card, id, [rider], [], b.reading.type.profile, true)).toMatchObject({
       kind: 'review',
       confirm: true,
     });

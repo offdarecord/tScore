@@ -885,12 +885,15 @@ export function CameraSetupStatus({
     return (
       <Group gap="xs" data-testid="camera-setup-status">
         <Text size="sm">
+          {/* The blank card step passed with its settings: they're applied all the same (#323). */}
           {why
-            ? t('cameraSetup.desk.failedWhy', {
+            ? t(tuned ? 'cameraSetup.desk.failedTunedWhy' : 'cameraSetup.desk.failedWhy', {
                 date: dateWords(record.at),
                 why: t(`cameraSetup.desk.why.${why}`),
               })
-            : t('cameraSetup.desk.failed', { date: dateWords(record.at) })}
+            : t(tuned ? 'cameraSetup.desk.failedTuned' : 'cameraSetup.desk.failed', {
+                date: dateWords(record.at),
+              })}
         </Text>
         {onCheck && (
           <Button size="compact-sm" variant="default" onClick={onCheck}>

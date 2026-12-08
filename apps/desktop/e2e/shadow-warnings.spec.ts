@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, syntheticLitMat, type RgbaImage, type SyntheticCard } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // Shadows and the mat at the scan desk (#271): a shadow on a card read is said with the reading and
 // counted, and a picture that shows the table below the mat says which side. Invented riders
@@ -134,6 +134,7 @@ test('a card read with a shadow on it says so, and the stats count it', async ()
   await deskWithOneRider();
   // An evenly lit card first: saved, and nothing said about the light.
   await scanDesk(card(1, { width: 640, height: 900, columnWidth: 36 }));
+  await confirmReading(window);
   await expect(lastCard()).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 15_000 });
   await expect(lastCard()).not.toContainText(SHADOW);
   await expect(stats()).toContainText('Cards with a shadow on them0');
@@ -151,6 +152,7 @@ test('a card read with a shadow on it says so, and the stats count it', async ()
       shadow: { x: 0.5, y: 0.45, radius: 0.3, depth: 0.45 },
     }),
   );
+  await confirmReading(window);
   await expect(lastCard()).toContainText(/Last card saved: 7 · .+ · Lap 2/, { timeout: 15_000 });
   await expect(lastCard()).toContainText(SHADOW);
   await expect(stats()).toContainText('Cards with a shadow on them1');
@@ -181,6 +183,7 @@ test('a picture that shows the table below the mat says which side, but not whil
     timeout: 15_000,
   });
   await expect(side).toHaveCount(0);
+  await confirmReading(window);
   await expect(lastCard()).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 15_000 });
   await expect(side).toHaveCount(0);
 });

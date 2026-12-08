@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // Invented riders only. Practice cards stand in for the camera.
 
@@ -67,9 +67,10 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await expect(window.getByRole('listbox', { name: 'Matching riders' })).toHaveCount(0);
   await find.fill('');
 
-  // A clear card, with its label: saved by itself.
+  // A clear card, with its label: confirmed with Save this reading (#314).
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   const lastCard = window.getByRole('log', { name: 'Last card' });
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await expect(window.getByRole('status').first()).toHaveText('Lift the card off.');
   await window.getByRole('button', { name: 'Lift the card off' }).click();
@@ -203,6 +204,7 @@ test('a review-queue card can be discarded and scanned again (#228)', async () =
   // The desk takes lap 1 again as a new card.
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await nav().getByRole('button', { name: 'Review queue' }).click();
   await expect(window.getByText('Nothing to review.')).toBeVisible();
@@ -249,6 +251,7 @@ test('a card is saved once, even while the save is slow', async () => {
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   const lastCard = window.getByRole('log', { name: 'Last card' });
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 1 · .+ · Lap 1/, { timeout: 10_000 });
   await window.waitForTimeout(1_500);
   await expect(window.getByText(/already saved/i)).toHaveCount(0);
@@ -507,7 +510,8 @@ test('a card is read from the corners the desk marks, by mouse or keyboard', asy
   await move(c.bottomLeft.y - c.bottomRight.y, 'ArrowUp', 'ArrowDown');
   await window.keyboard.press('Enter');
 
-  // Read and saved as usual: the label says who it is.
+  // Read as usual, and confirmed (#314): the label says who it is.
+  await confirmReading(window);
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
     /Last card saved: 7 · .+ · Lap 1/,
     { timeout: 10_000 },

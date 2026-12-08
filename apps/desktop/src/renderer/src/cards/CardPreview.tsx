@@ -22,10 +22,20 @@ interface Props {
    * than a typing mistake (#238).
    */
   readonly undecided?: readonly boolean[];
+  /**
+   * Rows read as probable (#315): the likely score drawn in, in blue, to be checked against the
+   * card before it's saved.
+   */
+  readonly probable?: readonly boolean[];
 }
 
 /** An undecided row on a saved card (#238): amber, the same family as "already in". */
 const WAITING = { ring: '#e67700', bg: '#fff4e6' } as const;
+
+/** A probable row (#315): blue, so it stands out from clear (grey) and unclear (red) rows. */
+export const PROBABLE_COLOUR = { ring: '#1971c2', bg: '#e7f5ff' } as const;
+/** Text about probable rows, readable on the desk's panels in Light and Dark. */
+export const PROBABLE_TEXT = 'light-dark(#1864ab, #74c0fc)';
 
 const INK = '#111418';
 const ROW_H = 30;
@@ -154,17 +164,28 @@ export function CardPreview(props: Props) {
           const token = ridden ? tokens[i] : undefined;
           const value = ridden ? scores[i] : undefined;
           const waiting = ridden && props.undecided?.[i] === true;
+          const likely = ridden && props.probable?.[i] === true;
           const bad = token !== undefined && value === null && !waiting;
-          const ring = !ridden ? '#ced4da' : bad ? '#c92a2a' : waiting ? WAITING.ring : '#868e96';
+          const ring = !ridden
+            ? '#ced4da'
+            : bad
+              ? '#c92a2a'
+              : waiting
+                ? WAITING.ring
+                : likely
+                  ? PROBABLE_COLOUR.ring
+                  : '#868e96';
           const bg = !ridden
             ? '#e9ecef'
             : bad
               ? '#fdeaea'
               : waiting
                 ? WAITING.bg
-                : i === nextRow
-                  ? '#fff3bf'
-                  : 'transparent';
+                : likely
+                  ? PROBABLE_COLOUR.bg
+                  : i === nextRow
+                    ? '#fff3bf'
+                    : 'transparent';
           const holes = (vs: readonly number[]) =>
             vs.map((v) => (
               <span key={v} style={cell}>
@@ -237,6 +258,7 @@ export function CardPreview(props: Props) {
           const ridden = i < sections;
           const token = ridden ? tokens[i] : undefined;
           const waiting = ridden && props.undecided?.[i] === true;
+          const likely = ridden && props.probable?.[i] === true;
           const bad = token !== undefined && scores[i] === null && !waiting;
           const border = !ridden
             ? '#e9ecef'
@@ -244,11 +266,13 @@ export function CardPreview(props: Props) {
               ? '#c92a2a'
               : waiting
                 ? WAITING.ring
-                : token === undefined
-                  ? i === nextRow
-                    ? '#f08c00'
-                    : '#ced4da'
-                  : '#2f9e44';
+                : likely
+                  ? PROBABLE_COLOUR.ring
+                  : token === undefined
+                    ? i === nextRow
+                      ? '#f08c00'
+                      : '#ced4da'
+                    : '#2f9e44';
           return (
             <div key={i} style={{ height: ROW_H, boxSizing: 'border-box', padding: '2px 0' }}>
               <div
@@ -257,7 +281,15 @@ export function CardPreview(props: Props) {
                   boxSizing: 'border-box',
                   border: `2px solid ${border}`,
                   borderRadius: 6,
-                  background: !ridden ? '#f1f3f5' : bad ? '#fdeaea' : waiting ? WAITING.bg : '#fff',
+                  background: !ridden
+                    ? '#f1f3f5'
+                    : bad
+                      ? '#fdeaea'
+                      : waiting
+                        ? WAITING.bg
+                        : likely
+                          ? PROBABLE_COLOUR.bg
+                          : '#fff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',

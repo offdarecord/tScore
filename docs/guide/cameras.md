@@ -53,10 +53,13 @@ A shadow across the card fails the check if the reader can't read through a hard
 where it can, the check points the shadow out without failing, as even light is still safer. A measure within 15% of its limit still passes, marked **Passes, near the limit**.
 
 The result and the settings chosen are kept for that camera on that laptop (by its name and USB
-id). Once the camera passes, they are applied each time it is chosen, also after tScore
-restarts. A check that doesn't pass changes nothing: the camera is left on its own settings. The
-scan desk says under the camera whether it passed, and if not, which step failed, such as "the
-blank card was blurred", with **Check again** beside it. **Dismiss** hides that line for that
+id). Once the blank card step passes, the settings it chose are applied each time the camera is
+chosen, also after tScore restarts, even if the empty mat or test card step then fails: neither is
+about the picture's sharpness, contrast or colour. If the blank card step doesn't pass, nothing
+changes: the camera is left on its own settings. The scan desk says under the camera whether the
+check passed, and if not, which step failed, such as "the blank card was blurred", with **Check
+again** beside it. When the settings are applied but a later step failed, it says both, such as
+"Camera tuned on 8 Dec 2026; check not passed: the test card didn't read right". **Dismiss** hides that line for that
 camera on that laptop until it is checked again (the result stays in Camera setup's table), and
 **Not now** on the offer to check a camera is remembered the same way.
 

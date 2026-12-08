@@ -97,6 +97,41 @@ export const DISCARDED_REASON = 'DISCARDED';
  */
 export const MISSED_REASON = 'MISSED';
 
+/** How the scan desk found a scanned card's rider (#313). */
+export type RiderSource = 'qr' | 'printed-number' | 'typed';
+
+/**
+ * How a scanned card's rider was found (#313): its label's QR code, a rider suggested from the
+ * label's printed number and confirmed (#299), or typed by the desk.
+ */
+export interface RiderFound {
+  readonly by: RiderSource;
+  /** For printed-number: the rider number suggested. */
+  readonly suggested?: number;
+  /** For printed-number: the suggestion was taken as shown (false: the desk changed it). */
+  readonly accepted?: boolean;
+}
+
+const RIDER_SOURCES: readonly RiderSource[] = ['qr', 'printed-number', 'typed'];
+
+/** A card's rider source as kept in its audit detail. */
+function riderDetail(r: RiderFound): Record<string, unknown> {
+  return {
+    rider: r.by,
+    ...(r.by === 'printed-number' && r.suggested !== undefined && { suggested: r.suggested }),
+    ...(r.by === 'printed-number' && r.accepted !== undefined && { accepted: r.accepted }),
+  };
+}
+/** The reason kept with a score the desk confirmed from a probable reading (#315). */
+export const PROBABLE_REASON = 'PROBABLE';
+/**
+ * A score read from a half-moon punched over the card's edge and confirmed at the desk (#317): a
+ * probable reading of its own kind.
+ */
+export const EDGE_NOTCH_REASON = 'EDGE_NOTCH';
+/** Reasons a score was confirmed from a probable reading (#315, #317). */
+const PROBABLE_REASONS: readonly (string | null)[] = [PROBABLE_REASON, EDGE_NOTCH_REASON];
+
 /** The sections of a card scored as missed (#291), from its reasons. */
 function missedOf(reasons: readonly (string | null)[] | undefined): number[] {
   return (reasons ?? []).flatMap((r, i) => (r === MISSED_REASON ? [i + 1] : []));
@@ -124,6 +159,8 @@ export interface RecordCard {
   readonly receivedAt?: string;
   /** The scan desk saw a shadow on the card's paper (#271): counted in the desk's stats. */
   readonly shadow?: boolean;
+  /** How the scan desk found the card's rider (#313), kept in the audit detail. */
+  readonly rider?: RiderFound;
 }
 
 /** Replace a whole card's scores (an edit on Manual entry). Unchanged sections are left alone. */
@@ -157,6 +194,8 @@ export interface CardSummary {
   readonly asScanned?: true;
   /** For a lap the class no longer rides (the event was shortened, #164): kept, not counted. */
   readonly notCounted?: true;
+  /** How the scan desk found its rider, as last scanned (#313); none for older cards. */
+  readonly rider?: RiderFound;
 }
 
 /**
@@ -217,9 +256,39 @@ export interface ScanStats {
   readonly sectionsChanged: number;
   /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
   readonly shadowed: number;
+  /** How the desk found each scanned card's rider, as last scanned (#313). */
+  readonly riderFound: {
+    readonly qr: number;
+    readonly printedNumber: number;
+    /** Of the printed-number ones, suggestions the desk changed. */
+    readonly printedChanged: number;
+    readonly typed: number;
+    /** Cards scanned before this was kept. */
+    readonly notRecorded: number;
+  };
+  /** Sections saved from a probable reading a person confirmed at the desk (#315). */
+  readonly probable: number;
+  /** Of those, sections a person later changed (in Review or on Manual entry). */
+  readonly probableChanged: number;
 }
 
 /** A scanned card with sections still to decide (the review queue). */
+/**
+ * The scan desk's automatic saving for this event (#314): off unless the desk switches it on,
+ * then clear cards of a trusted card type save themselves after `delaySeconds`.
+ */
+export interface AutoSaving {
+  readonly on: boolean;
+  /** 0 to 10 seconds. */
+  readonly delaySeconds: number;
+}
+
+/** Automatic saving as a new event starts: off, with a 3 second delay once switched on. */
+export const AUTO_SAVING_OFF: AutoSaving = { on: false, delaySeconds: 3 };
+
+/** The longest delay the desk can set before a clear card saves itself (#314). */
+export const AUTO_SAVING_MAX_DELAY = 10;
+
 export interface ReviewCard {
   readonly number: number;
   readonly day: number;
@@ -230,6 +299,8 @@ export interface ReviewCard {
   readonly cardProfile: string | null;
   readonly receivedAt: string;
   readonly sections: readonly { readonly section: number; readonly reason: string | null }[];
+  /** How the scan desk found its rider (#313); none for older cards. */
+  readonly rider?: RiderFound;
 }
 
 /** A revision of the results marked final. */
@@ -932,6 +1003,7 @@ export class EventStore {
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
         ...(card.shadow === true && { shadow: true }),
         ...(missedOf(card.reasons).length > 0 && { missed: missedOf(card.reasons) }),
+        ...(card.rider && riderDetail(card.rider)),
       });
     });
     return cardId;
@@ -982,7 +1054,11 @@ export class EventStore {
       }
       c.sections.push({ section: r.section, reason: r.reason });
     }
-    return [...out.values()];
+    const found = this.#lastScans();
+    return [...out.values()].map((c) => {
+      const rider = found.get(`rider ${c.number} day ${c.day} lap ${c.lap}`)?.rider;
+      return rider ? { ...c, rider } : c;
+    });
   }
 
   /** Change one section's score. The old score is kept as history, never overwritten. */
@@ -1065,6 +1141,54 @@ export class EventStore {
     return changes.length;
   }
 
+  /** The scan desk's automatic saving for this event (#314); off for a new event. */
+  autoSaving(): AutoSaving {
+    const row = this.#db.prepare("SELECT value FROM meta WHERE key = 'scan.auto_saving'").get() as
+      { value: string } | undefined;
+    if (!row) return AUTO_SAVING_OFF;
+    try {
+      const v = JSON.parse(row.value) as Partial<AutoSaving>;
+      const delay = Number(v.delaySeconds);
+      return {
+        on: v.on === true,
+        delaySeconds:
+          Number.isInteger(delay) && delay >= 0 && delay <= AUTO_SAVING_MAX_DELAY
+            ? delay
+            : AUTO_SAVING_OFF.delaySeconds,
+      };
+    } catch {
+      return AUTO_SAVING_OFF;
+    }
+  }
+
+  /**
+   * Switch the scan desk's automatic saving on or off, or change its delay (#314). Kept with the
+   * event, and every change is in the audit log as `scan.auto_saving`.
+   */
+  setAutoSaving(v: AutoSaving): AutoSaving {
+    // Not held back by final results: how the desk saves doesn't change any score.
+    if (
+      typeof v?.on !== 'boolean' ||
+      !Number.isInteger(v.delaySeconds) ||
+      v.delaySeconds < 0 ||
+      v.delaySeconds > AUTO_SAVING_MAX_DELAY
+    ) {
+      throw new StoreError(
+        'STORE_BAD_AUTO_SAVING',
+        `Automatic saving needs on or off, and a delay of 0 to ${AUTO_SAVING_MAX_DELAY} seconds.`,
+        { key: 'errors.STORE_BAD_AUTO_SAVING', values: { max: AUTO_SAVING_MAX_DELAY } },
+      );
+    }
+    const next: AutoSaving = { on: v.on, delaySeconds: v.delaySeconds };
+    const was = this.autoSaving();
+    if (was.on === next.on && was.delaySeconds === next.delaySeconds) return was;
+    this.#tx(() => {
+      setMeta(this.#db, 'scan.auto_saving', JSON.stringify(next));
+      this.#audit('scan.auto_saving', null, { ...next, was });
+    });
+    return next;
+  }
+
   /** How the scan desk is doing for this event (#230): counts from the score versions. */
   scanStats(): ScanStats {
     const rows = this.#db
@@ -1098,6 +1222,8 @@ export class EventStore {
     let manual = 0;
     let sectionsRead = 0;
     let sectionsChanged = 0;
+    let probable = 0;
+    let probableChanged = 0;
     const reasons: Record<string, number> = {};
     for (const card of cards.values()) {
       const sections = [...card.values()];
@@ -1112,11 +1238,16 @@ export class EventStore {
         notRead++;
         continue;
       }
-      // A section scored as missed at the desk (#291) wasn't read: the reader found no punch.
-      const read = (f: (typeof rows)[number]) => f.value !== null && f.reason !== MISSED_REASON;
+      // A section scored as missed at the desk (#291) wasn't read: the reader found no punch. One
+      // confirmed from a probable reading (#315) wasn't read clearly: counted on its own.
+      const read = (f: (typeof rows)[number]) =>
+        f.value !== null && f.reason !== MISSED_REASON && !PROBABLE_REASONS.includes(f.reason);
       if (firsts.every(read)) unaided++;
       for (const { first, current } of sections) {
-        if (!read(first)) {
+        if (first.value !== null && PROBABLE_REASONS.includes(first.reason)) {
+          probable++;
+          if (current.value !== first.value) probableChanged++;
+        } else if (!read(first)) {
           const why = first.reason === MISSED_REASON ? 'NO_PUNCH' : (first.reason ?? 'OTHER');
           reasons[why] = (reasons[why] ?? 0) + 1;
         } else {
@@ -1125,16 +1256,18 @@ export class EventStore {
         }
       }
     }
-    // Cards the desk saw a shadow on (#271): as each card was last scanned, from the audit log.
-    const scans = this.#db
-      .prepare(
-        `SELECT subject, json_extract(detail_json, '$.shadow') AS shadow FROM audit_event
-          WHERE kind IN ('card.record', 'card.rescan') ORDER BY seq`,
-      )
-      .all() as { subject: string | null; shadow: number | null }[];
-    const lastScan = new Map<string, boolean>();
-    for (const r of scans) if (r.subject !== null) lastScan.set(r.subject, r.shadow === 1);
-    const shadowed = [...lastScan.values()].filter(Boolean).length;
+    // Cards the desk saw a shadow on (#271), and how it found their riders (#313): as each card
+    // was last scanned, from the audit log.
+    const lastScans = [...this.#lastScans().values()].filter((s) => s.source === 'scan');
+    const shadowed = lastScans.filter((s) => s.shadow).length;
+    const by = (source: RiderSource) => lastScans.filter((s) => s.rider?.by === source);
+    const riderFound = {
+      qr: by('qr').length,
+      printedNumber: by('printed-number').length,
+      printedChanged: by('printed-number').filter((s) => s.rider?.accepted === false).length,
+      typed: by('typed').length,
+      notRecorded: lastScans.filter((s) => !s.rider).length,
+    };
     return {
       cards: cards.size,
       scanned,
@@ -1145,7 +1278,57 @@ export class EventStore {
       sectionsRead,
       sectionsChanged,
       shadowed,
+      riderFound,
+      probable,
+      probableChanged,
     };
+  }
+
+  /**
+   * Each card's last record or rescan in the audit log, by its subject ("rider 7 day 1 lap 2"):
+   * how it was entered, whether the desk saw a shadow (#271), and how it found the rider (#313).
+   */
+  #lastScans(): Map<
+    string,
+    { readonly source: string | null; readonly shadow: boolean; readonly rider?: RiderFound }
+  > {
+    const rows = this.#db
+      .prepare(
+        `SELECT subject, json_extract(detail_json, '$.source') AS source,
+                json_extract(detail_json, '$.shadow') AS shadow,
+                json_extract(detail_json, '$.rider') AS rider,
+                json_extract(detail_json, '$.suggested') AS suggested,
+                json_extract(detail_json, '$.accepted') AS accepted
+           FROM audit_event WHERE kind IN ('card.record', 'card.rescan') ORDER BY seq`,
+      )
+      .all() as {
+      subject: string | null;
+      source: string | null;
+      shadow: number | null;
+      rider: string | null;
+      suggested: number | null;
+      accepted: number | null;
+    }[];
+    const out = new Map<
+      string,
+      { readonly source: string | null; readonly shadow: boolean; readonly rider?: RiderFound }
+    >();
+    for (const r of rows) {
+      if (r.subject === null) continue;
+      const by = RIDER_SOURCES.find((s) => s === r.rider);
+      out.set(r.subject, {
+        source: r.source,
+        shadow: r.shadow === 1,
+        ...(by && {
+          rider: {
+            by,
+            ...(r.suggested !== null && { suggested: r.suggested }),
+            ...(r.accepted !== null && { accepted: r.accepted === 1 }),
+          },
+        }),
+      });
+    }
+    return out;
   }
 
   /** Every card with its current scores, newest first, as the desk lists them. */
@@ -1213,19 +1396,26 @@ export class EventStore {
     };
     // A card discarded to be scanned again (#228) isn't in.
     const kept = [...byCard.values()].filter((c) => !c.discarded);
-    return kept.map(({ first, scores, edited, unread, asScanned }) => ({
-      ...(!counted(first.number, first.day, first.lap) && { notCounted: true as const }),
-      number: first.number,
-      day: first.day,
-      lap: first.lap,
-      scores,
-      receivedAt: first.received_at,
-      source: first.first_source,
-      edited,
-      ...(first.card_profile !== null && { cardProfile: first.card_profile }),
-      ...(unread && { unread: true as const }),
-      ...(asScanned && { asScanned: true as const }),
-    }));
+    const found = this.#lastScans();
+    const riderOf = (c: (typeof rows)[number]) =>
+      found.get(`rider ${c.number} day ${c.day} lap ${c.lap}`)?.rider;
+    return kept.map(({ first, scores, edited, unread, asScanned }) => {
+      const rider = first.first_source === 'scan' ? riderOf(first) : undefined;
+      return {
+        ...(rider && { rider }),
+        ...(!counted(first.number, first.day, first.lap) && { notCounted: true as const }),
+        number: first.number,
+        day: first.day,
+        lap: first.lap,
+        scores,
+        receivedAt: first.received_at,
+        source: first.first_source,
+        edited,
+        ...(first.card_profile !== null && { cardProfile: first.card_profile }),
+        ...(unread && { unread: true as const }),
+        ...(asScanned && { asScanned: true as const }),
+      };
+    });
   }
 
   /** Whether a card is in as one the scan desk couldn't read, with no score entered yet (#207). */
@@ -1413,6 +1603,7 @@ export class EventStore {
         ...(card.cardProfile !== undefined && { cardProfile: card.cardProfile }),
         ...(card.shadow === true && { shadow: true }),
         ...(missedOf(card.reasons).length > 0 && { missed: missedOf(card.reasons) }),
+        ...(card.rider && riderDetail(card.rider)),
       });
     });
   }

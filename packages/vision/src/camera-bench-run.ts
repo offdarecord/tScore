@@ -1,7 +1,8 @@
 /**
  * Run the camera-variety bench (#276) from the command line and write its report:
  *
- *     npm run bench:camera -- [--cards 12] [--out camera-bench] [--only <words in a setting's name>]
+ *     npm run bench:camera -- [--cards 12] [--labels 6] [--out camera-bench]
+ *       [--only <words in a setting's name>]
  *
  * Prints the markdown report, and writes camera-bench.md and camera-bench.json to `--out`.
  */
@@ -16,6 +17,7 @@ import {
   CAMERA_SETTINGS,
 } from './camera-bench.js';
 import { LIGHT_DRIFTS, lightDriftRun, lightDriftWords } from './light-drift.js';
+import { labelFrames, labelSetting, labelWords } from './label-bench.js';
 
 const args = process.argv.slice(2);
 const arg = (name: string) => {
@@ -47,15 +49,24 @@ const drifts = LIGHT_DRIFTS.filter((d) => !only || d.name.toLowerCase().includes
       return r;
     }),
 );
+// Labels through each setting: QR codes and printed numbers read (#299).
+const labelled = labelFrames(Number(arg('labels') ?? 6));
+const labels = settings.map((s) => {
+  const r = labelSetting(s, labelled);
+  console.error(`${s.name}, labels: QR ${r.qr}, printed ${r.printed}, ${r.printedWrong} wrong`);
+  return r;
+});
 const report = [
   benchReport(results),
   ...(drifts.length ? ['', ...lightDriftWords(drifts)] : []),
+  '',
+  ...labelWords(labels),
 ].join('\n');
 console.log(report);
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'camera-bench.md'), report + '\n');
 writeFileSync(
   join(out, 'camera-bench.json'),
-  JSON.stringify(benchJson(results, perDesign), null, 2) + '\n',
+  JSON.stringify({ ...benchJson(results, perDesign), labels }, null, 2) + '\n',
 );
 console.error(`Written to ${join(out, 'camera-bench.md')} and camera-bench.json`);

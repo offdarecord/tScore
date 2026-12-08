@@ -11,6 +11,7 @@ import {
   type LabelOffset,
   type LabelRequest,
   type SeriesChange,
+  type AutoSavingSetting,
   type CardKey,
   type DecideScores,
   type SaveScan,
@@ -287,6 +288,7 @@ function registerIpc(): void {
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));
   handle(IPC.discardCard, (_e, c: CardKey) => eventHandlers.discardCard(c));
   handle(IPC.undoScan, (_e, c: CardKey) => eventHandlers.undoScan(c));
+  handle(IPC.setAutoSaving, (_e, v: AutoSavingSetting) => eventHandlers.setAutoSaving(v));
   handle(IPC.addPenalty, (_e, penalty: Parameters<typeof eventHandlers.addPenalty>[0]) =>
     eventHandlers.addPenalty(penalty),
   );

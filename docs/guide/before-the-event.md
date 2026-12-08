@@ -15,8 +15,7 @@ event** on Home; change it later on **Event setup**.
 - **Club**, and the number of **Days**.
 - **Card types**: the scorecards observers may use at this event. A new event accepts every
   card type on this laptop: built into tScore, taught or imported (see
-  [Card types](card-types.md)). Untick any your observers won't use. Taught and imported types
-  are marked **You confirm every card, even clear ones**. If more than one is ticked, choose the **Default card
+  [Card types](card-types.md)). Untick any your observers won't use. If more than one is ticked, choose the **Default card
   type**: tScore uses it when a card fits two types equally, and Manual entry starts with it.
   Every type ticked must have a row for each section, so the card with the fewest rows limits
   **Sections per lap**.

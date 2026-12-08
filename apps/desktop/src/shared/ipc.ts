@@ -727,6 +727,8 @@ export interface CardRow {
   readonly edited: boolean;
   /** The card type it was read as, when scanned (#150). */
   readonly cardType?: string;
+  /** How the scan desk found its rider (#313), for a card it scanned. */
+  readonly rider?: ScanRider;
   /** A card the scan desk couldn't read (#207): in, with no score entered yet. */
   readonly unread?: true;
   /** Every score is as the scan desk last saved it, so its Undo may take it back (#292). */
@@ -755,6 +757,16 @@ export interface ScanStats {
   readonly sectionsChanged: number;
   /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
   readonly shadowed: number;
+  /** How the desk found scanned cards' riders (#313), as each was last scanned. */
+  readonly riderFound: {
+    readonly qr: number;
+    readonly printedNumber: number;
+    /** Of printedNumber, those where the desk changed the rider suggested. */
+    readonly printedChanged: number;
+    readonly typed: number;
+    /** Scanned before tScore kept this (0.9.4). */
+    readonly notRecorded: number;
+  };
   /** Sections saved from a probable reading a person confirmed at the desk (#315). */
   readonly probable: number;
   /** Of those, sections a person later changed (in Review or on Manual entry). */
@@ -838,6 +850,20 @@ export interface SaveScan {
   readonly view?: CardPhotoView;
   /** The desk saw a shadow on the card's paper (#271). */
   readonly shadow?: boolean;
+  /** How the card's rider was found (#313). */
+  readonly rider?: ScanRider;
+}
+
+/**
+ * How a scanned card's rider was found (#313): its label's QR code, a rider suggested from the
+ * label's printed number and confirmed (#299), or typed by the desk.
+ */
+export interface ScanRider {
+  readonly by: 'qr' | 'printed-number' | 'typed';
+  /** For printed-number: the rider number suggested. */
+  readonly suggested?: number;
+  /** For printed-number: the suggestion was taken as shown. */
+  readonly accepted?: boolean;
 }
 
 /**
@@ -890,6 +916,8 @@ export interface ReviewItem {
   readonly unread: boolean;
   /** Where the card lies in its photo (#227); null for a card scanned before 0.9.0. */
   readonly view: CardPhotoView | null;
+  /** How the scan desk found its rider (#313); not said for a card scanned before 0.9.4. */
+  readonly rider?: ScanRider;
 }
 
 /** One rider's card for one lap of one day. */

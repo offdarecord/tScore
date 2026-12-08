@@ -13,7 +13,7 @@ import type {
   ReadResult,
   RgbaImage,
 } from '@tscore/vision';
-import { MISSED_SCORE, type CardRow, type DeskRider } from '../../../shared/ipc';
+import { MISSED_SCORE, type CardRow, type DeskRider, type ScanRider } from '../../../shared/ipc';
 import { EDGE_NOTCH, PROBABLE } from '@tscore/vision';
 
 /**
@@ -307,6 +307,11 @@ export function nextLap(rider: DeskRider, day: number, cards: readonly CardRow[]
 export function fromLabel(label: LabelId | null, eventCode: string): Identity | null {
   if (!label || label.event !== eventCode) return null;
   return { number: label.number, day: label.day, lap: label.lap, from: 'label' };
+}
+
+/** How the desk found a card's rider (#313), as it keeps it with the card. */
+export function riderFound(id: Identity): ScanRider {
+  return { by: id.from === 'label' ? 'qr' : 'typed' };
 }
 
 export type Verdict =

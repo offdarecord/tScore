@@ -190,8 +190,13 @@ under the real camera.
 At the top right of the desk, **Sound** turns the desk's beep on or off (the screen still says
 what happened), and **Show stats** shows how the desk is doing for this event: cards scanned,
 how many were read without help, the share from the scan desk and from Manual entry, why
-sections went to review, how many readings a person changed, and how many cards had a shadow on
-them. Both are remembered on this laptop.
+sections went to review, how many readings a person changed, how many cards had a shadow on
+them, and how each card's rider was found: from the label's QR code, from the printed number on
+the label (confirmed at the desk), or typed. Both are remembered on this laptop.
+
+Each scanned card keeps how its rider was found, so you can check it later: the Review queue and
+the cards list on Manual entry say **Rider from the QR code**, **Rider from the printed number
+(confirmed)** or **Rider typed**. Cards scanned before tScore 0.9.4 don't say.
 
 The top of the desk keeps to what you use on every card: the camera view, and beside it the rider
 box, the reading and its buttons. **Last card saved**, with **Undo** and the Review queue count, is

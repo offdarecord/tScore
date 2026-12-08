@@ -692,6 +692,12 @@
       "gone": "The desk's camera isn't plugged in. Plug it back in, or choose another camera.",
       "choose": "Choose the document camera to start scanning."
     },
+    "riderBy": {
+      "qr": "Rider from the QR code",
+      "printed": "Rider from the printed number (confirmed)",
+      "printedChanged": "Rider typed (the printed number suggested {{suggested}})",
+      "typed": "Rider typed"
+    },
     "stats": {
       "title": "Scan desk stats for this event",
       "scanned": "Cards scanned",
@@ -711,7 +717,13 @@
       "probable": "Probable readings",
       "probableValue": "{{count}}, changed by a person {{changed}}",
       "notRead": "Cards not read at all",
-      "shadowed": "Cards with a shadow on them"
+      "shadowed": "Cards with a shadow on them",
+      "riderFound": "Rider found by",
+      "riderQr": "QR code {{count}} ({{share}})",
+      "riderPrinted": "printed number {{count}} ({{share}})",
+      "riderPrintedChanged": "printed number {{count}} ({{share}}, {{changed}} changed)",
+      "riderTyped": "typed {{count}} ({{share}})",
+      "riderNotRecorded": "not recorded {{count}}"
     },
     "autoSaving": {
       "title": "Automatic saving",

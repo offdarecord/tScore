@@ -74,6 +74,7 @@ import {
   nextLap,
   NOT_FOUND_SAYS,
   notReadSays,
+  riderFound,
   SettleWatch,
   StatusHold,
   SteadyGate,
@@ -515,6 +516,7 @@ export function ScanDesk({
           cardType: s.type.profile.id,
           ...(s.view && { view: s.view }),
           ...(s.shadow && { shadow: true }),
+          rider: riderFound(s.id),
         });
       } finally {
         saving.current = false;
@@ -591,6 +593,7 @@ export function ScanDesk({
           confidence: Array.from({ length: sections }, () => null),
           reasons: Array.from({ length: sections }, () => UNREAD_REASON),
           image: jpeg,
+          rider: riderFound(id),
         });
       } finally {
         saving.current = false;

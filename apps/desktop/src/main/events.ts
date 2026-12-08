@@ -64,6 +64,7 @@ import type {
   DecideScores,
   ReviewItem,
   SaveScan,
+  ScanRider,
   DeskRider,
   EntryListFile,
   BackupFolder,
@@ -126,6 +127,19 @@ const PENALTY_REASONS: readonly PenaltyReason[] = [
 ];
 
 const isWhole = (n: unknown, min = 1): n is number => Number.isInteger(n) && (n as number) >= min;
+
+/** How a scanned card's rider was found (#313), as the desk sent it; anything else: not said. */
+function scanRiderOf(v: unknown): ScanRider | undefined {
+  if (typeof v !== 'object' || v === null) return undefined;
+  const r = v as Record<string, unknown>;
+  if (r['by'] === 'qr' || r['by'] === 'typed') return { by: r['by'] };
+  if (r['by'] !== 'printed-number') return undefined;
+  return {
+    by: 'printed-number',
+    ...(isWhole(r['suggested']) && { suggested: r['suggested'] }),
+    ...(typeof r['accepted'] === 'boolean' && { accepted: r['accepted'] }),
+  };
+}
 
 /**
  * The card types an event accepts (#150), the default first, as this laptop knows them. A type
@@ -256,6 +270,7 @@ function reviewItems(store: EventStore): ReviewItem[] {
       scoreValues: type?.scoreValues ?? values,
       unread: c.sections.every((s) => s.reason === UNREAD_REASON),
       view: photoViewFor(store.folder, c.imagePath),
+      ...(c.rider && { rider: c.rider }),
     };
   });
 }
@@ -1068,6 +1083,7 @@ export const eventHandlers = {
         acceptedCardTypes(store.setup.event).includes(scan.cardType)
           ? scan.cardType
           : undefined;
+      const rider = scanRiderOf(scan.rider);
       const stampNow = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
       const name = `${scan.number}-${scan.day}-${scan.lap}-${stampNow}.jpg`;
       const imagePath = `cards/${name}`;
@@ -1088,6 +1104,7 @@ export const eventHandlers = {
         imagePath,
         ...(cardType !== undefined && { cardProfile: cardType }),
         ...(scan.shadow === true && { shadow: true }),
+        ...(rider && { rider }),
       });
       const undecided = scan.scores.filter((s) => s === null).length;
       const unread =
@@ -1101,6 +1118,9 @@ export const eventHandlers = {
         ...(rescan && { replaced: 'unread' }),
         ...(scan.shadow === true && { shadow: true }),
         ...(missed.length > 0 && { missed }),
+        ...(rider && { rider: rider.by }),
+        ...(rider?.suggested !== undefined && { suggested: rider.suggested }),
+        ...(rider?.accepted !== undefined && { accepted: rider.accepted }),
         ...(probable.length > 0 && { probable }),
         ...(edgeNotch.length > 0 && { edgeNotch }),
       });

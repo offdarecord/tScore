@@ -370,6 +370,7 @@ describe('cards and scores', () => {
       sectionsRead: 6,
       sectionsChanged: 1,
       shadowed: 1,
+      riderFound: { qr: 0, printedNumber: 0, printedChanged: 0, typed: 0, notRecorded: 3 },
       probable: 0,
       probableChanged: 0,
     });
@@ -426,6 +427,75 @@ describe('cards and scores', () => {
       probableChanged: 0,
       reasons: {},
     });
+  });
+
+  it('keeps how the scan desk found the rider of each card (#313), and counts them', () => {
+    const store = withRider();
+    for (const n of [2, 3, 4, 5]) store.addEntry(rider(n));
+    const scan = { day: 1, lap: 1, scores: [0, 1, 0, 0], source: 'scan' as const };
+    store.recordCard({ ...scan, number: 1, rider: { by: 'qr' } });
+    store.recordCard({ ...scan, number: 2, rider: { by: 'qr' } });
+    store.recordCard({
+      ...scan,
+      number: 3,
+      rider: { by: 'printed-number', suggested: 3, accepted: true },
+    });
+    store.recordCard({
+      ...scan,
+      number: 4,
+      rider: { by: 'printed-number', suggested: 41, accepted: false },
+    });
+    store.recordCard({ ...scan, number: 5, rider: { by: 'typed' } });
+    expect(store.scanStats().riderFound).toEqual({
+      qr: 2,
+      printedNumber: 2,
+      printedChanged: 1,
+      typed: 1,
+      notRecorded: 0,
+    });
+    // In the audit log with the card, and on the card log.
+    expect(store.auditLog().at(-2)?.detail).toMatchObject({
+      rider: 'printed-number',
+      suggested: 41,
+      accepted: false,
+    });
+    expect(store.auditLog().at(-1)?.detail).toMatchObject({ rider: 'typed' });
+    expect(
+      store
+        .cardLog()
+        .toSorted((a, b) => a.number - b.number)
+        .map((c) => c.rider),
+    ).toEqual([
+      { by: 'qr' },
+      { by: 'qr' },
+      { by: 'printed-number', suggested: 3, accepted: true },
+      { by: 'printed-number', suggested: 41, accepted: false },
+      { by: 'typed' },
+    ]);
+  });
+
+  it('counts a card scanned again by how its rider was found the last time (#313)', () => {
+    const store = withRider();
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [null, null, null, null],
+      source: 'scan',
+      reasons: Array(4).fill(UNREAD_REASON),
+      rider: { by: 'typed' },
+    });
+    expect(store.reviewCards()[0]?.rider).toEqual({ by: 'typed' });
+    store.rescanCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, 1, 0, 0],
+      source: 'scan',
+      rider: { by: 'qr' },
+    });
+    expect(store.scanStats().riderFound).toMatchObject({ qr: 1, typed: 0 });
+    expect(store.cardLog()[0]?.rider).toEqual({ by: 'qr' });
   });
 
   it('records sections the desk scored as missed (#291), and counts them as not read', () => {

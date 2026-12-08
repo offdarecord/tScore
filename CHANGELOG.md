@@ -3,28 +3,24 @@
 ## [0.9.4](https://github.com/offdarecord/tScore/compare/v0.9.3...v0.9.4) (2026-12-08)
 
 
+### Changed
+
+* **Every card is now confirmed before it's saved.** The scan desk shows what it read and waits for you to press **Save this reading** (or Enter). To have clear cards save themselves after a short countdown, turn on **Save clear cards automatically** under **Automatic saving** on the scan desk; the setting is kept with the event ([#320](https://github.com/offdarecord/tScore/issues/320))
+
 ### Added
 
-* adjust the camera for the light between cards ([#331](https://github.com/offdarecord/tScore/issues/331)) ([95c6833](https://github.com/offdarecord/tScore/commit/95c68331a1f39c1452b76ccc5cb5d932184b9088))
-* confirm every card by default; automatic saving becomes a scan desk switch with a delay ([#320](https://github.com/offdarecord/tScore/issues/320)) ([c1a0278](https://github.com/offdarecord/tScore/commit/c1a027819d4cfa8ff4bc3c4f437c51072c32ae4e))
-* keep how the scan desk found each card's rider ([#313](https://github.com/offdarecord/tScore/issues/313)) ([#322](https://github.com/offdarecord/tScore/issues/322)) ([abba4e6](https://github.com/offdarecord/tScore/commit/abba4e66c1f1c7e104ae67ebf985bafa3291fd81))
-* keep the blank-card tune when only the test card fails ([#329](https://github.com/offdarecord/tScore/issues/329)) ([0cd1909](https://github.com/offdarecord/tScore/commit/0cd19095bfb18da210215383d21bc003b42a5b4f))
-* offer a probable reading for an off-centre hole, for a person to confirm ([#315](https://github.com/offdarecord/tScore/issues/315)) ([#321](https://github.com/offdarecord/tScore/issues/321)) ([efe50fa](https://github.com/offdarecord/tScore/commit/efe50fa0994e049f28cfa5ba793c467e37d5f87a))
-* read a half-moon punched over the card edge as a probable 0 or 5 ([#327](https://github.com/offdarecord/tScore/issues/327)) ([b18e076](https://github.com/offdarecord/tScore/commit/b18e076c45211c6449a7d9d90cada69d78537f81))
-* suggest the rider from the label's printed number when its QR code doesn't read ([#335](https://github.com/offdarecord/tScore/issues/335)) ([85d6df7](https://github.com/offdarecord/tScore/commit/85d6df794688d2de5a37eba22f88ed331ecb90a0))
-
+* When a hole is punched off-centre, or half over the card's edge, the desk offers its best guess (for example "probably 0") for you to confirm, instead of giving up on the row ([#321](https://github.com/offdarecord/tScore/issues/321), [#327](https://github.com/offdarecord/tScore/issues/327))
+* When a label's QR code won't read, the desk reads the rider number printed on the label and suggests that rider for you to confirm ([#335](https://github.com/offdarecord/tScore/issues/335))
+* Each saved card records how its rider was found: QR code, printed number or typed in ([#322](https://github.com/offdarecord/tScore/issues/322))
+* The desk adjusts the camera's brightness between cards as the light changes through the day, and says when it has. If the camera can't go any further, it asks you to press the camera's own brightness button ([#331](https://github.com/offdarecord/tScore/issues/331))
+* Camera setup keeps the blank-card tuning when only the printed test card fails, so you don't have to start again ([#329](https://github.com/offdarecord/tScore/issues/329))
 
 ### Fixed
 
-* a camera colour cast no longer fails the mat, and tuning keeps automatic settings ([#333](https://github.com/offdarecord/tScore/issues/333)) ([d037802](https://github.com/offdarecord/tScore/commit/d037802bc9ec542a26751ea802348d7521b617e3))
-* find the desk's camera by its USB id and name when its id changes ([#334](https://github.com/offdarecord/tScore/issues/334)) ([53dcfd4](https://github.com/offdarecord/tScore/commit/53dcfd4e2743deefe4af4f03ef9cd584c4cd5baf))
-* keep the scan desk still on an empty light mat ([#332](https://github.com/offdarecord/tScore/issues/332)) ([3cf4b23](https://github.com/offdarecord/tScore/commit/3cf4b23bfd779d2557b2760c896f108f9a1d5c20))
-* put the scan desk's last card below the card image and reading ([#319](https://github.com/offdarecord/tScore/issues/319)) ([478059b](https://github.com/offdarecord/tScore/commit/478059b3ae284da53b4b800343de0412ab41559b))
-
-
-### Tests
-
-* give the store's file tests time on a busy CI runner, and release as 0.9.4 ([#337](https://github.com/offdarecord/tScore/issues/337)) ([c11c7a7](https://github.com/offdarecord/tScore/commit/c11c7a78ed9fb8bfc7d67aaaff6dd7659da8ae68))
+* The scan desk no longer jumps about or says "card cut off" on an empty light mat with a shadow across it ([#332](https://github.com/offdarecord/tScore/issues/332))
+* A camera with a colour tint no longer fails the mat check, and tuning leaves the camera's automatic settings on ([#333](https://github.com/offdarecord/tScore/issues/333))
+* The desk finds its camera again after Windows gives it a new id, for example when it's plugged into a different USB port ([#334](https://github.com/offdarecord/tScore/issues/334))
+* The last saved card now sits below the card picture and reading, so the card in front of you stays at the top ([#319](https://github.com/offdarecord/tScore/issues/319))
 
 ## [0.9.3](https://github.com/offdarecord/tScore/compare/v0.9.2...v0.9.3) (2026-12-07)
 

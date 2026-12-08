@@ -12,14 +12,14 @@ describe('built-in blank cards (#241)', () => {
     expect(builtInBlankUrl(undefined)).toBeUndefined();
   });
 
-  it('reads a built-in type against its blank card when it has one, and stays assisted', () => {
+  it('reads a built-in type against its blank card when it has one, keeping its trust (#338)', () => {
     const tas = cardProfile('tas-15') as CardProfile;
     const { frame, corners } = practiceCard(0);
     const blank = straightenCard(frame, corners, tas.card);
     const withBlank = deskReader(tas, true, blank);
     const without = deskReader(tas, true, null);
     if (!withBlank || !without) throw new Error('no reader');
-    expect(withBlank.profile.trust).toBe('assisted');
+    expect(withBlank.profile.trust).toBe(tas.trust);
     expect(without.reference).toEqual(paperReference(without.reader));
     expect(withBlank.reference.levels).not.toEqual(without.reference.levels);
     // The regional card still reads against its drawn blank.

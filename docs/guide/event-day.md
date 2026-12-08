@@ -40,6 +40,11 @@ saved**). Holes in the shadow can read less surely, so even out the light before
    cells, still need a look. A card with a probable section never saves by itself, and the grey
    box says **S2 probable, confirmed** once it's saved. **Show stats** counts probable readings,
    and how many a person changed later.
+   **A 0 or a 5 punched over the card's edge** (a half-moon bitten out of the left edge for 0,
+   or the right edge for 5) is offered the same way, as a probable score, and the reading also
+   says **Read from a half-moon on the card's edge: section 2**. It's offered only when it's the
+   row's only mark. A torn, chewed or folded edge is never read as a score: its rows go to the
+   Review queue as **Card edge damaged**.
    **A card whose only unread sections have no punch at all** (usually a missed section) also
    offers **Score sections 6 and 7 as missed: 5**, in amber, or press **5**. The empty sections
    show **5?** in amber until you choose. tScore never scores a miss by itself: choosing it saves

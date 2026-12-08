@@ -121,6 +121,10 @@ export function ReadingBox({
   // Read as probable (#315): the likely score, in blue, for a person to check against the card.
   const probable = shown.verdict.kind === 'review' ? shown.verdict.probable : [];
   const isProbable = (section: number) => probable.includes(section);
+  // Of those, read from a half-moon punched over the card's edge (#317).
+  const fromEdge = shown.card.rows
+    .filter((r) => r.edge && isProbable(r.section))
+    .map((r) => r.section);
   const scoreValues =
     desk?.cardTypes.find((c) => c.id === shown.type.profile.id)?.scoreValues ??
     desk?.scoreValues ??
@@ -212,7 +216,7 @@ export function ReadingBox({
                   isMissed(r.section)
                     ? t('scan.missedRow')
                     : isProbable(r.section)
-                      ? t('scan.probableRow')
+                      ? t(r.edge ? 'scan.edgeNotchRow' : 'scan.probableRow')
                       : (r.flag ?? '')
                 }
               >
@@ -274,6 +278,11 @@ export function ReadingBox({
       {probable.length > 0 && (
         <Text mt="sm" fw={700} c={PROBABLE_TEXT}>
           {t('scan.probableLine', { count: probable.length, sections: sectionList(probable) })}
+        </Text>
+      )}
+      {fromEdge.length > 0 && (
+        <Text c={PROBABLE_TEXT}>
+          {t('scan.edgeNotchLine', { count: fromEdge.length, sections: sectionList(fromEdge) })}
         </Text>
       )}
       {shown.verdict.kind === 'review' && shown.verdict.extraRows.length > 0 && (

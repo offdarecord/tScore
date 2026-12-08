@@ -596,6 +596,23 @@ describe('probable readings (#315)', () => {
     expect(missedSections(v)).toEqual([]);
   });
 
+  it('keeps a score read from a half-moon over the card edge with its own reason (#317)', () => {
+    const v = verdict(
+      withProbable([2], (r) => ({
+        ...r,
+        rows: r.rows.map((x) => (x.section === 2 ? { ...x, value: 0, edge: 'left' as const } : x)),
+      })),
+      id,
+      [rider],
+      [],
+      REGIONAL,
+    );
+    expect(v).toMatchObject({ kind: 'review', confirm: true, probable: [2] });
+    if (v.kind !== 'review') throw new Error(v.kind);
+    expect(v.scores[1]).toBe(0);
+    expect(v.reasons[1]).toBe('EDGE_NOTCH');
+  });
+
   it('never saves a card with a probable row by itself, even on a trusted card type', () => {
     expect(verdict(withProbable([3]), id, [rider], [], REGIONAL).kind).toBe('review');
   });

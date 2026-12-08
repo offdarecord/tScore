@@ -9,7 +9,7 @@ function percent(part: number, whole: number): string {
 }
 
 /** The reader's reasons, in the order they're listed (#230). */
-const REASONS = ['LOW_CONF', 'MULTI_PUNCH', 'NO_PUNCH'] as const;
+const REASONS = ['LOW_CONF', 'MULTI_PUNCH', 'NO_PUNCH', 'EDGE_DAMAGED'] as const;
 
 /**
  * How the scan desk is doing for this event (#230): counts only, no riders. Read again whenever

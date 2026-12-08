@@ -408,6 +408,26 @@ describe('cards and scores', () => {
     });
   });
 
+  it('counts a score read from a half-moon over the card edge (#317) as probable', () => {
+    const store = withRider();
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, 1, 5, 0],
+      source: 'scan',
+      reasons: ['EDGE_NOTCH', null, 'EDGE_NOTCH', null],
+    });
+    expect(store.scoreHistory(1, 1, 1, 1)).toMatchObject([{ value: 0, reason: 'EDGE_NOTCH' }]);
+    expect(store.scanStats()).toMatchObject({
+      unaided: 0,
+      sectionsRead: 2,
+      probable: 2,
+      probableChanged: 0,
+      reasons: {},
+    });
+  });
+
   it('records sections the desk scored as missed (#291), and counts them as not read', () => {
     const store = withRider();
     store.addEntry(rider(2));

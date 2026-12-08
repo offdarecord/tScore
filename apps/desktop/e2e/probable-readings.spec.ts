@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
-import { syntheticCard, type RgbaImage, type SyntheticCard } from '@tscore/vision';
+import { REGIONAL_16, syntheticCard, type RgbaImage, type SyntheticCard } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
 import { launchApp, type Launched } from './app';
 
@@ -167,4 +167,48 @@ test('a hole punched off-centre is offered as a probable score, highlighted, and
       timeout: 10_000,
     })
     .toMatch(/card scanned \{[^}]*probable\W+2/);
+});
+
+test('a half-moon punched over the card edge is offered as a probable 0, and saved with Enter (#317)', async () => {
+  await deskWithOneRider();
+  // Section 2's 0 punched over the card's left edge: a half-moon, three-quarters off the card.
+  const { rows, pitch } = REGIONAL_16;
+  await scanDesk(
+    card(1, {
+      width: 640,
+      height: 900,
+      columnWidth: 36,
+      punches: Array.from({ length: sections }, (_, i) =>
+        i === 1 ? [] : [[0, 1, 2, 3, 5][i % 5] ?? 0],
+      ),
+      edgeCuts: [{ kind: 'half-moon', side: 'left', u: (rows - 2 + 0.5) * pitch, depth: 0.12 }],
+    }),
+  );
+  await expect(window.getByRole('status').first()).toHaveText(
+    'Check section 2 against the card: its score is probable, not clear. Press Enter to save it, or Esc to read it again.',
+    { timeout: 15_000 },
+  );
+  const read = window.getByRole('region', { name: 'Card read' });
+  // The 0 is filled in and highlighted, and the desk says where it came from.
+  await expect(
+    read.locator(
+      `span[title="Probable: read from a half-moon punched over the card's edge. Check it against the card."]`,
+    ),
+  ).toHaveText('0');
+  await expect(
+    read.getByText("Read from a half-moon on the card's edge: section 2."),
+  ).toBeVisible();
+  await window.screenshot({ path: test.info().outputPath('edge-notch.png') });
+  await accessible('Scan desk: a half-moon on the edge');
+  await expect(lastCard()).toHaveCount(0);
+  await window.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await window.keyboard.press('Enter');
+  await expect(lastCard()).toContainText(/Last card saved: 7 · .+ · Lap 1/);
+  await expect(lastCard()).toContainText('S2 probable, confirmed');
+  await expect(stats()).toContainText('Probable readings1, changed by a person 0');
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
+      timeout: 10_000,
+    })
+    .toMatch(/card scanned \{[^}]*edgeNotch\W+2/);
 });

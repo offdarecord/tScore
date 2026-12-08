@@ -14,7 +14,7 @@ import type {
   RgbaImage,
 } from '@tscore/vision';
 import { MISSED_SCORE, type CardRow, type DeskRider } from '../../../shared/ipc';
-import { PROBABLE } from '@tscore/vision';
+import { EDGE_NOTCH, PROBABLE } from '@tscore/vision';
 
 /**
  * The card lying still this many frames running (about 0.75 s) before its readings are combined
@@ -405,7 +405,13 @@ export function verdict(
   const kept = (r: (typeof active)[number]) =>
     confirmable && isProbable(r) ? r.value : r.flag ? null : r.value;
   const why = (r: (typeof active)[number]) =>
-    isProbable(r) ? (confirmable ? PROBABLE : 'LOW_CONF') : (r.flag ?? null);
+    isProbable(r)
+      ? confirmable
+        ? r.edge
+          ? EDGE_NOTCH
+          : PROBABLE
+        : 'LOW_CONF'
+      : (r.flag ?? null);
   // A card read with another row count than its profile's (#186) is always confirmed.
   const sameRows = profile.rows === undefined || card.rows.length === profile.rows;
   if (clear && extraRows.length === 0 && sameRows && canAutoAccept(profile)) {

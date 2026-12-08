@@ -64,7 +64,8 @@ So tScore keeps live events out of synced folders:
 ## Restore an event from a backup
 
 Use this if the event file is damaged, the laptop has died, or you need to go back to an
-earlier point.
+earlier point. (Not sure whether to open, restore or import? See
+[Open, restore or import?](getting-started.md#open-restore-or-import).)
 
 1. On Home, choose **Restore from backup…**.
 2. Pick a backup: from the event's `backups` folder, or from the USB stick. Backups are named by

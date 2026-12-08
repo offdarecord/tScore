@@ -115,7 +115,8 @@ If a mistake turns up after results are final:
 A past event's results, saved in the
 [Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (a `.json` file
 whose protocol is `trials-result/0.1`), can become a tScore event, so its results can be kept,
-checked and printed the tScore way.
+checked and printed the tScore way. (Not sure whether to open, restore or import? See
+[Open, restore or import?](getting-started.md#open-restore-or-import).)
 
 1. On the start screen, choose **Import a results file…** and pick the file.
 2. tScore makes a new event from it: its days, classes, laps and sections, riders, every

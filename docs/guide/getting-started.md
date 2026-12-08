@@ -156,10 +156,22 @@ kinds of file:
   [On the series keeper's laptop](series-across-clubs.md#on-the-series-keepers-laptop)).
 
 A `.tscore` file always opens as a separate copy: it never joins up with an event already on
-this laptop. To get an event back from one of its backups, use **Restore from backup…** instead
-(see [Restore an event from a backup](backups.md#restore-an-event-from-a-backup)). For a past
-event's results saved as a Trial Result Protocol `.json` file, use **Import a results file…**
-(see [Import a results file](results.md#import-a-results-file)).
+this laptop.
+
+### Open, restore or import?
+
+Home has three ways to bring in an event. They differ in what you start with:
+
+| Button                     | You pick                                                                                   | What you get                                                                                                                                                           | Use it when                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Open event file…**       | An event's `event.sqlite`, or a `.tscore` file made with **Save the event as one file…**   | The event as it is now. `event.sqlite` opens where it is; a `.tscore` file opens as a new event folder, with its card photos.                                          | The event is fine but isn't in **Recent events**, or you're moving it to another laptop on purpose.                               |
+| **Restore from backup…**   | One of the event's backups, from its `backups` folder or the USB stick                     | The event as it was when that backup was made, in a new folder named "… restored …". Nothing existing is changed. Cards entered after that backup need entering again. | Something went wrong: the event file is damaged, the laptop has died, or you need to go back to an earlier point.                 |
+| **Import a results file…** | A past event's results, saved as a Trial Result Protocol `.json` file (not a tScore event) | A new tScore event built from the results, with its cards marked as imported. tScore lists anything it left out, and any placing that differs from the file.           | Bringing results from outside tScore in, so they can be kept, checked and printed the tScore way, for example for a series tally. |
+
+In short: **Open** is the event as it is now, **Restore** is the event as it was at a backup,
+and **Import** turns results from outside tScore into a new event. See
+[Restore an event from a backup](backups.md#restore-an-event-from-a-backup) and
+[Import a results file](results.md#import-a-results-file) for the steps.
 
 ## Manage events: tidy up old events
 

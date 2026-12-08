@@ -1,0 +1,75 @@
+# tScore design system
+
+How tScore's screens look and read, so every screen feels like the same app. ADR 0009 sets the
+stack (React + Mantine) and the hard requirements; this page is the working detail. The weekly
+consistency review and `/add-lesson` compare screens against it. When a screen and this page
+disagree, fix the screen, or change this page on purpose in the same pull request.
+
+## Who it's for
+
+Volunteers in a tent: daylight glare, cold hands, a queue of riders, often a borrowed laptop.
+So: high contrast, big targets, plain words, the keyboard always works, and nothing that asks
+"Are you sure?" when undo would do.
+
+## Reference screens
+
+These pictures are the bar. They're the screenshot tests' baselines
+(`apps/desktop/e2e/visual.spec.ts-snapshots/`), so they always show the app as it is on `main`.
+
+| Screen               | Shows                                                                     |
+| -------------------- | ------------------------------------------------------------------------- |
+| `home-win32`         | A screen with no event: title, a row of actions, one section in a `Paper` |
+| `card-types-win32`   | A sub-screen: `BackButton` above the title, intro line, sections          |
+| `teach-a-card-win32` | A wizard: stepper, one step in a `Paper`, `StepButtons` underneath        |
+| `event-setup-win32`  | An event screen: sidebar, title, form fields in a `Paper`                 |
+| `riders-win32`       | An event screen with actions and a designed empty state                   |
+| `results-win32`      | Actions to the right of the title, disabled until there's something       |
+
+## Layout
+
+- **Screen title:** `Title order={2}` (event screens: `order={1}` in `EventMain`), with one
+  dimmed intro line underneath (`Text c="dimmed"`) saying what the screen is for.
+- **Leaving a screen:** `BackButton`, top left, above the title. Never a "Back" elsewhere.
+- **Sections:** `Paper withBorder radius="md" p="lg"`, headed by `Title order={3} size="h4"`.
+- **Spacing:** Mantine's scale only (`xs` `sm` `md` `lg` `xl` on `gap`, `p`, `m`…). Screens
+  stack sections with `Stack gap="lg"`, and fields with `gap="md"`. No pixel margins or padding.
+- **Width:** forms and wizards are capped (`maw`) so lines stay readable; tables may be full width.
+- **Wizards:** a `Stepper`, one step at a time in a `Paper`, `StepButtons` ("Previous step" /
+  "Next step") underneath; the last step's forward button says what it does ("Done", "Save").
+
+## Buttons
+
+- **One primary (filled) button per screen or section**: the thing most people do next.
+  Others are `variant="default"`. `variant="light"` is for navigation (`BackButton`, Help).
+  `variant="subtle"` for minor actions inside a section ("Skip for now").
+- **Labels are verbs or destinations,** in sentence case: "Save this reading", "Add an
+  official", "← Card types". "…" when the button opens a dialog or asks for more.
+- **Keys:** a desk action shows its key on the button (`Kbd`), and the key works anywhere on the
+  screen.
+- **Not built yet:** `ComingSoonButton`. Can't be used right now: disabled, with the reason
+  shown nearby.
+
+## Words
+
+- Plain Australian English, in the desk's words ("card", "section", "dab", "rider"), never the
+  code's ("record", "entity", "payload").
+- Everything on screen comes from `locales/en.json` via `t()`. The same thing has the same
+  words everywhere: reuse a key (`common.*`) rather than writing a near-copy.
+- Errors use `ErrorAlert`: what happened, its `TS-…` code, and what to do.
+- Empty states say what to do next ("No riders yet. Import the entry list…"), never just "No data".
+
+## Colour and type
+
+- Colours come from Mantine's palette (`color="red"`, `c="dimmed"`) or a `theme.ts` CSS
+  variable. No hex values in components (lint), apart from drawings of real objects (the card
+  preview) and the camera's black background.
+- Text meets WCAG 2.2 AA (4.5:1) in Light and Dark; the e2e axe check fails otherwise.
+- Body text ≥ 16 px; scan-desk rider number and result ≥ 48 px (`theme.other.scanDeskFontSize`).
+- Help text goes under the box, never between the label and the box.
+
+## Checking a screen
+
+1. Compare it with the nearest reference screen above.
+2. `npm run test:e2e`: the axe check, and the screenshot test if the screen is one of the
+   reference screens (update the picture on purpose with `--update-snapshots`, on Windows).
+3. Run it with `TSCORE_TEST_LOCALE=en-XA` to catch untranslated or clipped text.

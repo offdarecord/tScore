@@ -1,0 +1,12 @@
+{
+  "$comment": "Duplicate-code check (#340). Fails CI if copied code passes the threshold (% of lines). Lower the threshold when clones are removed; never raise it.",
+  "path": ["apps/desktop/src", "packages/core/src", "packages/vision/src", "packages/store/src"],
+  "pattern": "**/*.{ts,tsx}",
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "**/generated/**", "**/node_modules/**"],
+  "minLines": 15,
+  "minTokens": 100,
+  "threshold": 0.5,
+  "reporters": ["consoleFull"],
+  "absolute": false,
+  "gitignore": true
+}

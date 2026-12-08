@@ -1271,12 +1271,13 @@ export function ScanDesk({
           <Text role="status" fz="xl" fw={700} mih="4rem">
             {status}
           </Text>
-          {/* Its line's room kept while hidden, so it never moves what's below (#328). */}
-          {!corners && onManualEntry && source && !still && (
+          {/* Its line's room kept while hidden, so it never moves what's below while the desk
+              looks for a card (#328); a reading shown takes the room instead (#305). */}
+          {!corners && onManualEntry && source && !still && !shown && (
             <Group
               gap="xs"
               data-testid="not-found"
-              style={{ visibility: !shown && (notFound || unreadable) ? 'visible' : 'hidden' }}
+              style={{ visibility: notFound || unreadable ? 'visible' : 'hidden' }}
             >
               <Text size="sm">{t('scan.notFoundHint')}</Text>
               <Button size="compact-sm" variant="default" onClick={enterByHand}>

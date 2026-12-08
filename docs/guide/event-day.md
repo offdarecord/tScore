@@ -17,6 +17,12 @@ overhead, which puts the camera head's shadow on the cards. When a card is read 
 its paper, the desk says **There's a shadow on the card** with the reading (and under **Last card
 saved**). Holes in the shadow can read less surely, so even out the light before the next card.
 
+As the light changes through the day, the desk keeps the camera right for it: with **Adjust the
+camera for the light** on (in the Camera section, on by default), it steps the camera's
+brightness a little between cards when cards keep coming out too bright or too dark, and says
+so under the camera. If the camera can't go further, it asks you to press the camera's own
+brightness button. See [Cameras, mat and light](cameras.md#when-the-light-changes-during-the-day).
+
 1. On **Scan desk**, choose the camera under **Camera**, below the camera view and the reading.
    tScore remembers it on this laptop.
 2. Put a card on the mat, upright, roughly in the middle. Hold still for a moment. Keep other
@@ -25,12 +31,36 @@ saved**). Holes in the shadow can read less surely, so even out the light before
 3. tScore reads the card. A card with a printed label is matched to the rider by the label's
    QR code. For a card with no label, find the rider first: type their number or part of their
    name, as on the Riders screen, and pick them from the list. The lap is the next one not in yet.
-4. **A clear card is saved by itself**, with a high beep. The grey box under the reading says
-   **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an event of more than one day),
-   and its scores underneath.
+   **When the QR code doesn't read** (glare, a crease, a smudge), tScore reads the large number
+   printed beside it and asks: **Is this card 26 · Alex Marsh?** It never saves such a card by
+   itself, however clear its punches. Press **Enter** to save it for that rider, or find the right
+   rider in the box below and the card is read again for them. It only suggests a number that is a
+   rider's in this event, and only when every digit is clear: otherwise it says **No label** and
+   you find the rider as for a card with no label. The digits are matched against this laptop's
+   own Arial, the font the labels are printed in.
+4. **A clear card shows what tScore read**: check it against the card and press **Save this
+   reading** (Enter), or **Esc** to read it again. It saves with a high beep, and the grey box
+   under the camera view and the reading says **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an
+   event of more than one day), and its scores underneath. With
+   [automatic saving](#automatic-saving) switched on, a clear card saves itself after a short
+   countdown.
    **A card that needs a look** (a missed hole, two holes in a row, or a torn one) gets a low
    beep. Press **Enter** to send it to the Review queue with its photo, or **Esc** to read it
    again (for example after straightening it).
+   **A card with a hole punched off-centre** (over the edge of its circle, or half torn) may show
+   that section's likely score in **blue, with a dashed box**, and say **Check section 2 against
+   the card: its score is probable, not clear**. The drawn card shows the same section in blue.
+   Look at the card: if the score is right, press **Enter** to save it; if not, press **Esc** to
+   read it again, or save and change it in Manual entry. tScore only offers a probable score when
+   one cell stands out clearly and the rest of the row is blank; two marks, or a hole between two
+   cells, still need a look. A card with a probable section never saves by itself, and the grey
+   box says **S2 probable, confirmed** once it's saved. **Show stats** counts probable readings,
+   and how many a person changed later.
+   **A 0 or a 5 punched over the card's edge** (a half-moon bitten out of the left edge for 0,
+   or the right edge for 5) is offered the same way, as a probable score, and the reading also
+   says **Read from a half-moon on the card's edge: section 2**. It's offered only when it's the
+   row's only mark. A torn, chewed or folded edge is never read as a score: its rows go to the
+   Review queue as **Card edge damaged**.
    **A card whose only unread sections have no punch at all** (usually a missed section) also
    offers **Score sections 6 and 7 as missed: 5**, in amber, or press **5**. The empty sections
    show **5?** in amber until you choose. tScore never scores a miss by itself: choosing it saves
@@ -113,13 +143,28 @@ to settle**. The outline round the picture shows the same from across the desk: 
 looking for a card, amber while the card steadies, green once it's read. While a reading waits
 for **Enter** or **Esc**, nothing else is said until it's dealt with.
 
-Each scorecard design has a card profile. The VIC 16 sections card's profile is **trusted**
-(**Saves clear cards automatically**), so clear cards save by themselves as above. A card type
-that is new to tScore starts as **assisted** (**You confirm every card, even clear ones**):
-tScore shows its reading of every card, and a person checks it against the card and presses
-**Save this reading** (Enter) to save it (or **Esc** to read it again). No card of an assisted
-type is ever saved by itself. [What happens when a card is read](card-types.md#what-happens-when-a-card-is-read)
-sets it out in a table.
+### Automatic saving
+
+By default a person confirms every card, as above: nothing is saved until you press **Save this
+reading** (Enter). **Automatic saving**, below the camera view on the Scan desk, changes that for
+this event:
+
+- **Save clear cards automatically**: off for every new event.
+- **After a delay of (seconds)**: 3 to start with, anything from 0 to 10. While it counts down,
+  the reading says **Saving in 3… (Enter to save now, Esc to stop)** above a bar. **Enter** saves
+  straight away, **Esc** stops it so the card waits for you as with saving off, and lifting the
+  card off the mat stops it too, with nothing saved.
+
+The setting is kept with the event, and each change is in its audit log. A card with an unclear
+section always goes to the Review queue, whatever the setting.
+
+Only a card type tested on real cards can save by itself: VIC 16 sections, or a card type you've
+[trusted on this laptop](card-types.md#trusting-a-card-type). For one not tested yet, such as TAS
+15 sections today or a taught or imported type, the desk says **Not available for TAS 15
+sections until it's been tested on real cards**, and its cards always wait for Enter. With only
+such types in the event, the switch is off and can't be switched on.
+[What happens when a card is read](card-types.md#what-happens-when-a-card-is-read) sets it out in
+a table.
 
 tScore compares each box with how the card looks blank, so the printed number is never taken
 for a mark. That lets it read cards marked with a pen poked through the number, or ink over
@@ -158,11 +203,18 @@ under the real camera.
 At the top right of the desk, **Sound** turns the desk's beep on or off (the screen still says
 what happened), and **Show stats** shows how the desk is doing for this event: cards scanned,
 how many were read without help, the share from the scan desk and from Manual entry, why
-sections went to review, how many readings a person changed, and how many cards had a shadow on
-them. Both are remembered on this laptop.
+sections went to review, how many readings a person changed, how many cards had a shadow on
+them, and how each card's rider was found: from the label's QR code, from the printed number on
+the label (confirmed at the desk), or typed. Both are remembered on this laptop.
 
-The top of the desk keeps to what you watch all day: the camera view, the reading and **Last card
-saved**. The camera's settings (the camera, **Rotate**, the picture's size and its Camera setup
+Each scanned card keeps how its rider was found, so you can check it later: the Review queue and
+the cards list on Manual entry say **Rider from the QR code**, **Rider from the printed number
+(confirmed)** or **Rider typed**. Cards scanned before tScore 0.9.4 don't say.
+
+The top of the desk keeps to what you use on every card: the camera view, and beside it the rider
+box, the reading and its buttons. **Last card saved**, with **Undo** and the Review queue count, is
+under both, full width; on a small laptop screen you may need to scroll a little to see it. The
+camera's settings (the camera, **Rotate**, the picture's size and its Camera setup
 result) are in the **Camera** section below. When the camera needs something, a short line says so
 above the camera view, with a **Camera settings** button: no camera found, the desk's camera
 unplugged (tScore picks it up again when it's plugged back in), a camera not chosen yet, or one
@@ -179,7 +231,10 @@ the Camera list. Camera setup also notices a camera plugged in or out while it's
 
 If the camera can't find or read a card, the desk says so, with **Can't find the card? Move it
 into the middle of the mat, or type it in.** and a **Manual entry** button beside it. With the
-rider's number typed in the rider box, Manual entry opens ready for that rider's next lap.
+rider's number typed in the rider box, Manual entry opens ready for that rider's next lap. The line
+appears and goes with the message above it, and keeps its room while hidden, so nothing below
+it moves. On an empty mat the desk says **Place a card on the mat**, even on a light mat with
+a shadow or a dark strip at the edge of the view.
 
 Some card types have no feature tScore can find by itself. The desk can't read those; type them
 in on Manual entry.

@@ -570,6 +570,7 @@
     "settling": "Waiting for the card to settle…",
     "handAway": "Take your hand away.",
     "noLabel": "No label: find the rider by number or name.",
+    "printedAsk": "Is this card {{rider}}? The label's QR code didn't read, so the rider is from its printed number. Press Enter to save it, find the right rider below, or press Esc to read it again.",
     "offMat": "Put the card on the black mat.",
     "offMatSide_one": "The {{sides}} of the picture isn't on the mat.",
     "offMatSide_other": "The {{sides}} of the picture aren't on the mat.",
@@ -588,6 +589,15 @@
     "missedRow": "No punch: missed?",
     "missedSaved": "{{sections}} missed (5)",
     "sectionShort": "S{{n}}",
+    "probableAsk_one": "Check section {{sections}} against the card: its score is probable, not clear. Press Enter to save it, or Esc to read it again.",
+    "probableAsk_other": "Check sections {{sections}} against the card: their scores are probable, not clear. Press Enter to save it, or Esc to read it again.",
+    "probableRow": "Probable: check it against the card",
+    "probableLine_one": "Probable, not clear: section {{sections}}. Check it against the card.",
+    "probableLine_other": "Probable, not clear: sections {{sections}}. Check them against the card.",
+    "probableSaved": "{{sections}} probable, confirmed",
+    "edgeNotchRow": "Probable: read from a half-moon punched over the card's edge. Check it against the card.",
+    "edgeNotchLine_one": "Read from a half-moon on the card's edge: section {{sections}}.",
+    "edgeNotchLine_other": "Read from half-moons on the card's edges: sections {{sections}}.",
     "undoWho": "rider {{number}}, lap {{lap}}",
     "undoWhoDay": "rider {{number}}, day {{day}} lap {{lap}}",
     "undo_saved": "Undo: {{who}} saved {{time}} (Ctrl+Z)",
@@ -596,10 +606,10 @@
     "undoChanged": "Can't undo {{who}}: it was changed on another screen since. Change it on Manual entry.",
     "undone": "Card for rider {{number}}, lap {{lap}} undone. Scan it again or enter it by hand.",
     "undoneChoose": "Card for rider {{number}}, lap {{lap}} undone: choose again.",
-    "confirm": "Check the reading against the card: a person confirms every card of this type. Press Enter to save it, or Esc to read it again.",
+    "confirm": "Check the reading against the card. Press Enter to save it, or Esc to read it again.",
     "cantReadCard": "tScore can't read this event's scorecards with the camera yet. Type them in on Manual entry.",
     "title": "Scan desk",
-    "intro": "Put each card on the black mat under the camera. Clear cards are saved by themselves; anything unclear goes to the Review queue with its photo.",
+    "intro": "Put each card on the black mat under the camera. Check each reading and press Enter to save it; anything unclear goes to the Review queue with its photo.",
     "camera": "Camera",
     "chooseCamera": "Choose a camera…",
     "noneFound": "No camera found",
@@ -607,6 +617,7 @@
     "practice": "Practice card",
     "practiceUnclear": "Practice card with an unclear row",
     "practiceEmpty": "Practice card with empty rows",
+    "practicePrinted": "Practice card with only a printed number",
     "liftButton": "Lift the card off",
     "cameraView": "Camera view",
     "practiceAlt": "Practice card on the mat",
@@ -671,9 +682,9 @@
     "unknownSetUp": "Add a card type from one photo…",
     "notNow": "Not now",
     "trustTitle": "Trust {{name}}?",
-    "trustBody": "The last {{count}} cards of this type were each confirmed with no change, every row read clearly. Trust it to save clear cards by itself on this laptop? Cards with an unclear row still go to the Review queue.",
+    "trustBody": "The last {{count}} cards of this type were each confirmed with no change, every row read clearly. Trust it on this laptop, so its clear cards can save by themselves with automatic saving on? Cards with an unclear row still go to the Review queue.",
     "trustIt": "Trust it",
-    "trusted": "{{name}} is now trusted on this laptop: its clear cards save by themselves.",
+    "trusted": "{{name}} is now trusted on this laptop: with automatic saving on, its clear cards save by themselves.",
     "sound": "Sound",
     "showStats": "Show stats",
     "cameraSection": "Camera",
@@ -684,6 +695,12 @@
       "choose": "Choose the document camera to start scanning.",
       "goneNamed": "The desk's camera ({{camera}}) isn't plugged in. Plug it back in, or choose another camera.",
       "ambiguous": "More than one camera like the desk's ({{camera}}) is plugged in. Choose which one under Camera."
+    },
+    "riderBy": {
+      "qr": "Rider from the QR code",
+      "printed": "Rider from the printed number (confirmed)",
+      "printedChanged": "Rider typed (the printed number suggested {{suggested}})",
+      "typed": "Rider typed"
     },
     "stats": {
       "title": "Scan desk stats for this event",
@@ -696,18 +713,48 @@
         "LOW_CONF": "not clear",
         "MULTI_PUNCH": "more than one mark",
         "NO_PUNCH": "no mark",
+        "EDGE_DAMAGED": "card edge damaged",
         "other": "other"
       },
       "changed": "Readings changed by a person",
       "changedValue": "{{changed}} of {{read}} sections read",
+      "probable": "Probable readings",
+      "probableValue": "{{count}}, changed by a person {{changed}}",
       "notRead": "Cards not read at all",
-      "shadowed": "Cards with a shadow on them"
+      "shadowed": "Cards with a shadow on them",
+      "riderFound": "Rider found by",
+      "riderQr": "QR code {{count}} ({{share}})",
+      "riderPrinted": "printed number {{count}} ({{share}})",
+      "riderPrintedChanged": "printed number {{count}} ({{share}}, {{changed}} changed)",
+      "riderTyped": "typed {{count}} ({{share}})",
+      "riderNotRecorded": "not recorded {{count}}"
+    },
+    "autoSaving": {
+      "title": "Automatic saving",
+      "switch": "Save clear cards automatically",
+      "delay": "After a delay of (seconds)",
+      "help": "Off: you confirm every card with Enter. On: a clear card counts down and then saves itself; press Enter to save it now or Esc to stop, and lifting the card off stops it too. A card with an unclear section always goes to the Review queue. Kept with this event.",
+      "untested": "Not available for {{name}} until it's been tested on real cards.",
+      "counting": "Clear card: saving by itself. Enter to save now, Esc to stop.",
+      "saving": "Saving in {{seconds}}… (Enter to save now, Esc to stop)",
+      "progress": "Time until the card saves itself",
+      "now": "Save now (Enter)",
+      "stop": "Stop (Esc)"
+    },
+    "light": {
+      "switch": "Adjust the camera for the light",
+      "help": "As the light changes, tScore steps the camera's brightness a little between cards. Off keeps the camera as Camera setup left it.",
+      "exposureNote": "Camera exposure adjusted for the light ({{change}})",
+      "brightnessNote": "Camera brightness adjusted for the light ({{change}})",
+      "tooBright": "Cards are coming out too bright, and tScore can't turn this camera down further. Press the camera's own brightness − button.",
+      "tooDark": "Cards are coming out too dark, and tScore can't turn this camera up further. Press the camera's own brightness + button."
     }
   },
   "review": {
     "noPunch": "No hole found",
     "multiPunch": "More than one hole",
     "lowConf": "Unclear hole (torn or partly punched)",
+    "edgeDamaged": "Card edge damaged",
     "notDecided": "Not decided",
     "title": "Review queue",
     "intro": "Scanned cards with a score the reader couldn't decide. Check the card, pick the score, then save.",
@@ -1241,12 +1288,9 @@
     "importedName": "Imported {{name}}. tScore suggests each reading and a person confirms every card.",
     "name": "Card type",
     "sections": "Sections",
-    "reading": "Reading",
     "from": "From",
     "actions": "Actions",
-    "trusted": "Saves clear cards automatically",
-    "assisted": "You confirm every card, even clear ones",
-    "readingHelp": "Every card is read by the camera. Saves clear cards automatically: a card read clearly is saved straight away. You confirm every card: tScore shows what it read and waits for you to press Save this reading (Enter). Either way, a card with an unclear section is sent to the Review queue, and every saved card keeps its photo.",
+    "readingHelp": "Every card is read by the camera. tScore shows what it read and waits for you to press Save this reading (Enter); automatic saving can be switched on at the scan desk. A card with an unclear section is sent to the Review queue, and every saved card keeps its photo.",
     "rename": "Rename…",
     "renameNamed": "Rename {{name}}…",
     "renamed": "Renamed to {{name}}. Events that use it are unchanged.",
@@ -1446,7 +1490,9 @@
     "flag": {
       "NO_PUNCH": "No mark",
       "MULTI_PUNCH": "Two marks",
-      "LOW_CONF": "Not clear"
+      "LOW_CONF": "Not clear",
+      "PROBABLE": "Probable",
+      "EDGE_DAMAGED": "Card edge damaged"
     },
     "verdict": {
       "right": "Right",
@@ -1827,7 +1873,8 @@
     "STORE_NEWER_FILE": "This event was saved by a newer version of tScore (file version {{fileVersion}}; this version reads up to {{supportedVersion}}). Update tScore to open it.",
     "STORE_DAMAGED": "The event file failed its integrity check ({{detail}}). Restore it from a backup.",
     "STORE_MOVE_WHILE_OPEN": "Close the event first, then move the events.",
-    "STORE_EVENTS_NOT_MOVED": "The events weren't moved ({{detail}}). Nothing was changed: they're all still in {{from}}."
+    "STORE_EVENTS_NOT_MOVED": "The events weren't moved ({{detail}}). Nothing was changed: they're all still in {{from}}.",
+    "STORE_BAD_AUTO_SAVING": "Automatic saving needs on or off, and a delay of 0 to {{max}} seconds."
   },
   "camera": {
     "rotate": "Rotate",
@@ -1876,7 +1923,13 @@
       "patterned": "This mat has a light pattern or weave that could hide holes or look like them. Use a plain, dark, matte mat.",
       "notFilling": "Part of the camera's view isn't on the mat ({{sides}}). Use a larger mat, or move the camera lower.",
       "shadow": "There's a shadow on the mat, darkest {{where}} of the picture. Light it evenly: the camera's own lamp, or a lamp low to one side, not one light straight overhead.",
-      "level": "Mat level: {{level}} (needs {{limit}} or less)"
+      "level": "Mat level: {{level}} (needs {{limit}} or less)",
+      "cast": "The picture has a colour cast: the mat looks {{colour}}, not black. A camera setting left from before is the likely cause. Reset this camera to its own settings, then check the mat again.",
+      "colour": {
+        "blue": "blue",
+        "red": "red or orange",
+        "green": "green"
+      }
     },
     "card": {
       "intro": "Lay a blank scorecard flat on the mat, upright as cards are read at the desk, all of it in view. tScore checks it, then tunes the camera where it can.",
@@ -1937,7 +1990,10 @@
       },
       "note": {
         "shadow": "A shadow lies across the card. tScore can read through it, but even light is safer: the camera's own lamp, or a lamp to each side, not one light overhead."
-      }
+      },
+      "exposureFixed": "Exposure fixed for this light. Check again if the light changes (outdoors, a different room).",
+      "lightEndBright": "Tuning kept the camera's brightness at the bottom of its range. If cards still come out too bright, press the camera's own brightness − button: tScore can't turn it down further.",
+      "lightEndDark": "Tuning kept the camera's brightness at the top of its range. If cards still come out too dark, press the camera's own brightness + button: tScore can't turn it up further."
     },
     "test": {
       "intro": "Print tScore's test card at actual size and cut it out, or punch a blank VIC 16 card to the pattern below. Lay it on the mat, upright, then read it.",
@@ -1964,7 +2020,8 @@
     },
     "result": {
       "passed": "This camera passed. Its settings are saved and applied each time it is chosen on this laptop.",
-      "failed": "This camera didn't pass every step. It can still be used: doubtful cards go to the Review queue. Fix what's shown and check again."
+      "failed": "This camera didn't pass every step. It can still be used: doubtful cards go to the Review queue. Fix what's shown and check again.",
+      "failedStep": "Not passed: {{step}} ({{why}})."
     },
     "checked": "Cameras checked on this laptop",
     "none": "No camera has been checked on this laptop yet.",
@@ -1977,13 +2034,16 @@
     "state": {
       "passed": "Passed",
       "failed": "Not passed",
-      "unfinished": "Not finished"
+      "unfinished": "Not finished",
+      "failedWhy": "Not passed: {{step}} ({{why}})"
     },
     "desk": {
       "passed": "Camera setup: passed on {{date}}.",
       "passedTuned": "Camera setup: passed on {{date}}; its settings are applied.",
       "failed": "Camera setup: didn't pass on {{date}}.",
       "failedWhy": "Camera setup: didn't pass on {{date}} ({{why}}).",
+      "failedTuned": "Camera tuned on {{date}}; check not passed.",
+      "failedTunedWhy": "Camera tuned on {{date}}; check not passed: {{why}}.",
       "why": {
         "mat": "the empty mat wasn't right",
         "blurred": "the blank card was blurred",
@@ -1991,7 +2051,12 @@
         "small": "the card was too small in the picture",
         "glare": "there was glare on the card",
         "card": "the blank card wasn't clear enough",
-        "test": "the test card didn't read right"
+        "test": "the test card didn't read right",
+        "matNotFilling": "part of the view isn't on the mat",
+        "matTooLight": "the mat is too light",
+        "matShiny": "part of the mat is too bright",
+        "matPatterned": "the mat has a light pattern",
+        "matShadow": "there's a shadow on the mat"
       },
       "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute.",
       "check": "Check this camera",

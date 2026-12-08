@@ -14,7 +14,9 @@ import type { CardRow, DeskRider } from '../../../shared/ipc';
 import {
   frameMoved,
   frameThumb,
+  confirmed,
   fromLabel,
+  riderFound,
   HOLD_FRAMES,
   identityProblem,
   matState,
@@ -28,6 +30,9 @@ import {
   sectionList,
   SettleWatch,
   StatusHold,
+  CutOffRun,
+  CUT_OFF_LOG_FRAMES,
+  saysNotFound,
   STEADY_FRAMES,
   SteadyGate,
   UNREAD_FRAMES,
@@ -79,7 +84,7 @@ describe('the scan desk', () => {
     expect(gate.push(null)).toBeNull();
   });
 
-  it('saves a clear card straight away, scores for the class’s sections only', () => {
+  it('waits for a person to confirm a clear card by default (#314)', () => {
     const v = verdict(
       reading(ten(1)),
       { number: 12, day: 1, lap: 1, from: 'label' },
@@ -87,7 +92,38 @@ describe('the scan desk', () => {
       [],
       REGIONAL,
     );
+    expect(v).toMatchObject({
+      kind: 'review',
+      confirm: true,
+      scores: Array(10).fill(1),
+      reasons: Array(10).fill(null),
+    });
+  });
+
+  it('with automatic saving on, saves a clear card by itself, scores for the class’s sections only', () => {
+    const v = verdict(
+      reading(ten(1)),
+      { number: 12, day: 1, lap: 1, from: 'label' },
+      [rider],
+      [],
+      REGIONAL,
+      true,
+    );
     expect(v).toMatchObject({ kind: 'save', scores: Array(10).fill(1) });
+  });
+
+  it('with automatic saving on, still sends an unclear card to review (#314)', () => {
+    const punches = ten(0);
+    punches[3] = [1, 2];
+    const v = verdict(
+      reading(punches),
+      { number: 12, day: 1, lap: 1, from: 'label' },
+      [rider],
+      [],
+      REGIONAL,
+      true,
+    );
+    expect(v).toMatchObject({ kind: 'review', confirm: false });
   });
 
   it('sends a card with an unclear row to review, with the reason', () => {
@@ -146,8 +182,9 @@ describe('the scan desk', () => {
       reasons: Array(10).fill(null),
       extraRows: [],
     });
-    // The same reading on the trusted regional card is saved straight away.
-    expect(verdict(reading(ten(2)), id, [rider], [], REGIONAL).kind).toBe('save');
+    // Even with automatic saving on (#314); the trusted regional card's is saved by itself.
+    expect(verdict(reading(ten(2)), id, [rider], [], ASSISTED, true).kind).toBe('review');
+    expect(verdict(reading(ten(2)), id, [rider], [], REGIONAL, true).kind).toBe('save');
   });
 
   it('keeps an assisted card’s unclear rows for the review queue, not for confirming', () => {
@@ -371,7 +408,10 @@ describe('a card the desk couldn’t read, in the review queue (#207)', () => {
   it('is replaced by a reading of the same card, never refused as already in', () => {
     const unread: CardRow = { ...card(1), scores: Array(10).fill(null), unread: true };
     expect(identityProblem(id, [rider], [unread])).toBeNull();
-    expect(verdict(reading(ten(1)), id, [rider], [unread], REGIONAL).kind).toBe('save');
+    expect(verdict(reading(ten(1)), id, [rider], [unread], REGIONAL)).toMatchObject({
+      kind: 'review',
+      confirm: true,
+    });
     expect(identityProblem(id, [rider], [card(1)])).toContain('already saved');
   });
 
@@ -556,7 +596,8 @@ describe('scoring missed sections as 5 (#291)', () => {
 
   it("counts only the sections the class rides, not the card's other rows", () => {
     // Rows 11 to 16 are empty on every card of a 10-section class: not missed sections.
-    expect(read(ten(0)).kind).toBe('save');
+    expect(read(ten(0))).toMatchObject({ kind: 'review', confirm: true });
+    expect(missedSections(read(ten(0)))).toEqual([]);
     const punches = ten(0);
     punches[9] = [];
     expect(missedSections(read(punches))).toEqual([10]);
@@ -568,5 +609,164 @@ describe('scoring missed sections as 5 (#291)', () => {
     punches[12] = [3];
     expect(missedSections(read(punches))).toEqual([]);
     expect(missedSections(read(ten(2)))).toEqual([]);
+  });
+});
+
+describe('the Manual entry hint follows the message shown (#328)', () => {
+  const words = (k: string) => `said ${k}`;
+  it('never flickers while frames flip between no card and card cut off', () => {
+    const hold = new StatusHold();
+    hold.say(words('scan.place'));
+    const shown: boolean[] = [];
+    for (let i = 0; i < 40; i++) {
+      const text = hold.hold(words(i % 2 ? 'scan.cutOff' : 'scan.place'));
+      shown.push(saysNotFound(text, words));
+    }
+    expect(shown.every((s) => !s)).toBe(true);
+  });
+
+  it('shows once "cut off" has held, with the message', () => {
+    const hold = new StatusHold();
+    hold.say(words('scan.place'));
+    let text = '';
+    for (let i = 0; i < HOLD_FRAMES; i++) text = hold.hold(words('scan.cutOff'));
+    expect(text).toBe(words('scan.cutOff'));
+    expect(saysNotFound(text, words)).toBe(true);
+    expect(saysNotFound(words('scan.place'), words)).toBe(false);
+  });
+});
+
+describe('CutOffRun (#328)', () => {
+  it('says once, after a long run of "cut off" with nothing on the mat', () => {
+    const run = new CutOffRun();
+    const said = Array.from({ length: CUT_OFF_LOG_FRAMES * 2 }, () =>
+      run.push('CARD_CUT_OFF', false),
+    );
+    expect(said.filter(Boolean)).toHaveLength(1);
+    expect(said.indexOf(true)).toBe(CUT_OFF_LOG_FRAMES - 1);
+  });
+
+  it('never for a card there, and starts again once a card is read', () => {
+    const run = new CutOffRun();
+    for (let i = 0; i < CUT_OFF_LOG_FRAMES * 2; i++)
+      expect(run.push('CARD_CUT_OFF', true)).toBe(false);
+    for (let i = 0; i < CUT_OFF_LOG_FRAMES; i++) run.push('CARD_CUT_OFF', false);
+    run.push(null, true);
+    const again = Array.from({ length: CUT_OFF_LOG_FRAMES }, () => run.push('CARD_CUT_OFF', false));
+    expect(again.filter(Boolean)).toHaveLength(1);
+  });
+});
+
+describe('a rider suggested from the printed number (#299)', () => {
+  it('is kept with the card as suggested, and as changed when the desk chose another', () => {
+    expect(riderFound({ number: 26, day: 1, lap: 1, from: 'printed', suggested: 26 })).toEqual({
+      by: 'printed-number',
+      suggested: 26,
+      accepted: true,
+    });
+    expect(riderFound({ number: 62, day: 1, lap: 1, from: 'printed', suggested: 26 })).toEqual({
+      by: 'printed-number',
+      suggested: 26,
+      accepted: false,
+    });
+    expect(riderFound({ number: 7, day: 1, lap: 1, from: 'label' })).toEqual({ by: 'qr' });
+    expect(riderFound({ number: 7, day: 1, lap: 1, from: 'typed' })).toEqual({ by: 'typed' });
+  });
+
+  it('never saves a clear reading by itself: it waits for Enter', () => {
+    const v = confirmed({ kind: 'save', scores: [0, 1], confidence: [1, 1], inverse: [] });
+    expect(v).toEqual({
+      kind: 'review',
+      scores: [0, 1],
+      confidence: [1, 1],
+      reasons: [null, null],
+      extraRows: [],
+      confirm: true,
+      probable: [],
+    });
+    const problem = { kind: 'problem', message: 'x' } as const;
+    expect(confirmed(problem)).toBe(problem);
+  });
+});
+
+describe('probable readings (#315)', () => {
+  const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
+  const ten = (v: number) => Array.from({ length: 10 }, () => [v]);
+  /** A clear card with these sections read only as probable. */
+  function withProbable(sections: number[], also: (r: CardReading) => CardReading = (r) => r) {
+    const base = reading(ten(1));
+    return also({
+      ...base,
+      rows: base.rows.map((r) =>
+        sections.includes(r.section) ? { ...r, flag: 'PROBABLE' as const } : r,
+      ),
+    });
+  }
+
+  it('fills in the likely score for a person to confirm, with its reason', () => {
+    const v = verdict(withProbable([1, 6]), id, [rider], [], REGIONAL);
+    expect(v).toMatchObject({ kind: 'review', confirm: true, probable: [1, 6] });
+    if (v.kind !== 'review') throw new Error(v.kind);
+    expect(v.scores).toEqual(Array(10).fill(1));
+    expect(v.reasons[0]).toBe('PROBABLE');
+    expect(v.reasons[5]).toBe('PROBABLE');
+    expect(v.reasons[1]).toBeNull();
+    expect(missedSections(v)).toEqual([]);
+  });
+
+  it('keeps a score read from a half-moon over the card edge with its own reason (#317)', () => {
+    const v = verdict(
+      withProbable([2], (r) => ({
+        ...r,
+        rows: r.rows.map((x) => (x.section === 2 ? { ...x, value: 0, edge: 'left' as const } : x)),
+      })),
+      id,
+      [rider],
+      [],
+      REGIONAL,
+    );
+    expect(v).toMatchObject({ kind: 'review', confirm: true, probable: [2] });
+    if (v.kind !== 'review') throw new Error(v.kind);
+    expect(v.scores[1]).toBe(0);
+    expect(v.reasons[1]).toBe('EDGE_NOTCH');
+  });
+
+  it('never saves a card with a probable row by itself, even on a trusted card type', () => {
+    expect(verdict(withProbable([3]), id, [rider], [], REGIONAL).kind).toBe('review');
+  });
+
+  it('with another row unclear, sends the card to review with the probable rows undecided', () => {
+    const v = verdict(
+      withProbable([1], (r) => ({
+        ...r,
+        rows: r.rows.map((x) =>
+          x.section === 4 ? { ...x, value: null, flag: 'MULTI_PUNCH' as const } : x,
+        ),
+      })),
+      id,
+      [rider],
+      [],
+      REGIONAL,
+    );
+    expect(v).toMatchObject({ kind: 'review', confirm: false, probable: [] });
+    if (v.kind !== 'review') throw new Error(v.kind);
+    expect(v.scores[0]).toBeNull();
+    expect(v.reasons[0]).toBe('LOW_CONF');
+  });
+
+  it('stays probable across steady frames that agree, and reads clearly when most frames do', () => {
+    const probable = withProbable([2]);
+    const clear = reading(ten(1));
+    const gate = new SteadyGate();
+    let got: CardReading | null = null;
+    for (let i = 0; i < 12 && !got; i++) got = gate.push(probable);
+    expect(got?.rows[1]).toMatchObject({ value: 1, flag: 'PROBABLE' });
+    const mixed = new SteadyGate();
+    got = null;
+    for (const f of [probable, clear, clear, clear, clear, clear, clear, clear]) {
+      got = mixed.push(f) ?? got;
+      if (got) break;
+    }
+    expect(got?.rows[1]?.flag).toBeUndefined();
   });
 });

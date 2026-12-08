@@ -124,6 +124,41 @@ export interface MatStep {
   /** The darkest part's level as a share of the lit level (1 = even), from #271's measure. */
   readonly evenness: number;
   readonly problems: readonly MatProblem[];
+  /**
+   * The picture has a strong colour cast (#325): the mat, dark as it is, shows clearly this
+   * colour. Not a problem the reader minds, but likely a camera setting left from before.
+   */
+  readonly cast?: MatCast;
+}
+
+/** A colour cast on the mat (#325). */
+export type MatCast = 'blue' | 'red' | 'green';
+
+/** The mat shows a cast when its colours spread this much, and this share of its brightest. */
+const CAST_SPREAD = 20;
+const CAST_SHARE = 0.45;
+
+/** The mat's colour cast, from its dark pixels' mean colour (#325); null: none to speak of. */
+export function matCast(frame: RgbaImage): MatCast | null {
+  const d = frame.data;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let n = 0;
+  for (let p = 0; p < d.length; p += 4 * 7) {
+    const l = luma(d, p);
+    if (l > 95) continue;
+    r += d[p] ?? 0;
+    g += d[p + 1] ?? 0;
+    b += d[p + 2] ?? 0;
+    n++;
+  }
+  if (n === 0) return null;
+  const rgb = [r / n, g / n, b / n];
+  const most = Math.max(...rgb);
+  const spread = most - Math.min(...rgb);
+  if (spread < CAST_SPREAD || spread < CAST_SHARE * most) return null;
+  return rgb[2] === most ? 'blue' : rgb[0] === most ? 'red' : 'green';
 }
 
 /** The empty mat is cut into this many cells across its long side, as #271's measure is. */
@@ -135,6 +170,12 @@ function luma(d: RgbaImage['data'], p: number): number {
 
 /** Step 1: is the empty mat dark enough, matte, plain and evenly lit? */
 export function checkMat(frame: RgbaImage, marks: PassMarks = passMarks()): MatStep {
+  const step = matStep(frame, marks);
+  const cast = matCast(frame);
+  return cast ? { ...step, cast } : step;
+}
+
+function matStep(frame: RgbaImage, marks: PassMarks): MatStep {
   const long = Math.max(frame.width, frame.height);
   const across = Math.max(2, Math.round((MAT_CELLS * frame.width) / long));
   const down = Math.max(2, Math.round((MAT_CELLS * frame.height) / long));
@@ -288,6 +329,12 @@ export interface CardStep {
   readonly glare?: Marked;
   /** The share of the card's parts clipped to white. */
   readonly clipped: number;
+  /**
+   * How far the paper is from neutral grey (#325): its colours' spread as a share of its
+   * brightest colour (0: white or grey paper; 0.3: clearly blue or orange). Tuning judges white
+   * balance by it. Absent: no card found.
+   */
+  readonly paperCast?: number;
   readonly problems: readonly CardProblem[];
   /** Things seen that the reader handles, worth putting right all the same (a shadow). */
   readonly notes: readonly CardNote[];
@@ -327,6 +374,41 @@ function lumaNear(frame: RgbaImage, x: number, y: number): number {
  * paper level (a high quantile, so ink, holes and printing don't count) and its brightest point,
  * and the share of cells clipped to white.
  */
+/**
+ * The paper's colour cast (#325): the mean colour of the brighter half of the card's pixels
+ * (its paper, not its column or ink), as the spread of its colours over its brightest colour.
+ */
+export function paperCast(frame: RgbaImage, outline: readonly Point[]): number | null {
+  const [tl, tr, br, bl] = outline;
+  if (!tl || !tr || !br || !bl) return null;
+  const d = frame.data;
+  const px: { luma: number; r: number; g: number; b: number }[] = [];
+  // Points across the card on a grid between its corners, a little in from its edges.
+  const N = 24;
+  for (let i = 1; i < N; i++) {
+    for (let j = 1; j < N; j++) {
+      const s = i / N;
+      const t = j / N;
+      const x = Math.round((1 - t) * ((1 - s) * tl.x + s * tr.x) + t * ((1 - s) * bl.x + s * br.x));
+      const y = Math.round((1 - t) * ((1 - s) * tl.y + s * tr.y) + t * ((1 - s) * bl.y + s * br.y));
+      if (x < 0 || y < 0 || x >= frame.width || y >= frame.height) continue;
+      const p = (y * frame.width + x) * 4;
+      const r = d[p] ?? 0;
+      const g = d[p + 1] ?? 0;
+      const b = d[p + 2] ?? 0;
+      px.push({ luma: (r * 299 + g * 587 + b * 114) / 1000, r, g, b });
+    }
+  }
+  if (px.length < 20) return null;
+  px.sort((a, b) => b.luma - a.luma);
+  const paper = px.slice(0, Math.ceil(px.length / 2));
+  const mean = (k: 'r' | 'g' | 'b') => paper.reduce((s, p) => s + p[k], 0) / paper.length;
+  const rgb = [mean('r'), mean('g'), mean('b')];
+  const most = Math.max(...rgb);
+  if (most <= 0) return null;
+  return Math.round(((most - Math.min(...rgb)) / most) * 1000) / 1000;
+}
+
 function paperCells(
   frame: RgbaImage,
   outline: readonly Point[],
@@ -399,9 +481,11 @@ export function checkBlankCard(frame: RgbaImage, marks: PassMarks = passMarks())
   }
   let glare: Marked | undefined;
   let clipped = 0;
+  let cast: number | null = null;
   if (outline) {
     const cells = paperCells(frame, outline);
     clipped = cells.clipped;
+    cast = paperCast(frame, outline);
     const sorted = [...cells.levels].sort((a, b) => a - b);
     const typical = sorted[Math.floor((sorted.length - 1) / 2)] ?? 0;
     // A hot-spot's peak (the brightest point of any part of the card) above the paper's typical
@@ -460,6 +544,7 @@ export function checkBlankCard(frame: RgbaImage, marks: PassMarks = passMarks())
     measures,
     card: view.card,
     clipped,
+    ...(cast !== null && { paperCast: cast }),
     mat,
     ...(size && { size }),
     ...(glare && { glare }),
@@ -595,6 +680,25 @@ export const SHARPER_BY = 1.1;
  * new problem first; then the darker column against the paper (by more than a little); then
  * the clearly sharper card (by `SHARPER_BY`). Negative: `a` is better; zero: neither clearly is.
  */
+/** Paper this much more neutral (in paperCast) is clearly better white balance (#325). */
+export const NEUTRAL_BY = 0.04;
+
+/**
+ * Which of two blank-card pictures has the better white balance (#325): fewer problems that
+ * stop the card being read, then clearly more neutral paper (by NEUTRAL_BY). The column and
+ * sharpness don't depend on white balance, so an extreme colour temperature isn't kept for them.
+ */
+export function compareWhiteBalance(a: CardStep, b: CardStep): number {
+  const blocking = (s: CardStep) =>
+    s.problems.filter((p) => ['noCard', 'hand', 'noColumn'].includes(p.kind)).length;
+  const ba = blocking(a);
+  const bb = blocking(b);
+  if (ba !== bb) return ba - bb;
+  const ca = a.paperCast ?? 0;
+  const cb = b.paperCast ?? 0;
+  return Math.abs(ca - cb) > NEUTRAL_BY ? ca - cb : 0;
+}
+
 export function compareForTuning(a: CardStep, b: CardStep): number {
   const blocking = (s: CardStep) =>
     s.problems.filter((p) =>

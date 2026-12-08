@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, type RgbaImage } from '@tscore/vision';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // Turning the camera's picture in tScore (#237): a card lying sideways under a landscape camera
 // is read once the desk turns the picture 90°, and the turn is remembered for that camera.
@@ -125,6 +125,7 @@ test('a sideways card is read once the picture is turned, and the turn is rememb
   await rotate.selectOption({ label: '90° right' });
   await expect(window.getByTestId('camera-delivered')).toHaveText('960 × 720 · turned 90°');
   await expect(window.getByLabel('Camera view')).toHaveAttribute('data-rotation', '90');
+  await confirmReading(window);
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
     /Last card saved: 7 · .+ · Lap 1/,
     { timeout: 15_000 },

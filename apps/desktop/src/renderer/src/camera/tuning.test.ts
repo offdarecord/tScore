@@ -3,6 +3,7 @@ import {
   appliedSettings,
   deleteSetup,
   dismissSetup,
+  failedStep,
   failedWhy,
   isDismissed,
   loadSetup,
@@ -18,6 +19,9 @@ import {
 import {
   adviceFor,
   autoSettings,
+  exposureFixed,
+  preferSettings,
+  lightAtEnd,
   hasControls,
   sizeOf,
   toConstraints,
@@ -264,11 +268,29 @@ describe('the saved check, per camera', () => {
     problems: ['blurred'],
   };
 
-  it('applies a check’s settings only once it passed (#296)', () => {
+  it('applies a check’s settings only once its blank card step passed with them (#296, #323)', () => {
+    // The blank card step failed: the camera keeps its own settings.
     expect(appliedSettings(failed)).toEqual({});
-    expect(appliedSettings({ ...failed, result: 'unfinished' })).toEqual({});
-    expect(appliedSettings({ ...failed, result: 'passed' })).toEqual(failed.settings);
+    expect(appliedSettings({ ...failed, result: 'unfinished', steps: { mat: true } })).toEqual({});
     expect(appliedSettings(null)).toEqual({});
+    // It passed: its settings are applied, whatever the empty mat and test card steps did.
+    const tuned = { ...failed, problems: [] };
+    expect(
+      appliedSettings({ ...tuned, result: 'passed', steps: { mat: true, card: true, test: true } }),
+    ).toEqual(failed.settings);
+    expect(
+      appliedSettings({ ...tuned, result: 'failed', steps: { mat: false, card: true } }),
+    ).toEqual(failed.settings);
+    expect(
+      appliedSettings({
+        ...tuned,
+        result: 'failed',
+        steps: { mat: true, card: true, test: false },
+      }),
+    ).toEqual(failed.settings);
+    expect(
+      appliedSettings({ ...tuned, result: 'unfinished', steps: { mat: true, card: true } }),
+    ).toEqual(failed.settings);
   });
 
   it('says which step didn’t pass, and why (#296)', () => {
@@ -341,5 +363,123 @@ describe('the saved check, per camera', () => {
     expect(Object.keys(loadSetups(store))).toEqual(['A']);
     store.setItem(SETUP_KEY, 'not json');
     expect(loadSetups(store)).toEqual({});
+  });
+});
+
+describe('tuning prefers what follows the light, and the larger picture (#325)', () => {
+  const caps = {
+    exposureMode: ['manual', 'continuous'],
+    exposureTime: { min: 1, max: 1250, step: 1 },
+    brightness: { min: -64, max: 64, step: 1 },
+    whiteBalanceMode: ['manual', 'continuous'],
+    colorTemperature: { min: 2800, max: 6500, step: 10 },
+  };
+  const prefer = preferSettings(caps);
+  /** Every picture as good as every other. */
+  const same = () => Promise.resolve({ score: 1 });
+  const tie = () => 0;
+
+  it('keeps automatic exposure and white balance when manual ones are no better', async () => {
+    const plan = tuningPlan(caps).filter((p) => ['exposure', 'whiteBalance'].includes(p.control));
+    // Started from what an earlier run left on the camera: manual, at the ends of the ranges.
+    const start = {
+      exposureMode: 'manual',
+      exposureTime: 1250,
+      whiteBalanceMode: 'manual',
+      colorTemperature: 2800,
+    };
+    const r = await tune(plan, start, same, tie, { prefer });
+    expect(r.settings).toEqual({ exposureMode: 'continuous', whiteBalanceMode: 'continuous' });
+    expect(exposureFixed(r.settings)).toBe(false);
+  });
+
+  it('keeps a manual exposure only when clearly better, and says so', async () => {
+    const plan = tuningPlan(caps).filter((p) => p.control === 'exposure');
+    const r = await tune(
+      plan,
+      { exposureMode: 'continuous' },
+      (s) => Promise.resolve({ score: s['exposureTime'] === 313 ? 0 : 1 }),
+      (a, b) => a.score - b.score,
+      { prefer },
+    );
+    expect(r.settings).toEqual({ exposureMode: 'manual', exposureTime: 313 });
+    expect(exposureFixed(r.settings)).toBe(true);
+  });
+
+  it('keeps a value off the end of its range when it reads as well', async () => {
+    const plan = tuningPlan(caps).filter((p) => p.control === 'brightness');
+    const r = await tune(plan, { brightness: -64 }, same, tie, { prefer });
+    expect(r.settings['brightness']).not.toBe(-64);
+    expect(r.settings['brightness']).not.toBe(64);
+  });
+
+  it('keeps the largest picture when the card reads as well', async () => {
+    const plan = tuningPlan({}, [
+      { width: 3264, height: 2448 },
+      { width: 2592, height: 1944 },
+      { width: 1920, height: 1440 },
+    ]);
+    const r = await tune(plan, { width: 2592, height: 1944 }, same, tie, { prefer });
+    expect(r.settings).toEqual({ width: 3264, height: 2448 });
+  });
+
+  it('a clearly better picture still wins over a preference', async () => {
+    const plan = tuningPlan({}, [
+      { width: 3264, height: 2448 },
+      { width: 2592, height: 1944 },
+    ]);
+    const r = await tune(
+      plan,
+      { width: 3264, height: 2448 },
+      (s) => Promise.resolve({ score: s['width'] === 2592 ? 0 : 1 }),
+      (a, b) => a.score - b.score,
+      { prefer },
+    );
+    expect(r.settings).toEqual({ width: 2592, height: 1944 });
+  });
+});
+
+describe('the failed step, named (#325)', () => {
+  const failed: CameraSetupRecord = {
+    name: 'Example document camera (1234:abcd)',
+    usb: '1234:abcd',
+    result: 'failed',
+    steps: { mat: false },
+    at: '2026-12-08T10:00:00.000Z',
+    settings: {},
+    matProblems: ['notFilling'],
+  };
+
+  it('says what was wrong with the mat', () => {
+    expect(failedWhy(failed)).toBe('matNotFilling');
+    expect(failedWhy({ ...failed, matProblems: ['shadow'] })).toBe('matShadow');
+    expect(failedWhy({ ...failed, matProblems: [] })).toBe('mat');
+  });
+
+  it('names the step each reason belongs to', () => {
+    expect(failedStep('matShiny')).toBe('mat');
+    expect(failedStep('blurred')).toBe('card');
+    expect(failedStep('test')).toBe('test');
+  });
+});
+
+describe('lightAtEnd (#326)', () => {
+  const caps = {
+    brightness: { min: -64, max: 64, step: 1 },
+    exposureCompensation: { min: -2, max: 2, step: 0.5 },
+  };
+
+  it('says the brightness kept at the bottom of its range needs the camera’s − button', () => {
+    expect(lightAtEnd({ brightness: -64, contrast: 50 }, caps)).toBe('bright');
+  });
+
+  it('says the top needs its + button, for exposure compensation too', () => {
+    expect(lightAtEnd({ exposureCompensation: 2 }, caps)).toBe('dark');
+  });
+
+  it('says nothing inside the range, or for a control the camera has no range for', () => {
+    expect(lightAtEnd({ brightness: -63 }, caps)).toBeNull();
+    expect(lightAtEnd({ brightness: -64 }, {})).toBeNull();
+    expect(lightAtEnd({}, caps)).toBeNull();
   });
 });

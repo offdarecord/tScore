@@ -129,7 +129,6 @@ test('a card type is taught entirely from photo files, with no camera', async ()
   await window.getByRole('button', { name: 'Back to card types' }).click();
   const row = window.getByRole('row', { name: /Example photo card/ });
   await expect(row).toContainText('Taught from photos: check it with your camera');
-  await expect(row).toContainText('You confirm every card');
   await accessible('Card types, taught from photos');
 });
 

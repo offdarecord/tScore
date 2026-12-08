@@ -45,6 +45,7 @@ import {
   UNREAD_REASON,
   MISSED_REASON,
   PROBABLE_REASON,
+  EDGE_NOTCH_REASON,
   UnreadCards,
   unreadReadingOf,
   type EventStore,
@@ -1050,9 +1051,13 @@ export const eventHandlers = {
         });
       }
       // Sections confirmed from a probable reading (#315): logged, and counted in the desk stats.
-      const probable = words(scan.reasons).flatMap((r, i) =>
-        r === PROBABLE_REASON && scan.scores[i] !== null ? [i + 1] : [],
-      );
+      const confirmed = (reason: string) =>
+        words(scan.reasons).flatMap((r, i) =>
+          r === reason && scan.scores[i] !== null ? [i + 1] : [],
+        );
+      // Of those, read from a half-moon punched over the card's edge (#317).
+      const edgeNotch = confirmed(EDGE_NOTCH_REASON);
+      const probable = [...confirmed(PROBABLE_REASON), ...edgeNotch].sort((a, b) => a - b);
       const nums = (xs: unknown) =>
         Array.isArray(xs)
           ? xs.map((x) => (typeof x === 'number' && x >= 0 && x <= 1 ? x : null))
@@ -1097,6 +1102,7 @@ export const eventHandlers = {
         ...(scan.shadow === true && { shadow: true }),
         ...(missed.length > 0 && { missed }),
         ...(probable.length > 0 && { probable }),
+        ...(edgeNotch.length > 0 && { edgeNotch }),
       });
       return cardDesk(store);
     });

@@ -99,6 +99,13 @@ export const MISSED_REASON = 'MISSED';
 
 /** The reason kept with a score the desk confirmed from a probable reading (#315). */
 export const PROBABLE_REASON = 'PROBABLE';
+/**
+ * A score read from a half-moon punched over the card's edge and confirmed at the desk (#317): a
+ * probable reading of its own kind.
+ */
+export const EDGE_NOTCH_REASON = 'EDGE_NOTCH';
+/** Reasons a score was confirmed from a probable reading (#315, #317). */
+const PROBABLE_REASONS: readonly (string | null)[] = [PROBABLE_REASON, EDGE_NOTCH_REASON];
 
 /** The sections of a card scored as missed (#291), from its reasons. */
 function missedOf(reasons: readonly (string | null)[] | undefined): number[] {
@@ -1188,10 +1195,10 @@ export class EventStore {
       // A section scored as missed at the desk (#291) wasn't read: the reader found no punch. One
       // confirmed from a probable reading (#315) wasn't read clearly: counted on its own.
       const read = (f: (typeof rows)[number]) =>
-        f.value !== null && f.reason !== MISSED_REASON && f.reason !== PROBABLE_REASON;
+        f.value !== null && f.reason !== MISSED_REASON && !PROBABLE_REASONS.includes(f.reason);
       if (firsts.every(read)) unaided++;
       for (const { first, current } of sections) {
-        if (first.value !== null && first.reason === PROBABLE_REASON) {
+        if (first.value !== null && PROBABLE_REASONS.includes(first.reason)) {
           probable++;
           if (current.value !== first.value) probableChanged++;
         } else if (!read(first)) {

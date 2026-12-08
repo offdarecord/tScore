@@ -29,6 +29,7 @@ export {
   UNREAD_REASON,
   MISSED_REASON,
   PROBABLE_REASON,
+  EDGE_NOTCH_REASON,
 } from './event-store.js';
 export {
   StoreError,

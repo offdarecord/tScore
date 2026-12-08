@@ -10,7 +10,7 @@
 import type { RgbaImage } from './image.js';
 import { readCard, REGIONAL_16, type ReaderProfile } from './reader.js';
 import { simulateCamera, type CameraSetting, type CameraStep } from './camera-sim.js';
-import { REGIONAL_EDGES, syntheticCard, type SyntheticCard } from './synthetic.js';
+import { REGIONAL_EDGES, syntheticCard, type EdgeCut, type SyntheticCard } from './synthetic.js';
 import { PROBABLE } from './row-decision.js';
 
 /** A card design the bench draws. */
@@ -85,6 +85,8 @@ export interface BenchSetting extends CameraSetting {
   readonly placed?: (frame: BenchFrame) => CameraStep[];
   /** The card drawn again with this changed for each card (holes off-centre, #315). */
   readonly redraw?: (frame: BenchFrame) => Partial<SyntheticCard>;
+  /** The scores as redrawn, where the redraw changes them (a half-moon's 0 or 5, #317). */
+  readonly truth?: (frame: BenchFrame) => readonly (number | null)[];
   readonly measures?: SettingMeasures;
 }
 
@@ -395,6 +397,38 @@ export const CAMERA_SETTINGS: readonly BenchSetting[] = [
       return { torn: f.truth.map((t, i) => (i === at && t !== null ? [t] : [])) };
     },
   },
+  // The card's edges (#317): half-moons punched over them, and damage there.
+  ...[0.1, 0.2, 0.3].map((depth) => halfMoon('left', depth)),
+  ...[0.1, 0.2, 0.3].map((depth) => halfMoon('right', depth)),
+  edgeDamage('edge torn across three rows', (f, at) => [
+    {
+      kind: 'tear',
+      side: 'left',
+      from: rowMiddle(f, at + 1),
+      to: rowMiddle(f, at - 1),
+      depth: 0.15,
+    },
+  ]),
+  edgeDamage('corner chewed', (f) => [
+    {
+      kind: 'chewed',
+      side: 'right',
+      from: rowMiddle(f, f.card.profile.rows - 1) - 0.6,
+      to: rowMiddle(f, f.card.profile.rows - 1),
+      depth: 0.25,
+    },
+  ]),
+  edgeDamage('edge folded under across two rows', (f, at) => [
+    { kind: 'tear', side: 'right', from: rowMiddle(f, at + 1), to: rowMiddle(f, at), depth: 0.3 },
+  ]),
+  edgeDamage('creases at the edge', (f, at) =>
+    [at, at + 3, at + 6].map((k): EdgeCut => ({
+      kind: 'crease',
+      side: k % 2 ? 'left' : 'right',
+      u: rowMiddle(f, k),
+      length: 0.6,
+    })),
+  ),
   // Combined.
   {
     name: 'KB-700 under a soft shadow',
@@ -455,6 +489,51 @@ export interface BenchFrame {
   /** Its turn (degrees clockwise) and the column's middle (a fraction of the frame). */
   readonly angle: number;
   readonly at: { readonly x: number; readonly y: number };
+}
+
+/** The middle of a row (index 0 = section 1), in column widths up from the grid's bottom. */
+function rowMiddle(f: BenchFrame, row: number): number {
+  const { rows, pitch } = f.card.profile;
+  const k = Math.min(rows - 1, Math.max(0, row));
+  return (rows - (k + 1) + 0.5) * pitch;
+}
+
+/** The row each card's edge setting is drawn on. */
+const edgeRow = (f: BenchFrame) => 1 + ((f.seed * 3 + 1) % (f.card.profile.rows - 2));
+
+/**
+ * One row's score punched as a half-moon over an edge (#317), `depth` of the hole (radius 0.2)
+ * on the card: the left edge's is the card's leftmost value (0), the right's its rightmost (5).
+ */
+function halfMoon(side: 'left' | 'right', depth: number): BenchSetting {
+  const valueOf = (f: BenchFrame) => {
+    const { values, cellOffsets } = f.card.profile;
+    const at = (side === 'left' ? Math.min : Math.max)(...cellOffsets);
+    return values[cellOffsets.indexOf(at)] ?? null;
+  };
+  return {
+    name: `half-moon over the ${side} edge, ${Math.round((1 - depth / 0.4) * 100)}% off the card`,
+    family: 'edges',
+    steps: [],
+    redraw: (f) => {
+      const at = edgeRow(f);
+      return {
+        punches: f.truth.map((t, i) => (i === at || t === null ? [] : [t])),
+        edgeCuts: [{ kind: 'half-moon', side, u: rowMiddle(f, at), depth }],
+      };
+    },
+    truth: (f) => f.truth.map((t, i) => (i === edgeRow(f) ? valueOf(f) : t)),
+  };
+}
+
+/** Damage at the card's edge (#317): never read as a score, its rows sent to a person. */
+function edgeDamage(name: string, cuts: (f: BenchFrame, at: number) => EdgeCut[]): BenchSetting {
+  return {
+    name,
+    family: 'edges',
+    steps: [],
+    redraw: (f) => ({ edgeCuts: cuts(f, edgeRow(f)) }),
+  };
 }
 
 /** Draw `count` cards of a design, each with its own scores and pose. Repeatable. */
@@ -551,14 +630,15 @@ export function benchSetting(setting: BenchSetting, frames: readonly BenchFrame[
     const steps = [...(setting.placed?.(f) ?? []), ...setting.steps];
     const seen = simulateCamera(scene, { name: setting.name, steps }, f.seed);
     const r = readCard(seen, f.card.profile);
-    rows += f.truth.length;
+    const truths = setting.truth?.(f) ?? f.truth;
+    rows += truths.length;
     if (!r.ok) {
       refused[r.reason] = (refused[r.reason] ?? 0) + 1;
       continue;
     }
     found++;
     r.card.rows.forEach((row, i) => {
-      const truth = f.truth[i] ?? null;
+      const truth = truths[i] ?? null;
       if (row.flag === PROBABLE) {
         // A person confirms it: like a row sent to review, but with its likely score.
         probable++;

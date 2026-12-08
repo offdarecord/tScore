@@ -594,6 +594,9 @@
     "probableLine_one": "Probable, not clear: section {{sections}}. Check it against the card.",
     "probableLine_other": "Probable, not clear: sections {{sections}}. Check them against the card.",
     "probableSaved": "{{sections}} probable, confirmed",
+    "edgeNotchRow": "Probable: read from a half-moon punched over the card's edge. Check it against the card.",
+    "edgeNotchLine_one": "Read from a half-moon on the card's edge: section {{sections}}.",
+    "edgeNotchLine_other": "Read from half-moons on the card's edges: sections {{sections}}.",
     "undoWho": "rider {{number}}, lap {{lap}}",
     "undoWhoDay": "rider {{number}}, day {{day}} lap {{lap}}",
     "undo_saved": "Undo: {{who}} saved {{time}} (Ctrl+Z)",
@@ -700,6 +703,7 @@
         "LOW_CONF": "not clear",
         "MULTI_PUNCH": "more than one mark",
         "NO_PUNCH": "no mark",
+        "EDGE_DAMAGED": "card edge damaged",
         "other": "other"
       },
       "changed": "Readings changed by a person",
@@ -726,6 +730,7 @@
     "noPunch": "No hole found",
     "multiPunch": "More than one hole",
     "lowConf": "Unclear hole (torn or partly punched)",
+    "edgeDamaged": "Card edge damaged",
     "notDecided": "Not decided",
     "title": "Review queue",
     "intro": "Scanned cards with a score the reader couldn't decide. Check the card, pick the score, then save.",
@@ -1462,7 +1467,8 @@
       "NO_PUNCH": "No mark",
       "MULTI_PUNCH": "Two marks",
       "LOW_CONF": "Not clear",
-      "PROBABLE": "Probable"
+      "PROBABLE": "Probable",
+      "EDGE_DAMAGED": "Card edge damaged"
     },
     "verdict": {
       "right": "Right",

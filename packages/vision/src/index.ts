@@ -113,6 +113,15 @@ export { evenLight, paperLight, relativeToPaper, type PaperLight } from './light
 export { type FrameMeasures } from './measure.js';
 export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
 export { lookOnMat, type CardShape, type MatView } from './presence.js';
+export {
+  digitTemplates,
+  matchDigit,
+  readPrintedNumber,
+  TEMPLATE_H,
+  TEMPLATE_W,
+  type DigitTemplate,
+  type PrintedNumber,
+} from './printed-number.js';
 export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
 export {
   INK_COLOURS,
@@ -120,6 +129,9 @@ export {
   lightAt,
   roundShadow,
   shadowEdge,
+  STAND_IN,
+  standInDigit,
+  standInDigitPictures,
   syntheticCard,
   syntheticMat,
   syntheticLitMat,

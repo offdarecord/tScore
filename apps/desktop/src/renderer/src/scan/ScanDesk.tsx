@@ -20,7 +20,9 @@ import {
   measureFrame,
   offMatSides,
   readLabel,
+  readPrintedNumber,
   smallInFrame,
+  REGIONAL_16,
   syntheticCard,
   type CardCorners,
   type FrameBox,
@@ -44,6 +46,8 @@ import {
 import { CameraSetupStatus } from '../camera/CameraSetup';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
+import { riderName as nameOf } from '../riders/Riders';
+import { labelDigits } from './labelDigits';
 import { CornerPicker } from './CornerPicker';
 import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
 import { LastCard, type Last } from './LastCard';
@@ -61,6 +65,7 @@ import {
   type TypedReading,
 } from './deskCardTypes';
 import {
+  confirmed,
   frameMoved,
   frameThumb,
   fromLabel,
@@ -391,6 +396,9 @@ export function ScanDesk({
   const oneCardSaid = useRef(false);
   // Steady frames running in which a card read but no label was found (#299).
   const noLabelRun = useRef(0);
+  // The rider the card's printed number suggested (#299), until the card is saved or lifted:
+  // a rider typed for it instead is kept as the suggestion changed.
+  const suggestedRef = useRef<number | null>(null);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
   const saving = useRef(false);
   const deskRef = useRef<CardDesk | null>(null);
@@ -539,6 +547,7 @@ export function ScanDesk({
       setShown(null);
       setQuery('');
       setPicked(null);
+      suggestedRef.current = null;
       waitingForLift.current = true;
       say(i18next.t('scan.lift'));
     },
@@ -624,7 +633,7 @@ export function ScanDesk({
    */
   const keepUnread = useCallback(
     (got: { frame: RgbaImage; canvas: HTMLCanvasElement }, reason: Unread, tried: Tried) => {
-      const label = readLabel(got.frame);
+      let label = readLabel(got.frame);
       // What the camera showed (#275): its levels and sharpness, for checking its tones later.
       const measured = measureFrame(got.frame);
       let full: HTMLCanvasElement | null = null;
@@ -635,6 +644,16 @@ export function ScanDesk({
         Math.max(v.videoWidth, v.videoHeight) > Math.max(got.frame.width, got.frame.height)
       ) {
         full = wholeCanvas(v, cam.rotation);
+      }
+      // No label in the frame: looked for in the full-size picture too, and noted (#299).
+      let labelFullSize: boolean | undefined;
+      const fullPixels =
+        !label && full
+          ? full.getContext('2d')?.getImageData(0, 0, full.width, full.height)
+          : undefined;
+      if (fullPixels) {
+        label = readLabel(fullPixels);
+        labelFullSize = label !== null;
       }
       const camera =
         source?.kind === 'camera'
@@ -659,6 +678,7 @@ export function ScanDesk({
           resolution: { width: got.frame.width, height: got.frame.height },
           fullResolution: full && big ? { width: full.width, height: full.height } : null,
           measured,
+          ...(labelFullSize !== undefined && { labelFullSize }),
         });
         // Its label read: it goes to the Review queue to be entered by hand (#207). If not,
         // the desk offers to send it for a rider typed.
@@ -699,11 +719,45 @@ export function ScanDesk({
       }
       oneCardSaid.current = false;
       let id = fromLabel(framed.label, event.setup.event.code);
-      if (id) noLabelRun.current = 0;
+      if (id) {
+        noLabelRun.current = 0;
+        suggestedRef.current = null;
+      }
       if (!id) {
+        const day = current.days.length > 1 ? todayDay(current) : 1;
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
-        if (!rider) {
+        // No QR: the label's printed number suggests a rider (#299), confirmed before saving.
+        const printed = rider
+          ? null
+          : readPrintedNumber(
+              got.frame,
+              card.pose,
+              labelDigits(),
+              new Set(current.riders.map((r) => r.number)),
+              got.full,
+            ).number;
+        const suggested = current.riders.find((x) => x.number === printed);
+        if (rider) {
+          const was = suggestedRef.current;
+          id = {
+            number: n,
+            day,
+            lap: nextLap(rider, day, current.cards),
+            ...(was !== null && was !== n
+              ? { from: 'printed' as const, suggested: was }
+              : { from: 'typed' as const }),
+          };
+        } else if (suggested) {
+          suggestedRef.current = suggested.number;
+          id = {
+            number: suggested.number,
+            day,
+            lap: nextLap(suggested, day, current.cards),
+            from: 'printed',
+            suggested: suggested.number,
+          };
+        } else {
           setShown(null);
           // Looked for again on the next few steady frames before saying so (#299).
           noLabelRun.current++;
@@ -711,11 +765,12 @@ export function ScanDesk({
           else sayHeld(i18next.t('scan.noLabel'));
           return;
         }
-        const day = current.days.length > 1 ? todayDay(current) : 1;
-        id = { number: n, day, lap: nextLap(rider, day, current.cards), from: 'typed' };
       }
-      // A taught or imported card type's readings are always confirmed by a person.
-      const v = verdict(card, id, current.riders, current.cards, type.profile);
+      // A taught or imported card type's readings are always confirmed by a person, and so is a
+      // rider suggested from the printed number (#299).
+      const read = verdict(card, id, current.riders, current.cards, type.profile);
+      const asSuggested = id.from === 'printed' && id.suggested === id.number;
+      const v = asSuggested ? confirmed(read) : read;
       // A shadow on the card's paper (#271): said with the reading, and counted.
       const c = cornersFromPose(card.pose, type.profile);
       const shadow =
@@ -746,13 +801,16 @@ export function ScanDesk({
           else {
             setShown(withImage);
             const missed = missedSections(v);
+            const rider = asSuggested && current.riders.find((x) => x.number === id.number);
             say(
-              missed.length > 0
-                ? i18next.t('scan.missedAsk', {
-                    count: missed.length,
-                    sections: sectionList(missed),
-                  })
-                : i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook'),
+              rider
+                ? i18next.t('scan.printedAsk', { rider: `${rider.number} · ${nameOf(rider)}` })
+                : missed.length > 0
+                  ? i18next.t('scan.missedAsk', {
+                      count: missed.length,
+                      sections: sectionList(missed),
+                    })
+                  : i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook'),
             );
           }
         },
@@ -831,6 +889,7 @@ export function ScanDesk({
           if (liftRun.current >= LIFT_FRAMES) {
             waitingForLift.current = false;
             liftRun.current = 0;
+            suggestedRef.current = null;
             gate.current.reset();
             unread.current.reset();
             settle.current.reset();
@@ -917,6 +976,13 @@ export function ScanDesk({
     return () => window.removeEventListener('keydown', keys);
   }, [shown, save]);
 
+  // A rider found for a card suggested from its printed number (#299): the card is read again
+  // for them, and kept as the suggestion changed.
+  useEffect(() => {
+    if (shown?.id.from !== 'printed' || typed === '' || Number(typed) === shown.id.number) return;
+    readAgain(shown);
+  }, [typed, shown]);
+
   /** Freeze the picture so the desk can mark the card's corners on it. */
   const markCorners = useCallback(() => {
     const got = grab();
@@ -972,7 +1038,7 @@ export function ScanDesk({
    * Draw a practice card: every row clear; section 3 with two holes (unclear); or sections 6
    * and 7 with no punch (empty, #291).
    */
-  function startPractice(kind: 'clear' | 'unclear' | 'empty', byCorners = false) {
+  function startPractice(kind: 'clear' | 'unclear' | 'empty' | 'printed', byCorners = false) {
     const d = deskRef.current;
     // The first rider still owed a card on day 1, so practice cards go round the riders.
     // (Only automated tests draw practice cards, #232: they import riders first.)
@@ -995,28 +1061,64 @@ export function ScanDesk({
     if (kind === 'empty') for (const i of [5, 6]) if (punches[i]) punches[i] = [];
     // Drawn as the event's default card type, when it has a black column as the drawn card does.
     const first = types?.[0];
-    const frame = syntheticCard(
+    const reader = first?.profile.locator === 'black-column' ? first.reader : REGIONAL_16;
+    const look = { width: 640, height: 900, columnWidth: 36, angle: 4 };
+    const drawn = syntheticCard(
       {
         punches,
-        label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap)),
-        width: 640,
-        height: 900,
-        columnWidth: 36,
-        angle: 4,
+        // A label whose QR code doesn't read: only its printed number (#299).
+        ...(kind !== 'printed' && {
+          label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap)),
+        }),
+        ...look,
       },
-      ...(first?.profile.locator === 'black-column' ? [first.reader] : []),
+      reader,
     );
-    practice.current = frame;
     const canvas = document.createElement('canvas');
-    canvas.width = frame.width;
-    canvas.height = frame.height;
-    canvas
-      .getContext('2d')
-      ?.putImageData(
-        new ImageData(new Uint8ClampedArray(frame.data), frame.width, frame.height),
-        0,
-        0,
-      );
+    canvas.width = drawn.width;
+    canvas.height = drawn.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx?.putImageData(
+      new ImageData(new Uint8ClampedArray(drawn.data), drawn.width, drawn.height),
+      0,
+      0,
+    );
+    if (ctx && kind === 'printed') {
+      // The label's text as it's printed, in this computer's Arial: the number 17 pt bold, the
+      // lap, and the name below, beside where the QR code would be.
+      const a = (look.angle * Math.PI) / 180;
+      const up = { x: Math.sin(a), y: -Math.cos(a) };
+      const right = { x: -up.y, y: up.x };
+      const top = (reader.rows + 1) * reader.pitch;
+      const W = look.columnWidth;
+      const mid = { x: look.width / 2, y: look.height * 0.55 };
+      const at = (u: number, v: number) => ({
+        x: mid.x + (up.x * (u - top / 2) + right.x * v) * W,
+        y: mid.y + (up.y * (u - top / 2) + right.y * v) * W,
+      });
+      /** Text from (u, v), and how far across it reaches, in column widths. */
+      const line = (text: string, u: number, v: number, px: number, bold: boolean) => {
+        const p = at(u, v);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(a);
+        ctx.fillStyle = '#222';
+        ctx.font = `${bold ? 'bold ' : ''}${px}px Arial`;
+        ctx.fillText(text, 0, 0);
+        const width = ctx.measureText(text).width / W;
+        ctx.restore();
+        return v + width;
+      };
+      // 17 pt digits are 0.44 of the column's width high: Arial's digits are 0.716 of its size.
+      const size = (0.44 * W) / 0.716;
+      const after = line(`${rider.number}`, top + 1.62, -0.35, size, true);
+      line('LAP 1', top + 1.62, after + 0.25, size / 2, true);
+      line('Practice Rider', top + 1.0, -0.35, size * 0.4, false);
+    }
+    const frame: RgbaImage = ctx
+      ? { ...drawn, data: ctx.getImageData(0, 0, drawn.width, drawn.height).data }
+      : drawn;
+    practice.current = frame;
     setPracticeFrame(canvas.toDataURL('image/png'));
     gate.current.reset();
     waitingForLift.current = false;
@@ -1452,6 +1554,9 @@ export function ScanDesk({
                 </Button>
                 <Button variant="default" onClick={() => startPractice('empty')}>
                   {t('scan.practiceEmpty')}
+                </Button>
+                <Button variant="default" onClick={() => startPractice('printed')}>
+                  {t('scan.practicePrinted')}
                 </Button>
                 {corners && (
                   <Button variant="default" onClick={() => startPractice('clear', true)}>

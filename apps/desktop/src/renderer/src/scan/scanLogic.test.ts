@@ -14,7 +14,9 @@ import type { CardRow, DeskRider } from '../../../shared/ipc';
 import {
   frameMoved,
   frameThumb,
+  confirmed,
   fromLabel,
+  riderFound,
   HOLD_FRAMES,
   identityProblem,
   matState,
@@ -568,5 +570,36 @@ describe('scoring missed sections as 5 (#291)', () => {
     punches[12] = [3];
     expect(missedSections(read(punches))).toEqual([]);
     expect(missedSections(read(ten(2)))).toEqual([]);
+  });
+});
+
+describe('a rider suggested from the printed number (#299)', () => {
+  it('is kept with the card as suggested, and as changed when the desk chose another', () => {
+    expect(riderFound({ number: 26, day: 1, lap: 1, from: 'printed', suggested: 26 })).toEqual({
+      by: 'printed-number',
+      suggested: 26,
+      accepted: true,
+    });
+    expect(riderFound({ number: 62, day: 1, lap: 1, from: 'printed', suggested: 26 })).toEqual({
+      by: 'printed-number',
+      suggested: 26,
+      accepted: false,
+    });
+    expect(riderFound({ number: 7, day: 1, lap: 1, from: 'label' })).toEqual({ by: 'qr' });
+    expect(riderFound({ number: 7, day: 1, lap: 1, from: 'typed' })).toEqual({ by: 'typed' });
+  });
+
+  it('never saves a clear reading by itself: it waits for Enter', () => {
+    const v = confirmed({ kind: 'save', scores: [0, 1], confidence: [1, 1], inverse: [] });
+    expect(v).toEqual({
+      kind: 'review',
+      scores: [0, 1],
+      confidence: [1, 1],
+      reasons: [null, null],
+      extraRows: [],
+      confirm: true,
+    });
+    const problem = { kind: 'problem', message: 'x' } as const;
+    expect(confirmed(problem)).toBe(problem);
   });
 });

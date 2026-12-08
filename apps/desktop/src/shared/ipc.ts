@@ -512,6 +512,8 @@ export interface UnreadCardInfo {
     readonly card: { readonly length: number; readonly width: number } | null;
     readonly sharpness: number | null;
   } | null;
+  /** No label in the frame: whether the camera's full-size picture showed it (#299). */
+  readonly labelFullSize?: boolean;
 }
 
 /** A label's QR as read: the event's code, rider, day and lap. */

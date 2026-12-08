@@ -78,11 +78,13 @@ import {
   scoredMissed,
   sectionList,
   nextLap,
-  NOT_FOUND_SAYS,
+  CUT_OFF_LOG_FRAMES,
   notReadSays,
   riderFound,
   SettleWatch,
   StatusHold,
+  CutOffRun,
+  saysNotFound,
   SteadyGate,
   UNREAD_REASON,
   UnreadWatch,
@@ -363,6 +365,9 @@ export function ScanDesk({
   const [status, setStatus] = useState(() => hold.current.say(i18next.t('scan.start')));
   const say = useCallback((text: string) => setStatus(hold.current.say(text)), []);
   const sayHeld = useCallback((text: string) => setStatus(hold.current.hold(text)), []);
+  // The Manual entry hint follows the message shown, not each frame's (#328).
+  const notFound = saysNotFound(status, (k) => i18next.t(k));
+  const cutOffRun = useRef(new CutOffRun());
   // The outline on the picture (#233): searching, steadying (a card found, lying still), read.
   const [phase, setPhase] = useState<'searching' | 'steadying' | 'read'>('searching');
   // The last frame, small, to tell a hand or a sliding card from a card lying still (#233).
@@ -396,7 +401,6 @@ export function ScanDesk({
   // Such a card with no label read: offered to the Review queue for a rider typed (#207).
   const [unreadable, setUnreadable] = useState<Unreadable | null>(null);
   // A card is there but the desk can't find or read it (#158).
-  const [notFound, setNotFound] = useState(false);
   const riderInput = useRef<HTMLInputElement>(null);
   // Frames running that showed a card no accepted type matches, and the offer to set it up.
   const unknownRun = useRef(0);
@@ -964,11 +968,20 @@ export function ScanDesk({
           setPhase('searching');
           const says = notReadSays(r.reason, { moving, view, there: state === 'there' });
           if (says) sayHeld(i18next.t(says));
-          // A card there but not found or read: point to Manual entry (#158).
-          setNotFound(!!says && NOT_FOUND_SAYS.has(says));
+          // "Card cut off" for a long run with nothing on the mat: logged once, with the
+          // picture's levels, so a light mat taken for a card's edge can be diagnosed (#328).
+          if (got && cutOffRun.current.push(r.reason, state === 'there' || !!view?.card)) {
+            const m = measureFrame(got.frame);
+            void window.tscore
+              ?.deskCutOffRun?.({
+                frames: CUT_OFF_LOG_FRAMES,
+                measures: { mat: m.mat, paper: m.paper, matShare: m.matShare },
+              })
+              .catch(() => undefined);
+          }
           return;
         }
-        setNotFound(false);
+        cutOffRun.current.push(null, true);
         // The card's frames combined row by row once it has lain still (#209).
         const steady = gate.current.push(r.reading.card);
         if (!steady) {
@@ -1451,8 +1464,14 @@ export function ScanDesk({
           <Text role="status" fz="xl" fw={700} mih="4rem">
             {status}
           </Text>
-          {!corners && onManualEntry && source && !still && !shown && (notFound || unreadable) && (
-            <Group gap="xs" data-testid="not-found">
+          {/* Its line's room kept while hidden, so it never moves what's below while the desk
+              looks for a card (#328); a reading shown takes the room instead (#305). */}
+          {!corners && onManualEntry && source && !still && !shown && (
+            <Group
+              gap="xs"
+              data-testid="not-found"
+              style={{ visibility: notFound || unreadable ? 'visible' : 'hidden' }}
+            >
               <Text size="sm">{t('scan.notFoundHint')}</Text>
               <Button size="compact-sm" variant="default" onClick={enterByHand}>
                 {t('scan.manualEntry')}

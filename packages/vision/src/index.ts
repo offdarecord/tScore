@@ -204,6 +204,14 @@ export {
   type RowThreshold,
 } from './thresholds.js';
 export {
+  EMPTY_MATS,
+  emptyMatFrame,
+  emptyMatRun,
+  emptyMatWords,
+  type EmptyMat,
+  type EmptyMatResult,
+} from './empty-mats.js';
+export {
   judgeLight,
   LIGHT_EVERY,
   LIGHT_WINDOW,

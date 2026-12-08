@@ -16,6 +16,7 @@ import {
   benchSetting,
   CAMERA_SETTINGS,
 } from './camera-bench.js';
+import { emptyMatRun, emptyMatWords } from './empty-mats.js';
 import { LIGHT_DRIFTS, lightDriftRun, lightDriftWords } from './light-drift.js';
 import { labelFrames, labelSetting, labelWords } from './label-bench.js';
 
@@ -38,6 +39,8 @@ const results = settings.map((s) => {
   );
   return r;
 });
+// Empty light mats with shadows, read as a sequence: never "card cut off" (#328).
+const empty = !only || 'empty mats'.includes(only) ? emptyMatRun() : [];
 // The light drifting through a run of cards, with and without the desk's adjustment (#326).
 const drifts = LIGHT_DRIFTS.filter((d) => !only || d.name.toLowerCase().includes(only)).flatMap(
   (d) =>
@@ -59,6 +62,7 @@ const labels = settings.map((s) => {
 const report = [
   benchReport(results),
   ...(drifts.length ? ['', ...lightDriftWords(drifts)] : []),
+  ...(empty.length ? ['', ...emptyMatWords(empty)] : []),
   '',
   ...labelWords(labels),
 ].join('\n');
@@ -67,6 +71,6 @@ mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'camera-bench.md'), report + '\n');
 writeFileSync(
   join(out, 'camera-bench.json'),
-  JSON.stringify({ ...benchJson(results, perDesign), labels }, null, 2) + '\n',
+  JSON.stringify({ ...benchJson(results, perDesign), labels, emptyMats: empty }, null, 2) + '\n',
 );
 console.error(`Written to ${join(out, 'camera-bench.md')} and camera-bench.json`);

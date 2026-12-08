@@ -242,6 +242,39 @@ export const NOT_FOUND_SAYS: ReadonlySet<NotReadKey> = new Set([
 ]);
 
 /**
+ * Whether the desk's shown message is one that points to Manual entry (#158), so the hint beside
+ * it follows the held message, not each frame's (#328): the two always agree and change together.
+ */
+export function saysNotFound(shown: string, words: (key: NotReadKey) => string): boolean {
+  return [...NOT_FOUND_SAYS].some((k) => words(k) === shown);
+}
+
+/** "Card cut off" frames running, with no card read, before the desk logs it (#328): ~15 s. */
+export const CUT_OFF_LOG_FRAMES = 60;
+
+/**
+ * Frames the reader called "card cut off" while no card was read or seen on the mat (#328), so a
+ * long run of them on an empty mat is logged once, for diagnosis.
+ */
+export class CutOffRun {
+  #run = 0;
+  #logged = false;
+  /** A frame: its reader result and whether a card is there; true once, when the run is long. */
+  push(reason: string | null, cardThere: boolean): boolean {
+    if (reason === null) {
+      this.#run = 0;
+      this.#logged = false;
+      return false;
+    }
+    if (reason !== 'CARD_CUT_OFF' || cardThere) return false;
+    this.#run++;
+    if (this.#run < CUT_OFF_LOG_FRAMES || this.#logged) return false;
+    this.#logged = true;
+    return true;
+  }
+}
+
+/**
  * A card there but not read this many frames running (about two seconds) before its frame is
  * kept (#203).
  */

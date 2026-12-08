@@ -30,6 +30,9 @@ import {
   sectionList,
   SettleWatch,
   StatusHold,
+  CutOffRun,
+  CUT_OFF_LOG_FRAMES,
+  saysNotFound,
   STEADY_FRAMES,
   SteadyGate,
   UNREAD_FRAMES,
@@ -606,6 +609,51 @@ describe('scoring missed sections as 5 (#291)', () => {
     punches[12] = [3];
     expect(missedSections(read(punches))).toEqual([]);
     expect(missedSections(read(ten(2)))).toEqual([]);
+  });
+});
+
+describe('the Manual entry hint follows the message shown (#328)', () => {
+  const words = (k: string) => `said ${k}`;
+  it('never flickers while frames flip between no card and card cut off', () => {
+    const hold = new StatusHold();
+    hold.say(words('scan.place'));
+    const shown: boolean[] = [];
+    for (let i = 0; i < 40; i++) {
+      const text = hold.hold(words(i % 2 ? 'scan.cutOff' : 'scan.place'));
+      shown.push(saysNotFound(text, words));
+    }
+    expect(shown.every((s) => !s)).toBe(true);
+  });
+
+  it('shows once "cut off" has held, with the message', () => {
+    const hold = new StatusHold();
+    hold.say(words('scan.place'));
+    let text = '';
+    for (let i = 0; i < HOLD_FRAMES; i++) text = hold.hold(words('scan.cutOff'));
+    expect(text).toBe(words('scan.cutOff'));
+    expect(saysNotFound(text, words)).toBe(true);
+    expect(saysNotFound(words('scan.place'), words)).toBe(false);
+  });
+});
+
+describe('CutOffRun (#328)', () => {
+  it('says once, after a long run of "cut off" with nothing on the mat', () => {
+    const run = new CutOffRun();
+    const said = Array.from({ length: CUT_OFF_LOG_FRAMES * 2 }, () =>
+      run.push('CARD_CUT_OFF', false),
+    );
+    expect(said.filter(Boolean)).toHaveLength(1);
+    expect(said.indexOf(true)).toBe(CUT_OFF_LOG_FRAMES - 1);
+  });
+
+  it('never for a card there, and starts again once a card is read', () => {
+    const run = new CutOffRun();
+    for (let i = 0; i < CUT_OFF_LOG_FRAMES * 2; i++)
+      expect(run.push('CARD_CUT_OFF', true)).toBe(false);
+    for (let i = 0; i < CUT_OFF_LOG_FRAMES; i++) run.push('CARD_CUT_OFF', false);
+    run.push(null, true);
+    const again = Array.from({ length: CUT_OFF_LOG_FRAMES }, () => run.push('CARD_CUT_OFF', false));
+    expect(again.filter(Boolean)).toHaveLength(1);
   });
 });
 

@@ -23,6 +23,7 @@ import {
   checkMat,
   checkTestCard,
   compareForTuning,
+  compareWhiteBalance,
   TEST_CARD_PATTERN,
   type CardStep,
   type Marked,
@@ -46,6 +47,7 @@ import {
 import {
   deleteSetup,
   dismissSetup,
+  failedStep,
   failedWhy,
   isDismissed,
   loadSetup,
@@ -61,9 +63,21 @@ import {
   type TunedSettings,
 } from './setupStore';
 import {
+  findSaved,
+  localStore,
+  logFound,
+  rememberCamera,
+  savedCamera,
+  savedOf,
+  type SavedCamera,
+} from './savedCamera';
+import {
   adviceFor,
   autoSettings,
+  exposureFixed,
   hasControls,
+  preferSettings,
+  lightAtEnd,
   sameSettings,
   sizeOf,
   toConstraints,
@@ -76,9 +90,6 @@ import {
 /** The picture shown is this wide, and at most this tall. */
 const VIEW_WIDTH = 420;
 const VIEW_MAX_HEIGHT = 420;
-
-/** The camera the scan desk last used, so the check starts with it too. */
-const CAMERA_KEY = 'tscore.scan.camera';
 
 /**
  * How long a camera is given to settle after a setting changes, before its picture is judged.
@@ -119,6 +130,8 @@ interface CardFound {
   /** The camera has controls tScore can set. */
   readonly controls: boolean;
   readonly advice: readonly Advice[];
+  /** Tuning kept the brightness at an end of its range: the camera's own button may be needed. */
+  readonly lightEnd: 'bright' | 'dark' | null;
 }
 
 /** "contrast 75, sharpness 2" */
@@ -168,21 +181,51 @@ export function CameraSetup({
     [],
   );
 
+  // The camera being checked, by name and USB id too, to find it again if it comes back from a
+  // moment off USB with a new deviceId (#324).
+  const chosen = useRef<SavedCamera | null>(null);
   useEffect(() => {
-    void navigator.mediaDevices
-      ?.enumerateDevices()
-      .then((all) => {
-        const cams = all.filter((d) => d.kind === 'videoinput');
-        setCameras(cams);
-        let saved: string | null = initial ?? null;
-        try {
-          saved ??= localStorage.getItem(CAMERA_KEY);
-        } catch {
-          // Storage unavailable: start with no camera chosen.
-        }
-        if (saved && cams.some((c) => c.deviceId === saved)) setCamera(saved);
-      })
-      .catch(() => setCameras([]));
+    const media = navigator.mediaDevices;
+    if (!media) return;
+    let first = true;
+    // The cameras, again whenever one is plugged in or out (#324): the camera being checked is
+    // picked again when it's back.
+    const list = () =>
+      void media
+        .enumerateDevices()
+        .then((all) => {
+          const cams = all.filter((d) => d.kind === 'videoinput');
+          setCameras(cams);
+          const store = localStore();
+          const desk = savedCamera(store);
+          if (first) {
+            first = false;
+            // The camera the desk asked for, else the desk's own (#277).
+            const asked = initial ? cams.find((c) => c.deviceId === initial) : undefined;
+            const found = asked
+              ? ({ kind: 'found', deviceId: asked.deviceId, moved: false } as const)
+              : findSaved(desk, cams);
+            if (found.kind !== 'found') return;
+            const now = cams.find((c) => c.deviceId === found.deviceId);
+            if (found.moved && desk && now) {
+              rememberCamera(store, now);
+              logFound('matched', desk, cams);
+            }
+            chosen.current = now ? { ...savedOf(now) } : null;
+            setCamera(found.deviceId);
+            return;
+          }
+          // The camera being checked, or the desk's while none is.
+          const found = findSaved(chosen.current ?? desk, cams);
+          setCamera((current) => {
+            if (found.kind === 'found') return found.deviceId;
+            return cams.some((c) => c.deviceId === current) ? current : '';
+          });
+        })
+        .catch(() => setCameras([]));
+    list();
+    media.addEventListener?.('devicechange', list);
+    return () => media.removeEventListener?.('devicechange', list);
   }, [initial]);
 
   const cam = useCamera(camera || null, cameras, video, {
@@ -201,6 +244,8 @@ export function CameraSetup({
   /** Start again for another camera. */
   function choose(id: string) {
     setCamera(id);
+    const c = cameras.find((x) => x.deviceId === id);
+    chosen.current = c ? savedOf(c) : null;
     setActive(0);
     setMatFound(null);
     setCardFound(null);
@@ -216,7 +261,12 @@ export function CameraSetup({
   );
 
   /** Keep what this camera's check found so far. */
-  function keep(next: SetupSteps, settings?: TunedSettings, measured?: CardStep) {
+  function keep(
+    next: SetupSteps,
+    settings?: TunedSettings,
+    measured?: CardStep,
+    matProblems?: readonly string[],
+  ) {
     setSteps(next);
     if (!store || !key || !device) return;
     const before = loadSetup(store, key);
@@ -230,10 +280,13 @@ export function CameraSetup({
       settings: settings ?? before?.settings ?? {},
       ...((measured && { problems: measured.problems.map((p) => p.kind) }) ??
         (before?.problems && { problems: before.problems })),
+      ...((matProblems && { matProblems }) ??
+        (before?.matProblems && { matProblems: before.matProblems })),
       ...((m && {
         measures: {
           columnPaper: m.columnShare,
           matPaper: m.matShare,
+          paper: m.paper,
           cardPx: m.card?.length ?? null,
           sharpness: m.sharpness,
         },
@@ -260,7 +313,12 @@ export function CameraSetup({
     setStatus(found ? '' : t('cameraSetup.notReady'));
     if (!found) return;
     setMatFound(found);
-    keep({ ...steps, mat: found.ok });
+    keep(
+      { ...steps, mat: found.ok },
+      undefined,
+      undefined,
+      found.problems.map((p) => p.kind),
+    );
   }
 
   async function checkCardStep() {
@@ -320,6 +378,7 @@ export function CameraSetup({
       ): Promise<CardStep | null> => {
         try {
           await track.applyConstraints(toConstraints(settings));
+          cam.remeasure();
         } catch {
           return null;
         }
@@ -330,7 +389,11 @@ export function CameraSetup({
         if (!changed) startSeen = seen;
         return seen;
       };
-      const r = await tune(plan, start, apply, compareForTuning, {
+      // White balance is judged by how neutral the paper is, not the column (#325).
+      const better = (a: CardStep, b: CardStep, control: TunedControl) =>
+        control === 'whiteBalance' ? compareWhiteBalance(a, b) : compareForTuning(a, b);
+      const r = await tune(plan, start, apply, better, {
+        prefer: preferSettings(caps),
         trying: (control: TunedControl) =>
           setStatus(
             t('cameraSetup.card.trying', { control: t(`cameraSetup.card.control.${control}`) }),
@@ -342,6 +405,7 @@ export function CameraSetup({
       const putOn = async (settings: TunedSettings) => {
         try {
           await track.applyConstraints(toConstraints(settings));
+          cam.remeasure();
         } catch {
           // Kept as it is.
         }
@@ -367,7 +431,13 @@ export function CameraSetup({
     }
     setBusy(false);
     setStatus('');
-    setCardFound({ step, tuned, controls, advice: controls ? [] : adviceFor(step.problems) });
+    setCardFound({
+      step,
+      tuned,
+      controls,
+      advice: controls ? [] : adviceFor(step.problems),
+      lightEnd: tuned ? lightAtEnd(tuned.settings, caps) : null,
+    });
     keep({ ...steps, card: step.ok }, tuned?.settings, step);
   }
 
@@ -415,6 +485,9 @@ export function CameraSetup({
   }
 
   const result = resultOf(steps);
+  // The step that failed, and why, from what was kept (#325).
+  const kept = key ? records[key] : undefined;
+  const whyNow = kept ? failedWhy(kept) : null;
   const step: StepName = STEPS[active] ?? 'mat';
 
   const matScreen = (
@@ -425,6 +498,20 @@ export function CameraSetup({
           {t('cameraSetup.mat.check')}
         </Button>
       </Group>
+      {matFound?.cast && (
+        <Alert color="yellow" data-testid="mat-cast">
+          <Stack gap="xs" align="flex-start">
+            <Text>
+              {t('cameraSetup.mat.cast', {
+                colour: t(`cameraSetup.mat.colour.${matFound.cast}`),
+              })}
+            </Text>
+            <Button variant="default" onClick={() => void resetCamera()} disabled={busy}>
+              {t('cameraSetup.reset')}
+            </Button>
+          </Stack>
+        </Alert>
+      )}
       {matFound &&
         (matFound.ok ? (
           <Alert color="green" role="status">
@@ -539,6 +626,18 @@ export function CameraSetup({
                 {t('cameraSetup.card.tunedNone', { count: cardFound.tuned.tried })}
               </Text>
             ))}
+          {cardFound.tuned && exposureFixed(cardFound.tuned.settings) && (
+            <Text data-testid="exposure-fixed">{t('cameraSetup.card.exposureFixed')}</Text>
+          )}
+          {cardFound.lightEnd && (
+            <Alert color="yellow" data-testid="light-end">
+              {t(
+                cardFound.lightEnd === 'bright'
+                  ? 'cameraSetup.card.lightEndBright'
+                  : 'cameraSetup.card.lightEndDark',
+              )}
+            </Alert>
+          )}
           {!cardFound.controls && <Text>{t('cameraSetup.card.noControls')}</Text>}
           {cardFound.step.ok ? (
             <Alert color="green" role="status">
@@ -743,6 +842,14 @@ export function CameraSetup({
             {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
             {result !== 'unfinished' && (
               <Alert color={result === 'passed' ? 'green' : 'yellow'} data-testid="setup-result">
+                {result === 'failed' && whyNow && (
+                  <Text fw={700} span>
+                    {t('cameraSetup.result.failedStep', {
+                      step: t(`cameraSetup.step.${failedStep(whyNow)}`).toLowerCase(),
+                      why: t(`cameraSetup.desk.why.${whyNow}`),
+                    })}{' '}
+                  </Text>
+                )}
                 {t(`cameraSetup.result.${result}`)}
               </Alert>
             )}
@@ -793,7 +900,17 @@ export function CameraSetup({
                 <Table.Tr key={k}>
                   <Table.Td>{r.name}</Table.Td>
                   <Table.Td>{r.usb ?? '–'}</Table.Td>
-                  <Table.Td>{t(`cameraSetup.state.${r.result}`)}</Table.Td>
+                  <Table.Td>
+                    {(() => {
+                      const why = failedWhy(r);
+                      return why
+                        ? t('cameraSetup.state.failedWhy', {
+                            step: t(`cameraSetup.step.${failedStep(why)}`).toLowerCase(),
+                            why: t(`cameraSetup.desk.why.${why}`),
+                          })
+                        : t(`cameraSetup.state.${r.result}`);
+                    })()}
+                  </Table.Td>
                   <Table.Td>{dateWords(r.at)}</Table.Td>
                 </Table.Tr>
               ))}
@@ -866,12 +983,15 @@ export function CameraSetupStatus({
     return (
       <Group gap="xs" data-testid="camera-setup-status">
         <Text size="sm">
+          {/* The blank card step passed with its settings: they're applied all the same (#323). */}
           {why
-            ? t('cameraSetup.desk.failedWhy', {
+            ? t(tuned ? 'cameraSetup.desk.failedTunedWhy' : 'cameraSetup.desk.failedWhy', {
                 date: dateWords(record.at),
                 why: t(`cameraSetup.desk.why.${why}`),
               })
-            : t('cameraSetup.desk.failed', { date: dateWords(record.at) })}
+            : t(tuned ? 'cameraSetup.desk.failedTuned' : 'cameraSetup.desk.failed', {
+                date: dateWords(record.at),
+              })}
         </Text>
         {onCheck && (
           <Button size="compact-sm" variant="default" onClick={onCheck}>

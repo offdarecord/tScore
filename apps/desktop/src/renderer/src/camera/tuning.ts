@@ -229,6 +229,56 @@ export function sameSettings(a: TunedSettings, b: TunedSettings): boolean {
   return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
 }
 
+/**
+ * Which of two settings to keep when their pictures are as good (#325), `a` first when < 0: the
+ * camera's automatic exposure and white balance (they follow the light through the day), then
+ * a value not at the very end of its control's range, then the larger picture (label QR codes
+ * read better, #299).
+ */
+export function preferSettings(caps: Capabilities): (a: TunedSettings, b: TunedSettings) => number {
+  const score = (s: TunedSettings) => {
+    let auto = 0;
+    if (s['exposureMode'] === 'continuous') auto++;
+    if (s['whiteBalanceMode'] === 'continuous') auto++;
+    let ends = 0;
+    for (const [k, v] of Object.entries(s)) {
+      const r = range(caps, k);
+      if (typeof v === 'number' && r && (v <= (r.min ?? 0) || v >= (r.max ?? 0))) ends++;
+    }
+    const size = sizeOf(s);
+    return { auto, ends, area: size ? size.width * size.height : 0 };
+  };
+  return (a, b) => {
+    const x = score(a);
+    const y = score(b);
+    if (x.auto !== y.auto) return y.auto - x.auto;
+    if (x.ends !== y.ends) return x.ends - y.ends;
+    return y.area - x.area;
+  };
+}
+
+/** Exposure fixed by tuning (#325): the desk says to check again if the light changes. */
+export function exposureFixed(settings: TunedSettings): boolean {
+  return settings['exposureMode'] === 'manual';
+}
+
+/**
+ * Whether tuning kept the camera's brightness (or exposure compensation) at an end of its range
+ * (#326): at the bottom, cards that still come out too bright need the camera's own brightness −
+ * button, as tScore can't go further; at the top, its + button. Null: neither is at an end.
+ */
+export function lightAtEnd(settings: TunedSettings, caps: Capabilities): 'bright' | 'dark' | null {
+  for (const name of ['exposureCompensation', 'brightness']) {
+    const v = settings[name];
+    const r = range(caps, name);
+    if (typeof v !== 'number' || !r || r.min === undefined || r.max === undefined) continue;
+    if (!(r.max > r.min)) continue;
+    if (v <= r.min) return 'bright';
+    if (v >= r.max) return 'dark';
+  }
+  return null;
+}
+
 /** What tuning found. */
 export interface Tuned<T> {
   /** The settings kept (empty: the camera as it was). */
@@ -244,16 +294,19 @@ export interface Tuned<T> {
  * camera as it is, or settings kept before), keeping an option only when `look` finds its picture
  * better (`better(a, b) < 0`: `a` is better; a tie keeps what was there). `look` applies the
  * settings and judges the picture, told which control changed (none: the start); null means it
- * gave no picture. `trying` is told each option as it is tried; `stopped` ends tuning early.
+ * gave no picture. `better` is told the control being tuned. When two pictures are as good,
+ * `prefer` breaks the tie (#325: `preferSettings`). `trying` is told each option as it is tried;
+ * `stopped` ends tuning early.
  */
 export async function tune<T>(
   plan: readonly ControlPlan[],
   start: TunedSettings,
   look: (settings: TunedSettings, changed?: ControlPlan) => Promise<T | null>,
-  better: (a: T, b: T) => number,
+  better: (a: T, b: T, control: TunedControl) => number,
   hooks: {
     readonly trying?: (control: TunedControl, option: TunedSettings) => void;
     readonly stopped?: () => boolean;
+    readonly prefer?: (a: TunedSettings, b: TunedSettings) => number;
   } = {},
 ): Promise<Tuned<T>> {
   let settings = start;
@@ -267,7 +320,9 @@ export async function tune<T>(
       hooks.trying?.(p.control, option);
       const now = await look(candidate, p);
       tried++;
-      if (now !== null && (seen === null || better(now, seen) < 0)) {
+      const verdict = now === null || seen === null ? 0 : better(now, seen, p.control);
+      const preferred = (hooks.prefer?.(candidate, settings) ?? 0) < 0;
+      if (now !== null && (seen === null || verdict < 0 || (verdict === 0 && preferred))) {
         settings = candidate;
         seen = now;
       }

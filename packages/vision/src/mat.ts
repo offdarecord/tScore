@@ -22,8 +22,20 @@ export interface MatCheck {
 const WORK_SIZE = 240;
 /** The mat: darker than this, whatever the light... */
 const MAT_LUMA = 95;
-/** ...and near grey (the largest colour less the smallest), so not a dark red or blue cloth. */
+/** ...and near grey (the largest colour less the smallest), so not a dark red or blue cloth... */
 const MAT_COLOUR = 45;
+/**
+ * ...where colour means something: a pixel whose brightest channel is no more than this is near
+ * black, whatever its cast. A camera's colour cast (#325) shows a black mat as dark navy, about
+ * (0, 2, 50); a mid-dark blue or red cloth is much brighter in its own colour.
+ */
+const CAST_MAX = 75;
+
+/** Whether a pixel is coloured, not a black or grey mat under a camera's colour cast (#325). */
+export function matColoured(r: number, g: number, b: number): boolean {
+  const most = Math.max(r, g, b);
+  return most - Math.min(r, g, b) > MAT_COLOUR && most > CAST_MAX;
+}
 /** Light: brighter than this. */
 const LIGHT_LUMA = 130;
 /** Round a card, this share of the area may be off the mat (a shadow, a fingertip). */
@@ -82,9 +94,8 @@ function measure(frame: RgbaImage, look: (x: number, y: number) => boolean): Mat
       }
       const n = f * f;
       const luma = (r * 299 + g * 587 + b * 114) / 1000 / n;
-      const colour = (Math.max(r, g, b) - Math.min(r, g, b)) / n;
       seen++;
-      if (luma > MAT_LUMA || colour > MAT_COLOUR) off++;
+      if (luma > MAT_LUMA || matColoured(r / n, g / n, b / n)) off++;
       if (luma > LIGHT_LUMA) light++;
     }
   }

@@ -113,3 +113,34 @@ describe('the empty mat, before the event (#205)', () => {
     expect(emptyMat(emptyView((x, y) => y > 60 && x > 90)).short).toEqual(['top', 'left']);
   });
 });
+
+/** An empty view all one colour, with a little grain. */
+function plainView(rgb: Rgb): RgbaImage {
+  const width = 640;
+  const height = 480;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    const grain = 3 * Math.sin(i * 12.9898);
+    data.set([rgb[0] + grain, rgb[1] + grain, rgb[2] + grain, 255], i * 4);
+  }
+  return { width, height, data };
+}
+
+describe('a black mat under a camera colour cast (#325)', () => {
+  it.each([
+    ['blue', [0, 2, 50]],
+    ['strong blue', [5, 10, 70]],
+    ['orange', [60, 30, 4]],
+    ['green', [8, 55, 12]],
+  ] as const)('passes a black mat under a %s cast', (_, rgb) => {
+    expect(emptyMat(plainView(rgb))).toMatchObject({ onMat: true, short: [] });
+  });
+
+  it.each([
+    ['a mid-dark blue cloth', [25, 40, 120]],
+    ['a dark red cloth', [110, 25, 30]],
+    ['a dark green cloth', [20, 90, 30]],
+  ] as const)('still fails %s', (_, rgb) => {
+    expect(emptyMat(plainView(rgb)).onMat).toBe(false);
+  });
+});

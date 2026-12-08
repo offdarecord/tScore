@@ -1,0 +1,24 @@
+/* The scan desk's Camera section, drawing the eye when "Camera settings" is pressed (#324). */
+.camera-flash {
+  animation: camera-flash 1.5s ease-out;
+}
+
+@keyframes camera-flash {
+  from {
+    border-color: var(--mantine-color-red-6);
+    background-color: var(--mantine-color-red-light);
+    box-shadow: 0 0 0 2px var(--mantine-color-red-6);
+  }
+  to {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+/* With reduced motion: a red outline for 2 s, no fade. */
+@media (prefers-reduced-motion: reduce) {
+  .camera-flash {
+    animation: none;
+    outline: 2px solid var(--mantine-color-red-6);
+    border-color: var(--mantine-color-red-6);
+  }
+}

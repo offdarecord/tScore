@@ -11,6 +11,7 @@ import {
   type LabelOffset,
   type LabelRequest,
   type SeriesChange,
+  type AutoSavingSetting,
   type CardKey,
   type DecideScores,
   type SaveScan,
@@ -163,6 +164,59 @@ function registerIpc(): void {
       retried: i['retried'] === true,
     });
   });
+  handle(IPC.cameraFound, (_e, info: unknown) => {
+    // The desk's remembered camera (#324): names and USB ids only, checked and cut short.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const what = i['what'];
+    if (what !== 'matched' && what !== 'missing' && what !== 'ambiguous') return;
+    const text = (x: unknown) => (typeof x === 'string' ? x.slice(0, 120) : '');
+    const listed = Array.isArray(i['listed'])
+      ? (i['listed'] as unknown[]).slice(0, 12).map((c) => {
+          const o = (c ?? {}) as Record<string, unknown>;
+          return { name: text(o['name']), usb: text(o['usb']) || null };
+        })
+      : [];
+    log.info(
+      what === 'matched'
+        ? 'camera: matched by USB id'
+        : what === 'missing'
+          ? "camera: the desk's camera isn't listed"
+          : "camera: more than one camera like the desk's",
+      { camera: text(i['camera']), usb: text(i['usb']) || null, listed },
+    );
+  });
+
+  handle(IPC.cameraLightAdjusted, (_e, info: unknown) => {
+    // The desk stepping the camera for the light, or asking for its button (#326): checked fields.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const what = i['what'];
+    const why = i['why'];
+    if ((what !== 'adjusted' && what !== 'button') || (why !== 'bright' && why !== 'dark')) return;
+    const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : undefined);
+    const control =
+      i['control'] === 'brightness' || i['control'] === 'exposureCompensation'
+        ? i['control']
+        : undefined;
+    const m = (i['measures'] ?? {}) as Record<string, unknown>;
+    const measures = {
+      paper: num(m['paper']),
+      matShare: num(m['matShare']),
+      columnShare: num(m['columnShare']) ?? null,
+    };
+    log.info(
+      what === 'adjusted'
+        ? 'camera: brightness adjusted'
+        : 'camera: brightness at the end of its range, asked for its button',
+      {
+        camera: typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '',
+        why,
+        ...(control && { control }),
+        ...(num(i['from']) !== undefined && { from: num(i['from']) }),
+        ...(num(i['to']) !== undefined && { to: num(i['to']) }),
+        ...(measures.paper !== undefined && { measures }),
+      },
+    );
+  });
   handle(IPC.cameraSetupEvent, (_e, info: unknown) => {
     // The camera's name and what was done, from a fixed list (#296).
     const i = (info ?? {}) as Record<string, unknown>;
@@ -170,6 +224,18 @@ function registerIpc(): void {
     if (what !== 'reset' && what !== 'restored' && what !== 'dismissed') return;
     const camera = typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '';
     log.info(`camera-setup: ${what}`, { camera });
+  });
+  handle(IPC.deskCutOffRun, (_e, info: unknown) => {
+    // A long run of "card cut off" with nothing on the mat (#328): numbers only.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const m = (i['measures'] ?? {}) as Record<string, unknown>;
+    const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+    log.info('scan desk: card cut off with nothing on the mat', {
+      frames: num(i['frames']),
+      mat: num(m['mat']),
+      paper: num(m['paper']),
+      matShare: num(m['matShare']),
+    });
   });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
@@ -256,6 +322,7 @@ function registerIpc(): void {
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));
   handle(IPC.discardCard, (_e, c: CardKey) => eventHandlers.discardCard(c));
   handle(IPC.undoScan, (_e, c: CardKey) => eventHandlers.undoScan(c));
+  handle(IPC.setAutoSaving, (_e, v: AutoSavingSetting) => eventHandlers.setAutoSaving(v));
   handle(IPC.addPenalty, (_e, penalty: Parameters<typeof eventHandlers.addPenalty>[0]) =>
     eventHandlers.addPenalty(penalty),
   );

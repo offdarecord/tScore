@@ -55,6 +55,9 @@ export const IPC = {
   saveSetupPhoto: 'card-setup:save',
   cameraStarted: 'camera:started',
   cameraSetupEvent: 'camera:setup-event',
+  cameraFound: 'camera:found',
+  deskCutOffRun: 'scan:cut-off-run',
+  cameraLightAdjusted: 'camera:light-adjusted',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
@@ -91,6 +94,7 @@ export const IPC = {
   decideScores: 'scan:decide',
   discardCard: 'scan:discard',
   undoScan: 'scan:undo',
+  setAutoSaving: 'scan:auto-saving',
   addPenalty: 'penalties:add',
   removePenalty: 'penalties:remove',
   results: 'results:view',
@@ -468,6 +472,44 @@ export interface CameraStartedInfo {
 }
 
 /** Something done in Camera setup that the log should show (#296). */
+/**
+ * The desk's remembered camera, looked for among those listed (#324): matched by its USB id and
+ * name after its deviceId changed, not listed, or more than one like it. Names and USB ids only.
+ */
+export interface CameraFoundInfo {
+  readonly what: 'matched' | 'missing' | 'ambiguous';
+  readonly camera: string;
+  readonly usb: string | null;
+  readonly listed: readonly { readonly name: string; readonly usb: string | null }[];
+}
+
+/**
+ * The scan desk saw "card cut off" for a long run with nothing on the mat (#328): logged once,
+ * with the picture's levels, to diagnose a light mat taken for a card's edge.
+ */
+export interface DeskCutOffRunInfo {
+  readonly frames: number;
+  readonly measures: { readonly mat: number; readonly paper: number; readonly matShare: number };
+}
+
+/** The scan desk adjusting the camera for the light (#326), for the log. */
+export interface CameraLightInfo {
+  readonly camera: string;
+  /** `adjusted`: a control stepped; `button`: tScore's control is at its end. */
+  readonly what: 'adjusted' | 'button';
+  /** Cards too bright or too dark. */
+  readonly why: 'bright' | 'dark';
+  readonly control?: string;
+  readonly from?: number;
+  readonly to?: number;
+  /** The last card's measures: paper level, and mat and column as shares of it. */
+  readonly measures?: {
+    readonly paper: number;
+    readonly matShare: number;
+    readonly columnShare: number | null;
+  };
+}
+
 export interface CameraSetupEventInfo {
   readonly camera: string;
   /**
@@ -512,6 +554,8 @@ export interface UnreadCardInfo {
     readonly card: { readonly length: number; readonly width: number } | null;
     readonly sharpness: number | null;
   } | null;
+  /** No label in the frame: whether the camera's full-size picture showed it (#299). */
+  readonly labelFullSize?: boolean;
 }
 
 /** A label's QR as read: the event's code, rider, day and lap. */
@@ -726,6 +770,8 @@ export interface CardRow {
   readonly edited: boolean;
   /** The card type it was read as, when scanned (#150). */
   readonly cardType?: string;
+  /** How the scan desk found its rider (#313), for a card it scanned. */
+  readonly rider?: ScanRider;
   /** A card the scan desk couldn't read (#207): in, with no score entered yet. */
   readonly unread?: true;
   /** Every score is as the scan desk last saved it, so its Undo may take it back (#292). */
@@ -754,6 +800,20 @@ export interface ScanStats {
   readonly sectionsChanged: number;
   /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
   readonly shadowed: number;
+  /** How the desk found scanned cards' riders (#313), as each was last scanned. */
+  readonly riderFound: {
+    readonly qr: number;
+    readonly printedNumber: number;
+    /** Of printedNumber, those where the desk changed the rider suggested. */
+    readonly printedChanged: number;
+    readonly typed: number;
+    /** Scanned before tScore kept this (0.9.4). */
+    readonly notRecorded: number;
+  };
+  /** Sections saved from a probable reading a person confirmed at the desk (#315). */
+  readonly probable: number;
+  /** Of those, sections a person later changed (in Review or on Manual entry). */
+  readonly probableChanged: number;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */
@@ -795,6 +855,15 @@ export interface CardDesk {
   /** Every card type the event accepts (#150), the default first. */
   readonly cardTypes: readonly DeskCardType[];
   readonly days: readonly { readonly day: number; readonly date?: string }[];
+  /** The scan desk's automatic saving for this event (#314): off until the desk switches it on. */
+  readonly autoSaving: AutoSavingSetting;
+}
+
+/** Automatic saving at the scan desk (#314): clear cards of a trusted type save after a delay. */
+export interface AutoSavingSetting {
+  readonly on: boolean;
+  /** 0 to 10 seconds. */
+  readonly delaySeconds: number;
 }
 
 export interface SaveCard {
@@ -824,6 +893,20 @@ export interface SaveScan {
   readonly view?: CardPhotoView;
   /** The desk saw a shadow on the card's paper (#271). */
   readonly shadow?: boolean;
+  /** How the card's rider was found (#313). */
+  readonly rider?: ScanRider;
+}
+
+/**
+ * How a scanned card's rider was found (#313): its label's QR code, a rider suggested from the
+ * label's printed number and confirmed (#299), or typed by the desk.
+ */
+export interface ScanRider {
+  readonly by: 'qr' | 'printed-number' | 'typed';
+  /** For printed-number: the rider number suggested. */
+  readonly suggested?: number;
+  /** For printed-number: the suggestion was taken as shown. */
+  readonly accepted?: boolean;
 }
 
 /**
@@ -876,6 +959,8 @@ export interface ReviewItem {
   readonly unread: boolean;
   /** Where the card lies in its photo (#227); null for a card scanned before 0.9.0. */
   readonly view: CardPhotoView | null;
+  /** How the scan desk found its rider (#313); not said for a card scanned before 0.9.4. */
+  readonly rider?: ScanRider;
 }
 
 /** One rider's card for one lap of one day. */
@@ -1005,6 +1090,12 @@ export interface TscoreApi {
   cameraStarted(info: CameraStartedInfo): Promise<void>;
   /** Logs a Camera setup event (#296): `camera-setup: reset`, and so on. */
   cameraSetupEvent(info: CameraSetupEventInfo): Promise<void>;
+  /** Log how the desk's remembered camera was found, or not (#324). */
+  cameraFound(info: CameraFoundInfo): Promise<void>;
+  /** Log a long run of "card cut off" on an empty mat (#328). */
+  deskCutOffRun(info: DeskCutOffRunInfo): Promise<void>;
+  /** Logs the scan desk adjusting the camera for the light (#326), or asking for its button. */
+  cameraLightAdjusted(info: CameraLightInfo): Promise<void>;
   /**
    * Camera setup (#277): shows the save dialog, then saves tScore's printable test card as a
    * PDF. The path, or `null` if cancelled.
@@ -1091,6 +1182,8 @@ export interface TscoreApi {
   discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
   /** Undo a card the scan desk saved, still as it saved it (#292). */
   undoScan(card: CardKey): Promise<Outcome<CardDesk>>;
+  /** Switch automatic saving on or off for the open event, or change its delay (#314); audited. */
+  setAutoSaving(setting: AutoSavingSetting): Promise<Outcome<CardDesk>>;
   removePenalty(id: string): Promise<Outcome<CardDesk>>;
   results(): Promise<Outcome<ResultsView>>;
   /** Shows the open dialog for a Test trial answer key, then checks the event against it. */

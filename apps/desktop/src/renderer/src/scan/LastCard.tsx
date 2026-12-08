@@ -2,6 +2,7 @@ import { Button, Group, Paper, Text } from '@mantine/core';
 import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type { OpenEvent } from '../../../shared/ipc';
+import { PROBABLE_TEXT } from '../cards/CardPreview';
 import { AMBER_BORDER, WarningIcon } from './AlreadySaved';
 import type { UndoEntry, UndoOffer } from './deskUndo';
 import { ReviewCountBadge, useReviewCount } from './ReviewCount';
@@ -27,6 +28,8 @@ export type Last =
       readonly shadow?: boolean;
       /** Empty sections the desk scored as missed, 5 (#291). */
       readonly missed?: readonly number[];
+      /** Sections saved from a probable reading a person confirmed (#315). */
+      readonly probable?: readonly number[];
     })
   | (LastWho & {
       readonly kind: 'review';
@@ -105,6 +108,13 @@ export function LastCard({
                 })}
               </Text>
             </Group>
+          )}
+          {last.kind === 'saved' && last.probable && last.probable.length > 0 && (
+            <Text fw={700} c={PROBABLE_TEXT}>
+              {t('scan.probableSaved', {
+                sections: last.probable.map((n) => t('scan.sectionShort', { n })).join(', '),
+              })}
+            </Text>
           )}
           {'shadow' in last && last.shadow && (
             <Text fw={700} c="light-dark(#8a4b00, #ffd43b)">

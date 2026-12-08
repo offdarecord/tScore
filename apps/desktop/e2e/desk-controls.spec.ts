@@ -1,8 +1,8 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { confirmReading, launchApp, type Launched } from './app';
 
 // The scan desk's own controls (#230, #231, #232): Sound, Show stats, and no practice cards in a
 // normal build. Invented riders only. Practice cards stand in for the camera where needed.
@@ -113,12 +113,20 @@ test('with the sound off a card is saved and said without a beep; the stats coun
 
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   const lastCard = window.getByRole('log', { name: 'Last card' });
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await expect(window.getByRole('status').first()).toHaveText('Lift the card off.');
   expect(await tones()).toBe(0);
   await expect(stats()).toContainText('Cards scanned1');
   await expect(stats()).toContainText('Read without help1 (100%)');
   await expect(stats()).toContainText('Scan desk / Manual entry100% / 0% of all cards');
+  // Its rider came from the label's QR code (#313): counted, and logged with the card.
+  await expect(stats()).toContainText('Rider found byQR code 1 (100%)');
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
+      timeout: 10_000,
+    })
+    .toMatch(/card scanned \{[^}]*rider\W+qr/);
 
   // Sound on again: the next card beeps.
   await sound().click({ force: true });
@@ -127,6 +135,7 @@ test('with the sound off a card is saved and said without a beep; the stats coun
     timeout: 5_000,
   });
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await confirmReading(window);
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 2/, { timeout: 10_000 });
   expect(await tones()).toBe(1);
 });

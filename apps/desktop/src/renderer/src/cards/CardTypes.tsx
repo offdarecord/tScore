@@ -182,9 +182,6 @@ function CardTable(props: {
         <Table.Tr>
           <Table.Th>{i18next.t('cardTypes.name')}</Table.Th>
           <Table.Th>{i18next.t('cardTypes.sections')}</Table.Th>
-          <Table.Th aria-describedby="card-types-reading-help">
-            {i18next.t('cardTypes.reading')}
-          </Table.Th>
           <Table.Th>{i18next.t('cardTypes.from')}</Table.Th>
           {props.onShare && (
             <Table.Th>
@@ -208,9 +205,6 @@ function CardTable(props: {
               )}
             </Table.Td>
             <Table.Td>{profile.rows}</Table.Td>
-            <Table.Td>
-              {i18next.t(profile.trust === 'trusted' ? 'cardTypes.trusted' : 'cardTypes.assisted')}
-            </Table.Td>
             <Table.Td>
               {[profile.credit?.club, profile.credit?.state].filter(Boolean).join(', ') || '–'}
             </Table.Td>

@@ -42,6 +42,16 @@ import {
   wholeCanvas,
 } from '../camera/camera';
 import { CameraSetupStatus } from '../camera/CameraSetup';
+import {
+  cameraWords,
+  findSaved,
+  localStore,
+  logFound,
+  rememberCamera,
+  savedCamera,
+  type CameraFound,
+} from '../camera/savedCamera';
+import './cameraFlash.css';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { CornerPicker } from './CornerPicker';
@@ -220,8 +230,6 @@ function beep(ok: boolean | 'already') {
   }
 }
 
-const CAMERA_KEY = 'tscore.scan.camera';
-
 /** The outline round the picture (#233): searching, the card steadying, read. */
 const PHASE_COLOUR = {
   searching: '#868e96',
@@ -239,7 +247,7 @@ const RESULT_SPACE = 240;
 const VIEW_HEIGHT = 'clamp(360px, calc(100vh - 220px), 640px)';
 
 /** What the desk's camera needs, said at the top of the desk (#305). */
-type CameraAttention = 'none' | 'gone' | 'choose' | 'noPicture';
+type CameraAttention = 'none' | 'gone' | 'ambiguous' | 'choose' | 'noPicture';
 
 /**
  * The short line at the top of the desk when the camera needs something, with a button to the
@@ -247,13 +255,24 @@ type CameraAttention = 'none' | 'gone' | 'choose' | 'noPicture';
  */
 function CameraAttentionAlert({
   what,
+  camera,
   onCamera,
 }: {
   readonly what: CameraAttention;
+  /** The desk's camera, named: "Document Camera, 04fc:2680" ('' when not known, #324). */
+  readonly camera: string;
   readonly onCamera: () => void;
 }) {
   const { t } = useTranslation();
-  const urgent = what === 'gone' || what === 'noPicture';
+  const urgent = what === 'gone' || what === 'ambiguous' || what === 'noPicture';
+  const words =
+    what === 'noPicture'
+      ? t('camera.noPicture')
+      : what === 'gone' && camera
+        ? t('scan.attention.goneNamed', { camera })
+        : what === 'ambiguous'
+          ? t('scan.attention.ambiguous', { camera })
+          : t(`scan.attention.${what}`);
   return (
     <Alert
       color={urgent ? 'red' : 'blue'}
@@ -263,9 +282,7 @@ function CameraAttentionAlert({
       py="xs"
     >
       <Group gap="sm" wrap="nowrap" justify="space-between">
-        <Text size="sm">
-          {what === 'noPicture' ? t('camera.noPicture') : t(`scan.attention.${what}`)}
-        </Text>
+        <Text size="sm">{words}</Text>
         <Button size="compact-sm" variant="default" onClick={onCamera} style={{ flex: 'none' }}>
           {t('scan.toCameraSection')}
         </Button>
@@ -328,7 +345,13 @@ export function ScanDesk({
   /** The cameras have been listed (until then, "no camera" isn't known). */
   const [listed, setListed] = useState(false);
   /** The camera this desk uses isn't plugged in (#305). */
-  const [gone, setGone] = useState(false);
+  // The desk's remembered camera when it isn't listed, or more than one like it is (#324).
+  const [missing, setMissing] = useState<Extract<
+    CameraFound,
+    { kind: 'gone' | 'ambiguous' }
+  > | null>(null);
+  const loggedMissing = useRef<string | null>(null);
+  const [flash, setFlash] = useState(0);
   const cameraSection = useRef<HTMLSelectElement>(null);
   // What happens is said at once; what each frame sees only once it has held (#233).
   const hold = useRef(new StatusHold());
@@ -418,18 +441,30 @@ export function ScanDesk({
           const cams = all.filter((d) => d.kind === 'videoinput');
           setCameras(cams);
           setListed(true);
-          let saved: string | null = null;
-          try {
-            saved = localStorage.getItem(CAMERA_KEY);
-          } catch {
-            // Storage unavailable: just don't remember the camera.
+          // Found by its deviceId, or by its USB id and name when that changed (#324).
+          const store = localStore();
+          const saved = savedCamera(store);
+          const found = findSaved(saved, cams);
+          const pick = found.kind === 'found' ? found.deviceId : null;
+          if (found.kind === 'found' && found.moved && saved) {
+            const now = cams.find((c) => c.deviceId === pick);
+            if (now) rememberCamera(store, now);
+            logFound('matched', saved, cams);
           }
-          const pick = cams.find((c) => c.deviceId === saved);
-          setGone(Boolean(saved) && !pick);
+          if (found.kind === 'gone' || found.kind === 'ambiguous') {
+            setMissing(found);
+            // Logged once each time it goes missing, with the cameras listed.
+            const what = found.kind === 'gone' ? 'missing' : 'ambiguous';
+            if (loggedMissing.current !== what) logFound(what, found.saved, cams);
+            loggedMissing.current = what;
+          } else {
+            setMissing(null);
+            loggedMissing.current = null;
+          }
           setSource((s) => {
             if (s?.kind === 'practice') return s;
             if (s?.kind === 'camera' && cams.some((c) => c.deviceId === s.deviceId)) return s;
-            return pick ? { kind: 'camera', deviceId: pick.deviceId } : null;
+            return pick ? { kind: 'camera', deviceId: pick } : null;
           });
         })
         .catch(() => {
@@ -1155,8 +1190,8 @@ export function ScanDesk({
   const attention: CameraAttention | null =
     source?.kind === 'practice'
       ? null
-      : gone
-        ? 'gone'
+      : missing
+        ? missing.kind
         : !listed
           ? null
           : cameras.length === 0
@@ -1166,10 +1201,19 @@ export function ScanDesk({
               : cam.noPicture
                 ? 'noPicture'
                 : null;
+  // To the Camera section, drawing the eye even when it's already on screen (#324).
   const toCameraSection = () => {
     cameraSection.current?.scrollIntoView({ block: 'center' });
     cameraSection.current?.focus();
+    // Off for a frame, then on: the flash starts again on a second press.
+    setFlash(0);
+    requestAnimationFrame(() => setFlash((n) => n + 1));
   };
+  useEffect(() => {
+    if (!flash) return;
+    const timer = setTimeout(() => setFlash(0), 2000);
+    return () => clearTimeout(timer);
+  }, [flash]);
 
   return (
     <Stack gap="md" maw={1300}>
@@ -1200,7 +1244,13 @@ export function ScanDesk({
           />
         </Group>
       </Group>
-      {attention && <CameraAttentionAlert what={attention} onCamera={toCameraSection} />}
+      {attention && (
+        <CameraAttentionAlert
+          what={attention}
+          camera={missing ? cameraWords(missing.saved) : ''}
+          onCamera={toCameraSection}
+        />
+      )}
       {!attention && source?.kind === 'camera' && (
         <CameraSetupStatus
           show="offer"
@@ -1408,7 +1458,14 @@ export function ScanDesk({
         </Stack>
       </Group>
       {/* Chosen once an event, so below what the desk watches all day (#305). */}
-      <Paper withBorder radius="md" p="md" component="section" id="scan-camera">
+      <Paper
+        withBorder
+        radius="md"
+        p="md"
+        component="section"
+        id="scan-camera"
+        className={flash ? 'camera-flash' : undefined}
+      >
         <Stack gap="sm">
           <Title order={3} size="h4">
             {t('scan.cameraSection')}
@@ -1420,13 +1477,10 @@ export function ScanDesk({
               value={source?.kind === 'camera' ? source.deviceId : ''}
               onChange={(e) => {
                 const id = e.currentTarget.value;
-                try {
-                  localStorage.setItem(CAMERA_KEY, id);
-                } catch {
-                  // Not remembered: fine.
-                }
+                rememberCamera(localStore(), cameras.find((c) => c.deviceId === id) ?? null);
                 liftPractice();
-                setGone(false);
+                setMissing(null);
+                loggedMissing.current = null;
                 setSource(id ? { kind: 'camera', deviceId: id } : null);
               }}
               data={[

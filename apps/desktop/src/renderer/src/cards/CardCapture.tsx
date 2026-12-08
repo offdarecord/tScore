@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { PHOTO_TYPES, readPhotoFile } from './photoFile';
 import { CameraDelivered, CameraRotate, CameraView, grabCamera, useCamera } from '../camera/camera';
 import { turnedSize } from '../camera/cameraLogic';
+import { findSaved, localStore, rememberCamera, savedCamera } from '../camera/savedCamera';
 
 /** The camera picture is read at most this long, as before (#107). */
 const READ_SIDE = 1600;
@@ -13,7 +14,6 @@ const VIEW_WIDTH = 480;
 const VIEW_MAX_HEIGHT = 400;
 
 /** The camera the scan desk last used, so the wizard starts with it too. */
-const CAMERA_KEY = 'tscore.scan.camera';
 
 /**
  * Take a picture of a card for the Teach a card wizard (#107): from the document camera, or a
@@ -53,13 +53,9 @@ export function CardCapture(props: {
       .then((all) => {
         const cams = all.filter((d) => d.kind === 'videoinput');
         setCameras(cams);
-        let saved: string | null = null;
-        try {
-          saved = localStorage.getItem(CAMERA_KEY);
-        } catch {
-          // Storage unavailable: start with no camera chosen.
-        }
-        if (cams.some((c) => c.deviceId === saved) && saved) setCamera(saved);
+        // The desk's camera, found by its USB id and name if its deviceId changed (#324).
+        const found = findSaved(savedCamera(localStore()), cams);
+        if (found.kind === 'found') setCamera(found.deviceId);
       })
       .catch(() => setCameras([]));
   }, []);
@@ -98,11 +94,8 @@ export function CardCapture(props: {
           onChange={(e) => {
             const id = e.currentTarget.value;
             setCamera(id);
-            try {
-              if (id) localStorage.setItem(CAMERA_KEY, id);
-            } catch {
-              // Storage unavailable: just don't remember the camera.
-            }
+            const c = cameras.find((x) => x.deviceId === id);
+            if (c) rememberCamera(localStore(), c);
           }}
           data={[
             { value: '', label: cameras.length ? t('scan.chooseCamera') : t('scan.noneFound') },

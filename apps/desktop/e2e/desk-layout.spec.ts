@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -66,33 +66,48 @@ async function deskWithOneRider() {
  * Cameras the test plugs in and out: `plug(true)` adds the example camera, `plug(false)` takes
  * it away, each telling the page as Windows would. It sends a plain grey picture.
  */
-async function cameras(plugged: boolean) {
-  await window.evaluate((on) => {
-    const g = globalThis as unknown as { __plugged: boolean };
-    g.__plugged = on;
-    const camera = {
-      kind: 'videoinput',
-      deviceId: 'example-camera',
-      groupId: 'example',
-      label: 'Example document camera',
-      toJSON: () => ({}),
-    } as MediaDeviceInfo;
-    navigator.mediaDevices.enumerateDevices = () => Promise.resolve(g.__plugged ? [camera] : []);
-    navigator.mediaDevices.getUserMedia = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 640;
-      canvas.height = 480;
-      const ctx = canvas.getContext('2d');
-      let shade = 0;
-      setInterval(() => {
-        shade = (shade + 1) % 2;
-        if (!ctx) return;
-        ctx.fillStyle = shade ? '#808080' : '#828282';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }, 100);
-      return Promise.resolve(canvas.captureStream(10));
-    };
-  }, plugged);
+async function cameras(plugged: boolean, label = 'Example document camera') {
+  await window.evaluate(
+    ({ on, label }) => {
+      const g = globalThis as unknown as { __plugged: boolean; __id: string };
+      g.__plugged = on;
+      g.__id = 'example-camera';
+      // Its deviceId as listed now: `renumber` changes it, as a camera back from USB may (#324).
+      const camera = () =>
+        ({
+          kind: 'videoinput',
+          deviceId: g.__id,
+          groupId: 'example',
+          label,
+          toJSON: () => ({}),
+        }) as MediaDeviceInfo;
+      navigator.mediaDevices.enumerateDevices = () =>
+        Promise.resolve(g.__plugged ? [camera()] : []);
+      navigator.mediaDevices.getUserMedia = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+        let shade = 0;
+        setInterval(() => {
+          shade = (shade + 1) % 2;
+          if (!ctx) return;
+          ctx.fillStyle = shade ? '#808080' : '#828282';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }, 100);
+        return Promise.resolve(canvas.captureStream(10));
+      };
+    },
+    { on: plugged, label },
+  );
+}
+
+/** The camera comes back from a moment off USB with a new deviceId (#324). */
+async function renumber(id: string) {
+  await window.evaluate((value) => {
+    (globalThis as unknown as { __id: string }).__id = value;
+    navigator.mediaDevices.dispatchEvent(new Event('devicechange'));
+  }, id);
 }
 
 async function plug(on: boolean) {
@@ -183,7 +198,7 @@ test('the top of the desk says when the camera needs something, and the settings
   // Unplugged: said at once, as an alert.
   await plug(false);
   await expect(attention()).toHaveText(
-    /The desk's camera isn't plugged in\. Plug it back in, or choose another camera\./,
+    /The desk's camera \(Example document camera\) isn't plugged in\. Plug it back in, or choose another camera\./,
   );
   await expect(attention()).toHaveAttribute('role', 'alert');
   await accessible('Scan desk: camera unplugged');
@@ -193,4 +208,75 @@ test('the top of the desk says when the camera needs something, and the settings
   await expect(attention()).toHaveCount(0);
   await expect(select).toHaveValue('example-camera');
   await expect(window.getByLabel('Rotate', { exact: true })).toHaveValue('90');
+});
+
+const USB_CAMERA = 'Example document camera (1234:abcd)';
+
+test('a camera back with a new deviceId is found by its USB id and name, without asking (#324)', async () => {
+  await deskWithOneRider();
+  await cameras(true, USB_CAMERA);
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  const select = window.getByLabel('Camera', { exact: true });
+  await select.selectOption({ label: USB_CAMERA });
+  await expect(attention()).toHaveCount(0);
+
+  // Off USB for a moment: named in the message.
+  await plug(false);
+  await expect(attention()).toHaveText(
+    /The desk's camera \(Example document camera, 1234:abcd\) isn't plugged in\./,
+  );
+  // Back, with another deviceId: picked up, nothing asked, and logged.
+  await renumber('example-camera-2');
+  await plug(true);
+  await expect(attention()).toHaveCount(0);
+  await expect(select).toHaveValue('example-camera-2');
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), { timeout: 10_000 })
+    .toMatch(/camera: matched by USB id/);
+  expect(readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8')).toMatch(
+    /camera: the desk's camera isn't listed/,
+  );
+
+  // The desk opened again: the camera found by its new id at once.
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await expect(select).toHaveValue('example-camera-2');
+  await expect(attention()).toHaveCount(0);
+});
+
+test('Camera settings draws the eye to the Camera section, and focuses the Camera list (#324)', async () => {
+  await deskWithOneRider();
+  await cameras(true, USB_CAMERA);
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  const select = window.getByLabel('Camera', { exact: true });
+  await select.selectOption({ label: USB_CAMERA });
+  await plug(false);
+  await attention().getByRole('button', { name: 'Camera settings' }).click();
+  await expect(select).toBeFocused();
+  await expect(window.locator('#scan-camera')).toHaveClass(/camera-flash/);
+  // And it fades: gone again after about two seconds.
+  await expect(window.locator('#scan-camera')).not.toHaveClass(/camera-flash/, {
+    timeout: 5_000,
+  });
+  await accessible('Scan desk: Camera settings pressed');
+});
+
+test('Camera setup picks up the desk’s camera when it’s plugged in while open (#324)', async () => {
+  await cameras(false, USB_CAMERA);
+  // The desk's camera, remembered from before.
+  await window.evaluate((label) => {
+    localStorage.setItem('tscore.scan.camera', 'example-camera');
+    localStorage.setItem(
+      'tscore.scan.cameraInfo',
+      JSON.stringify({ deviceId: 'example-camera', label, usb: '1234:abcd' }),
+    );
+  }, USB_CAMERA);
+  await window.getByRole('button', { name: 'Camera setup' }).click();
+  await expect(window.getByRole('heading', { name: 'Camera setup', level: 2 })).toBeVisible();
+  const select = window.getByLabel('Camera', { exact: true });
+  await expect(select).toHaveValue('');
+  await plug(true);
+  await expect(select).toHaveValue('example-camera');
 });

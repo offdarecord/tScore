@@ -61,6 +61,15 @@ import {
   type TunedSettings,
 } from './setupStore';
 import {
+  findSaved,
+  localStore,
+  logFound,
+  rememberCamera,
+  savedCamera,
+  savedOf,
+  type SavedCamera,
+} from './savedCamera';
+import {
   adviceFor,
   autoSettings,
   hasControls,
@@ -76,9 +85,6 @@ import {
 /** The picture shown is this wide, and at most this tall. */
 const VIEW_WIDTH = 420;
 const VIEW_MAX_HEIGHT = 420;
-
-/** The camera the scan desk last used, so the check starts with it too. */
-const CAMERA_KEY = 'tscore.scan.camera';
 
 /**
  * How long a camera is given to settle after a setting changes, before its picture is judged.
@@ -168,21 +174,51 @@ export function CameraSetup({
     [],
   );
 
+  // The camera being checked, by name and USB id too, to find it again if it comes back from a
+  // moment off USB with a new deviceId (#324).
+  const chosen = useRef<SavedCamera | null>(null);
   useEffect(() => {
-    void navigator.mediaDevices
-      ?.enumerateDevices()
-      .then((all) => {
-        const cams = all.filter((d) => d.kind === 'videoinput');
-        setCameras(cams);
-        let saved: string | null = initial ?? null;
-        try {
-          saved ??= localStorage.getItem(CAMERA_KEY);
-        } catch {
-          // Storage unavailable: start with no camera chosen.
-        }
-        if (saved && cams.some((c) => c.deviceId === saved)) setCamera(saved);
-      })
-      .catch(() => setCameras([]));
+    const media = navigator.mediaDevices;
+    if (!media) return;
+    let first = true;
+    // The cameras, again whenever one is plugged in or out (#324): the camera being checked is
+    // picked again when it's back.
+    const list = () =>
+      void media
+        .enumerateDevices()
+        .then((all) => {
+          const cams = all.filter((d) => d.kind === 'videoinput');
+          setCameras(cams);
+          const store = localStore();
+          const desk = savedCamera(store);
+          if (first) {
+            first = false;
+            // The camera the desk asked for, else the desk's own (#277).
+            const asked = initial ? cams.find((c) => c.deviceId === initial) : undefined;
+            const found = asked
+              ? ({ kind: 'found', deviceId: asked.deviceId, moved: false } as const)
+              : findSaved(desk, cams);
+            if (found.kind !== 'found') return;
+            const now = cams.find((c) => c.deviceId === found.deviceId);
+            if (found.moved && desk && now) {
+              rememberCamera(store, now);
+              logFound('matched', desk, cams);
+            }
+            chosen.current = now ? { ...savedOf(now) } : null;
+            setCamera(found.deviceId);
+            return;
+          }
+          // The camera being checked, or the desk's while none is.
+          const found = findSaved(chosen.current ?? desk, cams);
+          setCamera((current) => {
+            if (found.kind === 'found') return found.deviceId;
+            return cams.some((c) => c.deviceId === current) ? current : '';
+          });
+        })
+        .catch(() => setCameras([]));
+    list();
+    media.addEventListener?.('devicechange', list);
+    return () => media.removeEventListener?.('devicechange', list);
   }, [initial]);
 
   const cam = useCamera(camera || null, cameras, video, {
@@ -201,6 +237,8 @@ export function CameraSetup({
   /** Start again for another camera. */
   function choose(id: string) {
     setCamera(id);
+    const c = cameras.find((x) => x.deviceId === id);
+    chosen.current = c ? savedOf(c) : null;
     setActive(0);
     setMatFound(null);
     setCardFound(null);

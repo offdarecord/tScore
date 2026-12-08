@@ -64,6 +64,7 @@ import {
   adviceFor,
   autoSettings,
   hasControls,
+  lightAtEnd,
   sameSettings,
   sizeOf,
   toConstraints,
@@ -119,6 +120,8 @@ interface CardFound {
   /** The camera has controls tScore can set. */
   readonly controls: boolean;
   readonly advice: readonly Advice[];
+  /** Tuning kept the brightness at an end of its range: the camera's own button may be needed. */
+  readonly lightEnd: 'bright' | 'dark' | null;
 }
 
 /** "contrast 75, sharpness 2" */
@@ -234,6 +237,7 @@ export function CameraSetup({
         measures: {
           columnPaper: m.columnShare,
           matPaper: m.matShare,
+          paper: m.paper,
           cardPx: m.card?.length ?? null,
           sharpness: m.sharpness,
         },
@@ -367,7 +371,13 @@ export function CameraSetup({
     }
     setBusy(false);
     setStatus('');
-    setCardFound({ step, tuned, controls, advice: controls ? [] : adviceFor(step.problems) });
+    setCardFound({
+      step,
+      tuned,
+      controls,
+      advice: controls ? [] : adviceFor(step.problems),
+      lightEnd: tuned ? lightAtEnd(tuned.settings, caps) : null,
+    });
     keep({ ...steps, card: step.ok }, tuned?.settings, step);
   }
 
@@ -539,6 +549,15 @@ export function CameraSetup({
                 {t('cameraSetup.card.tunedNone', { count: cardFound.tuned.tried })}
               </Text>
             ))}
+          {cardFound.lightEnd && (
+            <Alert color="yellow" data-testid="light-end">
+              {t(
+                cardFound.lightEnd === 'bright'
+                  ? 'cameraSetup.card.lightEndBright'
+                  : 'cameraSetup.card.lightEndDark',
+              )}
+            </Alert>
+          )}
           {!cardFound.controls && <Text>{t('cameraSetup.card.noControls')}</Text>}
           {cardFound.step.ok ? (
             <Alert color="green" role="status">

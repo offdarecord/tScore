@@ -738,6 +738,14 @@
       "progress": "Time until the card saves itself",
       "now": "Save now (Enter)",
       "stop": "Stop (Esc)"
+    },
+    "light": {
+      "switch": "Adjust the camera for the light",
+      "help": "As the light changes, tScore steps the camera's brightness a little between cards. Off keeps the camera as Camera setup left it.",
+      "exposureNote": "Camera exposure adjusted for the light ({{change}})",
+      "brightnessNote": "Camera brightness adjusted for the light ({{change}})",
+      "tooBright": "Cards are coming out too bright, and tScore can't turn this camera down further. Press the camera's own brightness − button.",
+      "tooDark": "Cards are coming out too dark, and tScore can't turn this camera up further. Press the camera's own brightness + button."
     }
   },
   "review": {
@@ -1974,7 +1982,9 @@
       },
       "note": {
         "shadow": "A shadow lies across the card. tScore can read through it, but even light is safer: the camera's own lamp, or a lamp to each side, not one light overhead."
-      }
+      },
+      "lightEndBright": "Tuning kept the camera's brightness at the bottom of its range. If cards still come out too bright, press the camera's own brightness − button: tScore can't turn it down further.",
+      "lightEndDark": "Tuning kept the camera's brightness at the top of its range. If cards still come out too dark, press the camera's own brightness + button: tScore can't turn it up further."
     },
     "test": {
       "intro": "Print tScore's test card at actual size and cut it out, or punch a blank VIC 16 card to the pattern below. Lay it on the mat, upright, then read it.",

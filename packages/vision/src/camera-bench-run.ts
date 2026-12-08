@@ -16,6 +16,7 @@ import {
   benchSetting,
   CAMERA_SETTINGS,
 } from './camera-bench.js';
+import { LIGHT_DRIFTS, lightDriftRun, lightDriftWords } from './light-drift.js';
 import { labelFrames, labelSetting, labelWords } from './label-bench.js';
 
 const args = process.argv.slice(2);
@@ -37,6 +38,17 @@ const results = settings.map((s) => {
   );
   return r;
 });
+// The light drifting through a run of cards, with and without the desk's adjustment (#326).
+const drifts = LIGHT_DRIFTS.filter((d) => !only || d.name.toLowerCase().includes(only)).flatMap(
+  (d) =>
+    [false, true].map((adjust) => {
+      const r = lightDriftRun(d, frames, adjust);
+      console.error(
+        `${d.name}, ${adjust ? 'adjusted' : 'not adjusted'}: ${r.found}/${r.cards} found`,
+      );
+      return r;
+    }),
+);
 // Labels through each setting: QR codes and printed numbers read (#299).
 const labelled = labelFrames(Number(arg('labels') ?? 6));
 const labels = settings.map((s) => {
@@ -44,7 +56,12 @@ const labels = settings.map((s) => {
   console.error(`${s.name}, labels: QR ${r.qr}, printed ${r.printed}, ${r.printedWrong} wrong`);
   return r;
 });
-const report = [benchReport(results), '', ...labelWords(labels)].join('\n');
+const report = [
+  benchReport(results),
+  ...(drifts.length ? ['', ...lightDriftWords(drifts)] : []),
+  '',
+  ...labelWords(labels),
+].join('\n');
 console.log(report);
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'camera-bench.md'), report + '\n');

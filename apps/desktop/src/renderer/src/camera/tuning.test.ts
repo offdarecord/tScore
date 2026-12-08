@@ -18,6 +18,7 @@ import {
 import {
   adviceFor,
   autoSettings,
+  lightAtEnd,
   hasControls,
   sizeOf,
   toConstraints,
@@ -359,5 +360,26 @@ describe('the saved check, per camera', () => {
     expect(Object.keys(loadSetups(store))).toEqual(['A']);
     store.setItem(SETUP_KEY, 'not json');
     expect(loadSetups(store)).toEqual({});
+  });
+});
+
+describe('lightAtEnd (#326)', () => {
+  const caps = {
+    brightness: { min: -64, max: 64, step: 1 },
+    exposureCompensation: { min: -2, max: 2, step: 0.5 },
+  };
+
+  it('says the brightness kept at the bottom of its range needs the camera’s − button', () => {
+    expect(lightAtEnd({ brightness: -64, contrast: 50 }, caps)).toBe('bright');
+  });
+
+  it('says the top needs its + button, for exposure compensation too', () => {
+    expect(lightAtEnd({ exposureCompensation: 2 }, caps)).toBe('dark');
+  });
+
+  it('says nothing inside the range, or for a control the camera has no range for', () => {
+    expect(lightAtEnd({ brightness: -63 }, caps)).toBeNull();
+    expect(lightAtEnd({ brightness: -64 }, {})).toBeNull();
+    expect(lightAtEnd({}, caps)).toBeNull();
   });
 });

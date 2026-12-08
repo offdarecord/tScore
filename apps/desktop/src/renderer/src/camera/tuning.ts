@@ -229,6 +229,23 @@ export function sameSettings(a: TunedSettings, b: TunedSettings): boolean {
   return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
 }
 
+/**
+ * Whether tuning kept the camera's brightness (or exposure compensation) at an end of its range
+ * (#326): at the bottom, cards that still come out too bright need the camera's own brightness −
+ * button, as tScore can't go further; at the top, its + button. Null: neither is at an end.
+ */
+export function lightAtEnd(settings: TunedSettings, caps: Capabilities): 'bright' | 'dark' | null {
+  for (const name of ['exposureCompensation', 'brightness']) {
+    const v = settings[name];
+    const r = range(caps, name);
+    if (typeof v !== 'number' || !r || r.min === undefined || r.max === undefined) continue;
+    if (!(r.max > r.min)) continue;
+    if (v <= r.min) return 'bright';
+    if (v >= r.max) return 'dark';
+  }
+  return null;
+}
+
 /** What tuning found. */
 export interface Tuned<T> {
   /** The settings kept (empty: the camera as it was). */

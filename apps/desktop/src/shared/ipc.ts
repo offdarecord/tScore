@@ -55,6 +55,7 @@ export const IPC = {
   saveSetupPhoto: 'card-setup:save',
   cameraStarted: 'camera:started',
   cameraSetupEvent: 'camera:setup-event',
+  cameraLightAdjusted: 'camera:light-adjusted',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
@@ -469,6 +470,24 @@ export interface CameraStartedInfo {
 }
 
 /** Something done in Camera setup that the log should show (#296). */
+/** The scan desk adjusting the camera for the light (#326), for the log. */
+export interface CameraLightInfo {
+  readonly camera: string;
+  /** `adjusted`: a control stepped; `button`: tScore's control is at its end. */
+  readonly what: 'adjusted' | 'button';
+  /** Cards too bright or too dark. */
+  readonly why: 'bright' | 'dark';
+  readonly control?: string;
+  readonly from?: number;
+  readonly to?: number;
+  /** The last card's measures: paper level, and mat and column as shares of it. */
+  readonly measures?: {
+    readonly paper: number;
+    readonly matShare: number;
+    readonly columnShare: number | null;
+  };
+}
+
 export interface CameraSetupEventInfo {
   readonly camera: string;
   /**
@@ -1049,6 +1068,8 @@ export interface TscoreApi {
   cameraStarted(info: CameraStartedInfo): Promise<void>;
   /** Logs a Camera setup event (#296): `camera-setup: reset`, and so on. */
   cameraSetupEvent(info: CameraSetupEventInfo): Promise<void>;
+  /** Logs the scan desk adjusting the camera for the light (#326), or asking for its button. */
+  cameraLightAdjusted(info: CameraLightInfo): Promise<void>;
   /**
    * Camera setup (#277): shows the save dialog, then saves tScore's printable test card as a
    * PDF. The path, or `null` if cancelled.

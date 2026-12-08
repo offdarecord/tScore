@@ -158,11 +158,11 @@ async function eventWithTaughtCard() {
   const taught = types.getByRole('checkbox', { name: 'Example club card' });
   const regional = types.getByRole('checkbox', { name: /^VIC 16 sections/ });
   // VIC 16 sections and every card type added on this laptop to start with; the other built-in
-  // one is offered but not ticked (#241). The taught one is marked as confirmed by a person.
+  // one is offered but not ticked (#241). No saving line under them any more (#314).
   await expect(taught).toBeChecked();
   await expect(regional).toBeChecked();
   await expect(types.getByRole('checkbox', { name: /^TAS 15 sections/ })).not.toBeChecked();
-  await expect(types.getByText('You confirm every card').first()).toBeVisible();
+  await expect(types.getByText('You confirm every card')).toHaveCount(0);
   await expect(window.getByLabel('Default card type')).toBeVisible();
   await accessible('Card types in Event setup');
   await regional.uncheck();
@@ -176,7 +176,7 @@ async function eventWithTaughtCard() {
 async function confirmPracticeCard(lap: number, how: 'button' | 'Enter') {
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   await expect(status()).toHaveText(
-    'Check the reading against the card: a person confirms every card of this type. Press Enter to save it, or Esc to read it again.',
+    'Check the reading against the card. Press Enter to save it, or Esc to read it again.',
     { timeout: 10_000 },
   );
   const read = window.getByRole('region', { name: 'Card read' });

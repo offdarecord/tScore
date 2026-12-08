@@ -52,6 +52,11 @@ export interface UnreadReading {
     readonly card: { readonly length: number; readonly width: number } | null;
     readonly sharpness: number | null;
   } | null;
+  /**
+   * The frame showed no label, and the camera's full-size picture was looked at too (#299):
+   * whether its label was read there. Unset: no full-size look.
+   */
+  readonly labelFullSize?: boolean;
 }
 
 /** What's written to the JSON: the reading, with the tScore version, the time and the files. */
@@ -121,6 +126,7 @@ export function unreadReadingOf(raw: unknown): UnreadReading {
     resolution: size(r['resolution']),
     fullResolution: r['fullResolution'] ? size(r['fullResolution']) : null,
     measured,
+    ...(typeof r['labelFullSize'] === 'boolean' && { labelFullSize: r['labelFullSize'] }),
   };
 }
 

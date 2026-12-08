@@ -74,13 +74,32 @@ function clamp(n: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, n));
 }
 
-/** The threshold for the whole card, from all of its value cells; the profile's mark if no gap. */
+/**
+ * The middle of the first gap of at least `minJump` going up from the lowest value: the gap
+ * between blank paper and anything marked (#315), however the marks spread out above it.
+ */
+export function middleOfFirstGap(values: readonly number[], minJump: number): number | null {
+  const sorted = [...values].sort((a, b) => a - b);
+  for (let i = 1; i < sorted.length; i++) {
+    const low = sorted[i - 1] ?? 0;
+    const high = sorted[i] ?? 0;
+    if (high - low >= minJump) return (low + high) / 2;
+  }
+  return null;
+}
+
+/**
+ * The threshold for the whole card, from all of its value cells; the profile's mark if no gap.
+ * Set from the first clear gap above the blank cells, not the biggest (#315): on a card with
+ * holes punched off-centre (about half a hole each) and centred ones (a whole hole), the biggest
+ * gap is between the two kinds of hole, which put the threshold above the off-centre ones.
+ */
 export function cardThreshold(
   rows: readonly (readonly number[])[],
   mark: number,
   limits: AdaptiveThresholds,
 ): RowThreshold {
-  const middle = middleOfGap(rows.flat(), limits.minJump);
+  const middle = middleOfFirstGap(rows.flat(), limits.minJump);
   if (middle === null) return { source: 'fixed', value: mark };
   return { source: 'card', value: clamp(middle, mark - limits.range, mark + limits.range) };
 }

@@ -370,7 +370,132 @@ describe('cards and scores', () => {
       sectionsRead: 6,
       sectionsChanged: 1,
       shadowed: 1,
+      riderFound: { qr: 0, printedNumber: 0, printedChanged: 0, typed: 0, notRecorded: 3 },
+      probable: 0,
+      probableChanged: 0,
     });
+  });
+
+  it('counts sections confirmed from a probable reading (#315), and those changed later', () => {
+    const store = withRider();
+    store.addEntry(rider(2));
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [1, 5, 0, 0],
+      source: 'scan',
+      reasons: ['PROBABLE', 'PROBABLE', null, null],
+    });
+    store.recordCard({
+      number: 2,
+      day: 1,
+      lap: 1,
+      scores: [0, 0, 2, 0],
+      source: 'scan',
+      reasons: [null, null, 'PROBABLE', null],
+    });
+    // A person found the second card's section 3 was a 3.
+    store.correctScore({ number: 2, day: 1, lap: 1, section: 3, value: 3, source: 'amend' });
+    expect(store.scoreHistory(1, 1, 1, 1)).toMatchObject([{ value: 1, reason: 'PROBABLE' }]);
+    expect(store.scanStats()).toMatchObject({
+      scanned: 2,
+      // Not read clearly: confirmed by a person.
+      unaided: 0,
+      sectionsRead: 5,
+      probable: 3,
+      probableChanged: 1,
+      reasons: {},
+    });
+  });
+
+  it('counts a score read from a half-moon over the card edge (#317) as probable', () => {
+    const store = withRider();
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, 1, 5, 0],
+      source: 'scan',
+      reasons: ['EDGE_NOTCH', null, 'EDGE_NOTCH', null],
+    });
+    expect(store.scoreHistory(1, 1, 1, 1)).toMatchObject([{ value: 0, reason: 'EDGE_NOTCH' }]);
+    expect(store.scanStats()).toMatchObject({
+      unaided: 0,
+      sectionsRead: 2,
+      probable: 2,
+      probableChanged: 0,
+      reasons: {},
+    });
+  });
+
+  it('keeps how the scan desk found the rider of each card (#313), and counts them', () => {
+    const store = withRider();
+    for (const n of [2, 3, 4, 5]) store.addEntry(rider(n));
+    const scan = { day: 1, lap: 1, scores: [0, 1, 0, 0], source: 'scan' as const };
+    store.recordCard({ ...scan, number: 1, rider: { by: 'qr' } });
+    store.recordCard({ ...scan, number: 2, rider: { by: 'qr' } });
+    store.recordCard({
+      ...scan,
+      number: 3,
+      rider: { by: 'printed-number', suggested: 3, accepted: true },
+    });
+    store.recordCard({
+      ...scan,
+      number: 4,
+      rider: { by: 'printed-number', suggested: 41, accepted: false },
+    });
+    store.recordCard({ ...scan, number: 5, rider: { by: 'typed' } });
+    expect(store.scanStats().riderFound).toEqual({
+      qr: 2,
+      printedNumber: 2,
+      printedChanged: 1,
+      typed: 1,
+      notRecorded: 0,
+    });
+    // In the audit log with the card, and on the card log.
+    expect(store.auditLog().at(-2)?.detail).toMatchObject({
+      rider: 'printed-number',
+      suggested: 41,
+      accepted: false,
+    });
+    expect(store.auditLog().at(-1)?.detail).toMatchObject({ rider: 'typed' });
+    expect(
+      store
+        .cardLog()
+        .toSorted((a, b) => a.number - b.number)
+        .map((c) => c.rider),
+    ).toEqual([
+      { by: 'qr' },
+      { by: 'qr' },
+      { by: 'printed-number', suggested: 3, accepted: true },
+      { by: 'printed-number', suggested: 41, accepted: false },
+      { by: 'typed' },
+    ]);
+  });
+
+  it('counts a card scanned again by how its rider was found the last time (#313)', () => {
+    const store = withRider();
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [null, null, null, null],
+      source: 'scan',
+      reasons: Array(4).fill(UNREAD_REASON),
+      rider: { by: 'typed' },
+    });
+    expect(store.reviewCards()[0]?.rider).toEqual({ by: 'typed' });
+    store.rescanCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, 1, 0, 0],
+      source: 'scan',
+      rider: { by: 'qr' },
+    });
+    expect(store.scanStats().riderFound).toMatchObject({ qr: 1, typed: 0 });
+    expect(store.cardLog()[0]?.rider).toEqual({ by: 'qr' });
   });
 
   it('records sections the desk scored as missed (#291), and counts them as not read', () => {
@@ -583,6 +708,54 @@ describe('penalties', () => {
     expect(store.entry(1).penalties).toBeUndefined();
     expect(code(() => store.removePenalty(id))).toBe('STORE_NO_PENALTY');
     expect(store.auditLog().map((a) => a.kind)).toContain('penalty.remove');
+  });
+});
+
+describe('automatic saving at the scan desk (#314)', () => {
+  it('is off for a new event, kept with the event when changed, and every change is audited', () => {
+    const folder = tempFolder();
+    const store = track(EventStore.create(folder, SETUP, testContext()));
+    expect(store.autoSaving()).toEqual({ on: false, delaySeconds: 3 });
+    expect(store.setAutoSaving({ on: true, delaySeconds: 3 })).toEqual({
+      on: true,
+      delaySeconds: 3,
+    });
+    store.setAutoSaving({ on: true, delaySeconds: 5 });
+    // The same again changes nothing and isn't logged twice.
+    store.setAutoSaving({ on: true, delaySeconds: 5 });
+    const changes = store.auditLog().filter((a) => a.kind === 'scan.auto_saving');
+    expect(changes.map((a) => a.detail)).toEqual([
+      { on: true, delaySeconds: 3, was: { on: false, delaySeconds: 3 } },
+      { on: true, delaySeconds: 5, was: { on: true, delaySeconds: 3 } },
+    ]);
+    store.close();
+    open.pop();
+    const again = track(EventStore.open(folder, testContext()));
+    expect(again.autoSaving()).toEqual({ on: true, delaySeconds: 5 });
+  });
+
+  it('is read, and can be changed, while results are final', () => {
+    const store = newEvent();
+    store.markFinal(1, { status: 'final', revision: 1 });
+    expect(store.autoSaving()).toEqual({ on: false, delaySeconds: 3 });
+    expect(store.setAutoSaving({ on: true, delaySeconds: 2 })).toEqual({
+      on: true,
+      delaySeconds: 2,
+    });
+  });
+
+  it('refuses a delay outside 0 to 10 whole seconds', () => {
+    const store = newEvent();
+    for (const delaySeconds of [-1, 11, 2.5, Number.NaN]) {
+      expect(code(() => store.setAutoSaving({ on: true, delaySeconds }))).toBe(
+        'STORE_BAD_AUTO_SAVING',
+      );
+    }
+    expect(store.setAutoSaving({ on: true, delaySeconds: 0 })).toEqual({
+      on: true,
+      delaySeconds: 0,
+    });
+    expect(store.autoSaving()).toEqual({ on: true, delaySeconds: 0 });
   });
 });
 

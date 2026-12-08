@@ -63,8 +63,7 @@ Avoid sheet-feed scanners (wet, muddy, punched cards jam them), Wi-Fi or phone-a
 HDMI-only presenters.
 
 Tested and reading cards with tScore 0.9.3: **Gawervan KB-700** and **INSWAN INS-1** (built-in
-light). Being tried, not yet recommended: IPEVO V4K (add a USB LED), INSWAN INS-2, IPEVO DO-CAM.
-See [Cameras, mat and light](cameras.md) for the cameras tried so far, the mat and light to use,
+light). See [Cameras, mat and light](cameras.md) for the cameras tried so far, the mat and light to use,
 and what to look for when buying.
 
 ### When the camera arrives: a 15-minute check

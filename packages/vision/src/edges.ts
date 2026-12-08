@@ -30,6 +30,8 @@ const STEP = 0.03;
 const SCAN_OUT = 0.5;
 const SCAN_IN = 0.7;
 const SCAN_STEP = 0.01;
+/** How far in the line's paper level is looked for. */
+const PAPER_REACH = 1.1;
 /** Printed row lines may reach the edge: no samples this close to one. */
 const LINE_GAP = 0.07;
 /** An edge further in than the fitted line by more than this is bitten. */
@@ -42,7 +44,7 @@ const MARK_DEPTH = 0.08;
  */
 const LEAST_LENGTH = 0.12;
 /** The paper is at least this share of the way from the mat's level to the paper's. */
-const PAPER_SHARE = 0.35;
+const PAPER_SHARE = 0.2;
 /** At least this share of a side's samples must find its edge, or the side isn't traced. */
 const TRACED = 0.7;
 /** The mat must be this much darker than the paper for the edge to be seen. */
@@ -57,24 +59,33 @@ interface Sample {
 /**
  * Where the paper starts on a line across the card at `u`, as a distance in from the expected
  * edge: the first paper after the mat, scanning in. SCAN_IN when there's no paper within reach
- * (a deep cut); null when there's paper from the start (the edge is further out) or no mat.
+ * (a deep cut); null when there's paper from the start (the edge is further out) or the line
+ * shows no mat against paper. Paper and mat are taken from the line itself, so a shadow over
+ * part of the card doesn't look like a bite out of it.
  */
 function edgeAt(
   at: (u: number, v: number) => number,
   u: number,
   edge: number,
   inward: 1 | -1,
-  level: number,
 ): number | null {
-  let mat = false;
-  for (let s = -SCAN_OUT; s <= SCAN_IN + 1e-9; s += SCAN_STEP) {
-    if (at(u, edge + inward * s) < level) {
-      mat = true;
+  const line: number[] = [];
+  for (let s = -SCAN_OUT; s <= PAPER_REACH + 1e-9; s += SCAN_STEP)
+    line.push(at(u, edge + inward * s));
+  const outside = line.slice(0, Math.round((SCAN_OUT - 0.15) / SCAN_STEP)).sort((a, b) => a - b);
+  const mat = outside[Math.floor(outside.length / 2)] ?? 0;
+  const paper = Math.max(...line.slice(Math.round(SCAN_OUT / SCAN_STEP)));
+  if (paper - mat < LEAST_CONTRAST) return null;
+  const level = mat + PAPER_SHARE * (paper - mat);
+  let dark = false;
+  for (let i = 0; i * SCAN_STEP <= SCAN_OUT + SCAN_IN + 1e-9; i++) {
+    if ((line[i] ?? 0) < level) {
+      dark = true;
       continue;
     }
-    return mat ? s : null;
+    return dark ? i * SCAN_STEP - SCAN_OUT : null;
   }
-  return mat ? SCAN_IN : null;
+  return dark ? SCAN_IN : null;
 }
 
 /** A line fitted to (u, s), least squares, ignoring the points far from it (the bites). */
@@ -145,7 +156,6 @@ export function edgeMarks(
 ): RowEdges[] {
   const plain = Array.from({ length: rows }, (): RowEdges => ({ left: null, right: null }));
   if (levels.paper - levels.mat < LEAST_CONTRAST) return plain;
-  const level = levels.mat + PAPER_SHARE * (levels.paper - levels.mat);
   const side = (edge: number, inward: 1 | -1): EdgeMark[] => {
     // Samples inside each row, clear of its printed lines.
     const perRow: Sample[][] = [];
@@ -154,7 +164,7 @@ export function edgeMarks(
       const low = (rows - section) * pitch;
       const samples: Sample[] = [];
       for (let u = low + LINE_GAP; u <= low + pitch - LINE_GAP + 1e-9; u += STEP) {
-        samples.push({ u, s: edgeAt(at, u, edge, inward, level) });
+        samples.push({ u, s: edgeAt(at, u, edge, inward) });
       }
       perRow.push(samples);
     }

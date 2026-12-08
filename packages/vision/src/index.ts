@@ -119,6 +119,15 @@ export { type FrameMeasures } from './measure.js';
 export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
 export { lookOnMat, type CardShape, type MatView } from './presence.js';
 export {
+  digitTemplates,
+  matchDigit,
+  readPrintedNumber,
+  TEMPLATE_H,
+  TEMPLATE_W,
+  type DigitTemplate,
+  type PrintedNumber,
+} from './printed-number.js';
+export {
   decodeRow,
   EDGE_DAMAGED,
   EDGE_NOTCH,
@@ -133,6 +142,9 @@ export {
   lightAt,
   roundShadow,
   shadowEdge,
+  STAND_IN,
+  standInDigit,
+  standInDigitPictures,
   syntheticCard,
   syntheticMat,
   syntheticLitMat,

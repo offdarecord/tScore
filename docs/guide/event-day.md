@@ -25,6 +25,13 @@ saved**). Holes in the shadow can read less surely, so even out the light before
 3. tScore reads the card. A card with a printed label is matched to the rider by the label's
    QR code. For a card with no label, find the rider first: type their number or part of their
    name, as on the Riders screen, and pick them from the list. The lap is the next one not in yet.
+   **When the QR code doesn't read** (glare, a crease, a smudge), tScore reads the large number
+   printed beside it and asks: **Is this card 26 · Alex Marsh?** It never saves such a card by
+   itself, however clear its punches. Press **Enter** to save it for that rider, or find the right
+   rider in the box below and the card is read again for them. It only suggests a number that is a
+   rider's in this event, and only when every digit is clear: otherwise it says **No label** and
+   you find the rider as for a card with no label. The digits are matched against this laptop's
+   own Arial, the font the labels are printed in.
 4. **A clear card shows what tScore read**: check it against the card and press **Save this
    reading** (Enter), or **Esc** to read it again. It saves with a high beep, and the grey box
    under the camera view and the reading says **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an

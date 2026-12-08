@@ -290,8 +290,13 @@ export interface Identity {
   readonly number: number;
   readonly day: number;
   readonly lap: number;
-  /** From the label's QR, or typed by the desk. */
-  readonly from: 'label' | 'typed';
+  /**
+   * From the label's QR, typed by the desk, or suggested from the label's printed number and
+   * confirmed by the desk (#299).
+   */
+  readonly from: 'label' | 'typed' | 'printed';
+  /** For a printed number: the rider it suggested (the desk may have changed it). */
+  readonly suggested?: number;
 }
 
 /** The lap to expect from a rider on a day: the first lap not in yet (or the last lap). */
@@ -311,7 +316,28 @@ export function fromLabel(label: LabelId | null, eventCode: string): Identity | 
 
 /** How the desk found a card's rider (#313), as it keeps it with the card. */
 export function riderFound(id: Identity): ScanRider {
+  if (id.from === 'printed') {
+    const suggested = id.suggested ?? id.number;
+    return { by: 'printed-number', suggested, accepted: suggested === id.number };
+  }
   return { by: id.from === 'label' ? 'qr' : 'typed' };
+}
+
+/**
+ * A reading for a rider suggested from the printed number (#299) is never saved by itself: one
+ * the desk would have saved waits for Enter, as an assisted card type's readings do.
+ */
+export function confirmed(v: Verdict): Verdict {
+  if (v.kind !== 'save') return v;
+  return {
+    kind: 'review',
+    scores: v.scores,
+    confidence: v.confidence,
+    reasons: v.scores.map(() => null),
+    extraRows: [],
+    confirm: true,
+    probable: [],
+  };
 }
 
 export type Verdict =

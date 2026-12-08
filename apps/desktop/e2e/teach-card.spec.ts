@@ -263,9 +263,7 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await expect(share).toBeHidden();
 
   await window.getByRole('button', { name: 'Back to card types' }).click();
-  await expect(window.getByRole('row', { name: /Example club card/ })).toContainText(
-    'You confirm every card',
-  );
+  await expect(window.getByRole('row', { name: /Example club card/ })).toBeVisible();
 });
 
 test('adding three marked cards is a straight path, and taking one out stays on the step', async () => {

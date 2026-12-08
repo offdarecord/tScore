@@ -44,6 +44,8 @@ import {
   StoreError,
   UNREAD_REASON,
   MISSED_REASON,
+  PROBABLE_REASON,
+  EDGE_NOTCH_REASON,
   UnreadCards,
   unreadReadingOf,
   type EventStore,
@@ -54,6 +56,7 @@ import { cardProfileShelf } from './card-profiles';
 import { t } from './i18n';
 import type {
   AppError,
+  AutoSavingSetting,
   CardDesk,
   ScanStats,
   DeskCardType,
@@ -61,6 +64,7 @@ import type {
   DecideScores,
   ReviewItem,
   SaveScan,
+  ScanRider,
   DeskRider,
   EntryListFile,
   BackupFolder,
@@ -124,6 +128,19 @@ const PENALTY_REASONS: readonly PenaltyReason[] = [
 
 const isWhole = (n: unknown, min = 1): n is number => Number.isInteger(n) && (n as number) >= min;
 
+/** How a scanned card's rider was found (#313), as the desk sent it; anything else: not said. */
+function scanRiderOf(v: unknown): ScanRider | undefined {
+  if (typeof v !== 'object' || v === null) return undefined;
+  const r = v as Record<string, unknown>;
+  if (r['by'] === 'qr' || r['by'] === 'typed') return { by: r['by'] };
+  if (r['by'] !== 'printed-number') return undefined;
+  return {
+    by: 'printed-number',
+    ...(isWhole(r['suggested']) && { suggested: r['suggested'] }),
+    ...(typeof r['accepted'] === 'boolean' && { accepted: r['accepted'] }),
+  };
+}
+
 /**
  * The card types an event accepts (#150), the default first, as this laptop knows them. A type
  * set up on another laptop and not imported here is listed with onLaptop false.
@@ -181,6 +198,7 @@ function cardDesk(store: EventStore): CardDesk {
     cardRows: cardTypes[0]?.rows ?? 16,
     cardTypes,
     days: store.setup.days.map((d) => ({ day: d.day, ...(d.date ? { date: d.date } : {}) })),
+    autoSaving: store.autoSaving(),
   };
 }
 
@@ -252,6 +270,7 @@ function reviewItems(store: EventStore): ReviewItem[] {
       scoreValues: type?.scoreValues ?? values,
       unread: c.sections.every((s) => s.reason === UNREAD_REASON),
       view: photoViewFor(store.folder, c.imagePath),
+      ...(c.rider && { rider: c.rider }),
     };
   });
 }
@@ -1046,6 +1065,14 @@ export const eventHandlers = {
           key: 'errors.APP_BAD_REQUEST_17',
         });
       }
+      // Sections confirmed from a probable reading (#315): logged, and counted in the desk stats.
+      const confirmed = (reason: string) =>
+        words(scan.reasons).flatMap((r, i) =>
+          r === reason && scan.scores[i] !== null ? [i + 1] : [],
+        );
+      // Of those, read from a half-moon punched over the card's edge (#317).
+      const edgeNotch = confirmed(EDGE_NOTCH_REASON);
+      const probable = [...confirmed(PROBABLE_REASON), ...edgeNotch].sort((a, b) => a - b);
       const nums = (xs: unknown) =>
         Array.isArray(xs)
           ? xs.map((x) => (typeof x === 'number' && x >= 0 && x <= 1 ? x : null))
@@ -1056,6 +1083,7 @@ export const eventHandlers = {
         acceptedCardTypes(store.setup.event).includes(scan.cardType)
           ? scan.cardType
           : undefined;
+      const rider = scanRiderOf(scan.rider);
       const stampNow = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
       const name = `${scan.number}-${scan.day}-${scan.lap}-${stampNow}.jpg`;
       const imagePath = `cards/${name}`;
@@ -1076,6 +1104,7 @@ export const eventHandlers = {
         imagePath,
         ...(cardType !== undefined && { cardProfile: cardType }),
         ...(scan.shadow === true && { shadow: true }),
+        ...(rider && { rider }),
       });
       const undecided = scan.scores.filter((s) => s === null).length;
       const unread =
@@ -1089,6 +1118,11 @@ export const eventHandlers = {
         ...(rescan && { replaced: 'unread' }),
         ...(scan.shadow === true && { shadow: true }),
         ...(missed.length > 0 && { missed }),
+        ...(rider && { rider: rider.by }),
+        ...(rider?.suggested !== undefined && { suggested: rider.suggested }),
+        ...(rider?.accepted !== undefined && { accepted: rider.accepted }),
+        ...(probable.length > 0 && { probable }),
+        ...(edgeNotch.length > 0 && { edgeNotch }),
       });
       return cardDesk(store);
     });
@@ -1223,6 +1257,21 @@ export const eventHandlers = {
         day: c.day,
         lap: c.lap,
       });
+      return cardDesk(store);
+    });
+  },
+
+  /** Automatic saving at the scan desk for the open event (#314): kept with it, and audited. */
+  setAutoSaving(v: AutoSavingSetting): Outcome<CardDesk> {
+    return attempt('changing automatic saving at the scan desk', () => {
+      const store = openStore();
+      const was = store.autoSaving();
+      const now = store.setAutoSaving(v);
+      if (was.on !== now.on || was.delaySeconds !== now.delaySeconds) {
+        log.info(`scan: automatic saving ${now.on ? 'on' : 'off'}, ${now.delaySeconds} s`, {
+          eventId: store.eventId,
+        });
+      }
       return cardDesk(store);
     });
   },

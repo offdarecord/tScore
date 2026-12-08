@@ -68,6 +68,9 @@ describe('frames the scan desk could not read (#203)', () => {
       fullResolution: null,
       measured: null,
     });
+    // Whether the full-size picture showed the label (#299): kept only as true or false.
+    expect(unreadReadingOf({ ...INFO, labelFullSize: false }).labelFullSize).toBe(false);
+    expect(unreadReadingOf({ ...INFO, labelFullSize: 'yes' })).not.toHaveProperty('labelFullSize');
     // Measures out of range are left out.
     expect(unreadReadingOf({ ...INFO, measured: { mat: -1, paper: 300 } }).measured).toBeNull();
     expect(

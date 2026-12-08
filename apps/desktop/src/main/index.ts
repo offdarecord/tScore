@@ -11,6 +11,7 @@ import {
   type LabelOffset,
   type LabelRequest,
   type SeriesChange,
+  type AutoSavingSetting,
   type CardKey,
   type DecideScores,
   type SaveScan,
@@ -163,6 +164,37 @@ function registerIpc(): void {
       retried: i['retried'] === true,
     });
   });
+  handle(IPC.cameraLightAdjusted, (_e, info: unknown) => {
+    // The desk stepping the camera for the light, or asking for its button (#326): checked fields.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const what = i['what'];
+    const why = i['why'];
+    if ((what !== 'adjusted' && what !== 'button') || (why !== 'bright' && why !== 'dark')) return;
+    const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : undefined);
+    const control =
+      i['control'] === 'brightness' || i['control'] === 'exposureCompensation'
+        ? i['control']
+        : undefined;
+    const m = (i['measures'] ?? {}) as Record<string, unknown>;
+    const measures = {
+      paper: num(m['paper']),
+      matShare: num(m['matShare']),
+      columnShare: num(m['columnShare']) ?? null,
+    };
+    log.info(
+      what === 'adjusted'
+        ? 'camera: brightness adjusted'
+        : 'camera: brightness at the end of its range, asked for its button',
+      {
+        camera: typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '',
+        why,
+        ...(control && { control }),
+        ...(num(i['from']) !== undefined && { from: num(i['from']) }),
+        ...(num(i['to']) !== undefined && { to: num(i['to']) }),
+        ...(measures.paper !== undefined && { measures }),
+      },
+    );
+  });
   handle(IPC.cameraSetupEvent, (_e, info: unknown) => {
     // The camera's name and what was done, from a fixed list (#296).
     const i = (info ?? {}) as Record<string, unknown>;
@@ -268,6 +300,7 @@ function registerIpc(): void {
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));
   handle(IPC.discardCard, (_e, c: CardKey) => eventHandlers.discardCard(c));
   handle(IPC.undoScan, (_e, c: CardKey) => eventHandlers.undoScan(c));
+  handle(IPC.setAutoSaving, (_e, v: AutoSavingSetting) => eventHandlers.setAutoSaving(v));
   handle(IPC.addPenalty, (_e, penalty: Parameters<typeof eventHandlers.addPenalty>[0]) =>
     eventHandlers.addPenalty(penalty),
   );

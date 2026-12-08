@@ -20,7 +20,9 @@ import {
   measureFrame,
   offMatSides,
   readLabel,
+  readPrintedNumber,
   smallInFrame,
+  REGIONAL_16,
   syntheticCard,
   type CardCorners,
   type FrameBox,
@@ -30,7 +32,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
-import type { AppError, CardDesk, OpenEvent } from '../../../shared/ipc';
+import type { AppError, AutoSavingSetting, CardDesk, OpenEvent } from '../../../shared/ipc';
 import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
 import {
@@ -42,11 +44,15 @@ import {
   wholeCanvas,
 } from '../camera/camera';
 import { CameraSetupStatus } from '../camera/CameraSetup';
+import { LightAdjustControls, useLightAdjust } from './LightAdjust';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
+import { riderName as nameOf } from '../riders/Riders';
+import { labelDigits } from './labelDigits';
 import { CornerPicker } from './CornerPicker';
 import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
 import { LastCard, type Last } from './LastCard';
+import { AutoSaving } from './AutoSaving';
 import { ReadingBox, riderName, type Shown } from './ReadingBox';
 import { DeskStats } from './DeskStats';
 import { photoView } from './reviewPhoto';
@@ -61,6 +67,7 @@ import {
   type TypedReading,
 } from './deskCardTypes';
 import {
+  confirmed,
   frameMoved,
   frameThumb,
   fromLabel,
@@ -73,6 +80,7 @@ import {
   nextLap,
   CUT_OFF_LOG_FRAMES,
   notReadSays,
+  riderFound,
   SettleWatch,
   StatusHold,
   CutOffRun,
@@ -80,6 +88,7 @@ import {
   SteadyGate,
   UNREAD_REASON,
   UnreadWatch,
+  type Verdict,
   verdict,
   type Identity,
   type Thumb,
@@ -137,6 +146,25 @@ function typingIn(target: EventTarget | null): boolean {
 interface Unreadable {
   /** The frame, as a JPEG. */
   readonly jpeg: Uint8Array;
+}
+
+/**
+ * What the desk asks of a reading waiting for a person: score missed sections (#291), check the
+ * probable ones (#315), confirm it, or send it to review.
+ */
+function readingAsk(v: Verdict): string {
+  if (v.kind !== 'review') return '';
+  const missed = missedSections(v);
+  if (missed.length > 0) {
+    return i18next.t('scan.missedAsk', { count: missed.length, sections: sectionList(missed) });
+  }
+  if (v.probable.length > 0) {
+    return i18next.t('scan.probableAsk', {
+      count: v.probable.length,
+      sections: sectionList(v.probable),
+    });
+  }
+  return i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook');
 }
 
 /**
@@ -394,6 +422,9 @@ export function ScanDesk({
   const oneCardSaid = useRef(false);
   // Steady frames running in which a card read but no label was found (#299).
   const noLabelRun = useRef(0);
+  // The rider the card's printed number suggested (#299), until the card is saved or lifted:
+  // a rider typed for it instead is kept as the suggestion changed.
+  const suggestedRef = useRef<number | null>(null);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
   const saving = useRef(false);
   const deskRef = useRef<CardDesk | null>(null);
@@ -450,6 +481,15 @@ export function ScanDesk({
     live: () => say(i18next.t('scan.place')),
     failed: () => say(i18next.t('scan.noCamera')),
   });
+  // The camera kept right for the light between cards (#326); a ref for the frame loop.
+  const light = useLightAdjust(
+    source?.kind === 'camera' ? cam : null,
+    source?.kind === 'camera'
+      ? (cameras.find((c) => c.deviceId === source.deviceId)?.label ?? '')
+      : '',
+  );
+  const lightRef = useRef(light);
+  lightRef.current = light;
 
   /**
    * The current frame, scaled to READ_WIDTH, and (from a camera with more pixels) a way to cut
@@ -498,6 +538,7 @@ export function ScanDesk({
           cardType: s.type.profile.id,
           ...(s.view && { view: s.view }),
           ...(s.shadow && { shadow: true }),
+          rider: riderFound(s.id),
         });
       } finally {
         saving.current = false;
@@ -535,12 +576,14 @@ export function ScanDesk({
               readAs,
               shadow,
               ...(missed.length > 0 && { missed }),
+              ...(v.kind === 'review' && v.probable.length > 0 && { probable: v.probable }),
             },
       );
       beep(undecided === 0);
       setShown(null);
       setQuery('');
       setPicked(null);
+      suggestedRef.current = null;
       waitingForLift.current = true;
       say(i18next.t('scan.lift'));
     },
@@ -573,6 +616,7 @@ export function ScanDesk({
           confidence: Array.from({ length: sections }, () => null),
           reasons: Array.from({ length: sections }, () => UNREAD_REASON),
           image: jpeg,
+          rider: riderFound(id),
         });
       } finally {
         saving.current = false;
@@ -625,7 +669,7 @@ export function ScanDesk({
    */
   const keepUnread = useCallback(
     (got: { frame: RgbaImage; canvas: HTMLCanvasElement }, reason: Unread, tried: Tried) => {
-      const label = readLabel(got.frame);
+      let label = readLabel(got.frame);
       // What the camera showed (#275): its levels and sharpness, for checking its tones later.
       const measured = measureFrame(got.frame);
       let full: HTMLCanvasElement | null = null;
@@ -636,6 +680,16 @@ export function ScanDesk({
         Math.max(v.videoWidth, v.videoHeight) > Math.max(got.frame.width, got.frame.height)
       ) {
         full = wholeCanvas(v, cam.rotation);
+      }
+      // No label in the frame: looked for in the full-size picture too, and noted (#299).
+      let labelFullSize: boolean | undefined;
+      const fullPixels =
+        !label && full
+          ? full.getContext('2d')?.getImageData(0, 0, full.width, full.height)
+          : undefined;
+      if (fullPixels) {
+        label = readLabel(fullPixels);
+        labelFullSize = label !== null;
       }
       const camera =
         source?.kind === 'camera'
@@ -660,6 +714,7 @@ export function ScanDesk({
           resolution: { width: got.frame.width, height: got.frame.height },
           fullResolution: full && big ? { width: full.width, height: full.height } : null,
           measured,
+          ...(labelFullSize !== undefined && { labelFullSize }),
         });
         // Its label read: it goes to the Review queue to be entered by hand (#207). If not,
         // the desk offers to send it for a rider typed.
@@ -700,11 +755,45 @@ export function ScanDesk({
       }
       oneCardSaid.current = false;
       let id = fromLabel(framed.label, event.setup.event.code);
-      if (id) noLabelRun.current = 0;
+      if (id) {
+        noLabelRun.current = 0;
+        suggestedRef.current = null;
+      }
       if (!id) {
+        const day = current.days.length > 1 ? todayDay(current) : 1;
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
-        if (!rider) {
+        // No QR: the label's printed number suggests a rider (#299), confirmed before saving.
+        const printed = rider
+          ? null
+          : readPrintedNumber(
+              got.frame,
+              card.pose,
+              labelDigits(),
+              new Set(current.riders.map((r) => r.number)),
+              got.full,
+            ).number;
+        const suggested = current.riders.find((x) => x.number === printed);
+        if (rider) {
+          const was = suggestedRef.current;
+          id = {
+            number: n,
+            day,
+            lap: nextLap(rider, day, current.cards),
+            ...(was !== null && was !== n
+              ? { from: 'printed' as const, suggested: was }
+              : { from: 'typed' as const }),
+          };
+        } else if (suggested) {
+          suggestedRef.current = suggested.number;
+          id = {
+            number: suggested.number,
+            day,
+            lap: nextLap(suggested, day, current.cards),
+            from: 'printed',
+            suggested: suggested.number,
+          };
+        } else {
           setShown(null);
           // Looked for again on the next few steady frames before saying so (#299).
           noLabelRun.current++;
@@ -712,16 +801,26 @@ export function ScanDesk({
           else sayHeld(i18next.t('scan.noLabel'));
           return;
         }
-        const day = current.days.length > 1 ? todayDay(current) : 1;
-        id = { number: n, day, lap: nextLap(rider, day, current.cards), from: 'typed' };
       }
-      // A taught or imported card type's readings are always confirmed by a person.
-      const v = verdict(card, id, current.riders, current.cards, type.profile);
+      // A taught or imported card type's readings are always confirmed by a person, and so is a
+      // rider suggested from the printed number (#299). Saved by itself only with automatic
+      // saving on, and a trusted card type (#314).
+      const read = verdict(
+        card,
+        id,
+        current.riders,
+        current.cards,
+        type.profile,
+        current.autoSaving.on,
+      );
+      const asSuggested = id.from === 'printed' && id.suggested === id.number;
+      const v = asSuggested ? confirmed(read) : read;
       // A shadow on the card's paper (#271): said with the reading, and counted.
       const c = cornersFromPose(card.pose, type.profile);
       const shadow =
         !!c && !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]).even;
       const shownNow: Shown = { id, card, type, verdict: v, image: null, shadow };
+      lightRef.current.add(card.measured);
       if (v.kind === 'problem') {
         setShown(shownNow);
         say(v.message);
@@ -743,17 +842,20 @@ export function ScanDesk({
             image: blob,
             view: photoView(card.pose, type.profile, got.frame, card.rows),
           };
-          if (v.kind === 'save') void save(withImage);
-          else {
+          if (v.kind === 'save') {
+            // After the desk's delay, counting down where Esc stops it (#314).
+            if (current.autoSaving.delaySeconds === 0) void save(withImage);
+            else {
+              setShown(withImage);
+              say(i18next.t('scan.autoSaving.counting'));
+            }
+          } else {
             setShown(withImage);
-            const missed = missedSections(v);
+            const rider = asSuggested && current.riders.find((x) => x.number === id.number);
             say(
-              missed.length > 0
-                ? i18next.t('scan.missedAsk', {
-                    count: missed.length,
-                    sections: sectionList(missed),
-                  })
-                : i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook'),
+              rider
+                ? i18next.t('scan.printedAsk', { rider: `${rider.number} · ${nameOf(rider)}` })
+                : readingAsk(v),
             );
           }
         },
@@ -832,12 +934,15 @@ export function ScanDesk({
           if (liftRun.current >= LIFT_FRAMES) {
             waitingForLift.current = false;
             liftRun.current = 0;
+            suggestedRef.current = null;
             gate.current.reset();
             unread.current.reset();
             settle.current.reset();
             setShown(null);
             setPhase('searching');
             say(i18next.t('scan.placeNext'));
+            // The mat is clear: the moment to step the camera for the light (#326).
+            lightRef.current.between();
           }
           return;
         }
@@ -894,12 +999,35 @@ export function ScanDesk({
     return () => clearInterval(timer);
   }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread, say, sayHeld]);
 
+  /** Esc while a clear card counts down (#314): it waits for a person, as with saving off. */
+  const stopAutoSave = useCallback(
+    (s: Shown) => {
+      const current = deskRef.current;
+      if (!current) return;
+      const v = verdict(s.card, s.id, current.riders, current.cards, s.type.profile, false);
+      setShown({ ...s, verdict: v });
+      say(i18next.t('scan.confirm'));
+    },
+    [say],
+  );
+
   // Enter sends a card that needs a look to review; Esc reads it again. A card already saved
   // can be read again with Esc, but Enter never replaces it (#235).
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if (shown?.verdict.kind === 'problem' && e.key === 'Escape') {
         if (savedCard(deskRef.current?.cards ?? [], shown.id)) readAgain(shown);
+        return;
+      }
+      // Counting down to save by itself (#314): Enter saves now, Esc stops it for a person.
+      if (shown?.verdict.kind === 'save') {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (e.key === 'Enter' && tag !== 'INPUT') {
+          e.preventDefault();
+          void save(shown);
+        } else if (e.key === 'Escape') {
+          stopAutoSave(shown);
+        }
         return;
       }
       if (!shown || shown.verdict.kind !== 'review') return;
@@ -925,7 +1053,45 @@ export function ScanDesk({
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
+  }, [shown, save, stopAutoSave]);
+
+  // A clear card saving by itself (#314): counts down the desk's delay, then saves. Lifting the
+  // card off (the reading cleared), Esc or Enter end it first.
+  const [ticked, setTicked] = useState<{ for: Shown; left: number } | null>(null);
+  const countdown =
+    shown?.verdict.kind !== 'save'
+      ? null
+      : ticked?.for === shown
+        ? ticked.left
+        : (desk?.autoSaving.delaySeconds ?? 0);
+  useEffect(() => {
+    if (shown?.verdict.kind !== 'save') return;
+    const total = deskRef.current?.autoSaving.delaySeconds ?? 0;
+    const start = Date.now();
+    const tick = setInterval(() => {
+      const left = total - (Date.now() - start) / 1000;
+      if (left > 0) {
+        setTicked({ for: shown, left });
+        return;
+      }
+      clearInterval(tick);
+      void save(shown);
+    }, 100);
+    return () => clearInterval(tick);
   }, [shown, save]);
+
+  // A rider found for a card suggested from its printed number (#299): the card is read again
+  // for them, and kept as the suggestion changed.
+  useEffect(() => {
+    if (shown?.id.from !== 'printed' || typed === '' || Number(typed) === shown.id.number) return;
+    readAgain(shown);
+  }, [typed, shown]);
+
+  const changeAutoSaving = useCallback(async (next: AutoSavingSetting) => {
+    const r = await window.tscore.setAutoSaving(next);
+    if (r.ok) setDesk(r.value);
+    else setError(r.error);
+  }, []);
 
   /** Freeze the picture so the desk can mark the card's corners on it. */
   const markCorners = useCallback(() => {
@@ -982,7 +1148,7 @@ export function ScanDesk({
    * Draw a practice card: every row clear; section 3 with two holes (unclear); or sections 6
    * and 7 with no punch (empty, #291).
    */
-  function startPractice(kind: 'clear' | 'unclear' | 'empty', byCorners = false) {
+  function startPractice(kind: 'clear' | 'unclear' | 'empty' | 'printed', byCorners = false) {
     const d = deskRef.current;
     // The first rider still owed a card on day 1, so practice cards go round the riders.
     // (Only automated tests draw practice cards, #232: they import riders first.)
@@ -1005,28 +1171,64 @@ export function ScanDesk({
     if (kind === 'empty') for (const i of [5, 6]) if (punches[i]) punches[i] = [];
     // Drawn as the event's default card type, when it has a black column as the drawn card does.
     const first = types?.[0];
-    const frame = syntheticCard(
+    const reader = first?.profile.locator === 'black-column' ? first.reader : REGIONAL_16;
+    const look = { width: 640, height: 900, columnWidth: 36, angle: 4 };
+    const drawn = syntheticCard(
       {
         punches,
-        label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap)),
-        width: 640,
-        height: 900,
-        columnWidth: 36,
-        angle: 4,
+        // A label whose QR code doesn't read: only its printed number (#299).
+        ...(kind !== 'printed' && {
+          label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap)),
+        }),
+        ...look,
       },
-      ...(first?.profile.locator === 'black-column' ? [first.reader] : []),
+      reader,
     );
-    practice.current = frame;
     const canvas = document.createElement('canvas');
-    canvas.width = frame.width;
-    canvas.height = frame.height;
-    canvas
-      .getContext('2d')
-      ?.putImageData(
-        new ImageData(new Uint8ClampedArray(frame.data), frame.width, frame.height),
-        0,
-        0,
-      );
+    canvas.width = drawn.width;
+    canvas.height = drawn.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx?.putImageData(
+      new ImageData(new Uint8ClampedArray(drawn.data), drawn.width, drawn.height),
+      0,
+      0,
+    );
+    if (ctx && kind === 'printed') {
+      // The label's text as it's printed, in this computer's Arial: the number 17 pt bold, the
+      // lap, and the name below, beside where the QR code would be.
+      const a = (look.angle * Math.PI) / 180;
+      const up = { x: Math.sin(a), y: -Math.cos(a) };
+      const right = { x: -up.y, y: up.x };
+      const top = (reader.rows + 1) * reader.pitch;
+      const W = look.columnWidth;
+      const mid = { x: look.width / 2, y: look.height * 0.55 };
+      const at = (u: number, v: number) => ({
+        x: mid.x + (up.x * (u - top / 2) + right.x * v) * W,
+        y: mid.y + (up.y * (u - top / 2) + right.y * v) * W,
+      });
+      /** Text from (u, v), and how far across it reaches, in column widths. */
+      const line = (text: string, u: number, v: number, px: number, bold: boolean) => {
+        const p = at(u, v);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(a);
+        ctx.fillStyle = '#222';
+        ctx.font = `${bold ? 'bold ' : ''}${px}px Arial`;
+        ctx.fillText(text, 0, 0);
+        const width = ctx.measureText(text).width / W;
+        ctx.restore();
+        return v + width;
+      };
+      // 17 pt digits are 0.44 of the column's width high: Arial's digits are 0.716 of its size.
+      const size = (0.44 * W) / 0.716;
+      const after = line(`${rider.number}`, top + 1.62, -0.35, size, true);
+      line('LAP 1', top + 1.62, after + 0.25, size / 2, true);
+      line('Practice Rider', top + 1.0, -0.35, size * 0.4, false);
+    }
+    const frame: RgbaImage = ctx
+      ? { ...drawn, data: ctx.getImageData(0, 0, drawn.width, drawn.height).data }
+      : drawn;
+    practice.current = frame;
     setPracticeFrame(canvas.toDataURL('image/png'));
     gate.current.reset();
     waitingForLift.current = false;
@@ -1082,16 +1284,7 @@ export function ScanDesk({
       waitingForLift.current = true;
       liftRun.current = 0;
       setPhase('read');
-      const missed = missedSections(again.verdict);
-      say(
-        missed.length > 0
-          ? t('scan.missedAsk', { count: missed.length, sections: sectionList(missed) })
-          : t(
-              again.verdict.kind === 'review' && again.verdict.confirm
-                ? 'scan.confirm'
-                : 'scan.needsLook',
-            ),
-      );
+      say(readingAsk(again.verdict));
     } else {
       setLast({ kind: 'note', text: t('scan.undone', { number, lap }) });
     }
@@ -1239,7 +1432,7 @@ export function ScanDesk({
           data-phase={phase}
           style={{
             // As tall as fits under the title (640 at most), so on a laptop screen the reading
-            // and the last card stay in view beside it (#305); always the camera's 3:4.
+            // stays in view beside it (#305); always the camera's 3:4.
             height: VIEW_HEIGHT,
             aspectRatio: '3 / 4',
             overflow: 'hidden',
@@ -1295,16 +1488,24 @@ export function ScanDesk({
               </Text>
             </Group>
           )}
-          {/* Above the reading, so it stays put as readings come and go, and in view (#305). */}
-          {(last || undo) && (
-            <LastCard
-              last={last}
-              event={event}
-              undo={undo}
-              oneDay={(desk?.days.length ?? 1) <= 1}
-              onUndo={() => void undoLast()}
-            />
-          )}
+          {/* Whose card, then the reading and its choices: used on every card (#316). */}
+          <RiderPicker
+            ref={riderInput}
+            label={t('scan.noLabelRider')}
+            placeholder={t('scan.riderPlaceholder')}
+            riders={desk?.riders}
+            query={query}
+            picked={picked !== null}
+            onQueryChange={(q) => {
+              setQuery(q);
+              setPicked(null);
+            }}
+            onPick={(r) => {
+              setPicked(r.number);
+              setQuery(pickedText(r));
+            }}
+            maw={420}
+          />
           {/* The reading's place, kept while there is none, so nothing below it jumps (#233). */}
           {!shown && !unreadable && <div aria-hidden="true" style={{ minHeight: RESULT_SPACE }} />}
           {/* One state at a time: a reading waiting is never shown beside "Card not read". */}
@@ -1347,6 +1548,14 @@ export function ScanDesk({
               onScoreMissed={(missed) => void save(shown, missed)}
               onReadAgain={() => readAgain(shown)}
               onReplace={(scores) => void replaceSaved(shown, scores)}
+              {...(shown.verdict.kind === 'save' &&
+                countdown !== null && {
+                  countdown: {
+                    left: countdown,
+                    total: desk?.autoSaving.delaySeconds ?? 0,
+                    onStop: () => stopAutoSave(shown),
+                  },
+                })}
               {...(onManualEntry && {
                 onManualEntry: () =>
                   onManualEntry({
@@ -1358,23 +1567,6 @@ export function ScanDesk({
               })}
             />
           )}
-          <RiderPicker
-            ref={riderInput}
-            label={t('scan.noLabelRider')}
-            placeholder={t('scan.riderPlaceholder')}
-            riders={desk?.riders}
-            query={query}
-            picked={picked !== null}
-            onQueryChange={(q) => {
-              setQuery(q);
-              setPicked(null);
-            }}
-            onPick={(r) => {
-              setPicked(r.number);
-              setQuery(pickedText(r));
-            }}
-            maw={420}
-          />
           {showStats && desk && <DeskStats desk={desk} />}
           {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
           {unknownCard && onSetUpCard && (
@@ -1426,6 +1618,25 @@ export function ScanDesk({
           )}
         </Stack>
       </Group>
+      {/* Useful now and then, so under the picture and the reading, full width (#316). */}
+      {(last || undo) && (
+        <LastCard
+          last={last}
+          event={event}
+          undo={undo}
+          oneDay={(desk?.days.length ?? 1) <= 1}
+          onUndo={() => void undoLast()}
+        />
+      )}
+      {/* Set for the event, so below what the desk watches all day (#314). */}
+      {desk && types && (
+        <AutoSaving
+          key={desk.autoSaving.delaySeconds}
+          setting={desk.autoSaving}
+          types={types}
+          onChange={(next) => void changeAutoSaving(next)}
+        />
+      )}
       {/* Chosen once an event, so below what the desk watches all day (#305). */}
       <Paper withBorder radius="md" p="md" component="section" id="scan-camera">
         <Stack gap="sm">
@@ -1469,6 +1680,9 @@ export function ScanDesk({
                 <Button variant="default" onClick={() => startPractice('empty')}>
                   {t('scan.practiceEmpty')}
                 </Button>
+                <Button variant="default" onClick={() => startPractice('printed')}>
+                  {t('scan.practicePrinted')}
+                </Button>
                 {corners && (
                   <Button variant="default" onClick={() => startPractice('clear', true)}>
                     {t('scan.practiceCorners')}
@@ -1483,6 +1697,7 @@ export function ScanDesk({
             )}
           </Group>
           {source?.kind === 'camera' && <CameraDelivered cam={cam} noPictureShown />}
+          {source?.kind === 'camera' && <LightAdjustControls light={light} />}
           {source?.kind === 'camera' && (
             <CameraSetupStatus
               show="result"

@@ -41,7 +41,8 @@ import {
   type PaperLight,
 } from './light.js';
 import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
-import { decodeRow, type RowFlag } from './row-decision.js';
+import { decodeRow, EDGE_DAMAGED, PROBABLE, type RowFlag } from './row-decision.js';
+import { edgeMarks, type CardSides, type RowEdges } from './edges.js';
 import {
   adaptiveLimits,
   cardThreshold,
@@ -78,6 +79,26 @@ export interface ReaderProfile {
   readonly channel: Channel;
   /** Whether all-but-one marks read as a correction to the unmarked value. */
   readonly inverseCorrections: boolean;
+  /**
+   * Where the card's edges are, from the profile's grid on the card (#317): half-moon holes
+   * punched over them are read. Unset: the edges aren't traced.
+   */
+  readonly sides?: CardSides | null;
+}
+
+/** A punched hole's radius, from the cell's measured area (#317). */
+export function holeRadius(profile: Pick<ReaderProfile, 'cellRadius'>): number {
+  return (profile.cellRadius * 4) / 3;
+}
+
+/** The card's edges, in column widths either side of the column's centre line, if known (#317). */
+function sidesOf(profile: CardProfile): CardSides | null {
+  const g = profile.grid.on_card;
+  if (!g || !(g.unit_mm > 0)) return null;
+  return {
+    left: g.origin_x_mm / g.unit_mm,
+    right: (profile.card.width_mm - g.origin_x_mm) / g.unit_mm,
+  };
 }
 
 /**
@@ -102,6 +123,7 @@ export function readerProfile(profile: CardProfile): ReaderProfile {
     adaptive: adaptiveLimits(profile.thresholds.mark, profile.thresholds.adaptive),
     channel: profile.thresholds.colour_channel,
     inverseCorrections: profile.correction_rules === 'inverse-all-but-one',
+    sides: sidesOf(profile),
   };
 }
 
@@ -177,7 +199,14 @@ export interface RowReading {
   /** The score read, or null with a flag. */
   readonly value: number | null;
   readonly inverse: boolean;
-  readonly flag?: RowFlag | 'LOW_CONF';
+  /**
+   * Why the row isn't read clearly. PROBABLE (#315): one clear winner, its likely score in
+   * `value`, for a person to confirm; never saved by itself. EDGE_DAMAGED (#317): the card's edge
+   * is torn or bitten beside the row, so a mark there can't be told.
+   */
+  readonly flag?: RowFlag | 'LOW_CONF' | typeof PROBABLE | typeof EDGE_DAMAGED;
+  /** A probable score read from a half-moon punched over this edge of the card (#317). */
+  readonly edge?: 'left' | 'right';
   /** How clearly punched and unpunched cells differ (0 = not at all, 1 = perfectly). */
   readonly margin: number;
   /** The threshold the row was read with, and where it came from (#285). */
@@ -220,6 +249,37 @@ export const MIN_MARGIN = REGIONAL_16.minMargin;
  * part-way (a torn or half-made hole, a smudge, a faint mark) goes to a person.
  */
 const PARTIAL = 0.5;
+
+/**
+ * A row not read clearly is probable (#315) when one cell is at least this share of the mark
+ * (0.4 on a punched card), at least PROBABLE_RATIO times the next cell, and every other cell is
+ * near blank (under the floor). Starting numbers, to be set on the bench.
+ */
+export const PROBABLE_SHARE = 0.72;
+export const PROBABLE_RATIO = 3;
+
+/**
+ * The one clear winner of a row not read clearly (#315), or null: a cell well marked, at least
+ * PROBABLE_RATIO times the next one, with every other cell near blank. A hole sitting between two
+ * cells (both about 0.3), no mark at all, or two marks are never probable.
+ */
+export function probableCell(
+  darkness: readonly number[],
+  mark: number,
+  limits?: AdaptiveThresholds | null,
+): number | null {
+  if (darkness.length < 2) return null;
+  const floor = limits?.floor ?? mark * 0.5;
+  let top = -1;
+  for (let i = 0; i < darkness.length; i++) {
+    if (top < 0 || (darkness[i] ?? 0) > (darkness[top] ?? 0)) top = i;
+  }
+  const winner = darkness[top] ?? 0;
+  const next = Math.max(...darkness.filter((_, i) => i !== top));
+  if (winner < mark * PROBABLE_SHARE) return null;
+  if (next * PROBABLE_RATIO > winner || next >= floor) return null;
+  return top;
+}
 
 /** The work size for finding the card: about 320 pixels on the long side. */
 const WORK_SIZE = 320;
@@ -1610,7 +1670,15 @@ function readPosed(
   const middle = point(poseSpan(pose) / 2, 0.5);
   const mat = matLevelAround(light, middle.x, middle.y, (poseSpan(pose) / 2 + 4) * pose.width);
   const holeBlack = black - mat > LIFTED * (paper - mat) ? mat : black;
-  const rows = readCells(at, profile, reference, pitch, paper, holeBlack);
+  const cells = readCells(at, profile, reference, pitch, paper, holeBlack);
+  // Half-moons punched over the card's edges, and damage there (#317).
+  const rows = profile.sides
+    ? withEdges(
+        cells,
+        edgeMarks(at, profile.rows, pitch, profile.sides, { paper, mat }, holeRadius(profile)),
+        profile,
+      )
+    : cells;
   const measured = roundedMeasures({
     mat,
     paper,
@@ -1669,6 +1737,72 @@ export function readCells(
 }
 
 /**
+ * Each row as its card edges say (#317). A half-moon over the left edge is the leftmost value
+ * (0), over the right edge the rightmost (5): read as probable when it's the row's only mark,
+ * for a person to confirm. A row with another mark as well, or a half-moon on both edges, goes
+ * to a person. Damage beside a row sends it to a person too (EDGE_DAMAGED). A row read clearly
+ * with the edge's own cell marked is left as read: the bite is that hole.
+ */
+export function withEdges(
+  rows: readonly RowReading[],
+  edges: readonly RowEdges[],
+  profile: Pick<ReaderProfile, 'values' | 'cellOffsets' | 'markThreshold' | 'adaptive'>,
+): RowReading[] {
+  const offsets = profile.cellOffsets;
+  const cellOf = {
+    left: offsets.indexOf(Math.min(...offsets)),
+    right: offsets.indexOf(Math.max(...offsets)),
+  };
+  const floor = profile.adaptive?.floor ?? profile.markThreshold * 0.5;
+  return rows.map((row, k) => {
+    const e = edges[k];
+    if (!e || (!e.left && !e.right)) return row;
+    const unclear = (flag: NonNullable<RowReading['flag']>): RowReading => ({
+      section: row.section,
+      darkness: row.darkness,
+      punched: row.punched,
+      value: null,
+      inverse: false,
+      flag,
+      margin: row.margin,
+      ...(row.threshold && { threshold: row.threshold }),
+    });
+    // What each edge shows. Read clearly with that edge's cell marked: the bite is that hole.
+    // A half-moon, or any bite beside a part-marked edge cell (a hole reaching the edge): a mark
+    // there. Any other bite: damage.
+    const marks: ('left' | 'right')[] = [];
+    let damaged = false;
+    for (const side of ['left', 'right'] as const) {
+      const mark = e[side];
+      const cell = cellOf[side];
+      if (!mark || (!row.flag && row.punched[cell])) continue;
+      if (mark === 'notch' || (row.darkness[cell] ?? 0) >= floor) marks.push(side);
+      else damaged = true;
+    }
+    if (damaged) return unclear(EDGE_DAMAGED);
+    if (marks.length === 0) return row;
+    if (marks.length > 1) return unclear('MULTI_PUNCH');
+    const side = marks[0] as 'left' | 'right';
+    const cell = cellOf[side];
+    // Another mark in the row as well: two marks, for a person.
+    if (!row.flag || row.darkness.some((d, i) => i !== cell && d >= floor)) {
+      return unclear(row.flag && row.flag !== PROBABLE ? row.flag : 'MULTI_PUNCH');
+    }
+    return {
+      section: row.section,
+      darkness: row.darkness,
+      punched: row.darkness.map((_, i) => i === cell),
+      value: profile.values[cell] ?? null,
+      inverse: false,
+      flag: PROBABLE,
+      edge: side,
+      margin: row.margin,
+      ...(row.threshold && { threshold: row.threshold }),
+    };
+  });
+}
+
+/**
  * Decide every row of a card from its cells' change from the blank card (0–1), each row with its
  * own threshold where the profile sets limits for one (#285).
  */
@@ -1717,7 +1851,27 @@ export function decideRow(
       open.length ? threshold - Math.max(...open) : 1,
     ) / Math.max(threshold, 1 - threshold);
   const decision = decodeRow(profile.values, punched, { inverse: profile.inverseCorrections });
+  // Not clear, but one cell stands out: its likely score, for a person to confirm (#315).
+  const probable = (): RowReading | null => {
+    const at = probableCell(darkness, profile.markThreshold, limits);
+    if (at === null) return null;
+    const one = darkness.map((_, i) => i === at);
+    const d = decodeRow(profile.values, one, { inverse: profile.inverseCorrections });
+    if (d.kind !== 'value') return null;
+    return {
+      section,
+      darkness,
+      punched: one,
+      value: d.value,
+      inverse: false,
+      flag: PROBABLE,
+      margin,
+      threshold: set,
+    };
+  };
   if (decision.kind === 'flag') {
+    const likely = probable();
+    if (likely) return likely;
     return {
       section,
       darkness,
@@ -1730,6 +1884,8 @@ export function decideRow(
     };
   }
   if (margin < profile.minMargin || open.some((d) => d > threshold * PARTIAL)) {
+    const likely = probable();
+    if (likely) return likely;
     return {
       section,
       darkness,

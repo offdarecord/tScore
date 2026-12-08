@@ -24,7 +24,10 @@ camera**, or **Not now**). It takes about a minute, in three steps:
    own; a camera is never left worse than it started. A camera that focuses itself keeps its
    autofocus. Only one without autofocus has its focus distance tuned, slowly and finely.
    A camera with no settings tScore can change gets advice instead: which Windows camera settings
-   to change (Settings, Bluetooth & devices, Cameras), such as raising Contrast.
+   to change (Settings, Bluetooth & devices, Cameras), such as raising Contrast. When tuning
+   keeps the brightness at the very end of its range, tScore says so: some cameras have their
+   own brightness buttons, separate from the brightness tScore and Windows set, and if cards
+   still come out too bright (or too dark), press the camera's own **−** (or **+**) button.
 3. **Test card.** Print tScore's test card (**Save the test card (PDF)**) at actual size (100%,
    not "Fit to page"), cut it out at the corner marks and lay it on the mat, header at the top.
    Its black dots stand for punched holes, one in each section, so no punching is needed. Or
@@ -50,10 +53,13 @@ A shadow across the card fails the check if the reader can't read through a hard
 where it can, the check points the shadow out without failing, as even light is still safer. A measure within 15% of its limit still passes, marked **Passes, near the limit**.
 
 The result and the settings chosen are kept for that camera on that laptop (by its name and USB
-id). Once the camera passes, they are applied each time it is chosen, also after tScore
-restarts. A check that doesn't pass changes nothing: the camera is left on its own settings. The
-scan desk says under the camera whether it passed, and if not, which step failed, such as "the
-blank card was blurred", with **Check again** beside it. **Dismiss** hides that line for that
+id). Once the blank card step passes, the settings it chose are applied each time the camera is
+chosen, also after tScore restarts, even if the empty mat or test card step then fails: neither is
+about the picture's sharpness, contrast or colour. If the blank card step doesn't pass, nothing
+changes: the camera is left on its own settings. The scan desk says under the camera whether the
+check passed, and if not, which step failed, such as "the blank card was blurred", with **Check
+again** beside it. When the settings are applied but a later step failed, it says both, such as
+"Camera tuned on 8 Dec 2026; check not passed: the test card didn't read right". **Dismiss** hides that line for that
 camera on that laptop until it is checked again (the result stays in Camera setup's table), and
 **Not now** on the offer to check a camera is remembered the same way.
 
@@ -62,15 +68,31 @@ check and its settings and puts its autofocus, automatic exposure and automatic 
 back on. Skipping is fine: the desk still works, and doubtful cards
 still go to the Review queue.
 
+### When the light changes during the day
+
+The light on the mat changes through an event: the sun moves across a tent, clouds pass, a lamp
+is switched on. With **Adjust the camera for the light** on (in the scan desk's Camera section,
+on by default), tScore watches the paper, mat and column on each card it reads. When the last
+few cards have stayed too bright or too dark, it steps the camera's exposure compensation (or
+its brightness) a little, only between cards with the mat clear, and says so under the camera,
+for example **Camera brightness adjusted for the light (−8)**. Each change is in the log.
+
+When tScore's control is already at the end of its range, it asks for the camera's own button:
+**Cards are coming out too bright, and tScore can't turn this camera down further. Press the
+camera's own brightness − button.** Turning the switch off puts the camera back where the desk
+found it, as Camera setup left it. None of this changes how a card is read: each card is still
+read against its own paper, and doubtful rows still go to the Review queue.
+
 ## Tested cameras
 
 Tried with real punched cards on a black mat, at the scan desk.
 
-| Camera                    | tScore | Result                                                                                                                                                                                                        | Settings needed |
-| ------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Our first document camera | 0.9.0  | **Reads.** The black column shows dark (about a quarter as bright as the paper).                                                                                                                              | None            |
-| Gawervan KB-700           | 0.9.0  | **Doesn't read: no cards found.** It shows the black column as brown-grey (about 0.6 as bright as the paper) and adds a fine honeycomb texture. tScore can't find the column.                                 | None found yet  |
-| Gawervan KB-700           | 0.9.1  | **Should read; not yet tried with real cards.** tScore 0.9.1 judges the column against the card's own paper. On the test bench, drawn cards with the KB-700's grey column and honeycomb all read, none wrong. | Not known yet   |
+| Camera                          | tScore | Result                                                                                                                                                                                                                                                                                                                                              | Settings needed             |
+| ------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Our first document camera       | 0.9.0  | **Reads.** The black column shows dark (about a quarter as bright as the paper).                                                                                                                                                                                                                                                                    | None                        |
+| Gawervan KB-700                 | 0.9.0  | **Doesn't read: no cards found.** It shows the black column as brown-grey (about 0.6 as bright as the paper) and adds a fine honeycomb texture. tScore can't find the column.                                                                                                                                                                       | None found yet              |
+| Document camera (USB 04fc:2680) | 0.9.3  | **Reads, after pressing the camera's own brightness − button.** It has two brightness controls that add together: its own buttons (tScore and Windows can't see or set these), and Windows' Brightness slider, which tScore sets. Camera setup kept Windows' brightness at the bottom of its range, so only the buttons could turn it down further. | Its own brightness − button |
+| Gawervan KB-700                 | 0.9.1  | **Should read; not yet tried with real cards.** tScore 0.9.1 judges the column against the card's own paper. On the test bench, drawn cards with the KB-700's grey column and honeycomb all read, none wrong.                                                                                                                                       | Not known yet               |
 
 A camera that doesn't read never gives wrong scores: cards stay unread, and you type them in on
 **Manual entry**. From tScore 0.9.1 the reader judges the column against the card's own paper

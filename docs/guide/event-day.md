@@ -27,7 +27,7 @@ saved**). Holes in the shadow can read less surely, so even out the light before
    name, as on the Riders screen, and pick them from the list. The lap is the next one not in yet.
 4. **A clear card shows what tScore read**: check it against the card and press **Save this
    reading** (Enter), or **Esc** to read it again. It saves with a high beep, and the grey box
-   under the reading says **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an
+   under the camera view and the reading says **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an
    event of more than one day), and its scores underneath. With
    [automatic saving](#automatic-saving) switched on, a clear card saves itself after a short
    countdown.
@@ -179,8 +179,10 @@ how many were read without help, the share from the scan desk and from Manual en
 sections went to review, how many readings a person changed, and how many cards had a shadow on
 them. Both are remembered on this laptop.
 
-The top of the desk keeps to what you watch all day: the camera view, the reading and **Last card
-saved**. The camera's settings (the camera, **Rotate**, the picture's size and its Camera setup
+The top of the desk keeps to what you use on every card: the camera view, and beside it the rider
+box, the reading and its buttons. **Last card saved**, with **Undo** and the Review queue count, is
+under both, full width; on a small laptop screen you may need to scroll a little to see it. The
+camera's settings (the camera, **Rotate**, the picture's size and its Camera setup
 result) are in the **Camera** section below. When the camera needs something, a short line says so
 above the camera view, with a **Camera settings** button: no camera found, the desk's camera
 unplugged (tScore picks it up again when it's plugged back in), a camera not chosen yet, or one

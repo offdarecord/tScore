@@ -24,6 +24,8 @@ describe('reading from a card profile', () => {
       adaptive: { minJump: 0.275, range: 0.183, floor: 0.275, ceiling: 0.82 },
       channel: 'luma',
       inverseCorrections: true,
+      // The card's edges, from its grid on the card (#317).
+      sides: { left: expect.closeTo(1.95, 2), right: expect.closeTo(2.45, 2) },
     });
     expect([PUNCH_THRESHOLD, MIN_MARGIN]).toEqual([0.55, 0.2]);
   });

@@ -10,7 +10,8 @@
 import type { RgbaImage } from './image.js';
 import { readCard, REGIONAL_16, type ReaderProfile } from './reader.js';
 import { simulateCamera, type CameraSetting, type CameraStep } from './camera-sim.js';
-import { REGIONAL_EDGES, syntheticCard, type SyntheticCard } from './synthetic.js';
+import { REGIONAL_EDGES, syntheticCard, type EdgeCut, type SyntheticCard } from './synthetic.js';
+import { PROBABLE } from './row-decision.js';
 
 /** A card design the bench draws. */
 export interface BenchCard {
@@ -82,6 +83,10 @@ export interface BenchSetting extends CameraSetting {
   };
   /** Steps placed for each card before the camera's own (a shadow's edge along a row). */
   readonly placed?: (frame: BenchFrame) => CameraStep[];
+  /** The card drawn again with this changed for each card (holes off-centre, #315). */
+  readonly redraw?: (frame: BenchFrame) => Partial<SyntheticCard>;
+  /** The scores as redrawn, where the redraw changes them (a half-moon's 0 or 5, #317). */
+  readonly truth?: (frame: BenchFrame) => readonly (number | null)[];
   readonly measures?: SettingMeasures;
 }
 
@@ -373,6 +378,63 @@ export const CAMERA_SETTINGS: readonly BenchSetting[] = [
   { name: 'rotated −35°', family: 'geometry', steps: [{ kind: 'rotate', degrees: -35 }] },
   { name: 'tilted (top 10% narrower)', family: 'geometry', steps: [{ kind: 'tilt', share: 0.1 }] },
   { name: 'tilted (top 20% wider)', family: 'geometry', steps: [{ kind: 'tilt', share: -0.2 }] },
+  // Holes punched off-centre (#315): every hole, or one row's half off its cell.
+  ...[0.1, 0.14, 0.18].map((du): BenchSetting => ({
+    name: `every hole off-centre by ${du} column widths`,
+    family: 'holes',
+    steps: [],
+    redraw: () => ({ holeOffset: { du, dv: 0 } }),
+  })),
+  {
+    name: "one row's hole half off its cell",
+    family: 'holes',
+    steps: [],
+    redraw: (f) => {
+      const at = (f.seed * 3 + 1) % f.card.profile.rows;
+      return { holeOffsets: f.truth.map((_, i) => (i === at ? { du: 0.17, dv: 0 } : undefined)) };
+    },
+  },
+  {
+    name: 'one row torn',
+    family: 'holes',
+    steps: [],
+    redraw: (f) => {
+      const at = (f.seed * 3 + 1) % f.card.profile.rows;
+      return { torn: f.truth.map((t, i) => (i === at && t !== null ? [t] : [])) };
+    },
+  },
+  // The card's edges (#317): half-moons punched over them, and damage there.
+  ...[0.1, 0.2, 0.3].map((depth) => halfMoon('left', depth)),
+  ...[0.1, 0.2, 0.3].map((depth) => halfMoon('right', depth)),
+  edgeDamage('edge torn across three rows', (f, at) => [
+    {
+      kind: 'tear',
+      side: 'left',
+      from: rowMiddle(f, at + 1),
+      to: rowMiddle(f, at - 1),
+      depth: 0.15,
+    },
+  ]),
+  edgeDamage('corner chewed', (f) => [
+    {
+      kind: 'chewed',
+      side: 'right',
+      from: rowMiddle(f, f.card.profile.rows - 1) - 0.6,
+      to: rowMiddle(f, f.card.profile.rows - 1),
+      depth: 0.25,
+    },
+  ]),
+  edgeDamage('edge folded under across two rows', (f, at) => [
+    { kind: 'tear', side: 'right', from: rowMiddle(f, at + 1), to: rowMiddle(f, at), depth: 0.3 },
+  ]),
+  edgeDamage('creases at the edge', (f, at) =>
+    [at, at + 3, at + 6].map((k): EdgeCut => ({
+      kind: 'crease',
+      side: k % 2 ? 'left' : 'right',
+      u: rowMiddle(f, k),
+      length: 0.6,
+    })),
+  ),
   // Combined.
   {
     name: 'KB-700 under a soft shadow',
@@ -435,6 +497,51 @@ export interface BenchFrame {
   readonly at: { readonly x: number; readonly y: number };
 }
 
+/** The middle of a row (index 0 = section 1), in column widths up from the grid's bottom. */
+function rowMiddle(f: BenchFrame, row: number): number {
+  const { rows, pitch } = f.card.profile;
+  const k = Math.min(rows - 1, Math.max(0, row));
+  return (rows - (k + 1) + 0.5) * pitch;
+}
+
+/** The row each card's edge setting is drawn on. */
+const edgeRow = (f: BenchFrame) => 1 + ((f.seed * 3 + 1) % (f.card.profile.rows - 2));
+
+/**
+ * One row's score punched as a half-moon over an edge (#317), `depth` of the hole (radius 0.2)
+ * on the card: the left edge's is the card's leftmost value (0), the right's its rightmost (5).
+ */
+function halfMoon(side: 'left' | 'right', depth: number): BenchSetting {
+  const valueOf = (f: BenchFrame) => {
+    const { values, cellOffsets } = f.card.profile;
+    const at = (side === 'left' ? Math.min : Math.max)(...cellOffsets);
+    return values[cellOffsets.indexOf(at)] ?? null;
+  };
+  return {
+    name: `half-moon over the ${side} edge, ${Math.round((1 - depth / 0.4) * 100)}% off the card`,
+    family: 'edges',
+    steps: [],
+    redraw: (f) => {
+      const at = edgeRow(f);
+      return {
+        punches: f.truth.map((t, i) => (i === at || t === null ? [] : [t])),
+        edgeCuts: [{ kind: 'half-moon', side, u: rowMiddle(f, at), depth }],
+      };
+    },
+    truth: (f) => f.truth.map((t, i) => (i === edgeRow(f) ? valueOf(f) : t)),
+  };
+}
+
+/** Damage at the card's edge (#317): never read as a score, its rows sent to a person. */
+function edgeDamage(name: string, cuts: (f: BenchFrame, at: number) => EdgeCut[]): BenchSetting {
+  return {
+    name,
+    family: 'edges',
+    steps: [],
+    redraw: (f) => ({ edgeCuts: cuts(f, edgeRow(f)) }),
+  };
+}
+
 /** Draw `count` cards of a design, each with its own scores and pose. Repeatable. */
 export function benchFrames(card: BenchCard, count: number): BenchFrame[] {
   const values = card.profile.values;
@@ -492,6 +599,13 @@ export interface SettingResult {
   /** Rows with a score that went to review instead (on cards found). */
   readonly review: number;
   readonly wrong: readonly WrongAccept[];
+  /**
+   * Rows offered as probable (#315): a likely score a person confirms, never saved by itself.
+   * Counted apart from rows read, as rows a person looks at.
+   */
+  readonly probable: number;
+  /** Of those, rows whose likely score was wrong: reported, not held to zero. */
+  readonly probableWrong: readonly WrongAccept[];
   readonly measures?: SettingMeasures;
 }
 
@@ -503,25 +617,50 @@ export function benchSetting(setting: BenchSetting, frames: readonly BenchFrame[
   let review = 0;
   const refused: Record<string, number> = {};
   const wrong: WrongAccept[] = [];
+  let probable = 0;
+  const probableWrong: WrongAccept[] = [];
   for (const f of frames) {
     const mat = setting.mat;
-    const scene = mat
-      ? syntheticCard(
-          { ...f.drawn, mat: mat.level, ...(mat.background ? { background: mat.background } : {}) },
-          f.card.profile,
-        )
-      : f.frame;
+    const redrawn = setting.redraw?.(f);
+    const scene =
+      mat || redrawn
+        ? syntheticCard(
+            {
+              ...f.drawn,
+              ...redrawn,
+              ...(mat && { mat: mat.level, ...(mat.background && { background: mat.background }) }),
+            },
+            f.card.profile,
+          )
+        : f.frame;
     const steps = [...(setting.placed?.(f) ?? []), ...setting.steps];
     const seen = simulateCamera(scene, { name: setting.name, steps }, f.seed);
     const r = readCard(seen, f.card.profile);
-    rows += f.truth.length;
+    const truths = setting.truth?.(f) ?? f.truth;
+    rows += truths.length;
     if (!r.ok) {
       refused[r.reason] = (refused[r.reason] ?? 0) + 1;
       continue;
     }
     found++;
     r.card.rows.forEach((row, i) => {
-      const truth = f.truth[i] ?? null;
+      const truth = truths[i] ?? null;
+      if (row.flag === PROBABLE) {
+        // A person confirms it: like a row sent to review, but with its likely score.
+        probable++;
+        if (truth === null) right++;
+        else review++;
+        if (row.value !== truth) {
+          probableWrong.push({
+            card: f.card.name,
+            seed: f.seed,
+            section: i + 1,
+            truth,
+            read: row.value ?? -1,
+          });
+        }
+        return;
+      }
       if (row.value === null) {
         if (truth === null) right++;
         else review++;
@@ -539,6 +678,8 @@ export function benchSetting(setting: BenchSetting, frames: readonly BenchFrame[
     right,
     review,
     wrong,
+    probable,
+    probableWrong,
     ...(setting.measures ? { measures: setting.measures } : {}),
   };
 }
@@ -624,17 +765,18 @@ export function benchReport(
     '',
     `Drawn ${BENCH_CARDS.map((c) => c.name).join(' and ')} cards, ${results[0]?.cards ?? 0} per setting, each with one row left unpunched. ` +
       `Read: rows read right (an unpunched row sent to review counts as right). Review: rows with a score sent to a person. ` +
-      `Wrong: rows auto-accepted with the wrong score.`,
+      `Wrong: rows auto-accepted with the wrong score. Probable: rows offered with a likely score for a person ` +
+      `to confirm (#315), counted with Review; Probable wrong: of those, likely scores that were wrong.`,
     '',
-    '| Setting | Cards found | Read | Review | Wrong | Not found (why) |',
-    '| --- | ---: | ---: | ---: | ---: | --- |',
+    '| Setting | Cards found | Read | Review | Wrong | Probable | Probable wrong | Not found (why) |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
     ...results.map((r) => {
       const why = Object.entries(r.refused)
         .map(([k, n]) => `${k} × ${n}`)
         .join(', ');
       const scored = r.rows - r.cards; // one row per card is unpunched
       const wrong = r.wrong.length === 0 ? '0' : `**${r.wrong.length}**`;
-      return `| ${r.setting} | ${r.found}/${r.cards} | ${pct(readRate(r))} | ${pct(r.review / Math.max(1, scored))} | ${wrong} | ${why || '–'} |`;
+      return `| ${r.setting} | ${r.found}/${r.cards} | ${pct(readRate(r))} | ${pct(r.review / Math.max(1, scored))} | ${wrong} | ${r.probable} | ${r.probableWrong.length} | ${why || '–'} |`;
     }),
     '',
     '**Envelope**: the hardest step of each sweep with it and every easier step handled (every card found, at least 95% of rows read, none wrong):',
@@ -665,6 +807,8 @@ export function benchJson(results: readonly SettingResult[], perDesign: number) 
     perDesign,
     cardPx: BENCH_CARD_PX,
     wrongAutoAccepts: results.reduce((n, r) => n + r.wrong.length, 0),
+    probable: results.reduce((n, r) => n + r.probable, 0),
+    probableWrong: results.reduce((n, r) => n + r.probableWrong.length, 0),
     envelope: envelopeOf(results),
     settings: results.map((r) => ({
       ...r,

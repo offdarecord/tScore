@@ -54,6 +54,23 @@ export interface SyntheticCard {
    */
   readonly labelOver?: number;
   /**
+   * Where the label's QR lies, in column widths: its left edge across from the column's centre,
+   * its top above the column's top, and its side. Unset: the drawn label's large QR, left -1.4,
+   * top 4.1, side 3.4. A printed label's QR is 13 mm, about 1.33 column widths (#299).
+   */
+  readonly labelPlace?: { readonly v: number; readonly top: number; readonly size: number };
+  /**
+   * The rider's number printed on the label (#299), in tScore's own stand-in digits (never a
+   * real font): its digits' bottom `u` above the column's top and left edge `v` across, in
+   * column widths, and their height. Unset: none.
+   */
+  readonly printed?: {
+    readonly number: number;
+    readonly u: number;
+    readonly v: number;
+    readonly height: number;
+  };
+  /**
    * How much of the column's width the white section numbers fill (0–1). Unset: the regional
    * card's small numbers. Set: each number is drawn as large digits, as some clubs' cards have
    * (#178).
@@ -84,6 +101,10 @@ export interface SyntheticCard {
   readonly headerLine?: number;
   /** How far each punched hole is from its cell's centre, in column widths (#206). */
   readonly holeOffset?: { readonly du: number; readonly dv: number };
+  /** Cuts, tears and creases at the card's left or right edge (#317). */
+  readonly edgeCuts?: readonly EdgeCut[];
+  /** Per section (index 0 = section 1): its holes' offset, instead of `holeOffset` (#315). */
+  readonly holeOffsets?: readonly ({ readonly du: number; readonly dv: number } | undefined)[];
   /**
    * A camera that isn't square to the card (#194), leaning along the column as the reader's
    * `CardPose.lean` does: the card's scale across falls by this share per column width up the
@@ -119,6 +140,63 @@ export interface SyntheticCard {
    * many grey levels either way. Unset: none.
    */
   readonly honeycomb?: number;
+}
+
+/**
+ * Something at the card's left or right edge (#317), in column widths, `u` up from the grid's
+ * bottom (a row's middle is `(rows - section + 0.5) * pitch`):
+ * - `half-moon`: a punched hole over the edge, `depth` of it on the card (radius 0.2, as the
+ *   drawn holes).
+ * - `tear`: paper torn away from `from` to `to`, `depth` deep, with straight sides.
+ * - `chewed`: a ragged edge from `from` to `to`, up to `depth` deep.
+ * - `crease`: a fold line across the edge at `u`, `length` in from it, a darker grey.
+ */
+export type EdgeCut =
+  | {
+      readonly kind: 'half-moon';
+      readonly side: 'left' | 'right';
+      readonly u: number;
+      readonly depth: number;
+    }
+  | {
+      readonly kind: 'tear' | 'chewed';
+      readonly side: 'left' | 'right';
+      readonly from: number;
+      readonly to: number;
+      readonly depth: number;
+    }
+  | {
+      readonly kind: 'crease';
+      readonly side: 'left' | 'right';
+      readonly u: number;
+      readonly length: number;
+    };
+
+/** The drawn holes' radius, in column widths. */
+const HOLE = 0.2;
+
+/** What an edge cut makes of a point on the card: cut away, a crease's grey, or nothing. */
+function edgeCutAt(
+  cut: EdgeCut,
+  u: number,
+  v: number,
+  e: CardEdges,
+  paper: number,
+): 'cut' | number | null {
+  // How far in from this side's edge the point is.
+  const inside = cut.side === 'left' ? v + e.left : e.right - v;
+  if (cut.kind === 'half-moon') {
+    const centre = cut.depth - HOLE;
+    return Math.hypot(inside - centre, u - cut.u) < HOLE ? 'cut' : null;
+  }
+  if (cut.kind === 'crease') {
+    return Math.abs(u - cut.u) < 0.02 && inside < cut.length ? paper * 0.7 : null;
+  }
+  if (u < cut.from || u > cut.to) return null;
+  if (cut.kind === 'tear') return inside < cut.depth ? 'cut' : null;
+  // Ragged: the depth wanders along the edge.
+  const wander = 0.5 + 0.3 * Math.sin(u * 37) + 0.2 * Math.sin(u * 91 + 1.3);
+  return inside < cut.depth * wander ? 'cut' : null;
 }
 
 /**
@@ -264,13 +342,37 @@ function cardAt(
   const e = card.edges ?? REGIONAL_EDGES;
   const mat = card.mat ?? MAT;
   if (v < -e.left || v > e.right || u < -e.below || u > gridTop + e.above) return mat;
+  // The rider's number printed on the label (#299).
+  if (card.printed) {
+    const { number, u: base, v: left, height } = card.printed;
+    if (printedDigitAt(String(number), (v - left) / height, (u - gridTop - base) / height)) {
+      return INK;
+    }
+  }
+  for (const cut of card.edgeCuts ?? []) {
+    const at = edgeCutAt(cut, u, v, e, paper);
+    if (at === 'cut') return mat;
+    if (at !== null) return at;
+  }
   // The label's QR, about 3.4 column widths square, with a white quiet zone.
-  const labelFrom = gridTop + 0.4 - (card.labelOver === undefined ? 0 : 0.4 + card.labelOver);
-  if (card.label && u > labelFrom && u < gridTop + 4.4 && v > -1.7 && v < 2.3) {
+  const place = card.labelPlace ?? { v: -1.4, top: 4.1, size: 3.4 };
+  const labelFrom =
+    gridTop +
+    place.top -
+    place.size -
+    0.3 -
+    (card.labelOver === undefined ? 0 : 0.4 + card.labelOver);
+  if (
+    card.label &&
+    u > labelFrom &&
+    u < gridTop + place.top + 0.3 &&
+    v > place.v - 0.3 &&
+    v < place.v + place.size + 0.3
+  ) {
     const n = card.label.length;
-    const size = 3.4;
-    const mx = Math.floor(((v + 1.4) / size) * n);
-    const my = Math.floor(((gridTop + 4.1 - u) / size) * n);
+    const size = place.size;
+    const mx = Math.floor(((v - place.v) / size) * n);
+    const my = Math.floor(((gridTop + place.top - u) / size) * n);
     if (mx >= 0 && my >= 0 && mx < n && my < n) return card.label[my]?.[mx] ? INK : paper;
     return paper;
   }
@@ -283,8 +385,9 @@ function cardAt(
       const value = profile.values[c] ?? 0;
       const dx = v - (profile.cellOffsets[c] ?? 0);
       const dy = u - uc;
-      const hx = dx - (card.holeOffset?.dv ?? 0);
-      const hy = dy - (card.holeOffset?.du ?? 0);
+      const offset = card.holeOffsets?.[k] ?? card.holeOffset;
+      const hx = dx - (offset?.dv ?? 0);
+      const hy = dy - (offset?.du ?? 0);
       const r2 = hx * hx + hy * hy;
       const punched = card.punches[k]?.includes(value);
       const torn = card.torn?.[k]?.includes(value);
@@ -341,6 +444,70 @@ const SEGMENTS = [
   'abcdefg',
   'abcdfg',
 ] as const;
+
+/** A stand-in digit's width, the gap between digits and its strokes' width, as shares of its height. */
+export const STAND_IN = { width: 0.6, gap: 0.14, stroke: 0.17 } as const;
+
+/**
+ * Whether a point is on one of tScore's own stand-in digits (#299), bold seven-segment shapes
+ * that stand in for a label's printed font in tests and the bench: `x` across from the digit's
+ * left and `y` up from its bottom, as shares of its height.
+ */
+export function standInDigit(digit: number, x: number, y: number): boolean {
+  const w = STAND_IN.width;
+  const t = STAND_IN.stroke;
+  if (x < 0 || x > w || y < 0 || y > 1) return false;
+  const lit = SEGMENTS[digit] ?? '';
+  const on = (s: string, hit: boolean) => hit && lit.includes(s);
+  const top = y >= 0.5;
+  return (
+    on('a', y > 1 - t) ||
+    on('d', y < t) ||
+    on('g', Math.abs(y - 0.5) < t / 2) ||
+    on('f', x < t && top) ||
+    on('e', x < t && !top) ||
+    on('b', x > w - t && top) ||
+    on('c', x > w - t && !top)
+  );
+}
+
+/**
+ * The stand-in digits 0–9 as pictures, dark on white, `height` pixels high (#299): what the tests
+ * and the bench match a label's printed number against, in place of a real font.
+ */
+export function standInDigitPictures(height = 96): RgbaImage[] {
+  const pad = Math.round(height * 0.2);
+  const width = Math.round(height * STAND_IN.width) + 2 * pad;
+  const tall = height + 2 * pad;
+  return Array.from({ length: 10 }, (_, digit) => {
+    const data = new Uint8ClampedArray(width * tall * 4).fill(255);
+    for (let y = 0; y < tall; y++) {
+      for (let x = 0; x < width; x++) {
+        let ink = 0;
+        for (const [ox, oy] of [
+          [0.25, 0.25],
+          [0.75, 0.25],
+          [0.25, 0.75],
+          [0.75, 0.75],
+        ] as const) {
+          if (standInDigit(digit, (x + ox - pad) / height, (tall - pad - (y + oy)) / height)) ink++;
+        }
+        const g = 255 - (ink / 4) * 235;
+        const i = (y * width + x) * 4;
+        data[i] = data[i + 1] = data[i + 2] = g;
+      }
+    }
+    return { width, height: tall, data };
+  });
+}
+
+/** Whether a point is on a number in stand-in digits: as {@link standInDigit}, from its left. */
+function printedDigitAt(digits: string, x: number, y: number): boolean {
+  const step = STAND_IN.width + STAND_IN.gap;
+  const i = Math.floor(x / step);
+  if (i < 0 || i >= digits.length) return false;
+  return standInDigit(Number(digits[i]), x - i * step, y);
+}
 
 /**
  * Whether a point (in column widths from the row's centre) is on a large section number: one

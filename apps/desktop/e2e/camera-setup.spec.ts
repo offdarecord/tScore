@@ -456,6 +456,33 @@ test('the scan desk offers the check for a camera not checked, and says when one
     })
     .toMatch(/camera-setup: dismissed.*Example document camera/s);
 
+  // A check that failed only at the test card: the blank card step passed with its settings,
+  // so they're applied all the same, and the desk says both (#323).
+  await window.evaluate((name) => {
+    localStorage.setItem(
+      'tscore.camera.setup',
+      JSON.stringify({
+        [name]: {
+          name,
+          usb: '1234:abcd',
+          result: 'failed',
+          steps: { mat: true, card: true, test: false },
+          at: '2026-12-08T03:00:00.000Z',
+          settings: { contrast: 60 },
+          problems: [],
+        },
+      }),
+    );
+  }, CAMERA);
+  await nav().getByRole('button', { name: 'Pre-event check' }).click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption({ label: CAMERA });
+  await expect(offer).toContainText(
+    "Camera tuned on 8 Dec 2026; check not passed: the test card didn't read right.",
+    { timeout: 10_000 },
+  );
+  await expect.poll(advancedSets, { timeout: 10_000 }).toContainEqual({ contrast: 60 });
+
   // A camera that passed says so.
   await window.evaluate((name) => {
     localStorage.setItem(

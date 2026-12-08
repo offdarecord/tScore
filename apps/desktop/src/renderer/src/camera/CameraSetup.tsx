@@ -68,6 +68,7 @@ import {
   exposureFixed,
   hasControls,
   preferSettings,
+  lightAtEnd,
   sameSettings,
   sizeOf,
   toConstraints,
@@ -123,6 +124,8 @@ interface CardFound {
   /** The camera has controls tScore can set. */
   readonly controls: boolean;
   readonly advice: readonly Advice[];
+  /** Tuning kept the brightness at an end of its range: the camera's own button may be needed. */
+  readonly lightEnd: 'bright' | 'dark' | null;
 }
 
 /** "contrast 75, sharpness 2" */
@@ -245,6 +248,7 @@ export function CameraSetup({
         measures: {
           columnPaper: m.columnShare,
           matPaper: m.matShare,
+          paper: m.paper,
           cardPx: m.card?.length ?? null,
           sharpness: m.sharpness,
         },
@@ -389,7 +393,13 @@ export function CameraSetup({
     }
     setBusy(false);
     setStatus('');
-    setCardFound({ step, tuned, controls, advice: controls ? [] : adviceFor(step.problems) });
+    setCardFound({
+      step,
+      tuned,
+      controls,
+      advice: controls ? [] : adviceFor(step.problems),
+      lightEnd: tuned ? lightAtEnd(tuned.settings, caps) : null,
+    });
     keep({ ...steps, card: step.ok }, tuned?.settings, step);
   }
 
@@ -580,6 +590,15 @@ export function CameraSetup({
             ))}
           {cardFound.tuned && exposureFixed(cardFound.tuned.settings) && (
             <Text data-testid="exposure-fixed">{t('cameraSetup.card.exposureFixed')}</Text>
+          )}
+          {cardFound.lightEnd && (
+            <Alert color="yellow" data-testid="light-end">
+              {t(
+                cardFound.lightEnd === 'bright'
+                  ? 'cameraSetup.card.lightEndBright'
+                  : 'cameraSetup.card.lightEndDark',
+              )}
+            </Alert>
           )}
           {!cardFound.controls && <Text>{t('cameraSetup.card.noControls')}</Text>}
           {cardFound.step.ok ? (
@@ -926,12 +945,15 @@ export function CameraSetupStatus({
     return (
       <Group gap="xs" data-testid="camera-setup-status">
         <Text size="sm">
+          {/* The blank card step passed with its settings: they're applied all the same (#323). */}
           {why
-            ? t('cameraSetup.desk.failedWhy', {
+            ? t(tuned ? 'cameraSetup.desk.failedTunedWhy' : 'cameraSetup.desk.failedWhy', {
                 date: dateWords(record.at),
                 why: t(`cameraSetup.desk.why.${why}`),
               })
-            : t('cameraSetup.desk.failed', { date: dateWords(record.at) })}
+            : t(tuned ? 'cameraSetup.desk.failedTuned' : 'cameraSetup.desk.failed', {
+                date: dateWords(record.at),
+              })}
         </Text>
         {onCheck && (
           <Button size="compact-sm" variant="default" onClick={onCheck}>

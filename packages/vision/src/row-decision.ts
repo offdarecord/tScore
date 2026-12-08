@@ -17,6 +17,24 @@
  */
 export type RowFlag = 'NO_PUNCH' | 'MULTI_PUNCH';
 
+/**
+ * A row with one clear winner the reader isn't sure of (#315): its likely score is filled in for a
+ * person to confirm by eye. Kept with the score as its reason.
+ */
+export const PROBABLE = 'PROBABLE';
+
+/**
+ * A row beside a torn, chewed or folded card edge (#317): a mark punched over the edge there
+ * can't be told from the damage, so a person reads the row.
+ */
+export const EDGE_DAMAGED = 'EDGE_DAMAGED';
+
+/**
+ * A row's score read from a half-moon punched over the card's edge (#317), as its reason when
+ * a person confirmed it: a probable reading of its own kind.
+ */
+export const EDGE_NOTCH = 'EDGE_NOTCH';
+
 export type RowDecision<V> =
   | { readonly kind: 'value'; readonly value: V; readonly inverse: boolean }
   | { readonly kind: 'flag'; readonly flag: RowFlag };

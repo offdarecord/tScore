@@ -66,6 +66,9 @@ export {
   PUNCH_THRESHOLD,
   decideCard,
   decideRow,
+  probableCell,
+  PROBABLE_RATIO,
+  PROBABLE_SHARE,
   findRows,
   measureFrame,
   poseAt,
@@ -78,6 +81,8 @@ export {
   type FrameBox,
   type ReadOptions,
   readCells,
+  withEdges,
+  holeRadius,
   readerProfile,
   REGIONAL_16,
   type CardPose,
@@ -118,19 +123,40 @@ export { evenLight, paperLight, relativeToPaper, type PaperLight } from './light
 export { type FrameMeasures } from './measure.js';
 export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
 export { lookOnMat, type CardShape, type MatView } from './presence.js';
-export { decodeRow, type RowDecision, type RowFlag } from './row-decision.js';
+export {
+  digitTemplates,
+  matchDigit,
+  readPrintedNumber,
+  TEMPLATE_H,
+  TEMPLATE_W,
+  type DigitTemplate,
+  type PrintedNumber,
+} from './printed-number.js';
+export {
+  decodeRow,
+  EDGE_DAMAGED,
+  EDGE_NOTCH,
+  PROBABLE,
+  type RowDecision,
+  type RowFlag,
+} from './row-decision.js';
+export { edgeMarks, roundNotch, type CardSides, type EdgeMark, type RowEdges } from './edges.js';
 export {
   INK_COLOURS,
   lightAlong,
   lightAt,
   roundShadow,
   shadowEdge,
+  STAND_IN,
+  standInDigit,
+  standInDigitPictures,
   syntheticCard,
   syntheticMat,
   syntheticLitMat,
   withHand,
   type InkColour,
   type SyntheticCard,
+  type EdgeCut,
   type SyntheticHand,
   type SyntheticLitMat,
   type SyntheticShadow,
@@ -182,3 +208,30 @@ export {
   type AdaptiveThresholds,
   type RowThreshold,
 } from './thresholds.js';
+export {
+  EMPTY_MATS,
+  emptyMatFrame,
+  emptyMatRun,
+  emptyMatWords,
+  type EmptyMat,
+  type EmptyMatResult,
+} from './empty-mats.js';
+export {
+  judgeLight,
+  LIGHT_EVERY,
+  LIGHT_WINDOW,
+  LightAdjuster,
+  lightControl,
+  lightRange,
+  type LightControl,
+  type LightDecision,
+  type LightJudged,
+  type LightRange,
+} from './light-adjust.js';
+export {
+  LIGHT_DRIFTS,
+  lightDriftRun,
+  lightDriftWords,
+  type DriftResult,
+  type LightDrift,
+} from './light-drift.js';

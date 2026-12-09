@@ -23,9 +23,10 @@ for (const page of pages) {
   const from = translationFingerprint(readFileSync(join(root, 'docs/guide', page), 'utf8'));
   const file = join(root, 'docs/guide', lang, page);
   const text = readFileSync(file, 'utf8').replace(
-    /^<!-- translated-from: [0-9a-f]{8} -->\r?\n/,
+    /^<!-- translated-from: [0-9a-f]{8} -->\r?\n(\r?\n)?/,
     '',
   );
-  writeFileSync(file, `<!-- translated-from: ${from} -->\n${text}`);
+  // A blank line after it, as Prettier writes it.
+  writeFileSync(file, `<!-- translated-from: ${from} -->\n\n${text}`);
   console.log(`docs/guide/${lang}/${page}: translated from ${from}`);
 }

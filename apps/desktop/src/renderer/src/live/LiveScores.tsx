@@ -204,6 +204,7 @@ export function LiveScores() {
   if (noEvent || !data) {
     return (
       <main className="live" onDoubleClick={fullScreen}>
+        <FullScreenHint />
         <h1 className="live-event">{noEvent ? i18next.t('live.title') : ''}</h1>
         {noEvent && <p className="live-wait">{i18next.t('live.waiting')}</p>}
       </main>
@@ -215,6 +216,7 @@ export function LiveScores() {
   const final = results.status === 'final';
   return (
     <main className="live" onDoubleClick={fullScreen}>
+      <FullScreenHint />
       <header className="live-head">
         <div className="live-title">
           {logos.club && <img className="live-logo live-club-logo" src={logos.club} alt="" />}
@@ -303,6 +305,36 @@ export function LiveScores() {
         <Credit />
       </footer>
     </main>
+  );
+}
+
+/** How long the full-screen hint stays after the window opens or the mouse last moved (#239). */
+export const HINT_MS = 5000;
+
+/**
+ * The full-screen hint (#239): shown when the big screen opens and whenever the mouse moves over
+ * it, then fading after a few seconds, so it isn't on the TV during the event. It keeps its own
+ * state, so a mouse move redraws only the hint, never the results.
+ */
+function FullScreenHint() {
+  const [shown, setShown] = useState(true);
+  useEffect(() => {
+    let timer = setTimeout(() => setShown(false), HINT_MS);
+    const wake = () => {
+      setShown(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setShown(false), HINT_MS);
+    };
+    window.addEventListener('mousemove', wake);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('mousemove', wake);
+    };
+  }, []);
+  return (
+    <p className={shown ? 'live-hint' : 'live-hint live-hint-hidden'} role="note">
+      {i18next.t('live.hint')}
+    </p>
   );
 }
 

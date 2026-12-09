@@ -233,3 +233,21 @@ test('every page fits the window: no row cut off and no scrollbar, at any size (
   // 40 riders don't fit on one page of a small window: the class is split, not cut off.
   await expect(screen.getByText(/page 1 of \d+/)).toBeVisible();
 });
+
+test('says how to switch full screen on and off, on the desk and briefly on the big screen (#239)', async () => {
+  await eventWithRiders(['1,Avery,Stone,Trial 3,,', '2,Jordan,Reeve,Trial 3,,']);
+  const screen = await openLive();
+  // The desk says how to switch: with one screen, how to go full screen and back; with two, how
+  // to switch the full-screen second screen to a window.
+  await expect(
+    window.getByText(/Press F11 again to get the window back\.|press F11 \(or double-click it\)/),
+  ).toBeVisible();
+  const hint = screen.getByRole('note');
+  await expect(hint).toHaveText('F11 or double-click: full screen on/off');
+  await expect(hint).toHaveCSS('opacity', '1');
+  // It fades a few seconds after opening, and comes back when the mouse moves.
+  await expect(hint).toHaveCSS('opacity', '0', { timeout: 10_000 });
+  await screen.mouse.move(200, 200);
+  await screen.mouse.move(220, 240);
+  await expect(hint).toHaveCSS('opacity', '1');
+});

@@ -28,6 +28,8 @@ export const IPC = {
   welcomeState: 'welcome:state',
   closeWelcome: 'welcome:close',
   stopTestTrialReminder: 'welcome:no-reminder',
+  languageChoice: 'language:choice',
+  chooseLanguage: 'language:choose',
   showLogFolder: 'app:show-log-folder',
   listSeries: 'series:list',
   newSeries: 'series:new',
@@ -121,6 +123,8 @@ export const IPC = {
   logos: 'logos:list',
   chooseLogo: 'logos:choose',
   removeLogo: 'logos:remove',
+  dropLogo: 'logos:drop',
+  moveLogo: 'logos:move',
   showLiveScores: 'live:show',
   closeLiveScores: 'live:close',
   liveWindowState: 'live:state',
@@ -584,6 +588,8 @@ export interface SuggestionSent {
 
 /** The big screen's content (see main/live.ts). */
 export interface LiveScores {
+  /** The event's results language (#310): the big screen shows its words in it. */
+  readonly language: string;
   readonly results: Results;
   /** Expected cards not in yet. */
   readonly missingCards: number;
@@ -607,6 +613,14 @@ export interface LogoView {
 export interface LiveWindowState {
   readonly open: boolean;
   readonly secondScreen: boolean;
+}
+
+/** The screens' language on this laptop (#310). */
+export interface LanguageChoice {
+  /** The language chosen in the top bar, or null to match the laptop's. */
+  readonly chosen: string | null;
+  /** The language the screens show now, e.g. "es" (English when the laptop's has no translation). */
+  readonly showing: string;
 }
 
 /** The first-run welcome and the test-trial reminder (#156), for this laptop. */
@@ -1038,6 +1052,10 @@ export interface TscoreApi {
   closeWelcome(): Promise<void>;
   /** "Don't remind me": the test-trial reminder never shows again on this laptop. */
   stopTestTrialReminder(): Promise<void>;
+  /** The screens' language: chosen on this laptop, or the laptop's own (#310). */
+  languageChoice(): Promise<LanguageChoice>;
+  /** Choose the screens' language on this laptop (null: match the laptop's). */
+  chooseLanguage(language: string | null): Promise<LanguageChoice>;
   /** Open the folder the log is in (About → Show log folder). */
   showLogFolder(): Promise<void>;
   listSeries(): Promise<Outcome<SeriesSummary[]>>;
@@ -1238,8 +1256,22 @@ export interface TscoreApi {
   /** Freeze the results as the next revision. */
   markFinal(): Promise<Outcome<ResultsView>>;
   logos(): Promise<Outcome<LogoView[]>>;
-  /** Shows the open dialog for a PNG or JPEG. The logos after, or `null` if cancelled. */
-  chooseLogo(role: 'event' | 'club' | 'sponsor'): Promise<Outcome<LogoView[] | null>>;
+  /**
+   * Shows the open dialog for a PNG or JPEG. The logos after, or `null` if cancelled. With
+   * `replace`, the picture goes in that logo's place (#308).
+   */
+  chooseLogo(
+    role: 'event' | 'club' | 'sponsor',
+    replace?: string,
+  ): Promise<Outcome<LogoView[] | null>>;
+  /** A picture dragged onto a logo tile (#308): added, or put in `replace`'s place. */
+  dropLogo(
+    role: 'event' | 'club' | 'sponsor',
+    data: Uint8Array,
+    replace?: string,
+  ): Promise<Outcome<LogoView[]>>;
+  /** Move a sponsor logo to place `to` (0 = first) (#308). */
+  moveLogo(id: string, to: number): Promise<Outcome<LogoView[]>>;
   removeLogo(id: string): Promise<Outcome<LogoView[]>>;
   /** The big screen's content, or null with no event open. */
   liveScores(): Promise<Outcome<LiveScores | null>>;

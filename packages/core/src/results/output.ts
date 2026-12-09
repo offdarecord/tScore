@@ -172,28 +172,28 @@ export function csvField(v: string | number | null | undefined): string {
  * The summary: one row per entry per class, in results order. Non-competitive riders have no lap
  * scores, penalties or total (never published). No rider number: it's the event's own running
  * number, not needed on published results (#163). Starts with a byte-order mark so Excel reads
- * it as UTF-8.
+ * it as UTF-8. Headings and words in the results language (#310), English if `t` is omitted.
  */
-export function resultsCsv(results: Results): string {
+export function resultsCsv(results: Results, t: Translate = english): string {
   const values = results.event.scoring.score_values;
   const maxLaps = Math.max(0, ...results.classes.map((c) => lapColumns(c).length));
   const head = [
-    'Class',
-    'Place',
-    'Name',
-    'Club',
-    'Status',
-    ...Array.from({ length: maxLaps }, (_, i) => `Lap ${i + 1}`),
-    'Penalties',
-    'Total',
-    ...values.map((v) => `${v}s`),
+    t('core.csvClass', 'Class'),
+    t('core.csvPlace', 'Place'),
+    t('core.csvName', 'Name'),
+    t('core.csvClub', 'Club'),
+    t('core.csvStatus', 'Status'),
+    ...Array.from({ length: maxLaps }, (_, i) => t('core.csvLap', 'Lap {{lap}}', { lap: i + 1 })),
+    t('core.csvPenalties', 'Penalties'),
+    t('core.csvTotal', 'Total'),
+    ...values.map((v) => t('core.csvCount', '{{value}}s', { value: v })),
   ];
   const rows: (string | number | null)[][] = [head];
   for (const cls of results.classes) {
     // The class's note (#165), on its own line before its riders.
-    if (cls.note) rows.push([cls.name, 'Notes', cls.note]);
+    if (cls.note) rows.push([cls.name, t('core.csvNotes', 'Notes'), cls.note]);
     const cols = lapColumns(cls);
-    const places = placeLabels(cls.entries);
+    const places = placeLabels(cls.entries, t);
     cls.entries.forEach((e, i) => {
       const published = e.days !== undefined;
       const laps = Array.from({ length: maxLaps }, (_, k) => {
@@ -205,7 +205,13 @@ export function resultsCsv(results: Results): string {
         places[i] ?? '',
         entryName(e),
         e.club ?? '',
-        e.status !== 'finished' ? e.status.toUpperCase() : noCardYet(e) ? 'No card in yet' : '',
+        e.status === 'dnf'
+          ? t('core.dnf', 'DNF')
+          : e.status === 'dns'
+            ? t('core.dns', 'DNS')
+            : noCardYet(e)
+              ? t('core.csvNoCard', 'No card in yet')
+              : '',
         ...laps,
         published && penaltyPoints(e) ? penaltyPoints(e) : null,
         noCardYet(e) ? null : e.total,
@@ -231,7 +237,8 @@ export function sectionColumns(cls: ClassResults): number {
 
 /**
  * Every section's score (#163): one row per rider per lap, in results order, with columns
- * `class, place, rider, club, day, lap, S1 … Sn, lap_total`. A skipped section is "-". A lap with
+ * `class, place, rider, club, day, lap, S1 … Sn, lap_total`: fixed names, the same in every
+ * language, as a spreadsheet or script may look them up (#310). A skipped section is "-". A lap with
  * no card yet, a lap not ridden (DNF) or a score still undecided is left empty. Riders whose
  * scores aren't published (non-competitive) and riders who didn't start have no rows.
  */

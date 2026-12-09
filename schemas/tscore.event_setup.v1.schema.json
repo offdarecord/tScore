@@ -110,6 +110,11 @@
           "pattern": "^[a-z0-9][a-z0-9-]*$",
           "default": "regional-16"
         },
+        "results_language": {
+          "description": "The language the event publishes in: the results PDF and CSV headings, the live scores big screen and the card labels, e.g. es. Omit to use the language of the laptop's screens.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+        },
         "card_profiles": {
           "description": "Every card type this event accepts (card profile ids), when observers may use more than one card stock. The scan desk reads each card as the accepted type its layout matches. Omit to accept only card_profile, which must be one of these when both are given.",
           "type": "array",

@@ -32,7 +32,7 @@ import {
 import { StoreError, type EventStore } from '@tscore/store';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import type { ExportKind, LiveScores, ResultsView } from '../shared/ipc';
-import { coreT, pageLanguage, t } from './i18n';
+import { resultsWords, t } from './i18n';
 
 /** The last file saved, the only one "Open" may open. */
 let lastExport: string | null = null;
@@ -58,7 +58,13 @@ const noteTime = (iso: string) =>
 
 /** Each scored class's note on the results (#165), from what the store keeps. */
 export function notesOf(store: EventStore, input: EventInput = store.resultsInput()): ClassNote[] {
-  return classNotes(input, store.shortenings(), store.classNoteEdits(), noteTime, coreT);
+  return classNotes(
+    input,
+    store.shortenings(),
+    store.classNoteEdits(),
+    noteTime,
+    resultsWords(store.setup).coreT,
+  );
 }
 
 /** The results input with class notes and "shortened" marks added (#164, #165). */
@@ -106,7 +112,7 @@ function revisionNote(store: EventStore, revision: number): RevisionNote | undef
     replaces: replaced.revision,
     replacedAt: timeWords(replaced.markedAt),
     reason: replaced.reopenReason ?? '',
-    changes: placeChanges(before, after, coreT),
+    changes: placeChanges(before, after, resultsWords(store.setup).coreT),
   };
 }
 
@@ -162,6 +168,7 @@ export function liveScores(store: EventStore): LiveScores {
   const { results, gaps } = report(store, true);
   const missing = gaps.filter((g) => g.kind === 'missing_card');
   return {
+    language: resultsWords(store.setup).lang,
     results,
     missingCards: new Set(missing.map((g) => `${g.number}/${g.day}/${g.lap}`)).size,
     logos: logoUris(store),
@@ -261,9 +268,11 @@ export async function exportResults(
   if (picked.canceled || !picked.filePath) return null;
 
   const { results, gaps } = report(store, juniorInitials === true);
+  // Published: in the event's results language (#310), not necessarily the screens'.
+  const words = resultsWords(store.setup);
   if (kind === 'csv') {
     // The summary where the desk chose, and every section's score beside it (#163).
-    writeFileSync(picked.filePath, resultsCsv(results), 'utf8');
+    writeFileSync(picked.filePath, resultsCsv(results, words.coreT), 'utf8');
     writeFileSync(sectionsCsvPath(picked.filePath), sectionsCsv(results), 'utf8');
   } else {
     const final = inForce(store);
@@ -272,10 +281,10 @@ export async function exportResults(
     const html = resultsHtml(results, {
       gaps,
       dates: store.setup.days.flatMap((d) => (d.date ? [dateWords(d.date)] : [])).join(' – '),
-      footer: `${t('dialog.produced', {
+      footer: `${words.t('dialog.produced', {
         version: app.getVersion(),
         when: new Date().toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }),
-      })}${final ? t('dialog.markedFinal', { when: timeWords(final.markedAt) }) : ''}`,
+      })}${final ? words.t('dialog.markedFinal', { when: timeWords(final.markedAt) }) : ''}`,
       ...(note && { revisionNote: note }),
       logos: logoUris(store),
       ...(thanks && { thanks }),
@@ -284,8 +293,8 @@ export async function exportResults(
           .entries()
           .flatMap((e): [number, string][] => (e.machine ? [[e.number, e.machine]] : [])),
       ),
-      t: coreT,
-      lang: pageLanguage(),
+      t: words.coreT,
+      lang: words.lang,
     });
     writeFileSync(picked.filePath, await pdfOf(html));
   }

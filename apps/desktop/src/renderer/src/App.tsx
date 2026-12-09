@@ -9,6 +9,7 @@ import { CardTypes } from './cards/CardTypes';
 import { CardFromPhoto } from './cards/CardFromPhoto';
 import { TeachCard, type TeachStart } from './cards/TeachCard';
 import { ColorSchemeSwitch } from './ColorSchemeSwitch';
+import { LanguageSwitch } from './LanguageSwitch';
 import { EventMain, EventNav, type EventPage } from './EventShell';
 import { today } from './format';
 import { HelpButton, HelpProvider, useHelp } from './help/Help';
@@ -161,6 +162,7 @@ function Shell() {
             {t('app.name')}
           </Title>
           <Group gap="xs">
+            <LanguageSwitch />
             <ColorSchemeSwitch />
             <HelpButton topic={topicFor(screen)} />
             <Button variant="subtle" onClick={about.open}>

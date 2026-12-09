@@ -77,6 +77,8 @@ export interface Draft {
   cardTypes: string[];
   /** The default card type: it wins when a card matches two types equally. */
   defaultCardType: string;
+  /** The language the event publishes in (#310); '' for the screens' language. */
+  resultsLanguage: string;
 }
 
 export const MAX_DAYS = 3;
@@ -119,6 +121,7 @@ export function toDraft(setup: EventSetup): Draft {
     thanks: setup.thanks_on_results ?? true,
     cardTypes: acceptedCardTypes(setup.event),
     defaultCardType: defaultCardType(setup.event),
+    resultsLanguage: setup.event.results_language ?? '',
   };
 }
 
@@ -185,6 +188,8 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
   };
   if (club) event.club = club;
   else delete event.club;
+  if (draft.resultsLanguage) event.results_language = draft.resultsLanguage;
+  else delete event.results_language;
   // One card type is kept as before (card_profile alone); more than one are listed (#150).
   const preferred = draft.cardTypes.includes(draft.defaultCardType)
     ? draft.defaultCardType

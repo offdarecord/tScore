@@ -15,7 +15,7 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
-import i18next, { coreT } from '../i18n';
+import i18next, { coreT, switchLanguage } from '../i18n';
 import type { LiveScores as LiveData } from '../../../shared/ipc';
 import {
   firstPageOf,
@@ -130,6 +130,8 @@ export function LiveScores() {
     const load = async () => {
       const r = await window.tscore.liveScores();
       if (stop || !r.ok) return;
+      // Published words follow the event's results language (#310), whatever the desk shows.
+      if (r.value) await switchLanguage(r.value.language);
       setNoEvent(r.value === null);
       setData(r.value);
     };

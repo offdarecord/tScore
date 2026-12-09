@@ -11,6 +11,7 @@ import {
   benchSetting,
   CAMERA_SETTINGS,
   handled,
+  readTimes,
   type SettingMeasures,
   type SettingResult,
 } from './camera-bench.js';
@@ -31,6 +32,13 @@ const OUT = process.env['CAMERA_BENCH_OUT'];
  */
 // None now: #275's reader gives no wrong rows on any setting (bench of 12 cards a design).
 const AWAITING_275: ReadonlySet<string> = new Set<string>([]);
+
+/**
+ * The slowest median read time per frame allowed in CI, in milliseconds (#289). Generous: the
+ * desk reads a frame every 250 ms, and CI runners (macOS too) are slower and busier than a
+ * laptop. A median past this is a real slowdown, not a slow runner.
+ */
+const MEDIAN_READ_MS = 150;
 
 /** Settings the reader must handle today: every card found, ≥ 95% of rows read, none wrong. */
 const MUST_READ = [
@@ -95,6 +103,15 @@ describe('the camera-variety bench', () => {
       const r = at(pick, value);
       expect(r, `no setting at the ${name} limit ${value}`).toBeDefined();
       if (r) expect(handled(r), `${r.setting} (the ${name} limit)`).toBe(true);
+    }
+  });
+
+  it("reads a frame well inside the desk's quarter second (#289)", () => {
+    // Over every setting's frames, after the settings above have run.
+    const times = readTimes(results);
+    expect(times.map((t) => t.card)).toEqual(BENCH_CARDS.map((c) => c.name));
+    for (const t of times) {
+      expect(t.median, `${t.card}: median read time per frame`).toBeLessThanOrEqual(MEDIAN_READ_MS);
     }
   });
 

@@ -2058,7 +2058,7 @@
       "lightEndDark": "Tuning kept the camera's brightness at the top of its range. If cards still come out too dark, press the camera's own brightness + button: tScore can't turn it up further."
     },
     "test": {
-      "intro": "Print tScore's test card at actual size and cut it out, or punch a blank VIC 16 card to the pattern below. Lay it on the mat, upright, then read it.",
+      "intro": "Print tScore's test card at actual size and cut it out, or punch a blank VIC 16 card to the pattern below. Lay it on the mat, upright, then read it. The printed test card also has a rider label, to check this camera reads labels.",
       "save": "Save the test card (PDF)…",
       "saved": "Saved: {{path}}. Print it at actual size (100%).",
       "pattern": "The pattern: one hole in each section",
@@ -2078,7 +2078,12 @@
       "result": "Result",
       "right": "Right",
       "wrongRow": "Wrong",
-      "none": "–"
+      "none": "–",
+      "labelQrRead": "The label's QR code read.",
+      "labelQrNot": "The label's QR code didn't read.",
+      "labelNumberRead": "The label's printed rider number read.",
+      "labelNumberNot": "The label's printed rider number didn't read.",
+      "labelAdvice": "Riders' labels may need the rider typed in with this camera. Check for glare on the label and that the picture is sharp, then read the test card again. A punched card with no label always shows this."
     },
     "result": {
       "passed": "This camera passed. Its settings are saved and applied each time it is chosen on this laptop.",
@@ -2134,7 +2139,8 @@
       "line3": "Cut the card out at the corner marks.",
       "line4": "If the paper curls, glue it to thin card.",
       "line5": "Lay it on the mat, header at the top.",
-      "line6": "Each black dot stands for a punched hole."
+      "line6": "Each black dot stands for a punched hole.",
+      "line7": "The label at the top checks that riders' labels read."
     }
   },
   "photo": {

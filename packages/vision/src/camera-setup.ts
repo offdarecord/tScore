@@ -17,9 +17,19 @@ import { cardLight, matLight, pictureArea, type PictureArea, type PictureBox } f
 import { emptyMat, type ViewSide } from './mat.js';
 import type { FrameMeasures } from './measure.js';
 import { lookOnMat, type CardShape } from './presence.js';
-import { findRows, measureFrame, poseAt, readCard, type CardPose, type Point } from './reader.js';
+import {
+  findRows,
+  measureFrame,
+  poseAt,
+  readCard,
+  type CardPose,
+  type FrameBox,
+  type Point,
+} from './reader.js';
 import { REGIONAL_EDGES } from './synthetic.js';
-import { TEST_CARD_PATTERN } from './test-card.js';
+import { locateLabel, locateLabelFullSize } from './label.js';
+import { readPrintedNumber, type DigitTemplate } from './printed-number.js';
+import { TEST_CARD_EVENT, TEST_CARD_PATTERN, TEST_CARD_RIDER } from './test-card.js';
 
 /**
  * The sharpness (`FrameMeasures.sharpness`) the camera bench's VIC 16 card shows through a focus
@@ -729,18 +739,46 @@ export interface TestRow {
   readonly ok: boolean;
 }
 
+/** Whether the test card's label read (#299): its QR code, and its printed number. */
+export interface TestLabel {
+  readonly qr: boolean;
+  /** Null when there were no digits to compare it with (no canvas to draw them). */
+  readonly printed: boolean | null;
+}
+
+/** Any rider number a label might carry, so the printed number is read as on the desk. */
+const ANY_RIDER: ReadonlySet<number> = new Set(Array.from({ length: 999 }, (_, i) => i + 1));
+
 export type TestCardStep =
-  | { readonly ok: boolean; readonly found: true; readonly rows: readonly TestRow[] }
+  | {
+      readonly ok: boolean;
+      readonly found: true;
+      readonly rows: readonly TestRow[];
+      /** Shown as advice: the rows decide whether the step passes. */
+      readonly label: TestLabel;
+    }
   | {
       readonly ok: false;
       readonly found: false;
       readonly reason: 'NO_CARD' | 'CARD_CUT_OFF' | 'TOO_SMALL' | 'TILTED' | 'UNSURE';
     };
 
-/** Step 3: read the test card, and compare each row with its known mark. */
+/** How the test card's label is read, as the desk reads labels (#299). */
+export interface TestLabelLook {
+  /** The label font's digits, to read the printed number by. */
+  readonly templates?: readonly DigitTemplate[];
+  /** The camera's full-size picture cut to a box in the frame, for a second look. */
+  readonly fullResolution?: (box: FrameBox) => RgbaImage | null;
+}
+
+/**
+ * Step 3: read the test card, and compare each row with its known mark. Also say whether its
+ * label's QR code and printed number read (#299), with the desk's own second look at full size.
+ */
 export function checkTestCard(
   frame: RgbaImage,
   pattern: readonly number[] = TEST_CARD_PATTERN,
+  look: TestLabelLook = {},
 ): TestCardStep {
   const r = readCard(frame);
   if (!r.ok) return { ok: false, found: false, reason: r.reason };
@@ -749,5 +787,19 @@ export function checkTestCard(
     const read = row && !row.flag && !row.inverse ? row.value : null;
     return { section: k + 1, expected, read, ok: read === expected };
   });
-  return { ok: rows.every((x) => x.ok), found: true, rows };
+  const pose = r.card.pose;
+  const { templates = [], fullResolution } = look;
+  const id = (
+    locateLabel(frame, pose) ??
+    (fullResolution ? locateLabelFullSize(frame, pose, fullResolution).found : null)
+  )?.id;
+  const label: TestLabel = {
+    qr: id?.event === TEST_CARD_EVENT && id.number === TEST_CARD_RIDER,
+    printed:
+      templates.length < 10
+        ? null
+        : readPrintedNumber(frame, pose, templates, ANY_RIDER, fullResolution).number ===
+          TEST_CARD_RIDER,
+  };
+  return { ok: rows.every((x) => x.ok), found: true, rows, label };
 }

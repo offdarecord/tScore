@@ -1050,8 +1050,9 @@
     "sponsors": "Sponsors",
     "show": "Show live scores",
     "close": "Close live scores",
-    "secondScreen": "Showing full screen on the second screen.",
-    "noSecond": "No second screen found: drag the window to the TV, then press F11 for full screen."
+    "secondScreen": "Showing full screen on the second screen. Click it and press F11 (or double-click it) to switch between full screen and a window.",
+    "noSecond": "No second screen found: drag the window to the TV, then press F11 for full screen. Press F11 again to get the window back.",
+    "hint": "F11 or double-click: full screen on/off"
   },
   "series": {
     "title": "Series points",

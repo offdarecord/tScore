@@ -1,0 +1,171 @@
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import { PSEUDO, PSEUDO_LONG } from '../src/shared/i18n';
+import { launchApp, type Launched } from './app';
+import { escape, FitReport, wording } from './fit';
+
+// Every screen's wording fits in a long language (#310), at a maximised 1366 × 768 laptop and
+// the narrowest window tScore allows: nothing cut off, no button, tab or badge label wrapping
+// onto two lines, no table heading too wide for its column, and no sideways scroll.
+//
+//   en-XA  English accented and about 35% longer
+//   en-XL  the same, with every short message one long unbreakable word, as German compounds are
+//   de     German, the longest shipped language, then French and Spanish
+//
+// A failure names the language, screen, window size, problem, the text and its message key.
+// Text that may wrap on purpose (a description inside a large button) is marked data-may-wrap.
+// Invented riders only.
+
+test.describe.configure({ timeout: 240_000 });
+
+let run: Launched;
+
+test.afterEach(async () => {
+  await run?.app.close();
+});
+
+for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
+  test(`${lang}: every screen fits a laptop and the narrowest window`, async () => {
+    run = await launchApp(undefined, { TSCORE_TEST_LOCALE: lang });
+    const { window } = run;
+    const w = (key: string, values?: Record<string, string | number>) => wording(lang, key, values);
+    const report = new FitReport(lang, window);
+    const button = (key: string, values?: Record<string, string | number>) =>
+      window.getByRole('button', { name: w(key, values), exact: true });
+
+    await expect(button('home.newEvent')).toBeVisible();
+    // Hyphenation follows the page's language.
+    await expect(window.locator('html')).toHaveAttribute('lang', lang);
+    await report.check('Home');
+
+    await button('app.about').click();
+    await expect(window.getByRole('dialog')).toBeVisible();
+    await report.check('About');
+    await window.keyboard.press('Escape');
+
+    await button('home.newEvent').click();
+    await window.getByLabel(w('setup.name')).fill('Example Club Trial');
+    await window.getByLabel(new RegExp(`^${escape(w('setup.date'))}`)).fill('2027-02-06');
+    await window.getByLabel(new RegExp(`^${escape(w('setup.lap1'))}`)).fill('00:00');
+    await report.check('New event');
+    await button('setup.create').click();
+    await expect(window.getByRole('heading', { name: w('setup.title') })).toBeVisible();
+    await report.check('Event setup');
+
+    const nav = window.getByRole('navigation', { name: w('nav.label') });
+    const go = (key: string, values?: Record<string, string | number>) =>
+      nav.getByRole('button', { name: new RegExp(`^${escape(w(key, values))}`) }).click();
+
+    await go('nav.riders');
+    await expect(window.getByRole('heading', { name: w('riders.title') })).toBeVisible();
+    await report.check('Riders (none yet)');
+    const csv = join(run.userData, 'riders.csv');
+    writeFileSync(
+      csv,
+      'Number,Given name,Family name,Class,Club,Competition status\r\n' +
+        '1,Avery,Example,Trial 3,Example Motorcycle Club,\r\n' +
+        '2,Blake,Sample,Trial 3,Example Motorcycle Club,\r\n' +
+        '3,Casey,Model,Unknown,Example Motorcycle Club,NC\r\n',
+    );
+    await run.app.evaluate(({ dialog }, p) => {
+      dialog.showOpenDialog = (() =>
+        Promise.resolve({ canceled: false, filePaths: [p] })) as typeof dialog.showOpenDialog;
+    }, csv);
+    await button('riders.import').click();
+    await expect(window.getByRole('heading', { name: w('import.title') })).toBeVisible();
+    await report.check('Import review');
+    await window.getByLabel(w('import.classFor', { raw: 'Unknown' })).selectOption('Trial 3');
+    await button('import.importN_other', { count: 3 }).click();
+    await expect(window.getByRole('heading', { name: w('riders.title') })).toBeVisible();
+    await report.check('Riders');
+    await button('riders.late').click();
+    await expect(window.getByRole('dialog')).toBeVisible();
+    await report.check('Late entry');
+    await window.keyboard.press('Escape');
+
+    await go('nav.labels');
+    await expect(window.getByRole('heading', { name: w('labels.title') }).first()).toBeVisible();
+    await report.check('Card labels');
+
+    await go('nav.check');
+    await expect(window.getByRole('heading', { name: w('check.title') }).first()).toBeVisible();
+    await report.check('Pre-event check');
+
+    await go('nav.manual');
+    const rider = window.getByLabel(new RegExp(`^${escape(w('manual.rider'))}`));
+    await rider.fill('1');
+    await rider.press('Enter');
+    const scores = window.getByLabel(new RegExp(`^${escape(w('manual.scores'))}`));
+    await scores.fill('0102530010');
+    await report.check('Manual entry (a card typed)');
+    await scores.press('Enter');
+    await rider.fill('2');
+    await rider.press('Enter');
+    await button('manual.addPenalty').click();
+    await report.check('Manual entry (penalty)');
+    await window.keyboard.press('Escape');
+
+    await go('nav.scan');
+    await button('scan.practiceUnclear').click();
+    await expect(button('scan.sendToReview')).toBeVisible({ timeout: 15_000 });
+    await report.check('Scan desk (a card to check)');
+    await window.keyboard.press('Enter');
+    await go('nav.reviewWaiting', { count: 1 });
+    await expect(button('review.save')).toBeVisible();
+    await report.check('Review queue');
+
+    await go('nav.progress');
+    await expect(window.getByRole('heading', { name: w('course.progress') })).toBeVisible();
+    await report.check('Progress');
+    await go('nav.course');
+    await expect(window.getByRole('heading', { name: w('course.stillOnCourse') })).toBeVisible();
+    await report.check('Still on course');
+
+    await go('nav.results');
+    await expect(window.getByRole('heading', { name: w('results.title') }).first()).toBeVisible();
+    await report.check('Results');
+    await bigScreen(window, report, w);
+
+    await window.keyboard.press('F1');
+    await expect(window.locator('.help-page')).toBeVisible();
+    await report.check('Help');
+    await window.keyboard.press('Escape');
+    await window.keyboard.press('Escape');
+
+    await nav.getByRole('button', { name: w('common.allEvents') }).click();
+    await button('home.series').click();
+    await expect(window.getByRole('heading', { name: w('series.title') })).toBeVisible();
+    await report.check('Series');
+    await button('common.allEvents').click();
+    await button('home.manage').click();
+    await expect(window.getByRole('heading', { name: w('manage.title') })).toBeVisible();
+    await report.check('Manage events');
+
+    expect(report.lines, report.lines.join('\n')).toEqual([]);
+  });
+}
+
+/** The big screen (live scores) at the sizes a TV or projector is likely to be. */
+async function bigScreen(
+  window: Page,
+  report: FitReport,
+  w: (key: string, values?: Record<string, string | number>) => string,
+) {
+  const opened = run.app.waitForEvent('window');
+  await window.getByRole('button', { name: w('live.show'), exact: true }).click();
+  const screen = await opened;
+  await screen.waitForLoadState('domcontentloaded');
+  await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+  // The big screen speaks the event's results language, which may differ from the screens'.
+  const lang =
+    (await screen.locator('html').getAttribute('lang'))?.replace(/^en-AU$/, 'en') ?? 'en';
+  const live = new FitReport(lang, screen);
+  await live.check('Big screen', screen, [
+    { width: 1920, height: 1080 },
+    { width: 1366, height: 768 },
+    { width: 1280, height: 720 },
+  ]);
+  report.lines.push(...live.lines);
+  await window.getByRole('button', { name: w('live.close'), exact: true }).click();
+}

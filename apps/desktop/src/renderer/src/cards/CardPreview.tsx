@@ -155,6 +155,12 @@ export function CardPreview(props: Props) {
               color: '#fff',
               fontSize: 11,
               letterSpacing: '0.06em',
+              // The channel is the card's own width: a longer heading takes a second line
+              // inside it rather than running over the next column (#310; wider Mac fonts).
+              flex: 'none',
+              textAlign: 'center',
+              lineHeight: 1.1,
+              overflowWrap: 'anywhere',
             }}
           >
             {i18next.t('preview.sectn')}

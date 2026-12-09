@@ -2,12 +2,15 @@ import i18next from 'i18next';
 import { describe, expect, it } from 'vitest';
 import en from '../locales/en.json';
 import {
+  dateLocale,
   LANGUAGE_NAMES,
   LANGUAGES,
   messagesFor,
   pickLanguage,
   pseudo,
   PSEUDO,
+  PSEUDO_LONG,
+  pseudoLong,
   resourcesFor,
 } from './i18n';
 
@@ -20,6 +23,27 @@ describe('choosing the language', () => {
     expect(pickLanguage('it-IT')).toBe('en');
     expect(pickLanguage(undefined)).toBe('en');
     expect(pickLanguage(PSEUDO)).toBe(PSEUDO);
+    expect(pickLanguage(PSEUDO_LONG)).toBe(PSEUDO_LONG);
+  });
+});
+
+describe('the long-word pseudo-language (en-XL)', () => {
+  it('runs a short message together into one long word, keeping placeholders', () => {
+    const p = pseudoLong('Import {{count}} riders');
+    expect(p).toContain('{{count}}');
+    expect(p).not.toMatch(/\s/);
+    expect(p.length).toBeGreaterThan(pseudo('Import {{count}} riders').length - 5);
+    expect(pseudoLong('Copies of this event')).not.toMatch(/\s/);
+  });
+
+  it('keeps the spaces in a sentence, as German does', () => {
+    expect(pseudoLong('Saved as each change is made: nothing to set.')).toMatch(/\s/);
+  });
+
+  it('covers every message', () => {
+    const flat = (o: unknown): string[] =>
+      typeof o === 'string' ? [o] : Object.values(o as object).flatMap(flat);
+    expect(flat(messagesFor(PSEUDO_LONG)).length).toBe(flat(en).length);
   });
 });
 
@@ -116,4 +140,12 @@ describe('each shipped language', () => {
       expect(many).not.toMatch(/core\./);
     });
   }
+});
+
+describe('dates in a language', () => {
+  it('are Australian in English and the pseudo-language, the language itself otherwise', () => {
+    expect(dateLocale('en')).toBe('en-AU');
+    expect(dateLocale(PSEUDO)).toBe('en-AU');
+    expect(dateLocale('de')).toBe('de');
+  });
 });

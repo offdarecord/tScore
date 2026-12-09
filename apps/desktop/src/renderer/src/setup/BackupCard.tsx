@@ -21,6 +21,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import type { AppError, BackupFolder, BackupStatus, OpenEvent, Outcome } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { serviceName } from '../manage/MoveEvents';
+import { dateLocaleNow } from '../i18n';
 import { copiesView, type OffLaptopLine, type Tone } from './backupView';
 
 /** The backups folder inside the event folder (same separator as the path). */
@@ -28,7 +29,7 @@ const join = (folder: string, name: string) =>
   `${folder}${folder.startsWith('/') ? '/' : '\\'}${name}`;
 
 const clock = (iso: string) =>
-  new Date(iso).toLocaleTimeString('en-AU', {
+  new Date(iso).toLocaleTimeString(dateLocaleNow(), {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
@@ -341,7 +342,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
     <Stack gap="md">
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="backup-heading">
         <Stack gap="sm">
-          <Group justify="space-between" wrap="nowrap">
+          <Group justify="space-between">
             <Group gap="sm">
               <Title order={2} size="h3" id="backup-heading">
                 {t('backup.title')}
@@ -451,7 +452,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
 
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="share-heading">
         <Stack gap="xs">
-          <Group justify="space-between" wrap="nowrap">
+          <Group justify="space-between">
             <Title order={2} size="h3" id="share-heading">
               {t('backup.move')}
             </Title>

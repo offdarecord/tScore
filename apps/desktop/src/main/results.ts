@@ -44,9 +44,9 @@ function inForce(store: EventStore) {
 }
 
 /** When an event was called early, in the note's words, e.g. "Sun 29 Nov, 1:42 pm". */
-const noteTime = (iso: string) =>
+const noteTime = (iso: string, locale: string) =>
   new Date(iso)
-    .toLocaleString('en-AU', {
+    .toLocaleString(locale, {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
@@ -62,7 +62,7 @@ export function notesOf(store: EventStore, input: EventInput = store.resultsInpu
     input,
     store.shortenings(),
     store.classNoteEdits(),
-    noteTime,
+    (iso) => noteTime(iso, resultsWords(store.setup).locale),
     resultsWords(store.setup).coreT,
   );
 }
@@ -87,8 +87,8 @@ function report(store: EventStore, juniorInitials: boolean) {
   });
 }
 
-const timeWords = (iso: string) =>
-  new Date(iso).toLocaleString('en-AU', {
+const timeWords = (iso: string, locale: string) =>
+  new Date(iso).toLocaleString(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -110,7 +110,7 @@ function revisionNote(store: EventStore, revision: number): RevisionNote | undef
       : report(store, false).results;
   return {
     replaces: replaced.revision,
-    replacedAt: timeWords(replaced.markedAt),
+    replacedAt: timeWords(replaced.markedAt, resultsWords(store.setup).locale),
     reason: replaced.reopenReason ?? '',
     changes: placeChanges(before, after, resultsWords(store.setup).coreT),
   };
@@ -199,8 +199,8 @@ export function markFinal(store: EventStore): void {
   store.markFinal(revision, results);
 }
 
-const dateWords = (iso: string) =>
-  new Intl.DateTimeFormat('en-AU', {
+const dateWords = (iso: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -280,11 +280,13 @@ export async function exportResults(
     const thanks = thanksFromSetup(store.setup);
     const html = resultsHtml(results, {
       gaps,
-      dates: store.setup.days.flatMap((d) => (d.date ? [dateWords(d.date)] : [])).join(' – '),
+      dates: store.setup.days
+        .flatMap((d) => (d.date ? [dateWords(d.date, words.locale)] : []))
+        .join(' – '),
       footer: `${words.t('dialog.produced', {
         version: app.getVersion(),
-        when: new Date().toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }),
-      })}${final ? words.t('dialog.markedFinal', { when: timeWords(final.markedAt) }) : ''}`,
+        when: new Date().toLocaleString(words.locale, { dateStyle: 'medium', timeStyle: 'short' }),
+      })}${final ? words.t('dialog.markedFinal', { when: timeWords(final.markedAt, words.locale) }) : ''}`,
       ...(note && { revisionNote: note }),
       logos: logoUris(store),
       ...(thanks && { thanks }),

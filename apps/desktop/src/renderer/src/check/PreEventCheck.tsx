@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { AppError, CheckItem, OpenEvent, PreEventCheck as Check } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { CameraAndMat } from './CameraAndMat';
-import i18next from '../i18n';
+import i18next, { dateLocaleNow } from '../i18n';
 
 const LOOK = {
   ok: {
@@ -43,7 +43,7 @@ const FIX_WORDS = {
 } as const satisfies Record<NonNullable<CheckItem['fix']>, string>;
 
 const clockWords = (iso: string) =>
-  new Date(iso).toLocaleString('en-AU', {
+  new Date(iso).toLocaleString(dateLocaleNow(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

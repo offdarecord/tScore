@@ -1,6 +1,7 @@
 /**
  * The app's wording, by language (#64, #310). English (`locales/en.json`) is the source; any
- * message a language doesn't have yet falls back to English, never to a blank. `en-XA` is a pseudo-language for testing:
+ * message a language doesn't have yet falls back to English, never to a blank. `en-XA` is a pseudo-language for testing
+ * (and `en-XL` its long-word twin, see PSEUDO_LONG):
  * English with every letter accented and each message lengthened, so anything still written
  * straight into a screen, or cut off when a translation runs longer, stands out.
  *
@@ -33,10 +34,29 @@ export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
 
 export const PSEUDO = 'en-XA';
 
+/**
+ * A second pseudo-language, for layout (#310): like en-XA, but a short message (a button, tab,
+ * heading or column) becomes one long word with nowhere to break, as German compounds do
+ * ("Ergebnisberechnung"). A label that can only fit by wrapping between words shows up here.
+ */
+export const PSEUDO_LONG = 'en-XL';
+
+/** Whether a language is one of the test pseudo-languages. */
+export const isPseudo = (language: string): boolean =>
+  language === PSEUDO || language === PSEUDO_LONG;
+
+/**
+ * The locale dates and times are written in for a language (#310): tScore's English is
+ * Australian English ("Sat 6 Feb 2027"); the pseudo-languages keep that too.
+ */
+export function dateLocale(language: string): string {
+  return language === 'en' || isPseudo(language) ? 'en-AU' : language;
+}
+
 /** The language to show for a requested one (e.g. the laptop's "en-AU"): English if no match. */
 export function pickLanguage(requested: string | null | undefined): string {
   if (!requested) return 'en';
-  if (requested === PSEUDO) return PSEUDO;
+  if (isPseudo(requested)) return requested;
   const base = requested.toLowerCase().split('-')[0] ?? 'en';
   return base in LANGUAGES ? base : 'en';
 }
@@ -66,12 +86,38 @@ export function pseudo(text: string): string {
   return `[${body}${'·'.repeat(Math.ceil(letters * 0.35))}]`;
 }
 
-/** Every message in a set, made pseudo. */
-export function pseudoMessages<T>(messages: T): T {
-  if (typeof messages === 'string') return pseudo(messages) as T;
+/** Up to this many words, a message becomes one word in en-XL. */
+const COMPOUND_WORDS = 4;
+
+/**
+ * One message in en-XL: as pseudo(), but a short message is run together into one word, and
+ * lengthened by 40% with no break anywhere in it. `{{placeholders}}` and `<tags>` are kept.
+ */
+export function pseudoLong(text: string): string {
+  const parts = text.split(/(\{\{[^}]+\}\}|<[^>]+>)/);
+  const keep = (p: string) => p.startsWith('{{') || p.startsWith('<');
+  const words = parts
+    .filter((p) => !keep(p))
+    .join(' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length > COMPOUND_WORDS || text.includes('\n')) return pseudo(text);
+  const body = parts
+    .map((p) =>
+      keep(p) ? p : p.replace(/\s+/g, '').replace(/[A-Za-z]/g, (ch) => ACCENTS[ch] ?? ch),
+    )
+    .join('');
+  const letters = words.join('').length;
+  return `[${body}${'·'.repeat(Math.ceil(letters * 0.4))}]`;
+}
+
+/** Every message in a set, made pseudo (or, with `long`, made en-XL). */
+export function pseudoMessages<T>(messages: T, long = false): T {
+  if (typeof messages === 'string') return (long ? pseudoLong(messages) : pseudo(messages)) as T;
   if (messages && typeof messages === 'object') {
     return Object.fromEntries(
-      Object.entries(messages).map(([k, v]) => [k, pseudoMessages(v)]),
+      Object.entries(messages).map(([k, v]) => [k, pseudoMessages(v, long)]),
     ) as T;
   }
   return messages;
@@ -80,6 +126,7 @@ export function pseudoMessages<T>(messages: T): T {
 /** The messages for a language picked by pickLanguage. */
 export function messagesFor(language: string): PartialMessages {
   if (language === PSEUDO) return pseudoMessages(en);
+  if (language === PSEUDO_LONG) return pseudoMessages(en, true);
   return LANGUAGES[language] ?? en;
 }
 

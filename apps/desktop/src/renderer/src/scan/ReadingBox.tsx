@@ -212,7 +212,9 @@ export function ReadingBox({
           />
         </Stack>
       )}
-      <Group gap="lg" mt="sm" align="flex-start">
+      {/* The scores narrow with the column (#373), so they never decide how wide it is: the
+          buttons above do, and the camera gives way to them (#310). */}
+      <Group gap="lg" mt="sm" align="flex-start" style={{ contain: 'inline-size' }}>
         {view !== 'card' && (
           <Group gap={6}>
             {rows.map((r) => (

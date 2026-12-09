@@ -25,10 +25,14 @@ import {
 import { app, dialog, type BrowserWindow } from 'electron';
 import type { SeriesSummary, SeriesView } from '../shared/ipc';
 import { pdfOf, rememberExport } from './results';
+import { dateLocale } from '../shared/i18n';
 import { coreT, pageLanguage, t } from './i18n';
 
 const shortDate = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+  new Date(`${iso}T12:00:00`).toLocaleDateString(dateLocale(pageLanguage()), {
+    day: 'numeric',
+    month: 'short',
+  });
 
 /** Rounds by date (undated last, in the order added). */
 function orderedRounds(setup: SeriesSetup): SeriesRoundInfo[] {
@@ -198,7 +202,10 @@ export async function exportSeries(
     rules: setup.rules,
     footer: t('dialog.produced', {
       version: app.getVersion(),
-      when: new Date().toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }),
+      when: new Date().toLocaleString(dateLocale(pageLanguage()), {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }),
     }),
     ...(notCounted.length && {
       notCounted: t('series.notCountedYet', { rounds: notCounted.join('; ') }),

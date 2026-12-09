@@ -51,6 +51,12 @@ No native build tools are needed. Use Node.js 24 LTS (`.nvmrc`).
   describes: a new screen gets its section and an entry in `help/topics.ts`, so **Help** and F1
   open it. Write by task, in the desk's words, naming buttons exactly as the screen does.
   Changing a recorded decision means a new ADR in `docs/adr/`.
+- A new or changed screen fits in a long language (#310): add it to the walk in
+  `apps/desktop/e2e/layout-fit.spec.ts`, which checks every screen in the pseudo-languages
+  (en-XA, and en-XL with German-style long words) and in each shipped language, at a 1366 × 768
+  laptop and the narrowest window. Fix a misfit with layout (let a row wrap, size a column to its
+  heading) before shortening the words; text meant to wrap inside a large button is marked
+  `data-may-wrap`. New printed wording (results PDF, card labels) is checked by `output-fit`.
 - CI green on Windows.
 
 ## Wording and translations

@@ -122,7 +122,7 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
         <UnstyledButton
           onClick={props.onStillOnCourse}
           style={{
-            flex: '1 1 170px',
+            ...TILE,
             background: view.counts.out ? '#b02525' : 'light-dark(#e3f4e6, #1c3b22)',
             color: view.counts.out ? '#fff' : 'light-dark(#1f5f26, #8ce99a)',
             borderRadius: 12,
@@ -284,9 +284,15 @@ function LapChip({ lap }: { lap: CourseLap }) {
   );
 }
 
+/**
+ * A count's tile: 170 px where the row has room, never narrower than its heading, so in a narrow
+ * window or a longer language a tile moves to the next row rather than its heading wrapping (#310).
+ */
+const TILE = { flex: '1 1 170px', minWidth: 'max-content' } as const;
+
 function Stat(props: { label: string; value: string; of?: number; colour?: string }) {
   return (
-    <Paper withBorder radius="md" px="lg" py="sm" style={{ flex: '1 1 170px' }}>
+    <Paper withBorder radius="md" px="lg" py="sm" style={TILE}>
       <Text size="sm" fw={700} c="dimmed" tt="uppercase">
         {props.label}
       </Text>

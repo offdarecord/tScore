@@ -219,7 +219,7 @@ function LogoTile(props: {
   };
   const describedBy = props.about ? { 'aria-describedby': aboutId } : {};
   const caption = (
-    <Text size="sm" fw={600} ta="center" lh={1.2}>
+    <Text size="sm" fw={600} ta="center" lh={1.2} className="tscore-logo-caption">
       {props.name}
     </Text>
   );

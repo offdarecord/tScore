@@ -17,7 +17,7 @@ import {
 } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Trans } from 'react-i18next';
-import i18next, { isMac } from '../i18n';
+import i18next, { dateLocaleNow, isMac } from '../i18n';
 import type { AppError, ManagedEventInfo, ManageView } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { MoveEventsReminder } from './MoveEvents';
@@ -36,9 +36,11 @@ interface Props {
 }
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }).format(
-    new Date(iso),
-  );
+  new Intl.DateTimeFormat(dateLocaleNow(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(iso));
 
 /**
  * Manage events: every event folder on this laptop with the space it uses, and tidying up old
@@ -197,26 +199,46 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
                             {e.code}
                           </Text>
                           {e.open && (
-                            <Badge color="blue" variant="light">
+                            <Badge
+                              color="blue"
+                              variant="light"
+                              style={{ flexShrink: 0, minWidth: 'max-content' }}
+                            >
                               {i18next.t('manage.openBadge')}
                             </Badge>
                           )}
                           {e.final ? (
-                            <Badge color="green" variant="light">
+                            <Badge
+                              color="green"
+                              variant="light"
+                              style={{ flexShrink: 0, minWidth: 'max-content' }}
+                            >
                               {i18next.t('manage.finalBadge')}
                             </Badge>
                           ) : (
-                            <Badge color="gray" variant="light">
+                            <Badge
+                              color="gray"
+                              variant="light"
+                              style={{ flexShrink: 0, minWidth: 'max-content' }}
+                            >
                               {i18next.t('manage.notFinalBadge')}
                             </Badge>
                           )}
                           {e.keep && (
-                            <Badge color="gray" variant="outline">
+                            <Badge
+                              color="gray"
+                              variant="outline"
+                              style={{ flexShrink: 0, minWidth: 'max-content' }}
+                            >
                               {i18next.t('manage.keptBadge')}
                             </Badge>
                           )}
                           {e.scansRemovedAt && (
-                            <Badge color="gray" variant="outline">
+                            <Badge
+                              color="gray"
+                              variant="outline"
+                              style={{ flexShrink: 0, minWidth: 'max-content' }}
+                            >
                               {i18next.t('manage.scansRemoved', { when: when(e.scansRemovedAt) })}
                             </Badge>
                           )}

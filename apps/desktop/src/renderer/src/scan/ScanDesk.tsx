@@ -272,6 +272,8 @@ const RESULT_SPACE = 240;
  * card in view without scrolling.
  */
 const VIEW_HEIGHT = 'clamp(360px, calc(100vh - 220px), 640px)';
+/** The narrowest the camera view gets, to make room for the reading beside it (#310). */
+const CAMERA_MIN = 240;
 
 /** What the desk's camera needs, said at the top of the desk (#305). */
 type CameraAttention = 'none' | 'gone' | 'ambiguous' | 'choose' | 'noPicture';
@@ -1480,12 +1482,15 @@ export function ScanDesk({
           data-phase={phase}
           style={{
             // As tall as fits under the title (640 at most), so on a laptop screen the reading
-            // stays in view beside it (#305); always the camera's 3:4.
-            height: VIEW_HEIGHT,
+            // stays in view beside it (#305); always the camera's 3:4. In a narrow window it
+            // gives way, down to CAMERA_MIN wide, so the reading's buttons keep their one line
+            // in a longer language (#310).
+            width: `calc(${VIEW_HEIGHT} * 3 / 4)`,
+            minWidth: CAMERA_MIN,
             aspectRatio: '3 / 4',
             overflow: 'hidden',
             background: '#000',
-            flex: 'none',
+            flex: '0 1 auto',
             display: still ? 'none' : undefined,
             position: 'relative',
             // Grey while searching, amber while the card steadies, green once read (#233).
@@ -1507,7 +1512,8 @@ export function ScanDesk({
             <MatWarning sides={offMat.sides} searching={phase === 'searching'} />
           )}
         </Paper>
-        <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
+        {/* Never narrower than its widest button or word: the camera narrows instead (#310). */}
+        <Stack gap="md" style={{ flex: 1, minWidth: 'min-content' }}>
           {/* Room for two lines, so a longer message doesn't push the page down (#233). */}
           <Text role="status" fz="xl" fw={700} mih="4rem">
             {sayWords(status, (key, values) => t(key, values))}

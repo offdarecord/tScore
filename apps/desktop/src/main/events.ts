@@ -98,7 +98,15 @@ import type {
   ShortenChoice,
 } from '../shared/ipc';
 import { MISSED_SCORE } from '../shared/ipc';
-import { backUp, backupStatus, beforeClose, setBackupPhotos, setSecondPlace } from './backups';
+import {
+  backUp,
+  backupStatus,
+  beforeClose,
+  lastSavedFile,
+  noteSavedAsFile,
+  setBackupPhotos,
+  setSecondPlace,
+} from './backups';
 import { preEventCheck } from './check';
 import { testTrialPassed } from './welcome';
 import { folderSyncedBy, movedNotNow, places, rememberNotNow } from './places';
@@ -521,6 +529,7 @@ export const eventHandlers = {
     const file = picked.filePath;
     return attempt('saving a copy for another laptop', () => {
       const saved = events().saveForMove(file);
+      noteSavedAsFile(openStore().folder, file);
       log.info('event saved for another laptop', {
         eventId: openStore().eventId,
         bytes: saved.bytes,
@@ -575,6 +584,14 @@ export const eventHandlers = {
             : undefined;
     if (!folder || !existsSync(folder)) return false;
     return (await shell.openPath(folder)) === '';
+  },
+
+  /** Only the file this event was last saved as: the renderer names no path. */
+  showSavedFile(): boolean {
+    const file = library?.current ? lastSavedFile(library.current.folder) : null;
+    if (!file || !existsSync(file)) return false;
+    shell.showItemInFolder(file);
+    return true;
   },
 
   backupNow(): Outcome<BackupStatus> {

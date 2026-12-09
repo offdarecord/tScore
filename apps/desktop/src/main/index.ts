@@ -27,7 +27,7 @@ import { saveTestCard } from './test-card';
 import { cardSetupHandlers } from './card-setup';
 import { manageHandlers } from './manage';
 import { saveSampleRiderList } from './rider-list-sample';
-import { checkForUpdates, startUpdates, updateStatus } from './updates';
+import { checkForUpdates, restartToUpdate, startUpdates, updateStatus } from './updates';
 import { closeWelcome, stopTestTrialReminder, welcomeState } from './welcome';
 import { prepareHiddenWindows, showWindow, testWindowOptions } from './test-windows';
 
@@ -352,6 +352,7 @@ function registerIpc(): void {
   handle(IPC.saveForMove, (e) =>
     eventHandlers.saveForMove(BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.showSavedFile, () => eventHandlers.showSavedFile());
   handle(IPC.markFinal, () => eventHandlers.markFinal());
   handle(IPC.reopenResults, (_e, reason: string) => eventHandlers.reopenResults(reason));
   handle(IPC.setClassNote, (_e, className: string, change: ClassNoteUpdate) =>
@@ -381,6 +382,7 @@ function registerIpc(): void {
   handle(IPC.toggleLiveFullScreen, () => toggleLiveFullScreen());
   handle(IPC.updateStatus, () => updateStatus());
   handle(IPC.checkForUpdates, () => checkForUpdates());
+  handle(IPC.restartToUpdate, () => restartToUpdate());
   handle(IPC.setUnsaved, (_e, on: unknown) => {
     unsaved = on === true;
   });

@@ -93,6 +93,7 @@ const api: TscoreApi = {
   restoreFromBackup: call(IPC.restoreFromBackup),
   importResultsFile: call(IPC.importResultsFile),
   saveForMove: call(IPC.saveForMove),
+  showSavedFile: call(IPC.showSavedFile),
   preEventCheck: call(IPC.preEventCheck),
   markFinal: call(IPC.markFinal),
   reopenResults: call(IPC.reopenResults),
@@ -114,6 +115,7 @@ const api: TscoreApi = {
   course: call(IPC.course),
   updateStatus: call(IPC.updateStatus),
   checkForUpdates: call(IPC.checkForUpdates),
+  restartToUpdate: call(IPC.restartToUpdate),
   onUpdateStatus: (listener) => {
     const relay = (_e: Electron.IpcRendererEvent, status: UpdateStatus) => listener(status);
     ipcRenderer.on(IPC.updateStatusChanged, relay);

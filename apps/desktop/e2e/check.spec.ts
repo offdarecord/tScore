@@ -72,10 +72,10 @@ test('the pre-event check finds what to fix, and points to where', async () => {
   await item('Backups').getByRole('button', { name: 'Set up a second copy' }).click();
   await pick(mkdtempSync(join(tmpdir(), 'tscore-usb-')));
   await window
-    .getByRole('region', { name: 'Saving and backup' })
-    .getByRole('button', { name: 'Choose second copy…' })
+    .getByRole('region', { name: 'Copies of this event' })
+    .getByRole('button', { name: 'Add USB or drive…' })
     .click();
-  await expect(window.getByText('Second copy set, and a backup made there.')).toBeVisible();
+  await expect(window.getByText('USB stick or drive set, and a backup made there.')).toBeVisible();
 
   await nav().getByRole('button', { name: 'Pre-event check' }).click();
   await expect(item('Backups')).toContainText('Every backup is also copied to');

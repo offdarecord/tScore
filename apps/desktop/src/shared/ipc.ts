@@ -110,6 +110,7 @@ export const IPC = {
   restoreFromBackup: 'backup:restore',
   importResultsFile: 'events:import-results-file',
   saveForMove: 'event:save-for-move',
+  showSavedFile: 'event:show-saved-file',
   preEventCheck: 'check:pre-event',
   markFinal: 'results:mark-final',
   reopenResults: 'results:reopen',
@@ -131,6 +132,8 @@ export const IPC = {
   course: 'course:view',
   updateStatus: 'updates:status',
   checkForUpdates: 'updates:check',
+  /** Restart onto a downloaded update (#250). */
+  restartToUpdate: 'updates:restart',
   /** Main → renderer: the update status changed. */
   updateStatusChanged: 'updates:changed',
   /** A screen has unsaved changes, so closing the window asks first (#152). */
@@ -288,8 +291,16 @@ export interface BackupStatus {
    */
   readonly documentsCopy?: string;
   readonly documentsCopySyncedBy?: SyncService;
-  /** The card photos are copied there too (off unless the desk turns it on). */
+  /** The card photos are copied to every copy off this laptop too (off unless turned on). */
   readonly documentsCopyPhotos?: boolean;
+  /** When a backup was last copied to the second place / Documents copy, this session (#307). */
+  readonly secondLastAt?: string;
+  readonly documentsLastAt?: string;
+  /** Why the last copy there failed. */
+  readonly secondProblem?: string;
+  readonly documentsProblem?: string;
+  /** When the event was last saved as one file, this session. */
+  readonly savedAsFileAt?: string;
 }
 
 /** The backup places Event setup can open: automatic backups, the second copy, Documents. */
@@ -643,6 +654,8 @@ export interface UpdateStatus {
   readonly lastChecked: string | null;
   /** The version this copy was updated from, on the first start after an update. */
   readonly updatedFrom: string | null;
+  /** An update is ready and no event is open: the Restart and update button can show (#250). */
+  readonly canRestart: boolean;
 }
 
 /** An event in the recent list. */
@@ -1213,6 +1226,8 @@ export interface TscoreApi {
   saveForMove(): Promise<
     Outcome<{ readonly file: string; readonly bytes: number; readonly files: number } | null>
   >;
+  /** Show the file the event was last saved as, in its folder (#307). False if it's gone. */
+  showSavedFile(): Promise<boolean>;
   /** Check the event is ready for the first card. */
   preEventCheck(): Promise<Outcome<PreEventCheck>>;
   restoreFromBackup(): Promise<
@@ -1252,6 +1267,8 @@ export interface TscoreApi {
   updateStatus(): Promise<UpdateStatus>;
   /** Check now (About → Check for updates). Never while an event is open. */
   checkForUpdates(): Promise<UpdateStatus>;
+  /** Close tScore, install the ready update and open it again (#250). False if it can't now. */
+  restartToUpdate(): Promise<boolean>;
   /** Calls back whenever the update status changes. Returns a function that stops it. */
   onUpdateStatus(listener: (status: UpdateStatus) => void): () => void;
   /** Whether a screen has unsaved changes: closing the window then asks first (#152). */

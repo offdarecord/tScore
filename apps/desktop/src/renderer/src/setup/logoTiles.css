@@ -19,10 +19,16 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: 140px;
+  /* 140 px, or wider for a longer name in another language (#310): the name stays on one line. */
+  width: max-content;
+  min-width: 140px;
   min-height: 112px;
   padding: var(--mantine-spacing-xs);
   border-radius: var(--mantine-radius-md);
+}
+
+.tscore-logo-caption {
+  white-space: nowrap;
 }
 
 .tscore-logo-tile {
@@ -64,6 +70,8 @@
 
 /* Logos sit on white in Light and Dark mode: that's how they print. */
 .tscore-logo-paper {
+  /* The tile is as wide as its name: the logo and an error fit that, never widen it. */
+  contain: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -106,6 +114,8 @@
 }
 
 .tscore-logo-error {
+  contain: inline-size;
+  width: 100%;
   max-width: 100%;
   color: var(--mantine-color-red-8);
 }

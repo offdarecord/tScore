@@ -1256,7 +1256,7 @@
     "alignSaved": "Enregistré pour cet ordinateur. Les étiquettes enregistrées à partir de maintenant l'utilisent.",
     "alignment": "Alignement de l'imprimante",
     "alignHelp": "Une fois par imprimante : imprimez la page de test sur du papier ordinaire, superposez-la à une planche d'étiquettes face à la lumière, et mesurez le décalage des contours.",
-    "saveTest": "Enregistrer la page de test d'alignement…",
+    "saveTest": "Enregistrer la page d'alignement…",
     "right": "Décaler à droite (mm)",
     "rightHelp": "Une valeur négative décale à gauche",
     "down": "Décaler vers le bas (mm)",

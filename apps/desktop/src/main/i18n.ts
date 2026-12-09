@@ -1,6 +1,6 @@
 import i18next from 'i18next';
 import type { EventSetup } from '@tscore/core';
-import { coreTranslator, pickLanguage, resourcesFor } from '../shared/i18n';
+import { coreTranslator, dateLocale, pickLanguage, resourcesFor } from '../shared/i18n';
 import { uiLanguage } from './locale';
 
 /**
@@ -61,6 +61,8 @@ export function resultsWords(setup: Pick<EventSetup, 'event'> | null | undefined
   const instance = messages(lang);
   return {
     lang,
+    /** The locale for dates and times in this output, e.g. "en-AU" or "de". */
+    locale: dateLocale(lang),
     t: (key: string, values?: Record<string, unknown>) => instance.t(key, values ?? {}) as string,
     coreT: coreTranslator((key, options) => instance.t(key, options) as string),
   };

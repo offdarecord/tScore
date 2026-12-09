@@ -1,6 +1,12 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { coreTranslator, messagesFor, pickLanguage, resourcesFor } from '../../shared/i18n';
+import {
+  coreTranslator,
+  dateLocale,
+  messagesFor,
+  pickLanguage,
+  resourcesFor,
+} from '../../shared/i18n';
 
 const inBrowser = typeof window !== 'undefined';
 
@@ -39,6 +45,11 @@ export const coreT = coreTranslator((key, options) =>
 );
 
 export default i18next;
+
+/** The locale for dates and times on screen, following the Language choice (#310). */
+export function dateLocaleNow(): string {
+  return dateLocale(i18next.language || 'en');
+}
 
 /**
  * Show the screens (or the big screen) in another language, in place (#310): nothing reloads,

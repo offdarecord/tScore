@@ -87,6 +87,7 @@ import {
   type Advice,
   type TunedControl,
 } from './tuning';
+import { dateLocaleNow } from '../i18n';
 
 /** The picture shown is this wide, and at most this tall. */
 const VIEW_WIDTH = 420;
@@ -918,7 +919,7 @@ export function dateWords(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? iso
-    : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+    : d.toLocaleDateString(dateLocaleNow(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /**

@@ -1,6 +1,7 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import de from '../src/locales/de.json';
 import en from '../src/locales/en.json';
 import { pseudo } from '../src/shared/i18n';
 import { launchApp, type Launched } from './app';
@@ -89,6 +90,50 @@ test("the big screen is in the event's results language, not the screens'", asyn
   await expect(screen.locator('html')).toHaveAttribute('lang', 'en-AU');
   // The desk stays in its own language.
   await expect(window.getByRole('heading', { name: pseudo(en.results.title) })).toBeVisible();
+});
+
+test("the results CSV is in the event's results language (#310)", async () => {
+  run = await launchApp();
+  const { window } = run;
+  await window.getByRole('button', { name: en.home.newEvent }).click();
+  await window.getByRole('textbox', { name: en.setup.name }).fill('Example Club Trial');
+  await window.getByLabel(en.setup.date).fill('2027-02-06');
+  await window.getByLabel(en.setup.resultsLanguage).selectOption('de');
+  await window.getByRole('button', { name: en.setup.create }).click();
+  await expect(window.getByRole('heading', { name: en.setup.title })).toBeVisible();
+
+  const csv = join(run.userData, 'riders.csv');
+  writeFileSync(
+    csv,
+    'Number,Given name,Family name,Class,Club,Competition status\r\n1,Avery,Stone,Trial 3,,\r\n',
+  );
+  const out = join(run.userData, 'results.csv');
+  await run.app.evaluate(
+    ({ dialog }, [picked, saved]) => {
+      dialog.showOpenDialog = (() =>
+        Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
+      dialog.showSaveDialog = (() =>
+        Promise.resolve({ canceled: false, filePath: saved })) as typeof dialog.showSaveDialog;
+    },
+    [csv, out] as const,
+  );
+  const nav = window.getByRole('navigation', { name: en.nav.label });
+  const go = (label: string) =>
+    nav.getByRole('button', { name: new RegExp(`^${escape(label)}`) }).click();
+  await go(en.nav.riders);
+  await window.getByRole('button', { name: en.riders.import }).click();
+  await window
+    .getByRole('button', { name: en.import.importN_one.replace('{{count}}', '1') })
+    .click();
+  await go(en.nav.results);
+  await window.getByRole('button', { name: en.results.saveCsv }).click();
+  await expect(window.getByRole('status').filter({ hasText: out })).toBeVisible();
+  const heading = readFileSync(out, 'utf8').split(/\r?\n/)[0];
+  expect(heading).toContain(de.core.csvClass);
+  expect(heading).toContain(de.core.csvPlace);
+  expect(heading).not.toContain(en.core.csvClass);
+  // The desk stays in English.
+  await expect(window.getByRole('button', { name: en.results.saveCsv })).toBeVisible();
 });
 
 /** A string as a literal in a regular expression. */

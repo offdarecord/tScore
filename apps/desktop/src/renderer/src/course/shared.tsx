@@ -1,6 +1,6 @@
 import { Alert, Button, Group, NativeSelect, Text } from '@mantine/core';
 import { useCallback, useEffect, useState } from 'react';
-import i18next from '../i18n';
+import i18next, { dateLocaleNow } from '../i18n';
 import type { AppError, CourseView, Outcome } from '../../../shared/ipc';
 
 /** How often the screens refresh on their own, so "overdue" keeps up with the clock. */
@@ -51,7 +51,7 @@ export function DayPicker(props: { view: CourseView; onChange: (day: number) => 
 }
 
 export const clock = (iso: string) =>
-  new Date(iso).toLocaleTimeString('en-AU', {
+  new Date(iso).toLocaleTimeString(dateLocaleNow(), {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

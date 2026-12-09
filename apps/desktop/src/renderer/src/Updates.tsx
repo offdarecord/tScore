@@ -2,6 +2,7 @@ import { Alert, Anchor, Button, Group, Progress, Stack, Text } from '@mantine/co
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { UpdateState, UpdateStatus } from '../../shared/ipc';
+import { dateLocaleNow } from './i18n';
 
 const LATEST_RELEASE = 'https://github.com/offdarecord/tScore/releases/latest';
 
@@ -39,7 +40,7 @@ function RestartButton({ size }: { readonly size: 'sm' | 'xs' }) {
 }
 
 const when = (iso: string) =>
-  new Date(iso).toLocaleString('en-AU', {
+  new Date(iso).toLocaleString(dateLocaleNow(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

@@ -15,13 +15,14 @@ import { Trans, useTranslation } from 'react-i18next';
 import type { AppError, BackupFolder, BackupStatus, OpenEvent, Outcome } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { serviceName } from '../manage/MoveEvents';
+import { dateLocaleNow } from '../i18n';
 
 /** The backups folder inside the event folder, shown in the tooltip (same separator as the path). */
 const join = (folder: string, name: string) =>
   `${folder}${folder.startsWith('/') ? '/' : '\\'}${name}`;
 
 const clock = (iso: string) =>
-  new Date(iso).toLocaleTimeString('en-AU', {
+  new Date(iso).toLocaleTimeString(dateLocaleNow(), {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

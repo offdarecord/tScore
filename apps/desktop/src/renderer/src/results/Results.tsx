@@ -34,7 +34,7 @@ import type {
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { LiveScreenButton } from '../live/LiveScreenButton';
-import i18next, { coreT } from '../i18n';
+import i18next, { coreT, dateLocaleNow } from '../i18n';
 import { ClassNoteBox } from './ClassNoteBox';
 import { TestTrialCheckButton } from './TestTrialCheck';
 
@@ -386,7 +386,7 @@ function ClassTable(props: {
 }
 
 const when = (iso: string) =>
-  new Date(iso).toLocaleString('en-AU', {
+  new Date(iso).toLocaleString(dateLocaleNow(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

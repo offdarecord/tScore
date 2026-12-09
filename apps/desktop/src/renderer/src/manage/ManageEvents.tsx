@@ -17,7 +17,7 @@ import {
 } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Trans } from 'react-i18next';
-import i18next, { isMac } from '../i18n';
+import i18next, { dateLocaleNow, isMac } from '../i18n';
 import type { AppError, ManagedEventInfo, ManageView } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { MoveEventsReminder } from './MoveEvents';
@@ -36,9 +36,11 @@ interface Props {
 }
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }).format(
-    new Date(iso),
-  );
+  new Intl.DateTimeFormat(dateLocaleNow(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(iso));
 
 /**
  * Manage events: every event folder on this laptop with the space it uses, and tidying up old

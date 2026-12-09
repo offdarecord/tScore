@@ -2,6 +2,7 @@ import i18next from 'i18next';
 import { describe, expect, it } from 'vitest';
 import en from '../locales/en.json';
 import {
+  dateLocale,
   LANGUAGE_NAMES,
   LANGUAGES,
   messagesFor,
@@ -112,4 +113,12 @@ describe('each shipped language', () => {
       expect(many).not.toMatch(/core\./);
     });
   }
+});
+
+describe('dates in a language', () => {
+  it('are Australian in English and the pseudo-language, the language itself otherwise', () => {
+    expect(dateLocale('en')).toBe('en-AU');
+    expect(dateLocale(PSEUDO)).toBe('en-AU');
+    expect(dateLocale('de')).toBe('de');
+  });
 });

@@ -33,6 +33,14 @@ export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
 
 export const PSEUDO = 'en-XA';
 
+/**
+ * The locale dates and times are written in for a language (#310): tScore's English is
+ * Australian English ("Sat 6 Feb 2027"); the pseudo-language keeps that too.
+ */
+export function dateLocale(language: string): string {
+  return language === 'en' || language === PSEUDO ? 'en-AU' : language;
+}
+
 /** The language to show for a requested one (e.g. the laptop's "en-AU"): English if no match. */
 export function pickLanguage(requested: string | null | undefined): string {
   if (!requested) return 'en';

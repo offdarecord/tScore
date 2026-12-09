@@ -41,6 +41,10 @@ nsis:
   perMachine: false
   deleteAppDataOnUninstall: false
   shortcutName: tScore
+  # The installer's few words ("Installing…", "tScore is running") follow the Windows language
+  # for each language tScore ships (#310); any other gets English.
+  multiLanguageInstaller: true
+  installerLanguages: [en_US, es_ES, fr_FR, de_DE]
 publish:
   provider: github
   owner: offdarecord

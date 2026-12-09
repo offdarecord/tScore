@@ -15,6 +15,29 @@ function useUpdateStatus() {
   return [status, setStatus] as const;
 }
 
+/**
+ * Restart and update (#250): closes tScore, installs the ready version and opens tScore again.
+ * Only shown when no event is open; tScore never restarts without it being pressed.
+ */
+function RestartButton({ size }: { readonly size: 'sm' | 'xs' }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      size={size}
+      loading={busy}
+      onClick={() => {
+        setBusy(true);
+        void window.tscore.restartToUpdate().then((ok) => {
+          if (!ok) setBusy(false);
+        });
+      }}
+    >
+      {t('updates.restart')}
+    </Button>
+  );
+}
+
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-AU', {
     weekday: 'short',
@@ -51,7 +74,10 @@ export function UpdateNotice({ version }: { readonly version: string | undefined
   if (state?.kind === 'ready') {
     return (
       <Alert color="gray" role="status">
-        {t('updates.ready', { version: state.version })}
+        <Group justify="space-between" gap="sm">
+          <Text size="sm">{t('updates.ready', { version: state.version })}</Text>
+          {status?.canRestart && <RestartButton size="sm" />}
+        </Group>
       </Alert>
     );
   }
@@ -101,25 +127,35 @@ export function UpdateAbout() {
           : t(ANSWERS[state.kind]);
 
   return (
-    <Stack gap={4}>
-      <Group gap="sm">
+    <Group justify="space-between" align="flex-start" wrap="nowrap" gap="md">
+      <Stack gap={2}>
+        <Text size="sm" role="status">
+          {answer}
+        </Text>
+        {state.kind === 'ready' && !status.canRestart && (
+          <Text size="xs" c="dimmed">
+            {t('updates.closeEventToRestart')}
+          </Text>
+        )}
+        <Text size="xs" c="dimmed">
+          {status.lastChecked
+            ? t('updates.lastChecked', { when: when(status.lastChecked) })
+            : t('updates.neverChecked')}
+        </Text>
+      </Stack>
+      {state.kind === 'ready' && status.canRestart ? (
+        <RestartButton size="sm" />
+      ) : (
         <Button
           variant="default"
-          size="xs"
+          size="sm"
+          style={{ flexShrink: 0 }}
           loading={state.kind === 'checking'}
           onClick={() => void window.tscore.checkForUpdates().then(setStatus)}
         >
           {t('updates.check')}
         </Button>
-        <Text size="sm" role="status">
-          {answer}
-        </Text>
-      </Group>
-      <Text size="xs" c="dimmed">
-        {status.lastChecked
-          ? t('updates.lastChecked', { when: when(status.lastChecked) })
-          : t('updates.neverChecked')}
-      </Text>
-    </Stack>
+      )}
+    </Group>
   );
 }

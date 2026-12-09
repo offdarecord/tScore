@@ -128,7 +128,7 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 ### TS-SET-003
 
-**Des cartons utilisent déjà cette zone.** On ne peut pas retirer une zone à une catégorie tant qu'un carton déjà rendu a des scores pour elle. (On peut réduire les tours après le retour des cartons : voir Arrêter une épreuve plus tôt, dans Le jour de l'épreuve.)
+**Des cartons utilisent déjà cette zone.** On ne peut pas retirer une zone à une catégorie tant qu'un carton déjà rendu a des scores pour elle. (On peut réduire les tours après le retour des cartons : voir Arrêter une épreuve plus tôt, dans Le jour J.)
 
 **Que faire:** Vérifiez que les réglages sont justes. Si le carton est faux, corrigez-le d'abord dans la **Saisie manuelle**, puis modifiez les réglages.
 

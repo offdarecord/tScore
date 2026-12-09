@@ -111,8 +111,7 @@ vers la dernière version.
 
 ## S'y retrouver <a id="find-your-way-around"></a>
 
-- **Accueil** liste vos épreuves récentes. De là : **Nouvelle épreuve**, **Ouvrir un fichier
-  d'épreuve…** et **Restaurer une sauvegarde…**.
+- **Accueil** liste vos épreuves récentes. De là : **Nouvelle épreuve**, **Ouvrir un fichier d'épreuve…** (voir [Ouvrir un fichier d'épreuve](#open-an-event-file)) et **Restaurer une sauvegarde…**.
 - Avec une épreuve ouverte, la liste à gauche a les écrans dans l'ordre où vous en avez besoin :
   **Avant l'épreuve** (Contrôle préalable, Réglages de l'épreuve, Pilotes, Étiquettes
   de carton), puis **Le jour J** (Poste de scan, Saisie manuelle, À vérifier, Avancement, Encore
@@ -164,6 +163,55 @@ choisissez une. Voir [Sauvegardes et restauration](../backups.md) (en anglais).
 
 Pour partager une épreuve ou la déplacer sur un autre ordinateur, voir
 [Partager ou déplacer cette épreuve](../backups.md#share-or-move-this-event) (en anglais).
+
+## Ouvrir un fichier d'épreuve <a id="open-an-event-file"></a>
+
+**Ouvrir un fichier d'épreuve…** sur l'accueil ouvre une épreuve qui n'est pas dans **Épreuves
+récentes**. Choisissez l'un de deux types de fichier :
+
+- **`event.sqlite`, dans le dossier d'une épreuve.** tScore ouvre l'épreuve là où elle est, ne
+  copie rien et la remet dans **Épreuves récentes**. Pour une épreuve retirée avec **Retirer de
+  la liste**, une dont vous avez déplacé ou renommé le dossier (l'accueil indique **Dossier
+  introuvable**), ou une gardée sur une clé USB ou dans un autre dossier.
+- **Un fichier `.tscore`, enregistré sur un autre ordinateur** avec **Enregistrer en un seul
+  fichier…**. tScore vérifie que le fichier est complet et intact, puis l'ouvre comme un nouveau
+  dossier d'épreuve sur cet ordinateur, avec ses photos de cartons. Rien de ce qui est déjà sur
+  cet ordinateur n'est modifié. Pour continuer le pointage sur cet ordinateur (voir
+  [Partager ou déplacer cette épreuve](../backups.md#share-or-move-this-event), en anglais), ou,
+  pour qui tient la série, pour récupérer la manche d'un club (voir
+  [On the series keeper's laptop](../series-across-clubs.md#on-the-series-keepers-laptop), en
+  anglais).
+
+Un fichier `.tscore` s'ouvre toujours comme une copie séparée : il ne se fond jamais dans une
+épreuve déjà présente sur cet ordinateur.
+
+### Ouvrir, restaurer ou importer ? <a id="open-restore-or-import"></a>
+
+L'accueil propose trois façons de faire entrer une épreuve. Elles diffèrent par ce dont vous
+partez :
+
+- **Ouvrir un fichier d'épreuve…** : vous choisissez le `event.sqlite` d'une épreuve ou un
+  fichier `.tscore`. Vous obtenez l'épreuve telle qu'elle est maintenant. Quand l'épreuve va bien
+  mais n'est pas dans Épreuves récentes, ou quand **vous la déplacez exprès sur un autre
+  ordinateur**.
+- **Restaurer une sauvegarde…** : vous choisissez une sauvegarde de l'épreuve, dans son dossier
+  `backups` ou sur la clé USB. Vous obtenez l'épreuve telle qu'elle était au moment de cette
+  sauvegarde, dans un nouveau dossier nommé « … restored … ». Rien d'existant n'est modifié ; les
+  cartons saisis après cette sauvegarde sont à ressaisir. Quand quelque chose a mal tourné (le
+  fichier de l'épreuve est abîmé, l'ordinateur est mort) ou quand **vous devez revenir à un point
+  antérieur**.
+- **Importer un fichier de résultats…** : vous choisissez les résultats d'une épreuve passée,
+  enregistrés en fichier `.json` du Trial Result Protocol (pas une épreuve tScore). Vous obtenez
+  une nouvelle épreuve tScore construite à partir de ces résultats, ses cartons marqués comme
+  importés. tScore liste ce qu'il a laissé de côté et tout classement différent du fichier. Pour
+  faire entrer des résultats venus d'ailleurs que tScore, par exemple pour **le classement d'une
+  série**.
+
+En bref : **Ouvrir**, c'est l'épreuve telle qu'elle est maintenant, **Restaurer**, l'épreuve
+telle qu'elle était lors d'une sauvegarde, et **Importer** fait d'un fichier de résultats venu
+d'ailleurs une nouvelle épreuve. Les étapes sont dans
+[Restore an event from a backup](../backups.md#restore-an-event-from-a-backup) et
+[Import a results file](../results.md#import-a-results-file) (en anglais).
 
 ## Gérer les épreuves : faire le tri dans les anciennes <a id="manage-events-tidy-up-old-events"></a>
 

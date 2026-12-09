@@ -110,8 +110,7 @@ versión.
 
 ## Moverte por tScore <a id="find-your-way-around"></a>
 
-- **Inicio** muestra tus pruebas recientes. Desde aquí: **Nueva prueba**, **Abrir archivo de
-  prueba…** y **Restaurar una copia de seguridad…**.
+- **Inicio** muestra tus pruebas recientes. Desde aquí: **Nueva prueba**, **Abrir archivo de prueba…** (consulta [Abrir un archivo de prueba](#open-an-event-file)) y **Restaurar una copia de seguridad…**.
 - Con una prueba abierta, la lista de la izquierda tiene las pantallas en el orden en que las
   necesitas: **Antes de la prueba** (Revisión previa, Configuración, Pilotos,
   Etiquetas de tarjeta), luego **El día de la prueba** (Mesa de escaneo, Entrada manual, Cola de
@@ -163,6 +162,52 @@ una. Consulta [Copias de seguridad y restauración](../backups.md) (en inglés).
 
 Para compartir una prueba o moverla a otro portátil, consulta
 [Compartir o mover esta prueba](../backups.md#share-or-move-this-event) (en inglés).
+
+## Abrir un archivo de prueba <a id="open-an-event-file"></a>
+
+**Abrir archivo de prueba…** en Inicio abre una prueba que no está en **Pruebas recientes**.
+Elige uno de dos tipos de archivo:
+
+- **`event.sqlite`, en la carpeta de una prueba.** tScore abre la prueba donde está, no copia
+  nada y la vuelve a poner en **Pruebas recientes**. Sirve para una prueba que quitaste con
+  **Quitar de la lista**, una cuya carpeta moviste o cambiaste de nombre (Inicio dice **No se
+  encuentra su carpeta**), o una guardada en un USB o en otra carpeta.
+- **Un archivo `.tscore`, guardado en otro portátil** con **Guardar como un solo archivo…**.
+  tScore comprueba que el archivo está completo y sin daños, y lo abre como una carpeta de prueba
+  nueva en este portátil, con sus fotos de tarjetas. No cambia nada de lo que ya hay en este
+  portátil. Sirve para seguir puntuando en este portátil (consulta
+  [Compartir o mover esta prueba](../backups.md#share-or-move-this-event), en inglés) o, si
+  llevas la serie, para traer la prueba de un club (consulta
+  [On the series keeper's laptop](../series-across-clubs.md#on-the-series-keepers-laptop), en
+  inglés).
+
+Un archivo `.tscore` siempre se abre como una copia aparte: nunca se junta con una prueba que ya
+esté en este portátil.
+
+### ¿Abrir, restaurar o importar? <a id="open-restore-or-import"></a>
+
+Inicio tiene tres formas de traer una prueba. Se diferencian en aquello con lo que empiezas:
+
+- **Abrir archivo de prueba…**: eliges el `event.sqlite` de una prueba o un archivo `.tscore`.
+  Obtienes la prueba tal como está ahora. Úsalo cuando la prueba está bien pero no aparece en
+  Pruebas recientes, o cuando **la llevas a otro portátil** a propósito.
+- **Restaurar una copia de seguridad…**: eliges una copia de seguridad de la prueba, de su
+  carpeta `backups` o del USB. Obtienes la prueba tal como estaba cuando se hizo esa copia, en
+  una carpeta nueva llamada «… restored …». No cambia nada de lo que ya existe; las tarjetas
+  introducidas después de esa copia hay que volver a introducirlas. Úsalo cuando algo ha ido mal
+  (el archivo de la prueba está dañado, el portátil ha muerto) o **necesitas volver a un punto
+  anterior**.
+- **Importar un archivo de resultados…**: eliges los resultados de una prueba pasada, guardados
+  como archivo `.json` del Trial Result Protocol (no una prueba de tScore). Obtienes una prueba
+  nueva de tScore hecha con esos resultados, con sus tarjetas marcadas como importadas. tScore
+  indica lo que dejó fuera y cualquier puesto que no coincida con el archivo. Úsalo para traer
+  resultados de fuera de tScore, por ejemplo para **la clasificación de una serie**.
+
+En resumen: **Abrir** es la prueba tal como está ahora, **Restaurar** es la prueba tal como
+estaba en una copia de seguridad, e **Importar** convierte resultados de fuera de tScore en una
+prueba nueva. Los pasos están en
+[Restore an event from a backup](../backups.md#restore-an-event-from-a-backup) e
+[Import a results file](../results.md#import-a-results-file) (en inglés).
 
 ## Gestionar pruebas: ordenar las pruebas antiguas <a id="manage-events-tidy-up-old-events"></a>
 

@@ -113,7 +113,7 @@ Version.
 ## Sich zurechtfinden <a id="find-your-way-around"></a>
 
 - **Start** listet Ihre letzten Veranstaltungen. Von hier: **Neue Veranstaltung**,
-  **Veranstaltungsdatei öffnen …** und **Aus Sicherung wiederherstellen …**.
+  **Veranstaltungsdatei öffnen …** (siehe [Eine Veranstaltungsdatei öffnen](#open-an-event-file)) und **Aus Sicherung wiederherstellen …**.
 - Bei offener Veranstaltung hat die Liste links die Bildschirme in der Reihenfolge, in der Sie
   sie brauchen: **Vor der Veranstaltung** (Vorab-Prüfung, Einrichtung, Fahrer,
   Kartenetiketten), dann **Am Veranstaltungstag** (Scanplatz, Manuelle Eingabe, Zu prüfen,
@@ -168,6 +168,55 @@ einen wählen. Siehe [Sicherung und Wiederherstellung](../backups.md) (auf Engli
 Um eine Veranstaltung zu teilen oder auf einen anderen Laptop zu bringen, siehe
 [Diese Veranstaltung teilen oder verschieben](../backups.md#share-or-move-this-event) (auf
 Englisch).
+
+## Eine Veranstaltungsdatei öffnen <a id="open-an-event-file"></a>
+
+**Veranstaltungsdatei öffnen …** auf dem Startbildschirm öffnet eine Veranstaltung, die nicht unter
+**Letzte Veranstaltungen** steht. Wählen Sie eine von zwei Arten von Dateien:
+
+- **`event.sqlite`, im Ordner einer Veranstaltung.** tScore öffnet die Veranstaltung dort, wo sie
+  liegt, kopiert nichts und setzt sie wieder unter **Letzte Veranstaltungen**. Dafür gedacht: eine
+  Veranstaltung, die Sie mit **Aus der Liste entfernen** von der Liste genommen haben, eine, deren
+  Ordner Sie verschoben oder umbenannt haben (der Startbildschirm zeigt **Ordner nicht
+  gefunden**), oder eine auf einem USB-Stick oder in einem anderen Ordner.
+- **Eine `.tscore`-Datei, auf einem anderen Laptop gespeichert** mit **Als eine Datei
+  speichern …**. tScore prüft, ob die Datei vollständig und unbeschädigt ist, und öffnet sie dann
+  als neuen Veranstaltungsordner auf diesem Laptop, mit ihren Kartenfotos. Nichts, was schon auf
+  diesem Laptop ist, wird verändert. Dafür gedacht: auf diesem Laptop weiter werten (siehe
+  [Diese Veranstaltung teilen oder verschieben](../backups.md#share-or-move-this-event), auf
+  Englisch), oder als Serienverwalter den Lauf eines Vereins hereinholen (siehe
+  [On the series keeper's laptop](../series-across-clubs.md#on-the-series-keepers-laptop), auf
+  Englisch).
+
+Eine `.tscore`-Datei öffnet immer als eigene Kopie: Sie wird nie mit einer Veranstaltung
+zusammengeführt, die schon auf diesem Laptop ist.
+
+### Öffnen, wiederherstellen oder importieren? <a id="open-restore-or-import"></a>
+
+Der Startbildschirm hat drei Wege, eine Veranstaltung hereinzuholen. Sie unterscheiden sich darin,
+womit Sie anfangen:
+
+- **Veranstaltungsdatei öffnen …**: Sie wählen die `event.sqlite` einer Veranstaltung oder eine
+  `.tscore`-Datei. Sie bekommen die Veranstaltung, wie sie jetzt ist. Dafür gedacht: Die
+  Veranstaltung ist in Ordnung, steht aber nicht unter Letzte Veranstaltungen, oder **Sie bringen
+  sie bewusst auf einen anderen Laptop**.
+- **Aus Sicherung wiederherstellen …**: Sie wählen eine Sicherung der Veranstaltung, aus ihrem
+  Ordner `backups` oder vom USB-Stick. Sie bekommen die Veranstaltung, wie sie zum Zeitpunkt der
+  Sicherung war, in einem neuen Ordner „… restored …“. Nichts Vorhandenes wird verändert; Karten,
+  die nach der Sicherung eingegeben wurden, müssen neu eingegeben werden. Dafür gedacht: Etwas ist
+  schiefgegangen (die Veranstaltungsdatei ist beschädigt, der Laptop ist kaputt), oder **Sie
+  müssen zu einem früheren Stand zurück**.
+- **Ergebnisdatei importieren …**: Sie wählen die Ergebnisse einer vergangenen Veranstaltung als
+  `.json`-Datei im Trial Result Protocol (keine tScore-Veranstaltung). Sie bekommen eine neue
+  tScore-Veranstaltung aus diesen Ergebnissen, ihre Karten als importiert markiert. tScore listet
+  auf, was es weggelassen hat und wo eine Platzierung von der Datei abweicht. Dafür gedacht:
+  Ergebnisse von außerhalb von tScore hereinholen, etwa für **eine Serienwertung**.
+
+Kurz: **Öffnen** ist die Veranstaltung, wie sie jetzt ist, **Wiederherstellen** die
+Veranstaltung, wie sie bei einer Sicherung war, und **Importieren** macht aus Ergebnissen von
+außerhalb von tScore eine neue Veranstaltung. Die Schritte stehen unter
+[Restore an event from a backup](../backups.md#restore-an-event-from-a-backup) und
+[Import a results file](../results.md#import-a-results-file) (auf Englisch).
 
 ## Veranstaltungen verwalten: alte aufräumen <a id="manage-events-tidy-up-old-events"></a>
 

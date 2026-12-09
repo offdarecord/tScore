@@ -74,6 +74,9 @@ export function CardPreview(props: Props) {
           display: 'flex',
           gap: 12,
           alignItems: 'flex-start',
+          // Never wider than its column: in the narrowest window the drawing gives way (#310).
+          minWidth: 0,
+          maxWidth: '100%',
           // A drawing of a paper card: it stays light in Dark, on its own light panel. The
           // outline widens the panel without moving anything in Light.
           color: INK,
@@ -89,7 +92,10 @@ export function CardPreview(props: Props) {
         aria-hidden="true"
         data-testid="card-preview"
         style={{
+          // 300 wide where there's room; narrower, down to its holes, in a narrow window (#310).
           width: 300,
+          flexShrink: 1,
+          minWidth: 0,
           border: '2px solid #343a40',
           borderRadius: 8,
           background: '#fbfbf8',
@@ -239,7 +245,11 @@ export function CardPreview(props: Props) {
         </div>
       </div>
 
-      <div style={{ width: 84, display: 'flex', flexDirection: 'column' }} aria-hidden="true">
+      <div
+        style={{ width: 84, flex: 'none', display: 'flex', flexDirection: 'column' }}
+        aria-hidden="true"
+        data-testid="card-preview-scores"
+      >
         <div style={{ height: 98 }} />
         <div
           style={{

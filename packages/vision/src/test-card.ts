@@ -42,7 +42,7 @@ export const TEST_CARD_LABEL = {
 const DIGIT_HEIGHT_EM = 0.716;
 
 /** One column width on the printed card, in millimetres (the VIC 16 card's own). */
-export const TEST_CARD_UNIT_MM = 9.773;
+export const TEST_CARD_UNIT_MM = 9.307;
 
 /** A hole's radius, in column widths: as a punched hole (and the drawn cards') is. */
 const HOLE = 0.2;

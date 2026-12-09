@@ -38,7 +38,7 @@ function taught(): { profile: CardProfile; blank: ReturnType<typeof straightenCa
     unit_mm: onCard.unit_mm,
     row_mm: REGIONAL.grid.row_pitch * onCard.unit_mm,
   };
-  const card = { width_mm: 43, height_mm: 173 };
+  const card = { width_mm: 43, height_mm: 145 };
   const profile = taughtProfile(
     {
       id: 'example-club-card',

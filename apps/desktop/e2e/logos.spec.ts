@@ -69,9 +69,14 @@ test('the event and sponsor logos are chosen on Event setup and shown on the big
   const clubTile = card.getByRole('button', { name: 'Club logo: none, choose a file' });
   const eventTile = card.getByRole('button', { name: 'Event logo: none, choose a file' });
   const addTile = card.getByRole('button', { name: 'Add sponsor: choose a file' });
-  const tops = await Promise.all(
-    [clubTile, eventTile, addTile].map(async (b) => (await b.boundingBox())?.y),
+  // Measured together, in one frame: measured one by one, each could see the page at a
+  // different scroll position while it settles.
+  const tiles = await Promise.all([clubTile, eventTile, addTile].map((b) => b.elementHandle()));
+  const tops = await window.evaluate(
+    (els) => els.map((e) => (e ? Math.round(e.getBoundingClientRect().top) : null)),
+    tiles,
   );
+  expect(tops).not.toContain(null);
   expect(new Set(tops).size).toBe(1);
   await checkAxe();
 

@@ -25,7 +25,7 @@ describe('reading from a card profile', () => {
       channel: 'luma',
       inverseCorrections: true,
       // The card's edges, from its grid on the card (#317).
-      sides: { left: expect.closeTo(1.95, 2), right: expect.closeTo(2.45, 2) },
+      sides: { left: expect.closeTo(2.1, 2), right: expect.closeTo(2.52, 2) },
     });
     expect([PUNCH_THRESHOLD, MIN_MARGIN]).toEqual([0.55, 0.2]);
   });

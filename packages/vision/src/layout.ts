@@ -49,7 +49,7 @@ import {
  * Millimetres in one column width: the regional card's printed column (its profile's
  * `grid.on_card.unit_mm`), the one length a photo can't measure.
  */
-export const COLUMN_MM = cardProfile('regional-16')?.grid.on_card?.unit_mm ?? 9.773;
+export const COLUMN_MM = cardProfile('regional-16')?.grid.on_card?.unit_mm ?? 9.307;
 
 /** The regional pattern: scores left of the section column, then right of it. */
 export const REGIONAL_PATTERN = { left: [0, 1], right: [2, 3, 5] } as const;

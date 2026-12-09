@@ -334,23 +334,28 @@
   },
   "logos": {
     "title": "Logos",
-    "help": "Sur le PDF des résultats et le grand écran. PNG ou JPEG, jusqu'à 1 Mo chacun.",
+    "help": "Sur le PDF des résultats et le grand écran. Cliquez sur une case pour choisir un PNG ou un JPEG (jusqu'à 1 Mo), ou déposez-en un dessus.",
     "club": "Logo du club",
-    "clubRemembered": "L'écusson du club organisateur. Mémorisé sur cet ordinateur : les prochaines épreuves de {{club}} l'auront automatiquement.",
-    "clubNoName": "L'écusson du club organisateur. Remplissez Club sous Épreuve et il sera mémorisé pour les prochaines épreuves du club.",
-    "clubName": "logo du club",
-    "changeClub": "Changer le logo du club…",
-    "chooseClub": "Choisir le logo du club…",
+    "clubRemembered": "Mémorisé sur cet ordinateur : les prochaines épreuves de {{club}} l'auront automatiquement.",
+    "clubNoName": "Remplissez Club sous Épreuve et le logo du club sera mémorisé pour les prochaines épreuves du club.",
+    "clubBadge": "↻ pour {{club}}",
     "event": "Logo de l'épreuve",
-    "none": "Aucun.",
-    "eventName": "logo de l'épreuve",
-    "change": "Changer le logo de l'épreuve…",
-    "choose": "Choisir le logo de l'épreuve…",
-    "sponsors": "Logos des partenaires",
-    "sponsorName": "logo de partenaire {{n}}",
-    "addSponsor": "Ajouter un logo de partenaire…",
-    "max": "Jusqu'à {{max}}. Retirez-en un pour en ajouter un autre.",
-    "remove": "Retirer {{name}}"
+    "sponsor": "Partenaire {{n}}",
+    "choose": "{{name}} : aucun, choisir un fichier",
+    "options": "{{name}}, options",
+    "addSponsor": "Ajouter un partenaire",
+    "addSponsorLabel": "Ajouter un partenaire : choisir un fichier",
+    "replace": "Remplacer…",
+    "replaceShort": "Remplacer",
+    "replaceName": "Remplacer {{name}}",
+    "remove": "Retirer",
+    "removeName": "Retirer {{name}}",
+    "moveLeft": "Déplacer à gauche",
+    "moveRight": "Déplacer à droite",
+    "max": "Jusqu'à {{max}} partenaires. Retirez-en un pour en ajouter un autre.",
+    "tooBig": "Plus de 1 Mo",
+    "notPicture": "Ce n'est pas un PNG ni un JPEG",
+    "tooMany": "Jusqu'à {{max}} partenaires"
   },
   "sections": {
     "intro": "Facultatif. Nommez les zones et leurs commissaires, et ajoutez les autres officiels, pour les remercier nommément à la fin des résultats.",
@@ -1252,7 +1257,7 @@
     "alignSaved": "Enregistré pour cet ordinateur. Les étiquettes enregistrées à partir de maintenant l'utilisent.",
     "alignment": "Alignement de l'imprimante",
     "alignHelp": "Une fois par imprimante : imprimez la page de test sur du papier ordinaire, superposez-la à une planche d'étiquettes face à la lumière, et mesurez le décalage des contours.",
-    "saveTest": "Enregistrer la page de test d'alignement…",
+    "saveTest": "Enregistrer la page d'alignement…",
     "right": "Décaler à droite (mm)",
     "rightHelp": "Une valeur négative décale à gauche",
     "down": "Décaler vers le bas (mm)",
@@ -2137,7 +2142,7 @@
       "lightEndDark": "Le réglage a laissé la luminosité de la caméra au maximum de sa plage. Si les cartons sortent encore trop sombres, appuyez sur le bouton luminosité + de la caméra : tScore ne peut pas l'augmenter davantage."
     },
     "test": {
-      "intro": "Imprimez le carton de test de tScore en taille réelle et découpez-le, ou poinçonnez un carton VIC 16 vierge selon le motif ci-dessous. Posez-le droit sur le tapis, puis lisez-le.",
+      "intro": "Imprimez le carton de test de tScore en taille réelle et découpez-le, ou poinçonnez un carton VIC 16 vierge selon le motif ci-dessous. Posez-le droit sur le tapis, puis lisez-le. Le carton de test imprimé porte aussi une étiquette de pilote, pour vérifier que cette caméra lit les étiquettes.",
       "save": "Enregistrer le carton de test (PDF)…",
       "saved": "Enregistré : {{path}}. Imprimez-le en taille réelle (100 %).",
       "pattern": "Le motif : un trou dans chaque zone",
@@ -2157,7 +2162,12 @@
       "result": "Résultat",
       "right": "Juste",
       "wrongRow": "Faux",
-      "none": "–"
+      "none": "–",
+      "labelQrRead": "Le code QR de l'étiquette a été lu.",
+      "labelQrNot": "Le code QR de l'étiquette n'a pas été lu.",
+      "labelNumberRead": "Le numéro de pilote imprimé sur l'étiquette a été lu.",
+      "labelNumberNot": "Le numéro de pilote imprimé sur l'étiquette n'a pas été lu.",
+      "labelAdvice": "Avec cette caméra, il faudra peut-être taper le pilote des étiquettes. Vérifiez qu'il n'y a pas de reflet sur l'étiquette et que l'image est nette, puis relisez le carton de test. Un carton poinçonné sans étiquette affiche toujours ceci."
     },
     "result": {
       "passed": "Cette caméra a réussi. Ses réglages sont enregistrés et appliqués chaque fois qu'elle est choisie sur cet ordinateur.",
@@ -2213,7 +2223,8 @@
       "line3": "Découpez le carton aux marques des coins.",
       "line4": "Si le papier gondole, collez-le sur un carton fin.",
       "line5": "Posez-le sur le tapis, en-tête en haut.",
-      "line6": "Chaque point noir représente un trou poinçonné."
+      "line6": "Chaque point noir représente un trou poinçonné.",
+      "line7": "L'étiquette du haut vérifie que les étiquettes des pilotes se lisent."
     }
   },
   "photo": {

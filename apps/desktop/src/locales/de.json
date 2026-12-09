@@ -326,23 +326,28 @@
   },
   "logos": {
     "title": "Logos",
-    "help": "Auf dem Ergebnis-PDF und dem großen Bildschirm. PNG oder JPEG, jeweils bis 1 MB.",
+    "help": "Auf dem Ergebnis-PDF und dem großen Bildschirm. Klicken Sie auf eine Kachel, um ein PNG oder JPEG (bis 1 MB) zu wählen, oder ziehen Sie eins darauf.",
     "club": "Vereinslogo",
-    "clubRemembered": "Das Wappen des ausrichtenden Vereins. Auf diesem Laptop gemerkt: die nächsten Veranstaltungen von {{club}} erhalten es automatisch.",
-    "clubNoName": "Das Wappen des ausrichtenden Vereins. Füllen Sie unter Veranstaltung den Verein aus, dann wird es für dessen nächste Veranstaltungen gemerkt.",
-    "clubName": "Vereinslogo",
-    "changeClub": "Vereinslogo ändern …",
-    "chooseClub": "Vereinslogo wählen …",
+    "clubRemembered": "Auf diesem Laptop gemerkt: die nächsten Veranstaltungen von {{club}} erhalten es automatisch.",
+    "clubNoName": "Füllen Sie unter Veranstaltung den Verein aus, dann wird das Vereinslogo für dessen nächste Veranstaltungen gemerkt.",
+    "clubBadge": "↻ für {{club}}",
     "event": "Veranstaltungslogo",
-    "none": "Keins.",
-    "eventName": "Veranstaltungslogo",
-    "change": "Veranstaltungslogo ändern …",
-    "choose": "Veranstaltungslogo wählen …",
-    "sponsors": "Sponsorenlogos",
-    "sponsorName": "Sponsorenlogo {{n}}",
-    "addSponsor": "Sponsorenlogo hinzufügen …",
-    "max": "Bis zu {{max}}. Entfernen Sie eins, um ein weiteres hinzuzufügen.",
-    "remove": "{{name}} entfernen"
+    "sponsor": "Sponsor {{n}}",
+    "choose": "{{name}}: keins, Datei wählen",
+    "options": "{{name}}, Optionen",
+    "addSponsor": "Sponsor hinzufügen",
+    "addSponsorLabel": "Sponsor hinzufügen: Datei wählen",
+    "replace": "Ersetzen …",
+    "replaceShort": "Ersetzen",
+    "replaceName": "{{name}} ersetzen",
+    "remove": "Entfernen",
+    "removeName": "{{name}} entfernen",
+    "moveLeft": "Nach links",
+    "moveRight": "Nach rechts",
+    "max": "Bis zu {{max}} Sponsoren. Entfernen Sie einen, um einen weiteren hinzuzufügen.",
+    "tooBig": "Über 1 MB",
+    "notPicture": "Kein PNG oder JPEG",
+    "tooMany": "Bis zu {{max}} Sponsoren"
   },
   "sections": {
     "intro": "Freiwillig. Benennen Sie die Sektionen und ihre Punktrichter und tragen Sie weitere Offizielle ein, um ihnen am Ende der Ergebnisse namentlich zu danken.",
@@ -2075,7 +2080,7 @@
       "lightEndDark": "Beim Einstellen blieb die Helligkeit der Kamera am oberen Ende ihres Bereichs. Kommen Karten noch zu dunkel, drücken Sie die Helligkeitstaste + an der Kamera selbst: tScore kann sie nicht weiter erhöhen."
     },
     "test": {
-      "intro": "Drucken Sie die Testkarte von tScore in Originalgröße und schneiden Sie sie aus, oder lochen Sie eine leere VIC-16-Karte nach dem Muster unten. Legen Sie sie aufrecht auf die Unterlage und lesen Sie sie.",
+      "intro": "Drucken Sie die Testkarte von tScore in Originalgröße und schneiden Sie sie aus, oder lochen Sie eine leere VIC-16-Karte nach dem Muster unten. Legen Sie sie aufrecht auf die Unterlage und lesen Sie sie. Die gedruckte Testkarte hat auch ein Fahreretikett, um zu prüfen, ob diese Kamera Etiketten liest.",
       "save": "Testkarte speichern (PDF) …",
       "saved": "Gespeichert: {{path}}. In Originalgröße (100 %) drucken.",
       "pattern": "Das Muster: ein Loch in jeder Sektion",
@@ -2095,7 +2100,12 @@
       "result": "Ergebnis",
       "right": "Richtig",
       "wrongRow": "Falsch",
-      "none": "–"
+      "none": "–",
+      "labelQrRead": "Der QR-Code des Etiketts wurde gelesen.",
+      "labelQrNot": "Der QR-Code des Etiketts wurde nicht gelesen.",
+      "labelNumberRead": "Die gedruckte Fahrernummer des Etiketts wurde gelesen.",
+      "labelNumberNot": "Die gedruckte Fahrernummer des Etiketts wurde nicht gelesen.",
+      "labelAdvice": "Bei Fahreretiketten muss der Fahrer mit dieser Kamera vielleicht eingetippt werden. Prüfen Sie das Etikett auf Spiegelungen und ob das Bild scharf ist, dann lesen Sie die Testkarte erneut. Eine gelochte Karte ohne Etikett zeigt dies immer."
     },
     "result": {
       "passed": "Diese Kamera hat bestanden. Ihre Einstellungen sind gespeichert und werden jedes Mal angewendet, wenn sie auf diesem Laptop gewählt wird.",
@@ -2151,7 +2161,8 @@
       "line3": "Karte an den Eckmarken ausschneiden.",
       "line4": "Wellt sich das Papier, auf dünnen Karton kleben.",
       "line5": "Auf die Unterlage legen, Kopf oben.",
-      "line6": "Jeder schwarze Punkt steht für ein gelochtes Loch."
+      "line6": "Jeder schwarze Punkt steht für ein gelochtes Loch.",
+      "line7": "Das Etikett oben prüft, ob Fahreretiketten gelesen werden."
     }
   },
   "photo": {

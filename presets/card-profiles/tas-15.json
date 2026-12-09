@@ -2,13 +2,13 @@
   "schema": "tscore.card_profile/1",
   "id": "tas-15",
   "name": "TAS 15 sections",
-  "card": { "width_mm": 58, "height_mm": 197 },
+  "card": { "width_mm": 44.2, "height_mm": 150 },
   "rows": 15,
   "grid": {
     "unit": "column-width",
     "row_pitch": 0.9416,
     "cell_radius": 0.1561,
-    "on_card": { "unit_mm": 9.611, "origin_x_mm": 24.8, "origin_y_mm": 15.28 }
+    "on_card": { "unit_mm": 7.318, "origin_x_mm": 18.88, "origin_y_mm": 11.63 }
   },
   "columns": [
     { "score": 0, "across": -1.977 },

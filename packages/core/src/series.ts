@@ -423,7 +423,7 @@ export function seriesHtml(tally: SeriesTally, opts: SeriesPrintOptions): string
 <html lang="${esc(opts.lang ?? 'en-AU')}"><head><meta charset="utf-8"><title>${esc(opts.name)}</title>
 <style>
   @page { size: A4; margin: 14mm 12mm; }
-  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.5pt; color: #111; margin: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.5pt; color: #111; margin: 0; overflow-wrap: break-word; hyphens: auto; }
   h1 { font-size: 17pt; margin: 0; }
   .sub { color: #444; margin: 2px 0 8px; }
   .note { border: 2px solid #b35c00; color: #6b2e00; padding: 6px 10px; margin: 6px 0 10px; font-weight: 700; }

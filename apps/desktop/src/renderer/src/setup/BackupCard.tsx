@@ -342,7 +342,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
     <Stack gap="md">
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="backup-heading">
         <Stack gap="sm">
-          <Group justify="space-between" wrap="nowrap">
+          <Group justify="space-between">
             <Group gap="sm">
               <Title order={2} size="h3" id="backup-heading">
                 {t('backup.title')}
@@ -452,7 +452,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
 
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="share-heading">
         <Stack gap="xs">
-          <Group justify="space-between" wrap="nowrap">
+          <Group justify="space-between">
             <Title order={2} size="h3" id="share-heading">
               {t('backup.move')}
             </Title>

@@ -6,6 +6,7 @@
  * whatever the payload leaves out (a non-competitive rider's scores) can't appear in any of them.
  */
 import { CREDIT_CSS, creditHtml } from '../credit.js';
+import { textWidthMm } from '../labels/text.js';
 import type { ClassResults, Entry, EntryDay, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
 import type { ResultsGap } from './compute.js';
@@ -466,19 +467,40 @@ export function lapLineLabel(cls: ClassResults, day: number, lap: number, t: Tra
 /** Printable width inside the page margins (A4 portrait, 12 mm each side), in mm. */
 const PAGE_MM = 186;
 
+/** The narrowest column that shows a heading whole: its words at the heading size, plus padding. */
+const headingMm = (...labels: string[]) =>
+  Math.max(...labels.map((l) => textWidthMm(l, HEADING_PT, true))) + HEADING_PAD_MM;
+/** Headings print at 8.5 pt, bold, with 4 px (about 1.1 mm) each side. */
+const HEADING_PT = 8.5;
+const HEADING_PAD_MM = 2.2;
+
+/** The headings of a class table's fixed columns, in the PDF's language. */
+interface Headings {
+  readonly place: string;
+  readonly lap: string;
+  readonly day: string;
+  readonly pen: string;
+  readonly total: string;
+  readonly counts: readonly string[];
+}
+
 /**
  * Column widths for a class table, in mm, and how small its type must be so every section fits
  * across portrait A4. Up to about 15 sections print at the normal size; 30 still fit, smaller.
+ * A column is never narrower than its heading, so a longer word in another language (#310)
+ * takes its room from the section columns rather than running into the next column.
  */
-function tableLayout(sections: number, multiDay: boolean, values: number) {
+function tableLayout(sections: number, multiDay: boolean, values: number, h?: Headings) {
+  const atLeast = (mm: number, ...labels: string[]) =>
+    h ? Math.max(mm, Math.ceil(headingMm(...labels) * 2) / 2) : mm;
   const fixed = {
-    place: 11,
-    lap: multiDay ? 10 : 6,
-    lapTotal: 7.5,
-    day: multiDay ? 8 : 0,
-    pen: 7,
-    total: 9,
-    count: 5,
+    place: atLeast(11, h?.place ?? ''),
+    lap: atLeast(multiDay ? 10 : 6, h?.lap ?? ''),
+    lapTotal: atLeast(7.5, h?.lap ?? ''),
+    day: multiDay ? atLeast(8, h?.day ?? '') : 0,
+    pen: atLeast(7, h?.pen ?? ''),
+    total: atLeast(9, h?.total ?? ''),
+    count: atLeast(5, ...(h?.counts ?? [''])),
   };
   const others =
     fixed.place +
@@ -504,7 +526,14 @@ function classHtml(
 ): string {
   const multiDay = cls.days.length > 1;
   const n = sectionColumns(cls);
-  const w = tableLayout(n, multiDay, values.length);
+  const w = tableLayout(n, multiDay, values.length, {
+    place: t('core.headPlace', 'Place'),
+    lap: t('core.headLap', 'Lap'),
+    day: t('core.headDay', 'Day'),
+    pen: t('core.headPen', 'Pen.'),
+    total: t('core.headTotal', 'Total'),
+    counts: values.map((v) => t('core.headCount', '{{value}}s', { value: v })),
+  });
   const places = placeLabels(cls.entries, t);
   const top = Math.max(...values);
   const blank = (c: string) => `<td class="${c}"></td>`;
@@ -641,7 +670,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
 <html lang="${esc(opts.lang ?? 'en-AU')}"><head><meta charset="utf-8"><title>${esc(t('core.pageTitle', '{{event}} results', { event: ev.name }))}</title>
 <style>
   @page { size: A4; margin: 14mm 12mm; }
-  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.5pt; color: #111; margin: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.5pt; color: #111; margin: 0; overflow-wrap: break-word; hyphens: auto; }
   h1 { font-size: 17pt; margin: 0; }
   .sub { color: #444; margin: 2px 0 8px; }
   .provisional { border: 2px solid #b35c00; color: #6b2e00; padding: 6px 10px; margin: 6px 0 10px; font-weight: 700; }

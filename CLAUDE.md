@@ -126,8 +126,9 @@ line short; merge lines that say the same thing.
   `npx playwright test e2e/visual.spec.ts --update-snapshots` on Windows. (#340)
 - **Refresh the tour's pictures before every release that changes a screen.** Run
   `npm run screenshots`, check each picture in `docs/media/`, and merge them with
-  `docs/media/tour-checked.json` before the release PR; don't guess whether the tour's screens
-  changed. (#350; `scripts/tour-check.mjs` in the release PR's required check)
+  `docs/media/tour-checked.json` before the release PR, after the last screen change; don't
+  guess whether the tour's screens changed. (#350; `scripts/tour-check.mjs` in the release PR's
+  required check)
 - **PR titles:** after `feat:` / `fix:` the description starts lower-case, or the PR-title check
   fails. (`pr-title.yml`)
 - **Tests run on Windows and macOS.** e2e assertions never mention a platform's words (e.g.

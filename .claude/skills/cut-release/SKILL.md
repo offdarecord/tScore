@@ -70,7 +70,9 @@ git -C <repo> diff --stat <previous-tag>..origin/main -- schemas/ packages/core/
   changed, and merge a `docs:` pull request with the changed pictures and
   `docs/media/tour-checked.json` (written on every successful run) **before** the release PR.
   The release PR's **Lint, types, tests** check runs `node scripts/tour-check.mjs` and fails
-  until that's done. The script fails rather than save a picture showing anything from this
+  until that's done. The pictures must be newer than the last screen change: if a screen PR
+  merges after them, take them again. Run `node scripts/tour-check.mjs` on `main` to see
+  which commits still need it. The script fails rather than save a picture showing anything from this
   computer.
 
 ## 5. Rewrite the notes for volunteers

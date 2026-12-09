@@ -333,23 +333,28 @@
   },
   "logos": {
     "title": "Logotipos",
-    "help": "En el PDF de resultados y en la pantalla grande. PNG o JPEG, hasta 1 MB cada uno.",
+    "help": "En el PDF de resultados y en la pantalla grande. Haz clic en una casilla para elegir un PNG o JPEG (hasta 1 MB), o arrastra uno encima.",
     "club": "Logotipo del club",
-    "clubRemembered": "El escudo del club organizador. Se recuerda en este portátil: las próximas pruebas de {{club}} lo llevarán automáticamente.",
-    "clubNoName": "El escudo del club organizador. Rellena Club en Prueba y se recordará para las próximas pruebas del club.",
-    "clubName": "logotipo del club",
-    "changeClub": "Cambiar el logotipo del club…",
-    "chooseClub": "Elegir el logotipo del club…",
+    "clubRemembered": "Se recuerda en este portátil: las próximas pruebas de {{club}} lo llevarán automáticamente.",
+    "clubNoName": "Rellena Club en Prueba y el logotipo del club se recordará para las próximas pruebas del club.",
+    "clubBadge": "↻ para {{club}}",
     "event": "Logotipo de la prueba",
-    "none": "Ninguno.",
-    "eventName": "logotipo de la prueba",
-    "change": "Cambiar el logotipo de la prueba…",
-    "choose": "Elegir el logotipo de la prueba…",
-    "sponsors": "Logotipos de patrocinadores",
-    "sponsorName": "logotipo de patrocinador {{n}}",
-    "addSponsor": "Añadir logotipo de patrocinador…",
-    "max": "Hasta {{max}}. Quita uno para añadir otro.",
-    "remove": "Quitar {{name}}"
+    "sponsor": "Patrocinador {{n}}",
+    "choose": "{{name}}: ninguno, elige un archivo",
+    "options": "{{name}}, opciones",
+    "addSponsor": "Añadir patrocinador",
+    "addSponsorLabel": "Añadir patrocinador: elige un archivo",
+    "replace": "Reemplazar…",
+    "replaceShort": "Reemplazar",
+    "replaceName": "Reemplazar {{name}}",
+    "remove": "Quitar",
+    "removeName": "Quitar {{name}}",
+    "moveLeft": "Mover a la izquierda",
+    "moveRight": "Mover a la derecha",
+    "max": "Hasta {{max}} patrocinadores. Quita uno para añadir otro.",
+    "tooBig": "Más de 1 MB",
+    "notPicture": "No es un PNG ni un JPEG",
+    "tooMany": "Hasta {{max}} patrocinadores"
   },
   "sections": {
     "intro": "Opcional. Pon nombre a las zonas y a quién las controló, y añade otros oficiales, para darles las gracias por su nombre al final de los resultados.",
@@ -2136,7 +2141,7 @@
       "lightEndDark": "El ajuste dejó el brillo de la cámara en el máximo de su rango. Si las tarjetas siguen saliendo demasiado oscuras, pulsa el botón de brillo + de la propia cámara: tScore no puede subirlo más."
     },
     "test": {
-      "intro": "Imprime la tarjeta de prueba de tScore a tamaño real y recórtala, o perfora una tarjeta VIC 16 en blanco con el patrón de abajo. Ponla derecha sobre el tapete y léela.",
+      "intro": "Imprime la tarjeta de prueba de tScore a tamaño real y recórtala, o perfora una tarjeta VIC 16 en blanco con el patrón de abajo. Ponla derecha sobre el tapete y léela. La tarjeta de prueba impresa también lleva una etiqueta de piloto, para comprobar que esta cámara lee las etiquetas.",
       "save": "Guardar la tarjeta de prueba (PDF)…",
       "saved": "Guardada: {{path}}. Imprímela a tamaño real (100 %).",
       "pattern": "El patrón: un agujero en cada zona",
@@ -2156,7 +2161,12 @@
       "result": "Resultado",
       "right": "Bien",
       "wrongRow": "Mal",
-      "none": "–"
+      "none": "–",
+      "labelQrRead": "El código QR de la etiqueta se leyó.",
+      "labelQrNot": "El código QR de la etiqueta no se leyó.",
+      "labelNumberRead": "El número de piloto impreso en la etiqueta se leyó.",
+      "labelNumberNot": "El número de piloto impreso en la etiqueta no se leyó.",
+      "labelAdvice": "Con esta cámara puede que haya que escribir el piloto de las etiquetas. Comprueba que no haya reflejos en la etiqueta y que la imagen esté nítida, y vuelve a leer la tarjeta de prueba. Una tarjeta perforada sin etiqueta siempre muestra esto."
     },
     "result": {
       "passed": "Esta cámara ha pasado. Sus ajustes se guardan y se aplican cada vez que se elige en este portátil.",
@@ -2212,7 +2222,8 @@
       "line3": "Recorta la tarjeta por las marcas de las esquinas.",
       "line4": "Si el papel se curva, pégalo a una cartulina fina.",
       "line5": "Ponla sobre el tapete, con la cabecera arriba.",
-      "line6": "Cada punto negro representa un agujero perforado."
+      "line6": "Cada punto negro representa un agujero perforado.",
+      "line7": "La etiqueta de arriba comprueba que se leen las etiquetas de los pilotos."
     }
   },
   "photo": {

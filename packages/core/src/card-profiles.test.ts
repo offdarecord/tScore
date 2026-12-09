@@ -110,6 +110,9 @@ describe('card profiles', () => {
     ]);
     const tas = cardProfile('tas-15') as CardProfile;
     expect(tas).toMatchObject({ rows: 15, locator: 'black-column', marking_style: 'punch' });
+    // The real card is 150 mm long; its grid is measured in millimetres on that card.
+    expect(tas.card.height_mm).toBe(150);
+    expect(tas.grid.on_card?.unit_mm).toBeCloseTo(7.32, 2);
     // Its blank card is shipped beside it, a PNG the shape of the card.
     const png = readFileSync(join(dir, tas.blank_image as string));
     expect([...png.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG');

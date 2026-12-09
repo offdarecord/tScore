@@ -40,11 +40,16 @@ export {
   matCast,
   type PassMarks,
   type TestCardStep,
+  type TestLabel,
+  type TestLabelLook,
   type TestRow,
 } from './camera-setup.js';
 export {
   drawTestCard,
+  TEST_CARD_EVENT,
+  TEST_CARD_LABEL,
   TEST_CARD_PATTERN,
+  TEST_CARD_RIDER,
   testCardSvg,
   type DrawnTestCard,
   type TestCardWords,

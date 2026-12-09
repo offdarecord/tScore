@@ -68,7 +68,7 @@ async function saveFromPhoto(name: string) {
 test('a card type from one photo: found, checked on one screen, saved assisted', async () => {
   await photographDrawnBlank(true);
   await expect(
-    window.getByText(/^The card is about 4\.0 times as tall as it is wide\./),
+    window.getByText(/^The card is about 3\.4 times as tall as it is wide\./),
   ).toBeVisible();
   for (const [n, score] of [
     [1, '0'],

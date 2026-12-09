@@ -354,6 +354,9 @@ export interface ProposedThresholds {
  */
 const WRONG_COST = 10;
 
+/** How many hundredths either side of a proposed mark must read as well as it does. */
+const STEADY_MARKS = 2;
+
 /**
  * Propose the thresholds that read the taught cards best: as many rows read right as possible,
  * each row read wrong counting against that as {@link WRONG_COST} rows, with the mark threshold in the middle of the
@@ -375,17 +378,26 @@ export function proposeThresholds(
   for (let m = 8; m <= 92; m++) marks.push(m / 100);
   const checks = marks.map(score);
   const value = (c: TeachCheck) => c.right - WRONG_COST * c.wrong;
-  const better = (a: TeachCheck, b: TeachCheck) =>
-    value(a) !== value(b) ? value(a) > value(b) : a.wrong < b.wrong;
-  let best = checks[0] as TeachCheck;
-  for (const c of checks) if (better(c, best)) best = c;
-  // The longest run of marks that read as well as the best: choose its middle.
+  // A mark is only as good as its neighbours: one that reads best alone, at the edge of a cliff,
+  // is one where a slightly fainter hole or dirtier blank reads differently. A mistyped answer
+  // once made such a lone mark the best, and sent a third of the rows to a person (#363).
+  const steady = checks.map((_, i) => {
+    let worst = Infinity;
+    const to = Math.min(checks.length - 1, i + STEADY_MARKS);
+    for (let j = Math.max(0, i - STEADY_MARKS); j <= to; j++) {
+      worst = Math.min(worst, value(checks[j] as TeachCheck));
+    }
+    return worst;
+  });
+  const bestValue = Math.max(...steady);
+  const best = checks[steady.indexOf(bestValue)] as TeachCheck;
+  // The longest run of marks that read as steadily as the best: choose its middle.
   let runStart = -1;
-  let longest = { from: 0, to: 0 };
-  checks.forEach((c, i) => {
-    const same = c.wrong === best.wrong && c.right === best.right;
+  let longest = { from: 0, to: -1 };
+  steady.forEach((v, i) => {
+    const same = v === bestValue;
     if (same && runStart < 0) runStart = i;
-    if (runStart >= 0 && (!same || i === checks.length - 1)) {
+    if (runStart >= 0 && (!same || i === steady.length - 1)) {
       const to = same ? i : i - 1;
       if (to - runStart > longest.to - longest.from) longest = { from: runStart, to };
       runStart = -1;

@@ -103,6 +103,8 @@ const api: TscoreApi = {
   logos: call(IPC.logos),
   chooseLogo: call(IPC.chooseLogo),
   removeLogo: call(IPC.removeLogo),
+  dropLogo: call(IPC.dropLogo),
+  moveLogo: call(IPC.moveLogo),
   showLiveScores: call(IPC.showLiveScores),
   closeLiveScores: call(IPC.closeLiveScores),
   liveWindowState: call(IPC.liveWindowState),

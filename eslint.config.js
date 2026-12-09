@@ -87,5 +87,31 @@ export default tseslint.config(
       ],
     },
   },
+  // Reuse before you build (CLAUDE.md → Lessons, #340): Mantine components and theme tokens,
+  // never a hand-made button or a one-off colour. A justified exception says why on its line.
+  {
+    files: ['apps/desktop/src/renderer/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXOpeningElement[name.name='button']",
+          message:
+            "Use Mantine's Button, ActionIcon or UnstyledButton (or BackButton / StepButtons / ComingSoonButton), not a raw <button>. See CLAUDE.md → Reuse before you build.",
+        },
+        {
+          selector: "JSXAttribute[name.name='style'] Literal[value=/#[0-9a-fA-F]{3}/]",
+          message:
+            "No hex colours in style: use a Mantine colour prop or a CSS variable from theme.ts (e.g. 'var(--mantine-color-red-7)').",
+        },
+      ],
+    },
+  },
+  // A drawing of the printed scorecard: its colours are the paper's and ink's, not the theme's.
+  {
+    files: ['apps/desktop/src/renderer/src/cards/CardPreview.tsx'],
+    rules: { 'no-restricted-syntax': 'off' },
+  },
   prettier,
 );

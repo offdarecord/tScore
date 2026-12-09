@@ -34,7 +34,7 @@
       "date": "2026-12-08"
     }
   },
-  "trust": "assisted",
+  "trust": "trusted",
   "credit": { "state": "Tasmania" },
   "blank_image": "tas-15.blank.png"
 }

@@ -52,7 +52,7 @@ function blankCorners() {
 }
 
 const status = () => window.getByRole('status').filter({ hasText: /./ }).first();
-const next = () => window.getByRole('button', { name: 'Next', exact: true });
+const next = () => window.getByRole('button', { name: 'Next step', exact: true });
 
 /** Steps 1 to 3: open the wizard, mark the drawn blank card, and describe it. */
 async function toColumns(check = false) {
@@ -210,13 +210,13 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await accessible('How it reads');
 
   // A row the club says holds something else isn't read right, and is shown for checking.
-  await window.getByRole('button', { name: 'Back' }).click();
+  await window.getByRole('button', { name: 'Previous step', exact: true }).click();
   await chip(1).click();
   await first.selectOption(read === '5' ? '0' : '5');
   await next().click();
   await expect(window.getByText(/^47 of 48 rows on 3 cards read right/)).toBeVisible();
   await expect(window.getByRole('row', { name: /^1 / }).first()).toContainText(/Wrong|To a person/);
-  await window.getByRole('button', { name: 'Back' }).click();
+  await window.getByRole('button', { name: 'Previous step', exact: true }).click();
   await first.selectOption(read);
   await next().click();
   await expect(window.getByText(/^48 of 48 rows/)).toBeVisible();
@@ -311,7 +311,8 @@ test('columns half a cell off are caught before saving, and Back to Columns puts
   for (let n = 1; n <= 3; n++) await addCard(n);
 
   // Now the columns go half a cell (2.5 mm) to the right, as on the card in #180.
-  for (let i = 0; i < 3; i++) await window.getByRole('button', { name: 'Back' }).click();
+  for (let i = 0; i < 3; i++)
+    await window.getByRole('button', { name: 'Previous step', exact: true }).click();
   await expect(window.getByRole('heading', { name: 'Step 4 of 9: Columns' })).toBeVisible();
   for (let n = 1; n <= 5; n++) await across(n).fill(String((placed[n - 1] ?? 0) + 2.5));
   for (let i = 0; i < 3; i++) await next().click();

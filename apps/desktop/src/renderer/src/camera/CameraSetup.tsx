@@ -33,6 +33,7 @@ import {
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '../BackButton';
+import { StepButtons } from '../StepButtons';
 import { ErrorAlert } from '../ErrorAlert';
 import type { AppError } from '../../../shared/ipc';
 import { CameraDelivered, CameraRotate, CameraView, grabCamera, useCamera } from './camera';
@@ -853,29 +854,19 @@ export function CameraSetup({
                 {t(`cameraSetup.result.${result}`)}
               </Alert>
             )}
-            <Group>
-              <Button
-                variant="default"
-                onClick={() => setActive((a) => Math.max(0, a - 1))}
-                disabled={active === 0 || busy}
-              >
-                {t('cameraSetup.previous')}
-              </Button>
-              {active < STEPS.length - 1 ? (
-                <Button onClick={() => setActive((a) => a + 1)} disabled={busy}>
-                  {t('cameraSetup.next')}
-                </Button>
-              ) : (
-                <Button onClick={onBack} disabled={busy}>
-                  {t('cameraSetup.done')}
-                </Button>
-              )}
+            <StepButtons
+              onPrevious={() => setActive((a) => Math.max(0, a - 1))}
+              previousDisabled={active === 0 || busy}
+              onNext={active < STEPS.length - 1 ? () => setActive((a) => a + 1) : onBack}
+              nextDisabled={busy}
+              {...(active === STEPS.length - 1 && { nextLabel: t('cameraSetup.done') })}
+            >
               {result === 'unfinished' && (
                 <Button variant="subtle" onClick={onBack}>
                   {t('cameraSetup.back')}
                 </Button>
               )}
-            </Group>
+            </StepButtons>
           </Stack>
         </Group>
       )}

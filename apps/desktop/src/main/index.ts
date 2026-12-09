@@ -29,11 +29,13 @@ import { manageHandlers } from './manage';
 import { saveSampleRiderList } from './rider-list-sample';
 import { checkForUpdates, restartToUpdate, startUpdates, updateStatus } from './updates';
 import { closeWelcome, stopTestTrialReminder, welcomeState } from './welcome';
+import { prepareHiddenWindows, showWindow, testWindowOptions } from './test-windows';
 
 // Automated tests run the app with its own data folder, so they never touch (or get blocked by)
 // a real copy of tScore open on the same machine. Must happen before anything uses userData.
 const testUserData = process.env['TSCORE_TEST_USER_DATA'];
 if (testUserData && !app.isPackaged) app.setPath('userData', testUserData);
+prepareHiddenWindows();
 
 const logging = startLogging();
 if (logging.problem) {
@@ -393,27 +395,29 @@ function registerIpc(): void {
 let desk: BrowserWindow | null = null;
 
 function createWindow(): void {
-  const win = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 1024,
-    minHeight: 700,
-    show: false,
-    title: 'tScore',
-    // An installed copy takes its icon from tScore.exe; this covers running from source.
-    ...(!app.isPackaged && { icon: join(__dirname, '../../build/icon.ico') }),
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      webSecurity: true,
-    },
-  });
+  const win = new BrowserWindow(
+    testWindowOptions({
+      width: 1280,
+      height: 800,
+      minWidth: 1024,
+      minHeight: 700,
+      show: false,
+      title: 'tScore',
+      // An installed copy takes its icon from tScore.exe; this covers running from source.
+      ...(!app.isPackaged && { icon: join(__dirname, '../../build/icon.ico') }),
+      autoHideMenuBar: true,
+      webPreferences: {
+        preload: join(__dirname, '../preload/index.js'),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        webSecurity: true,
+      },
+    }),
+  );
 
   desk = win;
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => showWindow(win));
   // The big screen goes when the desk does, so closing the desk still quits tScore.
   // Unsaved changes: the desk asks Save / Don't save / Keep editing, then closes (or not).
   win.on('close', (event) => {

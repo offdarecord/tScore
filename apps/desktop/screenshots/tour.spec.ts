@@ -85,6 +85,11 @@ test('screens for the README and the feature tour', async () => {
   }
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  // Creating the event leaves the page scrolled where its button was: show the classes table.
+  await window.getByRole('heading', { name: 'Classes', exact: true }).evaluate((h) => {
+    h.style.scrollMarginTop = '96px'; // below the app's top bar
+    h.scrollIntoView({ block: 'start' });
+  });
   await shot('event-setup');
 
   const csv = join(run.userData, 'riders.csv');
@@ -141,7 +146,7 @@ test('screens for the README and the feature tour', async () => {
   await expect(window.getByRole('heading', { name: 'Pre-event check' }).first()).toBeVisible();
   await shot('pre-event-check');
 
-  await nav().getByRole('button', { name: '← All events' }).click();
+  await nav().getByRole('button', { name: 'All events', exact: true }).click();
   await expect(window.getByRole('heading', { name: 'Recent events' })).toBeVisible();
   await shot('home');
 });

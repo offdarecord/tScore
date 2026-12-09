@@ -1,6 +1,6 @@
 ---
 name: security-sweep
-description: Before every tScore release, fix as many open security alerts as possible without asking — Dependabot vulnerability and malware alerts, npm audit, and CodeQL code scanning — then log whatever can't be fixed yet so the next release tries again. Run by /cut-release as its first step, or on its own when a maintainer says "security sweep", "fix the security alerts" or runs /security-sweep.
+description: Before every tScore release, fix as many open security alerts as possible without asking — Dependabot vulnerability and malware alerts, npm audit, and CodeQL code scanning — then log whatever can't be fixed yet so the next release tries again. Blocks a release only when it would bring in a problem that can't be fixed. Run by /cut-release as its first step, or on its own when a maintainer says "security sweep", "fix the security alerts" or runs /security-sweep.
 disable-model-invocation: true
 ---
 
@@ -16,6 +16,31 @@ step below says so. Everything still goes through a pull request; never push to 
 
 Use the **Bash** tool for `gh ... --jq` commands (PowerShell 5.1 mangles their quoting).
 Background: [docs/maintainers/security-checks.md](../../../docs/maintainers/security-checks.md).
+
+## The rule: fix, warn, or block
+
+For every alert, of every kind (malware, library advisory, code scanning):
+
+1. **Can it be fixed?** Fix it (steps 2–5). Always try first.
+2. **Can't be fixed, and the previous release already had it?** Warn and log it (step 6), but
+   **don't block**: holding this release back doesn't make users any safer than the version
+   they already have.
+3. **Can't be fixed, and this release brings it in?** **Block the release**: stop and tell the
+   maintainer which change brought it in. Usually the fix is to revert or rework that change.
+
+"The previous release had it" means it is in the latest release tag:
+
+```sh
+PREV=$(git describe --tags --abbrev=0 --match 'v*' origin/main)
+# Library: the versions of <package> that release locked (malware and advisories)
+git show "$PREV:package-lock.json" | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8')).packages;for(const[k,v]of Object.entries(l))if(k.endsWith('node_modules/'+process.argv[1]))console.log(k,v.version)" <package>
+# Code scanning: is the flagged code already in that release?
+git show "$PREV:<path>" | grep -nF '<the flagged line>'
+```
+
+A library counts as already shipped only if a version the alert covers was locked at `$PREV`. A
+code scanning alert counts as already shipped if the same flagged code is in `$PREV`, even if
+its line number moved.
 
 ## 1. Gather
 
@@ -42,10 +67,10 @@ If GitHub's "Malware" view returns an error, malware alerts may be switched off:
 maintainer to turn them on (Settings → Advanced Security → Dependabot → **Malware alerts**) and
 carry on with the rest.
 
-## 2. Malware: a release blocker
+## 2. Malware
 
-A malware alert means a package in the lockfile is known to be malicious. **Never release with
-one open, and never add it to the exceptions log.**
+A malware alert means a package in the lockfile is known to be malicious. Fix it first, before
+anything else.
 
 1. Find how it arrives: `npm ls <package> --all`.
 2. Remove it: drop or replace the direct dependency, or, if it's transitive, update the parent
@@ -58,6 +83,9 @@ one open, and never add it to the exceptions log.**
    release app key, signing settings). You don't rotate secrets yourself.
 4. Dismiss a malware alert only if it is shown to be wrong (`inaccurate`), with the evidence in
    the comment, and tell the maintainer.
+5. If it can't be removed, apply **the rule** above: block if this release brings it in; if the
+   previous release already had it, warn the maintainer prominently (first line of the report)
+   and log it (step 6).
 
 ## 3. Merge Dependabot's security pull requests
 
@@ -99,8 +127,9 @@ For each open CodeQL alert, read the rule's help (`gh api repos/$R/code-scanning
   with a reason and a comment saying why:
   `gh api -X PATCH repos/$R/code-scanning/alerts/<N> -f state=dismissed -f dismissed_reason="false positive" -f dismissed_comment="…"`
   (`"won't fix"` or `"used in tests"` where those fit better.)
-- **Real but too big to fix now:** leave it open (that's its log: the alert itself) and list it
-  in the report. **Never describe an unfixed weakness in tScore's own code in a public issue,
+- **Real but too big to fix now:** apply **the rule** above. If the previous release already had
+  it, leave it open (that's its log: the alert itself) and list it in the report as a warning.
+  If this release brings it in, block. **Never describe an unfixed weakness in tScore's own code in a public issue,
   commit message or the exceptions file** ([SECURITY.md](../../../SECURITY.md)); the Security tab is
   visible only to maintainers.
 
@@ -108,11 +137,14 @@ For each open CodeQL alert, read the rule's help (`gh api repos/$R/code-scanning
 
 Whatever is still open after steps 2–5 gets another try at the next release:
 
-- **High or critical library advisories** (they fail CI): add or renew an entry in
-  `.github/audit-exceptions.json`: the GHSA id, why it can't reach users or why it can't be
-  fixed yet, and `until` no later than the next release is likely (at most three months). A
-  renewed entry says what was tried this time. Never log one that can reach users: that one
-  blocks the release; stop and tell the maintainer.
+Only alerts the previous release already had are logged; new ones that can't be fixed block the
+release (**the rule** above).
+
+- **High or critical library advisories and malware** (`npm audit` reports both, and they fail
+  CI): add or renew an entry in `.github/audit-exceptions.json`: the GHSA id, why it can't be
+  fixed yet, whether it can reach users, "already in vX.Y.Z", and `until` no later than the next
+  release is likely (at most three months). A renewed entry says what was tried this time. One
+  that can reach users is also a warning in the report.
 - **Moderate and low library advisories:** the open Dependabot alert is the log; list them in
   the report.
 - Remove exceptions whose advisory is fixed (`npm run check:audit` shows which are still used).
@@ -132,5 +164,8 @@ revert that one fix and log the alert instead.
 
 End with a short table for the maintainer: malware (count, and any secrets to rotate), library
 alerts fixed / logged, code scanning fixed / dismissed / deferred, and the pull request link.
+Put **warnings first**: anything unfixed that users already have (malware, or an advisory that
+can reach users), so the maintainer can decide whether to tell clubs. Then say plainly whether
+anything **blocks** the release, and which change brought it in.
 `/cut-release` puts one plain line in the release notes when this sweep fixed something
 ("Updated libraries with known security problems.").

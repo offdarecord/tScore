@@ -34,8 +34,10 @@ Stop and tell the maintainer if CI on `main` is failing.
 Run [`/security-sweep`](../security-sweep/SKILL.md) now, before looking at the release PR: it
 fixes what it can in Dependabot, malware and code scanning alerts, merges its own pull request
 once CI is green, and logs the rest for the next release. Its merge regenerates the release PR,
-so it has to come first. **An open malware alert, or a library advisory that can reach users,
-stops the release:** report it and don't go on.
+so it has to come first. **It blocks the release only if this release brings in a problem
+(malware, a library advisory or a code scanning alert) that can't be fixed:** report it and
+don't go on. Problems the previous release already had are warnings: show them to the
+maintainer at step 7, with the version and notes.
 
 ## 2. Find the release PR
 

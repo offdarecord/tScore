@@ -30,6 +30,10 @@ import {
   sectionList,
   SettleWatch,
   StatusHold,
+  said,
+  sayWords,
+  SAY_NOTHING,
+  type Said,
   CutOffRun,
   CUT_OFF_LOG_FRAMES,
   saysNotFound,
@@ -162,7 +166,7 @@ describe('the scan desk', () => {
       verdict(r, { number: 12, day: 1, lap: 1, from: 'label' }, [rider], [card(1)], REGIONAL),
     ).toMatchObject({
       kind: 'problem',
-      message: expect.stringContaining('already saved'),
+      said: { key: 'scan.alreadyIn', values: { number: 12, lap: 1 } },
     });
     expect(
       verdict(r, { number: 99, day: 1, lap: 1, from: 'typed' }, [rider], [], REGIONAL).kind,
@@ -412,7 +416,7 @@ describe('a card the desk couldn’t read, in the review queue (#207)', () => {
       kind: 'review',
       confirm: true,
     });
-    expect(identityProblem(id, [rider], [card(1)])).toContain('already saved');
+    expect(identityProblem(id, [rider], [card(1)])?.key).toBe('scan.alreadyIn');
   });
 
   it('refuses a rider not listed or a lap not ridden', () => {
@@ -502,33 +506,61 @@ describe('combining a still card’s frames row by row (#209)', () => {
 });
 
 describe('StatusHold (#233)', () => {
+  const place = said('scan.place');
+  const still = said('scan.settling');
   it('keeps the message shown until a new one has held for a few frames', () => {
     const hold = new StatusHold();
-    expect(hold.say('Place a card on the mat.')).toBe('Place a card on the mat.');
-    for (let i = 1; i < HOLD_FRAMES; i++) {
-      expect(hold.hold('Hold it still')).toBe('Place a card on the mat.');
-    }
-    expect(hold.hold('Hold it still')).toBe('Hold it still');
+    expect(hold.say(place)).toBe(place);
+    for (let i = 1; i < HOLD_FRAMES; i++) expect(hold.hold(still)).toBe(place);
+    expect(hold.hold(still)).toBe(still);
   });
 
   it('starts over when the frames keep changing their minds', () => {
     const hold = new StatusHold();
-    hold.say('Place');
+    hold.say(place);
     const seen = new Set<string>();
-    for (let i = 0; i < 20; i++)
-      seen.add(hold.hold(['Cut off', 'Tilted', 'Place'][i % 3] as string));
-    expect([...seen]).toEqual(['Place']);
+    const frames = [said('scan.cutOff'), said('scan.tilted'), place];
+    for (let i = 0; i < 20; i++) seen.add(hold.hold(frames[i % 3] as Said).key);
+    expect([...seen]).toEqual(['scan.place']);
   });
 
   it('says what happens at once', () => {
     const hold = new StatusHold();
-    hold.say('Reading…');
-    expect(hold.say('Lift the card off.')).toBe('Lift the card off.');
-    expect(hold.hold('Lift the card off.')).toBe('Lift the card off.');
+    hold.say(said('scan.reading'));
+    const lift = said('scan.lift');
+    expect(hold.say(lift)).toBe(lift);
+    expect(hold.hold(said('scan.lift'))).toBe(lift);
   });
 
   it('shows the first message straight away', () => {
-    expect(new StatusHold().hold('Place')).toBe('Place');
+    expect(new StatusHold().hold(place)).toBe(place);
+  });
+
+  it('counts the same key with other values as a new message', () => {
+    const hold = new StatusHold();
+    hold.say(said('scan.alreadyIn', { number: 1, lap: 1 }));
+    let shown = hold.hold(said('scan.alreadyIn', { number: 2, lap: 1 }));
+    for (let i = 1; i < HOLD_FRAMES; i++)
+      shown = hold.hold(said('scan.alreadyIn', { number: 2, lap: 1 }));
+    expect(shown.values).toEqual({ number: 2, lap: 1 });
+  });
+});
+
+describe('the desk says a message key, put into words when shown (#310)', () => {
+  const t = (key: string, values: Record<string, string | number>) =>
+    `${key} ${JSON.stringify(values)}`;
+
+  it('passes the values, and a list of sections in words', () => {
+    expect(sayWords(said('scan.alreadyIn', { number: 7, lap: 2 }), t)).toBe(
+      'scan.alreadyIn {"number":7,"lap":2}',
+    );
+    expect(sayWords(said('scan.missedAsk', { count: 2, sections: [3, 5] }), t)).toBe(
+      'scan.missedAsk {"count":2,"sections":"3 and 5"}',
+    );
+  });
+
+  it('says nothing for nothing', () => {
+    expect(sayWords(SAY_NOTHING, t)).toBe('');
   });
 });
 
@@ -613,26 +645,25 @@ describe('scoring missed sections as 5 (#291)', () => {
 });
 
 describe('the Manual entry hint follows the message shown (#328)', () => {
-  const words = (k: string) => `said ${k}`;
   it('never flickers while frames flip between no card and card cut off', () => {
     const hold = new StatusHold();
-    hold.say(words('scan.place'));
+    hold.say(said('scan.place'));
     const shown: boolean[] = [];
     for (let i = 0; i < 40; i++) {
-      const text = hold.hold(words(i % 2 ? 'scan.cutOff' : 'scan.place'));
-      shown.push(saysNotFound(text, words));
+      const message = hold.hold(said(i % 2 ? 'scan.cutOff' : 'scan.place'));
+      shown.push(saysNotFound(message));
     }
     expect(shown.every((s) => !s)).toBe(true);
   });
 
   it('shows once "cut off" has held, with the message', () => {
     const hold = new StatusHold();
-    hold.say(words('scan.place'));
-    let text = '';
-    for (let i = 0; i < HOLD_FRAMES; i++) text = hold.hold(words('scan.cutOff'));
-    expect(text).toBe(words('scan.cutOff'));
-    expect(saysNotFound(text, words)).toBe(true);
-    expect(saysNotFound(words('scan.place'), words)).toBe(false);
+    hold.say(said('scan.place'));
+    let message = said('scan.place');
+    for (let i = 0; i < HOLD_FRAMES; i++) message = hold.hold(said('scan.cutOff'));
+    expect(message.key).toBe('scan.cutOff');
+    expect(saysNotFound(message)).toBe(true);
+    expect(saysNotFound(said('scan.place'))).toBe(false);
   });
 });
 
@@ -684,7 +715,7 @@ describe('a rider suggested from the printed number (#299)', () => {
       confirm: true,
       probable: [],
     });
-    const problem = { kind: 'problem', message: 'x' } as const;
+    const problem = { kind: 'problem', said: said('scan.dns', { number: 1 }) } as const;
     expect(confirmed(problem)).toBe(problem);
   });
 });

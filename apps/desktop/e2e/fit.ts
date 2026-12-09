@@ -32,6 +32,14 @@ export function wording(lang: string, key: string, values: Record<string, string
 /** A string as a literal in a regular expression. */
 export const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** A message's words without its markup tags (<0>…</0>, <strong>), which a screen doesn't show. */
+function withoutTags(text: string): string {
+  return text
+    .split('<')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join('');
+}
+
 const patternCache = new Map<string, [string, string][]>();
 /** Each message as a pattern matching what a screen shows for it (data in place of placeholders). */
 function patterns(lang: string): [string, string][] {
@@ -39,7 +47,7 @@ function patterns(lang: string): [string, string][] {
   if (cached) return cached;
   const made = [...flatMessages(lang)]
     .map(([key, text]): [string, string] => {
-      const plain = text.replace(/<[^>]+>/g, '').trim();
+      const plain = withoutTags(text).trim();
       const source = plain
         .split(/\{\{\w+\}\}/)
         .map(escape)

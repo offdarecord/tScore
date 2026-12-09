@@ -42,12 +42,26 @@ backups, and that the event isn't in a folder that syncs to the cloud.
 
 ## On the day
 
+### Scan desk
+
+Put each card on the black mat under a webcam. tScore finds the rider from the label's QR code
+and reads the punched holes. Check the reading against the card and press Enter to save it.
+
+![Scan desk: a punched card on the black mat, read as rider 3, Casey Hill, lap 2, with the ten section scores and a drawing of the card to check against it](media/scan-desk.png)
+
 ### Manual entry
 
 Type a card in with the keyboard alone: number, Enter, the scores as one string of digits,
 Enter. The card drawing fills in as you type, to hold against the card in your hand.
 
 ![Manual entry: rider 3 with five scores typed and a drawing of the card filling in beside it](media/manual-entry.png)
+
+### Review queue
+
+A card the reader isn't sure of goes here with its photo, the doubtful section ringed. Pick the
+score and save, or discard it and scan it again.
+
+![Review queue: rider 11's card photo with section 3 ringed because it has more than one hole, and buttons to pick that section's score](media/review-queue.png)
 
 ### Progress
 

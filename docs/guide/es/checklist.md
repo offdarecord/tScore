@@ -22,7 +22,7 @@ Imprime esta página (**Imprimir** arriba en el panel de ayuda) y llévala a la 
 ## Al llegar <a id="on-arrival"></a>
 
 - [ ] Encendido, y la fecha y hora del portátil son correctas
-- [ ] Memoria USB conectada; **Guardado y copias de seguridad** muestra la segunda copia
+- [ ] Memoria USB conectada; **Copias de esta prueba** muestra la memoria en **Fuera de este portátil**
 - [ ] **Revisión previa** hecha: nada pendiente de arreglar
 - [ ] Inscripciones tardías añadidas en **Pilotos**, y sus etiquetas impresas
 

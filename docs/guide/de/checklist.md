@@ -21,7 +21,7 @@ Drucken Sie diese Seite (**Drucken** oben im Hilfebereich) und nehmen Sie sie mi
 ## Bei der Ankunft <a id="on-arrival"></a>
 
 - [ ] Eingeschaltet, und Datum und Uhrzeit des Laptops stimmen
-- [ ] USB-Stick eingesteckt; **Speichern und Sicherung** zeigt die zweite Kopie
+- [ ] USB-Stick eingesteckt; **Kopien dieser Veranstaltung** zeigt den Stick unter **Außerhalb dieses Laptops**
 - [ ] **Vorab-Prüfung** gemacht: nichts mehr zu beheben
 - [ ] Nachnennungen unter **Fahrer** hinzugefügt und ihre Etiketten gedruckt
 

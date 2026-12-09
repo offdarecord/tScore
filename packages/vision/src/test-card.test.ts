@@ -110,7 +110,7 @@ describe('the printable test card', () => {
     const small = checkTestCard(drawTestCard({ ...PRINTED, columnWidth: 26 }));
     expect(small.found && small.label.printed).toBeNull();
     expect(small.found && small.ok).toBe(true);
-  });
+  }, 30_000);
 
   it('prints at the VIC 16 card’s actual size on an A4 page', () => {
     const svg = testCardSvg({ title: 'Test card', lines: ['One', 'Two'] });

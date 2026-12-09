@@ -16,7 +16,7 @@
     "dist": "electron-vite build && electron-builder --win --x64 --publish never",
     "dist:mac": "electron-vite build && electron-builder --mac --publish never",
     "test:e2e": "electron-vite build && playwright test",
-    "screenshots": "electron-vite build && playwright test -c playwright.screenshots.config.ts && node ../../scripts/tour-check.mjs --stamp"
+    "screenshots": "node ../../scripts/screenshots.mjs"
   },
   "dependencies": {
     "electron-log": "^5.4.4",

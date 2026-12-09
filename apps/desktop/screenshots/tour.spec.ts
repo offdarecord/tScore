@@ -3,11 +3,22 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import en from '../src/locales/en.json';
 import { launchApp, type Launched } from '../e2e/app';
 
 // The invented demo event only: made-up riders, clubs and scores (fixtures/demo/).
 
-const MEDIA = join(__dirname, '../../../docs/media');
+// `npm run screenshots -- --lang de` (#310): the app is driven in English, and each screen is
+// switched to the language just for its picture, saved in docs/media/de/.
+const LANG = process.env['TSCORE_SHOTS_LANG'] ?? 'en';
+const MEDIA = join(__dirname, '../../../docs/media', LANG === 'en' ? '' : LANG);
+const LABELS = [en.language.label];
+if (LANG !== 'en') {
+  const theirs = JSON.parse(
+    readFileSync(join(__dirname, `../src/locales/${LANG}.json`), 'utf8'),
+  ) as Partial<typeof en>;
+  LABELS.push(theirs.language?.label ?? en.language.label);
+}
 const RIDERS = join(__dirname, '../../../fixtures/demo/riders.csv');
 const SIZE = { width: 1280, height: 800 };
 
@@ -30,6 +41,7 @@ const today = () => {
  * user name, so they're shown as a volunteer's Documents folder instead: the pictures are public.
  */
 async function shot(name: string) {
+  if (LANG !== 'en') await showIn(LANG);
   await window.evaluate(
     ([from, to]) => {
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -46,6 +58,14 @@ async function shot(name: string) {
   const text = await window.evaluate(() => document.body.innerText);
   expect(text).not.toContain(tmpdir());
   expect(text).not.toContain(userInfo().username);
+  if (LANG !== 'en') await showIn('en');
+}
+
+/** Switch the screens' language with the top bar's Language choice. */
+async function showIn(lang: string) {
+  const picker = window.getByRole('combobox', { name: new RegExp(`^(${LABELS.join('|')})$`) });
+  await picker.selectOption(lang);
+  await expect(window.locator('html')).toHaveAttribute('lang', lang === 'en' ? 'en-AU' : lang);
 }
 
 /** Rider, lap, ten section scores, time handed in: a believable spread. */
@@ -130,6 +150,7 @@ test('screens for the README and the feature tour', async () => {
   await rider.press('Enter');
   await box.fill('01003');
   await shot('manual-entry');
+  await box.focus();
   await window.keyboard.press('Escape');
 
   for (const [page, file] of [

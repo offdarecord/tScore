@@ -1,6 +1,6 @@
 import { ERROR_CATALOGUE, errorAnchor } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
-import { CONTENTS, GUIDE, guideImage } from './guide';
+import { CONTENTS, GUIDE, guideFor, guideImage, inEnglishOnly, TRANSLATED } from './guide';
 import { linksIn, resolveLink } from './markdown';
 import { HELP_TOPICS } from './topics';
 
@@ -66,4 +66,54 @@ describe('user guide', () => {
     const missing = ERROR_CATALOGUE.filter((e) => broken('errors', errorAnchor(e.code)));
     expect(missing.map((e) => e.code)).toEqual([]);
   });
+});
+
+describe('the guide in other languages (#310)', () => {
+  for (const [lang, pages] of TRANSLATED) {
+    it(`${lang}: every page translates an English page, keeping its heading ids`, () => {
+      const problems: string[] = [];
+      for (const [id, page] of pages) {
+        const english = GUIDE.get(id);
+        if (!english) {
+          problems.push(`${lang}/${id}.md has no English page`);
+          continue;
+        }
+        const theirs = [...page.headingIds.values()];
+        const ours = [...english.headingIds.values()];
+        if (theirs.join(' ') !== ours.join(' '))
+          problems.push(`${lang}/${id}.md headings [${theirs}] are not [${ours}]`);
+      }
+      expect(problems).toEqual([]);
+    });
+
+    it(`${lang}: has no broken links or missing images`, () => {
+      const problems: string[] = [];
+      for (const page of pages.values()) {
+        const { links, images } = linksIn(page.tokens);
+        for (const href of links) {
+          const t = resolveLink(page.id, href);
+          if (t.kind === 'other') problems.push(`${lang}/${page.id}.md: ${href}`);
+          if (t.kind !== 'page') continue;
+          const target = t.english || !pages.has(t.page) ? GUIDE.get(t.page) : pages.get(t.page);
+          // A link to a page not translated yet goes up a folder (`../page.md`), as on GitHub.
+          if (!t.english && !pages.has(t.page) && t.page !== page.id)
+            problems.push(`${lang}/${page.id}.md: ${href} isn't translated: write ../${t.page}.md`);
+          if (!target) problems.push(`${lang}/${page.id}.md: ${href}: no such page`);
+          else if (t.anchor && ![...target.headingIds.values()].includes(t.anchor))
+            problems.push(`${lang}/${page.id}.md: ${href}: no heading #${t.anchor}`);
+        }
+        for (const src of images)
+          if (!guideImage(src)) problems.push(`${lang}/${page.id}.md: image ${src}`);
+      }
+      expect(problems).toEqual([]);
+    });
+
+    it(`${lang}: shows translated pages and English for the rest`, () => {
+      const guide = guideFor(lang);
+      expect(guide.size).toBe(GUIDE.size);
+      for (const id of pages.keys()) expect(guide.get(id)).toBe(pages.get(id));
+      expect(inEnglishOnly(lang, CONTENTS)).toBe(!pages.has(CONTENTS));
+      expect(inEnglishOnly('en', 'errors')).toBe(false);
+    });
+  }
 });

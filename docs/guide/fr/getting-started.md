@@ -1,0 +1,189 @@
+# Prise en main <a id="getting-started"></a>
+
+## Installer tScore <a id="install-tscore"></a>
+
+1. Téléchargez `tScore-Setup-<version>.exe` depuis la
+   [dernière version](https://github.com/offdarecord/tScore/releases/latest).
+2. Lancez-le. tScore s'installe pour vous seul (pas besoin d'être administrateur) et démarre.
+3. Si Windows affiche **Windows a protégé votre ordinateur**, choisissez **Informations
+   complémentaires**, puis **Exécuter quand même**. Ce message s'affiche tant que l'installeur
+   n'est pas signé.
+
+### Sur un Mac (bêta) <a id="on-a-mac-beta"></a>
+
+tScore pour Mac est une bêta : il est testé sur Mac, mais moins utilisé que la version Windows.
+Il n'est pas encore signé par Apple, donc macOS vous demande de le confirmer la première fois.
+
+1. Téléchargez depuis la [dernière version](https://github.com/offdarecord/tScore/releases/latest) :
+   `tScore-<version>-mac-arm64.dmg` pour un Mac avec puce Apple (M1 ou plus récent), ou
+   `tScore-<version>-mac-x64.dmg` pour un Mac Intel plus ancien. (Menu Pomme → **À propos de ce
+   Mac** dit lequel.)
+2. Ouvrez le `.dmg` et faites glisser **tScore** dans **Applications**.
+3. Ouvrez tScore depuis Applications. macOS dit qu'il ne peut pas vérifier l'absence de logiciel
+   malveillant : choisissez **Terminé** (pas Placer dans la corbeille).
+4. Ouvrez **Réglages Système → Confidentialité et sécurité**, descendez jusqu'à **Sécurité** et
+   choisissez **Ouvrir quand même** à côté de "tScore a été bloqué". Confirmez avec votre mot de
+   passe ou Touch ID, puis **Ouvrir quand même** à nouveau. (Clic droit → Ouvrir ne le fait plus
+   sur macOS 15 et ultérieur.)
+5. La première fois que vous scannez des cartons, autorisez tScore à utiliser la caméra.
+
+macOS retient votre choix, donc c'est seulement la première fois. La version Mac ne se met pas
+encore à jour toute seule : téléchargez chaque nouvelle version et faites-la glisser à nouveau
+dans Applications. Vos épreuves sont gardées, dans le dossier **tScore** (voir
+[Où sont gardées vos épreuves](#where-your-events-are-kept)).
+
+Installez et essayez tScore chez vous, avec internet, bien avant l'épreuve. Le jour J, il n'a
+besoin d'aucun internet.
+
+## Ce qu'il faut <a id="what-you-need"></a>
+
+| Élément              | Quoi                                                                                                                                                                                                   | Coût approx. (nov. 2026)                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Ordinateur portable  | Windows 10 ou 11, 64 bits. Ou un Mac (bêta) avec un macOS récent.                                                                                                                                      | Celui du club                              |
+| Caméra de documents  | Une caméra de documents USB sur un support rigide, qui regarde la table bien d'aplomb (voir ci-dessous).                                                                                               | 140–200 A$                                 |
+| Étiquettes de carton | Avery **L7651** / J8651 : A4, 65 par planche, 38,1 × 21,2 mm. Imprimées à 100 % (taille réelle).                                                                                                       | Un paquet sert pour de nombreuses épreuves |
+| Imprimante           | N'importe quelle imprimante A4 qui accepte les planches d'étiquettes.                                                                                                                                  | Celle du club                              |
+| Tapis noir           | Une feuille A4 de mousse EVA noire **mate** ou de carton noir, sous la caméra. Les trous poinçonnés ressortent en noir dessus, pour que tScore les lise. Pas brillant : les reflets cachent les trous. | 5–10 A$                                    |
+
+Le poste de scan revient à environ **150–220 A$** en plus de l'ordinateur. La caméra ne sert
+qu'au **Poste de scan** : sans caméra, saisissez les cartons dans **Saisie manuelle**.
+
+### Choisir une caméra de documents <a id="choosing-a-document-camera"></a>
+
+Nous essayons encore des caméras à de vraies épreuves avant de conseiller des modèles précis.
+Pour l'instant, toute caméra qui remplit ces conditions devrait fonctionner :
+
+- **Prête à l'emploi en USB :** elle apparaît dans l'application Caméra de Windows sans pilote,
+  application, compte ni internet.
+- **Sur un support rigide**, qui regarde d'aplomb depuis environ 25–40 cm et voit au moins un
+  carton entier avec une marge (environ 10 × 18 cm). Les caméras à main, à pince ou à col de
+  cygne bougent et ne conviennent pas.
+- **Vidéo Full HD (1920 × 1080) ou mieux**, à 15 images par seconde ou plus. Les modèles 8 MP
+  donnent de la marge.
+- **Une lumière LED intégrée réglable**, ou une petite barre LED USB à côté : les tentes sont
+  sombres ou inégalement éclairées.
+- **Une mise au point qui se stabilise** vite et ne cherche pas sans cesse entre les cartons.
+- **Alimentée par l'USB de l'ordinateur**, sans adaptateur secteur.
+
+Évitez les scanners à chargeur (les cartons mouillés, boueux et poinçonnés les bloquent), les
+caméras Wi-Fi ou à application mobile, et les visualiseurs uniquement HDMI.
+
+Testées et lisant les cartons avec tScore 0.9.3 : **Gawervan KB-700** et **INSWAN INS-1**
+(lumière intégrée ; appuyez sur le bouton luminosité − de la caméra). Voir
+[Caméras, tapis et lumière](../cameras.md) (en anglais) pour les caméras essayées, le tapis et la
+lumière à utiliser, et quoi regarder à l'achat.
+
+### À l'arrivée de la caméra : une vérification de 15 minutes <a id="when-the-camera-arrives-a-15-minute-check"></a>
+
+1. Branchez-la. Elle apparaît dans l'application **Caméra** de Windows sans rien installer.
+2. Posez un carton sur le tapis noir. Le carton entier est visible, avec une marge, et le code
+   QR de l'étiquette est net.
+3. Les trous poinçonnés apparaissent bien noirs, sans reflet de la lumière. Une ombre sur une
+   partie du carton ne gêne pas (tScore lit chaque partie par rapport au papier autour), pas plus
+   qu'une caméra qui montre la colonne noire en gris : tScore lit le carton par rapport à son
+   propre papier.
+4. Changez de carton plusieurs fois. La mise au point se stabilise en une seconde environ.
+5. Ensuite, répétez une épreuve entière avec le [kit de trial d'essai](test-trial.md) : il
+   compare ce que lit tScore avec ce que vous avez poinçonné.
+
+La première fois que tScore s'ouvre sur un ordinateur, il propose le trial d'essai
+(**Commencer le trial d'essai** ouvre son guide ; **Passer** ne le montre plus jamais). Tant
+qu'un trial d'essai n'a pas réussi **Vérifier un trial d'essai…** sur cet ordinateur, les
+**Réglages de l'épreuve** d'une vraie épreuve affichent un court rappel ; **Ne plus me le
+rappeler** le désactive. **À propos** → **Faire un trial d'essai** ouvre le guide à tout moment.
+
+## Mises à jour <a id="updates"></a>
+
+Quand l'ordinateur est en ligne et qu'aucune épreuve n'est ouverte, tScore cherche une nouvelle
+version au démarrage, puis toutes les quelques heures tant qu'il est ouvert. Il la télécharge en
+arrière-plan, puis l'installe à la prochaine fermeture de tScore. Il ne cherche ni ne télécharge
+jamais pendant une épreuve, et ne redémarre jamais tout seul.
+
+- **Accueil** montre le téléchargement et où il en est, puis que la nouvelle version est prête et
+  s'installera à la fermeture de tScore. La première fois que tScore s'ouvre ensuite, l'Accueil
+  dit quelle version il est maintenant.
+- **À propos** montre la version, quand tScore a cherché pour la dernière fois, et **Rechercher
+  des mises à jour**. Si le téléchargement n'est pas fini quand vous fermez tScore, il reprend la
+  fois suivante.
+
+Sur un Mac, À propos indique que les mises à jour se font à la main pour l'instant, avec un lien
+vers la dernière version.
+
+## S'y retrouver <a id="find-your-way-around"></a>
+
+- **Accueil** liste vos épreuves récentes. De là : **Nouvelle épreuve**, **Ouvrir un fichier
+  d'épreuve…** et **Restaurer une sauvegarde…**.
+- Avec une épreuve ouverte, la liste à gauche a les écrans dans l'ordre où vous en avez besoin :
+  **Avant l'épreuve** (Vérification avant l'épreuve, Réglages de l'épreuve, Pilotes, Étiquettes
+  de carton), puis **Le jour J** (Poste de scan, Saisie manuelle, À vérifier, Avancement, Encore
+  en piste, Résultats). **← Toutes les épreuves** revient à l'Accueil.
+- **Aide** (ou **F1**) en haut ouvre ce guide à côté de l'écran où vous êtes. **Chercher dans
+  l'aide**, en haut du guide, trouve des mots dans toutes les pages : tapez un mot comme
+  "sauvegarde" ou "F11" et choisissez une page ou un titre dans la liste. **Ctrl+F** (**Cmd+F**
+  sur un Mac) dans le guide y place le curseur. Les mots de la page ouverte sont surlignés ;
+  **Entrée** et **Maj+Entrée** passent de l'un à l'autre, et **Échap** efface la recherche (un
+  second **Échap** ferme l'aide).
+- **Clair / Sombre / Comme Windows** en haut règle les couleurs. Clair se lit le mieux en plein
+  jour ; Sombre repose les yeux dans un local ou une remorque peu éclairés. Le choix reste sur
+  cet ordinateur.
+- **Langue** en haut règle la langue des écrans. **Comme Windows** utilise la langue de
+  l'ordinateur quand tScore l'a, et l'anglais sinon. Le choix reste sur cet ordinateur et prend
+  effet tout de suite. Les résultats imprimés suivent plutôt la **Langue des résultats** de
+  l'épreuve (voir [Réglages de l'épreuve](../before-the-event.md), en anglais). Les impressions,
+  PDF et étiquettes sont toujours clairs.
+- Les boutons gris qui disent "Prévu dans une prochaine version de tScore" sont des fonctions
+  pas encore faites.
+- **À propos → Proposer une fonction** pose quelques questions sur une idée, puis vous laisse
+  l'envoyer par e-mail, la copier ou l'enregistrer. Fonctionne sans internet.
+
+## Votre première épreuve <a id="your-first-event"></a>
+
+1. Sur l'Accueil, choisissez **Nouvelle épreuve**.
+2. Remplissez l'épreuve, ses catégories et ses tours (voir
+   [Réglages de l'épreuve](../before-the-event.md#event-setup), en anglais), puis **Créer
+   l'épreuve**.
+3. Importez la liste des engagés dans **Pilotes** (voir
+   [Importer la liste des engagés](../before-the-event.md#import-the-entry-list)).
+4. Imprimez les étiquettes de carton (voir
+   [Étiquettes de carton](../before-the-event.md#card-labels)).
+
+## Où sont gardées vos épreuves <a id="where-your-events-are-kept"></a>
+
+Chaque épreuve a son propre dossier dans un dossier **tScore**, nommé avec sa date et son code
+d'épreuve. L'épreuve est un seul fichier dedans, `event.sqlite`, enregistré à chaque
+changement : il n'y a pas de bouton **Enregistrer**, et rien n'est perdu si la batterie se vide.
+
+Le dossier **tScore** est dans **Documents**, sauf si Documents est synchronisé avec le cloud
+(OneDrive, iCloud Drive et autres) : il est alors dans votre dossier personnel, à côté de
+Documents. Le bas de l'écran d'accueil dit où. Voir
+[Les épreuves et OneDrive](../backups.md#events-and-onedrive-and-other-synced-folders) (en
+anglais) pour savoir pourquoi.
+
+Les sauvegardes vont dans le dossier `backups` de l'épreuve, et sur une clé USB si vous en
+choisissez une. Voir [Sauvegardes et restauration](../backups.md) (en anglais).
+
+Pour partager une épreuve ou la déplacer sur un autre ordinateur, voir
+[Partager ou déplacer cette épreuve](../backups.md#share-or-move-this-event) (en anglais).
+
+## Gérer les épreuves : faire le tri dans les anciennes <a id="manage-events-tidy-up-old-events"></a>
+
+Les photos de cartons prennent presque toute la place. Après une saison, **Gérer les épreuves**
+sur l'écran d'accueil liste chaque épreuve de cet ordinateur avec la place que prennent ses
+photos de cartons et tout le reste, si ses résultats sont définitifs, et quand elle a atteint
+pour la dernière fois le deuxième emplacement de sauvegarde (USB). Cochez des épreuves, puis :
+
+- **Supprimer les scans de cartons…** réduit chaque photo de carton à une petite copie, et
+  retire les photos des cartons que le poste de scan n'a pas pu lire. Les pilotes, chaque score,
+  le journal des modifications, les résultats et les sauvegardes restent, et les résultats
+  peuvent toujours être rouverts. Si un résultat est contesté plus tard, vous n'aurez que la
+  petite copie à regarder : marquez donc d'abord les résultats définitifs.
+- **Supprimer l'épreuve…** déplace tout le dossier de l'épreuve dans la **Corbeille** de
+  Windows, d'où il peut être restauré tant qu'elle n'est pas vidée. Tapez le code de l'épreuve
+  pour confirmer. **Enregistrer d'abord une copie…** garde toute l'épreuve dans un seul fichier.
+  Les sauvegardes sur une clé USB ne sont pas touchées.
+- **Garder** fait que tScore ne propose plus cette épreuve pour le tri.
+
+L'épreuve ouverte ne peut pas être triée avant d'être fermée. Quand des épreuves ont plus d'un
+mois, l'écran d'accueil les propose une fois ; **Me le rappeler plus tard** redemande dans 30
+jours. Il ne demande jamais un jour d'épreuve. Le menu **⋯** de chaque épreuve récente a aussi
+**Afficher dans le dossier** et les mêmes choix de tri.

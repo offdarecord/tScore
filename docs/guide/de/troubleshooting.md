@@ -1,0 +1,88 @@
+# Fehlerbehebung <a id="troubleshooting"></a>
+
+Wenn tScore ein Problem meldet, endet die Meldung mit einem Code wie **TS-DB-003**. Wählen Sie
+**Was tun** in der Meldung, oder schlagen Sie den Code unter [Fehlercodes](../errors.md) (auf
+Englisch) nach.
+
+## Häufige Probleme <a id="common-problems"></a>
+
+### Die Startnummer eines Fahrers wird nicht gefunden <a id="a-riders-number-isnt-found"></a>
+
+Prüfen Sie die Nummer auf der Karte. Hat er am Tag selbst genannt, fügen Sie ihn mit
+**Nachnennung …** unter **Fahrer** hinzu. Fährt er eine zweite Klasse, nutzt er seine erste
+Nummer.
+
+### Eine Karte lässt sich nicht speichern: "schon da" <a id="a-card-wont-save-that-card-is-already-in"></a>
+
+Die Runde dieses Fahrers ist schon erfasst: vielleicht die falsche Runde, oder die Karte wurde
+zweimal eingetippt. Wählen Sie **Stattdessen diese Karte bearbeiten**, um sie zu prüfen, oder
+ändern Sie die Runde.
+
+### Die Anzahl der Wertungen passt nicht <a id="the-number-of-scores-doesnt-match"></a>
+
+Die Klasse fährt eine andere Zahl von Sektionen, als Wertungen eingetippt sind. Prüfen Sie, ob
+jede Sektion eingetippt ist, eine Wertung pro Sektion. Sind Sektionen oder Runden der Klasse
+falsch, korrigieren Sie sie unter **Veranstaltung einrichten**.
+
+### Die Ergebnisse sehen falsch aus <a id="the-results-look-wrong"></a>
+
+- Prüfen Sie, ob der Reiter der Klasse **Alle Karten sind da** zeigt: vorläufige Ergebnisse
+  können sich noch bewegen.
+- Prüfen Sie die Strafen der betroffenen Fahrer unter **Manuelle Eingabe**.
+- Prüfen Sie Klasse und Wettbewerbsstatus jedes Fahrers unter **Fahrer**.
+- Sind die Ergebnisse endgültig, ändert sich nichts, bis Sie sie wieder öffnen (siehe
+  [Ergebnisse](../results.md#reopen-to-correct-something), auf Englisch).
+
+### "Überfällig" oder Rundenzeiten sehen falsch aus <a id="overdue-or-lap-times-look-wrong"></a>
+
+Sie hängen von der Uhr des Laptops und der Startzeit von Runde 1 ab. Prüfen Sie Datum und
+Uhrzeit des Laptops und die Startzeit unter **Veranstaltung einrichten**.
+
+### Die Nennliste lässt sich nicht importieren <a id="the-entry-list-wont-import"></a>
+
+Nehmen Sie den Export genau so, wie das Nennsystem ihn liefert: nicht vorher in Excel öffnen und
+speichern. Hat Excel die Datei offen, schließen Sie Excel. Die Meldung nennt das Problem; siehe
+[Fehlercodes](../errors.md#importing-entries) (auf Englisch).
+
+### Etiketten werden an der falschen Stelle gedruckt <a id="labels-print-in-the-wrong-place"></a>
+
+Drucken Sie in Word mit **100 % (Originalgröße)**, nie "An Seite anpassen". Stellen Sie dann
+einmal die Druckerausrichtung ein (siehe
+[Kartenetiketten](../before-the-event.md#card-labels), auf Englisch).
+
+### Der USB-Stick ist nicht verfügbar <a id="the-usb-stick-isnt-available"></a>
+
+Stecken Sie ihn wieder ein. Die Wertung läuft trotzdem weiter; die nächste Sicherung geht wieder
+auf den Stick.
+
+### Die Veranstaltung lässt sich nicht öffnen <a id="the-event-wont-open"></a>
+
+Meldet tScore, die Veranstaltungsdatei sei beschädigt oder keine Veranstaltung, nehmen Sie **Aus
+Sicherung wiederherstellen …** (siehe [Sicherung und Wiederherstellung](../backups.md), auf
+Englisch). Ihre Sicherungen liegen im Ordner `backups` der Veranstaltung und auf dem USB-Stick.
+
+### tScore reagiert nicht mehr <a id="tscore-stops-responding"></a>
+
+Schließen Sie es und öffnen Sie es wieder, dann öffnen Sie die Veranstaltung unter **Letzte
+Veranstaltungen**. Alles bis zur letzten Änderung ist gespeichert. Hilft das nicht, starten Sie
+den Laptop neu.
+
+## Hilfe bekommen <a id="get-help"></a>
+
+tScore ist freie Software, gepflegt von Freiwilligen. Um ein Problem zu melden oder eine Frage zu
+stellen:
+
+1. Notieren Sie den Fehlercode und was Sie gerade gemacht haben.
+2. Wählen Sie **Über → Problem melden …**, dann **Bericht speichern …**. Das speichert eine
+   Datei mit dem Protokoll von tScore (Startnummern, nie Namen) und den Versionen von tScore und
+   des Computers. Haken Sie **Kartenfotos beifügen** nur bei einem Problem beim Lesen von Karten
+   an: das fügt die Fotos hinzu, die beim Einrichten eines Kartentyps aus einem Foto gelesen
+   wurden, und die Karten der offenen Veranstaltung, die der Scanplatz nicht lesen konnte. Ein
+   Foto kann den Namen eines Fahrers zeigen. (Um das Protokoll selbst zu sehen, öffnet **Über →
+   Protokollordner zeigen** seinen Ordner, oder tippen Sie im Datei-Explorer
+   `%APPDATA%\tScore\logs` in die Adressleiste.)
+3. Eröffnen Sie ein Issue unter <https://github.com/offdarecord/tScore/issues> mit dem Code, was
+   passiert ist, und dem angehängten Bericht (möglichst auf Englisch).
+
+Hängen Sie nie die Veranstaltungsdatei oder die Nennliste an ein öffentliches Issue: sie
+enthalten die Namen der Fahrer.

@@ -352,7 +352,17 @@ describe('tidying', () => {
     ['Trial 4+ (C+ Grade)', 'Trial 4 Plus'],
     ['Trial 1 (Expert)', 'Trial 1'],
     ['  Juniors   (under 16 yo) ', 'Juniors'],
+    ['Trial 2 (Clubman (B Grade))', 'Trial 2'],
+    ['Trial 3 (Sportsman', 'Trial 3 (Sportsman'],
+    ['Trial 3) (Over 40)', 'Trial 3)'],
   ])('class %s → %s', (raw, tidy) => expect(tidyClass(raw)).toBe(tidy));
+
+  it('tidies a class cell of many unclosed brackets quickly', () => {
+    const raw = 'Trial ' + '('.repeat(200_000);
+    const started = performance.now();
+    expect(tidyClass(raw)).toBe(raw);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 
   it.each([
     ['AVERY', 'Avery'],

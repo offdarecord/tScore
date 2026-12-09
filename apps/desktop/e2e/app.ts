@@ -37,6 +37,9 @@ export async function launchApp(
       TSCORE_TEST_EVENTS_DIR: eventsDir,
       // The scan desk's practice cards stand in for a camera (#232); never in a normal build.
       TSCORE_TEST_PRACTICE_CARDS: '1',
+      // On a laptop, the windows open off-screen without taking focus, so a test run doesn't
+      // get in the way. CI shows them as usual; TSCORE_TEST_SHOW=1 shows them locally.
+      ...(!process.env['CI'] && !process.env['TSCORE_TEST_SHOW'] && { TSCORE_TEST_HIDDEN: '1' }),
       ...env,
     },
   });

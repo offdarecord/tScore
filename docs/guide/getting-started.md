@@ -106,6 +106,10 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
   the event** (Pre-event check, Event setup, Riders, Card labels), then **On the day** (Scan
   desk, Manual entry, Review queue, Progress, Still on course, Results). **← All events** goes back to Home.
 - **Help** (or **F1**) at the top opens this guide beside the screen you're on.
+  **Search help** at the top of the guide finds key words in every page: type a word such as
+  "backup" or "F11" and choose a page or heading from the list. **Ctrl+F** (**Cmd+F** on a Mac)
+  in the guide puts the cursor there. Words on the open page are highlighted; **Enter** and
+  **Shift+Enter** step through them, and **Esc** clears the search (a second **Esc** closes help).
 - **Light / Dark / Match Windows** at the top sets the colours. Light is clearest in daylight;
   Dark is easier on the eyes in a dim clubroom or trailer. The choice stays on this laptop.
   Printouts, PDFs and labels are always light.

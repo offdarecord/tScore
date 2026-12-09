@@ -11,7 +11,7 @@ so they show the current version.
 Name, date and the classes with their sections and laps. Help sits under each box. Changes are
 saved as they're made, with automatic backups.
 
-![Event setup: event name, date, start time, and a table of classes with sections and laps](media/event-setup.png)
+![Event setup: the table of classes, each with its sections per lap, laps, and whether it's a junior class](media/event-setup.png)
 
 ### Import the entry list
 
@@ -35,7 +35,8 @@ label sheets (Word document, so any printer works).
 
 ### Pre-event check
 
-One screen that says whether the event is ready: classes, riders, labels, backups.
+One screen that says whether the event is ready: classes, riders, labels, the laptop's clock,
+backups, and that the event isn't in a folder that syncs to the cloud.
 
 ![Pre-event check: a list of checks marked OK or Look at this](media/pre-event-check.png)
 

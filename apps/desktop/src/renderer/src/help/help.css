@@ -1,0 +1,43 @@
+/* The help panel's search (#349). */
+.help-search {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.help-results {
+  max-height: 35vh;
+  overflow-y: auto;
+}
+
+.help-result {
+  display: block;
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.help-result:hover,
+.help-result:focus-visible {
+  background: var(--mantine-color-default-hover);
+}
+
+/* The page area takes focus to scroll; it shows a ring only for keyboard focus. */
+.help-page:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Words found on the open page, and the one stepped to. */
+::highlight(help-found) {
+  background-color: var(--mantine-color-yellow-3);
+  color: var(--mantine-color-black);
+}
+
+::highlight(help-found-current) {
+  background-color: var(--mantine-color-orange-5);
+  color: var(--mantine-color-black);
+}
+
+@media print {
+  .help-search {
+    display: none;
+  }
+}

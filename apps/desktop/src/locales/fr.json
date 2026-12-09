@@ -1786,7 +1786,7 @@
     "csvBest": "{{best}} meilleures"
   },
   "checkItem": {
-    "setup": "Configuration de l'épreuve",
+    "setup": "Réglages de l'épreuve",
     "riders": "Pilotes",
     "labels": "Étiquettes de carton",
     "clock": "Horloge",
@@ -1902,7 +1902,7 @@
     "STORE_REVISION_CHANGED": "Les résultats ont changé. Réessayez.",
     "STORE_NOT_FINAL": "Les résultats ne sont pas définitifs.",
     "STORE_NEED_REASON": "Dites pourquoi les résultats sont rouverts.",
-    "STORE_NO_DATE": "Indiquez la date du jour {{day}} dans Configuration de l'épreuve.",
+    "STORE_NO_DATE": "Indiquez la date du jour {{day}} dans Réglages de l'épreuve.",
     "STORE_RESULTS_FINAL": "Les résultats sont définitifs (révision {{revision}}). Rouvrez-les sur l'écran Résultats pour changer ce qui les touche.",
     "STORE_CLASS_IN_USE": "La catégorie \"{{name}}\" a des pilotes (pilote {{number}}), elle ne peut donc pas être retirée ni renommée. Passez d'abord ses pilotes dans une autre catégorie.",
     "STORE_CARD_IN_USE": "Le pilote {{number}} a déjà un carton pour le jour {{day}} tour {{lap}}, ce tour ne peut donc pas être retiré.",
@@ -2223,7 +2223,7 @@
       "NO_SCORES": "tScore a trouvé les lignes du carton mais pas ses cases de score. Apprendre un carton s'est ouvert avec les lignes remplies : placez les cases de score à l'étape 4."
     },
     "backToScanDesk": "Poste de scan",
-    "backToSetup": "Configuration de l'épreuve"
+    "backToSetup": "Réglages de l'épreuve"
   },
   "setupPhoto": {
     "save": "Enregistrer cette photo…",

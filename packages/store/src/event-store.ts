@@ -49,6 +49,23 @@ export interface LogoInfo {
   readonly bytes: number;
 }
 
+/** The picture's type, if it can be a logo; otherwise the error the desk sees. */
+function checkLogo(data: Uint8Array): LogoInfo['mime'] {
+  const mime = imageType(data);
+  if (!mime)
+    throw new StoreError('STORE_LOGO_TYPE', 'A logo must be a PNG or JPEG picture.', {
+      key: 'errors.STORE_LOGO_TYPE',
+    });
+  if (data.length > LOGO_MAX_BYTES) {
+    throw new StoreError(
+      'STORE_LOGO_SIZE',
+      `That picture is ${(data.length / 1_000_000).toFixed(1)} MB. Logos can be up to 1 MB: save a smaller copy.`,
+      { key: 'errors.STORE_LOGO_SIZE', values: { size: (data.length / 1_000_000).toFixed(1) } },
+    );
+  }
+  return mime;
+}
+
 /** PNG or JPEG, from the first bytes (never from a file name). */
 export function imageType(data: Uint8Array): LogoInfo['mime'] | null {
   const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -1795,18 +1812,7 @@ export class EventStore {
    * the picture itself, up to LOGO_MAX_BYTES; at most LOGO_MAX_SPONSORS sponsors.
    */
   addLogo(role: LogoRole, data: Uint8Array): LogoInfo {
-    const mime = imageType(data);
-    if (!mime)
-      throw new StoreError('STORE_LOGO_TYPE', 'A logo must be a PNG or JPEG picture.', {
-        key: 'errors.STORE_LOGO_TYPE',
-      });
-    if (data.length > LOGO_MAX_BYTES) {
-      throw new StoreError(
-        'STORE_LOGO_SIZE',
-        `That picture is ${(data.length / 1_000_000).toFixed(1)} MB. Logos can be up to 1 MB: save a smaller copy.`,
-        { key: 'errors.STORE_LOGO_SIZE', values: { size: (data.length / 1_000_000).toFixed(1) } },
-      );
-    }
+    const mime = checkLogo(data);
     return this.#tx(() => {
       if (role === 'event' || role === 'club') {
         this.#db.prepare('DELETE FROM logo WHERE role = ?').run(role);
@@ -1828,6 +1834,40 @@ export class EventStore {
         .run(id, role, next, mime, data, stamp(this.#ctx));
       this.#audit('logo.add', id, { role, mime, bytes: data.length });
       return { id, role, position: next, mime, bytes: data.length };
+    });
+  }
+
+  /** Put a new picture in a logo's place, keeping its role and position (#308). */
+  replaceLogo(id: string, data: Uint8Array): LogoInfo | null {
+    const mime = checkLogo(data);
+    return this.#tx(() => {
+      const row = this.#db.prepare('SELECT role, position FROM logo WHERE id = ?').get(id) as
+        { role: LogoRole; position: number } | undefined;
+      if (!row) return null;
+      this.#db
+        .prepare('UPDATE logo SET mime = ?, data = ?, added_at = ? WHERE id = ?')
+        .run(mime, data, stamp(this.#ctx), id);
+      this.#audit('logo.replace', id, { role: row.role, mime, bytes: data.length });
+      return { id, role: row.role, position: row.position, mime, bytes: data.length };
+    });
+  }
+
+  /** Move a sponsor logo to place `to` (0 = first) among the sponsors (#308). */
+  moveLogo(id: string, to: number): void {
+    this.#tx(() => {
+      const ids = (
+        this.#db.prepare("SELECT id FROM logo WHERE role = 'sponsor' ORDER BY position").all() as {
+          id: string;
+        }[]
+      ).map((r) => r.id);
+      const from = ids.indexOf(id);
+      const place = Math.max(0, Math.min(ids.length - 1, Math.trunc(to)));
+      if (from < 0 || !Number.isFinite(to) || from === place) return;
+      ids.splice(from, 1);
+      ids.splice(place, 0, id);
+      const set = this.#db.prepare('UPDATE logo SET position = ? WHERE id = ?');
+      ids.forEach((each, i) => set.run(i + 1, each));
+      this.#audit('logo.move', id, { from: from + 1, to: place + 1 });
     });
   }
 

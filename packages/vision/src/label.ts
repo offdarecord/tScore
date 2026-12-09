@@ -85,14 +85,41 @@ function cropOf(
   return { width: w, height: h, data };
 }
 
-/** As {@link readLabel}, with where the QR code lies in the frame. */
+/**
+ * Where each look at a label starts its crop, in pixels across and down from the header's
+ * corner: part of the way through the QR reader's 8-pixel blocks each time, so its blocks fall
+ * differently. Of the moves tried on 420 drawn labels at the card's edge in every block
+ * position, these two together left the fewest unread (#289).
+ */
+const LOOKS = [
+  { x: 0, y: 0 },
+  { x: 3, y: 4 },
+  { x: 5, y: 6 },
+] as const;
+
+/**
+ * As {@link readLabel}, with where the QR code lies in the frame. Looked at up to three times,
+ * the crop moved a few pixels each time: a label stuck at the card's edge has only a thin white
+ * margin before the dark mat, and the QR reader, which sets black and white in 8-pixel blocks,
+ * can miss it at some places in the picture and not at others (#289). The whole frame, with no
+ * pose, is looked at once: it is large, and a label there needn't be at a card's edge.
+ */
 export function locateLabel(frame: RgbaImage, pose?: CardPose): FoundLabel | null {
   const box = pose ? headerBox(frame, pose) : { x: 0, y: 0, ...frame };
   if (!box) return null;
-  const crop = cropOf(frame, box);
-  const found = jsQR(crop.data, crop.width, crop.height, { inversionAttempts: 'dontInvert' });
-  const id = found && parseLabel(found.data);
-  return found && id ? { id, corners: cornersOf(found, box.x, box.y) } : null;
+  for (const look of pose ? LOOKS : LOOKS.slice(0, 1)) {
+    const b = {
+      x: box.x + look.x,
+      y: box.y + look.y,
+      width: box.width - look.x,
+      height: box.height - look.y,
+    };
+    const crop = cropOf(frame, b);
+    const found = jsQR(crop.data, crop.width, crop.height, { inversionAttempts: 'dontInvert' });
+    const id = found && parseLabel(found.data);
+    if (found && id) return { id, corners: cornersOf(found, b.x, b.y) };
+  }
+  return null;
 }
 
 /**

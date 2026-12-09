@@ -184,13 +184,13 @@ describe("a label at the card's edge (#289)", () => {
     REGIONAL_16,
   );
 
-  /** The strip on the empty mat, its left edge `x` across. */
-  function laid(x: number): RgbaImage {
+  /** A drawn strip on the empty mat, its left edge `x` across. */
+  function laid(x: number, drawn: RgbaImage = strip): RgbaImage {
     const data = new Uint8ClampedArray(W * H * 4);
     for (let i = 0; i < data.length; i += 4) data.set([4, 4, 4, 255], i);
     for (let y = 0; y < H; y++) {
       const from = y * STRIP * 4;
-      data.set(strip.data.subarray(from, from + STRIP * 4), (y * W + x) * 4);
+      data.set(drawn.data.subarray(from, from + STRIP * 4), (y * W + x) * 4);
     }
     return { width: W, height: H, data };
   }
@@ -208,6 +208,38 @@ describe("a label at the card's edge (#289)", () => {
       }
     },
   );
+
+  it('reads a label whose thin white margin meets the dark mat, wherever the card lies', () => {
+    // The desk run's rider 33, lap 1 (seed 33), 4.6° round. Its QR has two modules of white
+    // before the mat, and the QR reader sets black and white in 8-pixel blocks: laid at these
+    // places, one look at the header missed it (one in eight places across the frame).
+    const tilted = syntheticCard(
+      {
+        punches: [2, 1, 2, 5, 1, 5, 1, 2, 1, 0, 5, 2, 5, 1, 2, 5].map((s) => [s]),
+        width: STRIP,
+        height: H,
+        columnWidth: 40,
+        angle: -4.592952728271484,
+        at: { x: 0.5, y: 0.5 },
+        mat: 4,
+        columnInk: 30,
+        paper: 232,
+        noise: 2,
+        seed: 33,
+        label: qrMatrix(qrPayload('DESKRUN', 33, 1, 1)),
+        labelPlace: { v: -1.85, top: 2.1, size: 1.33 },
+        printed: { number: 33, u: 1.62, v: -0.35, height: 0.44 },
+      },
+      REGIONAL_16,
+    );
+    for (const x of [469, 477, 485]) {
+      const frame = laid(x, tilted);
+      expect(checkFrame(frame, read(frame), REGIONAL)).toEqual({
+        ok: true,
+        label: { event: 'DESKRUN', number: 33, day: 1, lap: 1 },
+      });
+    }
+  });
 
   it("still refuses a label on the mat just past the card's side", () => {
     // The card's right edge is about 538 across: the label starts 0.6 of a column beyond it.

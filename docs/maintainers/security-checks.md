@@ -7,6 +7,7 @@ each kind of alert.
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------- |
 | tScore's own code, and the CI workflows                                | **CodeQL** (GitHub code scanning, default setup)                    | Every pull request, and weekly      | A failed check on the pull request; the **Security → Code scanning** tab                |
 | npm libraries (React, Mantine, Electron's own advisories, build tools) | **Dependabot alerts** and **security updates**                      | As soon as an advisory is published | An alert email, and a Dependabot pull request with the fix                              |
+| Malicious npm packages (supply-chain attacks)                          | **Dependabot malware alerts**                                       | As soon as GitHub lists the package | An alert on **Security → Dependabot → Malware**; fixed at the next release              |
 | The same, on every change                                              | `npm run check:audit` in CI                                         | Every pull request                  | A failed **Lint, types, tests** check                                                   |
 | Electron's Chromium and Node                                           | `npm run check:electron` in CI, and the weekly **Dependency watch** | Every pull request; Mondays         | A failed check once Electron is out of support; an **Electron watch** issue before that |
 | SheetJS (`xlsx`)                                                       | Weekly **Dependency watch**                                         | Mondays                             | A **SheetJS x.y.z is out** issue                                                        |
@@ -14,6 +15,31 @@ each kind of alert.
 
 Library updates that aren't security fixes come from Dependabot's weekly version updates
 (`.github/dependabot.yml`).
+
+## At every release
+
+`/cut-release` starts with [`/security-sweep`](../../.claude/skills/security-sweep/SKILL.md),
+which works through every open alert on the **Security** tab without asking:
+
+- **Malware alerts:** the package is removed or pinned to a clean version; if the bad version
+  was ever installed, the maintainer rotates secrets.
+- **Dependabot alerts, all severities:** Dependabot's security pull requests are merged, then
+  `npm audit fix`, updates of the parent package, and `overrides` for build tools. Library
+  versions must be at least 14 days old.
+- **Code scanning alerts:** fixed with a test, or dismissed with the reason when they can't
+  reach users.
+- **Anything left** is logged and tried again at the next release: high and critical library
+  advisories in `.github/audit-exceptions.json` with an expiry no later than the next release;
+  everything else stays open on the Security tab. Unfixed weaknesses in tScore's own code are
+  never described in public.
+
+**Fix, warn or block.** Anything with a fix is fixed. Something that can't be fixed yet but was
+already in the previous release is a warning, logged for next time: holding the release back
+wouldn't make users safer. Only something this release would bring in, and that can't be
+fixed, blocks the release.
+
+The sweep's fixes go in one `fix(deps): security sweep before X.Y.Z` pull request, merged once
+CI is green.
 
 ## Why Electron needs its own check
 
@@ -40,7 +66,7 @@ printed as notes.
    fixes it.
 2. If no fix exists yet and the package truly can't reach users (a build-only tool, say), add an
    exception to `.github/audit-exceptions.json`: the `GHSA-…` id, the reason, and an `until`
-   date no more than three months away. CI fails again after that date, so the decision is
+   date no more than three months away (the release sweep sets it to the next release). CI fails again after that date, so the decision is
    revisited.
 
 ```json

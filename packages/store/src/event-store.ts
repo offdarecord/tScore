@@ -1352,10 +1352,13 @@ export class EventStore {
   cardLog(): CardSummary[] {
     const rows = this.#db
       .prepare(
+        // Every version of every section; how each card was first entered is its oldest
+        // version's source, found below. (Not a subquery per row: the only index on
+        // score_version is for current versions, so each one scanned the whole table, and
+        // a 2,000-card event took a minute, #289.)
         `SELECT c.id, c.number, c.day, c.lap, coalesce(c.received_at, c.created_at) AS received_at,
-                c.card_profile, s.section, s.value, s.source, s.reason, s.superseded_by,
-                (SELECT f.source FROM score_version f WHERE f.card_id = c.id
-                  ORDER BY f.rowid LIMIT 1) AS first_source
+                c.card_profile, s.rowid AS version, s.section, s.value, s.source, s.reason,
+                s.superseded_by
            FROM card c JOIN score_version s ON s.card_id = c.id
           ORDER BY c.rowid DESC, s.section, s.rowid`,
       )
@@ -1366,18 +1369,20 @@ export class EventStore {
       lap: number;
       received_at: string;
       card_profile: string | null;
+      version: number;
       section: number;
       value: number | null;
       source: ScoreSource;
       reason: string | null;
       superseded_by: string | null;
-      first_source: ScoreSource;
     }[];
     // Rows arrive grouped by card (newest card first); Map keeps that order.
     const byCard = new Map<
       string,
       {
         first: (typeof rows)[number];
+        /** The card's oldest version: how it was first entered. */
+        oldest: (typeof rows)[number];
         scores: (number | null)[];
         edited: boolean;
         unread: boolean;
@@ -1390,6 +1395,7 @@ export class EventStore {
       if (!c) {
         c = {
           first: r,
+          oldest: r,
           scores: [],
           edited: false,
           unread: true,
@@ -1398,6 +1404,7 @@ export class EventStore {
         };
         byCard.set(r.id, c);
       }
+      if (r.version < c.oldest.version) c.oldest = r;
       if (r.superseded_by === null) {
         c.scores[r.section - 1] = r.value;
         if (r.value !== null || r.reason !== UNREAD_REASON) c.unread = false;
@@ -1416,8 +1423,8 @@ export class EventStore {
     const found = this.#lastScans();
     const riderOf = (c: (typeof rows)[number]) =>
       found.get(`rider ${c.number} day ${c.day} lap ${c.lap}`)?.rider;
-    return kept.map(({ first, scores, edited, unread, asScanned }) => {
-      const rider = first.first_source === 'scan' ? riderOf(first) : undefined;
+    return kept.map(({ first, oldest, scores, edited, unread, asScanned }) => {
+      const rider = oldest.source === 'scan' ? riderOf(first) : undefined;
       return {
         ...(rider && { rider }),
         ...(!counted(first.number, first.day, first.lap) && { notCounted: true as const }),
@@ -1426,7 +1433,7 @@ export class EventStore {
         lap: first.lap,
         scores,
         receivedAt: first.received_at,
-        source: first.first_source,
+        source: oldest.source,
         edited,
         ...(first.card_profile !== null && { cardProfile: first.card_profile }),
         ...(unread && { unread: true as const }),

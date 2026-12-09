@@ -15,7 +15,7 @@ import type { Token, Tokens } from 'marked';
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from '../i18n';
-import { CONTENTS, GUIDE, guideImage } from './guide';
+import { CONTENTS, guideFor, guideImage, inEnglishOnly } from './guide';
 import { useHelp } from './Help';
 import { HelpSearch, type HelpSearchHandle } from './HelpSearch';
 import { calloutOf, resolveLink, type Callout, type GuidePage } from './markdown';
@@ -31,12 +31,13 @@ const domId = (anchor: string) => `help-${anchor}`;
  * guide; **Back** returns; **Print** prints just this page (the event-day checklist fits on A4).
  */
 export function HelpPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const help = useHelp();
   const topic = help.history.at(-1);
+  const guide = guideFor(i18n.language);
   const scroller = useRef<HTMLDivElement>(null);
   const search = useRef<HelpSearchHandle>(null);
-  const page = topic ? (GUIDE.get(topic.page) ?? GUIDE.get(CONTENTS)) : undefined;
+  const page = topic ? (guide.get(topic.page) ?? guide.get(CONTENTS)) : undefined;
 
   // Show the topic's heading, or the top of the page.
   useEffect(() => {
@@ -140,6 +141,11 @@ export function HelpPanel() {
         tabIndex={-1}
         style={{ overflowY: 'auto', flex: 1, padding: 'var(--mantine-spacing-md)' }}
       >
+        {inEnglishOnly(i18n.language, page.id) && (
+          <Text size="sm" c="dimmed" mb="sm">
+            {t('help.englishOnly')}
+          </Text>
+        )}
         <Blocks page={page} tokens={page.tokens} />
       </div>
     </div>

@@ -188,7 +188,8 @@
     "resultCount_other": "Found in {{count}} places in the guide",
     "resultCountMore": "Found in {{count}} places in the guide; the best {{shown}} are listed",
     "noResults": "Not found in the guide",
-    "resultHeading": "{{page}} › {{heading}}"
+    "resultHeading": "{{page}} › {{heading}}",
+    "englishOnly": "This page isn’t translated yet, so it’s in English."
   },
   "setup": {
     "newEvent": "New event",

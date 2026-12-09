@@ -193,7 +193,8 @@
     "resultCount_other": "Trouvé à {{count}} endroits du guide",
     "resultCountMore": "Trouvé à {{count}} endroits du guide ; les {{shown}} meilleurs sont listés",
     "noResults": "Introuvable dans le guide",
-    "resultHeading": "{{page}} › {{heading}}"
+    "resultHeading": "{{page}} › {{heading}}",
+    "englishOnly": "Cette page n’est pas encore traduite, elle est donc en anglais."
   },
   "setup": {
     "newEvent": "Nouvelle épreuve",

@@ -19,7 +19,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isMac } from '../i18n';
-import { GUIDE } from './guide';
+import { guideFor } from './guide';
 import { useHelp } from './Help';
 import {
   findIn,
@@ -50,12 +50,13 @@ export const HelpSearch = forwardRef<
   HelpSearchHandle,
   { scroller: RefObject<HTMLDivElement | null>; page: string }
 >(function HelpSearch({ scroller, page }, ref) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const help = useHelp();
   const input = useRef<HTMLInputElement>(null);
+  const guide = guideFor(i18n.language);
   const [query, setQuery] = useState('');
   const [listOpen, setListOpen] = useState(false);
-  const sections = useMemo(() => indexGuide(GUIDE), []);
+  const sections = useMemo(() => indexGuide(guide), [guide]);
   const hits = useMemo(() => searchGuide(sections, query), [sections, query]);
   const searching = queryWords(query).length > 0;
 

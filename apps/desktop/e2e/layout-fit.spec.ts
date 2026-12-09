@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { PSEUDO, PSEUDO_LONG } from '../src/shared/i18n';
 import { launchApp, type Launched } from './app';
-import { escape, FitReport, LAPTOP, wording } from './fit';
+import { escape, FitReport, wording } from './fit';
 
 // Every screen's wording fits in a long language (#310), at a maximised 1366 × 768 laptop and
 // the narrowest window tScore allows: nothing cut off, no button, tab or badge label wrapping
@@ -109,9 +109,7 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await go('nav.scan');
     await button('scan.practiceUnclear').click();
     await expect(button('scan.sendToReview')).toBeVisible({ timeout: 15_000 });
-    // At the narrowest window the desk's card drawing runs off the right edge in every language,
-    // English too: a desk layout problem, not a wording one, so only the laptop size here.
-    await report.check('Scan desk (a card to check)', window, [LAPTOP]);
+    await report.check('Scan desk (a card to check)');
     await window.keyboard.press('Enter');
     await go('nav.reviewWaiting', { count: 1 });
     await expect(button('review.save')).toBeVisible();

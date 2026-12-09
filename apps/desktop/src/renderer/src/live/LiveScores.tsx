@@ -279,6 +279,8 @@ export function LiveScores() {
             .map((c) => {
               const on = c.name === current?.cls.name;
               return (
+                // The public display has its own stylesheet (live.css), sized for a TV across a tent.
+                // eslint-disable-next-line no-restricted-syntax
                 <button
                   key={c.name}
                   type="button"

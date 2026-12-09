@@ -14,7 +14,10 @@ import {
 describe('choosing the language', () => {
   it('uses English for any language without a translation yet', () => {
     expect(pickLanguage('en-AU')).toBe('en');
-    expect(pickLanguage('fr-FR')).toBe('en');
+    expect(pickLanguage('fr-FR')).toBe('fr');
+    expect(pickLanguage('de-CH')).toBe('de');
+    expect(pickLanguage('es-419')).toBe('es');
+    expect(pickLanguage('it-IT')).toBe('en');
     expect(pickLanguage(undefined)).toBe('en');
     expect(pickLanguage(PSEUDO)).toBe(PSEUDO);
   });
@@ -65,4 +68,48 @@ describe('a message a language does not have yet', () => {
   it('every shipped language is listed by its own name', () => {
     expect(Object.keys(LANGUAGE_NAMES).sort()).toEqual(Object.keys(LANGUAGES).sort());
   });
+});
+
+describe('each shipped language', () => {
+  const flatKeys = (o: unknown, at = ''): string[] =>
+    typeof o === 'string'
+      ? [at]
+      : Object.entries(o as object).flatMap(([k, v]) => flatKeys(v, at ? `${at}.${k}` : k));
+  const PLURAL = /_(zero|one|two|few|many|other)$/;
+  const bases = (keys: string[], ordinal: boolean) =>
+    new Set(
+      keys
+        .filter((k) => PLURAL.test(k) && k.includes('_ordinal_') === ordinal)
+        .map((k) => k.replace(PLURAL, '')),
+    );
+
+  for (const lang of Object.keys(LANGUAGES).filter((l) => l !== 'en')) {
+    it(`${lang} has every plural form its language uses (#310)`, () => {
+      const keys = new Set(flatKeys(LANGUAGES[lang]));
+      const enKeys = flatKeys(en);
+      for (const ordinal of [false, true]) {
+        const forms = new Intl.PluralRules(lang, {
+          type: ordinal ? 'ordinal' : 'cardinal',
+        }).resolvedOptions().pluralCategories;
+        for (const base of bases(enKeys, ordinal))
+          for (const form of forms) expect(keys, `${base}_${form}`).toContain(`${base}_${form}`);
+      }
+    });
+
+    it(`${lang} counts in its own words`, () => {
+      const instance = i18next.createInstance();
+      void instance.init({
+        lng: lang,
+        fallbackLng: 'en',
+        resources: resourcesFor(lang),
+        interpolation: { escapeValue: false },
+        initAsync: false,
+      });
+      const one = instance.t('core.cardsMissing', { count: 1 });
+      const many = instance.t('core.cardsMissing', { count: 1000000 });
+      expect(one).not.toBe(en.core.cardsMissing_one.replace('{{count}}', '1'));
+      expect(many).toContain('1000000');
+      expect(many).not.toMatch(/core\./);
+    });
+  }
 });

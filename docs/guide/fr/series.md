@@ -14,7 +14,7 @@ personne n'a à recopier de résultats dans un tableur.
    `event.sqlite`. Les manches sont numérotées par date.
 
 Les championnats sont rangés dans le dossier **Series**, dans le dossier des épreuves de tScore
-(voir [Où sont rangées vos épreuves](getting-started.md#where-your-events-are-kept)), un petit
+(voir [Où sont gardées vos épreuves](getting-started.md#where-your-events-are-kept)), un petit
 fichier chacun. Retirer une manche ou un championnat ne modifie jamais les épreuves elles-mêmes.
 
 **Des manches organisées par d'autres clubs ?** Quand des clubs partagent un championnat, chaque

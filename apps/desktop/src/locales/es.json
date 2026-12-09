@@ -193,7 +193,8 @@
     "resultCount_other": "Aparece en {{count}} sitios de la guía",
     "resultCountMore": "Aparece en {{count}} sitios de la guía; se muestran los {{shown}} mejores",
     "noResults": "No aparece en la guía",
-    "resultHeading": "{{page}} › {{heading}}"
+    "resultHeading": "{{page}} › {{heading}}",
+    "englishOnly": "Esta página aún no está traducida, así que aparece en inglés."
   },
   "setup": {
     "newEvent": "Nueva prueba",

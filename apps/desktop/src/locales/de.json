@@ -188,7 +188,8 @@
     "resultCount_other": "An {{count}} Stellen im Handbuch gefunden",
     "resultCountMore": "An {{count}} Stellen im Handbuch gefunden; die besten {{shown}} sind aufgelistet",
     "noResults": "Nicht im Handbuch gefunden",
-    "resultHeading": "{{page}} › {{heading}}"
+    "resultHeading": "{{page}} › {{heading}}",
+    "englishOnly": "Diese Seite ist noch nicht übersetzt und erscheint daher auf Englisch."
   },
   "setup": {
     "newEvent": "Neue Veranstaltung",

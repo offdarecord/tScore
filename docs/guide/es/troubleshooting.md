@@ -1,0 +1,83 @@
+# Solución de problemas <a id="troubleshooting"></a>
+
+Cuando tScore muestra un problema, el mensaje termina con un código como **TS-DB-003**. Elige
+**Qué hacer** en el mensaje, o busca el código en [Códigos de error](../errors.md) (en inglés).
+
+## Problemas habituales <a id="common-problems"></a>
+
+### No se encuentra el dorsal de un piloto <a id="a-riders-number-isnt-found"></a>
+
+Comprueba el número de la tarjeta. Si se inscribió el mismo día, añádelo con **Inscripción
+tardía…** en **Pilotos**. Si corre en una segunda categoría, usa su primer dorsal.
+
+### Una tarjeta no se guarda: "ya está entregada" <a id="a-card-wont-save-that-card-is-already-in"></a>
+
+La vuelta de ese piloto ya está entrada: quizá es la vuelta equivocada, o la tarjeta se escribió
+dos veces. Elige **Editar esa tarjeta** para revisarla, o cambia la vuelta.
+
+### El número de puntuaciones no coincide <a id="the-number-of-scores-doesnt-match"></a>
+
+La categoría hace un número de zonas distinto de las puntuaciones escritas. Comprueba que cada
+zona está escrita, una puntuación cada una. Si las zonas o vueltas de la categoría están mal,
+corrígelas en **Configuración**.
+
+### Los resultados parecen incorrectos <a id="the-results-look-wrong"></a>
+
+- Comprueba que la pestaña de la categoría dice **Todas las tarjetas han llegado**: los
+  resultados provisionales aún pueden moverse.
+- Revisa las penalizaciones en **Entrada manual** de los pilotos afectados.
+- Revisa la categoría y el estado de competición de cada piloto en **Pilotos**.
+- Si los resultados son definitivos, nada cambia hasta que los reabras (consulta
+  [Resultados](../results.md#reopen-to-correct-something), en inglés).
+
+### "Con retraso" o los tiempos de vuelta parecen incorrectos <a id="overdue-or-lap-times-look-wrong"></a>
+
+Dependen del reloj del portátil y de la hora de inicio de la vuelta 1. Comprueba la fecha y hora
+del portátil, y la hora de inicio en **Configuración**.
+
+### La lista de inscritos no se importa <a id="the-entry-list-wont-import"></a>
+
+Usa la exportación tal como la da el sistema de inscripciones: no la abras ni la guardes antes
+en Excel. Si Excel tiene el archivo abierto, cierra Excel. El mensaje dice cuál es el problema;
+consulta [Códigos de error](../errors.md#importing-entries) (en inglés).
+
+### Las etiquetas se imprimen descolocadas <a id="labels-print-in-the-wrong-place"></a>
+
+Imprime al **100 % (tamaño real)** en Word, nunca "ajustar a la página". Luego ajusta la
+alineación de la impresora una vez (consulta
+[Etiquetas de tarjeta](../before-the-event.md#card-labels), en inglés).
+
+### La memoria USB no está disponible <a id="the-usb-stick-isnt-available"></a>
+
+Vuelve a conectarla. La puntuación sigue igualmente; la siguiente copia vuelve a ir a la memoria.
+
+### La prueba no se abre <a id="the-event-wont-open"></a>
+
+Si tScore dice que el archivo de la prueba está dañado o no es una prueba, usa **Restaurar una
+copia de seguridad…** (consulta [Copias de seguridad y restauración](../backups.md), en inglés).
+Tus copias están en la carpeta `backups` de la prueba y en la memoria USB.
+
+### tScore deja de responder <a id="tscore-stops-responding"></a>
+
+Ciérralo y vuelve a abrirlo, y abre la prueba desde **Pruebas recientes**. Todo hasta el último
+cambio está guardado. Si no se arregla, reinicia el portátil.
+
+## Conseguir ayuda <a id="get-help"></a>
+
+tScore es software libre mantenido por voluntarios. Para informar de un problema o hacer una
+pregunta:
+
+1. Apunta el código de error, y qué estabas haciendo cuando pasó.
+2. Elige **Acerca de → Informar de un problema…** y luego **Guardar el informe…**. Guarda un
+   archivo con el registro de tScore (dorsales, nunca nombres) y las versiones de tScore y del
+   ordenador. Marca **Incluir fotos de tarjetas** solo para un problema al leer tarjetas: añade
+   las fotos leídas al configurar un tipo de tarjeta con una foto, y las tarjetas de la prueba
+   abierta que la mesa de escaneo no pudo leer. Una foto puede mostrar el nombre de un piloto.
+   (Para ver el propio registro, **Acerca de → Mostrar la carpeta del registro** abre su
+   carpeta, o en el Explorador de archivos escribe `%APPDATA%\tScore\logs` en la barra de
+   direcciones.)
+3. Abre una incidencia en <https://github.com/offdarecord/tScore/issues> con el código, qué pasó
+   y el informe adjunto (en inglés si puedes).
+
+Nunca adjuntes el archivo de la prueba ni la lista de inscritos a una incidencia pública:
+contienen los nombres de los pilotos.

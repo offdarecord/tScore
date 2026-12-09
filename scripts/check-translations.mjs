@@ -6,9 +6,10 @@
 //   npm run check:translations -- --strict  also fail on a message not translated yet (release)
 //
 // A message a language doesn't have yet shows in English in the app, so a gap is listed (and in
-// the CI run's summary) rather than failing every pull request that adds English wording.
+// the CI run's summary) rather than failing every pull request that adds English wording. Guide
+// pages (docs/guide/<lang>/) not translated yet are listed the same way.
 
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,13 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'apps/desktop/src/locales');
 const strict = process.argv.includes('--strict');
+const guideDir = join(root, 'docs/guide');
+
+/** Guide pages (`docs/guide/*.md`) a language has no translation of yet (#310). */
+export function untranslatedPages(english, translated) {
+  const have = new Set(translated);
+  return english.filter((f) => !have.has(f)).map((f) => f.replace(/.md$/, ''));
+}
 
 /** i18next's plural endings: a language may need forms English doesn't (e.g. French "many"). */
 const PLURAL = /_(zero|one|two|few|many|other)$/;
@@ -125,8 +133,13 @@ async function main() {
   };
   const english = await read('en.json');
   let failed = false;
-  const summary = ['## Translations', '', '| Language | Translated | Not yet (shows English) |'];
-  summary.push('| --- | --- | --- |');
+  const summary = [
+    '## Translations',
+    '',
+    '| Language | Messages translated | Not yet (shows English) | Guide pages not yet translated |',
+  ];
+  summary.push('| --- | --- | --- | --- |');
+  const guidePages = (await readdir(guideDir)).filter((f) => f.endsWith('.md'));
   const total = flatten(english.json).length;
   const report = (lang, problems) => {
     if (problems.length === 0) return;
@@ -154,7 +167,14 @@ async function main() {
         console.error(`${lang}: ${missing.length} message(s) not translated (--strict)`);
       }
     }
-    summary.push(`| ${lang} | ${total - missing.length} of ${total} | ${missing.length} |`);
+    const translatedPages = existsSync(join(guideDir, lang))
+      ? await readdir(join(guideDir, lang))
+      : [];
+    const pagesToDo = untranslatedPages(guidePages, translatedPages);
+    if (pagesToDo.length > 0) console.log(`  guide pages in English only: ${pagesToDo.join(', ')}`);
+    summary.push(
+      `| ${lang} | ${total - missing.length} of ${total} | ${missing.length} | ${pagesToDo.join(', ') || 'none'} |`,
+    );
   }
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary.join('\n')}\n`);

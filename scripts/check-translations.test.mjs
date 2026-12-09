@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compare, duplicateKeys, markers } from './check-translations.mjs';
+import { compare, duplicateKeys, markers, untranslatedPages } from './check-translations.mjs';
 
 const en = {
   a: { open: 'Open {{name}}', save: '<strong>Save</strong> now', n_one: '{{count}} card' },
@@ -43,5 +43,14 @@ describe('checking a translation against English (#310)', () => {
 
   it('reads placeholders with spaces and self-closing tags alike', () => {
     expect(markers('Boxes <mark/> and {{ count }}')).toEqual(['<mark/>', '{{count}}']);
+  });
+});
+
+describe('guide pages not translated yet', () => {
+  it('lists each English page a language has no copy of', () => {
+    expect(untranslatedPages(['README.md', 'errors.md', 'glossary.md'], ['README.md'])).toEqual([
+      'errors',
+      'glossary',
+    ]);
   });
 });

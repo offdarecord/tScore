@@ -10,6 +10,7 @@ about keeping it **stable, simple and cheap to support**.
 - **Suggest a feature:** use the _Idea or feature request_ form, or, without a GitHub account,
   tScore's **About → Suggest a feature** or the questions in
   [docs/suggest-a-feature.md](docs/suggest-a-feature.md).
+- **Translate tScore:** review or improve a language; see [Translate tScore](#translate-tscore).
 - **Request a new card type, label stock or region:** use the matching issue form. Most of
   these become data files in `presets/`, not code.
 - **Code and docs:** pick an issue labelled `good first issue` or `help wanted`, or open an
@@ -72,10 +73,67 @@ their markup fails the lint. Screens are being converted area by area (#64).
 - **Check a screen:** run the app with `TSCORE_TEST_LOCALE=en-XA` (a development build). The
   pseudo-language accents and lengthens every message, so English left in a screen, or text cut
   off when a translation is longer, stands out.
-- **Add a language:** copy `en.json` to, say, `fr.json` and translate the values, never the keys
-  or the `{{placeholders}}`. Add it to `LANGUAGES` in `apps/desktop/src/shared/i18n.ts`, then
-  open a pull request. tScore picks the laptop's language, and English for anything not
-  translated. The user guide (`docs/guide/`) isn't translated yet.
+- **Add a language:** see [Translate tScore](#translate-tscore) below.
+
+## Translate tScore
+
+tScore's screens can be shown in Español, Français and Deutsch as well as English. The first
+drafts were made by machine, so the most useful help is a **review by someone who speaks the
+language and knows trials**. You don't need to write code.
+
+**What to translate.** Every file sits beside its English original:
+
+| What                                                        | English                            | Translation                                   |
+| ----------------------------------------------------------- | ---------------------------------- | --------------------------------------------- |
+| Screens, results PDF and CSV, big screen, labels and errors | `apps/desktop/src/locales/en.json` | `apps/desktop/src/locales/<lang>.json`        |
+| Trials words to keep the same everywhere                    | (none)                             | `apps/desktop/src/locales/<lang>.glossary.md` |
+| The user guide (Help, **F1**)                               | `docs/guide/<page>.md`             | `docs/guide/<lang>/<page>.md`                 |
+
+**Start with the glossary.** Its words (section, lap, clean, dab, observer, minder…) appear on
+almost every screen. Agree them first, then check the rest against them. A glossary marked
+"awaiting review" has not yet been checked by a native trials speaker. When you have checked it,
+say so in your pull request, and change the status line.
+
+**Rules for the message files.**
+
+- Translate the values only. Never change a key, a `{{placeholder}}` or a tag such as
+  `<strong>`. You may move them within the sentence.
+- Keep the result codes **DNF**, **DNS**, **NC** and **NA**, and error codes like
+  **TS-DB-003**, the same in every language.
+- Plurals: add the forms your language needs. Spanish and French also use `_many`, and German
+  only `_one` and `_other`. French `_one` covers 0 and 1, so write `{{count}}` in it.
+- Plain, short words, as in the English. Name buttons exactly as the screen shows them.
+- A message you leave out shows in English, never as a blank.
+
+**Rules for the guide.** Copy the English page to `docs/guide/<lang>/` and translate it.
+
+- Keep every heading's English link name by ending it with `<a id="…"></a>`, for example
+  `## Vueltas <a id="laps"></a>`. Help opens pages at those names, and the guide tests check
+  every one.
+- Link to another translated page as `page.md`, and to a page not translated yet as
+  `../page.md`. Add "(in English)" in your language after such a link.
+- Pictures stay in `docs/guide/images/`: write `../images/picture.png`.
+
+**Check your work.**
+
+```sh
+npm run check:translations       # keys, placeholders and tags match English; lists what's left
+npx vitest run apps/desktop/src/renderer/src/help   # the guide's links and headings
+npm run screenshots -- --lang es # the main screens in your language, in docs/media/es/
+```
+
+`check:translations` also runs on every pull request, and its summary lists what is not
+translated yet in each language. To see every screen with English left over or text cut off,
+run a development build with `TSCORE_TEST_LOCALE=en-XA` (the pseudo-language).
+
+**Add a new language.** Copy `en.json` to `<lang>.json` (a two-letter code), translate it, and
+add the language to `LANGUAGES` and `LANGUAGE_NAMES` in `apps/desktop/src/shared/i18n.ts`, by
+its own name ("Italiano"). Add a glossary beside it, and the language to `installerLanguages` in
+`apps/desktop/electron-builder.yml`. Languages written right to left aren't supported yet.
+
+**A translation website?** tScore doesn't use one yet. Edit the files directly in a pull
+request, or open an issue and attach your changes. Whether to use a hosted service (Weblate,
+Crowdin or similar) is still open: if you would use one, say so in an issue.
 
 ## Releasing (maintainers)
 

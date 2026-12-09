@@ -2000,13 +2000,13 @@
     "noPicture": "Esta cámara se abrió pero no envía imagen. Cierra otras aplicaciones que la usen o prueba otro puerto USB."
   },
   "cameraSetup": {
-    "title": "Configuración de la cámara",
+    "title": "Ajuste de la cámara",
     "intro": "Comprueba cada cámara una vez en este portátil: un minuto, en tres pasos. tScore ajusta la cámara donde puede y recuerda el resultado y los ajustes de esa cámara.",
     "back": "Saltar por ahora",
     "done": "Hecho",
     "backHome": "Inicio",
     "backDesk": "Mesa de escaneo",
-    "backCheck": "Comprobación previa",
+    "backCheck": "Revisión previa",
     "chooseFirst": "Elige la cámara de documentos que quieres comprobar.",
     "reset": "Devolver esta cámara a sus propios ajustes",
     "resetDone": "Esta cámara vuelve a tener sus propios ajustes (enfoque automático, y exposición y balance de blancos automáticos si los tiene), y su comprobación se ha borrado.",
@@ -2142,10 +2142,10 @@
       "failedWhy": "No pasada: {{step}} ({{why}})"
     },
     "desk": {
-      "passed": "Configuración de la cámara: pasada el {{date}}.",
-      "passedTuned": "Configuración de la cámara: pasada el {{date}}; sus ajustes están aplicados.",
-      "failed": "Configuración de la cámara: no pasada el {{date}}.",
-      "failedWhy": "Configuración de la cámara: no pasada el {{date}} ({{why}}).",
+      "passed": "Ajuste de la cámara: pasado el {{date}}.",
+      "passedTuned": "Ajuste de la cámara: pasado el {{date}}; sus ajustes están aplicados.",
+      "failed": "Ajuste de la cámara: no pasado el {{date}}.",
+      "failedWhy": "Ajuste de la cámara: no pasado el {{date}} ({{why}}).",
       "failedTuned": "Cámara ajustada el {{date}}; comprobación no pasada.",
       "failedTunedWhy": "Cámara ajustada el {{date}}; comprobación no pasada: {{why}}.",
       "why": {
@@ -2162,7 +2162,7 @@
         "matPatterned": "el tapete tiene un dibujo claro",
         "matShadow": "hay una sombra en el tapete"
       },
-      "offer": "Esta cámara no ha pasado la comprobación de Configuración de la cámara en este portátil. Lleva un minuto.",
+      "offer": "Esta cámara no ha pasado la comprobación de Ajuste de la cámara en este portátil. Lleva un minuto.",
       "check": "Comprobar esta cámara",
       "checkAgain": "Volver a comprobar",
       "notNow": "Ahora no",
@@ -2171,7 +2171,7 @@
     },
     "sheet": {
       "title": "Tarjeta de prueba de tScore",
-      "line1": "Para el paso 3 de la Configuración de la cámara de tScore.",
+      "line1": "Para el paso 3 del Ajuste de la cámara de tScore.",
       "line2": "Imprímela a tamaño real (100 %), no \"Ajustar a la página\".",
       "line3": "Recorta la tarjeta por las marcas de las esquinas.",
       "line4": "Si el papel se curva, pégalo a una cartulina fina.",

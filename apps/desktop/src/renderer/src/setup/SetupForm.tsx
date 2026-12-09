@@ -33,6 +33,7 @@ import type {
 import { cantFindItself, NotSelfFinding } from '../cards/NotSelfFinding';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
+import { LANGUAGE_NAMES } from '../../../shared/i18n';
 import i18next from '../i18n';
 import { useUnsavedChanges } from '../unsaved';
 import { SectionsCard } from './SectionsCard';
@@ -324,6 +325,17 @@ export function SetupForm({
           onChange={(e) => update({ overdueMargin: e.currentTarget.value })}
           onBlur={touch('overdue_margin_minutes')}
           error={errorFor('overdue_margin_minutes')}
+          maw={520}
+        />
+        <NativeSelect
+          label={t('setup.resultsLanguage')}
+          description={t('setup.resultsLanguageHelp')}
+          value={draft.resultsLanguage}
+          data={[
+            { value: '', label: t('setup.sameAsScreens') },
+            ...Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label })),
+          ]}
+          onChange={(e) => update({ resultsLanguage: e.currentTarget.value })}
           maw={520}
         />
       </Card>

@@ -6,6 +6,7 @@ import {
   IMPORT_PRESETS,
   labelTemplate,
   planLabels,
+  seriesCsv,
   seriesHtml,
   SUGGESTION_QUESTIONS,
   type EventSetup,
@@ -14,6 +15,7 @@ import {
   lapColumns,
   placeChanges,
   placeLabels,
+  resultsCsv,
   resultsHtml,
   tieBreakWords,
   type ResultsTypes,
@@ -108,6 +110,15 @@ describe("core's English and the message file agree", () => {
       expect(resultsHtml(results, { ...opts, t: app })).toBe(resultsHtml(results, opts));
     }
   });
+
+  it('for the results CSV headings and words (#310)', () => {
+    expect(resultsCsv(results, app)).toBe(resultsCsv(results));
+    const notes = {
+      ...results,
+      classes: results.classes.map((c) => ({ ...c, note: 'Shortened' })),
+    };
+    expect(resultsCsv(notes, app)).toBe(resultsCsv(notes));
+  });
 });
 
 describe("the rest of core's English and the message file agree", () => {
@@ -159,6 +170,9 @@ describe("the rest of core's English and the message file agree", () => {
     ]) {
       expect(seriesHtml(tally, { ...base, rules, t: app })).toBe(
         seriesHtml(tally, { ...base, rules }),
+      );
+      expect(seriesCsv(tally, { ...base, rules, t: app })).toBe(
+        seriesCsv(tally, { ...base, rules }),
       );
     }
   });

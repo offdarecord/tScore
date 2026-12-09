@@ -24,6 +24,9 @@ event** on Home; change it later on **Event setup**.
 - **Type of trial**: a normal trial (lowest total wins) or a gate trial (highest total wins).
 - **Overdue after (minutes)**: how long past their class's average lap a rider can be before
   [Progress](event-day.md#progress) shows them as overdue. Overdue never marks anyone DNF.
+- **Results language**: the language of the results PDF and CSV, the live scores big screen
+  and the card labels. **Same as the screens** follows the laptop's Language choice. Set it when
+  the desk works in one language and the event publishes in another.
 
 **Classes**
 

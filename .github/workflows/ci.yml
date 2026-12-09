@@ -73,6 +73,9 @@ jobs:
       # Only the release build's npm run check ran this before #240.
       - name: Generated error messages are up to date
         run: npm run check:errors
+      # Every language has English's keys, placeholders and tags; gaps go in the summary (#310).
+      - name: Translations match the English messages
+        run: npm run check:translations
       - name: The results credit's logo is up to date
         run: npm run check:credit
       - run: npm run lint

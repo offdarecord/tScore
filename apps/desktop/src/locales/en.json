@@ -55,6 +55,11 @@
     "matchWindows": "Match Windows",
     "matchSystem": "Match System"
   },
+  "language": {
+    "label": "Language",
+    "matchWindows": "Match Windows",
+    "matchSystem": "Match System"
+  },
   "comingSoon": "Coming in a later version of tScore",
   "errorAlert": {
     "close": "Close",
@@ -216,6 +221,9 @@
     "high": "Gate trial: highest total wins",
     "overdue": "Overdue after (minutes)",
     "overdueHelp": "A rider is overdue this long past their class's average lap. Overdue never marks anyone DNF.",
+    "resultsLanguage": "Results language",
+    "resultsLanguageHelp": "The results PDF and CSV, live scores and card labels are printed in this language. The screens can be in another.",
+    "sameAsScreens": "Same as the screens",
     "classes": "Classes",
     "addClass": "Add class",
     "class": "Class",
@@ -718,12 +726,6 @@
       "choose": "Choose the document camera to start scanning.",
       "goneNamed": "The desk's camera ({{camera}}) isn't plugged in. Plug it back in, or choose another camera.",
       "ambiguous": "More than one camera like the desk's ({{camera}}) is plugged in. Choose which one under Camera."
-    },
-    "riderBy": {
-      "qr": "Rider from the QR code",
-      "printed": "Rider from the printed number (confirmed)",
-      "printedChanged": "Rider typed (the printed number suggested {{suggested}})",
-      "typed": "Rider typed"
     },
     "riderBy": {
       "qr": "Rider from the QR code",
@@ -1713,7 +1715,20 @@
     "suggest_contact": "Can we contact you about it?",
     "suggest_contact_help": "Name and club. Removed before anything is made public.",
     "creditBy": "Results brought to you by",
-    "creditAsk": "Want tScore for your club or region? Get involved:"
+    "creditAsk": "Want tScore for your club or region? Get involved:",
+    "csvClass": "Class",
+    "csvPlace": "Place",
+    "csvName": "Name",
+    "csvNumber": "Number",
+    "csvClub": "Club",
+    "csvStatus": "Status",
+    "csvLap": "Lap {{lap}}",
+    "csvPenalties": "Penalties",
+    "csvTotal": "Total",
+    "csvCount": "{{value}}s",
+    "csvNotes": "Notes",
+    "csvNoCard": "No card in yet",
+    "csvBest": "Best {{best}}"
   },
   "checkItem": {
     "setup": "Event setup",

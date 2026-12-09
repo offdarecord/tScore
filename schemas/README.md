@@ -9,6 +9,7 @@ tools can adopt these formats freely.
 | `tscore.event_setup/1`  | [`tscore.event_setup.v1.schema.json`](tscore.event_setup.v1.schema.json)   | How an event runs: days, classes, sections and laps per day, labels                                   | Draft                 |
 | `tscore.results/1`      | [`tscore.results.v1.schema.json`](tscore.results.v1.schema.json)           | Published results; feeds the PDF, CSV and every publisher. [Guide](RESULTS.md)                        | **Draft, for review** |
 | `tscore.card_profile/1` | [`tscore.card_profile.v1.schema.json`](tscore.card_profile.v1.schema.json) | A scorecard design: size, rows, value columns, locator, marking style, corrections, thresholds, trust | Draft                 |
+| `tscore.classes/1`      | [`tscore.classes.v1.schema.json`](tscore.classes.v1.schema.json)           | A region's class catalogue: class names, the forms they take in entry lists, results order, settings  | Draft                 |
 | Preset schemas          | —                                                                          | Class lists, rulesets, import mappings, label templates                                               | Planned               |
 
 Examples (all names are made up): [`examples/`](examples/).

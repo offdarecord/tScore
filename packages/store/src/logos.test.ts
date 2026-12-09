@@ -73,6 +73,34 @@ describe('logos', () => {
   });
 });
 
+describe('logo tiles (#308)', () => {
+  it('replaces a sponsor logo in its place and moves sponsors, keeping the others in order', () => {
+    const s = store();
+    const a = s.addLogo('sponsor', PNG);
+    const b = s.addLogo('sponsor', PNG);
+    const c = s.addLogo('sponsor', PNG);
+    const sponsors = () => s.logos().map((l) => l.id);
+    expect(s.replaceLogo(b.id, JPEG)).toMatchObject({ id: b.id, position: 2, mime: 'image/jpeg' });
+    expect(s.logoData(b.id)).toEqual(JPEG);
+    expect(sponsors()).toEqual([a.id, b.id, c.id]);
+    s.moveLogo(c.id, 0);
+    expect(sponsors()).toEqual([c.id, a.id, b.id]);
+    s.moveLogo(c.id, 1);
+    expect(sponsors()).toEqual([a.id, c.id, b.id]);
+    s.moveLogo(a.id, 99);
+    expect(sponsors()).toEqual([c.id, b.id, a.id]);
+    s.moveLogo('nope', 0);
+    expect(s.replaceLogo('nope', PNG)).toBeNull();
+    expect(() => s.replaceLogo(a.id, new TextEncoder().encode('<svg/>'))).toThrow(/PNG or JPEG/);
+    expect(
+      s
+        .auditLog()
+        .filter((x) => x.kind === 'logo.replace' || x.kind === 'logo.move')
+        .map((x) => x.kind),
+    ).toEqual(['logo.replace', 'logo.move', 'logo.move', 'logo.move']);
+  });
+});
+
 describe('the club logo (#111)', () => {
   it('keeps one club logo beside the event logo, a new one replacing it', () => {
     const s = store();

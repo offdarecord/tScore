@@ -121,6 +121,8 @@ export const IPC = {
   logos: 'logos:list',
   chooseLogo: 'logos:choose',
   removeLogo: 'logos:remove',
+  dropLogo: 'logos:drop',
+  moveLogo: 'logos:move',
   showLiveScores: 'live:show',
   closeLiveScores: 'live:close',
   liveWindowState: 'live:state',
@@ -1238,8 +1240,22 @@ export interface TscoreApi {
   /** Freeze the results as the next revision. */
   markFinal(): Promise<Outcome<ResultsView>>;
   logos(): Promise<Outcome<LogoView[]>>;
-  /** Shows the open dialog for a PNG or JPEG. The logos after, or `null` if cancelled. */
-  chooseLogo(role: 'event' | 'club' | 'sponsor'): Promise<Outcome<LogoView[] | null>>;
+  /**
+   * Shows the open dialog for a PNG or JPEG. The logos after, or `null` if cancelled. With
+   * `replace`, the picture goes in that logo's place (#308).
+   */
+  chooseLogo(
+    role: 'event' | 'club' | 'sponsor',
+    replace?: string,
+  ): Promise<Outcome<LogoView[] | null>>;
+  /** A picture dragged onto a logo tile (#308): added, or put in `replace`'s place. */
+  dropLogo(
+    role: 'event' | 'club' | 'sponsor',
+    data: Uint8Array,
+    replace?: string,
+  ): Promise<Outcome<LogoView[]>>;
+  /** Move a sponsor logo to place `to` (0 = first) (#308). */
+  moveLogo(id: string, to: number): Promise<Outcome<LogoView[]>>;
   removeLogo(id: string): Promise<Outcome<LogoView[]>>;
   /** The big screen's content, or null with no event open. */
   liveScores(): Promise<Outcome<LiveScores | null>>;

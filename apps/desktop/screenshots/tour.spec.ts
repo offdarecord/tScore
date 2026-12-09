@@ -90,10 +90,43 @@ const CARDS: [number, number, string, string][] = [
   [31, 2, '0000100000', '10:02'],
 ];
 
+/**
+ * The demo cards are handed in up to 10:20 today, and the app won't take a card handed in later
+ * than now. Before 11:00, the app is told it's 11:30 so the pictures can be taken at any hour.
+ * Both the main process and the window get the same moved clock; today's date doesn't change.
+ */
+async function startAtLeastAt1130() {
+  const at = new Date();
+  at.setHours(11, 30, 0, 0);
+  const ahead = Math.max(0, at.getTime() - Date.now());
+  if (!ahead) return;
+  const shift = (by: number) => {
+    const Real = Date;
+    class Moved extends Real {
+      constructor(...args: unknown[]) {
+        if (args.length) super(...(args as [number]));
+        else super(Real.now() + by);
+      }
+      static override now() {
+        return Real.now() + by;
+      }
+    }
+    globalThis.Date = Moved as DateConstructor;
+  };
+  await run.app.evaluate((_electron, [fn, by]) => new Function(`return ${fn}`)()(by), [
+    shift.toString(),
+    ahead,
+  ] as const);
+  await window.evaluate(([fn, by]) => new Function(`return ${fn}`)()(by), [
+    shift.toString(),
+    ahead,
+  ] as const);
+}
+
 test('screens for the README and the feature tour', async () => {
-  test.skip(new Date().getHours() < 11, 'the demo cards are handed in up to 10:20 today');
   run = await launchApp();
   ({ window } = run);
+  await startAtLeastAt1130();
   await window.setViewportSize(SIZE);
 
   await window.getByRole('button', { name: 'New event' }).click();

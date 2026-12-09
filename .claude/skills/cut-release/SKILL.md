@@ -75,7 +75,7 @@ git -C <repo> diff --stat <previous-tag>..origin/main -- schemas/ packages/core/
 - **The tour's pictures, every release that changes a screen** (#350). You can't tell whether a
   screen in the tour changed without taking the pictures again, so don't judge it: if anything
   under `apps/desktop/src/renderer/` or `apps/desktop/src/locales/` changed since the last tag,
-  run `npm run screenshots` on an up-to-date `main` (after 11:00 local time). Look at every
+  run `npm run screenshots` on an up-to-date `main` (any time of day). Look at every
   picture in `docs/media/`, update `docs/tour.md`'s and the README's alt text if a screen
   changed, and merge a `docs:` pull request with the changed pictures and
   `docs/media/tour-checked.json` (written on every successful run) **before** the release PR.

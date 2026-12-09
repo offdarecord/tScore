@@ -140,7 +140,7 @@ die sie grau zeigen, lesen also: Die KB-700 liest mit tScore 0.9.3.
 ## Empfohlene Ausrüstung <a id="recommended-kit"></a>
 
 - **Kamera:** eine USB-Dokumentenkamera auf einem stabilen Ständer, wie unter
-  [Eine Dokumentenkamera wählen](getting-started.md#choosing-a-document-camera). Am besten eine
+  [Eine Dokumentenkamera auswählen](getting-started.md#choosing-a-document-camera). Am besten eine
   aus der Liste der getesteten, die liest.
 - **Unterlage:** eine Platte aus **matt** schwarzem EVA-Schaum oder schwarzer Karton, A4 oder
   größer. Jede matte Unterlage **dunkler als ein mitteldunkles Grau** geht: Im Kamerabild sollte

@@ -1,0 +1,439 @@
+<!-- Generated from packages/core/src/errors.ts and errors.json beside it by `npm run gen:errors`. Do not edit: translate errors.json. -->
+
+# Codes d'erreur <a id="error-codes"></a>
+
+Quand tScore signale un problème, le message se termine par un code comme **TS-DB-003**. Cherchez le code ci-dessous pour savoir ce qu'il veut dire et que faire. Dans tScore, choisissez **Que faire** sur le message pour arriver directement ici.
+
+Si un problème revient, voir [Dépannage](troubleshooting.md).
+
+## Général <a id="general"></a>
+
+### TS-APP-001
+
+**Quelque chose s'est mal passé.** tScore a rencontré un problème pour lequel il n'a pas de message clair. Tout ce qui était enregistré avant reste enregistré.
+
+**Que faire:** Réessayez. Si cela se reproduit, fermez tScore et rouvrez-le. Si cela continue, prévenez les responsables du projet sur <https://github.com/offdarecord/tScore/issues> (en anglais) : dites ce que vous faisiez, donnez le code, et joignez le fichier journal : À propos → Afficher le dossier du journal l'ouvre (il contient des numéros de pilote, jamais de noms).
+
+### TS-APP-002
+
+**Il manque quelque chose dans le formulaire.** Un champ est resté vide ou un choix n'a pas été fait : rien n'a été enregistré.
+
+**Que faire:** Le message indique quel champ. Remplissez-le et réessayez.
+
+### TS-APP-003
+
+**Aucune épreuve n'est ouverte.** L'écran avait besoin d'une épreuve ouverte, mais aucune ne l'est, ou le fichier d'épreuve n'en contient pas.
+
+**Que faire:** Choisissez **Toutes les épreuves** et rouvrez l'épreuve. Si le fichier d'épreuve lui-même ne contient aucune épreuve, il est endommagé : restaurez-le depuis une sauvegarde (voir [Sauvegardes et restauration](backups.md)).
+
+### TS-APP-004
+
+**Cette épreuve n'est pas dans la liste des épreuves récentes.** L'épreuve a été retirée de la liste de l'écran d'accueil, ou déplacée.
+
+**Que faire:** Choisissez **Ouvrir un fichier d'épreuve…** et trouvez le fichier de l'épreuve (`event.sqlite`) dans son dossier.
+
+### TS-APP-005
+
+**Impossible d'ouvrir le fichier.** Windows n'a pas pu ouvrir le fichier enregistré (par exemple un PDF de résultats) dans son programme habituel.
+
+**Que faire:** Le fichier est enregistré. Ouvrez-le depuis son dossier, ou installez un programme pour ce type de fichier (un lecteur PDF pour les PDF).
+
+### TS-APP-006
+
+**Impossible d'enregistrer le fichier.** Windows n'a pas laissé tScore écrire le fichier à cet endroit (le dossier est peut-être en lecture seule, plein ou disparu).
+
+**Que faire:** Choisissez un autre dossier, comme Documents, et enregistrez de nouveau.
+
+### TS-APP-007
+
+**Ce n'est pas un corrigé du trial d'essai.** Vérifier un trial d'essai demande le fichier `answer-key.json` du kit du trial d'essai, et le fichier choisi n'en est pas un.
+
+**Que faire:** Choisissez `answer-key.json` dans le kit du trial d'essai décompressé (téléchargez-le depuis la dernière version publiée).
+
+## Fichiers d'épreuve <a id="event-files"></a>
+
+### TS-DB-001
+
+**Aucune épreuve tScore dans ce dossier.** Le dossier ou le fichier choisi n'est pas une épreuve tScore.
+
+**Que faire:** Chaque épreuve a son propre dossier, avec un fichier `event.sqlite` dedans. Choisissez ce fichier. Les épreuves sont rangées dans `Documents\tScore`, sauf si elles ont été enregistrées ailleurs.
+
+### TS-DB-002
+
+**Enregistrée par un tScore plus récent.** L'épreuve a été enregistrée par une version plus récente de tScore. L'ouvrir avec cette version pourrait perdre des données : tScore refuse donc.
+
+**Que faire:** Mettez tScore à jour sur cet ordinateur (voir [Prise en main](getting-started.md)), puis ouvrez l'épreuve.
+
+### TS-DB-003
+
+**Le fichier d'épreuve est endommagé.** Le fichier d'épreuve n'a pas passé sa vérification à l'ouverture : tScore s'est arrêté avant de l'utiliser.
+
+**Que faire:** Restaurez l'épreuve depuis sa sauvegarde la plus récente (voir [Sauvegardes et restauration](backups.md)).
+
+### TS-DB-004
+
+**Le dossier d'une nouvelle épreuve doit être vide.** Une nouvelle épreuve a besoin de son propre dossier, et celui choisi contient déjà des fichiers.
+
+**Que faire:** Choisissez un nouveau dossier vide, ou laissez tScore en créer un dans son dossier des épreuves (indiqué en bas de l'écran d'accueil).
+
+### TS-DB-005
+
+**Cette copie de l'épreuve ne peut pas être ouverte.** Le fichier enregistré pour passer une épreuve sur un autre ordinateur n'est pas complet ou a été endommagé (par exemple la clé USB a été retirée pendant l'enregistrement), ou ce n'est pas un fichier d'épreuve tScore.
+
+**Que faire:** Sur le premier ordinateur, choisissez de nouveau **Enregistrer en un seul fichier…** sous **Partager ou déplacer cette épreuve**, attendez « Enregistré et vérifié », puis ouvrez la nouvelle copie (voir [Partager ou déplacer cette épreuve](backups.md#share-or-move-this-event)).
+
+### TS-DB-006
+
+**Saisissez le code de l'épreuve pour la supprimer.** Supprimer une épreuve demande de saisir son code, pour que personne ne supprime la mauvaise par accident. Ce qui a été saisi ne correspond pas.
+
+**Que faire:** Saisissez le code indiqué dans le message (par exemple `ECT`), puis choisissez de nouveau **Supprimer**.
+
+### TS-DB-007
+
+**Cette épreuve ne peut pas être rangée tant qu'elle est ouverte.** On ne peut pas retirer les scans de cartons, ni supprimer une épreuve, tant que c'est l'épreuve ouverte.
+
+**Que faire:** Fermez l'épreuve (**← Toutes les épreuves**), puis utilisez **Gérer les épreuves** sur l'écran d'accueil.
+
+### TS-DB-008
+
+**Ce dossier ne fait pas partie des épreuves de cet ordinateur.** Gérer les épreuves ne range que les dossiers d'épreuve qu'il liste : ceux du dossier des épreuves de tScore ou de la liste des épreuves récentes. Le dossier a peut-être été déplacé ou supprimé depuis l'affichage de la liste.
+
+**Que faire:** Fermez **Gérer les épreuves** et rouvrez-le pour actualiser la liste.
+
+### TS-DB-009
+
+**Impossible de déplacer les épreuves quand l'une d'elles est ouverte.** Sortir les épreuves d'un dossier synchronisé (comme OneDrive) copie et vérifie chaque fichier d'épreuve : aucune épreuve ne doit être ouverte pendant ce temps.
+
+**Que faire:** Fermez l'épreuve (**← Toutes les épreuves**), puis choisissez **Déplacer les épreuves** dans **Gérer les épreuves**.
+
+### TS-DB-010
+
+**Les épreuves n'ont pas été déplacées.** Une épreuve n'a pas pu être copiée hors du dossier synchronisé, ou sa copie n'a pas passé sa vérification (le message dit laquelle). Toutes les copies faites ont été retirées : toutes les épreuves sont toujours à leur place et rien n'est perdu.
+
+**Que faire:** Continuez à pointer comme avant : les épreuves s'ouvrent toujours depuis leur emplacement. Réessayez **Déplacer les épreuves** dans **Gérer les épreuves** plus tard (si le dossier synchronisé ne garde les fichiers qu'en ligne, laissez-les d'abord se télécharger). Si cela échoue encore, envoyez le journal aux responsables du projet (voir [Sauvegardes et restauration](backups.md)).
+
+## Réglages de l'épreuve <a id="event-setup"></a>
+
+### TS-SET-001
+
+**Les réglages de l'épreuve ne sont pas valides.** Quelque chose dans les Réglages de l'épreuve manque ou en contredit autre chose : rien n'a été enregistré.
+
+**Que faire:** Chaque problème est signalé sur l'écran des Réglages de l'épreuve. Corrigez-les, puis enregistrez de nouveau.
+
+### TS-SET-002
+
+**Cette catégorie a des pilotes.** Une catégorie ne peut être ni retirée ni renommée tant que des pilotes y sont engagés.
+
+**Que faire:** Dans **Pilotes**, déplacez d'abord ses pilotes vers une autre catégorie, puis modifiez la catégorie.
+
+### TS-SET-003
+
+**Des cartons utilisent déjà cette zone.** On ne peut pas retirer une zone à une catégorie tant qu'un carton déjà rendu a des scores pour elle. (On peut réduire les tours après le retour des cartons : voir Arrêter une épreuve plus tôt, dans Le jour de l'épreuve.)
+
+**Que faire:** Vérifiez que les réglages sont justes. Si le carton est faux, corrigez-le d'abord dans la **Saisie manuelle**, puis modifiez les réglages.
+
+### TS-SET-004
+
+**Un jour n'a pas de date.** Chaque jour de l'épreuve doit avoir une date avant que les résultats puissent être calculés.
+
+**Que faire:** Réglez la date de chaque jour dans les **Réglages de l'épreuve**.
+
+### TS-SET-005
+
+**Cette image ne peut pas servir de logo.** Les logos doivent être des images PNG ou JPEG.
+
+**Que faire:** Enregistrez le logo en PNG ou JPEG (la plupart des logiciels d'image le font), puis choisissez-le de nouveau.
+
+### TS-SET-006
+
+**Ce logo est trop lourd.** Les logos peuvent peser jusqu'à 1 Mo chacun, pour que les sauvegardes et le PDF des résultats restent légers.
+
+**Que faire:** Enregistrez une copie plus petite (environ 1000 pixels de large suffisent pour l'impression), puis choisissez-la de nouveau.
+
+### TS-SET-007
+
+**Trop de logos de partenaires.** Les résultats ont de la place pour 8 logos de partenaires au plus.
+
+**Que faire:** Retirez-en un avant d'en ajouter un autre.
+
+### TS-SET-008
+
+**Indiquez pourquoi les tours changent.** Des cartons sont déjà rendus pour des tours que ce changement supprime : tScore doit savoir si l'épreuve a été arrêtée plus tôt ou si les réglages étaient faux.
+
+**Que faire:** Enregistrez de nouveau les **Réglages de l'épreuve** et répondez à la question sur les tours.
+
+## Pilotes <a id="riders"></a>
+
+### TS-RID-001
+
+**Ce numéro de pilote est déjà pris.** Chaque numéro appartient à un seul pilote pour toute l'épreuve, et celui-ci est déjà utilisé.
+
+**Que faire:** Utilisez un autre numéro. **Engagement tardif…** indique le prochain libre.
+
+### TS-RID-002
+
+**Aucun pilote avec ce numéro.** Aucun pilote n'est engagé avec le numéro indiqué.
+
+**Que faire:** Vérifiez le numéro sur le carton ou la liste. S'il s'agit d'un nouveau pilote, ajoutez-le dans **Pilotes** avec **Engagement tardif…**.
+
+### TS-RID-003
+
+**Une information du pilote manque ou est trop longue.** Un pilote doit avoir un prénom ou un nom, et les noms, clubs et motos ont une longueur maximale.
+
+**Que faire:** Le message indique quelle information. Raccourcissez-la ou remplissez-la, puis enregistrez de nouveau.
+
+### TS-RID-004
+
+**Aucune catégorie de ce nom.** La catégorie indiquée ne fait pas partie des catégories de l'épreuve.
+
+**Que faire:** Choisissez une catégorie dans la liste, ou ajoutez d'abord la catégorie dans les **Réglages de l'épreuve**.
+
+### TS-RID-005
+
+**Un pilote doit être dans une ou deux catégories.** Chaque pilote roule dans une catégorie, et peut aussi s'engager dans une deuxième catégorie avec le même numéro.
+
+**Que faire:** Choisissez une catégorie, ou deux au plus.
+
+## Import des engagés <a id="importing-entries"></a>
+
+### TS-IMP-001
+
+**Ce n'est pas une feuille de calcul.** Une liste des engagés doit être un classeur Excel (.xlsx ou .xls) ou un fichier CSV.
+
+**Que faire:** Téléchargez de nouveau la liste des engagés depuis le système d'engagement, en Excel ou en CSV, et choisissez ce fichier.
+
+### TS-IMP-002
+
+**Ce fichier est introuvable.** Le fichier a été déplacé, renommé ou supprimé après avoir été choisi, ou il est sur une clé USB qui a été retirée.
+
+**Que faire:** Choisissez de nouveau le fichier là où il se trouve maintenant.
+
+### TS-IMP-003
+
+**Ce fichier est trop gros pour être une liste des engagés.** Le fichier est bien plus gros que n'importe quelle liste des engagés : ce n'est probablement pas le bon fichier.
+
+**Que faire:** Vérifiez que vous avez choisi l'export de la liste des engagés, et pas un autre fichier.
+
+### TS-IMP-004
+
+**Ce fichier n'a pas pu être lu.** tScore n'a pas pu lire le fichier comme une feuille de calcul. Souvent, il est encore ouvert dans Excel.
+
+**Que faire:** Si le fichier est ouvert dans Excel, enregistrez-le, fermez Excel et réessayez. Sinon, téléchargez-le de nouveau.
+
+### TS-IMP-005
+
+**tScore ne reconnaît pas ce fichier.** La feuille de calcul n'est ni un export Entryplace ou Ridernet, ni une liste au format de liste de pilotes tScore.
+
+**Que faire:** Téléchargez de nouveau l'export des pilotes depuis le système d'engagement, sans le modifier. Pour toute autre liste, copiez-la au format de liste de pilotes tScore (voir [Liste de pilotes tScore](before-the-event.md#tscore-rider-list)).
+
+### TS-IMP-006
+
+**C'est un autre export.** tScore a reconnu le fichier, mais c'est un autre rapport du système d'engagement, pas l'export des pilotes.
+
+**Que faire:** Le message nomme le fichier à choisir à la place. Téléchargez celui-là et importez-le.
+
+### TS-IMP-007
+
+**Il manque une colonne.** Il manque à la liste des engagés une colonne dont tScore a besoin : prénom, nom ou catégorie.
+
+**Que faire:** Téléchargez de nouveau l'export sans retirer de colonnes. Ne le modifiez pas dans Excel avant l'import.
+
+### TS-IMP-008
+
+**Des choix restent à faire.** Certains noms de catégorie ou engagements en double de la liste n'ont pas encore été tranchés.
+
+**Que faire:** Traitez les points signalés sur l'écran d'import, puis choisissez de nouveau **Importer**.
+
+### TS-IMP-009
+
+**Choisissez de nouveau la liste des engagés.** tScore n'a plus la liste en cours d'import, par exemple après un changement d'épreuve.
+
+**Que faire:** Dans **Pilotes**, choisissez **Importer la liste des engagés…** et choisissez de nouveau le fichier.
+
+### TS-IMP-010
+
+**Ce n'est pas un fichier de résultats.** **Importer un fichier de résultats…** lit les résultats enregistrés au format Trial Result Protocol (un fichier JSON dont le protocole est `trials-result/0.1`). Ce fichier n'en est pas un, ou n'a pas pu être lu.
+
+**Que faire:** Choisissez de nouveau le fichier de résultats. Les feuilles de résultats enregistrées en PDF ou en tableur doivent d'abord être converties au protocole.
+
+### TS-IMP-011
+
+**Ce fichier de résultats ne peut pas être importé.** Le fichier de résultats contient quelque chose que tScore ne peut pas garder comme épreuve, comme des totaux sans le score de chaque zone, des épreuves chronométrées, des équipes, ou une zone manquée pour un pilote arrivé. Le message liste chaque problème.
+
+**Que faire:** Rien n'a été enregistré. Si le fichier peut être corrigé, corrigez-le et importez-le de nouveau. Voir [Importer un fichier de résultats](results.md#import-a-results-file).
+
+## Cartons et scores <a id="cards-and-scores"></a>
+
+### TS-CARD-001
+
+**Ce carton est déjà rendu.** Un carton pour ce pilote, ce jour et ce tour a déjà été saisi.
+
+**Que faire:** Vérifiez le numéro du pilote et le tour sur le carton. Pour changer les scores, ouvrez plutôt le carton et modifiez-le.
+
+### TS-CARD-002
+
+**Pas encore de carton.** Aucun carton n'est rendu pour ce pilote, ce jour et ce tour : il n'y a rien à modifier.
+
+**Que faire:** Saisissez d'abord le carton.
+
+### TS-CARD-003
+
+**Le nombre de scores ne correspond pas.** Le carton n'a pas autant de scores que de zones dans la catégorie du pilote.
+
+**Que faire:** Vérifiez que chaque zone a un score. Si les zones de la catégorie sont fausses, corrigez-les dans les **Réglages de l'épreuve**.
+
+### TS-CARD-004
+
+**Ce n'est pas un score.** Une zone a une valeur que le pointage de l'épreuve n'autorise pas.
+
+**Que faire:** Le message liste les scores autorisés. Corrigez cette zone.
+
+### TS-CARD-005
+
+**La catégorie du pilote ne roule pas ce jour-là.** Le jour indiqué ne fait pas partie des jours de la catégorie du pilote.
+
+**Que faire:** Vérifiez le jour sur le carton, et les jours de la catégorie dans les **Réglages de l'épreuve**.
+
+### TS-CARD-006
+
+**Ce tour n'existe pas.** Le tour indiqué dépasse le nombre de tours de la catégorie du pilote ce jour-là.
+
+**Que faire:** Vérifiez le tour sur le carton, et les tours de la catégorie dans les **Réglages de l'épreuve**.
+
+### TS-CARD-007
+
+**Cette zone n'est pas sur ce carton.** La zone indiquée dépasse le nombre de zones de la catégorie du pilote.
+
+**Que faire:** Vérifiez le numéro de la zone.
+
+### TS-CARD-008
+
+**Ce n'est pas une heure.** Une heure n'a pas pu être comprise.
+
+**Que faire:** Saisissez l'heure en heures et minutes, par exemple 09:30.
+
+### TS-CARD-009
+
+**Ce n'est pas un profil de carton que tScore peut utiliser.** Le fichier choisi n'est pas un fichier `.tscore-card`, ou il est endommagé ou incomplet, ou il a été modifié après son enregistrement. Le message dit ce qui ne va pas. Rien n'a été importé.
+
+**Que faire:** Demandez à la personne qui l'a envoyé de partager de nouveau le type de carton depuis tScore (**Types de carton**, puis **Partager…** dans son menu) et d'envoyer le nouveau fichier. Ouvrez-le directement depuis l'e-mail ou la clé USB, sans le modifier.
+
+### TS-CARD-010
+
+**Ce type de carton est intégré à tScore.** Le fichier concerne un type de carton déjà fourni avec tScore. Un type de carton intégré n'est jamais remplacé par un fichier : rien n'a été importé.
+
+**Que faire:** Rien à faire : choisissez le type de carton intégré. Si ses lectures semblent fausses, prévenez les responsables du projet.
+
+### TS-CARD-011
+
+**Le type de carton n'est pas terminé.** Il manque quelque chose dont le type de carton a besoin : il n'a pas été enregistré. Le message dit ce qui manque.
+
+**Que faire:** Revenez à l'étape que nomme le message, complétez-la, puis enregistrez de nouveau.
+
+### TS-CARD-012
+
+**L'image du carton vierge n'a pas pu être gardée.** tScore n'a pas pu transformer l'image du carton vierge en fichier à garder avec le type de carton : le type de carton n'a pas été enregistré.
+
+**Que faire:** Choisissez de nouveau d'enregistrer. Si cela se reproduit, reprenez la photo du carton vierge, ou fermez tScore, rouvrez-le et recommencez le type de carton.
+
+### TS-CARD-013
+
+**Ce tour a été annulé.** L'épreuve a été réduite dans les **Réglages de l'épreuve** : ce tour ne compte plus pour la catégorie du pilote. Le carton n'a pas été enregistré.
+
+**Que faire:** Gardez le carton papier pour le directeur de course. Si le tour doit compter, remettez les tours dans les **Réglages de l'épreuve**.
+
+### TS-CARD-014
+
+**Ce carton n'attend pas dans À vérifier.** Seul un carton avec une zone encore à trancher peut être écarté et scanné de nouveau. Celui-ci a tous ses scores : il est réglé.
+
+**Que faire:** Pour modifier un carton réglé, ouvrez-le dans la **Saisie manuelle** et modifiez-le.
+
+### TS-CARD-015
+
+**Ce carton a changé depuis son scan.** **Annuler** au poste de scan ne reprend un carton que tel que le poste l'a enregistré. Ce carton a été modifié depuis, dans la **Saisie manuelle**, dans **À vérifier** ou par une correction : il n'a pas été annulé.
+
+**Que faire:** Ouvrez le carton dans la **Saisie manuelle** et modifiez-le là.
+
+### TS-CARD-016
+
+**L'enregistrement automatique n'a pas pu être modifié.** L'enregistrement automatique au poste de scan est activé ou désactivé, avec un délai de 0 à 10 secondes entières. Le réglage demandé sortait de ces limites : il est resté tel quel.
+
+**Que faire:** Choisissez un délai de 0 à 10 secondes sous **Enregistrement automatique**, au Poste de scan.
+
+## Résultats et pénalités <a id="results-and-penalties"></a>
+
+### TS-RES-001
+
+**Les résultats sont définitifs.** Les résultats ont été marqués définitifs : rien de ce qui les modifierait ne peut être enregistré.
+
+**Que faire:** Pour corriger quelque chose, rouvrez les résultats dans **Résultats** en donnant une raison, faites la modification, puis marquez-les de nouveau définitifs (voir [Résultats](results.md#reopen-to-correct-something)).
+
+### TS-RES-002
+
+**Les résultats ne sont pas définitifs.** Cela demande des résultats définitifs, et ils sont encore provisoires.
+
+**Que faire:** Marquez d'abord les résultats définitifs dans **Résultats**.
+
+### TS-RES-003
+
+**Pas encore de résultats.** Il n'y a pas de résultats à marquer définitifs, car aucun carton n'est rendu.
+
+**Que faire:** Saisissez d'abord les cartons.
+
+### TS-RES-004
+
+**Indiquez pourquoi.** Rouvrir des résultats définitifs demande une raison, pour que l'historique montre pourquoi ils ont changé.
+
+**Que faire:** Saisissez la raison, puis choisissez de nouveau **Rouvrir les résultats**.
+
+### TS-RES-005
+
+**Les résultats ont changé.** Quelque chose a modifié les résultats pendant l'opération, par exemple sur un autre écran.
+
+**Que faire:** Regardez de nouveau les résultats, puis réessayez.
+
+### TS-RES-006
+
+**Cette révision n'existe pas.** Cette version des résultats définitifs n'existe pas.
+
+**Que faire:** Choisissez une révision dans la liste de **Résultats**.
+
+### TS-RES-007
+
+**Cette pénalité n'est pas en vigueur.** La pénalité avait déjà été retirée.
+
+**Que faire:** Rien à faire. La liste des pénalités montre celles qui sont en vigueur.
+
+### TS-RES-008
+
+**Indiquez la raison de la pénalité.** Une pénalité avec la raison « Autre » demande une remarque, pour que les résultats disent à quoi elle correspond.
+
+**Que faire:** Saisissez une courte remarque, puis ajoutez de nouveau la pénalité.
+
+### TS-RES-009
+
+**Cette remarque est trop longue.** Une remarque dans les résultats peut contenir jusqu'à 500 caractères.
+
+**Que faire:** Raccourcissez la remarque, puis enregistrez-la de nouveau.
+
+## Étiquettes de carton <a id="card-labels"></a>
+
+### TS-LBL-001
+
+**Aucune étiquette à imprimer.** Avec les réglages choisis, il n'y a aucun pilote pour qui imprimer des étiquettes.
+
+**Que faire:** Vérifiez que les pilotes sont saisis et que les catégories ou numéros choisis les incluent.
+
+## Points du championnat <a id="series-points"></a>
+
+### TS-SER-001
+
+**Le championnat a besoin d'un nom.** Un championnat est enregistré sous son nom : il lui en faut un.
+
+**Que faire:** Saisissez un nom, par exemple « Championnat d'hiver 2027 », puis enregistrez de nouveau.
+
+### TS-SER-002
+
+**Ce championnat n'est plus sur cet ordinateur.** Le fichier du championnat a été supprimé ou déplacé pendant que l'écran était ouvert.
+
+**Que faire:** Revenez à **Points du championnat** et choisissez-le de nouveau, ou recréez-le.

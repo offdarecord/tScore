@@ -2,7 +2,7 @@
 
 Les caméras de documents essayées avec tScore, le matériel que nous recommandons, et ce qu'il
 faut regarder à l'achat. Pour installer la caméra, voir
-[Premiers pas](getting-started.md#what-you-need) et [Réglage de la caméra](#camera-setup)
+[Prise en main](getting-started.md#what-you-need) et [Réglage de la caméra](#camera-setup)
 ci-dessous.
 
 ## Réglage de la caméra <a id="camera-setup"></a>

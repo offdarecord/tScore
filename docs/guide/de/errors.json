@@ -1,0 +1,435 @@
+{
+  "title": "Fehlercodes",
+  "intro": [
+    "Wenn tScore ein Problem meldet, endet die Meldung mit einem Code wie **TS-DB-003**. Suchen Sie den Code unten, um zu sehen, was er bedeutet und was zu tun ist. Wählen Sie in tScore **Was tun** bei der Meldung, um direkt hierher zu kommen.",
+    "Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.md)."
+  ],
+  "whatToDo": "Was tun",
+  "areas": {
+    "APP": "Allgemein",
+    "DB": "Veranstaltungsdateien",
+    "SET": "Veranstaltung einrichten",
+    "RID": "Fahrer",
+    "IMP": "Nennungen importieren",
+    "CARD": "Karten und Wertungen",
+    "RES": "Ergebnisse und Strafpunkte",
+    "LBL": "Kartenetiketten",
+    "SER": "Meisterschaftspunkte"
+  },
+  "codes": {
+    "TS-APP-001": {
+      "title": "Etwas ist schiefgegangen",
+      "meaning": "tScore ist auf ein Problem gestoßen, für das es keine verständliche Meldung hat. Alles, was vorher gespeichert war, ist weiterhin gespeichert.",
+      "fix": "Versuchen Sie es erneut. Passiert es wieder, schließen Sie tScore und öffnen Sie es neu. Passiert es weiterhin, melden Sie es den Verantwortlichen unter <https://github.com/offdarecord/tScore/issues> (auf Englisch): Sagen Sie, was Sie gerade gemacht haben, nennen Sie den Code und hängen Sie die Protokolldatei an: Über → Protokollordner zeigen öffnet sie (sie enthält Startnummern, nie Namen).",
+      "from": "e46afd0c"
+    },
+    "TS-APP-002": {
+      "title": "Im Formular fehlt etwas",
+      "meaning": "Ein Feld wurde leer gelassen oder eine Auswahl nicht getroffen; daher wurde nichts gespeichert.",
+      "fix": "Die Meldung sagt, welches Feld. Füllen Sie es aus und versuchen Sie es erneut.",
+      "from": "87c44946"
+    },
+    "TS-APP-003": {
+      "title": "Keine Veranstaltung geöffnet",
+      "meaning": "Die Seite brauchte eine geöffnete Veranstaltung, aber keine ist geöffnet, oder die Veranstaltungsdatei enthält keine.",
+      "fix": "Wählen Sie **Alle Veranstaltungen** und öffnen Sie die Veranstaltung erneut. Enthält die Veranstaltungsdatei selbst keine Veranstaltung, ist sie beschädigt: Stellen Sie sie aus einer Sicherung wieder her (siehe [Sicherungen und Wiederherstellung](backups.md)).",
+      "from": "66b575d9"
+    },
+    "TS-APP-004": {
+      "title": "Diese Veranstaltung steht nicht in der Liste der letzten Veranstaltungen",
+      "meaning": "Die Veranstaltung wurde aus der Liste auf der Startseite entfernt oder verschoben.",
+      "fix": "Wählen Sie **Veranstaltungsdatei öffnen …** und suchen Sie die Veranstaltungsdatei (`event.sqlite`) in ihrem Ordner.",
+      "from": "4e923c40"
+    },
+    "TS-APP-005": {
+      "title": "Die Datei ließ sich nicht öffnen",
+      "meaning": "Windows konnte die gespeicherte Datei (zum Beispiel ein Ergebnis-PDF) nicht mit dem üblichen Programm öffnen.",
+      "fix": "Die Datei ist gespeichert. Öffnen Sie sie aus ihrem Ordner, oder installieren Sie ein Programm für diese Art Datei (einen PDF-Reader für PDFs).",
+      "from": "ecf172af"
+    },
+    "TS-APP-006": {
+      "title": "Die Datei ließ sich nicht speichern",
+      "meaning": "Windows ließ tScore die Datei dort nicht schreiben (der Ordner ist vielleicht schreibgeschützt, voll oder nicht mehr da).",
+      "fix": "Wählen Sie einen anderen Ordner, etwa Dokumente, und speichern Sie erneut.",
+      "from": "ea8fe404"
+    },
+    "TS-APP-007": {
+      "title": "Das ist kein Lösungsschlüssel für das Probe-Trial",
+      "meaning": "Ein Probe-Trial zu prüfen braucht die Datei `answer-key.json` aus dem Probe-Trial-Paket, und die gewählte Datei ist keine.",
+      "fix": "Wählen Sie `answer-key.json` aus dem entpackten Probe-Trial-Paket (laden Sie es aus der neuesten Version herunter).",
+      "from": "83e7a4e4"
+    },
+    "TS-DB-001": {
+      "title": "Keine tScore-Veranstaltung in diesem Ordner",
+      "meaning": "Der gewählte Ordner oder die gewählte Datei ist keine tScore-Veranstaltung.",
+      "fix": "Jede Veranstaltung hat einen eigenen Ordner mit einer Datei `event.sqlite` darin. Wählen Sie diese Datei. Veranstaltungen liegen in `Documents\\tScore`, außer sie wurden woanders gespeichert.",
+      "from": "17f34aa1"
+    },
+    "TS-DB-002": {
+      "title": "Von einem neueren tScore gespeichert",
+      "meaning": "Die Veranstaltung wurde von einer neueren Version von tScore gespeichert. Sie in dieser Version zu öffnen, könnte Daten verlieren; daher tut tScore es nicht.",
+      "fix": "Aktualisieren Sie tScore auf diesem Laptop (siehe [Erste Schritte](getting-started.md)) und öffnen Sie dann die Veranstaltung.",
+      "from": "7510bf9c"
+    },
+    "TS-DB-003": {
+      "title": "Die Veranstaltungsdatei ist beschädigt",
+      "meaning": "Die Veranstaltungsdatei hat beim Öffnen ihre Prüfung nicht bestanden; daher hat tScore angehalten, bevor es sie benutzt.",
+      "fix": "Stellen Sie die Veranstaltung aus ihrer neuesten Sicherung wieder her (siehe [Sicherungen und Wiederherstellung](backups.md)).",
+      "from": "f44da768"
+    },
+    "TS-DB-004": {
+      "title": "Der Ordner für eine neue Veranstaltung muss leer sein",
+      "meaning": "Eine neue Veranstaltung braucht einen eigenen Ordner, und im gewählten liegen schon Dateien.",
+      "fix": "Wählen Sie einen neuen, leeren Ordner, oder lassen Sie tScore einen in seinem Veranstaltungsordner anlegen (unten auf der Startseite angezeigt).",
+      "from": "7f197532"
+    },
+    "TS-DB-005": {
+      "title": "Diese Kopie der Veranstaltung lässt sich nicht öffnen",
+      "meaning": "Die Datei, mit der eine Veranstaltung auf einen anderen Laptop gebracht werden sollte, ist unvollständig oder beschädigt (zum Beispiel wurde der USB-Stick beim Speichern abgezogen), oder sie ist keine tScore-Veranstaltungsdatei.",
+      "fix": "Wählen Sie auf dem ersten Laptop unter **Diese Veranstaltung teilen oder verschieben** erneut **Als eine Datei speichern …**, warten Sie auf „Gespeichert und geprüft“ und öffnen Sie dann die neue Kopie (siehe [Diese Veranstaltung teilen oder verschieben](backups.md#share-or-move-this-event)).",
+      "from": "2e96b523"
+    },
+    "TS-DB-006": {
+      "title": "Geben Sie zum Löschen den Veranstaltungscode ein",
+      "meaning": "Zum Löschen einer Veranstaltung muss ihr Code eingetippt werden, damit niemand versehentlich die falsche löscht. Das Eingetippte stimmt nicht.",
+      "fix": "Tippen Sie den in der Meldung gezeigten Code (zum Beispiel `ECT`) und wählen Sie dann erneut **Löschen**.",
+      "from": "fc298618"
+    },
+    "TS-DB-007": {
+      "title": "Diese Veranstaltung kann nicht aufgeräumt werden, solange sie geöffnet ist",
+      "meaning": "Kartenscans können nicht entfernt und eine Veranstaltung nicht gelöscht werden, solange sie die geöffnete Veranstaltung ist.",
+      "fix": "Schließen Sie die Veranstaltung (**← Alle Veranstaltungen**) und nutzen Sie dann **Veranstaltungen verwalten** auf der Startseite.",
+      "from": "d68f2b7e"
+    },
+    "TS-DB-008": {
+      "title": "Dieser Ordner gehört nicht zu den Veranstaltungen dieses Laptops",
+      "meaning": "Veranstaltungen verwalten räumt nur Veranstaltungsordner auf, die es auflistet: die im Veranstaltungsordner von tScore oder in der Liste der letzten Veranstaltungen. Der Ordner wurde vielleicht verschoben oder gelöscht, seit die Liste angezeigt wurde.",
+      "fix": "Schließen Sie **Veranstaltungen verwalten** und öffnen Sie es erneut, um die Liste zu aktualisieren.",
+      "from": "94f8a6fc"
+    },
+    "TS-DB-009": {
+      "title": "Veranstaltungen können nicht verschoben werden, solange eine geöffnet ist",
+      "meaning": "Veranstaltungen aus einem synchronisierten Ordner (etwa OneDrive) zu verschieben, kopiert und prüft jede Veranstaltungsdatei; dabei darf keine Veranstaltung geöffnet sein.",
+      "fix": "Schließen Sie die Veranstaltung (**← Alle Veranstaltungen**) und wählen Sie dann **Veranstaltungen verschieben** unter **Veranstaltungen verwalten**.",
+      "from": "3b6bc332"
+    },
+    "TS-DB-010": {
+      "title": "Die Veranstaltungen wurden nicht verschoben",
+      "meaning": "Eine Veranstaltung konnte nicht aus dem synchronisierten Ordner kopiert werden, oder ihre Kopie hat die Prüfung nicht bestanden (die Meldung sagt, welche). Jede angelegte Kopie wurde wieder entfernt; alle Veranstaltungen sind also noch, wo sie waren, und nichts ist verloren.",
+      "fix": "Werten Sie weiter aus wie bisher: Die Veranstaltungen öffnen sich weiter dort, wo sie waren. Versuchen Sie **Veranstaltungen verschieben** unter **Veranstaltungen verwalten** später noch einmal (hält der synchronisierte Ordner Dateien nur online, lassen Sie sie zuerst herunterladen). Schlägt es weiter fehl, schicken Sie das Protokoll an die Verantwortlichen (siehe [Sicherungen und Wiederherstellung](backups.md)).",
+      "from": "9f38744e"
+    },
+    "TS-SET-001": {
+      "title": "Die Einrichtung der Veranstaltung ist ungültig",
+      "meaning": "In der Einrichtung fehlt etwas oder widerspricht etwas anderem; daher wurde nicht gespeichert.",
+      "fix": "Jedes Problem ist auf der Seite Einrichtung markiert. Beheben Sie es und speichern Sie erneut.",
+      "from": "83d67f29"
+    },
+    "TS-SET-002": {
+      "title": "Diese Klasse hat Fahrer",
+      "meaning": "Eine Klasse kann nicht entfernt oder umbenannt werden, solange Fahrer darin genannt sind.",
+      "fix": "Verschieben Sie unter **Fahrer** zuerst ihre Fahrer in eine andere Klasse und ändern Sie dann die Klasse.",
+      "from": "231f5432"
+    },
+    "TS-SET-003": {
+      "title": "Karten nutzen diese Sektion schon",
+      "meaning": "Eine Sektion kann einer Klasse nicht weggenommen werden, solange eine schon abgegebene Karte Wertungen dafür hat. (Runden können nach Abgabe von Karten verringert werden: siehe Eine Veranstaltung vorzeitig beenden, unter Am Veranstaltungstag.)",
+      "fix": "Prüfen Sie, ob die Einrichtung stimmt. Ist die Karte falsch, korrigieren Sie sie zuerst unter **Manuelle Eingabe** und ändern Sie dann die Einrichtung.",
+      "from": "c76cb86d"
+    },
+    "TS-SET-004": {
+      "title": "Ein Tag hat kein Datum",
+      "meaning": "Jeder Tag der Veranstaltung braucht ein Datum, bevor Ergebnisse berechnet werden können.",
+      "fix": "Tragen Sie unter **Einrichtung** das Datum für jeden Tag ein.",
+      "from": "3688cf41"
+    },
+    "TS-SET-005": {
+      "title": "Dieses Bild kann kein Logo sein",
+      "meaning": "Logos müssen PNG- oder JPEG-Bilder sein.",
+      "fix": "Speichern Sie das Logo als PNG oder JPEG (die meisten Bildprogramme können das) und wählen Sie es dann erneut.",
+      "from": "f005597e"
+    },
+    "TS-SET-006": {
+      "title": "Dieses Logo ist zu groß",
+      "meaning": "Logos dürfen je bis zu 1 MB groß sein, damit Sicherungen und das Ergebnis-PDF klein bleiben.",
+      "fix": "Speichern Sie eine kleinere Kopie (etwa 1000 Pixel breit reicht für den Druck) und wählen Sie sie dann erneut.",
+      "from": "76889b27"
+    },
+    "TS-SET-007": {
+      "title": "Zu viele Sponsorenlogos",
+      "meaning": "Die Ergebnisse haben Platz für bis zu 8 Sponsorenlogos.",
+      "fix": "Entfernen Sie eines, bevor Sie ein weiteres hinzufügen.",
+      "from": "a734ea22"
+    },
+    "TS-SET-008": {
+      "title": "Sagen Sie, warum sich die Runden ändern",
+      "meaning": "Für Runden, die diese Änderung wegnimmt, sind schon Karten da; tScore muss daher wissen, ob die Veranstaltung vorzeitig beendet wurde oder die Einrichtung falsch war.",
+      "fix": "Speichern Sie die **Einrichtung** erneut und beantworten Sie die Frage zu den Runden.",
+      "from": "d72419de"
+    },
+    "TS-RID-001": {
+      "title": "Diese Startnummer ist vergeben",
+      "meaning": "Jede Nummer gehört für die ganze Veranstaltung einem Fahrer, und diese ist schon vergeben.",
+      "fix": "Nehmen Sie eine andere Nummer. **Nachnennung …** zeigt die nächste freie.",
+      "from": "ce2dea8e"
+    },
+    "TS-RID-002": {
+      "title": "Kein Fahrer mit dieser Nummer",
+      "meaning": "Es ist kein Fahrer mit der angegebenen Nummer genannt.",
+      "fix": "Prüfen Sie die Nummer auf der Karte oder der Liste. Ist der Fahrer neu, fügen Sie ihn unter **Fahrer** mit **Nachnennung …** hinzu.",
+      "from": "ce7e407c"
+    },
+    "TS-RID-003": {
+      "title": "Eine Fahrerangabe fehlt oder ist zu lang",
+      "meaning": "Ein Fahrer braucht einen Vornamen oder einen Nachnamen, und Namen, Vereine und Motorräder haben eine Längenbegrenzung.",
+      "fix": "Die Meldung sagt, welche Angabe. Kürzen oder ergänzen Sie sie und speichern Sie erneut.",
+      "from": "db7b188b"
+    },
+    "TS-RID-004": {
+      "title": "Keine Klasse mit diesem Namen",
+      "meaning": "Die angegebene Klasse ist keine Klasse der Veranstaltung.",
+      "fix": "Wählen Sie eine Klasse aus der Liste, oder fügen Sie die Klasse zuerst unter **Einrichtung** hinzu.",
+      "from": "801a528d"
+    },
+    "TS-RID-005": {
+      "title": "Ein Fahrer muss in einer oder zwei Klassen sein",
+      "meaning": "Jeder Fahrer fährt eine Klasse und kann mit derselben Nummer zusätzlich in einer zweiten Klasse genannt werden.",
+      "fix": "Wählen Sie eine Klasse, höchstens zwei.",
+      "from": "75e9483d"
+    },
+    "TS-IMP-001": {
+      "title": "Keine Tabelle",
+      "meaning": "Eine Nennliste muss eine Excel-Arbeitsmappe (.xlsx oder .xls) oder eine CSV-Datei sein.",
+      "fix": "Laden Sie die Nennliste erneut aus dem Nennsystem als Excel oder CSV herunter und wählen Sie diese Datei.",
+      "from": "2f250842"
+    },
+    "TS-IMP-002": {
+      "title": "Diese Datei wurde nicht gefunden",
+      "meaning": "Die Datei wurde nach dem Auswählen verschoben, umbenannt oder gelöscht, oder sie liegt auf einem USB-Stick, der abgezogen wurde.",
+      "fix": "Wählen Sie die Datei erneut dort, wo sie jetzt liegt.",
+      "from": "40fc5ff0"
+    },
+    "TS-IMP-003": {
+      "title": "Diese Datei ist zu groß für eine Nennliste",
+      "meaning": "Die Datei ist weit größer als jede Nennliste; wahrscheinlich ist es die falsche Datei.",
+      "fix": "Prüfen Sie, ob Sie den Export der Nennliste gewählt haben und nicht eine andere Datei.",
+      "from": "83b3c2ee"
+    },
+    "TS-IMP-004": {
+      "title": "Diese Datei ließ sich nicht lesen",
+      "meaning": "tScore konnte die Datei nicht als Tabelle lesen. Oft ist sie noch in Excel geöffnet.",
+      "fix": "Ist die Datei in Excel geöffnet, speichern Sie sie, schließen Sie Excel und versuchen Sie es erneut. Sonst laden Sie sie erneut herunter.",
+      "from": "60d64178"
+    },
+    "TS-IMP-005": {
+      "title": "tScore erkennt diese Datei nicht",
+      "meaning": "Die Tabelle ist kein Export von Entryplace oder Ridernet und keine Liste im Format der tScore-Fahrerliste.",
+      "fix": "Laden Sie den Fahrerexport erneut unverändert aus dem Nennsystem herunter. Übertragen Sie jede andere Liste in das Format der tScore-Fahrerliste (siehe [tScore-Fahrerliste](before-the-event.md#tscore-rider-list)).",
+      "from": "e1f1221c"
+    },
+    "TS-IMP-006": {
+      "title": "Das ist ein anderer Export",
+      "meaning": "tScore hat die Datei erkannt, aber es ist ein anderer Bericht aus dem Nennsystem, nicht der Fahrerexport.",
+      "fix": "Die Meldung nennt die Datei, die Sie stattdessen wählen sollen. Laden Sie diese herunter und importieren Sie sie.",
+      "from": "5b9cc6e1"
+    },
+    "TS-IMP-007": {
+      "title": "Eine Spalte fehlt",
+      "meaning": "In der Nennliste fehlt eine Spalte, die tScore braucht: Vorname, Nachname oder Klasse.",
+      "fix": "Laden Sie den Export erneut herunter, ohne Spalten zu entfernen. Bearbeiten Sie ihn vor dem Import nicht in Excel.",
+      "from": "7ec90c4c"
+    },
+    "TS-IMP-008": {
+      "title": "Einige Fragen sind noch offen",
+      "meaning": "Einige Klassennamen oder doppelte Nennungen in der Liste sind noch nicht entschieden.",
+      "fix": "Arbeiten Sie die auf der Importseite markierten Punkte durch und wählen Sie dann erneut **Importieren**.",
+      "from": "8cb2ad4c"
+    },
+    "TS-IMP-009": {
+      "title": "Wählen Sie die Nennliste erneut",
+      "meaning": "tScore hat die Liste, die gerade importiert wurde, nicht mehr, zum Beispiel nach einem Wechsel der Veranstaltung.",
+      "fix": "Wählen Sie unter **Fahrer** **Aus Nennliste importieren …** und wählen Sie die Datei erneut.",
+      "from": "a0be00e2"
+    },
+    "TS-IMP-010": {
+      "title": "Das ist keine Ergebnisdatei",
+      "meaning": "**Ergebnisdatei importieren …** liest Ergebnisse, die im Trial Result Protocol gespeichert sind (eine JSON-Datei mit dem Protokoll `trials-result/0.1`). Diese Datei ist keine oder ließ sich nicht lesen.",
+      "fix": "Wählen Sie die Ergebnisdatei erneut. Ergebnislisten, die als PDF oder Tabelle gespeichert sind, müssen zuerst in das Protokoll umgewandelt werden.",
+      "from": "ff4f89ef"
+    },
+    "TS-IMP-011": {
+      "title": "Diese Ergebnisdatei lässt sich nicht importieren",
+      "meaning": "Die Ergebnisdatei enthält etwas, das tScore nicht als Veranstaltung halten kann, etwa Summen ohne die Wertung jeder Sektion, Zeitwertungen, Teams oder eine ausgelassene Sektion bei einem Fahrer im Ziel. Die Meldung listet jedes Problem auf.",
+      "fix": "Nichts wurde gespeichert. Lässt sich die Datei korrigieren, korrigieren Sie sie und importieren Sie sie erneut. Siehe [Eine Ergebnisdatei importieren](results.md#import-a-results-file).",
+      "from": "fc424bf3"
+    },
+    "TS-CARD-001": {
+      "title": "Diese Karte ist schon da",
+      "meaning": "Für diesen Fahrer, Tag und diese Runde wurde schon eine Karte eingegeben.",
+      "fix": "Prüfen Sie Startnummer und Runde auf der Karte. Um die Wertungen zu ändern, öffnen Sie stattdessen die Karte und bearbeiten Sie sie.",
+      "from": "5c1cd490"
+    },
+    "TS-CARD-002": {
+      "title": "Noch keine Karte",
+      "meaning": "Für diesen Fahrer, Tag und diese Runde ist keine Karte da; es gibt also nichts zu ändern.",
+      "fix": "Geben Sie zuerst die Karte ein.",
+      "from": "2749308e"
+    },
+    "TS-CARD-003": {
+      "title": "Die Zahl der Wertungen passt nicht",
+      "meaning": "Die Karte hat eine andere Zahl von Wertungen, als die Klasse des Fahrers Sektionen fährt.",
+      "fix": "Prüfen Sie, ob jede Sektion eine Wertung hat. Sind die Sektionen der Klasse falsch, beheben Sie das unter **Einrichtung**.",
+      "from": "b4ba9406"
+    },
+    "TS-CARD-004": {
+      "title": "Das ist keine Wertung",
+      "meaning": "Eine Sektion hat einen Wert, den die Wertung der Veranstaltung nicht zulässt.",
+      "fix": "Die Meldung listet die erlaubten Wertungen auf. Korrigieren Sie diese Sektion.",
+      "from": "ba185bb6"
+    },
+    "TS-CARD-005": {
+      "title": "Die Klasse des Fahrers fährt an diesem Tag nicht",
+      "meaning": "Der angegebene Tag ist keiner, an dem die Klasse des Fahrers fährt.",
+      "fix": "Prüfen Sie den Tag auf der Karte und die Tage der Klasse unter **Einrichtung**.",
+      "from": "c4d967c2"
+    },
+    "TS-CARD-006": {
+      "title": "Diese Runde gibt es nicht",
+      "meaning": "Die angegebene Runde ist höher als die Zahl der Runden, die die Klasse des Fahrers an diesem Tag fährt.",
+      "fix": "Prüfen Sie die Runde auf der Karte und die Runden der Klasse unter **Einrichtung**.",
+      "from": "586a9a00"
+    },
+    "TS-CARD-007": {
+      "title": "Diese Sektion steht nicht auf dieser Karte",
+      "meaning": "Die angegebene Sektion ist höher als die Zahl der Sektionen, die die Klasse des Fahrers fährt.",
+      "fix": "Prüfen Sie die Nummer der Sektion.",
+      "from": "ee291045"
+    },
+    "TS-CARD-008": {
+      "title": "Das ist keine Uhrzeit",
+      "meaning": "Eine Uhrzeit wurde nicht verstanden.",
+      "fix": "Geben Sie die Zeit in Stunden und Minuten ein, zum Beispiel 09:30.",
+      "from": "494d42e3"
+    },
+    "TS-CARD-009": {
+      "title": "Das ist kein Kartenprofil, das tScore nutzen kann",
+      "meaning": "Die gewählte Datei ist keine `.tscore-card`-Datei, oder sie ist beschädigt oder unvollständig, oder sie wurde nach dem Speichern geändert. Die Meldung sagt, was nicht stimmt. Nichts wurde importiert.",
+      "fix": "Bitten Sie die Person, die sie geschickt hat, den Kartentyp erneut aus tScore zu teilen (**Kartentypen**, dann **Teilen …** in seinem Menü) und die neue Datei zu schicken. Öffnen Sie sie direkt aus der E-Mail oder vom USB-Stick, ohne sie zu ändern.",
+      "from": "6ea5f2b6"
+    },
+    "TS-CARD-010": {
+      "title": "Dieser Kartentyp ist in tScore eingebaut",
+      "meaning": "Die Datei ist für einen Kartentyp, der schon mit tScore kommt. Ein eingebauter Kartentyp wird nie durch eine Datei ersetzt; daher wurde nichts importiert.",
+      "fix": "Nichts zu tun: Wählen Sie den eingebauten Kartentyp. Wirken seine Ablesungen falsch, melden Sie es den Verantwortlichen.",
+      "from": "998852d6"
+    },
+    "TS-CARD-011": {
+      "title": "Der Kartentyp ist nicht fertig",
+      "meaning": "Etwas, das der Kartentyp braucht, fehlt; daher wurde er nicht gespeichert. Die Meldung sagt, was fehlt.",
+      "fix": "Gehen Sie zu dem Schritt zurück, den die Meldung nennt, ergänzen Sie ihn und speichern Sie erneut.",
+      "from": "16cd785d"
+    },
+    "TS-CARD-012": {
+      "title": "Das Bild der leeren Karte ließ sich nicht behalten",
+      "meaning": "tScore konnte das Bild der leeren Karte nicht in eine Datei umwandeln, die mit dem Kartentyp aufbewahrt wird; daher wurde der Kartentyp nicht gespeichert.",
+      "fix": "Wählen Sie erneut Speichern. Passiert es wieder, nehmen Sie das Bild der leeren Karte noch einmal auf, oder schließen Sie tScore, öffnen Sie es neu und beginnen Sie den Kartentyp von vorn.",
+      "from": "bdff05c8"
+    },
+    "TS-CARD-013": {
+      "title": "Diese Runde wurde gestrichen",
+      "meaning": "Die Veranstaltung wurde unter **Einrichtung** gekürzt; diese Runde zählt also für die Klasse des Fahrers nicht mehr. Die Karte wurde nicht gespeichert.",
+      "fix": "Heben Sie die Papierkarte für den Fahrtleiter auf. Soll die Runde zählen, setzen Sie die Runden unter **Einrichtung** wieder herauf.",
+      "from": "a23b8c68"
+    },
+    "TS-CARD-014": {
+      "title": "Diese Karte wartet nicht unter Zu prüfen",
+      "meaning": "Nur eine Karte mit einer noch offenen Sektion kann verworfen und neu gescannt werden. Diese hat alle Wertungen und ist damit erledigt.",
+      "fix": "Um eine erledigte Karte zu ändern, öffnen Sie sie unter **Manuelle Eingabe** und bearbeiten Sie sie.",
+      "from": "374d8be6"
+    },
+    "TS-CARD-015": {
+      "title": "Diese Karte wurde seit dem Scannen geändert",
+      "meaning": "**Rückgängig** am Scanplatz nimmt eine Karte nur so zurück, wie der Scanplatz sie gespeichert hat. Diese Karte wurde seitdem geändert, unter **Manuelle Eingabe**, unter **Zu prüfen** oder durch eine Korrektur; daher wurde sie nicht rückgängig gemacht.",
+      "fix": "Öffnen Sie die Karte unter **Manuelle Eingabe** und ändern Sie sie dort.",
+      "from": "9c997de5"
+    },
+    "TS-CARD-016": {
+      "title": "Automatisches Speichern ließ sich nicht ändern",
+      "meaning": "Automatisches Speichern am Scanplatz ist an oder aus, mit einer Wartezeit von 0 bis 10 ganzen Sekunden. Die gewünschte Einstellung lag außerhalb davon; daher blieb sie, wie sie war.",
+      "fix": "Wählen Sie am Scanplatz unter **Automatisches Speichern** eine Wartezeit von 0 bis 10 Sekunden.",
+      "from": "907b0b18"
+    },
+    "TS-RES-001": {
+      "title": "Die Ergebnisse sind endgültig",
+      "meaning": "Die Ergebnisse wurden als endgültig markiert; daher kann nichts gespeichert werden, was sie ändert.",
+      "fix": "Um etwas zu korrigieren, öffnen Sie die Ergebnisse unter **Ergebnisse** mit einem Grund wieder, machen Sie die Änderung und markieren Sie sie dann erneut als endgültig (siehe [Ergebnisse](results.md#reopen-to-correct-something)).",
+      "from": "3449f058"
+    },
+    "TS-RES-002": {
+      "title": "Die Ergebnisse sind nicht endgültig",
+      "meaning": "Dafür braucht es endgültige Ergebnisse, und sie sind noch vorläufig.",
+      "fix": "Markieren Sie die Ergebnisse zuerst unter **Ergebnisse** als endgültig.",
+      "from": "5d413fcc"
+    },
+    "TS-RES-003": {
+      "title": "Noch keine Ergebnisse",
+      "meaning": "Es gibt keine Ergebnisse, die als endgültig markiert werden können, weil keine Karten da sind.",
+      "fix": "Geben Sie zuerst die Karten ein.",
+      "from": "4502ea5e"
+    },
+    "TS-RES-004": {
+      "title": "Sagen Sie, warum",
+      "meaning": "Endgültige Ergebnisse wieder zu öffnen braucht einen Grund, damit das Protokoll zeigt, warum sie sich geändert haben.",
+      "fix": "Geben Sie den Grund ein und wählen Sie dann erneut **Ergebnisse wieder öffnen**.",
+      "from": "15fd735d"
+    },
+    "TS-RES-005": {
+      "title": "Die Ergebnisse haben sich geändert",
+      "meaning": "Etwas hat die Ergebnisse geändert, während dies lief, zum Beispiel auf einer anderen Seite.",
+      "fix": "Sehen Sie sich die Ergebnisse erneut an und versuchen Sie es dann noch einmal.",
+      "from": "a2507b2e"
+    },
+    "TS-RES-006": {
+      "title": "Diesen Stand gibt es nicht",
+      "meaning": "Diese Fassung der endgültigen Ergebnisse gibt es nicht.",
+      "fix": "Wählen Sie einen Stand aus der Liste unter **Ergebnisse**.",
+      "from": "44663a53"
+    },
+    "TS-RES-007": {
+      "title": "Diese Strafe gilt nicht",
+      "meaning": "Die Strafe wurde schon entfernt.",
+      "fix": "Nichts zu tun. Die Liste der Strafen zeigt die geltenden.",
+      "from": "eccecf05"
+    },
+    "TS-RES-008": {
+      "title": "Sagen Sie, wofür die Strafe ist",
+      "meaning": "Eine Strafe mit dem Grund „Sonstiges“ braucht eine Notiz, damit die Ergebnisse sagen können, wofür sie war.",
+      "fix": "Geben Sie eine kurze Notiz ein und fügen Sie die Strafe dann erneut hinzu.",
+      "from": "3db28220"
+    },
+    "TS-RES-009": {
+      "title": "Diese Notiz ist zu lang",
+      "meaning": "Eine Notiz in den Ergebnissen darf bis zu 500 Zeichen lang sein.",
+      "fix": "Kürzen Sie die Notiz und speichern Sie sie dann erneut.",
+      "from": "f44554f6"
+    },
+    "TS-LBL-001": {
+      "title": "Keine Etiketten zu drucken",
+      "meaning": "Mit den gewählten Einstellungen gibt es keine Fahrer, für die Etiketten gedruckt werden.",
+      "fix": "Prüfen Sie, ob die Fahrer genannt sind und die gewählten Klassen oder Nummern sie einschließen.",
+      "from": "9617eb33"
+    },
+    "TS-SER-001": {
+      "title": "Die Meisterschaft braucht einen Namen",
+      "meaning": "Eine Meisterschaft wird unter ihrem Namen gespeichert; sie braucht also einen.",
+      "fix": "Geben Sie einen Namen ein, zum Beispiel „Wintermeisterschaft 2027“, und speichern Sie erneut.",
+      "from": "af1f5032"
+    },
+    "TS-SER-002": {
+      "title": "Diese Meisterschaft ist nicht mehr auf diesem Laptop",
+      "meaning": "Die Meisterschaftsdatei wurde gelöscht oder verschoben, während die Seite offen war.",
+      "fix": "Gehen Sie zurück zu **Meisterschaftspunkte** und wählen Sie sie erneut, oder legen Sie sie neu an.",
+      "from": "e09bdade"
+    }
+  }
+}

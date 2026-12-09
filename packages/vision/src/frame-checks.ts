@@ -28,7 +28,7 @@ import {
  * widths: left and right of the column's centre, below the grid's bottom and above the column's
  * top. The regional card's.
  */
-const DEFAULT_EDGES = { left: 1.95, right: 2.45, below: 1.6, above: 4.5 } as const;
+const DEFAULT_EDGES = { left: 2.1, right: 2.52, below: 1.32, above: 2.79 } as const;
 
 /**
  * The card's outline in the frame (top left, top right, bottom right, bottom left), from where

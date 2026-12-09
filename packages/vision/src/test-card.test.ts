@@ -63,7 +63,7 @@ describe('the printable test card', () => {
   it('prints at the VIC 16 card’s actual size on an A4 page', () => {
     const svg = testCardSvg({ title: 'Test card', lines: ['One', 'Two'] });
     expect(svg).toContain('width="210mm" height="297mm"');
-    expect(TEST_CARD_UNIT_MM).toBeCloseTo(9.773, 3);
+    expect(TEST_CARD_UNIT_MM).toBeCloseTo(9.307, 3);
     // Sixteen holes, black, the size of a punched hole.
     const holes = svg.match(/<circle [^>]*fill="#000000"\/>/g) ?? [];
     expect(holes).toHaveLength(16);

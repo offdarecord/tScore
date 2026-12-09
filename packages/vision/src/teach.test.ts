@@ -25,7 +25,7 @@ import {
 
 // Teaching the drawn regional card as if it were a club's own card (#107). Invented cards only.
 
-const CARD = { width_mm: 43, height_mm: 173 };
+const CARD = { width_mm: 43, height_mm: 145 };
 
 /** Teach the drawn card; `off` moves the guides (columns across, rows up) by that many mm. */
 function teach(
@@ -76,10 +76,10 @@ function teach(
 describe('teach a card', () => {
   it('finds the black column on the blank card, where the regional card has it', () => {
     const { grid } = teach('punch');
-    expect(grid.origin_x_mm).toBeCloseTo(19.06, 0);
-    expect(grid.origin_y_mm).toBeCloseTo(15.64, 0);
-    expect(grid.unit_mm).toBeGreaterThan(9.3);
-    expect(grid.unit_mm).toBeLessThan(10.3);
+    expect(grid.origin_x_mm).toBeCloseTo(19.54, 0);
+    expect(grid.origin_y_mm).toBeCloseTo(12.29, 0);
+    expect(grid.unit_mm).toBeGreaterThan(8.85);
+    expect(grid.unit_mm).toBeLessThan(9.8);
     expect(grid.row_mm / grid.unit_mm).toBeCloseTo(0.675, 1);
   });
 

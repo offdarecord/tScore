@@ -13,7 +13,7 @@ const VIEW = {
     { x: 200, y: 440 },
     { x: 100, y: 440 },
   ],
-  card: { width_mm: 43, height_mm: 173 },
+  card: { width_mm: 43, height_mm: 145 },
   rows: [
     { top: 30, bottom: 36.6 },
     { top: 36.6, bottom: 43.2 },

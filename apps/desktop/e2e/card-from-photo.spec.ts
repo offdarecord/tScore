@@ -126,7 +126,7 @@ test('Not quite opens Teach a card with what was found, and nothing is saved', a
   await window.getByRole('button', { name: 'Previous step', exact: true }).click();
   await expect(window.getByLabel('Card type name')).toHaveValue('Example club card');
   await expect(window.getByLabel('Section rows')).toHaveValue('16');
-  await expect(window.getByLabel('Height (mm)')).toHaveValue('173');
+  await expect(window.getByLabel('Height (mm)')).toHaveValue('145');
 
   // Nothing was saved.
   await window

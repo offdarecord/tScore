@@ -411,23 +411,23 @@ test('a reading shows as the row, the card drawn with only the rider’s section
 
 /**
  * Where the practice card's corners are in its picture (640 × 900, column 36 px wide, turned
- * 4°), from the regional card's profile: 43 × 173 mm, grid origin 19.06, 15.64 mm, 9.773 mm a unit.
+ * 4°), from the regional card's profile: 43 × 145 mm, grid origin 19.54, 12.29 mm, 9.307 mm a unit.
  */
 function practiceCorners() {
-  const px = 36 / 9.773;
+  const px = 36 / 9.307;
   const a = (4 * Math.PI) / 180;
   const up = { x: Math.sin(a), y: -Math.cos(a) };
   const right = { x: -up.y, y: up.x };
   const mid = { x: 0.5 * 640, y: 0.55 * 900 };
-  const half = (17 * 0.675 * 9.773) / 2;
+  const half = (17 * 0.675 * 9.307) / 2;
   const at = (x: number, y: number) => {
-    const dx = (x - 19.06) * px;
-    const dy = (y - 15.64 - half) * px;
+    const dx = (x - 19.54) * px;
+    const dy = (y - 12.29 - half) * px;
     return { x: mid.x + right.x * dx + up.x * dy, y: mid.y + right.y * dx + up.y * dy };
   };
   return {
-    topLeft: at(0, 173),
-    topRight: at(43, 173),
+    topLeft: at(0, 145),
+    topRight: at(43, 145),
     bottomRight: at(43, 0),
     bottomLeft: at(0, 0),
   };

@@ -300,15 +300,16 @@ export function checkTestTrial(
 
 /**
  * The printed practice card, in millimetres, from the regional card's geometry in column widths
- * (see the vision package's REGIONAL_16): 43 mm wide, so one column width is 43 / 4.4 mm.
+ * (see the vision package's REGIONAL_16), as measured on real cards: 43 mm wide, so one column
+ * width is 43 / 4.62 mm.
  */
 export const PRACTICE_CARD_MM = {
   width: 43,
   height: 145,
   /** One column width. */
-  unit: 43 / 4.4,
-  /** The column's centre line, from the card's left edge (it spans −1.95 to 2.45 units). */
-  columnX: 1.95 * (43 / 4.4),
+  unit: 43 / 4.62,
+  /** The column's centre line, from the card's left edge (it spans −2.1 to 2.52 units). */
+  columnX: 2.1 * (43 / 4.62),
   /** The bottom of the grid (bottom of section 16), from the card's bottom edge. */
-  gridBottom: 10,
+  gridBottom: 1.32 * (43 / 4.62),
 } as const;

@@ -57,7 +57,7 @@ async function usePhoto(name: string, frame: RgbaImage) {
 }
 
 const status = () => window.getByRole('status').filter({ hasText: /./ }).first();
-const next = () => window.getByRole('button', { name: 'Next', exact: true });
+const next = () => window.getByRole('button', { name: 'Next step', exact: true });
 
 test('a card type is taught entirely from photo files, with no camera', async () => {
   // No camera connected.

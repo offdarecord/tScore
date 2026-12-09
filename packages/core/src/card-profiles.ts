@@ -78,7 +78,8 @@ export const MARKING_STYLE_THRESHOLDS: Readonly<
 
 /**
  * Built-in profiles; the first is the default. VIC 16 sections (`regional-16`) and, from 0.9.0
- * (#241), TAS 15 sections (`tas-15`), which stays assisted until it's tested on real cards.
+ * (#241), TAS 15 sections (`tas-15`), trusted since 0.9.5 on its record of 123 real cards with
+ * no wrong score (#338).
  */
 export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15].map(checkCardProfile);
 
@@ -112,6 +113,49 @@ export function cardProfile(
  */
 export function canAutoAccept(profile: Pick<CardProfile, 'trust'>): boolean {
   return profile.trust === 'trusted';
+}
+
+/**
+ * Real cards a built-in card type must have read, with no wrong score, before it's trusted
+ * (#338). A test ties each built-in type's `trust` to its testing record, so the two can't drift.
+ */
+export const REAL_CARDS_TO_TRUST = 100;
+
+/**
+ * Built-in card types that keep their trusted flag until a real-card run is recorded (#338).
+ * VIC 16 was tuned on drawn cards before the evidence rule, and isn't locked without a real run.
+ */
+export const AWAITING_REAL_RUN: readonly string[] = ['regional-16'];
+
+/** What a built-in card type's testing record earns it (#338). */
+export function trustFromRecord(
+  tuned: CardProfile['thresholds']['tuned_from'],
+): CardProfile['trust'] {
+  return tuned.source === 'real' &&
+    tuned.cards >= REAL_CARDS_TO_TRUST &&
+    tuned.wrong_auto_accepts === 0
+    ? 'trusted'
+    : 'assisted';
+}
+
+/** Why a card type's clear cards can't save by themselves (#338). */
+export type NotTrustedReason = 'wrong-read' | 'drawn-only' | 'few-real' | 'added-here';
+
+/**
+ * The true reason a card type isn't trusted, or null when it is: a wrong score in testing,
+ * testing on drawn cards only, too few real cards, or (a type added on this laptop) not yet
+ * trusted here.
+ */
+export function notTrustedReason(
+  profile: Pick<CardProfile, 'trust' | 'thresholds'>,
+  builtIn: boolean,
+): NotTrustedReason | null {
+  if (profile.trust === 'trusted') return null;
+  const tuned = profile.thresholds.tuned_from;
+  if (tuned.wrong_auto_accepts > 0) return 'wrong-read';
+  if (!builtIn) return 'added-here';
+  if (tuned.source !== 'real') return 'drawn-only';
+  return 'few-real';
 }
 
 /** The part of an event's setup that says which card types it accepts. */

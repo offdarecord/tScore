@@ -2,13 +2,13 @@
   "schema": "tscore.card_profile/1",
   "id": "regional-16",
   "name": "VIC 16 sections",
-  "card": { "width_mm": 43, "height_mm": 173 },
+  "card": { "width_mm": 43, "height_mm": 145 },
   "rows": 16,
   "grid": {
     "unit": "column-width",
     "row_pitch": 0.675,
     "cell_radius": 0.15,
-    "on_card": { "unit_mm": 9.773, "origin_x_mm": 19.06, "origin_y_mm": 15.64 }
+    "on_card": { "unit_mm": 9.307, "origin_x_mm": 19.54, "origin_y_mm": 12.29 }
   },
   "columns": [
     { "score": 0, "across": -1.53 },

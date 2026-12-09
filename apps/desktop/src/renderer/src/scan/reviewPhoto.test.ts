@@ -33,7 +33,7 @@ describe('photoView (#227)', () => {
     expect(tl!.y).toBeLessThan(bl!.y);
     expect(tr!.y).toBeLessThan(br!.y);
     expect(tl!.x).toBeLessThan(tr!.x);
-    expect(view.card).toEqual({ width_mm: 43, height_mm: 173 });
+    expect(view.card).toEqual({ width_mm: 43, height_mm: 145 });
     expect(view.rows).toHaveLength(16);
     for (let i = 1; i < 16; i++) {
       expect(view.rows[i]!.top).toBeGreaterThan(view.rows[i - 1]!.top);
@@ -42,7 +42,7 @@ describe('photoView (#227)', () => {
     }
     for (const r of view.rows) {
       expect(r.top).toBeGreaterThanOrEqual(0);
-      expect(r.bottom).toBeLessThanOrEqual(173);
+      expect(r.bottom).toBeLessThanOrEqual(145);
       expect(r.bottom - r.top).toBeGreaterThan(5);
       expect(r.bottom - r.top).toBeLessThan(8);
     }

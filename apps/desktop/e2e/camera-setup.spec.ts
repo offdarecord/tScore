@@ -250,6 +250,10 @@ test('Camera setup checks the mat, tunes the camera on a blank card, reads the t
   const rows = step.getByRole('table', { name: 'Test card' }).getByRole('row');
   await expect(rows).toHaveCount(17);
   await expect(rows.nth(5)).toHaveText('555✓ Right');
+  // Its label (#299) is too small to read in this pretend camera's picture: said as advice, and
+  // the step still passes on its rows.
+  await expect(step.getByTestId('test-label')).toContainText("✗ The label's QR code didn't read.");
+  await expect(step.getByTestId('test-label')).toContainText('may need the rider typed in');
   await expect(window.getByTestId('setup-result')).toHaveText(
     'This camera passed. Its settings are saved and applied each time it is chosen on this laptop.',
   );

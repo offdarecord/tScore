@@ -1,4 +1,5 @@
 <!-- translated-from: 999c5a07 -->
+
 # Prise en main <a id="getting-started"></a>
 
 ## Installer tScore <a id="install-tscore"></a>

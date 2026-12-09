@@ -1,4 +1,5 @@
 <!-- translated-from: 999c5a07 -->
+
 # Primeros pasos <a id="getting-started"></a>
 
 ## Instalar tScore <a id="install-tscore"></a>

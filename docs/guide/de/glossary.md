@@ -1,4 +1,5 @@
 <!-- translated-from: 4be6a4f9 -->
+
 # Glossar <a id="glossary"></a>
 
 **Änderungsprotokoll.** Die Aufzeichnung von tScore über jede Änderung an einer Veranstaltung:

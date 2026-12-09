@@ -1,4 +1,5 @@
 <!-- translated-from: bd687c51 -->
+
 # Dépannage <a id="troubleshooting"></a>
 
 Quand tScore signale un problème, le message se termine par un code comme **TS-DB-003**.

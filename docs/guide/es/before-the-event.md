@@ -1,0 +1,231 @@
+# Antes de la prueba <a id="before-the-event"></a>
+
+Haz esto en casa la semana anterior a la prueba, en este orden. Cada paso es una pantalla de la
+lista **Antes de la prueba**, a la izquierda.
+
+## Configuración de la prueba <a id="event-setup"></a>
+
+Todo lo demás (etiquetas, tarjetas, resultados) sale de esta página. Crea una prueba nueva con
+**Nueva prueba** en Inicio; cámbiala después en **Configuración**.
+
+**Prueba**
+
+- **Nombre de la prueba** y **Código de la prueba**: un código corto hecho a partir del nombre.
+  Va en el código QR de cada etiqueta de tarjeta, así que fíjalo antes de imprimir las etiquetas.
+- **Club** y el número de **Días**.
+- **Tipos de tarjeta**: las tarjetas de puntuación que pueden usar los comisarios en esta prueba.
+  Una prueba nueva acepta todos los tipos de tarjeta de este portátil: incluidos en tScore,
+  enseñados o importados (consulta [Tipos de tarjeta](card-types.md)). Desmarca los que tus
+  comisarios no vayan a usar. Si hay más de uno marcado, elige el **Tipo de tarjeta
+  predeterminado**: tScore lo usa cuando una tarjeta encaja igual de bien en dos tipos, y
+  Entrada manual empieza con él. Cada tipo marcado debe tener una fila por zona, así que la
+  tarjeta con menos filas limita las **Zonas por vuelta**.
+- **Primer dorsal**: dónde empieza la numeración al importar la lista de inscritos.
+- **Fecha** de cada día, e **Inicio de la vuelta 1**. Los pilotos con su propia hora de salida la
+  conservan.
+- **Tipo de trial**: un trial normal (gana el total más bajo) o un trial de puertas (gana el
+  total más alto).
+- **Con retraso tras (minutos)**: cuánto puede pasar un piloto de la vuelta media de su categoría
+  antes de que [Progreso](event-day.md#progress) lo muestre con retraso. Con retraso nunca marca
+  a nadie como DNF.
+- **Idioma de los resultados**: el idioma del PDF y el CSV de resultados, de la pantalla grande de
+  resultados en directo y de las etiquetas de tarjeta. **El mismo que las pantallas** sigue el
+  idioma elegido en el portátil. Cámbialo cuando la mesa trabaje en un idioma y la prueba publique
+  en otro.
+
+**Categorías**
+
+Una fila por categoría: su nombre, y sus **Zonas por vuelta** y **Vueltas** de cada día. Marca
+**Categoría juvenil** en las categorías juveniles: los resultados que compartas pueden mostrar el
+apellido de esos pilotos como inicial (consulta
+[Guardar los resultados para compartirlos](results.md#saving-results-to-share)).
+
+- Pon **Vueltas** a 0 en una categoría que no puntúa, como los acompañantes. Se siguen inscribiendo,
+  pero no tienen etiquetas ni puntuaciones.
+- **Añadir categoría** añade una fila. Una categoría con pilotos no se puede quitar ni renombrar:
+  mueve antes a sus pilotos.
+- Cuando ya hay pilotos, la tabla muestra cuántos pilotos y etiquetas tiene cada categoría.
+
+Elige **Crear la prueba** (o **Guardar cambios**). Si falta algo, un cuadro rojo enumera cada
+problema, y se marca el campo afectado.
+
+Los cambios solo se conservan cuando guardas. Mientras haya cambios sin guardar, aparece
+**Cambios sin guardar** junto al botón. Si sales de la página (otra pantalla del menú lateral,
+**← Todas las pruebas**, o cerrando tScore), tScore pregunta antes: **Guardar** guarda y sigue,
+**No guardar** descarta los cambios, y **Seguir editando** (o Esc) se queda con todo tal como lo
+escribiste. Si algo aún no está bien, **Guardar** se queda en la página y muestra qué corregir.
+
+### Zonas y oficiales <a id="sections-and-officials"></a>
+
+Opcional. En **Zonas y oficiales**, da a cada zona un nombre corto o un lugar ("Lecho del
+arroyo") y el comisario o los comisarios, para cada día, y añade otros oficiales como el
+Director de carrera. Cuando hay algún nombre, el PDF de resultados termina con **Gracias a
+nuestros comisarios y oficiales**, con la lista. Desmarca **Dar las gracias a los comisarios y
+oficiales al final del PDF de resultados** para no incluirlo. Los nombres se guardan en el
+archivo de la prueba y nunca se escriben en el registro de tScore.
+
+### Logotipos <a id="logos"></a>
+
+En **Logotipos**, en **Configuración**, cada logotipo tiene un recuadro: **Logotipo del club**,
+**Logotipo de la prueba**, uno por patrocinador (hasta 8) y **+ Añadir patrocinador**. Haz clic
+en un recuadro para elegir una imagen, o arrastra una imagen desde tus archivos hasta él. El
+logotipo de la prueba va junto al nombre de la prueba en el PDF de resultados y en la pantalla
+grande; los logotipos de patrocinadores van al final del PDF, bajo "Con el apoyo de", y a lo
+largo de la parte inferior de la pantalla grande, en el orden de sus recuadros.
+
+Para cambiar un logotipo, apunta a su recuadro y elige **Reemplazar…** o **×**, o haz clic en el
+recuadro (o llega a él con Tab y pulsa Intro) para abrir su menú: **Reemplazar…**, **Quitar** y,
+para los patrocinadores, **Mover a la izquierda** y **Mover a la derecha**. También puedes
+arrastrar el recuadro de un patrocinador al lugar de otro.
+
+El logotipo del club se recuerda en este portátil para el club indicado en **Prueba** (su
+recuadro dice **↻ para** el club), así que las próximas pruebas del club lo tienen
+automáticamente.
+
+Los logotipos deben ser imágenes PNG o JPEG, de hasta 1 MB cada una; un problema aparece en el
+recuadro, como "Más de 1 MB". Los logotipos se muestran sobre blanco, como se imprimen. Se guardan
+en el archivo de la prueba, así que las copias de seguridad y una copia pasada a otro portátil
+también los tienen.
+
+## Importar la lista de inscritos <a id="import-the-entry-list"></a>
+
+En **Pilotos**, elige **Importar de la lista de inscritos…** y elige la exportación de tu sistema
+de inscripciones. tScore lee las exportaciones de **Entryplace** y **Ridernet** tal como vienen;
+no las edites antes en Excel. Para cualquier otro origen, copia antes los pilotos en una
+[lista de pilotos de tScore](#tscore-rider-list).
+
+No se guarda nada hasta que eliges **Importar**. La pantalla de importación solo pregunta lo que
+tScore no puede decidir por sí mismo:
+
+- **Categorías.** La mayoría de los nombres de categoría coinciden solos (**Mostrar
+  coincidencias** los enumera). Para un nombre que no es una de las categorías de la prueba, elige
+  en qué categoría corren esos pilotos, o **Dejar fuera a estos pilotos**. Marca **Guardar para
+  futuras pruebas** para recordar la respuesta.
+- **Inscritos más de una vez.** A menudo es una inscripción doble que nadie limpió; a veces un
+  piloto corre de verdad una segunda categoría. Elige **Solo** una categoría, o la categoría
+  **con** una segunda categoría.
+- **Dorsales.** tScore numera a los pilotos por orden de categoría y después por apellido, a
+  partir del **Primer dorsal**. Si el archivo trae sus propios números y todos se pueden usar,
+  los conserva.
+
+El panel lateral muestra lo que vino del archivo, y lo que **No importado**: fechas de nacimiento,
+direcciones, teléfonos y datos médicos y de emergencia se quedan en el sistema de inscripciones.
+
+> [!TIP]
+> Si llegan más inscripciones, vuelve a importar la nueva exportación. Los pilotos que ya están
+> en la prueba se quedan como están, y solo se añaden los nuevos, con números nuevos.
+
+### Lista de pilotos de tScore <a id="tscore-rider-list"></a>
+
+Para un sistema de inscripciones que tScore no lee, o una lista escrita a mano. Es una hoja de
+cálculo guardada como **CSV UTF-8**, con un piloto por fila y estos encabezados (en inglés) en la
+primera fila, en cualquier orden:
+
+| Encabezado           | ¿Necesario? | Ejemplo      | Notas                                                                  |
+| -------------------- | ----------- | ------------ | ---------------------------------------------------------------------- |
+| `Given name`         | Obligatorio | Avery        | Nombre                                                                 |
+| `Family name`        | Obligatorio | Stone        | Apellido                                                               |
+| `Class`              | Obligatorio | Trial 4 Plus | El nombre de la categoría en la prueba                                 |
+| `Club`               | Opcional    | Example MCC  |                                                                        |
+| `Licence`            | Opcional    | 123456       | Detecta a un piloto inscrito dos veces, y en una importación posterior |
+| `Number`             | Opcional    | 42           | Se conserva cuando todos los pilotos tienen un número distinto         |
+| `Competition status` | Opcional    | NC           | `NC` = no competitivo, `NA` = Sin premio                               |
+| `Machine`            | Opcional    | Beta Evo 300 | Marca y modelo                                                         |
+
+Por ejemplo:
+
+```csv
+Given name,Family name,Class,Club,Licence,Number,Competition status,Machine
+Avery,Stone,Trial 1,Example MCC,100001,,,Beta Evo 300
+Drew,Field,Trial 2,Sample Trials Club,100004,,NC,Sherco ST 300
+```
+
+La forma fácil: en **Pilotos**, elige **Guardar una lista de pilotos de ejemplo…**. Guarda una
+lista de diez pilotos inventados en las categorías predeterminadas, sin necesidad de internet.
+Ábrela en Excel, cambia los pilotos por los tuyos, y después **Archivo → Guardar como** y elige
+**CSV UTF-8 (delimitado por comas)**. El "CSV" normal puede estropear los nombres con acentos.
+
+La [referencia completa de la lista de pilotos](https://github.com/offdarecord/tScore/blob/main/docs/interop/rider-list.md)
+en GitHub (en inglés) tiene los detalles.
+
+## Pilotos <a id="riders"></a>
+
+**Pilotos** muestra a todos los inscritos. Escribe en **Buscar** para buscar por dorsal o nombre.
+
+- **Cambiar** el nombre, club, moto, categoría, **Segunda categoría**, **Situación de
+  competición** o **Estado en carrera** (DNS o DNF) de un piloto. Cada cambio queda registrado.
+- **Inscripción tardía…** añade un piloto. Recibe el siguiente número libre; los números ya dados
+  nunca cambian, y los números de los pilotos que se retiran nunca se reutilizan.
+- Si un piloto corre una segunda categoría, usa **Cambiar** y pon la **Segunda categoría**:
+  conserva un solo número. No lo añadas otra vez.
+
+**Situación de competición**
+
+| Situación               | En los resultados                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| **Competitivo**         | Clasificado en su categoría.                                                                |
+| **Sin premio** (NA)     | Puntuado y clasificado entre ellos después de la categoría, nunca con puesto.               |
+| **No competitivo (NC)** | Listado después de la categoría solo con sus recuentos; las puntuaciones nunca se muestran. |
+
+Después de un cambio de nombre o una inscripción tardía, tScore dice qué etiquetas imprimir o
+reimprimir.
+
+## Etiquetas de tarjeta <a id="card-labels"></a>
+
+Una etiqueta adhesiva por piloto para cada vuelta que corre su categoría. Va en la cabecera de la
+tarjeta, encima de la cuadrícula, para que la mesa vea de quién es la tarjeta y de qué vuelta.
+
+1. Elige **Qué etiquetas**: **Todos los pilotos**, **Solo etiquetas aún sin imprimir**
+   (inscripciones tardías y vueltas añadidas desde la última impresión) o **Un piloto
+   (reimprimir)**.
+2. Elige la **Disposición**, y **Empezar en la etiqueta** para aprovechar una hoja ya empezada.
+3. Deja marcado **Código QR en cada etiqueta**: la mesa de escaneo leerá de él el piloto y la
+   vuelta.
+4. **Dejar fuera a los acompañantes** está marcado: los acompañantes no puntúan. Desmárcalo para
+   imprimir también sus etiquetas.
+5. Elige **Guardar documento de Word…**, después **Abrir en Word**, e imprime al **100 % (tamaño
+   real)** en las hojas de etiquetas.
+
+La vista previa muestra cada hoja. Los contornos discontinuos muestran los bordes de las etiquetas
+y no se imprimen; las etiquetas grises se saltan.
+
+**Alineación de la impresora (una vez por impresora).** Elige **Guardar página de alineación…**,
+imprímela en papel normal, ponla contra una hoja de etiquetas a contraluz y mide cuánto se
+desvían los contornos. Escríbelo en **Mover a la derecha (mm)** y **Mover hacia abajo (mm)** y
+elige **Guardar el desplazamiento**. Se guarda para este portátil.
+
+## Revisión previa <a id="pre-event-check"></a>
+
+Haz la **Revisión previa** al llegar al lugar de la prueba, antes de que llegue la primera
+tarjeta. Comprueba:
+
+- **Configuración de la prueba** completa, con los días, las categorías y la hora de inicio de
+  la vuelta 1.
+- **Pilotos** inscritos, todos en categorías que tiene la configuración.
+- **Etiquetas de tarjeta** todas impresas.
+- **Reloj**: la fecha del portátil es un día de la prueba. Comprueba también la hora: los tiempos
+  de vuelta y el "con retraso" dependen de ella.
+- **Copias de seguridad**: hay una segunda copia elegida, y la memoria USB está conectada.
+- **Fuera de una carpeta sincronizada**: la prueba no está guardada en OneDrive, Dropbox, Google
+  Drive ni iCloud Drive, que pueden dañar el archivo de una prueba mientras puntúas (consulta
+  [Las pruebas y OneDrive](backups.md#events-and-onedrive-and-other-synced-folders)).
+
+Cada punto aparece marcado como correcto, con **Míralo** o con **Corrígelo**, con un botón a la
+pantalla que lo arregla. Elige **Comprobar otra vez** después de corregir.
+
+**Cámara y tapete**: despeja el tapete, elige la cámara de documentos y elige **Mirar el tapete
+vacío**. El tapete oscuro debe llenar toda la vista de la cámara, porque tScore lee un agujero
+como el tapete que se ve a través. Si parte de la vista ve más allá del tapete, tScore dice por
+qué lado: usa un tapete más grande o baja la cámara.
+
+El tapete también debe estar iluminado de forma uniforme. tScore ignora la textura propia del
+tapete (un tapete de malla muestra un dibujo de panal cuando la cámara está cerca) y avisa de una
+zona oscura o de un degradado fuerte: **hay una sombra en el tapete**. Dice dónde está más
+oscuro el tapete y muestra la imagen con esa parte marcada. Ilumínalo de forma uniforme: la
+lámpara propia de la cámara, o una lámpara baja a un lado, no una sola luz justo encima (eso pone
+la sombra redonda del cabezal de la cámara en el tapete, y en cada tarjeta).
+
+Este paso solo mira el tapete. Para una cámara que aún no se ha comprobado en este portátil, haz
+también el [**Ajuste de la cámara**](cameras.md#camera-setup) (el paso tiene un botón **Ajuste
+de la cámara**): comprueba además una tarjeta en blanco y la tarjeta de prueba, y ajusta la
+cámara.

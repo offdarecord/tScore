@@ -1,4 +1,5 @@
 <!-- translated-from: cdaf3ebe -->
+
 # Faire un trial d'essai <a id="try-a-test-trial"></a>
 
 Avant la première vraie épreuve avec tScore, répétez toute la journée chez vous avec le **kit de

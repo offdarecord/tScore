@@ -1,4 +1,5 @@
 <!-- translated-from: 779e2c8a -->
+
 # Guía de usuario de tScore <a id="tscore-user-guide"></a>
 
 > [!NOTE]

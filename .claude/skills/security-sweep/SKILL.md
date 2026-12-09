@@ -10,7 +10,7 @@ tScore aims to ship with no known security problem that has a fix. Each release 
 sweep of the repository's **Security** tab, so alerts are dealt with at least once per release,
 not left to pile up.
 
-**Standing approval:** the maintainer has said (#350) that the sweep runs **without prompting**:
+**Standing approval:** the maintainer has said (#355) that the sweep runs **without prompting**:
 make the fixes, open the pull request, and merge it once CI is green. Stop and ask only where a
 step below says so. Everything still goes through a pull request; never push to `main`.
 

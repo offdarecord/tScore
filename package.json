@@ -30,6 +30,7 @@
     "gen:schemas": "node scripts/gen-schemas.mjs",
     "check:schemas": "node scripts/gen-schemas.mjs --check",
     "gen:errors": "node scripts/gen-errors.mjs",
+    "stamp:translation": "node scripts/stamp-translation.mjs",
     "gen:suggestion": "node scripts/gen-suggestion.mjs",
     "gen:credit": "node scripts/gen-credit.mjs",
     "check:errors": "node scripts/gen-errors.mjs --check",

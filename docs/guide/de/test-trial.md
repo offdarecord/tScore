@@ -1,3 +1,4 @@
+<!-- translated-from: cdaf3ebe -->
 # Probe-Trial durchführen <a id="try-a-test-trial"></a>
 
 Üben Sie vor der ersten echten Veranstaltung mit tScore den ganzen Tag zu Hause mit dem

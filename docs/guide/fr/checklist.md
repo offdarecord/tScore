@@ -1,3 +1,4 @@
+<!-- translated-from: 25ecaaf5 -->
 # Liste de contrôle du jour J <a id="event-day-checklist"></a>
 
 Imprimez cette page (**Imprimer** en haut du panneau d'aide) et emportez-la à l'épreuve.

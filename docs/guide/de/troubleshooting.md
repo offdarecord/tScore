@@ -1,3 +1,4 @@
+<!-- translated-from: bd687c51 -->
 # Fehlerbehebung <a id="troubleshooting"></a>
 
 Wenn tScore ein Problem meldet, endet die Meldung mit einem Code wie **TS-DB-003**. Wählen Sie

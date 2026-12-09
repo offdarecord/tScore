@@ -1,3 +1,4 @@
+<!-- translated-from: 4be6a4f9 -->
 # Glosario <a id="glossary"></a>
 
 **Acompañante.** Una persona que acompaña a un piloto joven. Se inscribe, pero no se puntúa ni

@@ -1,3 +1,4 @@
+<!-- translated-from: 25ecaaf5 -->
 # Checkliste für den Veranstaltungstag <a id="event-day-checklist"></a>
 
 Drucken Sie diese Seite (**Drucken** oben im Hilfebereich) und nehmen Sie sie mit.

@@ -272,7 +272,7 @@
     "more": "More: {{what}}",
     "copyPath": "Copy the folder's path",
     "pathCopied": "Path copied.",
-    "aboutRow": "About: {{what}}",
+    "explainRow": "What “{{what}}” means",
     "settings": "Copy settings",
     "folderGone": "{{path}} isn't there any more. It may have been moved, deleted or unplugged outside tScore.",
     "photos": "Copy card photos too",

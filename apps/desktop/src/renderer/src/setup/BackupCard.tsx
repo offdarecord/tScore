@@ -120,7 +120,7 @@ function Line({
               variant="subtle"
               color="gray"
               size="xs"
-              aria-label={t('backup.aboutRow', { what: name })}
+              aria-label={t('backup.explainRow', { what: name })}
             >
               ⓘ
             </ActionIcon>

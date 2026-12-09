@@ -83,6 +83,10 @@ jobs:
       # A release PR changes no code: lint, format and types are enough.
       - if: needs.changes.outputs.release_only != 'true'
         run: npm test
+      # A release that changes a screen needs the tour's pictures checked first (#350).
+      - name: The tour's pictures were checked for this release
+        if: needs.changes.outputs.release_only == 'true'
+        run: node scripts/tour-check.mjs
       - name: No high or critical vulnerabilities in any library (npm audit)
         run: npm run check:audit
       - name: Electron is still a version that gets security fixes

@@ -72,7 +72,7 @@ test('changes to the setup are kept, and the event is in the recent list after a
   const save = window.getByRole('button', { name: 'Save changes' });
   await expect(save).toBeDisabled();
   await window.getByLabel('Laps for Juniors').fill('3');
-  await window.getByLabel('Club').fill('Example Motorcycle Club');
+  await window.getByLabel('Club', { exact: true }).fill('Example Motorcycle Club');
   await window.getByRole('button', { name: 'Add class' }).click();
   await window.getByLabel('Name of class 10').fill('Masters');
   await save.click();
@@ -85,7 +85,7 @@ test('changes to the setup are kept, and the event is in the recent list after a
   await expect(window.getByRole('heading', { name: 'Recent events' })).toBeVisible();
   await window.getByRole('button', { name: 'Open Example Club Trial' }).click();
   await expect(window.getByLabel('Laps for Juniors')).toHaveValue('3');
-  await expect(window.getByLabel('Club')).toHaveValue('Example Motorcycle Club');
+  await expect(window.getByLabel('Club', { exact: true })).toHaveValue('Example Motorcycle Club');
   await expect(window.getByLabel('Name of Masters')).toBeVisible();
 });
 

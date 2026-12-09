@@ -41,9 +41,13 @@ camera**, or **Not now**). It takes about a minute, in three steps:
    not "Fit to page"), cut it out at the corner marks and lay it on the mat, header at the top.
    Its black dots stand for punched holes, one in each section, so no punching is needed. Or
    punch a blank VIC 16 card to the pattern shown. tScore reads it and shows each row right or
-   wrong.
+   wrong. The printed test card also has a rider label at the top, a QR code and the number
+   123, and tScore says whether each read, as the scan desk reads riders' labels. That's advice
+   only: the rows alone pass or fail the step. If the label doesn't read, riders' labels may need
+   the rider typed in with this camera; check for glare on the label and that the picture is
+   sharp.
 
-![tScore's test card: a VIC 16 card with a black dot in each section](images/test-card.svg)
+![tScore's test card: a VIC 16 card with a black dot in each section, and a rider label with a QR code and the number 123](images/test-card.svg)
 
 The pass marks are the limits of what tScore's reader handles, as its camera test bench
 measures them, so they move when the reader improves; the check shows each measure next to its

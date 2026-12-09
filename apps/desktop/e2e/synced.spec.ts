@@ -160,13 +160,18 @@ test('moving events copies them out of OneDrive, and they open from the new plac
   await window.getByRole('button', { name: 'Open Example Club Trial' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
   await expect(window.getByText('This event is saved in OneDrive')).toHaveCount(0);
-  await expect(window.getByText(join(l.home, 'tScore', folder))).toBeVisible();
-  // Backups are copied to Documents, which OneDrive keeps.
-  await expect(
-    window.getByText(join(l.documents, 'tScore backups'), { exact: false }),
-  ).toBeVisible();
-  await window.getByRole('button', { name: 'Back up now' }).click();
+  const card = window.getByRole('region', { name: 'Copies of this event' });
+  await card.getByText('On this laptop', { exact: true }).hover();
+  await expect(window.getByRole('tooltip')).toHaveText(join(l.home, 'tScore', folder));
+  // Backups are copied to Documents, which OneDrive keeps: off this laptop, named (#307).
+  await expect(card).toContainText('OneDrive · gets every backup');
+  await expect(card.getByTestId('backup-verdict')).toContainText('Copied off this laptop');
+  await expect(card.getByRole('button', { name: 'Add USB or drive…' })).toBeVisible();
+  await card.getByRole('button', { name: 'Back up now' }).click();
   await expect(window.getByText('Backup made.')).toBeVisible();
+  await expect(card).toContainText(/OneDrive · last \d\d:\d\d/);
+  await card.getByText('Off this laptop', { exact: true }).hover();
+  await expect(window.getByRole('tooltip')).toHaveText(join(l.documents, 'tScore backups'));
   expect(readdirSync(join(l.documents, 'tScore backups', folder))).toHaveLength(1);
 
   await window

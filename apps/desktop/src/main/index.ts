@@ -352,6 +352,7 @@ function registerIpc(): void {
   handle(IPC.saveForMove, (e) =>
     eventHandlers.saveForMove(BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.showSavedFile, () => eventHandlers.showSavedFile());
   handle(IPC.markFinal, () => eventHandlers.markFinal());
   handle(IPC.reopenResults, (_e, reason: string) => eventHandlers.reopenResults(reason));
   handle(IPC.setClassNote, (_e, className: string, change: ClassNoteUpdate) =>
@@ -371,9 +372,13 @@ function registerIpc(): void {
   handle(IPC.course, (_e, day?: number) => eventHandlers.course(day));
   handle(IPC.liveScores, () => eventHandlers.liveScores());
   handle(IPC.logos, () => eventHandlers.logos());
-  handle(IPC.chooseLogo, (e, role: 'event' | 'club' | 'sponsor') =>
-    eventHandlers.chooseLogo(role, BrowserWindow.fromWebContents(e.sender)),
+  handle(IPC.chooseLogo, (e, role: 'event' | 'club' | 'sponsor', replace?: string) =>
+    eventHandlers.chooseLogo(role, BrowserWindow.fromWebContents(e.sender), replace),
   );
+  handle(IPC.dropLogo, (_e, role: 'event' | 'club' | 'sponsor', data: unknown, replace?: string) =>
+    eventHandlers.dropLogo(role, data, replace),
+  );
+  handle(IPC.moveLogo, (_e, id: string, to: number) => eventHandlers.moveLogo(id, to));
   handle(IPC.removeLogo, (_e, id: string) => eventHandlers.removeLogo(id));
   handle(IPC.showLiveScores, () => showLiveWindow(desk, RENDERER_DEV_URL));
   handle(IPC.closeLiveScores, () => closeLiveWindow());

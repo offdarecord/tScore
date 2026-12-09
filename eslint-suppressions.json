@@ -73,10 +73,5 @@
     "no-restricted-syntax": {
       "count": 10
     }
-  },
-  "apps/desktop/src/renderer/src/setup/LogosCard.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
   }
 }

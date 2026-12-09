@@ -49,6 +49,23 @@ export interface LogoInfo {
   readonly bytes: number;
 }
 
+/** The picture's type, if it can be a logo; otherwise the error the desk sees. */
+function checkLogo(data: Uint8Array): LogoInfo['mime'] {
+  const mime = imageType(data);
+  if (!mime)
+    throw new StoreError('STORE_LOGO_TYPE', 'A logo must be a PNG or JPEG picture.', {
+      key: 'errors.STORE_LOGO_TYPE',
+    });
+  if (data.length > LOGO_MAX_BYTES) {
+    throw new StoreError(
+      'STORE_LOGO_SIZE',
+      `That picture is ${(data.length / 1_000_000).toFixed(1)} MB. Logos can be up to 1 MB: save a smaller copy.`,
+      { key: 'errors.STORE_LOGO_SIZE', values: { size: (data.length / 1_000_000).toFixed(1) } },
+    );
+  }
+  return mime;
+}
+
 /** PNG or JPEG, from the first bytes (never from a file name). */
 export function imageType(data: Uint8Array): LogoInfo['mime'] | null {
   const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -1335,10 +1352,13 @@ export class EventStore {
   cardLog(): CardSummary[] {
     const rows = this.#db
       .prepare(
+        // Every version of every section; how each card was first entered is its oldest
+        // version's source, found below. (Not a subquery per row: the only index on
+        // score_version is for current versions, so each one scanned the whole table, and
+        // a 2,000-card event took a minute, #289.)
         `SELECT c.id, c.number, c.day, c.lap, coalesce(c.received_at, c.created_at) AS received_at,
-                c.card_profile, s.section, s.value, s.source, s.reason, s.superseded_by,
-                (SELECT f.source FROM score_version f WHERE f.card_id = c.id
-                  ORDER BY f.rowid LIMIT 1) AS first_source
+                c.card_profile, s.rowid AS version, s.section, s.value, s.source, s.reason,
+                s.superseded_by
            FROM card c JOIN score_version s ON s.card_id = c.id
           ORDER BY c.rowid DESC, s.section, s.rowid`,
       )
@@ -1349,18 +1369,20 @@ export class EventStore {
       lap: number;
       received_at: string;
       card_profile: string | null;
+      version: number;
       section: number;
       value: number | null;
       source: ScoreSource;
       reason: string | null;
       superseded_by: string | null;
-      first_source: ScoreSource;
     }[];
     // Rows arrive grouped by card (newest card first); Map keeps that order.
     const byCard = new Map<
       string,
       {
         first: (typeof rows)[number];
+        /** The card's oldest version: how it was first entered. */
+        oldest: (typeof rows)[number];
         scores: (number | null)[];
         edited: boolean;
         unread: boolean;
@@ -1373,6 +1395,7 @@ export class EventStore {
       if (!c) {
         c = {
           first: r,
+          oldest: r,
           scores: [],
           edited: false,
           unread: true,
@@ -1381,6 +1404,7 @@ export class EventStore {
         };
         byCard.set(r.id, c);
       }
+      if (r.version < c.oldest.version) c.oldest = r;
       if (r.superseded_by === null) {
         c.scores[r.section - 1] = r.value;
         if (r.value !== null || r.reason !== UNREAD_REASON) c.unread = false;
@@ -1399,8 +1423,8 @@ export class EventStore {
     const found = this.#lastScans();
     const riderOf = (c: (typeof rows)[number]) =>
       found.get(`rider ${c.number} day ${c.day} lap ${c.lap}`)?.rider;
-    return kept.map(({ first, scores, edited, unread, asScanned }) => {
-      const rider = first.first_source === 'scan' ? riderOf(first) : undefined;
+    return kept.map(({ first, oldest, scores, edited, unread, asScanned }) => {
+      const rider = oldest.source === 'scan' ? riderOf(first) : undefined;
       return {
         ...(rider && { rider }),
         ...(!counted(first.number, first.day, first.lap) && { notCounted: true as const }),
@@ -1409,7 +1433,7 @@ export class EventStore {
         lap: first.lap,
         scores,
         receivedAt: first.received_at,
-        source: first.first_source,
+        source: oldest.source,
         edited,
         ...(first.card_profile !== null && { cardProfile: first.card_profile }),
         ...(unread && { unread: true as const }),
@@ -1788,18 +1812,7 @@ export class EventStore {
    * the picture itself, up to LOGO_MAX_BYTES; at most LOGO_MAX_SPONSORS sponsors.
    */
   addLogo(role: LogoRole, data: Uint8Array): LogoInfo {
-    const mime = imageType(data);
-    if (!mime)
-      throw new StoreError('STORE_LOGO_TYPE', 'A logo must be a PNG or JPEG picture.', {
-        key: 'errors.STORE_LOGO_TYPE',
-      });
-    if (data.length > LOGO_MAX_BYTES) {
-      throw new StoreError(
-        'STORE_LOGO_SIZE',
-        `That picture is ${(data.length / 1_000_000).toFixed(1)} MB. Logos can be up to 1 MB: save a smaller copy.`,
-        { key: 'errors.STORE_LOGO_SIZE', values: { size: (data.length / 1_000_000).toFixed(1) } },
-      );
-    }
+    const mime = checkLogo(data);
     return this.#tx(() => {
       if (role === 'event' || role === 'club') {
         this.#db.prepare('DELETE FROM logo WHERE role = ?').run(role);
@@ -1821,6 +1834,40 @@ export class EventStore {
         .run(id, role, next, mime, data, stamp(this.#ctx));
       this.#audit('logo.add', id, { role, mime, bytes: data.length });
       return { id, role, position: next, mime, bytes: data.length };
+    });
+  }
+
+  /** Put a new picture in a logo's place, keeping its role and position (#308). */
+  replaceLogo(id: string, data: Uint8Array): LogoInfo | null {
+    const mime = checkLogo(data);
+    return this.#tx(() => {
+      const row = this.#db.prepare('SELECT role, position FROM logo WHERE id = ?').get(id) as
+        { role: LogoRole; position: number } | undefined;
+      if (!row) return null;
+      this.#db
+        .prepare('UPDATE logo SET mime = ?, data = ?, added_at = ? WHERE id = ?')
+        .run(mime, data, stamp(this.#ctx), id);
+      this.#audit('logo.replace', id, { role: row.role, mime, bytes: data.length });
+      return { id, role: row.role, position: row.position, mime, bytes: data.length };
+    });
+  }
+
+  /** Move a sponsor logo to place `to` (0 = first) among the sponsors (#308). */
+  moveLogo(id: string, to: number): void {
+    this.#tx(() => {
+      const ids = (
+        this.#db.prepare("SELECT id FROM logo WHERE role = 'sponsor' ORDER BY position").all() as {
+          id: string;
+        }[]
+      ).map((r) => r.id);
+      const from = ids.indexOf(id);
+      const place = Math.max(0, Math.min(ids.length - 1, Math.trunc(to)));
+      if (from < 0 || !Number.isFinite(to) || from === place) return;
+      ids.splice(from, 1);
+      ids.splice(place, 0, id);
+      const set = this.#db.prepare('UPDATE logo SET position = ? WHERE id = ?');
+      ids.forEach((each, i) => set.run(i + 1, each));
+      this.#audit('logo.move', id, { from: from + 1, to: place + 1 });
     });
   }
 

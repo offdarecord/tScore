@@ -19,7 +19,7 @@ dos veces. Elige **Editar esa tarjeta** para revisarla, o cambia la vuelta.
 
 La categoría hace un número de zonas distinto de las puntuaciones escritas. Comprueba que cada
 zona está escrita, una puntuación cada una. Si las zonas o vueltas de la categoría están mal,
-corrígelas en **Configuración de la prueba**.
+corrígelas en **Configuración**.
 
 ### Los resultados parecen incorrectos <a id="the-results-look-wrong"></a>
 
@@ -33,7 +33,7 @@ corrígelas en **Configuración de la prueba**.
 ### "Con retraso" o los tiempos de vuelta parecen incorrectos <a id="overdue-or-lap-times-look-wrong"></a>
 
 Dependen del reloj del portátil y de la hora de inicio de la vuelta 1. Comprueba la fecha y hora
-del portátil, y la hora de inicio en **Configuración de la prueba**.
+del portátil, y la hora de inicio en **Configuración**.
 
 ### La lista de inscritos no se importa <a id="the-entry-list-wont-import"></a>
 

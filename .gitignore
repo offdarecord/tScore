@@ -44,5 +44,7 @@ dist-kit/
 camera-bench/
 tune-report/
 
-# `npm run screenshots -- --lang xx` (#310): for checking a translation, not published
+# `npm run screenshots -- --lang xx` (#310): for checking a translation, not published. The
+# German pictures are kept: they're reviewed with the tour each release.
 docs/media/*/
+!docs/media/de/

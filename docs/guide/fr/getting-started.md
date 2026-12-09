@@ -114,7 +114,7 @@ vers la dernière version.
 - **Accueil** liste vos épreuves récentes. De là : **Nouvelle épreuve**, **Ouvrir un fichier
   d'épreuve…** et **Restaurer une sauvegarde…**.
 - Avec une épreuve ouverte, la liste à gauche a les écrans dans l'ordre où vous en avez besoin :
-  **Avant l'épreuve** (Vérification avant l'épreuve, Réglages de l'épreuve, Pilotes, Étiquettes
+  **Avant l'épreuve** (Contrôle préalable, Réglages de l'épreuve, Pilotes, Étiquettes
   de carton), puis **Le jour J** (Poste de scan, Saisie manuelle, À vérifier, Avancement, Encore
   en piste, Résultats). **← Toutes les épreuves** revient à l'Accueil.
 - **Aide** (ou **F1**) en haut ouvre ce guide à côté de l'écran où vous êtes. **Chercher dans

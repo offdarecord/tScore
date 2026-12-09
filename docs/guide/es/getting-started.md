@@ -113,7 +113,7 @@ versión.
 - **Inicio** muestra tus pruebas recientes. Desde aquí: **Nueva prueba**, **Abrir archivo de
   prueba…** y **Restaurar una copia de seguridad…**.
 - Con una prueba abierta, la lista de la izquierda tiene las pantallas en el orden en que las
-  necesitas: **Antes de la prueba** (Revisión previa, Configuración de la prueba, Pilotos,
+  necesitas: **Antes de la prueba** (Revisión previa, Configuración, Pilotos,
   Etiquetas de tarjeta), luego **El día de la prueba** (Mesa de escaneo, Entrada manual, Cola de
   revisión, Progreso, Aún en el recorrido, Resultados). **← Todas las pruebas** vuelve a Inicio.
 - **Ayuda** (o **F1**) arriba abre esta guía junto a la pantalla en la que estás. **Buscar en la

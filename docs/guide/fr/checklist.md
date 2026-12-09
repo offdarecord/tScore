@@ -22,7 +22,7 @@ Imprimez cette page (**Imprimer** en haut du panneau d'aide) et emportez-la à l
 
 - [ ] Allumé, et la date et l'heure de l'ordinateur sont justes
 - [ ] Clé USB branchée ; **Copies de cette épreuve** montre la clé sous **Hors de cet ordinateur**
-- [ ] **Vérification avant l'épreuve** faite : plus rien à corriger
+- [ ] **Contrôle préalable** fait : plus rien à corriger
 - [ ] Engagements tardifs ajoutés dans **Pilotes**, et leurs étiquettes imprimées
 
 ## Pendant l'épreuve <a id="during-the-event"></a>

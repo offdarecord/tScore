@@ -115,7 +115,7 @@ Version.
 - **Start** listet Ihre letzten Veranstaltungen. Von hier: **Neue Veranstaltung**,
   **Veranstaltungsdatei öffnen …** und **Aus Sicherung wiederherstellen …**.
 - Bei offener Veranstaltung hat die Liste links die Bildschirme in der Reihenfolge, in der Sie
-  sie brauchen: **Vor der Veranstaltung** (Vorab-Prüfung, Veranstaltung einrichten, Fahrer,
+  sie brauchen: **Vor der Veranstaltung** (Vorab-Prüfung, Einrichtung, Fahrer,
   Kartenetiketten), dann **Am Veranstaltungstag** (Scanplatz, Manuelle Eingabe, Zu prüfen,
   Fortschritt, Noch auf der Strecke, Ergebnisse). **← Alle Veranstaltungen** führt zurück zu
   Start.

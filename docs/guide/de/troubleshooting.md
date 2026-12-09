@@ -22,7 +22,7 @@ zweimal eingetippt. Wählen Sie **Stattdessen diese Karte bearbeiten**, um sie z
 
 Die Klasse fährt eine andere Zahl von Sektionen, als Wertungen eingetippt sind. Prüfen Sie, ob
 jede Sektion eingetippt ist, eine Wertung pro Sektion. Sind Sektionen oder Runden der Klasse
-falsch, korrigieren Sie sie unter **Veranstaltung einrichten**.
+falsch, korrigieren Sie sie unter **Einrichtung**.
 
 ### Die Ergebnisse sehen falsch aus <a id="the-results-look-wrong"></a>
 
@@ -36,7 +36,7 @@ falsch, korrigieren Sie sie unter **Veranstaltung einrichten**.
 ### "Überfällig" oder Rundenzeiten sehen falsch aus <a id="overdue-or-lap-times-look-wrong"></a>
 
 Sie hängen von der Uhr des Laptops und der Startzeit von Runde 1 ab. Prüfen Sie Datum und
-Uhrzeit des Laptops und die Startzeit unter **Veranstaltung einrichten**.
+Uhrzeit des Laptops und die Startzeit unter **Einrichtung**.
 
 ### Die Nennliste lässt sich nicht importieren <a id="the-entry-list-wont-import"></a>
 

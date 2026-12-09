@@ -3,9 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { CAMERA_SETTINGS } from './camera-bench.js';
 import { checkTestCard } from './camera-setup.js';
 import { simulateCamera } from './camera-sim.js';
+import type { RgbaImage } from './image.js';
+import { digitTemplates } from './printed-number.js';
+import type { FrameBox } from './reader.js';
+import { standInDigitPictures } from './synthetic.js';
 import {
   drawTestCard,
   TEST_CARD_PATTERN,
+  TEST_CARD_RIDER,
   TEST_CARD_UNIT_MM,
   testCardSvg,
   type DrawnTestCard,
@@ -34,6 +39,33 @@ const rowsRead = (card: DrawnTestCard, steps?: string) => {
   return r.found ? r.rows.map((x) => x.read) : r.reason;
 };
 
+/** The drawn card's digits are tScore's stand-ins, so they're read by those. */
+const templates = digitTemplates(standInDigitPictures());
+
+/** The same card drawn `k` times larger, cut to a box of the desk's frame, as a camera's full size. */
+const fullSize = (card: DrawnTestCard, k: number) => {
+  const full = drawTestCard({
+    ...card,
+    width: (card.width ?? 720) * k,
+    height: (card.height ?? 960) * k,
+    columnWidth: (card.columnWidth ?? 44) * k,
+  });
+  return (b: FrameBox): RgbaImage => {
+    const [x, y, w, h] = [b.x, b.y, b.width, b.height].map((n) => Math.round(n * k)) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let r = 0; r < h; r++) {
+      const from = ((y + r) * full.width + x) * 4;
+      data.set(full.data.subarray(from, from + w * 4), r * w * 4);
+    }
+    return { width: w, height: h, data };
+  };
+};
+
 describe('the printable test card', () => {
   it('marks every value, one in each of the VIC 16 card’s sections', () => {
     expect(TEST_CARD_PATTERN).toHaveLength(16);
@@ -60,6 +92,26 @@ describe('the printable test card', () => {
     expect(rowsRead(PRINTED, setting)).toEqual(TEST_CARD_PATTERN);
   });
 
+  // Its label (#299): a QR code and the rider's number, read as the desk reads labels.
+  it('has a label whose QR code and printed number read, with the desk’s full-size look', () => {
+    const r = checkTestCard(drawTestCard(PRINTED), TEST_CARD_PATTERN, {
+      templates,
+      fullResolution: fullSize(PRINTED, 2),
+    });
+    expect(r.found && r.label).toEqual({ qr: true, printed: true });
+    expect(r.ok).toBe(true);
+  }, 30_000);
+
+  it('reads the label straight from a large enough picture, and the rows decide the step', () => {
+    const big: DrawnTestCard = { ...PRINTED, columnWidth: 80, width: 1400, height: 2000 };
+    const r = checkTestCard(drawTestCard(big), TEST_CARD_PATTERN, { templates });
+    expect(r.found && r.label).toEqual({ qr: true, printed: true });
+    // A label that doesn't read is advice: the rows alone pass or fail the step.
+    const small = checkTestCard(drawTestCard({ ...PRINTED, columnWidth: 26 }));
+    expect(small.found && small.label.printed).toBeNull();
+    expect(small.found && small.ok).toBe(true);
+  }, 30_000);
+
   it('prints at the VIC 16 card’s actual size on an A4 page', () => {
     const svg = testCardSvg({ title: 'Test card', lines: ['One', 'Two'] });
     expect(svg).toContain('width="210mm" height="297mm"');
@@ -69,6 +121,14 @@ describe('the printable test card', () => {
     expect(holes).toHaveLength(16);
     expect(svg).toContain(`r="${Math.round(0.2 * TEST_CARD_UNIT_MM * 1000) / 1000}"`);
     expect(svg).toContain('>Test card</text>');
+    // The label: the QR code's squares, and the rider's number in the labels' bold font.
+    expect(svg).toMatch(
+      new RegExp(
+        `font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="[0-9.]+" fill="#000000">${TEST_CARD_RIDER}</text>`,
+      ),
+    );
+    const squares = svg.match(/<rect [^>]*fill="#000000"\/>/g) ?? [];
+    expect(squares.length).toBeGreaterThan(100);
   });
 
   it('is in the user guide as the app prints it', () => {

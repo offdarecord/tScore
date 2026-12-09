@@ -1,23 +1,30 @@
 import {
+  ActionIcon,
   Alert,
+  Badge,
   Button,
   Checkbox,
   Group,
   List,
+  Menu,
+  Modal,
   Paper,
+  Popover,
   Stack,
   Text,
+  ThemeIcon,
   Title,
   Tooltip,
 } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { AppError, BackupFolder, BackupStatus, OpenEvent, Outcome } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { serviceName } from '../manage/MoveEvents';
 import { dateLocaleNow } from '../i18n';
+import { copiesView, type OffLaptopLine, type Tone } from './backupView';
 
-/** The backups folder inside the event folder, shown in the tooltip (same separator as the path). */
+/** The backups folder inside the event folder (same separator as the path). */
 const join = (folder: string, name: string) =>
   `${folder}${folder.startsWith('/') ? '/' : '\\'}${name}`;
 
@@ -28,52 +35,147 @@ const clock = (iso: string) =>
     hourCycle: 'h23',
   });
 
+/** How long a "done" notice stays before it goes (#307). */
+export const NOTICE_MS = 8000;
+
+const TONE_COLOUR: Record<Tone, string> = { ok: 'green', warn: 'yellow', bad: 'red' };
+const TONE_MARK: Record<Tone, string> = { ok: '✓', warn: '!', bad: '✕' };
+
+/** A tone's mark: the colour is never the only signal (the words carry the meaning too). */
+function Mark({ tone }: { tone: Tone }) {
+  return (
+    <ThemeIcon
+      color={TONE_COLOUR[tone]}
+      variant={tone === 'ok' ? 'light' : 'filled'}
+      radius="xl"
+      size="sm"
+      aria-hidden
+      {...(tone === 'warn' && { c: 'black' })}
+    >
+      <Text size="xs" fw={700} lh={1}>
+        {TONE_MARK[tone]}
+      </Text>
+    </ThemeIcon>
+  );
+}
+
+/** A short-lived notice: it goes by itself after a few seconds. */
+function useNotice(): [ReactNode, (n: ReactNode) => void] {
+  const [notice, setNotice] = useState<ReactNode>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+  const show = (n: ReactNode) => {
+    if (timer.current) clearTimeout(timer.current);
+    setNotice(n);
+    if (n !== null) timer.current = setTimeout(() => setNotice(null), NOTICE_MS);
+  };
+  return [notice, show];
+}
+
 /**
- * "Open folder" beside a place on the card (#167). The main process only opens tScore's own
- * event folder and the event's backup places, and says if the folder has gone.
+ * One line of the card: mark, name (its folder shown on hover), short status, actions on the
+ * right. Every line has the same layout.
  */
-function OpenFolder({
+function Line({
+  tone,
+  name,
+  about,
   path,
-  what,
-  open,
+  status,
+  detail,
+  actions,
 }: {
-  path: string;
-  what: string;
-  open: () => Promise<boolean>;
+  tone: Tone | null;
+  name: string;
+  about?: string;
+  path?: string;
+  status: ReactNode;
+  detail?: ReactNode;
+  actions?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const [gone, setGone] = useState(false);
+  const label = (
+    <Text fw={600} size="sm">
+      {name}
+    </Text>
+  );
   return (
-    <>
-      <Tooltip label={path} openDelay={400}>
-        <Button
-          size="compact-sm"
-          variant="default"
-          aria-label={t('backup.openFolderOf', { what })}
-          onClick={() => void open().then((ok) => setGone(!ok))}
-        >
-          {t('backup.openFolder')}
-        </Button>
-      </Tooltip>
-      {gone && (
-        <Text size="sm" c="red" role="alert" w="100%">
-          {t('backup.folderGone', { path })}
-        </Text>
+    <Group gap="sm" wrap="nowrap" align="flex-start">
+      <div style={{ width: 22, paddingTop: 2 }}>{tone && <Mark tone={tone} />}</div>
+      <Group gap={4} w={150} wrap="nowrap" style={{ flexShrink: 0 }}>
+        {path && name ? (
+          <Tooltip label={path} openDelay={300} multiline maw={420}>
+            {label}
+          </Tooltip>
+        ) : (
+          label
+        )}
+        {about && (
+          <Tooltip label={about} multiline maw={360} openDelay={200}>
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="xs"
+              aria-label={t('backup.explainRow', { what: name })}
+            >
+              ⓘ
+            </ActionIcon>
+          </Tooltip>
+        )}
+      </Group>
+      <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
+        {path && !name ? (
+          <Tooltip label={path} openDelay={300} multiline maw={420}>
+            <Text size="sm">{status}</Text>
+          </Tooltip>
+        ) : (
+          <Text size="sm">{status}</Text>
+        )}
+        {detail}
+      </Stack>
+      {actions && (
+        <Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
+          {actions}
+        </Group>
       )}
-    </>
+    </Group>
+  );
+}
+
+/** The card's verdict on the question it exists for: is this event safe? */
+function Verdict({ tone }: { tone: Tone }) {
+  const { t } = useTranslation();
+  return (
+    <Badge
+      color={TONE_COLOUR[tone]}
+      variant={tone === 'ok' ? 'light' : 'filled'}
+      {...(tone === 'warn' && { c: 'black' })}
+      leftSection={<span aria-hidden>{TONE_MARK[tone]}</span>}
+      data-testid="backup-verdict"
+    >
+      {t(`backup.verdict.${tone}`)}
+    </Badge>
   );
 }
 
 /**
- * Event setup's "Saving and backup": where the event is saved, its automatic backups, and an
- * optional second place for a copy of every backup (a USB stick or another drive).
+ * Event setup's two cards about keeping the event safe (#307): "Copies of this event" (on this
+ * laptop, off this laptop) and "Share or move this event". Paths aren't printed: they show on
+ * hover, and each row's menu copies them.
  */
 export function BackupCard({ event }: { event: OpenEvent }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<BackupStatus | null>(null);
   const [error, setError] = useState<AppError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const [moved, setMoved] = useState<string | null>(null);
+  const [gone, setGone] = useState<string | null>(null);
+  const [notice, setNotice] = useNotice();
+  const [moveNotice, setMoveNotice] = useNotice();
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     void window.tscore.backupStatus().then((r) => {
@@ -82,168 +184,305 @@ export function BackupCard({ event }: { event: OpenEvent }) {
     });
   }, [event]);
 
-  async function saveForMove() {
+  function clear() {
     setError(null);
-    setNote(null);
-    setMoved(null);
-    const r = await window.tscore.saveForMove();
-    if (!r.ok) setError(r.error);
-    else if (r.value) {
-      const mb = (r.value.bytes / 1_000_000).toFixed(1);
-      setMoved(t('backup.moved', { file: r.value.file, mb }));
-    }
+    setGone(null);
+    setNotice(null);
   }
 
-  const openBackups = (which: BackupFolder) => window.tscore.openBackupFolder(which);
-
   async function run(call: Promise<Outcome<BackupStatus | null>>, done: string) {
-    setError(null);
-    setNote(null);
-    setMoved(null);
+    clear();
     const r = await call;
     if (!r.ok) setError(r.error);
     else if (r.value) {
       setStatus(r.value);
-      setNote(done || null);
+      if (done) setNotice(done);
+    }
+  }
+
+  async function open(path: string, opener: () => Promise<boolean>) {
+    clear();
+    if (!(await opener())) setGone(path);
+  }
+
+  async function copyPath(path: string) {
+    await navigator.clipboard.writeText(path);
+    setNotice(t('backup.pathCopied'));
+  }
+
+  async function saveAsFile() {
+    setSaving(false);
+    clear();
+    setMoveNotice(null);
+    const r = await window.tscore.saveForMove();
+    if (!r.ok) setError(r.error);
+    else if (r.value) {
+      const saved = r.value;
+      const name = saved.file.split(/[\\/]/).at(-1) ?? saved.file;
+      const mb = (saved.bytes / 1_000_000).toFixed(1);
+      setMoveNotice(
+        <Group gap="sm" justify="space-between" wrap="nowrap">
+          <Tooltip label={saved.file} openDelay={300}>
+            <Text size="sm">{t('backup.moved', { name, mb })}</Text>
+          </Tooltip>
+          <Button
+            size="compact-sm"
+            variant="default"
+            onClick={() =>
+              void window.tscore.showSavedFile().then((ok) => {
+                if (!ok) setGone(saved.file);
+              })
+            }
+          >
+            {t('backup.showInFolder')}
+          </Button>
+        </Group>,
+      );
+      const s = await window.tscore.backupStatus();
+      if (s.ok) setStatus(s.value);
     }
   }
 
   if (!status) return error ? <ErrorAlert error={error} /> : null;
-  const missing = status.secondPlace !== undefined && status.secondPlaceAvailable === false;
+
+  const view = copiesView(status, clock, serviceName);
+  const backupsFolder = join(status.folder, 'backups');
+  const openBackups = (which: BackupFolder) => window.tscore.openBackupFolder(which);
+  const chooseDrive = () => void run(window.tscore.chooseBackupPlace(), t('backup.driveSet'));
+  const backUpNow = () => void run(window.tscore.backupNow(), t('backup.made'));
+
+  const onStatus =
+    status.backups === 0
+      ? t('backup.on.statusNone')
+      : status.lastAt
+        ? t('backup.on.status', { count: status.backups, time: clock(status.lastAt) })
+        : t('backup.on.statusNoTime', { count: status.backups });
+
+  const offActions = (line: OffLaptopLine): ReactNode => {
+    if (line.kind === 'none') {
+      return (
+        <Button size="compact-sm" onClick={chooseDrive}>
+          {t('backup.addDrive')}
+        </Button>
+      );
+    }
+    const what = line.kind === 'cloud' ? t('backup.whatCloud') : t('backup.whatDrive');
+    const which: BackupFolder = line.kind === 'cloud' ? 'documents' : 'second';
+    const path = line.path ?? '';
+    return (
+      <>
+        {line.tone === 'bad' && (
+          <Button size="compact-sm" color="red" onClick={backUpNow}>
+            {t('backup.tryAgain')}
+          </Button>
+        )}
+        {line.key !== 'driveMissing' && (
+          <Button
+            size="compact-sm"
+            variant="default"
+            aria-label={t('backup.openFolderOf', { what })}
+            onClick={() => void open(path, () => openBackups(which))}
+          >
+            {t('backup.openFolder')}
+          </Button>
+        )}
+        <Menu position="bottom-end" withinPortal>
+          <Menu.Target>
+            <ActionIcon variant="subtle" color="gray" aria-label={t('backup.more', { what })}>
+              ⋯
+            </ActionIcon>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item onClick={() => void copyPath(path)}>{t('backup.copyPath')}</Menu.Item>
+            {line.kind === 'drive' && (
+              <>
+                <Menu.Item onClick={chooseDrive}>{t('backup.changeDrive')}</Menu.Item>
+                <Menu.Item
+                  onClick={() =>
+                    void run(window.tscore.clearBackupPlace(), t('backup.stopDriveDone'))
+                  }
+                >
+                  {t('backup.stopDrive')}
+                </Menu.Item>
+              </>
+            )}
+          </Menu.Dropdown>
+        </Menu>
+      </>
+    );
+  };
+
+  const settings = (
+    <Popover position="bottom-end" withinPortal width={300} shadow="md">
+      <Popover.Target>
+        <ActionIcon variant="subtle" color="gray" aria-label={t('backup.settings')}>
+          ⚙
+        </ActionIcon>
+      </Popover.Target>
+      <Popover.Dropdown>
+        <Checkbox
+          label={t('backup.photos')}
+          description={t('backup.photosHelp')}
+          checked={status.documentsCopyPhotos === true}
+          onChange={(e) => void run(window.tscore.setBackupPhotos(e.currentTarget.checked), '')}
+        />
+      </Popover.Dropdown>
+    </Popover>
+  );
+  const hasOff = view.off.some((l) => l.kind !== 'none');
+  // The typed t() can't take a union of keys whose placeholders differ: each line's values
+  // hold the placeholders its key needs (see copiesView and its tests).
+  const offText = (line: OffLaptopLine) =>
+    t(
+      `backup.off.${line.key}` as 'backup.off.driveLast',
+      line.values as { drive: string; time: string },
+    );
 
   return (
-    <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="backup-heading">
-      <Stack gap="md">
-        <Title order={2} size="h3" id="backup-heading">
-          {t('backup.title')}
-        </Title>
-        <div>
-          <Text fw={600}>{t('backup.savedIn')}</Text>
-          <Group gap="xs" wrap="wrap">
-            <Text style={{ wordBreak: 'break-all', userSelect: 'text' }}>{status.folder}</Text>
-            <OpenFolder
-              path={status.folder}
-              what={t('backup.whatEvent')}
-              open={() => window.tscore.showEventFolder(status.folder)}
-            />
-          </Group>
-          <Text size="sm" c="dimmed">
-            {t('backup.savedAsYouGo')}
-          </Text>
-        </div>
-        <div>
-          <Text fw={600}>{t('backup.auto')}</Text>
-          <Text>
-            {t('backup.autoHelp', {
-              count: status.backups,
-              last: status.lastAt ? t('backup.lastMade', { time: clock(status.lastAt) }) : '',
-            })}
-          </Text>
-          {status.backups > 0 && (
-            <Group gap="xs" mt={4}>
-              <OpenFolder
-                path={join(status.folder, 'backups')}
-                what={t('backup.auto')}
-                open={() => openBackups('backups')}
-              />
+    <Stack gap="md">
+      <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="backup-heading">
+        <Stack gap="sm">
+          <Group justify="space-between" wrap="nowrap">
+            <Group gap="sm">
+              <Title order={2} size="h3" id="backup-heading">
+                {t('backup.title')}
+              </Title>
+              <Verdict tone={view.verdict} />
             </Group>
-          )}
-        </div>
-        <div>
-          <Text fw={600}>{t('backup.second')}</Text>
-          <Text>
-            {status.secondPlace
-              ? t('backup.secondTo', { place: status.secondPlace })
-              : t('backup.secondNone')}
-          </Text>
-          {status.secondPlace && !missing && (
-            <Group gap="xs" mt={4}>
-              <OpenFolder
-                path={status.secondPlace}
-                what={t('backup.second')}
-                open={() => openBackups('second')}
-              />
-            </Group>
-          )}
-        </div>
-        {status.documentsCopy && (
-          <div>
-            <Text fw={600}>
-              {t('backup.documents', {
-                service: status.documentsCopySyncedBy
-                  ? serviceName(status.documentsCopySyncedBy)
-                  : '',
-              })}
-            </Text>
-            <Text style={{ wordBreak: 'break-word' }}>
-              {t('backup.documentsTo', {
-                place: status.documentsCopy,
-                service: status.documentsCopySyncedBy
-                  ? serviceName(status.documentsCopySyncedBy)
-                  : '',
-              })}
-            </Text>
-            <Checkbox
-              mt="xs"
-              label={t('backup.photos')}
-              description={t('backup.photosHelp')}
-              checked={status.documentsCopyPhotos === true}
-              onChange={(e) => void run(window.tscore.setBackupPhotos(e.currentTarget.checked), '')}
-            />
-            <Group gap="xs" mt={4}>
-              <OpenFolder
-                path={status.documentsCopy}
-                what={t('backup.documentsFolder')}
-                open={() => openBackups('documents')}
-              />
-            </Group>
-          </div>
-        )}
-        {missing && (
-          <Alert color="red" role="alert">
-            {t('backup.secondMissing', { place: status.secondPlace })}
-          </Alert>
-        )}
-        {status.problem && !missing && (
-          <Alert color="red" role="alert">
-            {status.problem}
-          </Alert>
-        )}
-        {error && <ErrorAlert error={error} />}
-        {note && (
-          <Text size="sm" role="status">
-            {note}
-          </Text>
-        )}
-        <Group gap="sm">
-          <Button
-            variant="default"
-            onClick={() => void run(window.tscore.backupNow(), t('backup.made'))}
-          >
-            {t('backup.backUpNow')}
-          </Button>
-          <Button
-            variant="default"
-            onClick={() => void run(window.tscore.chooseBackupPlace(), t('backup.secondSet'))}
-          >
-            {status.secondPlace ? t('backup.changeSecond') : t('backup.chooseSecond')}
-          </Button>
-          {status.secondPlace && (
-            <Button
-              variant="subtle"
-              color="gray"
-              onClick={() => void run(window.tscore.clearBackupPlace(), t('backup.noSecondDone'))}
-            >
-              {t('backup.noSecond')}
+            <Button variant="default" onClick={backUpNow}>
+              {t('backup.backUpNow')}
             </Button>
+          </Group>
+          <Line
+            tone="ok"
+            name={t('backup.on.name')}
+            about={t('backup.on.about')}
+            path={status.folder}
+            status={onStatus}
+            actions={
+              <>
+                <Button
+                  size="compact-sm"
+                  variant="default"
+                  aria-label={t('backup.openFolderOf', { what: t('backup.whatEvent') })}
+                  onClick={() =>
+                    void open(status.folder, () => window.tscore.showEventFolder(status.folder))
+                  }
+                >
+                  {t('backup.openFolder')}
+                </Button>
+                <Menu position="bottom-end" withinPortal>
+                  <Menu.Target>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label={t('backup.more', { what: t('backup.on.name') })}
+                    >
+                      ⋯
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    {status.backups > 0 && (
+                      <Menu.Item
+                        onClick={() => void open(backupsFolder, () => openBackups('backups'))}
+                      >
+                        {t('backup.openBackups')}
+                      </Menu.Item>
+                    )}
+                    <Menu.Item onClick={() => void copyPath(status.folder)}>
+                      {t('backup.copyPath')}
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              </>
+            }
+          />
+          {view.off.map((line, i) => (
+            <Line
+              key={line.kind}
+              tone={line.tone}
+              name={i === 0 ? t('backup.off.name') : ''}
+              {...(i === 0 && { about: t('backup.off.about') })}
+              {...(line.path && { path: line.path })}
+              status={offText(line)}
+              detail={
+                line.problem && (
+                  <Text size="xs" c="dimmed" style={{ wordBreak: 'break-word' }}>
+                    {line.problem}
+                  </Text>
+                )
+              }
+              actions={
+                <>
+                  {offActions(line)}
+                  {i === 0 && hasOff && settings}
+                </>
+              }
+            />
+          ))}
+          {view.addDrive === 'quiet' && (
+            <Line
+              tone={null}
+              name=""
+              status={
+                <Text span size="sm" c="dimmed">
+                  {t('backup.off.noDrive')}
+                </Text>
+              }
+              actions={
+                <Button size="compact-sm" variant="default" onClick={chooseDrive}>
+                  {t('backup.addDrive')}
+                </Button>
+              }
+            />
           )}
-        </Group>
-        <div>
-          <Title order={3} size="h5" id="share-heading">
-            {t('backup.move')}
-          </Title>
-          <Text>{t('backup.moveHelp')}</Text>
-          <List size="sm" mt={4} spacing={2}>
+          {gone && (
+            <Text size="sm" c="red" role="alert">
+              {t('backup.folderGone', { path: gone })}
+            </Text>
+          )}
+          {error && <ErrorAlert error={error} />}
+          {notice && (
+            <Text size="sm" role="status">
+              {notice}
+            </Text>
+          )}
+        </Stack>
+      </Paper>
+
+      <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="share-heading">
+        <Stack gap="xs">
+          <Group justify="space-between" wrap="nowrap">
+            <Title order={2} size="h3" id="share-heading">
+              {t('backup.move')}
+            </Title>
+            <Button variant="default" onClick={() => setSaving(true)}>
+              {t('backup.saveAsFile')}
+            </Button>
+          </Group>
+          <Text size="sm">{t('backup.moveShort')}</Text>
+          {status.savedAsFileAt && (
+            <Text size="sm" c="dimmed">
+              {t('backup.lastSaved', { time: clock(status.savedAsFileAt) })}
+            </Text>
+          )}
+          {moveNotice && (
+            <Alert color="green" role="status" p="xs">
+              {moveNotice}
+            </Alert>
+          )}
+        </Stack>
+      </Paper>
+
+      <Modal
+        opened={saving}
+        onClose={() => setSaving(false)}
+        title={t('backup.saveDialogTitle')}
+        closeButtonProps={{ 'aria-label': t('backup.cancel') }}
+      >
+        <Stack gap="sm">
+          <Text size="sm">{t('backup.moveShort')}</Text>
+          <List size="sm" spacing={4}>
             <List.Item>
               <Trans i18nKey="backup.moveHelpMove" components={{ strong: <strong /> }} />
             </List.Item>
@@ -251,21 +490,17 @@ export function BackupCard({ event }: { event: OpenEvent }) {
               <Trans i18nKey="backup.moveHelpShare" components={{ strong: <strong /> }} />
             </List.Item>
           </List>
-          <Text size="sm" c="dimmed" mt={4}>
+          <Text size="sm" c="dimmed">
             {t('backup.moveHelpPrivate')}
           </Text>
-        </div>
-        {moved && (
-          <Text size="sm" role="status" style={{ wordBreak: 'break-all' }}>
-            {moved}
-          </Text>
-        )}
-        <Group gap="sm">
-          <Button variant="default" onClick={() => void saveForMove()}>
-            {t('backup.saveForMove')}
-          </Button>
-        </Group>
-      </Stack>
-    </Paper>
+          <Group justify="flex-end" gap="sm">
+            <Button variant="default" onClick={() => setSaving(false)}>
+              {t('backup.cancel')}
+            </Button>
+            <Button onClick={() => void saveAsFile()}>{t('backup.chooseWhere')}</Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </Stack>
   );
 }

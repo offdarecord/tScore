@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app } from 'electron';
 import log from 'electron-log/main';
-import { LANGUAGES, PSEUDO } from '../shared/i18n';
+import { isPseudo, LANGUAGES } from '../shared/i18n';
 
 /**
  * The screens' language (#310): the one chosen in the top bar, kept per laptop in
@@ -24,7 +24,7 @@ export function chosenLanguage(): string | null {
 
 /** A language the top bar may save: a shipped one, or the pseudo-language in a development build. */
 export function isChoosable(language: string): boolean {
-  return language in LANGUAGES || (language === PSEUDO && !app.isPackaged);
+  return language in LANGUAGES || (isPseudo(language) && !app.isPackaged);
 }
 
 /** Keep the choice on this laptop; null goes back to matching the laptop's language. */

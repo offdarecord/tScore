@@ -42,3 +42,4 @@ French uses _vous_ on screen ("Choisissez…", "Tapez…"), with a space before 
 | DNF, DNS, NC, NA                 | DNF, DNS, NC, NA                   | Codes are the same in every language; spelled out in notes |
 | "0s", "1s" (count of each score) | Nb de 0, Nb de 1                   | Column headings                                            |
 | 1st, 2nd (place)                 | 1er, 2e                            |                                                            |
+| LAP 1 (on a card label)          | TR 1, J2·TR 1                      | Short for tour: TOUR is too wide beside a 3-figure number  |

@@ -31,7 +31,15 @@ test('every start writes its own line to the log, and About shows the log', asyn
   await window.getByRole('button', { name: 'About' }).click();
   const dialog = window.getByRole('dialog', { name: 'About tScore' });
   await expect(dialog.getByRole('button', { name: 'Show log folder' })).toBeVisible();
-  await expect(dialog.getByText(`Log: ${mainLog}`)).toBeVisible();
+  await expect(dialog.getByTestId('about-log-path')).toHaveText(`Log file: ${mainLog}`);
+  // The path wraps only after a folder separator, never mid-name (#177).
+  const breaks = await dialog
+    .getByTestId('about-log-path')
+    .evaluate((el) =>
+      [...el.querySelectorAll('wbr')].map((w) => w.previousSibling?.textContent ?? ''),
+    );
+  expect(breaks.length).toBeGreaterThan(2);
+  expect(breaks.every((b) => b.endsWith('\\') || b.endsWith('/'))).toBe(true);
   // Let the box finish fading in: half-faded text fails the contrast check.
   await window.waitForFunction(() =>
     [...document.querySelectorAll('.mantine-Modal-content, .mantine-Modal-overlay')].every(
@@ -67,5 +75,5 @@ test("if electron-log's first message doesn't arrive, the session logs to its ow
   expect(usual).toContain(`logs to ${ownLog}`);
 
   await window.getByRole('button', { name: 'About' }).click();
-  await expect(window.getByText(`Log: ${ownLog}`)).toBeVisible();
+  await expect(window.getByTestId('about-log-path')).toHaveText(`Log file: ${ownLog}`);
 });

@@ -1,3 +1,5 @@
+<!-- translated-from: db3b6765 -->
+
 # Ergebnisse <a id="results"></a>
 
 **Ergebnisse** zeigt jede Klasse auf einem eigenen Reiter, berechnet aus allen Karten, die bisher

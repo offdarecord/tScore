@@ -1,3 +1,5 @@
+<!-- translated-from: 3c42c0f7 -->
+
 # Eine Meisterschaft mehrerer Clubs <a id="a-series-run-by-several-clubs"></a>
 
 Oft teilen sich einige Clubs eine Meisterschaft: zum Beispiel drei Clubs, die die fünf Läufe

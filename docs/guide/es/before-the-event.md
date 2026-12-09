@@ -1,3 +1,5 @@
+<!-- translated-from: 81950a92 -->
+
 # Antes de la prueba <a id="before-the-event"></a>
 
 Haz esto en casa la semana anterior a la prueba, en este orden. Cada paso es una pantalla de la

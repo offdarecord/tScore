@@ -1,3 +1,5 @@
+<!-- translated-from: c9c69706 -->
+
 # El día de la prueba <a id="event-day"></a>
 
 Haz la [Revisión previa](before-the-event.md#pre-event-check) al llegar. Después, a medida que

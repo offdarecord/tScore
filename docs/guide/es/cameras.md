@@ -1,3 +1,5 @@
+<!-- translated-from: 656316c1 -->
+
 # Cámaras, tapete y luz <a id="cameras-mat-and-light"></a>
 
 Qué cámaras de documentos se han probado con tScore, el equipo que recomendamos y qué buscar al

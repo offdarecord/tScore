@@ -1,3 +1,5 @@
+<!-- translated-from: 40c86751 -->
+
 # Tipos de tarjeta <a id="card-types"></a>
 
 tScore lee con la cámara de documentos las tarjetas perforadas de los comisarios. Cada diseño de

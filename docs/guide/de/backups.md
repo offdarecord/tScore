@@ -1,3 +1,5 @@
+<!-- translated-from: e250ae7b -->
+
 # Sicherungen und Wiederherstellung <a id="backups-and-restore"></a>
 
 ## Was tScore für Sie erledigt <a id="what-tscore-does-for-you"></a>

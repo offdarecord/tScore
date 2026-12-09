@@ -1,3 +1,5 @@
+<!-- translated-from: 81950a92 -->
+
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
 Erledigen Sie das in der Woche vor der Veranstaltung zu Hause, in dieser Reihenfolge. Jeder

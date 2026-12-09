@@ -1,3 +1,5 @@
+<!-- translated-from: 40c86751 -->
+
 # Kartentypen <a id="card-types"></a>
 
 tScore liest die gelochten Punktekarten der Punktrichter mit der Dokumentenkamera. Jede

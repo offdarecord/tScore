@@ -1,3 +1,5 @@
+<!-- translated-from: edb9a205 -->
+
 # Puntos del campeonato <a id="series-points"></a>
 
 Muchos clubes organizan sus trials como un campeonato y publican una tabla de puntos después de

@@ -1,3 +1,5 @@
+<!-- translated-from: c9c69706 -->
+
 # Am Veranstaltungstag <a id="event-day"></a>
 
 Führen Sie bei der Ankunft die [Vorab-Prüfung](before-the-event.md#pre-event-check) durch. Geben

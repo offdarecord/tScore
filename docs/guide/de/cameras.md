@@ -1,3 +1,5 @@
+<!-- translated-from: 656316c1 -->
+
 # Kameras, Unterlage und Licht <a id="cameras-mat-and-light"></a>
 
 Welche Dokumentenkameras mit tScore ausprobiert wurden, die empfohlene Ausrüstung und worauf Sie

@@ -71,7 +71,7 @@ atascan), las cámaras Wi-Fi o con aplicación de móvil, y los presentadores so
 
 Probadas y leyendo tarjetas con tScore 0.9.3: **Gawervan KB-700** e **INSWAN INS-1** (luz
 incorporada; pulsa el botón de brillo − de la propia cámara). Consulta
-[Cámaras, tapete y luz](../cameras.md) (en inglés) para las cámaras probadas hasta ahora, el
+[Cámaras, tapete y luz](cameras.md) para las cámaras probadas hasta ahora, el
 tapete y la luz que usar, y qué mirar al comprar.
 
 ### Cuando llegue la cámara: una comprobación de 15 minutos <a id="when-the-camera-arrives-a-15-minute-check"></a>
@@ -129,7 +129,7 @@ versión.
 - **Idioma**, arriba, fija el idioma de las pantallas. **Como Windows** usa el idioma del
   portátil cuando tScore lo tiene, e inglés cuando no. La elección se queda en este portátil y
   se aplica al momento. Los resultados impresos siguen en cambio el **Idioma de los resultados**
-  de la prueba (consulta [Configuración de la prueba](../before-the-event.md), en inglés). Las
+  de la prueba (consulta [Configuración de la prueba](before-the-event.md)). Las
   impresiones, los PDF y las etiquetas siempre son claros.
 - Los botones grises que dicen "Llegará en una versión posterior de tScore" son funciones aún no
   hechas.
@@ -140,12 +140,12 @@ versión.
 
 1. En Inicio, elige **Nueva prueba**.
 2. Rellena la prueba, sus categorías y vueltas (consulta
-   [Configuración de la prueba](../before-the-event.md#event-setup), en inglés), y luego **Crear
+   [Configuración de la prueba](before-the-event.md#event-setup)), y luego **Crear
    la prueba**.
 3. Importa la lista de inscritos en **Pilotos** (consulta
-   [Importar la lista de inscritos](../before-the-event.md#import-the-entry-list)).
+   [Importar la lista de inscritos](before-the-event.md#import-the-entry-list)).
 4. Imprime las etiquetas de tarjeta (consulta
-   [Etiquetas de tarjeta](../before-the-event.md#card-labels)).
+   [Etiquetas de tarjeta](before-the-event.md#card-labels)).
 
 ## Dónde se guardan tus pruebas <a id="where-your-events-are-kept"></a>
 
@@ -156,14 +156,14 @@ cada cambio: no hay botón **Guardar**, y no se pierde nada si el portátil se q
 La carpeta **tScore** está en **Documentos**, salvo que Documentos se sincronice con la nube
 (OneDrive, iCloud Drive y similares): entonces está en tu carpeta personal, junto a Documentos.
 El pie de la pantalla de inicio dice dónde. Consulta
-[Las pruebas y OneDrive](../backups.md#events-and-onedrive-and-other-synced-folders) (en inglés)
+[Las pruebas y OneDrive](backups.md#events-and-onedrive-and-other-synced-folders)
 para saber por qué.
 
 Las copias de seguridad van a la carpeta `backups` de la prueba, y a una memoria USB si eliges
-una. Consulta [Copias de seguridad y restauración](../backups.md) (en inglés).
+una. Consulta [Copias de seguridad y restauración](backups.md).
 
 Para compartir una prueba o moverla a otro portátil, consulta
-[Compartir o mover esta prueba](../backups.md#share-or-move-this-event) (en inglés).
+[Compartir o mover esta prueba](backups.md#share-or-move-this-event).
 
 ## Abrir un archivo de prueba <a id="open-an-event-file"></a>
 
@@ -178,10 +178,9 @@ Elige uno de dos tipos de archivo:
   tScore comprueba que el archivo está completo y sin daños, y lo abre como una carpeta de prueba
   nueva en este portátil, con sus fotos de tarjetas. No cambia nada de lo que ya hay en este
   portátil. Sirve para seguir puntuando en este portátil (consulta
-  [Compartir o mover esta prueba](../backups.md#share-or-move-this-event), en inglés) o, si
+  [Compartir o mover esta prueba](backups.md#share-or-move-this-event)) o, si
   llevas la serie, para traer la prueba de un club (consulta
-  [On the series keeper's laptop](../series-across-clubs.md#on-the-series-keepers-laptop), en
-  inglés).
+  [En el portátil del responsable del campeonato](series-across-clubs.md#on-the-series-keepers-laptop)).
 
 Un archivo `.tscore` siempre se abre como una copia aparte: nunca se junta con una prueba que ya
 esté en este portátil.
@@ -208,8 +207,8 @@ Inicio tiene tres formas de traer una prueba. Se diferencian en aquello con lo q
 En resumen: **Abrir** es la prueba tal como está ahora, **Restaurar** es la prueba tal como
 estaba en una copia de seguridad, e **Importar** convierte resultados de fuera de tScore en una
 prueba nueva. Los pasos están en
-[Restore an event from a backup](../backups.md#restore-an-event-from-a-backup) e
-[Import a results file](../results.md#import-a-results-file) (en inglés).
+[Restaurar una prueba desde una copia de seguridad](backups.md#restore-an-event-from-a-backup) e
+[Importar un archivo de resultados](results.md#import-a-results-file).
 
 ## Gestionar pruebas: ordenar las pruebas antiguas <a id="manage-events-tidy-up-old-events"></a>
 

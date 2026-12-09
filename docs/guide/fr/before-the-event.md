@@ -1,3 +1,5 @@
+<!-- translated-from: 81950a92 -->
+
 # Avant l'épreuve <a id="before-the-event"></a>
 
 Faites ceci chez vous dans la semaine qui précède l'épreuve, dans cet ordre. Chaque étape est un

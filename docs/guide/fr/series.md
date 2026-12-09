@@ -1,3 +1,5 @@
+<!-- translated-from: edb9a205 -->
+
 # Points du championnat <a id="series-points"></a>
 
 Beaucoup de clubs organisent leurs trials en championnat et publient un classement aux points

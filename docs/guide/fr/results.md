@@ -1,3 +1,5 @@
+<!-- translated-from: db3b6765 -->
+
 # Résultats <a id="results"></a>
 
 **Résultats** montre chaque catégorie dans son propre onglet, calculée à partir de tous les

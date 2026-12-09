@@ -29,7 +29,7 @@ configuración de la prueba. Solo es un aviso para mirar: nunca marca a nadie co
 
 **Estado de competición.** Si un piloto es competitivo (clasificado), sin premio (puntuado, sin
 puesto) o no competitivo (solo aparece en la lista). Consulta
-[Pilotos](../before-the-event.md#riders) (en inglés).
+[Pilotos](before-the-event.md#riders).
 
 **Etiqueta de tarjeta.** La etiqueta adhesiva en la cabecera de una tarjeta que dice de quién es
 y de qué vuelta, con un código QR.

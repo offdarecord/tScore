@@ -1,3 +1,5 @@
+<!-- translated-from: 40c86751 -->
+
 # Types de carton <a id="card-types"></a>
 
 tScore lit avec la caméra de documents les cartons de pointage poinçonnés des commissaires.

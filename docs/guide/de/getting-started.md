@@ -73,7 +73,7 @@ Handy-App-Kameras und reine HDMI-Visualizer.
 
 Getestet und Karten lesend mit tScore 0.9.3: **Gawervan KB-700** und **INSWAN INS-1** (eingebaute
 Leuchte; die Helligkeitstaste − an der Kamera drücken). Siehe
-[Kameras, Unterlage und Licht](../cameras.md) (auf Englisch) für die bisher probierten Kameras,
+[Kameras, Unterlage und Licht](cameras.md) für die bisher probierten Kameras,
 die passende Unterlage und Beleuchtung und worauf man beim Kauf achtet.
 
 ### Wenn die Kamera kommt: eine 15-Minuten-Prüfung <a id="when-the-camera-arrives-a-15-minute-check"></a>
@@ -133,7 +133,7 @@ Version.
 - **Sprache** oben legt die Sprache der Bildschirme fest. **Wie Windows** nimmt die Sprache des
   Laptops, wenn tScore sie hat, sonst Englisch. Die Wahl bleibt auf diesem Laptop und gilt
   sofort. Gedruckte Ergebnisse folgen stattdessen der **Sprache der Ergebnisse** der
-  Veranstaltung (siehe [Veranstaltung einrichten](../before-the-event.md), auf Englisch).
+  Veranstaltung (siehe [Veranstaltung einrichten](before-the-event.md)).
   Ausdrucke, PDFs und Etiketten sind immer hell.
 - Graue Schaltflächen mit "Kommt in einer späteren Version von tScore" sind noch nicht gebaute
   Funktionen.
@@ -144,12 +144,12 @@ Version.
 
 1. Wählen Sie auf Start **Neue Veranstaltung**.
 2. Füllen Sie Veranstaltung, Klassen und Runden aus (siehe
-   [Veranstaltung einrichten](../before-the-event.md#event-setup), auf Englisch), dann
+   [Veranstaltung einrichten](before-the-event.md#event-setup)), dann
    **Veranstaltung anlegen**.
 3. Importieren Sie die Nennliste unter **Fahrer** (siehe
-   [Nennliste importieren](../before-the-event.md#import-the-entry-list)).
+   [Nennliste importieren](before-the-event.md#import-the-entry-list)).
 4. Drucken Sie die Kartenetiketten (siehe
-   [Kartenetiketten](../before-the-event.md#card-labels)).
+   [Kartenetiketten](before-the-event.md#card-labels)).
 
 ## Wo Ihre Veranstaltungen liegen <a id="where-your-events-are-kept"></a>
 
@@ -161,15 +161,13 @@ wenn der Akku leer ist.
 Der Ordner **tScore** liegt in **Dokumente**, außer Dokumente wird mit der Cloud synchronisiert
 (OneDrive, iCloud Drive und ähnliche): dann liegt er in Ihrem Benutzerordner neben Dokumente. Der
 Fuß des Startbildschirms zeigt, wo. Siehe
-[Veranstaltungen und OneDrive](../backups.md#events-and-onedrive-and-other-synced-folders) (auf
-Englisch) zum Warum.
+[Veranstaltungen und OneDrive](backups.md#events-and-onedrive-and-other-synced-folders) zum Warum.
 
 Sicherungen kommen in den Ordner `backups` der Veranstaltung und auf einen USB-Stick, wenn Sie
-einen wählen. Siehe [Sicherung und Wiederherstellung](../backups.md) (auf Englisch).
+einen wählen. Siehe [Sicherung und Wiederherstellung](backups.md).
 
 Um eine Veranstaltung zu teilen oder auf einen anderen Laptop zu bringen, siehe
-[Diese Veranstaltung teilen oder verschieben](../backups.md#share-or-move-this-event) (auf
-Englisch).
+[Diese Veranstaltung teilen oder verschieben](backups.md#share-or-move-this-event).
 
 ## Eine Veranstaltungsdatei öffnen <a id="open-an-event-file"></a>
 
@@ -185,10 +183,8 @@ Englisch).
   speichern …**. tScore prüft, ob die Datei vollständig und unbeschädigt ist, und öffnet sie dann
   als neuen Veranstaltungsordner auf diesem Laptop, mit ihren Kartenfotos. Nichts, was schon auf
   diesem Laptop ist, wird verändert. Dafür gedacht: auf diesem Laptop weiter werten (siehe
-  [Diese Veranstaltung teilen oder verschieben](../backups.md#share-or-move-this-event), auf
-  Englisch), oder als Serienverwalter den Lauf eines Vereins hereinholen (siehe
-  [On the series keeper's laptop](../series-across-clubs.md#on-the-series-keepers-laptop), auf
-  Englisch).
+  [Diese Veranstaltung teilen oder verschieben](backups.md#share-or-move-this-event)), oder als Serienverwalter den Lauf eines Vereins hereinholen (siehe
+  [Auf dem Laptop der verantwortlichen Person](series-across-clubs.md#on-the-series-keepers-laptop)).
 
 Eine `.tscore`-Datei öffnet immer als eigene Kopie: Sie wird nie mit einer Veranstaltung
 zusammengeführt, die schon auf diesem Laptop ist.
@@ -217,8 +213,8 @@ womit Sie anfangen:
 Kurz: **Öffnen** ist die Veranstaltung, wie sie jetzt ist, **Wiederherstellen** die
 Veranstaltung, wie sie bei einer Sicherung war, und **Importieren** macht aus Ergebnissen von
 außerhalb von tScore eine neue Veranstaltung. Die Schritte stehen unter
-[Restore an event from a backup](../backups.md#restore-an-event-from-a-backup) und
-[Import a results file](../results.md#import-a-results-file) (auf Englisch).
+[Eine Veranstaltung aus einer Sicherung wiederherstellen](backups.md#restore-an-event-from-a-backup) und
+[Eine Ergebnisdatei importieren](results.md#import-a-results-file).
 
 ## Veranstaltungen verwalten: alte aufräumen <a id="manage-events-tidy-up-old-events"></a>
 

@@ -3,8 +3,7 @@
 # Fehlerbehebung <a id="troubleshooting"></a>
 
 Wenn tScore ein Problem meldet, endet die Meldung mit einem Code wie **TS-DB-003**. Wählen Sie
-**Was tun** in der Meldung, oder schlagen Sie den Code unter [Fehlercodes](../errors.md) (auf
-Englisch) nach.
+**Was tun** in der Meldung, oder schlagen Sie den Code unter [Fehlercodes](errors.md) nach.
 
 ## Häufige Probleme <a id="common-problems"></a>
 
@@ -33,7 +32,7 @@ falsch, korrigieren Sie sie unter **Einrichtung**.
 - Prüfen Sie die Strafen der betroffenen Fahrer unter **Manuelle Eingabe**.
 - Prüfen Sie Klasse und Wettbewerbsstatus jedes Fahrers unter **Fahrer**.
 - Sind die Ergebnisse endgültig, ändert sich nichts, bis Sie sie wieder öffnen (siehe
-  [Ergebnisse](../results.md#reopen-to-correct-something), auf Englisch).
+  [Ergebnisse](results.md#reopen-to-correct-something)).
 
 ### "Überfällig" oder Rundenzeiten sehen falsch aus <a id="overdue-or-lap-times-look-wrong"></a>
 
@@ -44,13 +43,13 @@ Uhrzeit des Laptops und die Startzeit unter **Einrichtung**.
 
 Nehmen Sie den Export genau so, wie das Nennsystem ihn liefert: nicht vorher in Excel öffnen und
 speichern. Hat Excel die Datei offen, schließen Sie Excel. Die Meldung nennt das Problem; siehe
-[Fehlercodes](../errors.md#importing-entries) (auf Englisch).
+[Fehlercodes](errors.md#importing-entries).
 
 ### Etiketten werden an der falschen Stelle gedruckt <a id="labels-print-in-the-wrong-place"></a>
 
 Drucken Sie in Word mit **100 % (Originalgröße)**, nie "An Seite anpassen". Stellen Sie dann
 einmal die Druckerausrichtung ein (siehe
-[Kartenetiketten](../before-the-event.md#card-labels), auf Englisch).
+[Kartenetiketten](before-the-event.md#card-labels)).
 
 ### Der USB-Stick ist nicht verfügbar <a id="the-usb-stick-isnt-available"></a>
 
@@ -60,8 +59,7 @@ auf den Stick.
 ### Die Veranstaltung lässt sich nicht öffnen <a id="the-event-wont-open"></a>
 
 Meldet tScore, die Veranstaltungsdatei sei beschädigt oder keine Veranstaltung, nehmen Sie **Aus
-Sicherung wiederherstellen …** (siehe [Sicherung und Wiederherstellung](../backups.md), auf
-Englisch). Ihre Sicherungen liegen im Ordner `backups` der Veranstaltung und auf dem USB-Stick.
+Sicherung wiederherstellen …** (siehe [Sicherung und Wiederherstellung](backups.md)). Ihre Sicherungen liegen im Ordner `backups` der Veranstaltung und auf dem USB-Stick.
 
 ### tScore reagiert nicht mehr <a id="tscore-stops-responding"></a>
 

@@ -1,3 +1,5 @@
+<!-- translated-from: 656316c1 -->
+
 # Caméras, tapis et lumière <a id="cameras-mat-and-light"></a>
 
 Les caméras de documents essayées avec tScore, le matériel que nous recommandons, et ce qu'il

@@ -47,7 +47,7 @@ tranché. Les places peuvent encore changer.
 définitifs crée la révision suivante.
 
 **Statut de compétition.** Si un pilote est compétitif (classé), sans prix (compté, non classé)
-ou non compétitif (seulement listé). Voir [Pilotes](../before-the-event.md#riders) (en anglais).
+ou non compétitif (seulement listé). Voir [Pilotes](before-the-event.md#riders).
 
 **Tour.** Un passage par toutes les zones. Chaque tour a son propre carton.
 

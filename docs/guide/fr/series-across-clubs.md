@@ -1,3 +1,5 @@
+<!-- translated-from: 3c42c0f7 -->
+
 # Un championnat organisé par plusieurs clubs <a id="a-series-run-by-several-clubs"></a>
 
 Il est courant que quelques clubs partagent un championnat : par exemple, trois clubs qui

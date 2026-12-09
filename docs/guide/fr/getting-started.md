@@ -72,7 +72,7 @@ caméras Wi-Fi ou à application mobile, et les visualiseurs uniquement HDMI.
 
 Testées et lisant les cartons avec tScore 0.9.3 : **Gawervan KB-700** et **INSWAN INS-1**
 (lumière intégrée ; appuyez sur le bouton luminosité − de la caméra). Voir
-[Caméras, tapis et lumière](../cameras.md) (en anglais) pour les caméras essayées, le tapis et la
+[Caméras, tapis et lumière](cameras.md) pour les caméras essayées, le tapis et la
 lumière à utiliser, et quoi regarder à l'achat.
 
 ### À l'arrivée de la caméra : une vérification de 15 minutes <a id="when-the-camera-arrives-a-15-minute-check"></a>
@@ -130,7 +130,7 @@ vers la dernière version.
 - **Langue** en haut règle la langue des écrans. **Comme Windows** utilise la langue de
   l'ordinateur quand tScore l'a, et l'anglais sinon. Le choix reste sur cet ordinateur et prend
   effet tout de suite. Les résultats imprimés suivent plutôt la **Langue des résultats** de
-  l'épreuve (voir [Réglages de l'épreuve](../before-the-event.md), en anglais). Les impressions,
+  l'épreuve (voir [Réglages de l'épreuve](before-the-event.md)). Les impressions,
   PDF et étiquettes sont toujours clairs.
 - Les boutons gris qui disent "Prévu dans une prochaine version de tScore" sont des fonctions
   pas encore faites.
@@ -141,12 +141,12 @@ vers la dernière version.
 
 1. Sur l'Accueil, choisissez **Nouvelle épreuve**.
 2. Remplissez l'épreuve, ses catégories et ses tours (voir
-   [Réglages de l'épreuve](../before-the-event.md#event-setup), en anglais), puis **Créer
+   [Réglages de l'épreuve](before-the-event.md#event-setup)), puis **Créer
    l'épreuve**.
 3. Importez la liste des engagés dans **Pilotes** (voir
-   [Importer la liste des engagés](../before-the-event.md#import-the-entry-list)).
+   [Importer la liste des engagés](before-the-event.md#import-the-entry-list)).
 4. Imprimez les étiquettes de carton (voir
-   [Étiquettes de carton](../before-the-event.md#card-labels)).
+   [Étiquettes de carton](before-the-event.md#card-labels)).
 
 ## Où sont gardées vos épreuves <a id="where-your-events-are-kept"></a>
 
@@ -157,14 +157,13 @@ changement : il n'y a pas de bouton **Enregistrer**, et rien n'est perdu si la b
 Le dossier **tScore** est dans **Documents**, sauf si Documents est synchronisé avec le cloud
 (OneDrive, iCloud Drive et autres) : il est alors dans votre dossier personnel, à côté de
 Documents. Le bas de l'écran d'accueil dit où. Voir
-[Les épreuves et OneDrive](../backups.md#events-and-onedrive-and-other-synced-folders) (en
-anglais) pour savoir pourquoi.
+[Les épreuves et OneDrive](backups.md#events-and-onedrive-and-other-synced-folders) pour savoir pourquoi.
 
 Les sauvegardes vont dans le dossier `backups` de l'épreuve, et sur une clé USB si vous en
-choisissez une. Voir [Sauvegardes et restauration](../backups.md) (en anglais).
+choisissez une. Voir [Sauvegardes et restauration](backups.md).
 
 Pour partager une épreuve ou la déplacer sur un autre ordinateur, voir
-[Partager ou déplacer cette épreuve](../backups.md#share-or-move-this-event) (en anglais).
+[Partager ou déplacer cette épreuve](backups.md#share-or-move-this-event).
 
 ## Ouvrir un fichier d'épreuve <a id="open-an-event-file"></a>
 
@@ -179,10 +178,9 @@ récentes**. Choisissez l'un de deux types de fichier :
   fichier…**. tScore vérifie que le fichier est complet et intact, puis l'ouvre comme un nouveau
   dossier d'épreuve sur cet ordinateur, avec ses photos de cartons. Rien de ce qui est déjà sur
   cet ordinateur n'est modifié. Pour continuer le pointage sur cet ordinateur (voir
-  [Partager ou déplacer cette épreuve](../backups.md#share-or-move-this-event), en anglais), ou,
+  [Partager ou déplacer cette épreuve](backups.md#share-or-move-this-event)), ou,
   pour qui tient la série, pour récupérer la manche d'un club (voir
-  [On the series keeper's laptop](../series-across-clubs.md#on-the-series-keepers-laptop), en
-  anglais).
+  [Sur l'ordinateur du responsable du championnat](series-across-clubs.md#on-the-series-keepers-laptop)).
 
 Un fichier `.tscore` s'ouvre toujours comme une copie séparée : il ne se fond jamais dans une
 épreuve déjà présente sur cet ordinateur.
@@ -212,8 +210,8 @@ partez :
 En bref : **Ouvrir**, c'est l'épreuve telle qu'elle est maintenant, **Restaurer**, l'épreuve
 telle qu'elle était lors d'une sauvegarde, et **Importer** fait d'un fichier de résultats venu
 d'ailleurs une nouvelle épreuve. Les étapes sont dans
-[Restore an event from a backup](../backups.md#restore-an-event-from-a-backup) et
-[Import a results file](../results.md#import-a-results-file) (en anglais).
+[Restaurer une épreuve depuis une sauvegarde](backups.md#restore-an-event-from-a-backup) et
+[Importer un fichier de résultats](results.md#import-a-results-file).
 
 ## Gérer les épreuves : faire le tri dans les anciennes <a id="manage-events-tidy-up-old-events"></a>
 

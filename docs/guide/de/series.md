@@ -1,3 +1,5 @@
+<!-- translated-from: edb9a205 -->
+
 # Meisterschaftspunkte <a id="series-points"></a>
 
 Viele Clubs fahren ihre Trials als Meisterschaft und veröffentlichen nach jedem Lauf einen

@@ -1,3 +1,5 @@
+<!-- translated-from: c9c69706 -->
+
 # Le jour J <a id="event-day"></a>
 
 Faites le [Contrôle préalable](before-the-event.md#pre-event-check) en arrivant. Ensuite, à mesure

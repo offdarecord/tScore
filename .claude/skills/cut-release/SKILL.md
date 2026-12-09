@@ -1,6 +1,6 @@
 ---
 name: cut-release
-description: Ship a tScore release. Finds release-please's open release PR, rewrites the changelog for club volunteers, checks event-file and results-format notes, gets CI to run, merges only after the maintainer confirms, then verifies the published installer and update metadata and drafts a short announcement. Use when a maintainer says "cut a release", "ship it", "publish the next version" or runs /cut-release.
+description: Ship a tScore release. Runs the security sweep, finds release-please's open release PR, rewrites the changelog for club volunteers, checks event-file and results-format notes, gets CI to run, merges only after the maintainer confirms, then verifies the published installer and update metadata and drafts a short announcement. Use when a maintainer says "cut a release", "ship it", "publish the next version" or runs /cut-release.
 disable-model-invocation: true
 ---
 
@@ -28,6 +28,16 @@ gh run list --repo offdarecord/tScore --branch main --limit 3   # latest CI on m
 ```
 
 Stop and tell the maintainer if CI on `main` is failing.
+
+## 1b. Security sweep (no prompting)
+
+Run [`/security-sweep`](../security-sweep/SKILL.md) now, before looking at the release PR: it
+fixes what it can in Dependabot, malware and code scanning alerts, merges its own pull request
+once CI is green, and logs the rest for the next release. Its merge regenerates the release PR,
+so it has to come first. **It blocks the release only if this release brings in a problem
+(malware, a library advisory or a code scanning alert) that can't be fixed:** report it and
+don't go on. Problems the previous release already had are warnings: show them to the
+maintainer at step 7, with the version and notes.
 
 ## 2. Find the release PR
 
@@ -92,6 +102,8 @@ Draft new wording and **show it to the maintainer before committing**. Rules:
 - One line per change; keep the PR links. Merge lines that are one user-visible change.
 - Remove developer-only noise that slipped into visible sections.
 - **Privacy:** no rider names, club member names, licence numbers or real event details.
+- If the security sweep fixed anything, one line under **Fixed**: "Updated libraries with known
+  security problems." Never describe an unfixed weakness.
 
 Apply the same text in **both** places, on the release PR branch:
 
@@ -186,5 +198,5 @@ hand it to the maintainer.
 
 ## Finish
 
-Report: version, release link, verification results (and anything skipped), and the draft
-announcement.
+Report: version, release link, the security sweep's table, verification results (and anything
+skipped), and the draft announcement.

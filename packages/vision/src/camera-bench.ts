@@ -607,6 +607,11 @@ export interface SettingResult {
   /** Of those, rows whose likely score was wrong: reported, not held to zero. */
   readonly probableWrong: readonly WrongAccept[];
   readonly measures?: SettingMeasures;
+  /**
+   * How long each frame's `readCard` took, in milliseconds, by card design (#289). Reported as
+   * a median and the slowest per design, not kept in the JSON frame by frame.
+   */
+  readonly readMs: Readonly<Record<string, readonly number[]>>;
 }
 
 /** Read every frame through a setting. */
@@ -619,6 +624,7 @@ export function benchSetting(setting: BenchSetting, frames: readonly BenchFrame[
   const wrong: WrongAccept[] = [];
   let probable = 0;
   const probableWrong: WrongAccept[] = [];
+  const readMs: Record<string, number[]> = {};
   for (const f of frames) {
     const mat = setting.mat;
     const redrawn = setting.redraw?.(f);
@@ -635,7 +641,9 @@ export function benchSetting(setting: BenchSetting, frames: readonly BenchFrame[
         : f.frame;
     const steps = [...(setting.placed?.(f) ?? []), ...setting.steps];
     const seen = simulateCamera(scene, { name: setting.name, steps }, f.seed);
+    const started = performance.now();
     const r = readCard(seen, f.card.profile);
+    (readMs[f.card.name] ??= []).push(performance.now() - started);
     const truths = setting.truth?.(f) ?? f.truth;
     rows += truths.length;
     if (!r.ok) {
@@ -681,7 +689,60 @@ export function benchSetting(setting: BenchSetting, frames: readonly BenchFrame[
     probable,
     probableWrong,
     ...(setting.measures ? { measures: setting.measures } : {}),
+    readMs,
   };
+}
+
+/** One card design's read times per frame, over every setting (#289). */
+export interface ReadTime {
+  readonly card: string;
+  readonly frames: number;
+  /** Milliseconds per frame. */
+  readonly median: number;
+  readonly p95: number;
+  readonly slowest: number;
+}
+
+/**
+ * The read time per frame (#289): the median, 95th percentile and slowest `readCard` per card
+ * design, over every setting's frames. The scan desk reads a frame every 250 ms, so a median
+ * well under that leaves the desk room; CI fails only past a generous limit.
+ */
+export function readTimes(results: readonly SettingResult[]): ReadTime[] {
+  const byCard = new Map<string, number[]>();
+  for (const r of results) {
+    for (const [card, ms] of Object.entries(r.readMs)) {
+      const all = byCard.get(card) ?? [];
+      all.push(...ms);
+      byCard.set(card, all);
+    }
+  }
+  const round = (x: number) => Math.round(x * 10) / 10;
+  return [...byCard].map(([card, ms]) => {
+    const sorted = [...ms].sort((a, b) => a - b);
+    const at = (q: number) =>
+      sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] ?? 0;
+    return {
+      card,
+      frames: sorted.length,
+      median: round(at(0.5)),
+      p95: round(at(0.95)),
+      slowest: round(sorted[sorted.length - 1] ?? 0),
+    };
+  });
+}
+
+/** The read times in words, for the report. */
+export function readTimeWords(times: readonly ReadTime[]): string[] {
+  return [
+    `**Read time per frame** (\`readCard\`, frames ${BENCH_FRAME.width} × ${BENCH_FRAME.height}; the scan desk reads one every 250 ms):`,
+    '',
+    '| Card | Frames | Median | 95th percentile | Slowest |',
+    '| --- | ---: | ---: | ---: | ---: |',
+    ...times.map(
+      (t) => `| ${t.card} | ${t.frames} | ${t.median} ms | ${t.p95} ms | ${t.slowest} ms |`,
+    ),
+  ];
 }
 
 /** The share of rows read right (0–1). */
@@ -779,6 +840,8 @@ export function benchReport(
       return `| ${r.setting} | ${r.found}/${r.cards} | ${pct(readRate(r))} | ${pct(r.review / Math.max(1, scored))} | ${wrong} | ${r.probable} | ${r.probableWrong.length} | ${why || '–'} |`;
     }),
     '',
+    ...readTimeWords(readTimes(results)),
+    '',
     '**Envelope**: the hardest step of each sweep with it and every easier step handled (every card found, at least 95% of rows read, none wrong):',
     '',
     ...envelopeWords(env),
@@ -810,8 +873,11 @@ export function benchJson(results: readonly SettingResult[], perDesign: number) 
     probable: results.reduce((n, r) => n + r.probable, 0),
     probableWrong: results.reduce((n, r) => n + r.probableWrong.length, 0),
     envelope: envelopeOf(results),
+    readTimes: readTimes(results),
+    // Read times are summed up above, not kept frame by frame.
     settings: results.map((r) => ({
       ...r,
+      readMs: undefined,
       readRate: Number(readRate(r).toFixed(3)),
       handled: handled(r),
     })),

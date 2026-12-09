@@ -1,0 +1,115 @@
+/* Event setup's Logos card (#308): a row of tiles that wraps on a narrow window. */
+.tscore-logo-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tscore-logo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tscore-logo-tile,
+.tscore-logo-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 140px;
+  min-height: 112px;
+  padding: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+}
+
+.tscore-logo-tile {
+  position: relative;
+  border: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-default);
+  color: var(--mantine-color-text);
+}
+
+.tscore-logo-tile[data-filled] {
+  padding: 0;
+}
+
+.tscore-logo-tile[data-filled][draggable='true'] {
+  cursor: grab;
+}
+
+.tscore-logo-tile[data-add] {
+  border-style: dashed;
+  border-width: 2px;
+}
+
+.tscore-logo-tile:hover,
+.tscore-logo-tile[data-over] {
+  background: var(--mantine-color-default-hover);
+}
+
+.tscore-logo-tile[data-over] {
+  border-color: var(--mantine-primary-color-filled);
+  border-style: dashed;
+  border-width: 2px;
+}
+
+.tscore-logo-tile:focus-visible,
+.tscore-logo-face:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* Logos sit on white in Light and Dark mode: that's how they print. */
+.tscore-logo-paper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 60px;
+  padding: 4px;
+  background: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.tscore-logo-paper img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.tscore-logo-more {
+  position: absolute;
+  bottom: 2px;
+  right: 8px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tscore-logo-hover {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+
+.tscore-logo-tile[data-filled]:hover .tscore-logo-hover {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tscore-logo-error {
+  max-width: 100%;
+  color: var(--mantine-color-red-8);
+}
+
+[data-mantine-color-scheme='dark'] .tscore-logo-error {
+  color: var(--mantine-color-red-3);
+}

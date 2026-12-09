@@ -132,6 +132,8 @@ export const IPC = {
   course: 'course:view',
   updateStatus: 'updates:status',
   checkForUpdates: 'updates:check',
+  /** Restart onto a downloaded update (#250). */
+  restartToUpdate: 'updates:restart',
   /** Main → renderer: the update status changed. */
   updateStatusChanged: 'updates:changed',
   /** A screen has unsaved changes, so closing the window asks first (#152). */
@@ -652,6 +654,8 @@ export interface UpdateStatus {
   readonly lastChecked: string | null;
   /** The version this copy was updated from, on the first start after an update. */
   readonly updatedFrom: string | null;
+  /** An update is ready and no event is open: the Restart and update button can show (#250). */
+  readonly canRestart: boolean;
 }
 
 /** An event in the recent list. */
@@ -1263,6 +1267,8 @@ export interface TscoreApi {
   updateStatus(): Promise<UpdateStatus>;
   /** Check now (About → Check for updates). Never while an event is open. */
   checkForUpdates(): Promise<UpdateStatus>;
+  /** Close tScore, install the ready update and open it again (#250). False if it can't now. */
+  restartToUpdate(): Promise<boolean>;
   /** Calls back whenever the update status changes. Returns a function that stops it. */
   onUpdateStatus(listener: (status: UpdateStatus) => void): () => void;
   /** Whether a screen has unsaved changes: closing the window then asks first (#152). */

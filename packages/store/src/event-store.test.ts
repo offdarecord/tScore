@@ -660,6 +660,16 @@ describe('cards and scores', () => {
     expect(code(() => store.amendCard({ ...card, lap: 2, scores: [0, 0, 0, 0] }))).toBe(
       'STORE_NO_CARD',
     );
+    // A scanned card keeps "scan" as how it came in, however its sections change after (#289).
+    store.recordCard({ number: 1, day: 1, lap: 2, scores: [0, 0, 3, 0], source: 'scan' });
+    store.amendCard({ ...card, lap: 2, scores: [5, 0, 3, 0] });
+    store.correctScore({ number: 1, day: 1, lap: 2, section: 1, value: 2, source: 'review' });
+    expect(store.cardLog()[0]).toMatchObject({
+      lap: 2,
+      scores: [2, 0, 3, 0],
+      source: 'scan',
+      edited: true,
+    });
   });
 
   it('opens a file saved before hand-in times were kept, using when each card was saved', () => {

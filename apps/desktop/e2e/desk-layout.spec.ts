@@ -176,6 +176,49 @@ test('on a laptop screen the camera view, whose card and the reading fit without
   await accessible('Scan desk on a laptop screen');
 });
 
+/** The narrowest window tScore allows (1024 × 700), under its title bar. */
+const NARROW = { width: 1024, height: 660 };
+
+test('in the narrowest window a card to check fits across, its drawing included (#310)', async () => {
+  await window.setViewportSize(NARROW);
+  await deskWithOneRider();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
+  await expect(window.getByRole('status').first()).toContainText('Needs a look', {
+    timeout: 10_000,
+  });
+
+  // With the drawing shown, alone or beside the row: nothing scrolls sideways, and the drawing and
+  // its Score column are inside the window.
+  const read = window.getByRole('region', { name: 'Card read' });
+  for (const shown of ['Both', 'Card']) {
+    await read.getByText(shown, { exact: true }).click();
+    await expect(window.getByTestId('card-preview')).toBeVisible();
+    const sideways = await window.evaluate(() => {
+      const root = document.scrollingElement ?? document.documentElement;
+      const main = document.querySelector('main');
+      return {
+        root: root.scrollWidth - root.clientWidth,
+        main: main ? main.scrollWidth - main.clientWidth : 0,
+      };
+    });
+    expect(sideways.root, `${shown}: the window scrolls sideways`).toBeLessThanOrEqual(1);
+    expect(sideways.main, `${shown}: the page scrolls sideways`).toBeLessThanOrEqual(1);
+    for (const [id, name] of [
+      ['card-preview', 'the card drawing'],
+      ['card-preview-scores', 'the Score column'],
+    ] as const) {
+      const box = await window.getByTestId(id).boundingBox();
+      expect(box, `${shown}: ${name}`).not.toBeNull();
+      if (box) {
+        expect(box.x + box.width, `${shown}: ${name}: right`).toBeLessThanOrEqual(NARROW.width);
+      }
+    }
+    await window.getByTestId('card-preview').scrollIntoViewIfNeeded();
+    await window.screenshot({ path: test.info().outputPath(`desk-narrow-${shown}.png`) });
+  }
+});
+
 test('the top of the desk says when the camera needs something, and the settings are below (#305)', async () => {
   await deskWithOneRider();
   await cameras(false);

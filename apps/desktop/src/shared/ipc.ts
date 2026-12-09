@@ -28,6 +28,8 @@ export const IPC = {
   welcomeState: 'welcome:state',
   closeWelcome: 'welcome:close',
   stopTestTrialReminder: 'welcome:no-reminder',
+  languageChoice: 'language:choice',
+  chooseLanguage: 'language:choose',
   showLogFolder: 'app:show-log-folder',
   listSeries: 'series:list',
   newSeries: 'series:new',
@@ -110,6 +112,7 @@ export const IPC = {
   restoreFromBackup: 'backup:restore',
   importResultsFile: 'events:import-results-file',
   saveForMove: 'event:save-for-move',
+  showSavedFile: 'event:show-saved-file',
   preEventCheck: 'check:pre-event',
   markFinal: 'results:mark-final',
   reopenResults: 'results:reopen',
@@ -120,6 +123,8 @@ export const IPC = {
   logos: 'logos:list',
   chooseLogo: 'logos:choose',
   removeLogo: 'logos:remove',
+  dropLogo: 'logos:drop',
+  moveLogo: 'logos:move',
   showLiveScores: 'live:show',
   closeLiveScores: 'live:close',
   liveWindowState: 'live:state',
@@ -131,6 +136,8 @@ export const IPC = {
   course: 'course:view',
   updateStatus: 'updates:status',
   checkForUpdates: 'updates:check',
+  /** Restart onto a downloaded update (#250). */
+  restartToUpdate: 'updates:restart',
   /** Main → renderer: the update status changed. */
   updateStatusChanged: 'updates:changed',
   /** A screen has unsaved changes, so closing the window asks first (#152). */
@@ -288,8 +295,16 @@ export interface BackupStatus {
    */
   readonly documentsCopy?: string;
   readonly documentsCopySyncedBy?: SyncService;
-  /** The card photos are copied there too (off unless the desk turns it on). */
+  /** The card photos are copied to every copy off this laptop too (off unless turned on). */
   readonly documentsCopyPhotos?: boolean;
+  /** When a backup was last copied to the second place / Documents copy, this session (#307). */
+  readonly secondLastAt?: string;
+  readonly documentsLastAt?: string;
+  /** Why the last copy there failed. */
+  readonly secondProblem?: string;
+  readonly documentsProblem?: string;
+  /** When the event was last saved as one file, this session. */
+  readonly savedAsFileAt?: string;
 }
 
 /** The backup places Event setup can open: automatic backups, the second copy, Documents. */
@@ -573,6 +588,8 @@ export interface SuggestionSent {
 
 /** The big screen's content (see main/live.ts). */
 export interface LiveScores {
+  /** The event's results language (#310): the big screen shows its words in it. */
+  readonly language: string;
   readonly results: Results;
   /** Expected cards not in yet. */
   readonly missingCards: number;
@@ -596,6 +613,14 @@ export interface LogoView {
 export interface LiveWindowState {
   readonly open: boolean;
   readonly secondScreen: boolean;
+}
+
+/** The screens' language on this laptop (#310). */
+export interface LanguageChoice {
+  /** The language chosen in the top bar, or null to match the laptop's. */
+  readonly chosen: string | null;
+  /** The language the screens show now, e.g. "es" (English when the laptop's has no translation). */
+  readonly showing: string;
 }
 
 /** The first-run welcome and the test-trial reminder (#156), for this laptop. */
@@ -643,6 +668,8 @@ export interface UpdateStatus {
   readonly lastChecked: string | null;
   /** The version this copy was updated from, on the first start after an update. */
   readonly updatedFrom: string | null;
+  /** An update is ready and no event is open: the Restart and update button can show (#250). */
+  readonly canRestart: boolean;
 }
 
 /** An event in the recent list. */
@@ -1025,6 +1052,10 @@ export interface TscoreApi {
   closeWelcome(): Promise<void>;
   /** "Don't remind me": the test-trial reminder never shows again on this laptop. */
   stopTestTrialReminder(): Promise<void>;
+  /** The screens' language: chosen on this laptop, or the laptop's own (#310). */
+  languageChoice(): Promise<LanguageChoice>;
+  /** Choose the screens' language on this laptop (null: match the laptop's). */
+  chooseLanguage(language: string | null): Promise<LanguageChoice>;
   /** Open the folder the log is in (About → Show log folder). */
   showLogFolder(): Promise<void>;
   listSeries(): Promise<Outcome<SeriesSummary[]>>;
@@ -1213,6 +1244,8 @@ export interface TscoreApi {
   saveForMove(): Promise<
     Outcome<{ readonly file: string; readonly bytes: number; readonly files: number } | null>
   >;
+  /** Show the file the event was last saved as, in its folder (#307). False if it's gone. */
+  showSavedFile(): Promise<boolean>;
   /** Check the event is ready for the first card. */
   preEventCheck(): Promise<Outcome<PreEventCheck>>;
   restoreFromBackup(): Promise<
@@ -1223,8 +1256,22 @@ export interface TscoreApi {
   /** Freeze the results as the next revision. */
   markFinal(): Promise<Outcome<ResultsView>>;
   logos(): Promise<Outcome<LogoView[]>>;
-  /** Shows the open dialog for a PNG or JPEG. The logos after, or `null` if cancelled. */
-  chooseLogo(role: 'event' | 'club' | 'sponsor'): Promise<Outcome<LogoView[] | null>>;
+  /**
+   * Shows the open dialog for a PNG or JPEG. The logos after, or `null` if cancelled. With
+   * `replace`, the picture goes in that logo's place (#308).
+   */
+  chooseLogo(
+    role: 'event' | 'club' | 'sponsor',
+    replace?: string,
+  ): Promise<Outcome<LogoView[] | null>>;
+  /** A picture dragged onto a logo tile (#308): added, or put in `replace`'s place. */
+  dropLogo(
+    role: 'event' | 'club' | 'sponsor',
+    data: Uint8Array,
+    replace?: string,
+  ): Promise<Outcome<LogoView[]>>;
+  /** Move a sponsor logo to place `to` (0 = first) (#308). */
+  moveLogo(id: string, to: number): Promise<Outcome<LogoView[]>>;
   removeLogo(id: string): Promise<Outcome<LogoView[]>>;
   /** The big screen's content, or null with no event open. */
   liveScores(): Promise<Outcome<LiveScores | null>>;
@@ -1252,6 +1299,8 @@ export interface TscoreApi {
   updateStatus(): Promise<UpdateStatus>;
   /** Check now (About → Check for updates). Never while an event is open. */
   checkForUpdates(): Promise<UpdateStatus>;
+  /** Close tScore, install the ready update and open it again (#250). False if it can't now. */
+  restartToUpdate(): Promise<boolean>;
   /** Calls back whenever the update status changes. Returns a function that stops it. */
   onUpdateStatus(listener: (status: UpdateStatus) => void): () => void;
   /** Whether a screen has unsaved changes: closing the window then asks first (#152). */

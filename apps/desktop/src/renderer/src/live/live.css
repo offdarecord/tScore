@@ -222,3 +222,29 @@
   width: clamp(40px, 4.4vh, 170px);
   height: clamp(40px, 4.4vh, 170px);
 }
+
+/* How to switch full screen on and off (#239): fades a few seconds after the mouse last moved. */
+.live-hint {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 10;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: clamp(14px, 1.8vh, 40px);
+  background: light-dark(rgb(17 20 24 / 85%), rgb(241 243 245 / 90%));
+  color: light-dark(#ffffff, #111418);
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.live-hint-hidden {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-hint {
+    transition: none;
+  }
+}

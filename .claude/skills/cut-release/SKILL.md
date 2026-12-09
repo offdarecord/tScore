@@ -72,10 +72,24 @@ git -C <repo> diff --stat <previous-tag>..origin/main -- schemas/ packages/core/
   ("Events created with this version can't be opened by versions before X.Y.Z" when true).
 - Hidden sections (`docs`, `chore`, `ci`, `build`, `test`, `refactor`) don't appear; that's
   intended.
-- If a screen shown in `docs/media/` changed (see `docs/tour.md`), refresh the pictures first:
-  run `npm run screenshots` (after 11:00 local time), look at each changed picture, and open a
-  `docs:` pull request with them. The script fails rather than save a picture showing anything
-  from this computer.
+- **The tour's pictures, every release that changes a screen** (#350). You can't tell whether a
+  screen in the tour changed without taking the pictures again, so don't judge it: if anything
+  under `apps/desktop/src/renderer/` or `apps/desktop/src/locales/` changed since the last tag,
+  run `npm run screenshots` on an up-to-date `main` (after 11:00 local time). Look at every
+  picture in `docs/media/`, update `docs/tour.md`'s and the README's alt text if a screen
+  changed, and merge a `docs:` pull request with the changed pictures and
+  `docs/media/tour-checked.json` (written on every successful run) **before** the release PR.
+  The release PR's **Lint, types, tests** check runs `node scripts/tour-check.mjs` and fails
+  until that's done. The pictures must be newer than the last screen change: if a screen PR
+  merges after them, take them again. Run `node scripts/tour-check.mjs` on `main` to see
+  which commits still need it. The script fails rather than save a picture showing anything from this
+  computer.
+- **Scan speed on the venue laptop** (#289). If the PR proposes `1.0.0`, or anything under
+  `packages/vision/` or `apps/desktop/src/renderer/src/scan/` changed since the last tag, ask
+  the maintainer whether they have timed 100 real cards on the venue laptop for this version
+  ([docs/maintainers/scan-speed.md](../../../docs/maintainers/scan-speed.md)). It's theirs to
+  do, not yours: if it isn't in the page's Results table yet, say so and ask whether to go
+  ahead without it. Never ask for or handle the card photos.
 
 ## 5. Rewrite the notes for volunteers
 

@@ -11,7 +11,7 @@ so they show the current version.
 Name, date and the classes with their sections and laps. Help sits under each box. Changes are
 saved as they're made, with automatic backups.
 
-![Event setup: event name, date, start time, and a table of classes with sections and laps](media/event-setup.png)
+![Event setup: the table of classes, each with its sections per lap, laps, and whether it's a junior class](media/event-setup.png)
 
 ### Import the entry list
 
@@ -35,11 +35,19 @@ label sheets (Word document, so any printer works).
 
 ### Pre-event check
 
-One screen that says whether the event is ready: classes, riders, labels, backups.
+One screen that says whether the event is ready: classes, riders, labels, the laptop's clock,
+backups, and that the event isn't in a folder that syncs to the cloud.
 
 ![Pre-event check: a list of checks marked OK or Look at this](media/pre-event-check.png)
 
 ## On the day
+
+### Scan desk
+
+Put each card on the black mat under a webcam. tScore finds the rider from the label's QR code
+and reads the punched holes. Check the reading against the card and press Enter to save it.
+
+![Scan desk: a punched card on the black mat, read as rider 3, Casey Hill, lap 2, with the ten section scores and a drawing of the card to check against it](media/scan-desk.png)
 
 ### Manual entry
 
@@ -47,6 +55,13 @@ Type a card in with the keyboard alone: number, Enter, the scores as one string 
 Enter. The card drawing fills in as you type, to hold against the card in your hand.
 
 ![Manual entry: rider 3 with five scores typed and a drawing of the card filling in beside it](media/manual-entry.png)
+
+### Review queue
+
+A card the reader isn't sure of goes here with its photo, the doubtful section ringed. Pick the
+score and save, or discard it and scan it again.
+
+![Review queue: rider 11's card photo with section 3 ringed because it has more than one hole, and buttons to pick that section's score](media/review-queue.png)
 
 ### Progress
 

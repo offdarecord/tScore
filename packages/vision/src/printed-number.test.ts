@@ -12,8 +12,8 @@ const templates = digitTemplates(standInDigitPictures());
 /** A printed label in its true proportions: a 13 mm QR, the number 17 pt beside it. */
 const labelled = (number: number, qr = false): Partial<SyntheticCard> => ({
   ...(qr && { label: qrMatrix(qrPayload('WR1', number, 1, 1)) }),
-  labelPlace: { v: -1.85, top: 2.1, size: 1.33 },
-  printed: { number, u: 1.62, v: -0.35, height: 0.44 },
+  labelPlace: { v: -1.85, top: 1.9, size: 1.33 },
+  printed: { number, u: 1.4, v: -0.35, height: 0.44 },
 });
 
 function read(card: SyntheticCard, riders: readonly number[]) {

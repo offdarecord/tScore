@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from '../e2e/app';
+import { confirmReading, launchApp, type Launched } from '../e2e/app';
 
 // The invented demo event only: made-up riders, clubs and scores (fixtures/demo/).
 
@@ -85,6 +85,11 @@ test('screens for the README and the feature tour', async () => {
   }
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  // Creating the event leaves the page scrolled where its button was: show the classes table.
+  await window.getByRole('heading', { name: 'Classes', exact: true }).evaluate((h) => {
+    h.style.scrollMarginTop = '96px'; // below the app's top bar
+    h.scrollIntoView({ block: 'start' });
+  });
   await shot('event-setup');
 
   const csv = join(run.userData, 'riders.csv');
@@ -141,7 +146,38 @@ test('screens for the README and the feature tour', async () => {
   await expect(window.getByRole('heading', { name: 'Pre-event check' }).first()).toBeVisible();
   await shot('pre-event-check');
 
-  await nav().getByRole('button', { name: '← All events' }).click();
+  // The scan desk, after the other event screens so their pictures show the typed cards only.
+  // A drawn practice card stands in for the camera (as in e2e/scan.spec.ts), never a photo of a
+  // real card.
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await expect(window.getByRole('heading', { name: 'Scan desk', level: 2 })).toBeVisible();
+  await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  const read = window.getByRole('region', { name: 'Card read' });
+  await expect(read).toContainText('lap 2', { timeout: 10_000 });
+  // Reading the card scrolls to it: show the whole desk from the top.
+  await window.evaluate(() => document.scrollingElement?.scrollTo(0, 0));
+  await shot('scan-desk');
+  await confirmReading(window);
+  const lastCard = window.getByRole('log', { name: 'Last card' });
+  await expect(lastCard).toContainText(/Last card saved: 3 · .+ · Lap 2/, { timeout: 10_000 });
+  await window.getByRole('button', { name: 'Lift the card off' }).click();
+  await expect(window.getByRole('status').first()).toHaveText('Place the next card on the mat.', {
+    timeout: 5_000,
+  });
+  // The next card has two holes in section 3: it goes to the Review queue.
+  await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
+  await expect(window.getByRole('status').first()).toContainText('Needs a look', {
+    timeout: 10_000,
+  });
+  await window.keyboard.press('Enter');
+  await expect(lastCard).toContainText(/Last card sent to review/);
+  await nav()
+    .getByRole('button', { name: /^Review queue, 1 waiting/ })
+    .click();
+  await expect(window.getByText('The sections to decide are ringed.')).toBeVisible();
+  await shot('review-queue');
+
+  await nav().getByRole('button', { name: 'All events', exact: true }).click();
   await expect(window.getByRole('heading', { name: 'Recent events' })).toBeVisible();
   await shot('home');
 });

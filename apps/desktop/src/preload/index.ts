@@ -11,6 +11,8 @@ const api: TscoreApi = {
   welcomeState: call(IPC.welcomeState),
   closeWelcome: call(IPC.closeWelcome),
   stopTestTrialReminder: call(IPC.stopTestTrialReminder),
+  languageChoice: call(IPC.languageChoice),
+  chooseLanguage: call(IPC.chooseLanguage),
   showLogFolder: call(IPC.showLogFolder),
   listSeries: call(IPC.listSeries),
   newSeries: call(IPC.newSeries),
@@ -93,6 +95,7 @@ const api: TscoreApi = {
   restoreFromBackup: call(IPC.restoreFromBackup),
   importResultsFile: call(IPC.importResultsFile),
   saveForMove: call(IPC.saveForMove),
+  showSavedFile: call(IPC.showSavedFile),
   preEventCheck: call(IPC.preEventCheck),
   markFinal: call(IPC.markFinal),
   reopenResults: call(IPC.reopenResults),
@@ -103,6 +106,8 @@ const api: TscoreApi = {
   logos: call(IPC.logos),
   chooseLogo: call(IPC.chooseLogo),
   removeLogo: call(IPC.removeLogo),
+  dropLogo: call(IPC.dropLogo),
+  moveLogo: call(IPC.moveLogo),
   showLiveScores: call(IPC.showLiveScores),
   closeLiveScores: call(IPC.closeLiveScores),
   liveWindowState: call(IPC.liveWindowState),
@@ -114,6 +119,7 @@ const api: TscoreApi = {
   course: call(IPC.course),
   updateStatus: call(IPC.updateStatus),
   checkForUpdates: call(IPC.checkForUpdates),
+  restartToUpdate: call(IPC.restartToUpdate),
   onUpdateStatus: (listener) => {
     const relay = (_e: Electron.IpcRendererEvent, status: UpdateStatus) => listener(status);
     ipcRenderer.on(IPC.updateStatusChanged, relay);

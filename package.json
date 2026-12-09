@@ -33,11 +33,12 @@
     "gen:suggestion": "node scripts/gen-suggestion.mjs",
     "gen:credit": "node scripts/gen-credit.mjs",
     "check:errors": "node scripts/gen-errors.mjs --check",
+    "check:translations": "node scripts/check-translations.mjs",
     "check:credit": "node scripts/gen-credit.mjs --check",
     "check:audit": "node scripts/audit.mjs",
     "check:electron": "node scripts/electron-support.mjs",
     "check:dupes": "jscpd",
-    "check": "npm run check:schemas && npm run check:errors && npm run check:credit && npm run lint && npm run check:dupes && npm run format:check && npm run typecheck && npm test",
+    "check": "npm run check:schemas && npm run check:errors && npm run check:translations && npm run check:credit && npm run lint && npm run check:dupes && npm run format:check && npm run typecheck && npm test",
     "test:e2e": "npm run test:e2e -w apps/desktop",
     "kit": "node scripts/build-test-trial.mjs"
   },
@@ -58,5 +59,9 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.1.5",
+    "minimatch@>=7.0.0 <11.0.12": "^11.0.12"
   }
 }

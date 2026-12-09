@@ -324,11 +324,31 @@ function classResolver(setup: EventSetup, preset: ImportMapping) {
 
 /** "Trial 4+ (C+ Grade)" → "Trial 4 Plus". */
 export function tidyClass(raw: string): string {
-  return raw
-    .replace(/\(.*?\)/g, '')
+  return withoutBracketed(raw)
     .replace(/\b(\d)\s*\+/g, '$1 Plus')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * Text with every "(...)" group taken out, nested groups included; a "(" that is never closed
+ * stays. One pass, so an entry list's cell full of "(" can't stall the import the way a
+ * backtracking regex would (code scanning alert 1).
+ */
+function withoutBracketed(raw: string): string {
+  const out: string[] = [];
+  const opens: number[] = [];
+  for (const ch of raw) {
+    if (ch === '(') {
+      opens.push(out.length);
+      out.push(ch);
+    } else if (ch === ')' && opens.length > 0) {
+      out.length = opens.pop() ?? out.length;
+    } else {
+      out.push(ch);
+    }
+  }
+  return out.join('');
 }
 
 /** Spaces tidied; a name typed all in capitals or all in lower case gets capitals. */

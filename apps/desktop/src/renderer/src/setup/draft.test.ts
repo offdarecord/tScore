@@ -84,3 +84,16 @@ describe('card types in Event setup (#150)', () => {
     expect(problems(draft, base, laptop).map((p) => p.field)).toContain('event.card_profiles');
   });
 });
+
+describe('the results language in Event setup (#310)', () => {
+  it('is left out until chosen, and kept once chosen', () => {
+    expect(toDraft(base).resultsLanguage).toBe('');
+    expect(toSetup(toDraft(base), base).event).not.toHaveProperty('results_language');
+    const chosen = toSetup({ ...toDraft(base), resultsLanguage: 'en' }, base);
+    expect(chosen.event.results_language).toBe('en');
+    expect(toDraft(chosen).resultsLanguage).toBe('en');
+    expect(toSetup({ ...toDraft(chosen), resultsLanguage: '' }, chosen).event).not.toHaveProperty(
+      'results_language',
+    );
+  });
+});

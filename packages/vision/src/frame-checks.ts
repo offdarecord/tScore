@@ -28,7 +28,7 @@ import {
  * widths: left and right of the column's centre, below the grid's bottom and above the column's
  * top. The regional card's.
  */
-const DEFAULT_EDGES = { left: 1.95, right: 2.45, below: 1.6, above: 4.5 } as const;
+const DEFAULT_EDGES = { left: 2.1, right: 2.52, below: 1.32, above: 2.79 } as const;
 
 /**
  * The card's outline in the frame (top left, top right, bottom right, bottom left), from where
@@ -68,13 +68,31 @@ export function inside(p: Point, outline: readonly Point[]): boolean {
   return true;
 }
 
-/** The outline grown (or shrunk, for a negative `by`) by `by` pixels all round its centre. */
+/**
+ * The convex outline grown (or shrunk, for a negative `by`) by `by` pixels all round: each side
+ * moved `by` outward, square to itself. (Pushing the corners out from the centre instead moved a
+ * tall card's long sides only a quarter as far, so a label at its edge read with the pose a
+ * degree off fell outside it, #289.)
+ */
 function grown(outline: readonly Point[], by: number): Point[] {
-  const cx = outline.reduce((s, p) => s + p.x, 0) / outline.length;
-  const cy = outline.reduce((s, p) => s + p.y, 0) / outline.length;
-  return outline.map((p) => {
-    const d = Math.hypot(p.x - cx, p.y - cy) || 1;
-    return { x: p.x + ((p.x - cx) / d) * by, y: p.y + ((p.y - cy) / d) * by };
+  const n = outline.length;
+  const cx = outline.reduce((s, p) => s + p.x, 0) / n;
+  const cy = outline.reduce((s, p) => s + p.y, 0) / n;
+  // Each side's outward unit normal (side i runs from corner i to corner i + 1).
+  const normals = outline.map((a, i) => {
+    const b = outline[(i + 1) % n] ?? a;
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    let nx = (b.y - a.y) / len;
+    let ny = -(b.x - a.x) / len;
+    if (nx * ((a.x + b.x) / 2 - cx) + ny * ((a.y + b.y) / 2 - cy) < 0) [nx, ny] = [-nx, -ny];
+    return { x: nx, y: ny };
+  });
+  // Each corner where its two moved sides meet.
+  return outline.map((p, i) => {
+    const s = normals[(i + n - 1) % n] ?? { x: 0, y: 0 };
+    const t = normals[i] ?? s;
+    const k = by / Math.max(1 + s.x * t.x + s.y * t.y, 1e-6);
+    return { x: p.x + (s.x + t.x) * k, y: p.y + (s.y + t.y) * k };
   });
 }
 

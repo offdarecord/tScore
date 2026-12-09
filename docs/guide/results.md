@@ -89,9 +89,10 @@ It shows each class's place, number, name, how far each rider has got ("Lap 2 of
 total so far, marked **PROVISIONAL** until results are final. It follows the same rules as the
 PDF: junior surnames as an initial, and non-competitive riders with counts only, never a total.
 
-**Close live scores** on Results closes it, or the big screen's ✕ when it isn't full screen
-(**F11** switches full screen on and off). **Esc** does nothing on the big screen, so a stray key
-can't close it.
+To switch the big screen between full screen and a window, click it and press **F11**, or
+double-click it. A reminder shows in its corner when it opens and whenever the mouse moves over
+it, then fades. **Close live scores** on Results closes it, or the big screen's ✕ when it isn't
+full screen. **Esc** does nothing on the big screen, so a stray key can't close it.
 
 ## Mark results final
 
@@ -115,7 +116,8 @@ If a mistake turns up after results are final:
 A past event's results, saved in the
 [Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (a `.json` file
 whose protocol is `trials-result/0.1`), can become a tScore event, so its results can be kept,
-checked and printed the tScore way.
+checked and printed the tScore way. (Not sure whether to open, restore or import? See
+[Open, restore or import?](getting-started.md#open-restore-or-import).)
 
 1. On the start screen, choose **Import a results file…** and pick the file.
 2. tScore makes a new event from it: its days, classes, laps and sections, riders, every

@@ -68,7 +68,7 @@ async function saveFromPhoto(name: string) {
 test('a card type from one photo: found, checked on one screen, saved assisted', async () => {
   await photographDrawnBlank(true);
   await expect(
-    window.getByText(/^The card is about 4\.0 times as tall as it is wide\./),
+    window.getByText(/^The card is about 3\.4 times as tall as it is wide\./),
   ).toBeVisible();
   for (const [n, score] of [
     [1, '0'],
@@ -126,7 +126,7 @@ test('Not quite opens Teach a card with what was found, and nothing is saved', a
   await window.getByRole('button', { name: 'Previous step', exact: true }).click();
   await expect(window.getByLabel('Card type name')).toHaveValue('Example club card');
   await expect(window.getByLabel('Section rows')).toHaveValue('16');
-  await expect(window.getByLabel('Height (mm)')).toHaveValue('173');
+  await expect(window.getByLabel('Height (mm)')).toHaveValue('145');
 
   // Nothing was saved.
   await window

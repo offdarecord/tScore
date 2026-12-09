@@ -7,19 +7,42 @@
  *
  * One list of shapes makes both the page that is printed (`testCardSvg`) and the picture the
  * tests read (`drawTestCard`), so the test proves the printed design reads.
+ *
+ * Its header carries a rider label as tScore prints one (#299): a QR code for rider
+ * {@link TEST_CARD_RIDER} and the rider's number in large bold digits, so the check also shows
+ * whether this camera reads labels. The page prints the number in Arial Bold, the labels' font;
+ * the drawn card uses tScore's own stand-in digits (no font is copied into tScore).
  */
+import { qrMatrix, qrPayload } from '@tscore/core';
 import { PRINT } from './blank-reference.js';
 import type { RgbaImage } from './image.js';
 import { REGIONAL_16, type ReaderProfile } from './reader.js';
-import { REGIONAL_EDGES } from './synthetic.js';
+import { REGIONAL_EDGES, STAND_IN, standInDigit } from './synthetic.js';
 
 /** The value marked in each section, section 1 first: every value, in no simple order. */
 export const TEST_CARD_PATTERN: readonly number[] = [
   0, 1, 2, 3, 5, 3, 0, 5, 2, 1, 5, 0, 2, 3, 1, 0,
 ];
 
+/** The test card's label: rider 123 of an event called TEST, day 1, lap 1. */
+export const TEST_CARD_EVENT = 'TEST';
+export const TEST_CARD_RIDER = 123;
+
+/**
+ * Where the label's QR code and printed number lie, in column widths above the grid's top and
+ * across from the column's centre: as a label printed on Avery L7651 sits on the header (the
+ * same place the bench's labelled cards have it).
+ */
+export const TEST_CARD_LABEL = {
+  qr: { v: -1.85, top: 2.1, size: 1.33 },
+  number: { u: 1.62, v: -0.35, height: 0.44 },
+} as const;
+
+/** How tall Arial Bold's digits are, as a share of its font size. */
+const DIGIT_HEIGHT_EM = 0.716;
+
 /** One column width on the printed card, in millimetres (the VIC 16 card's own). */
-export const TEST_CARD_UNIT_MM = 9.773;
+export const TEST_CARD_UNIT_MM = 9.307;
 
 /** A hole's radius, in column widths: as a punched hole (and the drawn cards') is. */
 const HOLE = 0.2;
@@ -39,6 +62,15 @@ type Shape =
       readonly u: number;
       readonly v: number;
       readonly r: number;
+      readonly grey: number;
+    }
+  | {
+      /** A rider's number in large bold digits: its digits' bottom, left edge and height. */
+      readonly kind: 'number';
+      readonly number: number;
+      readonly u: number;
+      readonly v: number;
+      readonly height: number;
       readonly grey: number;
     }
   | {
@@ -112,12 +144,50 @@ export function testCardShapes(
     const u = (profile.rows - (k + 1) + 0.5) * p;
     shapes.push({ kind: 'disc', u, v: profile.cellOffsets[c] ?? 0, r: HOLE, grey: BLACK });
   });
+  // The label (#299): its QR code, one square per dark module, and the rider's number.
+  const { qr, number } = TEST_CARD_LABEL;
+  const modules = qrMatrix(qrPayload(TEST_CARD_EVENT, TEST_CARD_RIDER, 1, 1));
+  const side = qr.size / modules.length;
+  modules.forEach((line, my) =>
+    line.forEach((dark, mx) => {
+      if (!dark) return;
+      const u1 = gridTop + qr.top - my * side;
+      shapes.push({
+        kind: 'rect',
+        u0: u1 - side,
+        u1,
+        v0: qr.v + mx * side,
+        v1: qr.v + (mx + 1) * side,
+        grey: BLACK,
+      });
+    }),
+  );
+  shapes.push({
+    kind: 'number',
+    number: TEST_CARD_RIDER,
+    u: gridTop + number.u,
+    v: number.v,
+    height: number.height,
+    grey: BLACK,
+  });
   return shapes;
+}
+
+/** Whether a point is on a number drawn in stand-in digits, from its left edge and bottom. */
+function onNumber(s: Extract<Shape, { kind: 'number' }>, u: number, v: number): boolean {
+  const x = (v - s.v) / s.height;
+  const y = (u - s.u) / s.height;
+  const digits = String(s.number);
+  const step = STAND_IN.width + STAND_IN.gap;
+  const i = Math.floor(x / step);
+  if (i < 0 || i >= digits.length) return false;
+  return standInDigit(Number(digits[i]), x - i * step, y);
 }
 
 /** The grey a shape gives at a point, or null where it doesn't reach. */
 function greyOf(s: Shape, u: number, v: number): number | null {
   if (s.kind === 'rect') return u >= s.u0 && u <= s.u1 && v >= s.v0 && v <= s.v1 ? s.grey : null;
+  if (s.kind === 'number') return onNumber(s, u, v) ? s.grey : null;
   const d = Math.hypot(u - s.u, v - s.v);
   if (s.kind === 'disc') return d <= s.r ? s.grey : null;
   return Math.abs(d - s.r) <= s.half ? s.grey : null;
@@ -134,7 +204,11 @@ export function testCardAt(shapes: readonly Shape[], u: number, v: number): numb
 function banded(shapes: readonly Shape[]): (u: number, v: number) => number | null {
   const BAND = 0.25;
   const reach = (s: Shape): [number, number] =>
-    s.kind === 'rect' ? [s.u0, s.u1] : [s.u - s.r - 0.05, s.u + s.r + 0.05];
+    s.kind === 'rect'
+      ? [s.u0, s.u1]
+      : s.kind === 'number'
+        ? [s.u, s.u + s.height]
+        : [s.u - s.r - 0.05, s.u + s.r + 0.05];
   let lo = Infinity;
   let hi = -Infinity;
   for (const s of shapes) {
@@ -256,6 +330,12 @@ export function testCardSvg(
     if (s.kind === 'rect') {
       parts.push(
         `<rect x="${X(s.v0)}" y="${Y(s.u1)}" width="${mm((s.v1 - s.v0) * unit)}" height="${mm((s.u1 - s.u0) * unit)}" fill="${fill}"/>`,
+      );
+    } else if (s.kind === 'number') {
+      // Arial Bold, the labels' own font, sized so its digits stand this tall.
+      const size = mm((s.height * unit) / DIGIT_HEIGHT_EM);
+      parts.push(
+        `<text x="${X(s.v)}" y="${Y(s.u)}" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${size}" fill="${fill}">${s.number}</text>`,
       );
     } else if (s.kind === 'disc') {
       parts.push(`<circle cx="${X(s.v)}" cy="${Y(s.u)}" r="${mm(s.r * unit)}" fill="${fill}"/>`);

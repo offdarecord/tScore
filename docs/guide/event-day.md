@@ -158,10 +158,11 @@ this event:
 The setting is kept with the event, and each change is in its audit log. A card with an unclear
 section always goes to the Review queue, whatever the setting.
 
-Only a card type tested on real cards can save by itself: VIC 16 sections, or a card type you've
-[trusted on this laptop](card-types.md#trusting-a-card-type). For one not tested yet, such as TAS
-15 sections today or a taught or imported type, the desk says **Not available for TAS 15
-sections until it's been tested on real cards**, and its cards always wait for Enter. With only
+Only a trusted card type can save by itself: VIC 16 sections, TAS 15 sections (tested on 123
+real cards with no wrong score), or a card type you've
+[trusted on this laptop](card-types.md#trusting-a-card-type). For any other, the desk says why
+under the switch: for example, that it was added on this laptop and tScore offers to trust it
+after 20 cards in a row confirmed with no change. Its cards always wait for Enter. With only
 such types in the event, the switch is off and can't be switched on.
 [What happens when a card is read](card-types.md#what-happens-when-a-card-is-read) sets it out in
 a table.

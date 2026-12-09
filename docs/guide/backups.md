@@ -6,27 +6,40 @@
   is lost if the laptop goes flat or tScore closes.
 - **Automatic backups.** Within five minutes of a change, and when the event closes, tScore
   copies the event into the event's `backups` folder. The newest 20 are kept.
-- **A second copy.** If you choose a USB stick or another drive, every backup is copied there
-  too, so a dead or stolen laptop doesn't take the event with it.
+- **A copy off this laptop.** Every backup is also copied to a USB stick or another drive you
+  choose, and to a synced cloud folder when this laptop has one (see below), so a dead or stolen
+  laptop doesn't take the event with it. Either is enough; both is better.
 
-You can see all of this in **Saving and backup** on the **Event setup** screen. **Open folder**
-beside each place opens it in the file manager, for example to find card photos or backups.
+**Copies of this event** on the **Event setup** screen answers one question: is this event safe?
+Beside its title, **Copied off this laptop** means yes. **Needs a look** means nothing is off
+the laptop yet, or a chosen USB stick isn't plugged in. **A copy failed** gives the reason, with
+**Try again**. Below that is one line for each copy:
 
-## Choose a second copy
+- **On this laptop**: the event, saved as you go, and how many backups there are.
+- **Off this laptop**: each copy off the laptop, with the time it was last made. tScore names a
+  cloud service (OneDrive, Dropbox, Google Drive or iCloud Drive) only when it finds one.
+
+Rest the pointer on a line's name to see its folder. **Open folder** opens it in the file
+manager; the **⋯** menu copies its path, and opens the backups folder. The **ⓘ** beside a name
+explains it. **Back up now**, beside the title, makes a backup at once, everywhere, for example
+just before you change something big.
+
+## Add a USB stick or drive
 
 1. Plug in a USB stick.
-2. On **Event setup**, under **Saving and backup**, choose **Choose second copy…** and pick a
+2. On **Event setup**, under **Copies of this event**, choose **Add USB or drive…** and pick a
    folder on the stick. tScore makes a backup there straight away.
 3. Leave the stick in for the whole event.
 
-The second copy belongs to the laptop, not the event: it stays set for your next event.
-**Change second copy…** picks another place, and **No second copy** turns it off.
+The USB stick belongs to the laptop, not the event: it stays set for your next event. Its **⋯**
+menu has **Use another USB stick or drive…** and **Stop copying to this drive**.
 
-If the stick is taken out, the [Pre-event check](before-the-event.md#pre-event-check) and the
-**Saving and backup** box say so. Scoring still works, but there's no second copy until it's
-back.
+If the stick is taken out, the [Pre-event check](before-the-event.md#pre-event-check) and
+**Copies of this event** say so. Scoring still works, but there's no copy on the stick until
+it's back.
 
-**Back up now** makes a backup at once, for example just before you change something big.
+The **⚙** beside **Off this laptop** has **Copy card photos too**, for every copy off the
+laptop. It's off at first: photos take the most space, and they show riders' names.
 
 ## Events and OneDrive and other synced folders
 
@@ -48,8 +61,8 @@ So tScore keeps live events out of synced folders:
 - **Backups still reach the cloud.** Each backup is one complete, consistent file, so it's safe
   to sync. When events are kept out of Documents, every backup is also copied to
   **tScore backups** in Documents, where OneDrive (or iCloud Drive) keeps an off-laptop copy.
-  Card photos aren't copied unless you tick **Copy card photos too** under
-  **Saving and backup**: they take the most space and show riders' names.
+  Card photos aren't copied unless you tick **Copy card photos too** (the **⚙** beside **Off
+  this laptop**): they take the most space and show riders' names.
 - **Moving events you already have.** The first time tScore starts with events still in
   Documents, it asks to move them. Choose **Move events** (no event can be open). Each event
   is copied, the copy is checked, and only then is the old one removed (to the Recycle Bin, or
@@ -64,7 +77,8 @@ So tScore keeps live events out of synced folders:
 ## Restore an event from a backup
 
 Use this if the event file is damaged, the laptop has died, or you need to go back to an
-earlier point.
+earlier point. (Not sure whether to open, restore or import? See
+[Open, restore or import?](getting-started.md#open-restore-or-import).)
 
 1. On Home, choose **Restore from backup…**.
 2. Pick a backup: from the event's `backups` folder, or from the USB stick. Backups are named by
@@ -85,11 +99,12 @@ To send an event to someone else (another club, the series keeper, a helper with
 laptop) or to carry on scoring on another laptop, save it as one file. Don't copy the files in
 the event's folder: they're tScore's working files, and the newest cards may not be in them yet.
 
-1. On **Event setup**, under **Saving and backup** → **Share or move this event**, choose
-   **Save the event as one file…**. (On **Manage events**, **Save as one file…** does the same
+1. On **Event setup**, under **Share or move this event**, choose **Save as one file…**, read
+   the note, and choose **Choose where to save…**. (On **Manage events**, **Save as one file…** does the same
    for any event, without opening it.) The suggested name has the date, code and event name,
    for example `2027-02-06 ECT Example Club Trial.tscore`. It holds the whole event, with its
-   card photos, in one `.tscore` file, and tScore checks it once it's saved. Send it by USB
+   card photos, in one `.tscore` file, and tScore checks it once it's saved: a notice gives its
+   name and size, with **Show in folder**. Send it by USB
    stick, email or a sharing link.
 2. **Moving to another laptop** (the desk laptop is failing, or another person is taking over):
    on the other laptop, choose **Open event file…** on Home and pick the `.tscore` file.

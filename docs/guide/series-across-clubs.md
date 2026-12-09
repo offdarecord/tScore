@@ -34,7 +34,7 @@ At the club that ran the round:
 
 1. Check the results and **Mark results final** (see
    [Mark results final](results.md#mark-results-final)). Only final rounds count.
-2. On **Event setup**, under **Share or move this event**, choose **Save the event as one file…**.
+2. On **Event setup**, under **Share or move this event**, choose **Save as one file…**.
    This saves the whole event as one `.tscore` file, checked as it's saved. Name it so the keeper
    can tell the rounds apart, for example `Winter Series Rd 2 - Example MCC.tscore`.
 3. Send the file to the series keeper, on a USB stick, by email or on a shared drive. It holds

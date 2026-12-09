@@ -3,7 +3,7 @@ import { qrMatrix, qrPayload, type CardProfile } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import { cardOutline, checkFrame, inside } from './frame-checks.js';
 import type { RgbaImage } from './image.js';
-import { readCard, type CardReading } from './reader.js';
+import { readCard, REGIONAL_16, type CardReading } from './reader.js';
 import { syntheticCard, type SyntheticCard } from './synthetic.js';
 
 // Synthetic frames only: invented riders and scores, drawn in code (#202).
@@ -152,5 +152,66 @@ describe('one card at a time (#202)', () => {
     }
     const withHand = { ...frame, data };
     expect(checkFrame(withHand, read(withHand))).toMatchObject({ ok: true });
+  });
+});
+
+describe("a label at the card's edge (#289)", () => {
+  // The desk run's card for rider 27, lap 2 (seed 87): a drawn regional card 0.51° round, its
+  // printed label where the label bench puts it, the QR's edge on the card's left edge. Drawn on
+  // a strip and laid on the desk's 1280 × 960 mat as the run does. At these places the reading's
+  // pose comes out about a degree off, and the old room round the outline (its corners pushed
+  // out from the centre) gave the card's long sides only 3 px, so the label fell outside.
+  const W = 1280;
+  const H = 960;
+  const STRIP = 440;
+  const strip = syntheticCard(
+    {
+      punches: [1, 5, 2, 2, 3, 1, 1, 1, 0, 0, 1, 1, 3, 5, 0, 1].map((s) => [s]),
+      width: STRIP,
+      height: H,
+      columnWidth: 40,
+      angle: 0.5097275972366333,
+      at: { x: 0.5, y: 0.5 },
+      mat: 4,
+      columnInk: 30,
+      paper: 232,
+      noise: 2,
+      seed: 87,
+      label: qrMatrix(qrPayload('DESKRUN', 27, 1, 2)),
+      labelPlace: { v: -1.85, top: 2.1, size: 1.33 },
+      printed: { number: 27, u: 1.62, v: -0.35, height: 0.44 },
+    },
+    REGIONAL_16,
+  );
+
+  /** The strip on the empty mat, its left edge `x` across. */
+  function laid(x: number): RgbaImage {
+    const data = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < data.length; i += 4) data.set([4, 4, 4, 255], i);
+    for (let y = 0; y < H; y++) {
+      const from = y * STRIP * 4;
+      data.set(strip.data.subarray(from, from + STRIP * 4), (y * W + x) * 4);
+    }
+    return { width: W, height: H, data };
+  }
+
+  it(
+    'takes a label on the card even when the pose is read a degree off',
+    { timeout: 30_000 },
+    () => {
+      for (const x of [464, 472, 480]) {
+        const frame = laid(x);
+        expect(checkFrame(frame, read(frame), REGIONAL)).toEqual({
+          ok: true,
+          label: { event: 'DESKRUN', number: 27, day: 1, lap: 2 },
+        });
+      }
+    },
+  );
+
+  it("still refuses a label on the mat just past the card's side", () => {
+    // The card's right edge is about 538 across: the label starts 0.6 of a column beyond it.
+    const frame = labelOnMat(card({ at: { x: 0.4, y: 0.55 } }), 3, 562, 300);
+    expect(checkFrame(frame, read(frame))).toEqual({ ok: false, reason: 'LABEL_OFF_CARD' });
   });
 });

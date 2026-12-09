@@ -13,7 +13,7 @@ import { pdfOf } from './results';
 
 /** The page's words, in the desk's language. */
 function sheet(): string {
-  const lines = [1, 2, 3, 4, 5, 6].map((n) => t(`cameraSetup.sheet.line${n}`));
+  const lines = [1, 2, 3, 4, 5, 6, 7].map((n) => t(`cameraSetup.sheet.line${n}`));
   const svg = testCardSvg({ title: t('cameraSetup.sheet.title'), lines });
   return [
     '<!doctype html><html><head><meta charset="utf-8">',

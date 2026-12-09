@@ -59,11 +59,21 @@ names are kept in the event file and never written to tScore's log.
 
 ### Logos
 
-Under **Logos** on **Event setup**, choose the event (or club) logo and add up to 8 sponsor
-logos. The event logo goes beside the event name on the results PDF and the big screen; sponsor
-logos go at the end of the PDF, under "Supported by", and along the bottom of the big screen.
+Under **Logos** on **Event setup**, each logo has a tile: **Club logo**, **Event logo**, one
+per sponsor (up to 8), and **+ Add sponsor**. Click a tile to choose a picture, or drag a
+picture from your files onto it. The event logo goes beside the event name on the results PDF
+and the big screen; sponsor logos go at the end of the PDF, under "Supported by", and along the
+bottom of the big screen, in the order of their tiles.
 
-Logos must be PNG or JPEG pictures, up to 1 MB each. They're kept in the event file, so backups
+To change a logo, point at its tile and choose **Replace…** or **×**, or click the tile (or
+Tab to it and press Enter) for its menu: **Replace…**, **Remove**, and for sponsors **Move
+left** and **Move right**. You can also drag a sponsor's tile onto another sponsor's place.
+
+The club logo is remembered on this laptop for the club named under **Event** (its tile says
+**↻ for** the club), so the club's next events get it automatically.
+
+Logos must be PNG or JPEG pictures, up to 1 MB each; a problem shows on the tile, such as
+"Over 1 MB". Logos show on white, as they print. They're kept in the event file, so backups
 and a copy moved to another laptop have them too.
 
 ## Import the entry list

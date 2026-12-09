@@ -36,6 +36,7 @@ import { BackButton } from '../BackButton';
 import { StepButtons } from '../StepButtons';
 import { ErrorAlert } from '../ErrorAlert';
 import type { AppError } from '../../../shared/ipc';
+import { labelDigits } from '../scan/labelDigits';
 import { CameraDelivered, CameraRotate, CameraView, grabCamera, useCamera } from './camera';
 import {
   cameraKey,
@@ -446,7 +447,16 @@ export function CameraSetup({
   async function readTestCard() {
     setBusy(true);
     setStatus(t('cameraSetup.looking'));
-    const found = await look((f) => checkTestCard(f));
+    // Its label is read as the desk reads labels: the label font's digits, and a second look
+    // at the camera's full size (#299).
+    await look(() => null);
+    const got = grabCamera(video.current, cam.rotation, DESK_READ_SIDE);
+    const found = got
+      ? checkTestCard(got.frame, TEST_CARD_PATTERN, {
+          templates: labelDigits(),
+          ...(got.full && { fullResolution: got.full }),
+        })
+      : null;
     setBusy(false);
     setStatus(found ? '' : t('cameraSetup.notReady'));
     if (!found) return;
@@ -753,6 +763,25 @@ export function CameraSetup({
                 ))}
               </Table.Tbody>
             </Table>
+            <Stack gap={2} data-testid="test-label">
+              <Text>
+                {testFound.label.qr
+                  ? `✓ ${t('cameraSetup.test.labelQrRead')}`
+                  : `✗ ${t('cameraSetup.test.labelQrNot')}`}
+              </Text>
+              {testFound.label.printed !== null && (
+                <Text>
+                  {testFound.label.printed
+                    ? `✓ ${t('cameraSetup.test.labelNumberRead')}`
+                    : `✗ ${t('cameraSetup.test.labelNumberNot')}`}
+                </Text>
+              )}
+              {!(testFound.label.qr && testFound.label.printed !== false) && (
+                <Text size="sm" c="dimmed">
+                  {t('cameraSetup.test.labelAdvice')}
+                </Text>
+              )}
+            </Stack>
           </>
         ) : (
           <Alert color="yellow" role="alert">

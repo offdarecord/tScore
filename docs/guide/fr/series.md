@@ -1,0 +1,77 @@
+# Points du championnat <a id="series-points"></a>
+
+Beaucoup de clubs organisent leurs trials en championnat et publient un classement aux points
+après chaque manche. tScore le calcule à partir des résultats **définitifs** de chaque manche :
+personne n'a à recopier de résultats dans un tableur.
+
+## Créer un championnat <a id="make-a-series"></a>
+
+1. Sur l'Accueil, choisissez **Points du championnat**.
+2. Saisissez le nom du championnat (par exemple « Championnat d'hiver 2027 ») et choisissez
+   **Créer le championnat**.
+3. Sous **Manches**, ajoutez l'épreuve de chaque manche : choisissez-la dans **Ajouter une manche
+   parmi vos épreuves**, ou choisissez **Ajouter depuis un fichier…** et trouvez son
+   `event.sqlite`. Les manches sont numérotées par date.
+
+Les championnats sont rangés dans le dossier **Series**, dans le dossier des épreuves de tScore
+(voir [Où sont rangées vos épreuves](getting-started.md#where-your-events-are-kept)), un petit
+fichier chacun. Retirer une manche ou un championnat ne modifie jamais les épreuves elles-mêmes.
+
+**Des manches organisées par d'autres clubs ?** Quand des clubs partagent un championnat, chaque
+manche est pointée sur un ordinateur différent. Voir
+[Un championnat organisé par plusieurs clubs](series-across-clubs.md) pour réunir toutes les
+manches sur un seul ordinateur pour le classement.
+
+## Règles <a id="rules"></a>
+
+- **Points pour le 1er, 2e, 3e…** : le barème habituel est 25, 22, 20, 18, 16, puis de 15 à 1.
+  Saisissez le barème de votre club et choisissez **Enregistrer les points**. Les places au-delà
+  du barème marquent 0.
+- **Manches retenues** : toutes, ou seulement les meilleures manches de chaque pilote (par
+  exemple les 3 meilleures sur 4). Avec les meilleures manches, le classement montre le total
+  complet et le total des meilleures manches.
+- **Ex aequo** : partager la place (1, 2, 2, 4), ou départager au plus grand nombre de victoires
+  de manche, puis au meilleur résultat de la dernière manche.
+
+Les pilotes DNF (abandon) et **Sans récompense** marquent 0 pour la manche. Une manche que le
+pilote n'a pas courue reste vide. Les pilotes hors compétition ne marquent pas de points de
+championnat et n'apparaissent pas.
+
+Chaque catégorie a son propre classement, rapproché par le nom de la catégorie. Les pilotes sont
+rapprochés par **numéro de licence**, ou par le nom quand il n'y en a pas : un nouveau numéro
+de course à une manche suivante ne change donc rien. Les numéros de licence viennent de la liste
+des engagés de chaque manche (les exports Ridernet et Entryplace les contiennent). Les équipages
+de side-car sont rapprochés par licence quand les deux en ont une, sinon par leurs noms. Les
+noms sont rapprochés sans tenir compte des majuscules, des espaces ni des accents. Un pilote qui
+change de catégorie a une ligne dans chaque catégorie.
+
+Les numéros de licence servent seulement au rapprochement. Ils n'apparaissent jamais dans le
+classement, le PDF ni le CSV.
+
+### Vérifier ces pilotes <a id="check-these-riders"></a>
+
+tScore ne devine pas. Quand une catégorie présente l'un de ces cas, l'écran du championnat le
+signale sous **Vérifiez ces pilotes dans les listes d'engagés** :
+
+- **Un numéro de licence sous deux noms** (par exemple « Sam Stone » à une manche et « Samuel
+  Stone » à une autre) : compté comme un seul pilote, affiché sous le nom de la dernière manche.
+  Vérifiez qu'il ne s'agit pas d'un numéro de licence mal saisi.
+- **Un nom sous deux numéros de licence** : comptés comme des pilotes différents. Ce peut être
+  deux pilotes du même nom ; s'il s'agit d'une seule personne, demandez au club qui a organisé la
+  manche de vérifier sa liste des engagés.
+
+Une manche saisie sans numéro de licence pour un pilote rejoint le pilote de ce nom, sauf si
+deux numéros de licence partagent ce nom ; elle reste alors sur une ligne à part.
+
+## Manches retenues <a id="which-rounds-count"></a>
+
+Seules les manches dont les résultats sont **définitifs** comptent (voir
+[Marquer les résultats définitifs](results.md#mark-results-final)). Une manche pas encore
+définitive, ou rouverte pour une correction, apparaît sous **Pas encore comptées** jusqu'à ce
+qu'elle soit de nouveau marquée définitive.
+
+## Enregistrer le classement pour le partager <a id="save-the-tally-to-share"></a>
+
+Choisissez **Enregistrer le PDF…** ou **Enregistrer le CSV…**. Cochez **Noms des jeunes en
+initiale** pour appliquer cette règle aux catégories jeunes de toutes les manches, comme pour les
+résultats d'une manche.

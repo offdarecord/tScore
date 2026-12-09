@@ -5,16 +5,20 @@
  * straight into a screen, or cut off when a translation runs longer, stands out.
  *
  * To add a language, copy `locales/en.json`, translate the values (never the keys or the
- * `{{placeholders}}`), and add it to LANGUAGES.
+ * `{{placeholders}}`), and add it to LANGUAGES and LANGUAGE_NAMES. A machine-drafted language keeps a glossary
+ * (`locales/<lang>.glossary.md`) until a native trials speaker has reviewed it.
  */
+import de from '../locales/de.json';
 import en from '../locales/en.json';
+import es from '../locales/es.json';
+import fr from '../locales/fr.json';
 
 export type Messages = typeof en;
 
 /** A language's messages: the same keys as English, though some may be missing (#310). */
 export type PartialMessages = { readonly [key: string]: string | PartialMessages };
 
-export const LANGUAGES: Readonly<Record<string, PartialMessages>> = { en };
+export const LANGUAGES: Readonly<Record<string, PartialMessages>> = { en, es, fr, de };
 
 /**
  * Each shipped language by its own name, as the Language choice lists it (#310). A name is
@@ -22,6 +26,9 @@ export const LANGUAGES: Readonly<Record<string, PartialMessages>> = { en };
  */
 export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  de: 'Deutsch',
 };
 
 export const PSEUDO = 'en-XA';

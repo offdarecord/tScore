@@ -163,7 +163,7 @@ test('the event and sponsor logos are chosen on Event setup and shown on the big
 test("the club logo is shown beside the event's and filled in for the club's next event", async () => {
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
-  await window.getByLabel('Club').fill('Example MCC');
+  await window.getByLabel('Club', { exact: true }).fill('Example MCC');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
   const card = window.getByRole('region', { name: 'Logos' });
@@ -193,7 +193,7 @@ test("the club logo is shown beside the event's and filled in for the club's nex
   ({ window } = run);
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial 2');
-  await window.getByLabel('Club').fill('example mcc');
+  await window.getByLabel('Club', { exact: true }).fill('example mcc');
   await window.getByLabel(/^Date\b/).fill('2027-03-06');
   await window.getByRole('button', { name: 'Create event' }).click();
   const next = window.getByRole('region', { name: 'Logos' });

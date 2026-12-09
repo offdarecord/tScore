@@ -95,3 +95,37 @@ test("the big screen is in the event's results language, not the screens'", asyn
 function escape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+
+test('the scan desk’s message changes language at once, with a card waiting', async () => {
+  run = await launchApp(undefined, XA);
+  const { window } = run;
+  await window.getByRole('combobox', { name: pseudo(en.language.label) }).selectOption('en');
+  const picker = window.getByRole('combobox', { name: en.language.label });
+  const nav = window.getByRole('navigation', { name: en.nav.label });
+
+  await window.getByRole('button', { name: en.home.newEvent }).click();
+  await window.getByLabel(en.setup.name).fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByLabel('Laps for Trial 3').fill('2');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const csv = join(run.userData, 'riders.csv');
+  writeFileSync(csv, 'Number,Given name,Family name,Class\r\n7,Avery,Stone,Trial 3\r\n');
+  await run.app.evaluate(({ dialog }, picked) => {
+    dialog.showOpenDialog = (() =>
+      Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
+  }, csv);
+  await nav.getByRole('button', { name: /Riders/ }).click();
+  await window.getByRole('button', { name: 'Import from entry list…' }).click();
+  await window.getByRole('button', { name: 'Import 1 rider' }).click();
+  await nav.getByRole('button', { name: en.nav.scan }).click();
+
+  // A card waiting to be checked: the desk asks for a look.
+  await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  const status = window.getByRole('status').first();
+  await expect(status).toHaveText(en.scan.confirm, { timeout: 15_000 });
+
+  // Back to the laptop's language with the card still waiting: the message follows straight
+  // away, not at the desk's next message (#310).
+  await picker.selectOption('match');
+  await expect(status).toHaveText(pseudo(en.scan.confirm));
+});

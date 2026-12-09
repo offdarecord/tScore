@@ -55,6 +55,11 @@
     "matchWindows": "Match Windows",
     "matchSystem": "Match System"
   },
+  "language": {
+    "label": "Language",
+    "matchWindows": "Match Windows",
+    "matchSystem": "Match System"
+  },
   "comingSoon": "Coming in a later version of tScore",
   "errorAlert": {
     "close": "Close",
@@ -216,6 +221,9 @@
     "high": "Gate trial: highest total wins",
     "overdue": "Overdue after (minutes)",
     "overdueHelp": "A rider is overdue this long past their class's average lap. Overdue never marks anyone DNF.",
+    "resultsLanguage": "Results language",
+    "resultsLanguageHelp": "The results PDF and CSV, live scores and card labels are printed in this language. The screens can be in another.",
+    "sameAsScreens": "Same as the screens",
     "classes": "Classes",
     "addClass": "Add class",
     "class": "Class",
@@ -1746,7 +1754,20 @@
     "suggest_contact": "Can we contact you about it?",
     "suggest_contact_help": "Name and club. Removed before anything is made public.",
     "creditBy": "Results brought to you by",
-    "creditAsk": "Want tScore for your club or region? Get involved:"
+    "creditAsk": "Want tScore for your club or region? Get involved:",
+    "csvClass": "Class",
+    "csvPlace": "Place",
+    "csvName": "Name",
+    "csvNumber": "Number",
+    "csvClub": "Club",
+    "csvStatus": "Status",
+    "csvLap": "Lap {{lap}}",
+    "csvPenalties": "Penalties",
+    "csvTotal": "Total",
+    "csvCount": "{{value}}s",
+    "csvNotes": "Notes",
+    "csvNoCard": "No card in yet",
+    "csvBest": "Best {{best}}"
   },
   "checkItem": {
     "setup": "Event setup",

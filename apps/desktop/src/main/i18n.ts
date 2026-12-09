@@ -1,36 +1,67 @@
 import i18next from 'i18next';
-import { coreTranslator, messagesFor, pickLanguage } from '../shared/i18n';
+import type { EventSetup } from '@tscore/core';
+import { coreTranslator, pickLanguage, resourcesFor } from '../shared/i18n';
 import { uiLanguage } from './locale';
 
 /**
- * The main process's wording (dialog titles, the results PDF, …) in the screens' language, from
- * the same message files. Made when first used, after the app is ready (the language needs it).
+ * The main process's wording (dialog titles, the results PDF, …) from the same message files.
+ * Dialogs follow the screens' language; published output (results PDF and CSV, big screen, card
+ * labels) follows the event's results language (#310). One i18next instance per language, made
+ * when first used, after the app is ready (the screens' language needs it).
  */
-let instance: typeof i18next | null = null;
+const instances = new Map<string, typeof i18next>();
 
-function messages(): typeof i18next {
-  if (instance) return instance;
-  const language = pickLanguage(uiLanguage());
-  instance = i18next.createInstance();
+function messages(language: string): typeof i18next {
+  const made = instances.get(language);
+  if (made) return made;
+  const instance = i18next.createInstance();
   void instance.init({
     lng: language,
     fallbackLng: 'en',
-    resources: { [language]: { translation: messagesFor(language) } },
+    resources: resourcesFor(language),
     interpolation: { escapeValue: false },
     initAsync: false,
   });
+  instances.set(language, instance);
   return instance;
 }
 
-/** A message, with values filled in. */
+/** The screens' language now, e.g. "en" or "en-XA" (the Language choice can change it). */
+export function screenLanguage(): string {
+  return pickLanguage(uiLanguage());
+}
+
+/** A message in the screens' language, with values filled in. */
 export function t(key: string, values?: Record<string, unknown>): string {
-  return messages().t(key, values ?? {}) as string;
+  return messages(screenLanguage()).t(key, values ?? {}) as string;
 }
 
 /** Core's wording in the screens' language. */
-export const coreT = coreTranslator((key, options) => messages().t(key, options) as string);
+export const coreT = coreTranslator(
+  (key, options) => messages(screenLanguage()).t(key, options) as string,
+);
 
-/** The page language for printed output, e.g. "en" or "en-XA". */
+/** The page language for printed output that has no event (the series PDF), e.g. "en". */
 export function pageLanguage(): string {
-  return pickLanguage(uiLanguage());
+  return screenLanguage();
+}
+
+/**
+ * The language an event publishes in (#310): its results language if one is set and shipped,
+ * else the screens' language.
+ */
+export function resultsLanguage(setup: Pick<EventSetup, 'event'> | null | undefined): string {
+  const chosen = setup?.event.results_language;
+  return chosen ? pickLanguage(chosen) : screenLanguage();
+}
+
+/** Wording for an event's published output: the results language's `t`, `coreT` and page `lang`. */
+export function resultsWords(setup: Pick<EventSetup, 'event'> | null | undefined) {
+  const lang = resultsLanguage(setup);
+  const instance = messages(lang);
+  return {
+    lang,
+    t: (key: string, values?: Record<string, unknown>) => instance.t(key, values ?? {}) as string,
+    coreT: coreTranslator((key, options) => instance.t(key, options) as string),
+  };
 }

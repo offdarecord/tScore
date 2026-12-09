@@ -11,6 +11,8 @@ const api: TscoreApi = {
   welcomeState: call(IPC.welcomeState),
   closeWelcome: call(IPC.closeWelcome),
   stopTestTrialReminder: call(IPC.stopTestTrialReminder),
+  languageChoice: call(IPC.languageChoice),
+  chooseLanguage: call(IPC.chooseLanguage),
   showLogFolder: call(IPC.showLogFolder),
   listSeries: call(IPC.listSeries),
   newSeries: call(IPC.newSeries),

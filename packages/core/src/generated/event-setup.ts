@@ -93,6 +93,10 @@ export interface Event {
    */
   card_profile?: string;
   /**
+   * The language the event publishes in: the results PDF and CSV headings, the live scores big screen and the card labels, e.g. es. Omit to use the language of the laptop's screens.
+   */
+  results_language?: string;
+  /**
    * Every card type this event accepts (card profile ids), when observers may use more than one card stock. The scan desk reads each card as the accepted type its layout matches. Omit to accept only card_profile, which must be one of these when both are given.
    *
    * @minItems 1

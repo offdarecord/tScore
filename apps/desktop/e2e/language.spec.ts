@@ -1,0 +1,97 @@
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import en from '../src/locales/en.json';
+import { pseudo } from '../src/shared/i18n';
+import { launchApp, type Launched } from './app';
+
+// The screens' language is chosen in the top bar and kept on this laptop; published output
+// follows the event's results language (#310). The laptop here "speaks" the en-XA
+// pseudo-language, so English on screen means the choice took effect. Invented riders only.
+
+let run: Launched;
+
+test.afterEach(async () => {
+  await run?.app.close();
+});
+
+const XA = { TSCORE_TEST_LOCALE: 'en-XA' };
+
+test('the Language choice changes the screens at once and is kept after a restart', async () => {
+  run = await launchApp(undefined, XA);
+  let { window } = run;
+  const picker = () => window.getByRole('combobox', { name: pseudo(en.language.label) });
+  await expect(picker()).toHaveValue('match');
+  await expect(window.getByRole('button', { name: pseudo(en.home.newEvent) })).toBeVisible();
+
+  // Something half-typed stays: nothing reloads.
+  await window.getByRole('button', { name: pseudo(en.home.newEvent) }).click();
+  await window.getByLabel(pseudo(en.setup.name)).fill('Example Club Trial');
+  await picker().selectOption('en');
+  await expect(window.getByRole('textbox', { name: en.setup.name })).toHaveValue(
+    'Example Club Trial',
+  );
+  await expect(window.locator('html')).toHaveAttribute('lang', 'en-AU');
+
+  await run.app.close();
+  run = await launchApp(run, XA);
+  ({ window } = run);
+  const english = () => window.getByRole('combobox', { name: en.language.label });
+  await expect(english()).toHaveValue('en');
+  await expect(window.getByRole('button', { name: en.home.newEvent })).toBeVisible();
+
+  // Back to the laptop's language.
+  await english().selectOption('match');
+  await expect(window.getByRole('button', { name: pseudo(en.home.newEvent) })).toBeVisible();
+});
+
+test("the big screen is in the event's results language, not the screens'", async () => {
+  test.skip(new Date().getHours() < 1, 'needs the local time to be after 01:00');
+  run = await launchApp(undefined, XA);
+  const { window } = run;
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  await window.getByRole('button', { name: pseudo(en.home.newEvent) }).click();
+  await window.getByLabel(pseudo(en.setup.name)).fill('Example Club Trial');
+  await window
+    .getByLabel(pseudo(en.setup.date))
+    .fill(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
+  const resultsLanguage = window.getByLabel(pseudo(en.setup.resultsLanguage));
+  await expect(resultsLanguage).toHaveValue('');
+  await resultsLanguage.selectOption('en');
+  await window.getByRole('button', { name: pseudo(en.setup.create) }).click();
+  await expect(window.getByRole('heading', { name: pseudo(en.setup.title) })).toBeVisible();
+  await expect(window.getByLabel(pseudo(en.setup.resultsLanguage))).toHaveValue('en');
+
+  const csv = join(run.userData, 'riders.csv');
+  writeFileSync(
+    csv,
+    'Number,Given name,Family name,Class,Club,Competition status\r\n1,Avery,Stone,Trial 3,,\r\n',
+  );
+  await run.app.evaluate(({ dialog }, picked) => {
+    dialog.showOpenDialog = (() =>
+      Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
+  }, csv);
+  const nav = window.getByRole('navigation', { name: pseudo(en.nav.label) });
+  const go = (label: string) =>
+    nav.getByRole('button', { name: new RegExp(`^${escape(pseudo(label))}`) }).click();
+  await go(en.nav.riders);
+  await window.getByRole('button', { name: pseudo(en.riders.import) }).click();
+  await window
+    .getByRole('button', { name: pseudo(en.import.importN_one).replace('{{count}}', '1') })
+    .click();
+
+  await go(en.nav.results);
+  const opened = run.app.waitForEvent('window');
+  await window.getByRole('button', { name: pseudo(en.live.show) }).click();
+  const screen = await opened;
+  await expect(screen.getByRole('columnheader', { name: en.live.pos })).toBeVisible();
+  await expect(screen.locator('html')).toHaveAttribute('lang', 'en-AU');
+  // The desk stays in its own language.
+  await expect(window.getByRole('heading', { name: pseudo(en.results.title) })).toBeVisible();
+});
+
+/** A string as a literal in a regular expression. */
+function escape(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}

@@ -324,7 +324,7 @@ export interface SeriesPrintOptions {
   readonly footer: string;
   /** Rounds in the series not counted yet (not final), in words. */
   readonly notCounted?: string;
-  /** The PDF's words in the app's language (#64); the CSV stays English. English if omitted. */
+  /** The PDF's and CSV's words in the app's language (#64, #310). English if omitted. */
   readonly t?: Translate;
   /** The page's language, e.g. "en-AU". */
   readonly lang?: string;
@@ -336,17 +336,18 @@ const placeWords = (r: SeriesRow) => `${r.place}${r.shared ? '=' : ''}`;
 
 /** The tally as CSV for Excel (UTF-8 with BOM). */
 export function seriesCsv(tally: SeriesTally, opts: SeriesPrintOptions): string {
+  const t = opts.t ?? english;
   const best = opts.rules.bestOf !== undefined;
   const rows: (string | number | null)[][] = [
     [
-      'Class',
-      'Place',
-      'Name',
-      'Number',
-      'Club',
+      t('core.csvClass', 'Class'),
+      t('core.csvPlace', 'Place'),
+      t('core.csvName', 'Name'),
+      t('core.csvNumber', 'Number'),
+      t('core.csvClub', 'Club'),
       ...opts.roundLabels,
-      'Total',
-      ...(best ? [`Best ${opts.rules.bestOf}`] : []),
+      t('core.csvTotal', 'Total'),
+      ...(best ? [t('core.csvBest', 'Best {{best}}', { best: opts.rules.bestOf ?? 0 })] : []),
     ],
   ];
   for (const cls of tally.classes) {

@@ -73,6 +73,9 @@ jobs:
       # Only the release build's npm run check ran this before #240.
       - name: Generated error messages are up to date
         run: npm run check:errors
+      # Every language has English's keys, placeholders and tags; gaps go in the summary (#310).
+      - name: Translations match the English messages
+        run: npm run check:translations
       - name: The results credit's logo is up to date
         run: npm run check:credit
       - run: npm run lint
@@ -111,11 +114,20 @@ jobs:
       - run: npm ci
       - run: npm test
         env:
-          # The camera-variety bench (#276) writes its report here; shown on the run's summary.
+          # The camera-variety bench (#276), the simulated desk run and the large event (#289)
+          # write their reports here; shown on the run's summary.
           CAMERA_BENCH_OUT: ${{ github.workspace }}/camera-bench
-      - name: Camera-variety bench report
-        if: always() && hashFiles('camera-bench/camera-bench.md') != ''
-        run: cat camera-bench/camera-bench.md >> "$GITHUB_STEP_SUMMARY"
+          DESK_RUN_OUT: ${{ github.workspace }}/camera-bench
+          VOLUME_OUT: ${{ github.workspace }}/camera-bench
+      - name: Camera-variety bench, desk run and large event reports
+        if: always() && hashFiles('camera-bench/*.md') != ''
+        run: |
+          for f in camera-bench desk-run volume; do
+            if [ -f "camera-bench/$f.md" ]; then
+              cat "camera-bench/$f.md" >> "$GITHUB_STEP_SUMMARY"
+              echo >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
       - if: always() && hashFiles('camera-bench/camera-bench.json') != ''
         uses: actions/upload-artifact@v7
         with:

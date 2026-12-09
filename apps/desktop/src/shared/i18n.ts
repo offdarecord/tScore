@@ -1,6 +1,6 @@
 /**
- * The app's wording, by language (#64). English (`locales/en.json`) is the only language shipped
- * for now; every other language falls back to it. `en-XA` is a pseudo-language for testing:
+ * The app's wording, by language (#64, #310). English (`locales/en.json`) is the source; any
+ * message a language doesn't have yet falls back to English, never to a blank. `en-XA` is a pseudo-language for testing:
  * English with every letter accented and each message lengthened, so anything still written
  * straight into a screen, or cut off when a translation runs longer, stands out.
  *
@@ -11,7 +11,18 @@ import en from '../locales/en.json';
 
 export type Messages = typeof en;
 
-export const LANGUAGES: Readonly<Record<string, Messages>> = { en };
+/** A language's messages: the same keys as English, though some may be missing (#310). */
+export type PartialMessages = { readonly [key: string]: string | PartialMessages };
+
+export const LANGUAGES: Readonly<Record<string, PartialMessages>> = { en };
+
+/**
+ * Each shipped language by its own name, as the Language choice lists it (#310). A name is
+ * never translated: a scorer who can't read the screen's language can still find their own.
+ */
+export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
+  en: 'English',
+};
 
 export const PSEUDO = 'en-XA';
 
@@ -60,9 +71,17 @@ export function pseudoMessages<T>(messages: T): T {
 }
 
 /** The messages for a language picked by pickLanguage. */
-export function messagesFor(language: string): Messages {
+export function messagesFor(language: string): PartialMessages {
   if (language === PSEUDO) return pseudoMessages(en);
   return LANGUAGES[language] ?? en;
+}
+
+/**
+ * i18next resources for a language, with English beside it, so a message the language doesn't
+ * have yet shows in English (with `fallbackLng: 'en'`) rather than as its key.
+ */
+export function resourcesFor(language: string): Record<string, { translation: PartialMessages }> {
+  return { en: { translation: en }, [language]: { translation: messagesFor(language) } };
 }
 
 /**

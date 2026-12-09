@@ -10,7 +10,6 @@
  */
 import { join } from 'node:path';
 import { app, BrowserWindow, screen, shell } from 'electron';
-import { uiLanguage } from './locale';
 import { t } from './i18n';
 import type { LiveWindowState } from '../shared/ipc';
 import { hiddenForTests, showWindow, testWindowOptions } from './test-windows';
@@ -22,7 +21,12 @@ export function liveWindowState(): LiveWindowState {
   return { open: live !== null && !live.isDestroyed(), secondScreen: onSecondScreen };
 }
 
-export function showLiveWindow(desk: BrowserWindow | null, rendererUrl: string | undefined) {
+/** `lang`: the open event's results language (#310); the page follows a change by itself. */
+export function showLiveWindow(
+  desk: BrowserWindow | null,
+  rendererUrl: string | undefined,
+  lang: string,
+) {
   if (live && !live.isDestroyed()) {
     showWindow(live, true);
     return liveWindowState();
@@ -65,7 +69,6 @@ export function showLiveWindow(desk: BrowserWindow | null, rendererUrl: string |
     live = null;
     onSecondScreen = false;
   });
-  const lang = uiLanguage();
   if (rendererUrl && !app.isPackaged) {
     void live.loadURL(`${rendererUrl}?lang=${encodeURIComponent(lang)}#live`);
   } else {

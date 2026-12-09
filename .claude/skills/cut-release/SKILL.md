@@ -74,6 +74,12 @@ git -C <repo> diff --stat <previous-tag>..origin/main -- schemas/ packages/core/
   merges after them, take them again. Run `node scripts/tour-check.mjs` on `main` to see
   which commits still need it. The script fails rather than save a picture showing anything from this
   computer.
+- **Scan speed on the venue laptop** (#289). If the PR proposes `1.0.0`, or anything under
+  `packages/vision/` or `apps/desktop/src/renderer/src/scan/` changed since the last tag, ask
+  the maintainer whether they have timed 100 real cards on the venue laptop for this version
+  ([docs/maintainers/scan-speed.md](../../../docs/maintainers/scan-speed.md)). It's theirs to
+  do, not yours: if it isn't in the page's Results table yet, say so and ask whether to go
+  ahead without it. Never ask for or handle the card photos.
 
 ## 5. Rewrite the notes for volunteers
 

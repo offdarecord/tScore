@@ -1,12 +1,12 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { coreTranslator, messagesFor, pickLanguage } from '../../shared/i18n';
+import { coreTranslator, messagesFor, pickLanguage, resourcesFor } from '../../shared/i18n';
 
 const inBrowser = typeof window !== 'undefined';
 
 /**
- * The screens' language: the one the main process passed in the page's address (`?lang=`), from
- * the laptop's language setting, else the browser's. English when there's no translation, and
+ * The screens' language at start: the one the main process passed in the page's address
+ * (`?lang=`), from the top bar's choice or the laptop's language setting, else the browser's. English when there's no translation, and
  * in unit tests (no window).
  */
 export const language = pickLanguage(
@@ -18,11 +18,17 @@ export const language = pickLanguage(
 void i18next.use(initReactI18next).init({
   lng: language,
   fallbackLng: 'en',
-  resources: { [language]: { translation: messagesFor(language) } },
+  resources: resourcesFor(language),
   interpolation: { escapeValue: false },
   returnNull: false,
   initAsync: false,
 });
+
+/** The page's `lang`: English stays Australian English, as tScore's English is. */
+function htmlLang(lang: string): string {
+  return lang === 'en' ? 'en-AU' : lang;
+}
+if (inBrowser) document.documentElement.lang = htmlLang(language);
 
 /** Mac or Windows, for the few words that differ ("Match Windows" or "Match System"). */
 export const isMac = inBrowser && /Mac/i.test(navigator.userAgent);
@@ -33,3 +39,17 @@ export const coreT = coreTranslator((key, options) =>
 );
 
 export default i18next;
+
+/**
+ * Show the screens (or the big screen) in another language, in place (#310): nothing reloads,
+ * so a half-filled form keeps what's typed. Every screen using `t` shows the new words at once.
+ */
+export async function switchLanguage(requested: string): Promise<void> {
+  const lang = pickLanguage(requested);
+  if (lang === i18next.language) return;
+  if (!i18next.hasResourceBundle(lang, 'translation')) {
+    i18next.addResourceBundle(lang, 'translation', messagesFor(lang));
+  }
+  await i18next.changeLanguage(lang);
+  if (inBrowser) document.documentElement.lang = htmlLang(lang);
+}

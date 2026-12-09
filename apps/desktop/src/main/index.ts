@@ -15,11 +15,13 @@ import {
   type CardKey,
   type DecideScores,
   type SaveScan,
+  type LanguageChoice,
 } from '../shared/ipc';
 import { startBackups } from './backups';
 import { closeEvents, currentStore, eventHandlers, eventsDir } from './events';
 import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen } from './live';
-import { uiLanguage } from './locale';
+import { chooseLanguage, chosenLanguage, isChoosable, uiLanguage } from './locale';
+import { resultsLanguage, screenLanguage } from './i18n';
 import { logFolder, startLogging } from './logging';
 import { copySuggestion, emailSuggestion, saveSuggestion } from './suggestion';
 import { cardProfileHandlers } from './card-profiles';
@@ -87,6 +89,10 @@ function handle<A extends unknown[], R>(
   });
 }
 
+function languageChoice(): LanguageChoice {
+  return { chosen: chosenLanguage(), showing: screenLanguage() };
+}
+
 /** A screen on the desk has unsaved changes: closing the window asks first (#152). */
 let unsaved = false;
 /** tScore is quitting after the question was answered (or nothing was unsaved). */
@@ -96,6 +102,15 @@ function registerIpc(): void {
   handle(IPC.welcomeState, () => welcomeState(eventHandlers.hasEvents));
   handle(IPC.closeWelcome, () => closeWelcome());
   handle(IPC.stopTestTrialReminder, () => stopTestTrialReminder());
+  handle(IPC.languageChoice, () => languageChoice());
+  handle(IPC.chooseLanguage, (_e, language: unknown) => {
+    if (language !== null && (typeof language !== 'string' || !isChoosable(language))) {
+      throw new Error('Not a language tScore has');
+    }
+    chooseLanguage(language);
+    log.info('language: screens now in', screenLanguage());
+    return languageChoice();
+  });
   handle(IPC.appInfo, (): AppInfo => ({
     name: app.getName(),
     version: app.getVersion(),
@@ -372,11 +387,17 @@ function registerIpc(): void {
   handle(IPC.course, (_e, day?: number) => eventHandlers.course(day));
   handle(IPC.liveScores, () => eventHandlers.liveScores());
   handle(IPC.logos, () => eventHandlers.logos());
-  handle(IPC.chooseLogo, (e, role: 'event' | 'club' | 'sponsor') =>
-    eventHandlers.chooseLogo(role, BrowserWindow.fromWebContents(e.sender)),
+  handle(IPC.chooseLogo, (e, role: 'event' | 'club' | 'sponsor', replace?: string) =>
+    eventHandlers.chooseLogo(role, BrowserWindow.fromWebContents(e.sender), replace),
   );
+  handle(IPC.dropLogo, (_e, role: 'event' | 'club' | 'sponsor', data: unknown, replace?: string) =>
+    eventHandlers.dropLogo(role, data, replace),
+  );
+  handle(IPC.moveLogo, (_e, id: string, to: number) => eventHandlers.moveLogo(id, to));
   handle(IPC.removeLogo, (_e, id: string) => eventHandlers.removeLogo(id));
-  handle(IPC.showLiveScores, () => showLiveWindow(desk, RENDERER_DEV_URL));
+  handle(IPC.showLiveScores, () =>
+    showLiveWindow(desk, RENDERER_DEV_URL, resultsLanguage(currentStore()?.setup)),
+  );
   handle(IPC.closeLiveScores, () => closeLiveWindow());
   handle(IPC.liveWindowState, () => liveWindowState());
   handle(IPC.toggleLiveFullScreen, () => toggleLiveFullScreen());

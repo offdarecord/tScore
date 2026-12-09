@@ -32,6 +32,8 @@ describe('checking a translation against English (#310)', () => {
       a: { n_one: 'una tarjeta', n_many: '{{count}} de tarjetas', n_other: '{{count}} tarjetas' },
     });
     expect(r.problems).toEqual([]);
+    const tags = { q_one: '1 rider entered <b>{{raw}}</b>', q_other: '{{count}} riders' };
+    expect(compare(tags, { q_one: '{{count}} pilote a mis <b>{{raw}}</b>' }).problems).toEqual([]);
   });
 
   it('finds keys written twice', () => {

@@ -100,7 +100,13 @@ export function compare(english, other) {
     const want = markers(source).join(' ');
     const got = markers(text).join(' ');
     // A plural form may leave out {{count}} ("one" can say "a card"); other markers must match.
-    const relax = (s) => (PLURAL.test(key) ? s.replace(/\{\{count\}\}/g, '').trim() : s);
+    const relax = (s) =>
+      PLURAL.test(key)
+        ? s
+            .split(' ')
+            .filter((m) => m && m !== '{{count}}')
+            .join(' ')
+        : s;
     if (relax(want) !== relax(got)) {
       problems.push(
         `${key}: placeholders or tags differ: English has [${want}], this has [${got}]`,

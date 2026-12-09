@@ -53,7 +53,7 @@ async function accessible(when: string) {
   ).toEqual([]);
 }
 
-const CARD = { width_mm: 43, height_mm: 173 };
+const CARD = { width_mm: 43, height_mm: 145 };
 
 /**
  * The regional card taught as if it were a club's own, as the Teach a card wizard does it: a

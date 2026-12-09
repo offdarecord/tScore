@@ -182,7 +182,7 @@ a later release builds your card in for every club.
 
 > [!TIP]
 > To try the wizard without a camera, choose **Practise with a drawn card** and **Add a drawn
-> marked card**: tScore draws the regional card (43 × 173 mm, 16 rows) for you to teach.
+> marked card**: tScore draws the regional card (43 × 145 mm, 16 rows) for you to teach.
 
 ### Teach from photos
 

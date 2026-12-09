@@ -56,7 +56,7 @@ export interface SyntheticCard {
   /**
    * Where the label's QR lies, in column widths: its left edge across from the column's centre,
    * its top above the column's top, and its side. Unset: the drawn label's large QR, left -1.4,
-   * top 4.1, side 3.4. A printed label's QR is 13 mm, about 1.33 column widths (#299).
+   * top 2.6, side 1.9. A printed label's QR is 13 mm, about 1.33 column widths (#299).
    */
   readonly labelPlace?: { readonly v: number; readonly top: number; readonly size: number };
   /**
@@ -307,8 +307,11 @@ export function lightAt(
   return light;
 }
 
-/** The regional card's edges: 43 × 173 mm around its grid. */
-export const REGIONAL_EDGES: CardEdges = { left: 1.95, right: 2.45, below: 1.6, above: 4.6 };
+/**
+ * The VIC 16 card's edges around its grid, in column widths: 43 × 145 mm with a 9.307 mm column,
+ * measured from photos of real cards.
+ */
+export const REGIONAL_EDGES: CardEdges = { left: 2.1, right: 2.52, below: 1.32, above: 2.79 };
 
 const { mat: MAT, ink: INK, line: LINE } = PRINT;
 
@@ -354,8 +357,9 @@ function cardAt(
     if (at === 'cut') return mat;
     if (at !== null) return at;
   }
-  // The label's QR, about 3.4 column widths square, with a white quiet zone.
-  const place = card.labelPlace ?? { v: -1.4, top: 4.1, size: 3.4 };
+  // The label's QR, about 1.9 column widths square (as large as the header holds), with a white
+  // quiet zone.
+  const place = card.labelPlace ?? { v: -1.4, top: 2.6, size: 1.9 };
   const labelFrom =
     gridTop +
     place.top -

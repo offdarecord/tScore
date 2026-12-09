@@ -41,7 +41,7 @@ describe('a card type from one photo of a blank card', () => {
   it('reads the 16-row regional card: rows, size, cells and the regional scores', () => {
     const l = layoutOf({ punches: [] });
     expect(l.rows).toBe(16);
-    expect(l.card).toEqual({ width_mm: 43, height_mm: 173 });
+    expect(l.card).toEqual({ width_mm: 43, height_mm: 145 });
     expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
     expect(l.pattern).toBe(true);
     expectNear(across(l), REGIONAL_16.cellOffsets);
@@ -132,7 +132,7 @@ describe('a card type from one photo of a blank card', () => {
       shifted,
     );
     expectNear(across(l), shifted.cellOffsets);
-    expect(l.card.width_mm).toBe(46);
+    expect(l.card.width_mm).toBe(44);
   });
 
   it('copes with a turned card, uneven light, dull paper and camera noise', () => {
@@ -145,7 +145,7 @@ describe('a card type from one photo of a blank card', () => {
       expect(l.rows).toBe(16);
       expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
       expectNear(across(l), REGIONAL_16.cellOffsets);
-      expect(Math.abs(l.card.height_mm - 173)).toBeLessThanOrEqual(1);
+      expect(Math.abs(l.card.height_mm - 145)).toBeLessThanOrEqual(1);
     }
   }, 60_000);
 
@@ -197,7 +197,7 @@ describe('a card type from one photo of a blank card', () => {
     );
     expect(bare).toMatchObject({ ok: false, problem: 'NO_SCORES', found: { rows: 16 } });
     if (!bare.ok) {
-      expect(bare.found.card).toEqual({ width_mm: 43, height_mm: 173 });
+      expect(bare.found.card).toEqual({ width_mm: 43, height_mm: 145 });
       expect(bare.found.corners).toBeDefined();
       expect(retakePhoto(bare.problem)).toBe(false);
     }

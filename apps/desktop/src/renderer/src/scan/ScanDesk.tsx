@@ -31,7 +31,6 @@ import {
 } from '@tscore/vision';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import i18next from '../i18n';
 import type { AppError, AutoSavingSetting, CardDesk, OpenEvent } from '../../../shared/ipc';
 import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
@@ -82,11 +81,14 @@ import {
   frameThumb,
   fromLabel,
   identityProblem,
+  said,
+  sayWords,
+  SAY_NOTHING,
+  type Said,
   LIFT_FRAMES,
   matState,
   missedSections,
   scoredMissed,
-  sectionList,
   nextLap,
   CUT_OFF_LOG_FRAMES,
   notReadSays,
@@ -162,19 +164,14 @@ interface Unreadable {
  * What the desk asks of a reading waiting for a person: score missed sections (#291), check the
  * probable ones (#315), confirm it, or send it to review.
  */
-function readingAsk(v: Verdict): string {
-  if (v.kind !== 'review') return '';
+function readingAsk(v: Verdict): Said {
+  if (v.kind !== 'review') return SAY_NOTHING;
   const missed = missedSections(v);
-  if (missed.length > 0) {
-    return i18next.t('scan.missedAsk', { count: missed.length, sections: sectionList(missed) });
-  }
+  if (missed.length > 0) return said('scan.missedAsk', { count: missed.length, sections: missed });
   if (v.probable.length > 0) {
-    return i18next.t('scan.probableAsk', {
-      count: v.probable.length,
-      sections: sectionList(v.probable),
-    });
+    return said('scan.probableAsk', { count: v.probable.length, sections: v.probable });
   }
-  return i18next.t(v.confirm ? 'scan.confirm' : 'scan.needsLook');
+  return said(v.confirm ? 'scan.confirm' : 'scan.needsLook');
 }
 
 /**
@@ -275,6 +272,8 @@ const RESULT_SPACE = 240;
  * card in view without scrolling.
  */
 const VIEW_HEIGHT = 'clamp(360px, calc(100vh - 220px), 640px)';
+/** The narrowest the camera view gets, to make room for the reading beside it (#310). */
+const CAMERA_MIN = 240;
 
 /** What the desk's camera needs, said at the top of the desk (#305). */
 type CameraAttention = 'none' | 'gone' | 'ambiguous' | 'choose' | 'noPicture';
@@ -385,11 +384,12 @@ export function ScanDesk({
   const cameraSection = useRef<HTMLSelectElement>(null);
   // What happens is said at once; what each frame sees only once it has held (#233).
   const hold = useRef(new StatusHold());
-  const [status, setStatus] = useState(() => hold.current.say(i18next.t('scan.start')));
-  const say = useCallback((text: string) => setStatus(hold.current.say(text)), []);
-  const sayHeld = useCallback((text: string) => setStatus(hold.current.hold(text)), []);
+  // Kept as a message key and values, and put into words when drawn (#310).
+  const [status, setStatus] = useState<Said>(() => hold.current.say(said('scan.start')));
+  const say = useCallback((message: Said) => setStatus(hold.current.say(message)), []);
+  const sayHeld = useCallback((message: Said) => setStatus(hold.current.hold(message)), []);
   // The Manual entry hint follows the message shown, not each frame's (#328).
-  const notFound = saysNotFound(status, (k) => i18next.t(k));
+  const notFound = saysNotFound(status);
   const cutOffRun = useRef(new CutOffRun());
   // The outline on the picture (#233): searching, steadying (a card found, lying still), read.
   const [phase, setPhase] = useState<'searching' | 'steadying' | 'read'>('searching');
@@ -513,8 +513,8 @@ export function ScanDesk({
 
   // Start the camera, at its whole frame and turned as chosen for it (#237).
   const cam = useCamera(source?.kind === 'camera' ? source.deviceId : null, cameras, video, {
-    live: () => say(i18next.t('scan.place')),
-    failed: () => say(i18next.t('scan.noCamera')),
+    live: () => say(said('scan.place')),
+    failed: () => say(said('scan.noCamera')),
   });
   // The camera kept right for the light between cards (#326); a ref for the frame loop.
   const light = useLightAdjust(
@@ -620,7 +620,7 @@ export function ScanDesk({
       setPicked(null);
       suggestedRef.current = null;
       waitingForLift.current = true;
-      say(i18next.t('scan.lift'));
+      say(said('scan.lift'));
     },
     [say, event.folder],
   );
@@ -636,7 +636,7 @@ export function ScanDesk({
       const problem = identityProblem(id, current.riders, current.cards);
       const sections = current.riders.find((r) => r.number === id.number)?.rides[id.day]?.sections;
       if (problem !== null || !sections) {
-        say(problem ?? '');
+        say(problem ?? SAY_NOTHING);
         beep(false);
         return;
       }
@@ -781,7 +781,7 @@ export function ScanDesk({
       const framed = checkFrame(got.frame, card, type.profile, got.full);
       if (!framed.ok) {
         setShown(null);
-        say(i18next.t('scan.oneCard'));
+        say(said('scan.oneCard'));
         setPhase('searching');
         gate.current.reset();
         if (!oneCardSaid.current) beep(false);
@@ -832,8 +832,8 @@ export function ScanDesk({
           setShown(null);
           // Looked for again on the next few steady frames before saying so (#299).
           noLabelRun.current++;
-          if (noLabelRun.current < NO_LABEL_FRAMES) say(i18next.t('scan.reading'));
-          else sayHeld(i18next.t('scan.noLabel'));
+          if (noLabelRun.current < NO_LABEL_FRAMES) say(said('scan.reading'));
+          else sayHeld(said('scan.noLabel'));
           return;
         }
       }
@@ -858,7 +858,7 @@ export function ScanDesk({
       lightRef.current.add(card.measured);
       if (v.kind === 'problem') {
         setShown(shownNow);
-        say(v.message);
+        say(v.said);
         waitingForLift.current = true;
         liftRun.current = 0;
         setPhase('read');
@@ -882,14 +882,14 @@ export function ScanDesk({
             if (current.autoSaving.delaySeconds === 0) void save(withImage);
             else {
               setShown(withImage);
-              say(i18next.t('scan.autoSaving.counting'));
+              say(said('scan.autoSaving.counting'));
             }
           } else {
             setShown(withImage);
             const rider = asSuggested && current.riders.find((x) => x.number === id.number);
             say(
               rider
-                ? i18next.t('scan.printedAsk', { rider: `${rider.number} · ${nameOf(rider)}` })
+                ? said('scan.printedAsk', { rider: `${rider.number} · ${nameOf(rider)}` })
                 : readingAsk(v),
             );
           }
@@ -913,17 +913,17 @@ export function ScanDesk({
         if (!current) return;
         if (!types) return;
         if (types.length === 0) {
-          say(i18next.t('scan.cantReadCard'));
+          say(said('scan.cantReadCard'));
           return;
         }
         if (stillRef.current) return;
         if (cornersOnly && !DESK_CORNERS) {
           // Read only from corners marked on the desk, which is hidden (#158): Manual entry.
-          say(i18next.t('scan.cantReadCard'));
+          say(said('scan.cantReadCard'));
           return;
         }
         if (cornersOnly || (source.kind === 'practice' && source.corners)) {
-          if (!waitingForLift.current) say(i18next.t('scan.markCornersPrompt'));
+          if (!waitingForLift.current) say(said('scan.markCornersPrompt'));
           return;
         }
         const r = got
@@ -975,7 +975,7 @@ export function ScanDesk({
             settle.current.reset();
             setShown(null);
             setPhase('searching');
-            say(i18next.t('scan.placeNext'));
+            say(said('scan.placeNext'));
             // The mat is clear: the moment to step the camera for the light (#326).
             lightRef.current.between();
           }
@@ -1002,7 +1002,7 @@ export function ScanDesk({
           gate.current.push(null);
           setPhase('searching');
           const says = notReadSays(r.reason, { moving, view, there: state === 'there' });
-          if (says) sayHeld(i18next.t(says));
+          if (says) sayHeld(said(says));
           // "Card cut off" for a long run with nothing on the mat: logged once, with the
           // picture's levels, so a light mat taken for a card's edge can be diagnosed (#328).
           if (got && cutOffRun.current.push(r.reason, state === 'there' || !!view?.card)) {
@@ -1022,8 +1022,8 @@ export function ScanDesk({
         if (!steady) {
           setPhase('steadying');
           // "Reading…" at once for a card lying still; while it moves, the calm message.
-          if (moving) sayHeld(i18next.t('scan.settling'));
-          else say(i18next.t('scan.reading'));
+          if (moving) sayHeld(said('scan.settling'));
+          else say(said('scan.reading'));
           return;
         }
         if (got) take({ ...r.reading, card: steady }, got);
@@ -1041,7 +1041,7 @@ export function ScanDesk({
       if (!current) return;
       const v = verdict(s.card, s.id, current.riders, current.cards, s.type.profile, false);
       setShown({ ...s, verdict: v });
-      say(i18next.t('scan.confirm'));
+      say(said('scan.confirm'));
     },
     [say],
   );
@@ -1134,13 +1134,13 @@ export function ScanDesk({
     if (!got) return;
     setShown(null);
     setStill({ ...got, image: got.canvas.toDataURL('image/jpeg', 0.9) });
-    say(i18next.t('scan.corner1'));
+    say(said('scan.corner1'));
   }, [grab, say]);
 
   const cornerPlaced = useCallback(
     (count: number) => {
       const next = Math.min(count + 1, CORNER_ORDER.length);
-      say(i18next.t(`scan.corner${next}` as 'scan.corner1'));
+      say(said(`scan.corner${next}` as 'scan.corner1'));
     },
     [say],
   );
@@ -1151,7 +1151,7 @@ export function ScanDesk({
     const r = readCornersAsAccepted(s.frame, c, types);
     if (!r.ok) {
       beep(false);
-      say(i18next.t('scan.cornersDontFit'));
+      say(said('scan.cornersDontFit'));
       return;
     }
     setStill(null);
@@ -1162,7 +1162,7 @@ export function ScanDesk({
 
   function cancelCorners() {
     setStill(null);
-    say(i18next.t('scan.place'));
+    say(said('scan.place'));
   }
 
   // M marks the corners (when no box is being typed in).
@@ -1273,7 +1273,7 @@ export function ScanDesk({
       // Mark the corners on it straight away.
       setShown(null);
       setStill({ frame, canvas, image: canvas.toDataURL('image/png') });
-      say(i18next.t('scan.corner1'));
+      say(said('scan.corner1'));
     }
   }
 
@@ -1370,7 +1370,7 @@ export function ScanDesk({
     setLast({ kind: 'replaced', ...lastWho(r.value, s.id), scores: scores.join(' ') });
     beep(true);
     setShown(null);
-    if (waitingForLift.current) setStatus(i18next.t('scan.lift'));
+    if (waitingForLift.current) setStatus(said('scan.lift'));
   }
 
   async function trustIt(type: DeskReader) {
@@ -1482,12 +1482,15 @@ export function ScanDesk({
           data-phase={phase}
           style={{
             // As tall as fits under the title (640 at most), so on a laptop screen the reading
-            // stays in view beside it (#305); always the camera's 3:4.
-            height: VIEW_HEIGHT,
+            // stays in view beside it (#305); always the camera's 3:4. In a narrow window it
+            // gives way, down to CAMERA_MIN wide, so the reading's buttons keep their one line
+            // in a longer language (#310).
+            width: `calc(${VIEW_HEIGHT} * 3 / 4)`,
+            minWidth: CAMERA_MIN,
             aspectRatio: '3 / 4',
             overflow: 'hidden',
             background: '#000',
-            flex: 'none',
+            flex: '0 1 auto',
             display: still ? 'none' : undefined,
             position: 'relative',
             // Grey while searching, amber while the card steadies, green once read (#233).
@@ -1509,10 +1512,11 @@ export function ScanDesk({
             <MatWarning sides={offMat.sides} searching={phase === 'searching'} />
           )}
         </Paper>
-        <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
+        {/* Never narrower than its widest button or word: the camera narrows instead (#310). */}
+        <Stack gap="md" style={{ flex: 1, minWidth: 'min-content' }}>
           {/* Room for two lines, so a longer message doesn't push the page down (#233). */}
           <Text role="status" fz="xl" fw={700} mih="4rem">
-            {status}
+            {sayWords(status, (key, values) => t(key, values))}
           </Text>
           {/* Its line's room kept while hidden, so it never moves what's below while the desk
               looks for a card (#328); a reading shown takes the room instead (#305). */}

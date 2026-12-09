@@ -37,8 +37,8 @@ export function labelFrames(count: number): LabelFrame[] {
     const drawn: SyntheticCard = {
       ...f.drawn,
       label: qrMatrix(qrPayload('BENCH', number, 1, 1)),
-      labelPlace: { v: -1.85, top: 2.1, size: 1.33 },
-      printed: { number, u: 1.62, v: -0.35, height: 0.44 },
+      labelPlace: { v: -1.85, top: 1.9, size: 1.33 },
+      printed: { number, u: 1.4, v: -0.35, height: 0.44 },
     };
     return { ...f, drawn, frame: syntheticCard(drawn, vic.profile), number };
   });

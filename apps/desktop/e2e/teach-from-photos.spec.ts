@@ -92,7 +92,7 @@ test('a card type is taught entirely from photo files, with no camera', async ()
   // 2–6. Describe it, as for a camera picture.
   await window.getByLabel('Card type name').fill('Example photo card');
   await window.getByLabel('Width (mm)').fill('43');
-  await window.getByLabel('Height (mm)').fill('173');
+  await window.getByLabel('Height (mm)').fill('145');
   await window.getByLabel('Section rows').fill('16');
   await next().click();
   await expect(window.getByRole('radio', { name: 'By its black section column' })).toBeChecked();

@@ -18,7 +18,7 @@ const drawn = syntheticCard({
   label: qrMatrix(qrPayload('ECT', 26, 1, 3)),
   width: 2560,
   height: 1920,
-  columnWidth: 32,
+  columnWidth: 56,
   at: { x: 0.5, y: 0.5 },
   angle: 3,
 });
@@ -63,7 +63,7 @@ const fullResolution =
 
 describe('the label read again at full size (#299)', () => {
   it('reads a label the reading frame misses for glare, from the full-size picture', SLOW, () => {
-    const full = camera({ u: 2.4, v: 0.3, add: 200, radius: 20 });
+    const full = camera({ u: 1.65, v: -0.45, add: 200, radius: 20 });
     const desk = scaledBy(full, 0.5);
     const card = readCard(desk);
     if (!card.ok) throw new Error('the card should read');

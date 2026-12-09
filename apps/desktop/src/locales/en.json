@@ -59,7 +59,9 @@
     "allEvents": "All events",
     "backTip": "Go back ({{keys}})",
     "backKey": "Alt+←",
-    "backKeyMac": "Option+←"
+    "backKeyMac": "Option+←",
+    "previousStep": "Previous step",
+    "nextStep": "Next step"
   },
   "nav": {
     "label": "Event",
@@ -160,7 +162,23 @@
     "tip": "Tip",
     "important": "Important",
     "warning": "Warning",
-    "caution": "Caution"
+    "caution": "Caution",
+    "search": "Search help",
+    "searchPlaceholder": "Search help",
+    "searchKey": "Ctrl+F",
+    "searchKeyMac": "Cmd+F",
+    "foundOnPage_one": "1 on this page",
+    "foundOnPage_other": "{{count}} on this page",
+    "onPage": "{{current}} of {{count}}",
+    "noneOnPage": "None on this page",
+    "previousHit": "Previous on this page (Shift+Enter)",
+    "nextHit": "Next on this page (Enter)",
+    "results": "Search results",
+    "resultCount_one": "Found in 1 place in the guide",
+    "resultCount_other": "Found in {{count}} places in the guide",
+    "resultCountMore": "Found in {{count}} places in the guide; the best {{shown}} are listed",
+    "noResults": "Not found in the guide",
+    "resultHeading": "{{page}} › {{heading}}"
   },
   "setup": {
     "newEvent": "New event",
@@ -1376,8 +1394,6 @@
       "thresholds": "How it reads",
       "save": "Save"
     },
-    "back": "Back",
-    "next": "Next",
     "blankIntro": "Lay a blank card on the black mat, header at the top, and take its picture. Then mark its four corners.",
     "takeBlank": "Take a picture of the blank card",
     "usePhoto": "Use a photo…",
@@ -1944,8 +1960,6 @@
       "card": "Blank card",
       "test": "Test card"
     },
-    "next": "Next step",
-    "previous": "Previous step",
     "looking": "Looking…",
     "notReady": "The camera isn't showing a picture yet.",
     "mat": {

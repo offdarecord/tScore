@@ -34,6 +34,30 @@ is used by non-technical volunteers, and is maintained by part-time volunteers. 
   it, plus the axe check. Features not built yet use `ComingSoonButton`, never a bare disabled
   button.
 
+## Reuse before you build
+
+Before writing any UI element, search `apps/desktop/src/renderer/src/` for one that already
+does the job, and use it. Don't write your own button, header, alert or wizard footer.
+If nothing fits, make it shared (renderer root, documented here and in
+`docs/design-system.md`) rather than local to one screen. Lint enforces some of this (see Lessons).
+
+| Need                                                   | Use                                              |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| Leave a screen ("← All events", "← Card types")        | `BackButton` (`to` names a sub-screen's parent)  |
+| Previous / next step in a wizard                       | `StepButtons`                                    |
+| A feature not built yet                                | `ComingSoonButton`                               |
+| Show an `AppError` to the user                         | `ErrorAlert`                                     |
+| Mark a required box with no field label (table header) | `RequiredMark`                                   |
+| Warn before leaving with unsaved changes               | `useUnsavedChanges` / `useLeave` (`unsaved.tsx`) |
+| Help button or link to a guide page                    | `HelpButton` / `HelpLink` (`help/Help.tsx`)      |
+| Event screen frame and sidebar                         | `EventNav` / `EventMain` (`EventShell.tsx`)      |
+| Show a date                                            | `formatDate` (`format.ts`)                       |
+| Words on screen                                        | `t('…')` with a key in `locales/en.json`         |
+| Sizes, colours, radius, fonts                          | Mantine props and tokens in `theme.ts`           |
+
+The page `docs/design-system.md` describes how screens look (layout, spacing, wording, reference
+screens). Read it before building or restyling a screen.
+
 ## Conventions
 
 - TypeScript `strict`; ES modules; no `any` in `core`/`vision`.
@@ -78,3 +102,36 @@ is used by non-technical volunteers, and is maintained by part-time volunteers. 
   0 holes = `NO_PUNCH`; otherwise `MULTI_PUNCH`. A missed section is always flagged, never
   auto-scored. A wrong auto-accept is the expensive error; unnecessary reviews are cheap.
 - Rider numbers never move once issued; withdrawn numbers are never reused.
+
+## Lessons
+
+Mistakes that have happened, turned into rules so they don't happen again. **When a mistake is
+caught, add a line here** (run `/add-lesson`): what to do, the issue or PR that taught it, and
+what enforces it. Prefer a lint rule or test over a rule that relies on being read. Keep each
+line short; merge lines that say the same thing.
+
+- **One back button.** Leaving a screen is always `BackButton`; never build a "Back" or "← All
+  events" button by hand. (#157; e2e `back-button.spec.ts`)
+- **One wizard footer.** Step-by-step screens use `StepButtons` ("Previous step" / "Next step"),
+  not their own buttons with their own labels. (#340; lint: raw `<button>` banned, e2e)
+- **No raw HTML buttons or one-off styles.** Use Mantine's `Button`, `ActionIcon` etc., and
+  Mantine size/colour props or `theme.ts` tokens instead of pixel or hex values in `style`.
+  (#340; lint `no-restricted-syntax` bans raw `<button>` and hex colours in the renderer. Older
+  cases are listed in `eslint-suppressions.json` until #342 removes them: never add to that
+  file, and run `npx eslint . --prune-suppressions` after fixing one.)
+- **Look for an existing component before writing one.** Copies drift apart. (#340; CI `jscpd`
+  duplicate check: lower its `threshold` in `.jscpd.json` when clones go, never raise it)
+- **Screens that change on purpose update their pictures on purpose.** A screenshot test
+  failing means a reference screen changed: check the diff, then
+  `npx playwright test e2e/visual.spec.ts --update-snapshots` on Windows. (#340)
+- **Refresh the tour's pictures before every release that changes a screen.** Run
+  `npm run screenshots`, check each picture in `docs/media/`, and merge them with
+  `docs/media/tour-checked.json` before the release PR, after the last screen change; don't
+  guess whether the tour's screens changed. (#350; `scripts/tour-check.mjs` in the release PR's
+  required check)
+- **PR titles:** after `feat:` / `fix:` the description starts lower-case, or the PR-title check
+  fails. (`pr-title.yml`)
+- **Tests run on Windows and macOS.** e2e assertions never mention a platform's words (e.g.
+  "Ctrl", "Explorer"); use the app's own `isMac` text. (macOS CI jobs)
+- **Help text goes under the box**, never between label and box. (scorer review 25 Nov 2026;
+  `theme.ts` default)

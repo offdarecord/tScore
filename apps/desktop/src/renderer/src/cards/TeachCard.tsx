@@ -72,6 +72,7 @@ import { greyUrl, rgbaUrl } from './teachPictures';
 import { keepCardType, type Missing } from './keepCardType';
 import { SaveSetupPhoto } from './setupPhoto';
 import { BackButton } from '../BackButton';
+import { StepButtons } from '../StepButtons';
 
 /** A card photographed (or drawn) for the wizard. */
 interface Picture {
@@ -1162,16 +1163,11 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
       </Text>
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
       {!saved && (
-        <Group>
-          <Button variant="default" onClick={back} disabled={active === 0}>
-            {t('teach.back')}
-          </Button>
-          {step !== 'save' && (
-            <Button onClick={next} disabled={!canNext[step]}>
-              {t('teach.next')}
-            </Button>
-          )}
-        </Group>
+        <StepButtons
+          onPrevious={back}
+          previousDisabled={active === 0}
+          {...(step !== 'save' && { onNext: next, nextDisabled: !canNext[step] })}
+        />
       )}
       {saved && sharing && (
         <ShareCardDialog card={saved} opened onClose={() => setSharing(false)} />

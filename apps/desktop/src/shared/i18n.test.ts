@@ -91,7 +91,11 @@ describe('each shipped language', () => {
         const forms = new Intl.PluralRules(lang, {
           type: ordinal ? 'ordinal' : 'cardinal',
         }).resolvedOptions().pluralCategories;
-        for (const base of bases(enKeys, ordinal))
+        // A message not translated yet shows in English, whole: only a translated one needs them all.
+        const translated = [...bases(enKeys, ordinal)].filter((base) =>
+          forms.some((form) => keys.has(`${base}_${form}`)),
+        );
+        for (const base of translated)
           for (const form of forms) expect(keys, `${base}_${form}`).toContain(`${base}_${form}`);
       }
     });

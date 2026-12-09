@@ -47,6 +47,7 @@ async function overflows(window: Page): Promise<string[]> {
 }
 
 for (const lang of Object.keys(LANGUAGES).filter((l) => l !== 'en')) {
+  // eslint-disable-next-line no-empty-pattern -- Playwright needs the fixtures destructured
   test(`${lang}: Home and Event setup fit a 1366 × 768 laptop`, async ({}, info) => {
     run = await launchApp(undefined, { TSCORE_TEST_LOCALE: lang });
     const { window } = run;

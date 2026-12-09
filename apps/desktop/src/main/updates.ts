@@ -3,7 +3,8 @@
  *
  * An installed copy checks as it starts, every few hours while it's open, and when the desk
  * presses Check for updates. A new version downloads in the background and installs when
- * tScore closes; tScore never restarts itself. Nothing is checked or downloaded while an event
+ * tScore closes. tScore never restarts by itself: only the desk's Restart and update button
+ * restarts it onto the new version (#250), and never while an event is open. Nothing is checked or downloaded while an event
  * is open: a download stops if one opens, and starts again at the next check. Offline is
  * normal at venues, so failures are logged quietly.
  */
@@ -23,6 +24,8 @@ interface Updater {
   download(progress: (percent: number) => void): Promise<void>;
   /** Stop a download in progress. */
   stop(): void;
+  /** Close tScore, install the downloaded update, and open tScore again (#250). */
+  install(): void;
 }
 
 const EVERY_MS = 4 * 60 * 60 * 1000;
@@ -52,6 +55,10 @@ function realUpdater(): Updater {
     },
     stop() {
       token?.cancel();
+    },
+    install() {
+      // Silent, as the one-click installer is, and run tScore again once it's installed.
+      autoUpdater.quitAndInstall(true, true);
     },
   };
 }
@@ -83,6 +90,10 @@ function testUpdater(scenario: string): Updater {
     stop() {
       stopped?.();
     },
+    install() {
+      // Tests can't quit and reinstall: the log line says it would have.
+      log.info('update: (test) would close, install and open again');
+    },
   };
 }
 
@@ -109,7 +120,12 @@ function save(): void {
 }
 
 export function updateStatus(): UpdateStatus {
-  return { state, lastChecked: saved.lastChecked ?? null, updatedFrom };
+  return {
+    state,
+    lastChecked: saved.lastChecked ?? null,
+    updatedFrom,
+    canRestart: canRestartToUpdate(),
+  };
 }
 
 function set(next: UpdateState): void {
@@ -151,6 +167,27 @@ export function startUpdates(onChange: (status: UpdateStatus) => void): void {
   });
   void checkForUpdates();
   setInterval(() => void checkForUpdates(), EVERY_MS).unref();
+}
+
+/**
+ * The Restart and update button (#250): close tScore, install the downloaded version and open
+ * tScore again. Only when an update is ready and no event is open; the desk is told to close the
+ * event first otherwise. Returns whether tScore is restarting.
+ */
+export function restartToUpdate(): boolean {
+  if (!updater || state.kind !== 'ready') return false;
+  if (isEventOpen()) {
+    log.info('update: restart refused, event open');
+    return false;
+  }
+  log.info('update: restart to install chosen', { version: state.version });
+  updater.install();
+  return true;
+}
+
+/** Whether the Restart and update button can be offered now: ready, and no event open. */
+export function canRestartToUpdate(): boolean {
+  return !!updater && state.kind === 'ready' && !isEventOpen();
 }
 
 /** Check now, then download any new version. Resolves once the check is done. */

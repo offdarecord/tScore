@@ -1,7 +1,7 @@
 import { Alert, Anchor, AppShell, Button, Group, Modal, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { isTestTrialEvent, newEventSetup, withTestTrialPeople } from '@tscore/core';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppInfo, OpenEvent, WelcomeState } from '../../shared/ipc';
 import { CameraSetup } from './camera/CameraSetup';
@@ -313,65 +313,85 @@ function Shell() {
         title={t('app.aboutTitle')}
         closeButtonProps={{ 'aria-label': t('app.close') }}
       >
-        <Stack gap="xs">
-          <Text>{t('app.version', { version: info?.version ?? '…' })}</Text>
-          <UpdateAbout />
-          <Text fs="italic">{t('app.tagline')}</Text>
-          <Text size="xs" c="dimmed">
-            {t('app.runtime', {
-              electron: info?.electron ?? '',
-              platform: info?.platform ?? '',
-              arch: info?.arch ?? '',
-            })}
-          </Text>
-          <Group gap="sm" wrap="nowrap" align="flex-start">
-            <Button
-              variant="default"
-              size="xs"
-              onClick={() => void window.tscore.showLogFolder()}
-              style={{ flexShrink: 0 }}
-            >
-              {t('app.showLogFolder')}
-            </Button>
-            <Text size="xs" c="dimmed" style={{ wordBreak: 'break-all' }}>
-              {t('app.logFile', { path: info?.logFile ?? '' })}
+        <Stack gap="lg">
+          <Stack gap={2}>
+            <Title order={2} size="h3">
+              {t('app.name')}
+            </Title>
+            <Text size="sm">{t('app.version', { version: info?.version ?? '…' })}</Text>
+            <Text size="sm" fs="italic" c="dimmed">
+              {t('app.tagline')}
             </Text>
-          </Group>
-          <Text size="xs">
-            {t('app.licence')}{' '}
-            <Anchor href="https://github.com/offdarecord/tScore" target="_blank">
+          </Stack>
+
+          <AboutSection title={t('app.aboutUpdates')}>
+            <UpdateAbout />
+          </AboutSection>
+
+          <AboutSection title={t('app.aboutHelp')}>
+            <Group gap="sm">
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => {
+                  about.close();
+                  help.show(HELP_TOPICS.testTrial);
+                }}
+              >
+                {t('app.runTestTrial')}
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => {
+                  about.close();
+                  suggest.open();
+                }}
+              >
+                {t('app.suggest')}
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => {
+                  about.close();
+                  report.open();
+                }}
+              >
+                {t('report.open')}
+              </Button>
+            </Group>
+            <Anchor size="sm" href="https://github.com/offdarecord/tScore" target="_blank">
               {t('app.source')}
             </Anchor>
+          </AboutSection>
+
+          <AboutSection title={t('app.aboutDetails')}>
+            <Text size="xs" c="dimmed">
+              {t('app.runtime', {
+                electron: info?.electron ?? '',
+                platform: info?.platform ?? '',
+                arch: info?.arch ?? '',
+              })}
+            </Text>
+            <Group justify="space-between" align="flex-start" wrap="nowrap" gap="md">
+              <Text size="xs" c="dimmed" data-testid="about-log-path">
+                {t('app.logLabel')} <PathText path={info?.logFile ?? ''} />
+              </Text>
+              <Button
+                variant="default"
+                size="sm"
+                style={{ flexShrink: 0 }}
+                onClick={() => void window.tscore.showLogFolder()}
+              >
+                {t('app.showLogFolder')}
+              </Button>
+            </Group>
+          </AboutSection>
+
+          <Text size="xs" c="dimmed">
+            {t('app.licence')}
           </Text>
-          <Group mt="sm">
-            <Button
-              variant="default"
-              onClick={() => {
-                about.close();
-                help.show(HELP_TOPICS.testTrial);
-              }}
-            >
-              {t('app.runTestTrial')}
-            </Button>
-            <Button
-              variant="default"
-              onClick={() => {
-                about.close();
-                suggest.open();
-              }}
-            >
-              {t('app.suggest')}
-            </Button>
-            <Button
-              variant="default"
-              onClick={() => {
-                about.close();
-                report.open();
-              }}
-            >
-              {t('report.open')}
-            </Button>
-          </Group>
         </Stack>
       </Modal>
 
@@ -392,5 +412,34 @@ function Shell() {
         }}
       />
     </AppShell>
+  );
+}
+
+/** A titled group in the About box (#177). */
+function AboutSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Stack gap="xs" component="section">
+      <Title order={3} size="h5">
+        {title}
+      </Title>
+      {children}
+    </Stack>
+  );
+}
+
+/**
+ * A file path that wraps only after a folder separator, never in the middle of a name (#177).
+ */
+function PathText({ path }: { path: string }) {
+  const parts = path.split(/(?<=[\\/])/);
+  return (
+    <span style={{ wordBreak: 'normal', overflowWrap: 'normal' }}>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {part}
+          {i < parts.length - 1 && <wbr />}
+        </Fragment>
+      ))}
+    </span>
   );
 }

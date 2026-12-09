@@ -114,6 +114,7 @@ const api: TscoreApi = {
   course: call(IPC.course),
   updateStatus: call(IPC.updateStatus),
   checkForUpdates: call(IPC.checkForUpdates),
+  restartToUpdate: call(IPC.restartToUpdate),
   onUpdateStatus: (listener) => {
     const relay = (_e: Electron.IpcRendererEvent, status: UpdateStatus) => listener(status);
     ipcRenderer.on(IPC.updateStatusChanged, relay);

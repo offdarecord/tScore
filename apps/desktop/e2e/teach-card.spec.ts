@@ -34,21 +34,21 @@ async function accessible(when: string) {
 
 /**
  * Where the drawn blank card's corners are in its picture (640 × 900, column 34 px wide, turned
- * 3°), from the regional card: 43 × 173 mm, grid origin 19.06, 15.64 mm, 9.773 mm a unit.
+ * 3°), from the regional card: 43 × 145 mm, grid origin 19.54, 12.29 mm, 9.307 mm a unit.
  */
 function blankCorners() {
-  const px = 34 / 9.773;
+  const px = 34 / 9.307;
   const a = (3 * Math.PI) / 180;
   const up = { x: Math.sin(a), y: -Math.cos(a) };
   const right = { x: -up.y, y: up.x };
   const mid = { x: 0.5 * 640, y: 0.55 * 900 };
-  const half = (17 * 0.675 * 9.773) / 2;
+  const half = (17 * 0.675 * 9.307) / 2;
   const at = (x: number, y: number) => {
-    const dx = (x - 19.06) * px;
-    const dy = (y - 15.64 - half) * px;
+    const dx = (x - 19.54) * px;
+    const dy = (y - 12.29 - half) * px;
     return { x: mid.x + right.x * dx + up.x * dy, y: mid.y + right.y * dx + up.y * dy };
   };
-  return [at(0, 173), at(43, 173), at(43, 0), at(0, 0)];
+  return [at(0, 145), at(43, 145), at(43, 0), at(0, 0)];
 }
 
 const status = () => window.getByRole('status').filter({ hasText: /./ }).first();
@@ -92,7 +92,7 @@ async function toColumns(check = false) {
   await expect(window.getByText('The drawn card is 43 mm wide')).toBeVisible();
   await window.getByLabel('Card type name').fill('Example club card');
   await window.getByLabel('Width (mm)').fill('43');
-  await window.getByLabel('Height (mm)').fill('173');
+  await window.getByLabel('Height (mm)').fill('145');
   await window.getByLabel('Section rows').fill('16');
   if (check) await accessible('Size and rows');
   await next().click();

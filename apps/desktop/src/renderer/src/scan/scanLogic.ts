@@ -4,6 +4,7 @@
  * without a person looking.
  */
 import i18next from '../i18n';
+import type { ParseKeys } from 'i18next';
 import { canAutoAccept, type CardProfile } from '@tscore/core';
 import type {
   CardReading,
@@ -245,8 +246,8 @@ export const NOT_FOUND_SAYS: ReadonlySet<NotReadKey> = new Set([
  * Whether the desk's shown message is one that points to Manual entry (#158), so the hint beside
  * it follows the held message, not each frame's (#328): the two always agree and change together.
  */
-export function saysNotFound(shown: string, words: (key: NotReadKey) => string): boolean {
-  return [...NOT_FOUND_SAYS].some((k) => words(k) === shown);
+export function saysNotFound(shown: Said): boolean {
+  return (NOT_FOUND_SAYS as ReadonlySet<string>).has(shown.key);
 }
 
 /** "Card cut off" frames running, with no card read, before the desk logs it (#328): ~15 s. */
@@ -399,10 +400,51 @@ export type Verdict =
        */
       readonly probable: readonly number[];
     }
-  | { readonly kind: 'problem'; readonly message: string };
+  | { readonly kind: 'problem'; readonly said: Said };
 
 /** The reason on every section of a card the desk couldn't read (#207), as the store has it. */
 export const UNREAD_REASON = 'UNREAD';
+
+/** A desk message's values. A list of sections is put into words when shown ("3 and 5"). */
+export type SaidValues = Readonly<Record<string, string | number | readonly number[]>>;
+
+/**
+ * What the desk says: a message key and its values, not the finished words (#310). The line is
+ * put into words each time it's drawn, in the language chosen then, so changing the language
+ * changes it at once.
+ */
+export interface Said {
+  readonly key: SaidKey;
+  readonly values?: SaidValues;
+}
+
+/** The desk's own messages. */
+export type SaidKey = Extract<ParseKeys, `scan.${string}`> | '';
+
+export const said = (key: SaidKey, values?: SaidValues): Said =>
+  values ? { key, values } : { key };
+
+/** Nothing to say. */
+export const SAY_NOTHING: Said = { key: '' };
+
+/** Two messages are the same when their key and values are. */
+export const saidId = (message: Said): string =>
+  `${message.key} ${JSON.stringify(message.values ?? {})}`;
+
+/** A desk message in words, in the language chosen now. */
+export function sayWords(
+  message: Said,
+  t: (key: Exclude<SaidKey, ''>, values: Record<string, string | number>) => string,
+): string {
+  if (message.key === '') return '';
+  const values = Object.fromEntries(
+    Object.entries(message.values ?? {}).map(([k, v]) => [
+      k,
+      typeof v === 'object' ? sectionList(v) : v,
+    ]),
+  );
+  return t(message.key, values);
+}
 
 /**
  * Why a card can't be taken for this rider, day and lap, or null if it can: an unknown rider,
@@ -413,19 +455,19 @@ export function identityProblem(
   id: Identity,
   riders: readonly DeskRider[],
   cards: readonly CardRow[],
-): string | null {
+): Said | null {
   const rider = riders.find((r) => r.number === id.number);
-  if (!rider) return i18next.t('scan.notListed', { number: id.number });
-  if (rider.status === 'dns') return i18next.t('scan.dns', { number: id.number });
+  if (!rider) return said('scan.notListed', { number: id.number });
+  if (rider.status === 'dns') return said('scan.dns', { number: id.number });
   const ride = rider.rides[id.day];
-  if (!ride) return i18next.t('scan.notThatDay', { number: id.number, day: id.day });
+  if (!ride) return said('scan.notThatDay', { number: id.number, day: id.day });
   if (id.lap < 1 || id.lap > ride.laps) {
-    return i18next.t('scan.laps', { number: id.number, laps: ride.laps, day: id.day });
+    return said('scan.laps', { number: id.number, laps: ride.laps, day: id.day });
   }
   if (
     cards.some((c) => c.number === id.number && c.day === id.day && c.lap === id.lap && !c.unread)
   ) {
-    return i18next.t('scan.alreadyIn', { number: id.number, lap: id.lap });
+    return said('scan.alreadyIn', { number: id.number, lap: id.lap });
   }
   return null;
 }
@@ -450,9 +492,9 @@ export function verdict(
   autoSaving = false,
 ): Verdict {
   const problem = identityProblem(id, riders, cards);
-  if (problem !== null) return { kind: 'problem', message: problem };
+  if (problem !== null) return { kind: 'problem', said: problem };
   const ride = riders.find((r) => r.number === id.number)?.rides[id.day];
-  if (!ride) return { kind: 'problem', message: '' };
+  if (!ride) return { kind: 'problem', said: SAY_NOTHING };
   const active = card.rows.slice(0, ride.sections);
   const extraRows = card.rows
     .slice(ride.sections)
@@ -550,27 +592,28 @@ export const HOLD_FRAMES = 3;
  * when it has held for HOLD_FRAMES frames.
  */
 export class StatusHold {
-  #shown: string | null = null;
+  #shown: Said | null = null;
   #next: string | null = null;
   #run = 0;
   /** Say this now. */
-  say(text: string): string {
-    this.#shown = text;
+  say(message: Said): Said {
+    this.#shown = message;
     this.#next = null;
     this.#run = 0;
-    return text;
+    return message;
   }
   /** A frame's message: the message to show, which stays the old one until the new one holds. */
-  hold(text: string): string {
-    if (this.#shown === null) return this.say(text);
-    if (text === this.#shown) {
+  hold(message: Said): Said {
+    if (this.#shown === null) return this.say(message);
+    const id = saidId(message);
+    if (id === saidId(this.#shown)) {
       this.#next = null;
       this.#run = 0;
-      return text;
+      return this.#shown;
     }
-    this.#run = text === this.#next ? this.#run + 1 : 1;
-    this.#next = text;
-    return this.#run >= HOLD_FRAMES ? this.say(text) : this.#shown;
+    this.#run = id === this.#next ? this.#run + 1 : 1;
+    this.#next = id;
+    return this.#run >= HOLD_FRAMES ? this.say(message) : this.#shown;
   }
 }
 

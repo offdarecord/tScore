@@ -421,11 +421,26 @@ export interface SeriesView {
   readonly tally: SeriesTally;
   /** Rounds not counted yet, and why. */
   readonly notCounted: readonly string[];
+  /** Every class name in the counted rounds, and what each counts as (#383). */
+  readonly classes: readonly SeriesClassView[];
+}
+
+/** A class name in the series' counted rounds (#383). */
+export interface SeriesClassView {
+  readonly name: string;
+  /** Round numbers it appears in. */
+  readonly rounds: readonly number[];
+  /** The class it counts as, if the keeper chose one. */
+  readonly countsAs?: string;
+  /** Set when that merge isn't applied: the round that ran both classes. */
+  readonly refusedRound?: number;
 }
 
 export interface SeriesChange {
   readonly name?: string;
   readonly rules?: SeriesRules;
+  /** Count one class as another (#383); `to: null` counts it as itself again. */
+  readonly countAs?: { readonly from: string; readonly to: string | null };
   /** An event folder from the recent list. */
   readonly addRound?: string;
   readonly removeRound?: string;

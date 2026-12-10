@@ -160,7 +160,8 @@ export function ImportRiders({
                 <Table.Thead style={{ overflowWrap: 'anywhere' }}>
                   <Table.Tr>
                     <Table.Th>{t('import.inList')}</Table.Th>
-                    <Table.Th>{t('import.riders')}</Table.Th>
+                    {/* A short word (Fahrer, Pilotes): keep it whole, the class columns give way instead. */}
+                    <Table.Th style={{ overflowWrap: 'normal' }}>{t('import.riders')}</Table.Th>
                     <Table.Th>{t('import.eventClass')}</Table.Th>
                     <Table.Th>{t('import.mergeInto')}</Table.Th>
                   </Table.Tr>

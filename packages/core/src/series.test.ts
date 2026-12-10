@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Results } from './generated/results.js';
 import {
+  checkClassMerge,
   computeSeries,
   DEFAULT_SERIES_POINTS,
   parsePointsScale,
   riderKey,
+  seriesClassNames,
   seriesCsv,
   seriesHtml,
   type SeriesRules,
@@ -323,5 +325,151 @@ describe('series matching by licence number (#125)', () => {
       for (const licence of ['ZQ-90817', 'ZQ-55501', 'ZQ-55502', '90817', '55501', '55502'])
         expect(out).not.toContain(licence);
     }
+  });
+});
+
+describe('series class merges (#383)', () => {
+  const numbered = (rounds: Results[]) => rounds.map((results, i) => ({ round: i + 1, results }));
+  const lines = (t: ReturnType<typeof computeSeries>) =>
+    t.classes.map((c) => [c.name, c.rows.map((r) => [r.name, r.rounds, r.total, r.place])]);
+
+  it('lists every class name with the rounds it ran in, leaving out classes with no riders', () => {
+    const rounds = numbered([
+      round({ Masters: [entry('Avery Stone', 1, 1)], Clubman: [], Juniors: [] }),
+      round({ 'Masters 35+': [entry('Avery Stone', 1, 1)] }),
+      round({ Masters: [entry('Avery Stone', 1, 2)] }),
+    ]);
+    expect(seriesClassNames(rounds)).toEqual([
+      { name: 'Masters', rounds: [1, 3] },
+      { name: 'Masters 35+', rounds: [2] },
+    ]);
+  });
+
+  it('counts a class renamed in one round as the other, under the chosen name and in its place', () => {
+    const rounds = numbered([
+      round({ Clubman: [entry('Casey Hill', 3, 1)], Masters: [entry('Avery Stone', 1, 1)] }),
+      round({ 'Masters 35+': [entry('Avery Stone', 7, 2), entry('Blake River', 2, 1)] }),
+    ]);
+    expect(lines(computeSeries(rounds, rules))).toEqual([
+      ['Clubman', [['Casey Hill', [25, null], 25, 1]]],
+      ['Masters', [['Avery Stone', [25, null], 25, 1]]],
+      [
+        'Masters 35+',
+        [
+          ['Blake River', [null, 25], 25, 1],
+          ['Avery Stone', [null, 22], 22, 2],
+        ],
+      ],
+    ]);
+    // Merged: the rider is one line across both names, and the class keeps Masters' place.
+    const t = computeSeries(rounds, rules, {}, { 'Masters 35+': 'Masters' });
+    expect(lines(t)).toEqual([
+      ['Clubman', [['Casey Hill', [25, null], 25, 1]]],
+      [
+        'Masters',
+        [
+          ['Avery Stone', [25, 22], 47, 1],
+          ['Blake River', [null, 25], 25, 2],
+        ],
+      ],
+    ]);
+    expect(t.refusedMerges).toEqual([]);
+  });
+
+  it('takes the place of the chosen class even when the merged name came first', () => {
+    const rounds = numbered([
+      round({ 'Masters 35+': [entry('Avery Stone', 1, 1)], Clubman: [entry('Casey Hill', 3, 1)] }),
+      round({ Clubman: [entry('Casey Hill', 3, 1)], Masters: [entry('Avery Stone', 1, 1)] }),
+    ]);
+    const t = computeSeries(rounds, rules, {}, { 'Masters 35+': 'Masters' });
+    expect(t.classes.map((c) => c.name)).toEqual(['Clubman', 'Masters']);
+  });
+
+  it('refuses to merge two classes one round ran side by side, and says which round', () => {
+    const rounds = numbered([
+      round({ 'Twinshock A': [entry('Avery Stone', 1, 1)] }),
+      round({
+        'Twinshock A': [entry('Avery Stone', 1, 1)],
+        'Twinshock B': [entry('Blake River', 2, 1)],
+      }),
+    ]);
+    const clash = {
+      from: 'Twinshock B',
+      to: 'Twinshock A',
+      round: 2,
+      classes: ['Twinshock A', 'Twinshock B'],
+    };
+    expect(checkClassMerge(rounds, {}, 'Twinshock B', 'Twinshock A')).toEqual(clash);
+    // A merge saved before a round was re-sent with both classes isn't applied: no two winners.
+    const t = computeSeries(rounds, rules, {}, { 'Twinshock B': 'Twinshock A' });
+    expect(t.refusedMerges).toEqual([clash]);
+    expect(t.classes.map((c) => [c.name, c.rows.length])).toEqual([
+      ['Twinshock A', 1],
+      ['Twinshock B', 1],
+    ]);
+  });
+
+  it('refuses a merge that would join two classes through one already made', () => {
+    const rider = [entry('Avery Stone', 1, 1)];
+    const rounds = numbered([
+      round({ Masters: rider, 'Masters 40+': rider }),
+      round({ 'Masters 35+': rider }),
+    ]);
+    const map = { 'Masters 35+': 'Masters' };
+    expect(checkClassMerge(rounds, {}, 'Masters 40+', 'Masters 35+')).toBeNull();
+    expect(checkClassMerge(rounds, map, 'Masters 40+', 'Masters 35+')).toMatchObject({ round: 1 });
+  });
+
+  it('counts the best rounds after a merge', () => {
+    const rounds = numbered([
+      round({ Masters: [entry('Avery Stone', 1, 3), entry('Blake River', 2, 1)] }),
+      round({ 'Masters 35+': [entry('Avery Stone', 1, 1), entry('Blake River', 2, 2)] }),
+      round({ Masters: [entry('Avery Stone', 1, 1), entry('Blake River', 2, 3)] }),
+    ]);
+    const t = computeSeries(rounds, { ...rules, bestOf: 2 }, {}, { 'Masters 35+': 'Masters' });
+    expect(t.classes).toHaveLength(1);
+    expect(t.classes[0]!.rows.map((r) => [r.name, r.rounds, r.total, r.counted, r.place])).toEqual([
+      ['Avery Stone', [20, 25, 25], 70, 50, 1],
+      ['Blake River', [25, 22, 20], 67, 47, 2],
+    ]);
+  });
+
+  it('shows surnames as an initial in a merged class if any of its round classes was junior', () => {
+    const junior = (n: number) =>
+      entry('Ollie Brook', 5, n, {
+        riders: [{ name: 'Ollie Brook', given_name: 'Ollie', family_name: 'Brook' }],
+      });
+    const rounds = numbered([
+      round({ 'Junior Lites': [junior(1)] }),
+      round({ Juniors: [junior(2)] }),
+    ]);
+    const t = computeSeries(
+      rounds,
+      rules,
+      { juniorSurnameInitialClasses: ['Junior Lites'] },
+      { 'Junior Lites': 'Juniors' },
+    );
+    expect(lines(t)).toEqual([['Juniors', [['Ollie B.', [25, 22], 47, 1]]]]);
+  });
+
+  it('merges a class whose round also had the other set up but with no riders', () => {
+    const rounds = numbered([
+      round({ Masters: [entry('Avery Stone', 1, 1)] }),
+      round({ Masters: [], 'Masters 35+': [entry('Avery Stone', 1, 1)] }),
+    ]);
+    expect(checkClassMerge(rounds, {}, 'Masters 35+', 'Masters')).toBeNull();
+    const t = computeSeries(rounds, rules, {}, { 'Masters 35+': 'Masters' });
+    expect(lines(t)).toEqual([['Masters', [['Avery Stone', [25, 25], 50, 1]]]]);
+  });
+
+  it('never merges by itself, even names that look alike', () => {
+    const rounds = numbered([
+      round({ 'Veterans 55 Plus': [entry('Avery Stone', 1, 1)] }),
+      round({ 'Veterans 60+': [entry('Avery Stone', 1, 1)] }),
+    ]);
+    expect(computeSeries(rounds, rules).classes.map((c) => c.name)).toEqual([
+      'Veterans 55 Plus',
+      'Veterans 60+',
+    ]);
   });
 });

@@ -340,7 +340,8 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
   {
     code: 'TS-IMP-008',
     title: 'Some choices still need a decision',
-    meaning: "Some class names or double entries in the list haven't been decided yet.",
+    meaning:
+      "Someone in the list is entered in more than one class, and which class they ride hasn't been decided yet.",
     fix: 'Work through the items marked on the import screen, then choose **Import** again.',
     internal: ['APP_IMPORT_NOT_READY'],
   },

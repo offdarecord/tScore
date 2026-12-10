@@ -20,12 +20,14 @@ import {
   classesFromSetup,
   scoringFromSetup,
   validateEventSetup,
+  withNewClasses,
   type CardInput,
   type ClassInput,
   type EntryInput,
   type EntryStatus,
   type EventInput,
   type EventSetup,
+  type NewClass,
   type PenaltyInput,
   type CompetitionStatus,
   CLASS_NOTE_MAX,
@@ -758,16 +760,20 @@ export class EventStore {
   }
 
   /**
-   * Add riders from an entry list, and save the class names the desk matched as aliases, all
-   * in one transaction: every rider is added, or none is.
+   * Add riders from an entry list, with the classes it brings (#378) and the class names the
+   * desk matched as aliases, all in one transaction: every rider and class is added, or none.
    */
   importEntries(
     entries: readonly EntryInput[],
     aliases: readonly { readonly className: string; readonly alias: string }[] = [],
     source = 'entry list',
+    newClasses: readonly NewClass[] = [],
   ): void {
     this.#assertOpen();
-    let setup = this.#setup;
+    let setup = withNewClasses(this.#setup, newClasses);
+    const added = setup.classes
+      .filter((c) => !this.#setup.classes.some((x) => x.name === c.name))
+      .map((c) => c.name);
     if (aliases.length > 0) {
       setup = {
         ...setup,
@@ -779,20 +785,27 @@ export class EventStore {
           return add.length ? { ...c, aliases: [...(c.aliases ?? []), ...add] } : c;
         }),
       };
-      checkSetup(setup);
     }
-    for (const e of entries) this.#checkClasses(e.number, e.classes);
-    this.#tx(() => {
-      if (setup !== this.#setup) {
-        this.#db
-          .prepare('UPDATE event SET setup_json = ?, updated_at = ?')
-          .run(JSON.stringify(setup), stamp(this.#ctx));
-        this.#audit('setup.aliases', this.eventId, { added: aliases });
-      }
-      for (const e of entries) this.#insertEntry(e);
-      this.#audit('entry.import', this.eventId, { source, riders: entries.length });
-    });
-    this.#setup = setup;
+    if (setup !== this.#setup) checkSetup(setup);
+    const before = this.#setup;
+    this.#setup = setup; // so the riders' classes are checked against the new classes
+    try {
+      for (const e of entries) this.#checkClasses(e.number, e.classes);
+      this.#tx(() => {
+        if (setup !== before) {
+          this.#db
+            .prepare('UPDATE event SET setup_json = ?, updated_at = ?')
+            .run(JSON.stringify(setup), stamp(this.#ctx));
+          if (added.length > 0) this.#audit('setup.classes', this.eventId, { added });
+          if (aliases.length > 0) this.#audit('setup.aliases', this.eventId, { added: aliases });
+        }
+        for (const e of entries) this.#insertEntry(e);
+        this.#audit('entry.import', this.eventId, { source, riders: entries.length });
+      });
+    } catch (err) {
+      this.#setup = before;
+      throw err;
+    }
   }
 
   #insertEntry(entry: EntryInput): void {

@@ -16,12 +16,24 @@ import {
 import type { EntryList, SourceRow } from './extract.js';
 import { english, type Translate } from '../words.js';
 import { IMPORT_PRESETS, matcher, norm, type ImportMapping } from './presets.js';
+import { isNearMiss, tidyClassName } from './catalogue.js';
+import { withNewClasses } from './new-classes.js';
 
-/** What the desk decided where tScore couldn't. */
+/** The longest class name the event setup takes. */
+const CLASS_NAME_MAX = 60;
+
+/** What the desk changed. With no choices, every class name becomes a class. */
 export interface ImportChoices {
-  /** Entry-list class name → event class, or null to leave those riders out. */
+  /**
+   * Entry-list class name → the class to merge it into (one of the event's classes, or a class
+   * this import adds), or null to leave those riders out.
+   */
   readonly classes?: Readonly<Record<string, string | null>>;
-  /** Entry-list class names whose choice is not saved as an alias (saved by default). */
+  /** Entry-list class names kept as a class of their own, undoing a proposed merge. */
+  readonly own?: readonly string[];
+  /** Entry-list class name → the name of the class it becomes (when it's a class of its own). */
+  readonly renames?: Readonly<Record<string, string>>;
+  /** Entry-list class names whose merge is not saved as an alias (saved by default). */
   readonly dontKeep?: readonly string[];
   /** For a person entered in more than one class: the one class they ride, or two (second class). */
   readonly duplicates?: Readonly<Record<string, readonly string[]>>;
@@ -31,17 +43,33 @@ export type MatchedBy =
   | 'name' // the event's class name
   | 'event_alias' // an alias saved in this event's setup
   | 'preset' // the entry system's known class names
-  | 'tidy' // the name with "(…)" removed and "4+" read as "4 Plus"
-  | 'chosen' // the desk picked it
-  | 'left_out' // the desk chose to leave these riders out
-  | 'unknown';
+  | 'tidy' // a decorated form of the name, tidied by the class catalogue
+  | 'new' // a class of its own, added to the event
+  | 'near' // one or two letters from another class: merged, until the desk says otherwise
+  | 'chosen' // the desk merged it into another class
+  | 'left_out'; // the desk chose to leave these riders out
 
 export interface ClassMatch {
   /** The class name as the entry list has it. */
   readonly raw: string;
   readonly riders: number;
+  /** The class these riders go in (null when left out). */
   readonly className: string | null;
   readonly by: MatchedBy;
+  /** The class goes in the event with this import (it isn't in the event yet). */
+  readonly isNew: boolean;
+  /** The name it has as a class of its own: tidied, or as the desk renamed it. */
+  readonly ownName: string;
+  /** A class the desk is offered to merge it into (not done unless chosen). */
+  readonly suggestion?: string;
+}
+
+/** A class the import adds to the event. */
+export interface NewClassPlan {
+  readonly name: string;
+  readonly riders: number;
+  /** Entry-list names merged into it, or renamed to it, saved so the next import matches. */
+  readonly aliases: readonly string[];
 }
 
 /** Someone entered in two or more classes: one class, or a second-class entry? */
@@ -71,6 +99,8 @@ export interface ImportPlan {
   readonly notes: readonly string[];
   /** Aliases to save in the event setup: entry-list name → event class. */
   readonly newAliases: readonly { readonly className: string; readonly alias: string }[];
+  /** Classes to add to the event, saved with the riders. */
+  readonly newClasses: readonly NewClassPlan[];
   /** Nothing left for the desk to decide, and at least one rider to add. */
   readonly ready: boolean;
 }
@@ -119,26 +149,113 @@ export function planImport(
     else riders.push(row);
   }
 
-  // 2. Classes.
+  // 2. Classes. Each name is a class: an event class it matches, or a new one.
   const resolver = classResolver(setup, preset);
   const counts = new Map<string, number>();
   for (const r of riders) counts.set(r.class ?? '', (counts.get(r.class ?? '') ?? 0) + 1);
-  const classes: ClassMatch[] = [...counts].map(([raw, n]) => {
-    const choice = Object.entries(choices.classes ?? {}).find(([k]) => norm(k) === norm(raw));
-    if (choice) {
-      const [, picked] = choice;
-      if (picked === null) return { raw, riders: n, className: null, by: 'left_out' };
-      const name = resolver.exact(picked);
-      if (name) return { raw, riders: n, className: name, by: 'chosen' };
+  // Choices come from the window: anything that isn't a string is ignored.
+  const find = <T>(m: Readonly<Record<string, T>> | undefined, raw: string) =>
+    Object.entries(m ?? {}).find(([k]) => norm(k) === norm(raw));
+  const isIn = (list: readonly string[] | undefined, raw: string) =>
+    (Array.isArray(list) ? list : []).some((x) => typeof x === 'string' && norm(x) === norm(raw));
+  type Row = {
+    raw: string;
+    riders: number;
+    className: string | null;
+    by: MatchedBy;
+    ownName: string;
+  };
+  const rows: Row[] = [...counts].map(([raw, n]) => {
+    const rename: unknown = find(choices.renames, raw)?.[1];
+    const renamed = typeof rename === 'string' ? rename.replace(/\s+/g, ' ').trim() : undefined;
+    const ownName =
+      renamed && renamed.length <= CLASS_NAME_MAX
+        ? renamed
+        : tidyClassName(raw).slice(0, CLASS_NAME_MAX).trim();
+    const auto = renamed ? undefined : resolver.resolve(raw);
+    const named = resolver.exact(ownName);
+    if (auto) return { raw, riders: n, className: auto.name, by: auto.by, ownName };
+    if (named) return { raw, riders: n, className: named, by: 'chosen', ownName: named };
+    return { raw, riders: n, className: ownName, by: 'new', ownName };
+  });
+  // Classes this import would add, by name, before any merges.
+  const ownClasses = () =>
+    new Map(rows.filter((r) => r.by === 'new').map((r) => [norm(r.ownName), r.ownName]));
+  // The desk's merges and leave-outs.
+  const before = ownClasses();
+  for (const r of rows) {
+    const choice = find(choices.classes, r.raw);
+    if (!choice) continue;
+    const picked: unknown = choice[1];
+    if (picked === null) Object.assign(r, { className: null, by: 'left_out' });
+    else if (typeof picked === 'string') {
+      const target = resolver.exact(picked) ?? before.get(norm(picked));
+      if (target && norm(target) !== norm(r.className ?? '')) {
+        Object.assign(r, { className: target, by: 'chosen' });
+      }
     }
-    const auto = resolver.resolve(raw);
-    return { raw, riders: n, className: auto?.name ?? null, by: auto?.by ?? 'unknown' };
+  }
+  // A new class one or two letters from another class is merged into it, until undone.
+  const size = (name: string) =>
+    rows.filter((r) => norm(r.className ?? '') === norm(name)).reduce((a, r) => a + r.riders, 0);
+  for (const r of [...rows].sort((a, b) => a.riders - b.riders)) {
+    if (r.by !== 'new' || isIn(choices.own, r.raw)) continue;
+    const candidates = [
+      ...setup.classes.map((c) => c.name),
+      ...[...ownClasses().values()].filter(
+        (n) => norm(n) !== norm(r.ownName) && size(n) >= r.riders,
+      ),
+    ];
+    const near = candidates.find((n) => isNearMiss(r.ownName, n));
+    if (near) Object.assign(r, { className: near, by: 'near' });
+  }
+  // A merge into a class that is itself merged away keeps its own class instead.
+  const finalOwn = ownClasses();
+  const eventNames = new Set(setup.classes.map((c) => norm(c.name)));
+  for (const r of rows) {
+    const c = norm(r.className ?? '');
+    if ((r.by === 'chosen' || r.by === 'near') && !eventNames.has(c) && !finalOwn.has(c)) {
+      Object.assign(r, { className: r.ownName, by: 'new' });
+    }
+  }
+  const added = ownClasses();
+  // Merges offered, not made: the entry system's suggestion, or the name without "(…)".
+  const suggestFor = (r: Row): string | undefined => {
+    if (r.by !== 'new') return undefined;
+    const exists = (n: string) => resolver.exact(n) ?? added.get(norm(n));
+    const fromPreset = find(preset.class_suggestions, r.raw)?.[1].map(exists).find(Boolean);
+    const plain = exists(tidyClass(r.raw));
+    const s = fromPreset ?? (plain && norm(plain) !== norm(r.ownName) ? plain : undefined);
+    return s && norm(s) !== norm(r.ownName) ? s : undefined;
+  };
+  const classes: ClassMatch[] = rows.map((r) => {
+    const suggestion = suggestFor(r);
+    return {
+      raw: r.raw,
+      riders: r.riders,
+      className: r.className,
+      by: r.by,
+      isNew: r.className !== null && !eventNames.has(norm(r.className)),
+      ownName: r.ownName,
+      ...(suggestion && { suggestion }),
+    };
   });
   const classOf = new Map(classes.map((c) => [norm(c.raw), c]));
+  const keep = (c: ClassMatch) => !isIn(choices.dontKeep, c.raw);
   const newAliases = classes
-    .filter((c) => c.by === 'chosen' && c.className)
-    .filter((c) => !(choices.dontKeep ?? []).some((d) => norm(d) === norm(c.raw)))
+    .filter((c) => (c.by === 'chosen' || c.by === 'near') && c.className && keep(c))
     .map((c) => ({ className: c.className ?? '', alias: c.raw }));
+  const newClasses: NewClassPlan[] = [...added.values()].map((name) => {
+    const members = classes.filter((c) => c.className === name);
+    return {
+      name,
+      riders: members.reduce((a, c) => a + c.riders, 0),
+      // Renamed: the entry-list name wouldn't find the class next time without an alias.
+      aliases: members
+        .filter((c) => c.by === 'new' && norm(tidyClassName(c.raw)) !== norm(name))
+        .map((c) => c.raw),
+    };
+  });
 
   // 3. People: one per licence number (or name, without one), with their classes.
   const people = new Map<string, Person>();
@@ -218,8 +335,9 @@ export function planImport(
     }
   }
 
-  // 6. Numbers.
-  const order = new Map(classesFromSetup(setup).map((c) => [c.name, c.order]));
+  // 6. Numbers, in class order with the new classes in place.
+  const after = withNewClasses(setup, newClasses);
+  const order = new Map(classesFromSetup(after).map((c) => [c.name, c.order]));
   toAdd.sort(
     (a, b) =>
       (order.get(a.classes[0] ?? '') ?? 9000) - (order.get(b.classes[0] ?? '') ?? 9000) ||
@@ -272,7 +390,19 @@ export function planImport(
   });
   entries.sort((a, b) => a.number - b.number);
 
-  const unknown = classes.filter((c) => c.by === 'unknown');
+  if (existing.length > 0) {
+    for (const c of newClasses) {
+      notes.push(
+        t(
+          'core.importAddedClass',
+          c.riders === 1
+            ? 'Added class {{name}}, 1 rider.'
+            : 'Added class {{name}}, {{count}} riders.',
+          { name: c.name, count: c.riders },
+        ),
+      );
+    }
+  }
   const undecided = duplicates.filter((d) => d.chosen === null);
   return {
     source: list.source,
@@ -290,7 +420,8 @@ export function planImport(
     numbering,
     notes,
     newAliases,
-    ready: unknown.length === 0 && undecided.length === 0 && entries.length > 0,
+    newClasses,
+    ready: undecided.length === 0 && entries.length > 0,
   };
 }
 
@@ -315,14 +446,17 @@ function classResolver(setup: EventSetup, preset: ImportMapping) {
         ?.map(exact)
         .find((x) => x !== undefined);
       if (fromPreset) return { name: fromPreset, by: 'preset' };
-      const tidy = byName.get(norm(tidyClass(raw)));
+      const tidy = byName.get(norm(tidyClassName(raw)));
       if (tidy) return { name: tidy, by: 'tidy' };
       return undefined;
     },
   };
 }
 
-/** "Trial 4+ (C+ Grade)" → "Trial 4 Plus". */
+/**
+ * "Trial 4+ (C+ Grade)" → "Trial 4 Plus": the name with every "(…)" taken out. Only used to
+ * offer a merge: "Veterans (55 Plus)" is a class of its own, not Veterans.
+ */
 export function tidyClass(raw: string): string {
   return withoutBracketed(raw)
     .replace(/\b(\d)\s*\+/g, '$1 Plus')

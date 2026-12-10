@@ -155,3 +155,65 @@ export function classDefaults(
 export function commonClasses(catalogue: ClassCatalogue = CLASS_CATALOGUE): CatalogueClass[] {
   return catalogue.classes.filter((c) => c.common).sort((a, b) => a.order - b.order);
 }
+
+/** The catalogue class a name is (by any of its names), if any. */
+export function catalogueClassOf(
+  name: string,
+  catalogue: ClassCatalogue = CLASS_CATALOGUE,
+): CatalogueClass | undefined {
+  return indexOf(catalogue).byAnyName.get(key(name));
+}
+
+/**
+ * True when `a` looks like a slip for `b`: one or two letters different ("Twinshok",
+ * "Masterss"). Never for names that are different classes: different numbers ("Trial 4",
+ * "Trial 5", "Veterans 55 Plus", "Veterans 60 Plus"), a different grade letter ("Twinshock
+ * A", "Twinshock B", "B Grade", "C Grade"), or two different catalogue classes.
+ */
+export function isNearMiss(
+  a: string,
+  b: string,
+  catalogue: ClassCatalogue = CLASS_CATALOGUE,
+): boolean {
+  const x = key(a);
+  const y = key(b);
+  if (x === y) return false;
+  const shorter = Math.min(x.length, y.length);
+  const allowed = shorter >= 8 ? 2 : shorter >= 4 ? 1 : 0;
+  if (allowed === 0 || Math.abs(x.length - y.length) > allowed) return false;
+  if ((x.match(/\d+/g) ?? []).join(' ') !== (y.match(/\d+/g) ?? []).join(' ')) return false;
+  const words = (s: string) => s.split(/[^\p{L}\p{N}+]+/u).filter(Boolean);
+  const wx = words(x);
+  const wy = words(y);
+  if (
+    wx.length === wy.length &&
+    wx.some((w, i) => w !== wy[i] && (w.length < 2 || (wy[i] ?? '').length < 2))
+  ) {
+    return false;
+  }
+  const cx = catalogueClassOf(a, catalogue);
+  const cy = catalogueClassOf(b, catalogue);
+  if (cx && cy && cx !== cy) return false;
+  return editDistance(x, y, allowed) <= allowed;
+}
+
+/** Levenshtein distance, giving up (returning max + 1) once it's over `max`. */
+function editDistance(a: string, b: string, max: number): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      const v = Math.min(
+        (prev[j] ?? 0) + 1,
+        (row[j - 1] ?? 0) + 1,
+        (prev[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+      row.push(v);
+      best = Math.min(best, v);
+    }
+    if (best > max) return max + 1;
+    prev = row;
+  }
+  return prev[b.length] ?? max + 1;
+}

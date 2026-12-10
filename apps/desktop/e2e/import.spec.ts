@@ -78,10 +78,12 @@ test('a Ridernet export is checked, matched and imported, without personal detai
   await expect(fromFile).toContainText('1 minders skipped');
   await expect(fromFile).toContainText('1 crew skipped');
 
-  // Twinshock isn't one of this event's classes; Casey is entered twice.
+  // Twinshock isn't one of this event's classes, so it becomes one; Casey is entered twice.
+  const classes = window.getByRole('table', { name: 'Classes' });
+  await expect(classes.getByRole('row', { name: /^Twinshock 1/ })).toContainText('New');
+  await expect(classes.getByRole('row', { name: /^Trial 4 3/ })).toContainText('Already in this event');
   const importButton = window.getByRole('button', { name: /^Import \d+ riders?$/ });
   await expect(importButton).toBeDisabled();
-  await window.getByLabel('Event class for Twinshock').selectOption('Trial 4');
   await window.getByRole('radio', { name: 'Only Trial 4', exact: true }).check();
 
   const preview = window.getByRole('table', { name: 'New riders' });
@@ -101,8 +103,11 @@ test('a Ridernet export is checked, matched and imported, without personal detai
   await expect(list.getByRole('row', { name: /Blake River/ })).toContainText('GasGas TXT 125');
   await expect(list).not.toContainText('VIN0000000001');
 
-  // The class match was saved as an alias in the event's setup.
+  await expect(list.getByRole('row', { name: /Harper Vale/ })).toContainText('Twinshock');
+
+  // The new class is in the event's setup, saved with the riders.
   await window.getByRole('navigation', { name: 'Event' }).getByRole('button', { name: 'Event setup' }).click();
+  await expect(window.getByRole('textbox', { name: 'Name of Twinshock' })).toHaveValue('Twinshock');
   await window.getByRole('navigation', { name: 'Event' }).getByRole('button', { name: /Riders/ }).click();
 
   // Importing the same file again adds no one.
@@ -114,10 +119,64 @@ test('a Ridernet export is checked, matched and imported, without personal detai
   await expect(window.getByRole('button', { name: 'Import', exact: true })).toBeDisabled();
 }); // prettier-ignore
 
+test('the entry list adds its classes, and the desk merges, undoes and renames them', async () => {
+  await newEventAtRiders();
+  const rows = [
+    ['First_Name', 'Last_Name', 'RidernetID', 'Event_Role', 'Event_Class_Name', 'Class_Reg_Status'],
+    ['Avery', 'Stone', '900011', 'Rider', 'Twinshock', 'Active'],
+    ['Blake', 'River', '900012', 'Rider', 'Twinshock', 'Active'],
+    ['Casey', 'Hill', '900013', 'Rider', 'Twinshok', 'Active'],
+    ['Drew', 'Field', '900014', 'Rider', 'Mini Trial Small Wheel (Non-Comp)', 'Active'],
+    ['Emery', 'Lake', '900015', 'Rider', 'Sportsman Twins', 'Active'],
+    ['Finley', 'Glen', '900016', 'Rider', 'Sportsman Twins', 'Active'],
+  ];
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), 'Sheet1');
+  const path = join(run.userData, 'eventRiders-2-2027-01-03.xls');
+  writeFileSync(path, XLSX.write(book, { type: 'buffer', bookType: 'biff8' }) as Buffer);
+  await pick(path);
+  await window.getByRole('button', { name: 'Import from entry list…' }).click();
+  await expect(window.getByRole('heading', { name: 'Import riders' })).toBeVisible();
+
+  // A near-typo is merged, shown so the desk can undo it.
+  const classes = window.getByRole('table', { name: 'Classes' });
+  const twinshok = window.getByLabel('Merge Twinshok into');
+  await expect(twinshok).toHaveValue('Twinshock');
+  await expect(classes).toContainText('Looks like Twinshock, so merged into it.');
+  await twinshok.selectOption('Its own class');
+  await expect(window.getByLabel('Name for Twinshok')).toHaveValue('Twinshok');
+  await expect(classes).toContainText('Only 1 rider: merge into another class?');
+  await twinshok.selectOption('Twinshock');
+
+  // Ridernet's small-wheel class is its own class, with a merge into Juniors offered.
+  await expect(window.getByLabel('Name for Mini Trial Small Wheel (Non-Comp)')).toBeVisible();
+  await window.getByRole('button', { name: 'Merge into Juniors' }).click();
+  await expect(window.getByLabel('Merge Mini Trial Small Wheel (Non-Comp) into')).toHaveValue('Juniors');
+
+  // A new class can be renamed before it's added.
+  const name = window.getByLabel('Name for Sportsman Twins');
+  await name.fill('Twinshock Sportsman');
+  await name.press('Enter');
+
+  const importButton = window.getByRole('button', { name: 'Import 6 riders' });
+  await expect(importButton).toBeEnabled();
+  await importButton.click();
+  await expect(window.getByRole('status')).toHaveText('6 riders imported.');
+  const list = window.getByRole('region', { name: 'Rider list' });
+  await expect(list.getByRole('row', { name: /Casey Hill/ })).toContainText('Twinshock');
+  await expect(list.getByRole('row', { name: /Drew Field/ })).toContainText('Juniors');
+  await expect(list.getByRole('row', { name: /Emery Lake/ })).toContainText('Twinshock Sportsman');
+
+  // The merges and the rename were saved: the same file again matches with nothing new.
+  await pick(path);
+  await window.getByRole('button', { name: 'Import from entry list…' }).click();
+  await expect(window.getByText('No new riders to add.')).toBeVisible();
+  await expect(window.getByRole('table', { name: 'Classes' })).not.toContainText('New');
+}); // prettier-ignore
+
 test('the desk can change a rider’s competition status and class, and it is kept', async () => {
   await newEventAtRiders();
   await importRidernet();
-  await window.getByLabel('Event class for Twinshock').selectOption('Trial 4');
   await window.getByRole('radio', { name: 'Only Trial 4', exact: true }).check();
   await window.getByRole('button', { name: 'Import 5 riders' }).click();
 
@@ -141,7 +200,6 @@ test('the desk can change a rider’s competition status and class, and it is ke
 test('the desk corrects a rider’s name, club and machine, and it is kept', async () => {
   await newEventAtRiders();
   await importRidernet();
-  await window.getByLabel('Event class for Twinshock').selectOption('Trial 4');
   await window.getByRole('radio', { name: 'Only Trial 4', exact: true }).check();
   await window.getByRole('button', { name: 'Import 5 riders' }).click();
 
@@ -224,7 +282,6 @@ test('the import and riders screens meet WCAG 2.2 AA (automated check)', async (
     ).toEqual([]);
   };
   await check();
-  await window.getByLabel('Event class for Twinshock').selectOption('Trial 4');
   await window.getByRole('radio', { name: 'Only Trial 4', exact: true }).check();
   await window.getByRole('button', { name: 'Import 5 riders' }).click();
   await expect(window.getByRole('status')).toBeVisible();

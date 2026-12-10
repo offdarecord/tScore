@@ -1,4 +1,4 @@
-<!-- translated-from: c9c69706 -->
+<!-- translated-from: a2409bfb -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -14,7 +14,9 @@ sombre : sur une surface claire, colorée ou à motifs, le poste dit **Posez le 
 noir**. Quand seule une partie de l'image est hors du tapis (une image 4:3 peut montrer la table
 sous un petit tapis), il indique plutôt de quel côté, par exemple **Sur l'image, en bas n'est pas
 sur le tapis**, et seulement quand aucun carton n'est en cours de lecture : utilisez un tapis plus
-grand, ou déplacez la caméra pour que le tapis remplisse l'image.
+grand, ou déplacez la caméra pour que le tapis remplisse l'image. Le tapis est jugé par rapport
+au blanc du carton lui-même : une caméra qui éclaircit l'image d'elle-même et montre le tapis gris
+convient donc ; une table claire ne convient toujours pas.
 
 Éclairez le tapis de façon égale : la lampe de la caméra elle-même, ou une lampe basse sur un
 côté, pas une seule lumière juste au-dessus, qui met l'ombre de la tête de la caméra sur les

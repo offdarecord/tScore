@@ -126,7 +126,15 @@ export {
 } from './lighting.js';
 export { evenLight, paperLight, relativeToPaper, type PaperLight } from './light.js';
 export { type FrameMeasures } from './measure.js';
-export { emptyMat, matAround, offMatSides, type MatCheck, type ViewSide } from './mat.js';
+export {
+  emptyMat,
+  matAround,
+  MatWatch,
+  offMatSides,
+  type MatCheck,
+  type MatOptions,
+  type ViewSide,
+} from './mat.js';
 export { lookOnMat, type CardShape, type MatView } from './presence.js';
 export {
   digitTemplates,

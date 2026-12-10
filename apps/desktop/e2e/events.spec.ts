@@ -76,7 +76,7 @@ test('changes to the setup are kept, and the event is in the recent list after a
   await window.getByLabel('Laps for Juniors').fill('3');
   await window.getByLabel('Club', { exact: true }).fill('Example Motorcycle Club');
   await window.getByRole('button', { name: 'Add class' }).click();
-  await window.getByLabel('Name of class 10').fill('Masters');
+  await window.getByLabel('Name of class 12').fill('Club Championship');
   await save.click();
   await expect(window.getByRole('status')).toHaveText('Saved');
 
@@ -88,7 +88,7 @@ test('changes to the setup are kept, and the event is in the recent list after a
   await window.getByRole('button', { name: 'Open Example Club Trial' }).click();
   await expect(window.getByLabel('Laps for Juniors')).toHaveValue('3');
   await expect(window.getByLabel('Club', { exact: true })).toHaveValue('Example Motorcycle Club');
-  await expect(window.getByLabel('Name of Masters')).toBeVisible();
+  await expect(window.getByLabel('Name of Club Championship')).toBeVisible();
 });
 
 test('a two-day event asks for each day, with the second day following the first', async () => {

@@ -18,7 +18,7 @@ Contiene:
 ## Los pasos <a id="the-steps"></a>
 
 1. **Crea la prueba:** **Nueva prueba**, con el nombre `TEST TRIAL Practice Event` y el código
-   `TEST`. Pon **Trial 2**, **Trial 3** y **Trial 4** a 6 zonas por vuelta y 2 vueltas.
+   `TEST`. Elige **Añadir las categorías habituales** y pon **Trial 2**, **Trial 3** y **Trial 4** a 6 zonas por vuelta y 2 vueltas.
 2. **Importa** `entry-list.xlsx` en **Pilotos**.
 3. **Imprime las etiquetas** en **Etiquetas de tarjeta** (Avery L7651, o papel normal para una
    prueba).

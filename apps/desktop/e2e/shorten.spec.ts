@@ -41,6 +41,7 @@ async function stubDialog(which: 'showOpenDialog' | 'showSaveDialog', path: stri
 /** Two Trial 3 riders at 10 sections × 4 laps: rider 1 has all 4 laps in, rider 2 laps 1–3. */
 async function eventWithCards() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();

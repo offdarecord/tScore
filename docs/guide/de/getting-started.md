@@ -147,7 +147,8 @@ Version.
    [Nennliste importieren](../before-the-event.md#import-the-entry-list)). Legen Sie dann unter
    **Einrichtung** Sektionen und Runden jeder Klasse fest.
 
-   Ohne Nennliste legen Sie Klassen und Runden fest, wählen **Veranstaltung anlegen** und tragen
+   Ohne Nennliste wählen Sie **Übliche Klassen hinzufügen** (oder fügen Klassen einzeln hinzu),
+   legen die Runden fest, wählen **Veranstaltung anlegen** und tragen
    die Fahrer unter **Fahrer** ein.
 
 3. Drucken Sie die Kartenetiketten (siehe

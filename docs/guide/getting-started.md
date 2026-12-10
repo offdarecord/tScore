@@ -129,7 +129,8 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
    come from it (see [Import the entry list](before-the-event.md#import-the-entry-list)). Then
    set each class's sections and laps on **Event setup**.
 
-   With no entry list, set the classes and laps, choose **Create event**, and add riders on
+   With no entry list, choose **Add the usual classes** (or add classes one at a time), set
+   the laps, choose **Create event**, and add riders on
    **Riders**.
 
 3. Print the card labels (see [Card labels](before-the-event.md#card-labels)).

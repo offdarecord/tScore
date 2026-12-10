@@ -1,0 +1,182 @@
+{
+  "schema": "tscore.classes/1",
+  "region": "AU",
+  "source": "Class names in 23 published results on trials.au, 2015–2026 (VIC 11, NSW 4, QLD 3, ACT 2, national titles 3), issue #377. Order starts from the Victorian list in docs/regions/README.md (D1).",
+  "classes": [
+    {
+      "name": "Trial 1",
+      "order": 10,
+      "common": true,
+      "also_called": [
+        "T1",
+        "Trial 1 (Expert)",
+        "T1 (Expert)",
+        "Trial 1 (A+ Grade)",
+        "T1 (A+ Grade)",
+        "Trial 1 (Open Solo)",
+        "Trial 1 (Red Line)",
+        "T1 (Red Line)"
+      ],
+      "regional_names": ["Expert", "A+ Grade", "Open Solo", "Red Line"]
+    },
+    {
+      "name": "Trial 2",
+      "order": 20,
+      "common": true,
+      "also_called": ["T2", "Trial 2 (A Grade)", "T2 (A Grade)"],
+      "regional_names": ["A Grade"]
+    },
+    {
+      "name": "Trial 3",
+      "order": 30,
+      "common": true,
+      "also_called": [
+        "T3",
+        "Trial 3 (B Grade)",
+        "T3 (B Grade)",
+        "Trial 3 (Yellow Line)",
+        "T3 (Yellow Line)"
+      ],
+      "regional_names": ["B Grade", "Yellow Line"]
+    },
+    {
+      "name": "Trial 4 Plus",
+      "order": 40,
+      "common": true,
+      "also_called": [
+        "T4+",
+        "T4 Plus",
+        "Trial 4+",
+        "T4+ (C+ Grade)",
+        "Trial 4+ (C+ Grade)",
+        "Trial 4 Plus (C+ Grade)"
+      ],
+      "regional_names": ["C+ Grade"]
+    },
+    {
+      "name": "Trial 4",
+      "order": 50,
+      "common": true,
+      "also_called": [
+        "T4",
+        "Trial 4 (C Grade)",
+        "T4 (C Grade)",
+        "Trial 4 (Blue Line)",
+        "T4 (Blue Line)"
+      ],
+      "regional_names": ["C Grade", "Blue Line"]
+    },
+    {
+      "name": "Trial 5",
+      "order": 60,
+      "common": true,
+      "also_called": [
+        "T5",
+        "Trial 5 (Clubman)",
+        "Trial 5 (Clubperson)",
+        "T5 (Clubman)",
+        "T5 (Clubperson)"
+      ],
+      "regional_names": ["Clubman", "Clubperson"]
+    },
+    {
+      "name": "Masters",
+      "order": 70,
+      "common": true
+    },
+    {
+      "name": "Youth",
+      "order": 80,
+      "junior": true
+    },
+    {
+      "name": "Veterans",
+      "order": 90,
+      "common": true,
+      "also_called": ["Veteran", "Vets"]
+    },
+    {
+      "name": "Trial 6",
+      "order": 100,
+      "also_called": ["T6"]
+    },
+    {
+      "name": "Women",
+      "order": 110
+    },
+    {
+      "name": "Trial 5 Women",
+      "order": 112,
+      "also_called": ["T5 Women"]
+    },
+    {
+      "name": "Masters Women 35 Plus",
+      "order": 114,
+      "also_called": ["Masters Women 35+"]
+    },
+    {
+      "name": "Junior Women",
+      "order": 120,
+      "junior": true
+    },
+    {
+      "name": "Twinshock",
+      "order": 130,
+      "also_called": ["Twin Shock", "Twin-Shock"]
+    },
+    {
+      "name": "Air Cooled Mono",
+      "order": 135,
+      "also_called": ["Air-Cooled Mono"]
+    },
+    {
+      "name": "Classic",
+      "order": 140,
+      "common": true
+    },
+    {
+      "name": "Post Classic",
+      "order": 145,
+      "also_called": ["Post-Classic"]
+    },
+    {
+      "name": "Juniors",
+      "order": 150,
+      "common": true,
+      "junior": true,
+      "also_called": ["Junior"],
+      "regional_names": ["Open Junior", "Junior Clubman", "Junior 13-U16"]
+    },
+    {
+      "name": "Sub Junior",
+      "order": 160,
+      "common": true,
+      "junior": true,
+      "also_called": ["Sub-Junior", "Sub Juniors", "Sub-Juniors"],
+      "regional_names": ["Intro Junior", "Junior 7-U13"]
+    },
+    {
+      "name": "Mini",
+      "order": 165,
+      "junior": true,
+      "regional_names": ["Mini Trial", "Mini Bike"]
+    },
+    {
+      "name": "Beginners",
+      "order": 170,
+      "also_called": ["Beginner"]
+    },
+    {
+      "name": "Sidecar",
+      "order": 180,
+      "sidecar": true,
+      "also_called": ["Sidecars"]
+    },
+    {
+      "name": "Minder",
+      "order": 990,
+      "scored": false,
+      "also_called": ["Minders"]
+    }
+  ]
+}

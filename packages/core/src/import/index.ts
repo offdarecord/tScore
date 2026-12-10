@@ -18,3 +18,16 @@ export {
   type MatchedBy,
 } from './plan.js';
 export { IMPORT_PRESETS, detectPreset, type ImportMapping } from './presets.js';
+export {
+  CLASS_CATALOGUE,
+  UNKNOWN_CLASS_ORDER,
+  checkCatalogue,
+  classDefaults,
+  classOrder,
+  commonClasses,
+  compareClassNames,
+  tidyClassName,
+  type CatalogueClass,
+  type ClassCatalogue,
+  type ClassDefaults,
+} from './catalogue.js';

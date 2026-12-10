@@ -6,7 +6,7 @@ validated against its JSON Schema in `schemas/` in CI.
 
 | Folder             | Contents                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------- |
-| `class-lists/`     | Classes and their default numbering order                                             |
+| `classes/`         | The classes clubs run: names, the forms they take in entry lists, results order       |
 | `rulesets/`        | Score values, tie-break order, missed-section and DNF rules, competition status rules |
 | `import-mappings/` | Column and class mappings for entry-system exports                                    |
 | `label-templates/` | Label stock geometry (e.g. Avery L7651) and content layout                            |

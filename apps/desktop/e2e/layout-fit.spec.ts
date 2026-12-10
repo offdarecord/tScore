@@ -45,6 +45,8 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await window.keyboard.press('Escape');
 
     await button('home.newEvent').click();
+    await report.check('New event, no classes yet');
+    await button('setup.addUsual').click();
     await window.getByLabel(w('setup.name')).fill('Example Club Trial');
     await window.getByLabel(new RegExp(`^${escape(w('setup.date'))}`)).fill('2027-02-06');
     await window.getByLabel(new RegExp(`^${escape(w('setup.lap1'))}`)).fill('00:00');

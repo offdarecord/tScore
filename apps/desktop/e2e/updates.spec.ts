@@ -80,6 +80,7 @@ test('with an event open, Restart and update waits until the event is closed (#2
   await launch('update');
   await expect(window.getByRole('button', { name: 'Restart and update' })).toBeVisible();
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
@@ -122,6 +123,7 @@ test('Check for updates says when there is no internet', async () => {
 test('never checks while an event is open', async () => {
   await launch('latest');
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();

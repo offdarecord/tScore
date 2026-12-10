@@ -3,7 +3,7 @@ import type { EventSetup } from '../generated/event-setup.js';
 import { validateEventSetup } from '../setup-validation.js';
 import { newEventSetup } from '../setup-defaults.js';
 import { readEntryList, type SourceTable } from './extract.js';
-import { withNewClasses } from './new-classes.js';
+import { withNewClasses, withUsualClasses } from './new-classes.js';
 import { planImport } from './plan.js';
 
 // The entry list makes the event's classes (#378). Invented riders; class names as clubs
@@ -38,7 +38,7 @@ function riderList(classes: Readonly<Record<string, number>>) {
 
 /** An event with these classes, 12 sections × 3 laps each. */
 function event(...names: string[]): EventSetup {
-  const s = newEventSetup('2027-03-06');
+  const s = withUsualClasses(newEventSetup('2027-03-06'));
   return {
     ...s,
     event: { name: 'Example Trial', code: 'ET' },

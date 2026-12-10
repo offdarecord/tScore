@@ -19,6 +19,7 @@ test.afterEach(async () => {
 /** Fill in the new-event form's required fields. */
 async function fillNewEvent(page: Page, name = 'Example Club Trial', date = '2027-02-06') {
   await page.getByRole('button', { name: 'New event' }).click();
+  await page.getByRole('button', { name: 'Add the usual classes' }).click();
   await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
   await page.getByLabel('Event name').fill(name);
   await page.getByLabel(/^Date\b/).fill(date);
@@ -43,6 +44,7 @@ test('a new event is set up, saved in its own folder, and opened', async () => {
 
 test('says what to fix, in plain words, and saves nothing until it is fixed', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Date\b/).fill('');
   await window.getByLabel('Sections per lap for Trial 1').fill('17');
   // Card limits show as soon as they're typed.
@@ -74,7 +76,7 @@ test('changes to the setup are kept, and the event is in the recent list after a
   await window.getByLabel('Laps for Juniors').fill('3');
   await window.getByLabel('Club', { exact: true }).fill('Example Motorcycle Club');
   await window.getByRole('button', { name: 'Add class' }).click();
-  await window.getByLabel('Name of class 10').fill('Masters');
+  await window.getByLabel('Name of class 13').fill('Club Championship');
   await save.click();
   await expect(window.getByRole('status')).toHaveText('Saved');
 
@@ -86,7 +88,7 @@ test('changes to the setup are kept, and the event is in the recent list after a
   await window.getByRole('button', { name: 'Open Example Club Trial' }).click();
   await expect(window.getByLabel('Laps for Juniors')).toHaveValue('3');
   await expect(window.getByLabel('Club', { exact: true })).toHaveValue('Example Motorcycle Club');
-  await expect(window.getByLabel('Name of Masters')).toBeVisible();
+  await expect(window.getByLabel('Name of Club Championship')).toBeVisible();
 });
 
 test('a two-day event asks for each day, with the second day following the first', async () => {
@@ -148,4 +150,59 @@ test('the event setup screen meets WCAG 2.2 AA (automated accessibility check)',
   expect(
     results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length} element(s))`),
   ).toEqual([]);
+});
+
+test('a new event starts with no classes; the usual ones and single ones are added (#380)', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  const classes = window.getByRole('region', { name: 'Classes' });
+  await expect(classes.getByText('No classes yet.', { exact: false })).toBeVisible();
+  await expect(classes.getByRole('table')).toBeHidden();
+  const axe = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  // No classes: nothing is saved, and the desk is told why.
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('alert')).toContainText('Add at least one class.');
+
+  // One at a time from the list, in results order.
+  const pick = window.getByLabel('Add a class from the list');
+  await pick.selectOption('Minder');
+  await pick.selectOption('Trial 3');
+  const names = classes.getByRole('textbox', { name: /^Name of (?!section)/ });
+  await expect(names).toHaveCount(2);
+  expect(await names.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toEqual([
+    'Trial 3',
+    'Minder',
+  ]);
+  await expect(pick.locator('option', { hasText: 'Trial 3' })).toHaveCount(0);
+
+  // Then the usual ones, around what's there.
+  await classes.getByRole('button', { name: 'Add the usual classes' }).click();
+  expect(await names.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toEqual([
+    'Trial 1',
+    'Trial 2',
+    'Trial 3',
+    'Trial 4 Plus',
+    'Trial 4',
+    'Trial 5',
+    'Masters',
+    'Veterans',
+    'Twinshock',
+    'Classic',
+    'Juniors',
+    'Sub Junior',
+    'Minder',
+  ]);
+  await expect(classes.getByRole('button', { name: 'Add the usual classes' })).toBeHidden();
+  await expect(window.getByLabel('Laps for Minder')).toHaveValue('0');
+  await expect(window.getByLabel('Sub Junior is a junior class')).toBeChecked();
+
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  await expect(window.getByLabel('Name of Minder')).toBeVisible();
 });

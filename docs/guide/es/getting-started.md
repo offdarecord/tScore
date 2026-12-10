@@ -143,7 +143,8 @@ versión.
    [Importar la lista de inscritos](../before-the-event.md#import-the-entry-list)). Después
    define las zonas y vueltas de cada categoría en **Configuración**.
 
-   Sin lista de inscritos, define las categorías y vueltas, elige **Crear la prueba** y añade
+   Sin lista de inscritos, elige **Añadir las categorías habituales** (o añádelas una a una),
+   define las vueltas, elige **Crear la prueba** y añade
    los pilotos en **Pilotos**.
 
 3. Imprime las etiquetas de tarjeta (consulta

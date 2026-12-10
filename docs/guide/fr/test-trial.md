@@ -18,7 +18,7 @@ contient :
 ## Les étapes <a id="the-steps"></a>
 
 1. **Créez l'épreuve :** **Nouvelle épreuve**, nommée `TEST TRIAL Practice Event` avec le code
-   `TEST`. Réglez **Trial 2**, **Trial 3** et **Trial 4** sur 6 zones par tour et 2 tours.
+   `TEST`. Choisissez **Ajouter les catégories habituelles**, puis réglez **Trial 2**, **Trial 3** et **Trial 4** sur 6 zones par tour et 2 tours.
 2. **Importez** `entry-list.xlsx` dans **Pilotes**.
 3. **Imprimez les étiquettes** dans **Étiquettes de carton** (Avery L7651, ou papier ordinaire
    pour un essai).

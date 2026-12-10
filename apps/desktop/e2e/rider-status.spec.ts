@@ -41,6 +41,7 @@ async function accessible(name: string) {
 
 async function eventWithRiders() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill(today());
   await window.getByLabel('Lap 1 starts').fill('00:00');

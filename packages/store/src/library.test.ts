@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { newEventSetup } from '@tscore/core';
+import { newEventSetup, withUsualClasses } from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SetupError, type StoreError } from './errors.js';
 import { EVENT_FILE } from './event-store.js';
@@ -25,7 +25,7 @@ function library(root = mkdtempSync(join(tmpdir(), 'tscore-lib-'))) {
 }
 
 const setup = (code: string, date = '2027-02-06') => ({
-  ...newEventSetup(date),
+  ...withUsualClasses(newEventSetup(date)),
   event: { name: `Club Trial ${code}`, code },
 });
 
@@ -84,7 +84,10 @@ describe('the event library', () => {
   it('refuses an invalid setup with every problem listed, and makes no folder', () => {
     const { lib } = library();
     try {
-      lib.create({ ...newEventSetup('2027-02-06'), event: { name: '', code: '' } });
+      lib.create({
+        ...withUsualClasses(newEventSetup('2027-02-06')),
+        event: { name: '', code: '' },
+      });
       expect.unreachable();
     } catch (err) {
       expect(err).toBeInstanceOf(SetupError);

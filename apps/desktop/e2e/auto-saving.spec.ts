@@ -44,6 +44,7 @@ async function accessible(name: string) {
 /** A new event (with `tas` ticked: TAS 15 sections only) and rider 7, at the Scan desk. */
 async function deskWithOneRider(tas = false) {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('6');

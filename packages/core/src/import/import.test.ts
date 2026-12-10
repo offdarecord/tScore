@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EventSetup } from '../generated/event-setup.js';
 import { newEventSetup } from '../setup-defaults.js';
+import { withUsualClasses } from './new-classes.js';
 import { readEntryList, ImportError, type SourceTable } from './extract.js';
 import { machineOf, planImport, tidyClass, tidyName } from './plan.js';
 import { IMPORT_PRESETS, checkPreset, detectPreset } from './presets.js';
@@ -63,7 +64,7 @@ const ridernet = table(RIDERNET_HEADERS, [
 
 /** A Victorian-style setup with Juniors, plus Twinshock. */
 function setup(extra: Partial<EventSetup> = {}): EventSetup {
-  const s = newEventSetup('2027-02-06');
+  const s = withUsualClasses(newEventSetup('2027-02-06'));
   const base = s.classes.find((c) => c.name === 'Trial 4');
   return {
     ...s,

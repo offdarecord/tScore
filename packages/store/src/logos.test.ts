@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { newEventSetup } from '@tscore/core';
+import { newEventSetup, withUsualClasses } from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { EVENT_FILE, EventStore, LOGO_MAX_SPONSORS } from './event-store.js';
 
@@ -18,7 +18,10 @@ function store() {
   const folder = join(mkdtempSync(join(tmpdir(), 'tscore-logo-')), 'event');
   const s = EventStore.create(
     folder,
-    { ...newEventSetup('2027-02-06'), event: { name: 'Club Trial', code: 'LG1' } },
+    {
+      ...withUsualClasses(newEventSetup('2027-02-06')),
+      event: { name: 'Club Trial', code: 'LG1' },
+    },
     {
       stationId: 'test',
       appVersion: '0.0.0-test',

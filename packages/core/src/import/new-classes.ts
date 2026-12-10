@@ -5,7 +5,7 @@
  */
 import type { Class, ClassDay, EventSetup } from '../generated/event-setup.js';
 import { STARTER_LAPS, STARTER_SECTIONS } from '../setup-defaults.js';
-import { classDefaults, compareClassNames } from './catalogue.js';
+import { classDefaults, commonClasses, compareClassNames } from './catalogue.js';
 
 /** A class to add, as the import plan gives it. */
 export interface NewClass {
@@ -91,4 +91,15 @@ export function withNewClasses(setup: EventSetup, added: readonly NewClass[]): E
       order: ok ? (orders[i] ?? (i + 1) * 10) : (i + 1) * 10,
     })),
   };
+}
+
+/**
+ * The setup with the catalogue's usual classes added (#380): the ones most events run, so a club
+ * entering classes by hand starts from them rather than a blank list.
+ */
+export function withUsualClasses(setup: EventSetup): EventSetup {
+  return withNewClasses(
+    setup,
+    commonClasses().map((c) => ({ name: c.name })),
+  );
 }

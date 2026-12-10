@@ -18,7 +18,7 @@ export {
   type MatchedBy,
   type NewClassPlan,
 } from './plan.js';
-export { withNewClasses, type NewClass } from './new-classes.js';
+export { withNewClasses, withUsualClasses, type NewClass } from './new-classes.js';
 export { IMPORT_PRESETS, detectPreset, type ImportMapping } from './presets.js';
 export {
   CLASS_CATALOGUE,

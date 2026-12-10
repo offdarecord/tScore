@@ -15,8 +15,11 @@ A new event starts one of two ways:
   classes and riders in it (see [Import the entry list](#import-the-entry-list)); choose
   **Import** and the event is made with exactly those classes, in results order. You come
   back here to set each class's **Sections per lap** and **Laps**.
-- **Add riders by hand**, for an event with no entry system: set the **Classes** below and
+- **Add riders by hand**, for an event with no entry system: add the **Classes** below and
   choose **Create event**. Riders are added on [Riders](#riders).
+
+Either way, the event has only the classes someone rides or adds: no unused classes in the
+results or on the labels.
 
 **Event**
 
@@ -39,6 +42,19 @@ A new event starts one of two ways:
   the desk works in one language and the event publishes in another.
 
 **Classes**
+
+A new event starts with no classes. Add them three ways:
+
+- **Add the usual classes** adds the classes most events run: Trial 1, Trial 2, Trial 3,
+  Trial 4 Plus, Trial 4, Trial 5, Masters, Veterans, Twinshock, Classic, Juniors and Sub
+  Junior. Remove any you don't run.
+- **Add a class from the list** adds one class at a time: the usual ones first, then the
+  others (Post Classic, Sidecar, Women, **Minder** and more). Minders come with no laps, so they
+  aren't scored.
+- **Add class** adds an empty row for a class with your club's own name.
+
+Each class from the list goes in results order, with the sections and laps most of the other
+classes have.
 
 One row per class: its name, and its **Sections per lap** and **Laps** for each day. Tick **Junior class** for junior classes: the results you share can
 show those riders' surnames as an initial (see

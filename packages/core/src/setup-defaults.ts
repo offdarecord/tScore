@@ -1,42 +1,19 @@
 import type { EventSetup } from './generated/event-setup.js';
 
 /**
- * The classes a new event starts with. The club changes them in Event setup: these are only a
- * starting point, so nobody types the usual list out each time. Minders come along with riders
- * but aren't scored.
+ * What a new scored class rides until the club says otherwise. A new event has no classes (#380):
+ * they come from the entry list, the catalogue's usual set, or the desk.
  */
-export const STARTER_CLASSES: readonly { name: string; scored?: false }[] = [
-  { name: 'Trial 1' },
-  { name: 'Trial 2' },
-  { name: 'Trial 3' },
-  { name: 'Trial 4 Plus' },
-  { name: 'Trial 4' },
-  { name: 'Trial 5' },
-  { name: 'Juniors' },
-  { name: 'Sidecar' },
-  { name: 'Minder', scored: false },
-];
-
 export const STARTER_SECTIONS = 10;
 export const STARTER_LAPS = 4;
 
-/** A new one-day event on `date` (YYYY-MM-DD), with the starter classes. Name and code empty. */
+/** A new one-day event on `date` (YYYY-MM-DD), with no classes yet. Name and code empty. */
 export function newEventSetup(date: string): EventSetup {
   return {
     schema: 'tscore.event_setup/1',
     event: { name: '', code: '' },
     days: [{ day: 1, date }],
-    classes: STARTER_CLASSES.map((c, i) => ({
-      name: c.name,
-      order: (i + 1) * 10,
-      ...(c.scored === false && { scored: false }),
-      days: {
-        '1':
-          c.scored === false
-            ? { sections: 0, laps: 0 }
-            : { sections: STARTER_SECTIONS, laps: STARTER_LAPS },
-      },
-    })),
+    classes: [],
   };
 }
 

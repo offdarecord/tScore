@@ -15,6 +15,8 @@ import {
 } from '@mantine/core';
 import {
   CARD_PROFILES,
+  CLASS_CATALOGUE,
+  commonClasses,
   DEFAULT_CARD_PROFILE,
   suggestEventCode,
   type CardProfile,
@@ -46,6 +48,7 @@ import {
   problems as findProblems,
   toDraft,
   toSetup,
+  withCatalogueClasses,
   withDayCount,
   type Draft,
   type DraftClass,
@@ -215,6 +218,16 @@ export function SetupForm({
 
   const listed = tried ? [...problems, ...serverProblems] : [];
   const days = draft.days.length;
+  // The catalogue's classes not in the event yet (#380): the usual ones first, in results order.
+  const present = new Set(draft.classes.map((c) => c.name.trim().toLowerCase()));
+  const notYet = [...CLASS_CATALOGUE.classes]
+    .sort((a, b) => a.order - b.order)
+    .filter((c) => !present.has(c.name.toLowerCase()));
+  const usualMissing = commonClasses()
+    .map((c) => c.name)
+    .filter((n) => !present.has(n.toLowerCase()));
+  const addFromCatalogue = (names: readonly string[]) =>
+    update({ classes: withCatalogueClasses(draft, names).classes });
 
   return (
     <Stack gap="lg" maw={1200}>
@@ -387,110 +400,149 @@ export function SetupForm({
           </Button>
         }
       >
-        <Table.ScrollContainer minWidth={days > 1 ? 1000 : 760}>
-          <Table verticalSpacing={6}>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th rowSpan={days > 1 ? 2 : 1}>
-                  {t('setup.class')} <RequiredMark />
-                </Table.Th>
-                {days > 1
-                  ? draft.days.map((_, j) => (
-                      <Table.Th key={j} colSpan={2} ta="center">
-                        {t('setup.dayN', { day: j + 1 })}
-                      </Table.Th>
-                    ))
-                  : dayHeads()}
-                <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.junior')}</Table.Th>
-                {anyRiders && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.riders')}</Table.Th>}
-                {anyRiders && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.labels')}</Table.Th>}
-                <Table.Th rowSpan={days > 1 ? 2 : 1}>
-                  <VisuallyHidden>{t('setup.remove')}</VisuallyHidden>
-                </Table.Th>
-              </Table.Tr>
-              {days > 1 && <Table.Tr>{draft.days.flatMap((_, j) => dayHeads(j))}</Table.Tr>}
-            </Table.Thead>
-            <Table.Tbody>
-              {draft.classes.map((c, i) => {
-                const label = c.name.trim() || t('setup.classN', { n: i + 1 });
-                const inUse = (ridersByClass[c.original?.name ?? ''] ?? 0) > 0;
-                const classRiders = ridersByClass[c.original?.name ?? ''] ?? 0;
-                return (
-                  <Table.Tr key={c.key}>
-                    <Table.Td>
-                      <TextInput
-                        aria-label={t('setup.nameOf', { label })}
-                        required
-                        data-field={`classes[${i}].name`}
-                        value={c.name}
-                        onChange={(e) => updateClass(i, { name: e.currentTarget.value })}
-                        onBlur={touch(`classes[${i}].name`)}
-                        error={!!errorFor(`classes[${i}].name`)}
-                        miw={150}
-                      />
-                    </Table.Td>
-                    {c.days.map((d, j) => {
-                      const on = days > 1 ? t('setup.onDay', { day: j + 1 }) : '';
-                      const f = `classes[${i}].days.${j + 1}`;
-                      return [
-                        <Table.Td key={`s${j}`}>
-                          <TextInput
-                            inputMode="numeric"
-                            aria-label={t('setup.sectionsFor', { label, on })}
-                            required
-                            data-field={`${f}.sections`}
-                            value={d.sections}
-                            onChange={(e) =>
-                              updateClassDay(i, j, { sections: e.currentTarget.value })
-                            }
-                            error={!!problems.find((p) => p.field === `${f}.sections`)}
-                            w={80}
-                          />
-                        </Table.Td>,
-                        <Table.Td key={`l${j}`}>
-                          <TextInput
-                            inputMode="numeric"
-                            aria-label={t('setup.lapsFor', { label, on })}
-                            required
-                            data-field={`${f}.laps`}
-                            value={d.laps}
-                            onChange={(e) => updateClassDay(i, j, { laps: e.currentTarget.value })}
-                            error={!!problems.find((p) => p.field === `${f}.laps`)}
-                            w={70}
-                          />
-                        </Table.Td>,
-                      ];
-                    })}
-                    <Table.Td>
-                      <Checkbox
-                        aria-label={t('setup.juniorFor', { label })}
-                        checked={isJunior(c)}
-                        onChange={(e) => updateClass(i, { junior: e.currentTarget.checked })}
-                        size="md"
-                      />
-                    </Table.Td>
-                    {anyRiders && <Table.Td>{classRiders}</Table.Td>}
-                    {anyRiders && (
-                      <Table.Td>{labelsFor(c, classRiders) || t('setup.notScored')}</Table.Td>
-                    )}
-                    <Table.Td>
-                      <Button
-                        variant="subtle"
-                        color="red"
-                        aria-label={t('setup.removeClass', { label })}
-                        disabled={inUse}
-                        title={inUse ? t('setup.hasRiders') : undefined}
-                        onClick={() => update({ classes: draft.classes.filter((_, j) => j !== i) })}
-                      >
-                        {t('setup.remove')}
-                      </Button>
-                    </Table.Td>
-                  </Table.Tr>
-                );
-              })}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
+        {draft.classes.length === 0 && <Text c="dimmed">{t('setup.noClassesYet')}</Text>}
+        {draft.classes.length > 0 && (
+          <Table.ScrollContainer minWidth={days > 1 ? 1000 : 760}>
+            <Table verticalSpacing={6}>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th rowSpan={days > 1 ? 2 : 1}>
+                    {t('setup.class')} <RequiredMark />
+                  </Table.Th>
+                  {days > 1
+                    ? draft.days.map((_, j) => (
+                        <Table.Th key={j} colSpan={2} ta="center">
+                          {t('setup.dayN', { day: j + 1 })}
+                        </Table.Th>
+                      ))
+                    : dayHeads()}
+                  <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.junior')}</Table.Th>
+                  {anyRiders && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.riders')}</Table.Th>}
+                  {anyRiders && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.labels')}</Table.Th>}
+                  <Table.Th rowSpan={days > 1 ? 2 : 1}>
+                    <VisuallyHidden>{t('setup.remove')}</VisuallyHidden>
+                  </Table.Th>
+                </Table.Tr>
+                {days > 1 && <Table.Tr>{draft.days.flatMap((_, j) => dayHeads(j))}</Table.Tr>}
+              </Table.Thead>
+              <Table.Tbody>
+                {draft.classes.map((c, i) => {
+                  const label = c.name.trim() || t('setup.classN', { n: i + 1 });
+                  const inUse = (ridersByClass[c.original?.name ?? ''] ?? 0) > 0;
+                  const classRiders = ridersByClass[c.original?.name ?? ''] ?? 0;
+                  return (
+                    <Table.Tr key={c.key}>
+                      <Table.Td>
+                        <TextInput
+                          aria-label={t('setup.nameOf', { label })}
+                          required
+                          data-field={`classes[${i}].name`}
+                          value={c.name}
+                          onChange={(e) => updateClass(i, { name: e.currentTarget.value })}
+                          onBlur={touch(`classes[${i}].name`)}
+                          error={!!errorFor(`classes[${i}].name`)}
+                          miw={150}
+                        />
+                      </Table.Td>
+                      {c.days.map((d, j) => {
+                        const on = days > 1 ? t('setup.onDay', { day: j + 1 }) : '';
+                        const f = `classes[${i}].days.${j + 1}`;
+                        return [
+                          <Table.Td key={`s${j}`}>
+                            <TextInput
+                              inputMode="numeric"
+                              aria-label={t('setup.sectionsFor', { label, on })}
+                              required
+                              data-field={`${f}.sections`}
+                              value={d.sections}
+                              onChange={(e) =>
+                                updateClassDay(i, j, { sections: e.currentTarget.value })
+                              }
+                              error={!!problems.find((p) => p.field === `${f}.sections`)}
+                              w={80}
+                            />
+                          </Table.Td>,
+                          <Table.Td key={`l${j}`}>
+                            <TextInput
+                              inputMode="numeric"
+                              aria-label={t('setup.lapsFor', { label, on })}
+                              required
+                              data-field={`${f}.laps`}
+                              value={d.laps}
+                              onChange={(e) =>
+                                updateClassDay(i, j, { laps: e.currentTarget.value })
+                              }
+                              error={!!problems.find((p) => p.field === `${f}.laps`)}
+                              w={70}
+                            />
+                          </Table.Td>,
+                        ];
+                      })}
+                      <Table.Td>
+                        <Checkbox
+                          aria-label={t('setup.juniorFor', { label })}
+                          checked={isJunior(c)}
+                          onChange={(e) => updateClass(i, { junior: e.currentTarget.checked })}
+                          size="md"
+                        />
+                      </Table.Td>
+                      {anyRiders && <Table.Td>{classRiders}</Table.Td>}
+                      {anyRiders && (
+                        <Table.Td>{labelsFor(c, classRiders) || t('setup.notScored')}</Table.Td>
+                      )}
+                      <Table.Td>
+                        <Button
+                          variant="subtle"
+                          color="red"
+                          aria-label={t('setup.removeClass', { label })}
+                          disabled={inUse}
+                          title={inUse ? t('setup.hasRiders') : undefined}
+                          onClick={() =>
+                            update({ classes: draft.classes.filter((_, j) => j !== i) })
+                          }
+                        >
+                          {t('setup.remove')}
+                        </Button>
+                      </Table.Td>
+                    </Table.Tr>
+                  );
+                })}
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        )}
+        {(usualMissing.length > 0 || notYet.length > 0) && (
+          <Group align="flex-end">
+            {usualMissing.length > 0 && (
+              <Button
+                variant={draft.classes.length === 0 ? 'filled' : 'default'}
+                onClick={() => addFromCatalogue(usualMissing)}
+              >
+                {t('setup.addUsual')}
+              </Button>
+            )}
+            {notYet.length > 0 && (
+              <NativeSelect
+                label={t('setup.pickClass')}
+                value=""
+                onChange={(e) => {
+                  const name = e.currentTarget.value;
+                  if (name) addFromCatalogue([name]);
+                }}
+                data={[
+                  { value: '', label: t('setup.pickClassNone') },
+                  ...[
+                    { group: t('setup.usualGroup'), items: notYet.filter((c) => c.common) },
+                    { group: t('setup.otherGroup'), items: notYet.filter((c) => !c.common) },
+                  ]
+                    .filter((g) => g.items.length > 0)
+                    .map((g) => ({ group: g.group, items: g.items.map((c) => c.name) })),
+                ]}
+                miw={220}
+              />
+            )}
+          </Group>
+        )}
         {/* Card limits are shown as soon as they're typed, as in the mock-up. */}
         {!tried &&
           problems

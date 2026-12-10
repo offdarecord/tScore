@@ -1,7 +1,15 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ImportError, newEventSetup, planImport, readEntryList } from '@tscore/core';
+import {
+  ImportError,
+  newEventSetup,
+  withNewClasses,
+  withUsualClasses,
+  planImport,
+  type EntryList,
+  readEntryList,
+} from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { readEntryFile } from './entry-file.js';
@@ -141,7 +149,27 @@ describe('classes from the entry list (#378)', () => {
   let store: EventStore | undefined;
   afterEach(() => store?.close());
   const fixture = (name: string) => join(__dirname, '../../../fixtures/import', name);
-  const starter = () => ({ ...newEventSetup('2027-02-06'), event: { name: 'T', code: 'T1' } });
+  const starter = () => ({
+    ...withUsualClasses(newEventSetup('2027-02-06')),
+    event: { name: 'T', code: 'T1' },
+  });
+
+  /**
+   * A new event made from the entry list, as the app makes it (#379, #380): planned against no
+   * classes, so the event gets exactly the classes the file has.
+   */
+  const fromList = (list: EntryList) => {
+    const base = { ...newEventSetup('2027-02-06'), event: { name: 'T', code: 'T1' } };
+    const plan = planImport(list, base, []);
+    expect(plan.ready).toBe(true);
+    const made = EventStore.create(
+      tempFolder(),
+      withNewClasses(base, plan.newClasses),
+      testContext(),
+    );
+    made.importEntries(plan.entries, plan.newAliases, list.source);
+    return { made, plan };
+  };
 
   it('adds the new classes, their aliases and the riders in one go', () => {
     store = EventStore.create(tempFolder(), SETUP, testContext());
@@ -193,14 +221,12 @@ describe('classes from the entry list (#378)', () => {
   it('golden: a Ridernet club round, with nothing to choose', () => {
     const list = readEntryList(readEntryFile(fixture('ridernet-club-round.csv')));
     expect(list.presetId).toBe('ridernet');
-    store = EventStore.create(tempFolder(), starter(), testContext());
-    const plan = planImport(list, store.setup, []);
-    expect(plan.ready).toBe(true);
+    const { made, plan } = fromList(list);
+    store = made;
     const small = plan.classes.find((c) => c.raw.startsWith('Mini'));
     expect(small).toMatchObject({ by: 'new', suggestion: 'Juniors' });
-    store.importEntries(plan.entries, plan.newAliases, list.source, plan.newClasses);
-    const count = (name: string) => store?.entries().filter((e) => e.classes[0] === name).length;
-    expect(store.setup.classes.map((c) => [c.name, count(c.name)])).toEqual([
+    const count = (name: string) => made.entries().filter((e) => e.classes[0] === name).length;
+    expect(made.setup.classes.map((c) => [c.name, count(c.name)])).toEqual([
       ['Trial 1', 2],
       ['Trial 2', 3],
       ['Trial 3', 4],
@@ -211,39 +237,43 @@ describe('classes from the entry list (#378)', () => {
       ['Twinshock', 5],
       ['Juniors', 3],
       ['Mini Trial Small Wheel (Non-Comp)', 1],
-      ['Sidecar', 0],
-      ['Minder', 0],
     ]);
   });
 
   it('golden: an Entryplace state round, every class kept as clubs name it', () => {
     const list = readEntryList(readEntryFile(fixture('entryplace-state-round.csv')));
     expect(list.presetId).toBe('entryplace');
-    store = EventStore.create(tempFolder(), starter(), testContext());
-    const plan = planImport(list, store.setup, []);
-    expect(plan.ready).toBe(true);
+    const { made, plan } = fromList(list);
+    store = made;
     expect(plan.skipped).toEqual([{ reason: 'observers', count: 1 }]);
-    store.importEntries(plan.entries, plan.newAliases, list.source, plan.newClasses);
-    const count = (name: string) => store?.entries().filter((e) => e.classes[0] === name).length;
-    expect(store.setup.classes.map((c) => [c.name, count(c.name)])).toEqual([
+    const count = (name: string) => made.entries().filter((e) => e.classes[0] === name).length;
+    expect(made.setup.classes.map((c) => [c.name, count(c.name)])).toEqual([
       ['Trial 1', 2],
       ['Trial 2', 3],
       ['Trial 3', 3],
       ['Trial 4 Plus', 2],
       ['Trial 4', 4],
-      ['Trial 5', 0],
       ['Veterans 55 Plus', 3],
       ['Veterans 60+', 2],
       ['Twinshock A', 2],
       ['Twinshock B', 1],
       ['Twinshock C', 2],
-      ['Juniors', 3],
+      ['Juniors', 3], // "Juniors (under 16 yo)": Entryplace's name for it
       ['Sub Junior', 2],
-      ['Sidecar', 0],
       ['Twinshok', 1], // not near enough to one Twinshock grade to guess which
-      ['Minder', 0],
     ]);
-    expect(store.setup.classes.find((c) => c.name === 'Sub Junior')?.junior).toBe(true);
+    expect(made.setup.classes.some((c) => c.aliases?.length)).toBe(false);
+    expect(made.setup.classes.find((c) => c.name === 'Sub Junior')?.junior).toBe(true);
+  });
+
+  it('a hand-made event keeps its usual classes when the list is imported into it', () => {
+    const list = readEntryList(readEntryFile(fixture('entryplace-state-round.csv')));
+    store = EventStore.create(tempFolder(), starter(), testContext());
+    const plan = planImport(list, store.setup, []);
+    store.importEntries(plan.entries, plan.newAliases, list.source, plan.newClasses);
+    const names = store.setup.classes.map((c) => c.name);
+    expect(names).toContain('Trial 5'); // nobody entered, but the club added it
+    expect(names.indexOf('Veterans 55 Plus')).toBeGreaterThan(names.indexOf('Veterans'));
   });
 });
 
@@ -254,7 +284,7 @@ describe("the website's sample rider list", () => {
     expect(list.presetId).toBe('tscore-rider-list');
     const plan = planImport(
       list,
-      { ...newEventSetup('2027-02-06'), event: { name: 'T', code: 'T1' } },
+      { ...withUsualClasses(newEventSetup('2027-02-06')), event: { name: 'T', code: 'T1' } },
       [],
     );
     expect(plan.rowsRead).toBe(10);

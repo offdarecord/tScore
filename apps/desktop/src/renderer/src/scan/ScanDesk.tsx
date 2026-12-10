@@ -16,7 +16,7 @@ import {
   cornersFromPose,
   CORNER_ORDER,
   lookOnMat,
-  matAround,
+  MatWatch,
   measureFrame,
   offMatSides,
   readLabel,
@@ -441,9 +441,9 @@ export function ScanDesk({
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
-  // Frames running whose card wasn't on the black mat (#205), and whether to say so: with the
-  // sides of the picture that show something else, when only some do (#271).
-  const offMatRun = useRef(0);
+  // Whether the card is on the black mat (#205, #392), and whether to say so: with the sides of
+  // the picture that show something else, when only some do (#271).
+  const matWatch = useRef(new MatWatch());
   const [offMat, setOffMat] = useState<{ readonly sides: readonly ViewSide[] } | null>(null);
   // "One card at a time" has been said (and beeped) for the cards in view now (#202).
   const oneCardSaid = useRef(false);
@@ -948,21 +948,16 @@ export function ScanDesk({
           ? readAsAccepted(got.frame, types, got.full ? { fullResolution: got.full } : {})
           : ({ ok: false, reason: 'NO_CARD' } as const);
         const card = r.ok ? r.reading.card : null;
-        // The area round the card must be the dark, even mat (#205): said after a few frames
-        // running, so a passing hand doesn't make it flicker.
+        // The area round the card must be the dark, even mat (#205), judged against the card's
+        // paper (#392): raised and cleared after a few frames running, so a passing hand or a
+        // mat close to the limit doesn't make it flicker.
         if (got) {
           const c = r.ok ? cornersFromPose(r.reading.card.pose, r.reading.type.profile) : null;
-          const mat = matAround(
-            got.frame,
-            c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft],
-          );
-          offMatRun.current = mat.onMat ? 0 : offMatRun.current + 1;
-          const off = offMatRun.current >= 3;
+          const outline = c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft];
+          const off = matWatch.current.push(got.frame, outline).warn;
           // Which sides of the picture show something else (#271): a 4:3 picture can show the
           // table below the mat.
-          const sides = off
-            ? offMatSides(got.frame, c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft])
-            : [];
+          const sides = off ? offMatSides(got.frame, outline, { warned: true }) : [];
           setOffMat((was) =>
             !off ? null : was && was.sides.join() === sides.join() ? was : { sides },
           );

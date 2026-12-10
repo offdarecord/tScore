@@ -10,7 +10,9 @@ the mat showing through, so the area round each card must be the dark mat: on a 
 patterned surface, the desk says **Put the card on the black mat**. When only part of the picture
 is off the mat (a 4:3 picture can show the table below a small mat), it says which side instead,
 for example **The bottom of the picture isn't on the mat**, and only while no card is being read:
-use a larger mat, or move the camera so the mat fills the picture.
+use a larger mat, or move the camera so the mat fills the picture. The mat is judged against the
+card's own white, so a camera that brightens the picture by itself and shows the mat grey is fine;
+a light table still isn't.
 
 Light the mat evenly: the camera's own lamp, or a lamp low to one side, not one light straight
 overhead, which puts the camera head's shadow on the cards. When a card is read with a shadow on

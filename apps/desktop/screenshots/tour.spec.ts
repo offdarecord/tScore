@@ -130,6 +130,8 @@ test('screens for the README and the feature tour', async () => {
   await window.setViewportSize(SIZE);
 
   await window.getByRole('button', { name: 'New event' }).click();
+  // A hand-entered event starts with no classes (#380): add the usual ones, as a club would.
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Hilltop Club Trial');
   await window.getByLabel(/^Date\b/).fill(today());
   await window.getByLabel('Lap 1 starts').fill('08:30');

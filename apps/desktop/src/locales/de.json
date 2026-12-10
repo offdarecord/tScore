@@ -7,11 +7,23 @@
     "version": "Version {{version}}",
     "tagline": "Mit KI handgefertigt von Trial-Verrückten, für Trial-Verrückte.",
     "runtime": "Electron {{electron}} · {{platform}} {{arch}}",
-    "showLogFolder": "Protokollordner zeigen",
-    "logLabel": "Protokolldatei:",
     "aboutUpdates": "Updates",
     "aboutHelp": "Hilfe und Rückmeldung",
     "aboutDetails": "Technische Details",
+    "places": "Wo tScore Dinge ablegt",
+    "openPlace": "Ordner öffnen: {{place}}",
+    "place": {
+      "events": "Veranstaltungen",
+      "backups": "Cloud-Sicherungen",
+      "settings": "Einstellungen dieses Laptops",
+      "log": "Protokoll"
+    },
+    "placeAbout": {
+      "events": "Ein Ordner je Veranstaltung, mit Kartenfotos und Sicherungen. Meisterschaftspunkte liegen im Ordner Series.",
+      "backups": "Eine Kopie jeder Sicherung, die Ihr Cloud-Dienst außerhalb dieses Laptops aufbewahrt.",
+      "settings": "Sprache, Kamera, USB-Stick, eingelernte Kartentypen und Fotos der Karteneinrichtung. Sie bleiben auf diesem Laptop.",
+      "log": "Was tScore getan hat, um ein Problem zu finden. Nur Nummern, nie Fahrernamen."
+    },
     "licence": "Freie Open-Source-Software unter der Apache-Lizenz 2.0.",
     "source": "Quellcode und Änderungen",
     "suggest": "Funktion vorschlagen",

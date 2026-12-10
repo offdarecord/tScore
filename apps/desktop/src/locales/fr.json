@@ -7,11 +7,23 @@
     "version": "Version {{version}}",
     "tagline": "Fabriqué artisanalement avec l'IA par des passionnés de trial, pour des passionnés de trial.",
     "runtime": "Electron {{electron}} · {{platform}} {{arch}}",
-    "showLogFolder": "Afficher le dossier du journal",
-    "logLabel": "Fichier journal :",
     "aboutUpdates": "Mises à jour",
     "aboutHelp": "Aide et avis",
     "aboutDetails": "Détails techniques",
+    "places": "Où tScore range ses fichiers",
+    "openPlace": "Ouvrir le dossier : {{place}}",
+    "place": {
+      "events": "Épreuves",
+      "backups": "Sauvegardes dans le cloud",
+      "settings": "Réglages de cet ordinateur",
+      "log": "Journal"
+    },
+    "placeAbout": {
+      "events": "Un dossier par épreuve, avec ses photos de cartons et ses sauvegardes. Les points du championnat sont dans son dossier Series.",
+      "backups": "Une copie de chaque sauvegarde, que votre service cloud garde hors de cet ordinateur.",
+      "settings": "Langue, caméra, clé USB, types de carton appris et photos de réglage des cartons. Ils restent sur cet ordinateur.",
+      "log": "Ce que tScore a fait, pour comprendre un problème. Des numéros seulement, jamais le nom des pilotes."
+    },
     "licence": "Libre et open source sous licence Apache 2.0.",
     "source": "Code source et nouveautés",
     "suggest": "Proposer une fonction",

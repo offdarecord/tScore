@@ -20,8 +20,8 @@
     "TS-APP-001": {
       "title": "Quelque chose s'est mal passé",
       "meaning": "tScore a rencontré un problème pour lequel il n'a pas de message clair. Tout ce qui était enregistré avant reste enregistré.",
-      "fix": "Réessayez. Si cela se reproduit, fermez tScore et rouvrez-le. Si cela continue, prévenez les responsables du projet sur <https://github.com/offdarecord/tScore/issues> (en anglais) : dites ce que vous faisiez, donnez le code, et joignez le fichier journal : À propos → Afficher le dossier du journal l'ouvre (il contient des numéros de pilote, jamais de noms).",
-      "from": "e46afd0c"
+      "fix": "Réessayez. Si cela se reproduit, fermez tScore et rouvrez-le. Si cela continue, prévenez les responsables du projet sur <https://github.com/offdarecord/tScore/issues> (en anglais) : dites ce que vous faisiez, donnez le code, et joignez le fichier journal : À propos → Ouvrir le dossier à côté de Journal ouvre son dossier (il contient des numéros de pilote, jamais de noms).",
+      "from": "925b0a86"
     },
     "TS-APP-002": {
       "title": "Il manque quelque chose dans le formulaire",

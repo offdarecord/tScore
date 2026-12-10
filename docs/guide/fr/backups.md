@@ -1,4 +1,4 @@
-<!-- translated-from: e250ae7b -->
+<!-- translated-from: 3b041b1e -->
 
 # Sauvegardes et restauration <a id="backups-and-restore"></a>
 
@@ -91,6 +91,41 @@ C'est pourquoi tScore garde les épreuves en cours hors des dossiers synchronis�
   [Contrôle préalable](before-the-event.md#pre-event-check) la signale. Pour la garder sur cet
   ordinateur, fermez-la, déplacez son dossier dans le dossier des épreuves de tScore (indiqué en
   bas de l'écran d'accueil) et ouvrez-la depuis là avec **Ouvrir un fichier d'épreuve…**.
+
+## Où tScore range ses fichiers <a id="where-tscore-keeps-things"></a>
+
+**À propos** (en haut à droite) liste chacun des emplacements ci-dessous avec son vrai chemin
+sur cet ordinateur et un bouton **Ouvrir le dossier**. Les chemins sont des exemples pour un
+utilisateur Windows nommé Sam.
+
+- **Épreuves** : un dossier par épreuve, avec ses photos de cartons et son dossier `backups`.
+  Les points du championnat sont dans le dossier `Series` qu'il contient. C'est
+  `C:\Users\Sam\tScore` quand Documents est synchronisé (OneDrive, etc.), sinon
+  `Documents\tScore`.
+- **Sauvegardes dans le cloud** : une copie de chaque sauvegarde dans **tScore backups** dans
+  Documents, pour que OneDrive ou iCloud Drive en garde une copie hors de cet ordinateur.
+  Affiché seulement quand Documents est synchronisé.
+- **Réglages de cet ordinateur** : langue, caméra, clé USB, types de carton appris et photos
+  de réglage des cartons. Sous Windows, c'est `C:\Users\Sam\AppData\Roaming\tScore`, un
+  dossier caché ; sur Mac, `Library/Application Support/tScore` dans votre dossier personnel.
+- **Journal** : ce que tScore a fait, pour comprendre un problème, dans `logs\main.log` dans le
+  dossier des réglages. Il ne contient que des numéros, jamais le nom des pilotes.
+
+Les mises à jour téléchargées vont dans un dossier à part (`AppData\Local\tscore-updater` sous
+Windows). tScore s'en occupe et vous n'avez jamais besoin de l'ouvrir, donc il n'est pas listé.
+
+**Pourquoi les épreuves ne sont pas dans Documents.** Sur beaucoup d'ordinateurs, Documents est
+synchronisé avec le cloud, et une épreuve ouverte dans un dossier synchronisé peut être
+abîmée ou écrasée (voir
+[Les épreuves, OneDrive et les autres dossiers synchronisés](#events-and-onedrive-and-other-synced-folders)).
+Les sauvegardes arrivent quand même dans le cloud, chacune comme un fichier complet.
+
+**Pourquoi les réglages restent sur chaque ordinateur.** La caméra, la clé USB et les types de
+carton appartiennent à l'ordinateur du poste, pas à une épreuve. Restaurer une épreuve, ou la
+déplacer sur un autre ordinateur, n'apporte jamais la caméra, la clé USB ou les types de carton
+d'un autre ordinateur. Pour utiliser un type de carton appris sur un autre ordinateur,
+importez-y son fichier `.tscore-card` (voir
+[Importer un type de carton](card-types.md#import-a-card-type)).
 
 ## Restaurer une épreuve depuis une sauvegarde <a id="restore-an-event-from-a-backup"></a>
 

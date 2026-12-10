@@ -1,4 +1,4 @@
-<!-- translated-from: e250ae7b -->
+<!-- translated-from: 3b041b1e -->
 
 # Sicherungen und Wiederherstellung <a id="backups-and-restore"></a>
 
@@ -91,6 +91,41 @@ Deshalb hält tScore laufende Veranstaltungen aus synchronisierten Ordnern herau
   diesem Laptop zu halten, schließen Sie sie, verschieben ihren Ordner in den Veranstaltungsordner
   von tScore (unten auf der Startseite angezeigt) und öffnen sie dort mit **Veranstaltungsdatei
   öffnen …**.
+
+## Wo tScore Dinge ablegt <a id="where-tscore-keeps-things"></a>
+
+**Über** (oben rechts) listet jeden der folgenden Orte mit seinem echten Pfad auf diesem Laptop
+und einer Schaltfläche **Ordner öffnen**. Die Pfade hier sind Beispiele für einen
+Windows-Benutzer namens Sam.
+
+- **Veranstaltungen**: ein Ordner je Veranstaltung, mit ihren Kartenfotos und ihrem Ordner
+  `backups`. Meisterschaftspunkte liegen darin im Ordner `Series`. Das ist `C:\Users\Sam\tScore`,
+  wenn Dokumente synchronisiert wird (OneDrive und so weiter), sonst `Dokumente\tScore`.
+- **Cloud-Sicherungen**: eine Kopie jeder Sicherung in **tScore backups** in Dokumente, damit
+  OneDrive oder iCloud Drive eine Kopie außerhalb dieses Laptops aufbewahrt. Nur aufgeführt,
+  wenn Dokumente synchronisiert wird.
+- **Einstellungen dieses Laptops**: Sprache, Kamera, USB-Stick, eingelernte Kartentypen und
+  Fotos der Karteneinrichtung. Unter Windows ist das `C:\Users\Sam\AppData\Roaming\tScore`,
+  ein versteckter Ordner; auf einem Mac `Library/Application Support/tScore` in Ihrem
+  Benutzerordner.
+- **Protokoll**: was tScore getan hat, um ein Problem zu finden, in `logs\main.log` im
+  Einstellungsordner. Es enthält nur Nummern, nie Namen von Fahrern.
+
+Heruntergeladene Updates liegen in einem eigenen Ordner (`AppData\Local\tscore-updater` unter
+Windows). tScore verwaltet ihn, und Sie müssen ihn nie öffnen, daher wird er nicht aufgeführt.
+
+**Warum Veranstaltungen nicht in Dokumente liegen.** Auf vielen Laptops wird Dokumente mit der
+Cloud synchronisiert, und eine laufende Veranstaltung in einem synchronisierten Ordner kann
+beschädigt oder überschrieben werden (siehe
+[Veranstaltungen und OneDrive und andere synchronisierte Ordner](#events-and-onedrive-and-other-synced-folders)).
+Die Sicherungen erreichen die Cloud trotzdem, jeweils als eine vollständige Datei.
+
+**Warum Einstellungen auf jedem Laptop bleiben.** Kamera, USB-Stick und Kartentypen gehören zum
+Laptop am Scanplatz, nicht zu einer Veranstaltung. Eine Veranstaltung wiederherzustellen oder
+auf einen anderen Laptop zu verschieben, bringt nie Kamera, USB-Stick oder Kartentypen eines
+anderen Laptops mit. Um einen eingelernten Kartentyp auf einem anderen Laptop zu verwenden,
+importieren Sie dort seine `.tscore-card`-Datei (siehe
+[Einen Kartentyp importieren](card-types.md#import-a-card-type)).
 
 ## Eine Veranstaltung aus einer Sicherung wiederherstellen <a id="restore-an-event-from-a-backup"></a>
 

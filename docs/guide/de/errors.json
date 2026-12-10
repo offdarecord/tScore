@@ -20,8 +20,8 @@
     "TS-APP-001": {
       "title": "Etwas ist schiefgegangen",
       "meaning": "tScore ist auf ein Problem gestoßen, für das es keine verständliche Meldung hat. Alles, was vorher gespeichert war, ist weiterhin gespeichert.",
-      "fix": "Versuchen Sie es erneut. Passiert es wieder, schließen Sie tScore und öffnen Sie es neu. Passiert es weiterhin, melden Sie es den Verantwortlichen unter <https://github.com/offdarecord/tScore/issues> (auf Englisch): Sagen Sie, was Sie gerade gemacht haben, nennen Sie den Code und hängen Sie die Protokolldatei an: Über → Protokollordner zeigen öffnet sie (sie enthält Startnummern, nie Namen).",
-      "from": "e46afd0c"
+      "fix": "Versuchen Sie es erneut. Passiert es wieder, schließen Sie tScore und öffnen Sie es neu. Passiert es weiterhin, melden Sie es den Verantwortlichen unter <https://github.com/offdarecord/tScore/issues> (auf Englisch): Sagen Sie, was Sie gerade gemacht haben, nennen Sie den Code und hängen Sie die Protokolldatei an: Über → Ordner öffnen neben Protokoll öffnet ihren Ordner (sie enthält Startnummern, nie Namen).",
+      "from": "925b0a86"
     },
     "TS-APP-002": {
       "title": "Im Formular fehlt etwas",

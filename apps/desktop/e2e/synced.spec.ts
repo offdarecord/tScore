@@ -184,6 +184,22 @@ test('moving events copies them out of OneDrive, and they open from the new plac
   );
 });
 
+test('About lists the events folder in the home folder, and the cloud-backups folder (#388)', async () => {
+  const l = laptop();
+  run = await after(l);
+  const { window } = run;
+  await window.getByRole('button', { name: 'About' }).click();
+  const places = window
+    .getByRole('dialog', { name: 'About tScore' })
+    .getByRole('region', { name: 'Where tScore keeps things' });
+  await expect(places.getByTestId(/^about-place-/)).toHaveCount(4);
+  await expect(places.getByTestId('about-events-path')).toHaveText(join(l.home, 'tScore'));
+  await expect(places.getByTestId('about-backups-path')).toHaveText(
+    join(l.documents, 'tScore backups'),
+  );
+  await expect(places.getByRole('button', { name: 'Open folder: Cloud backups' })).toBeVisible();
+});
+
 test('if a move fails, nothing is moved and the desk is told plainly', async () => {
   const l = laptop();
   await eventInOneDrive(l);

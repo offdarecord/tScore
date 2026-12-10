@@ -142,7 +142,7 @@ export function startLogging(): LogStart {
   return { path: file.getFile().path, problem };
 }
 
-/** The log folder, for About → Show log folder. */
+/** The log folder, for the photos report from card setup. */
 export function logFolder(): string {
   return dirname(log.transports.file.getFile().path);
 }

@@ -7,11 +7,23 @@
     "version": "Versión {{version}}",
     "tagline": "Hecho artesanalmente con IA por fanáticos del trial, para fanáticos del trial.",
     "runtime": "Electron {{electron}} · {{platform}} {{arch}}",
-    "showLogFolder": "Mostrar la carpeta del registro",
-    "logLabel": "Archivo de registro:",
     "aboutUpdates": "Actualizaciones",
     "aboutHelp": "Ayuda y comentarios",
     "aboutDetails": "Detalles técnicos",
+    "places": "Dónde guarda tScore las cosas",
+    "openPlace": "Abrir la carpeta: {{place}}",
+    "place": {
+      "events": "Pruebas",
+      "backups": "Copias en la nube",
+      "settings": "Ajustes de este portátil",
+      "log": "Registro"
+    },
+    "placeAbout": {
+      "events": "Una carpeta por prueba, con sus fotos de tarjetas y copias de seguridad. Los puntos del campeonato están en su carpeta Series.",
+      "backups": "Una copia de cada copia de seguridad, para que su servicio en la nube la guarde fuera de este portátil.",
+      "settings": "Idioma, cámara, memoria USB, tipos de tarjeta enseñados y fotos de ajuste de tarjetas. Se quedan en este portátil.",
+      "log": "Lo que hizo tScore, para entender un problema. Solo números, nunca nombres de pilotos."
+    },
     "licence": "Libre y de código abierto con la licencia Apache 2.0.",
     "source": "Código fuente y cambios",
     "suggest": "Sugerir una función",

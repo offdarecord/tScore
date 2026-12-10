@@ -1,4 +1,4 @@
-<!-- translated-from: e250ae7b -->
+<!-- translated-from: 3b041b1e -->
 
 # Copias de seguridad y restauración <a id="backups-and-restore"></a>
 
@@ -88,6 +88,39 @@ Por eso tScore mantiene las pruebas en curso fuera de las carpetas sincronizadas
   [Revisión previa](before-the-event.md#pre-event-check) lo señala. Para mantenerla en este
   portátil, ciérrala, mueve su carpeta a la carpeta de pruebas de tScore (se muestra al pie de la
   pantalla de inicio) y ábrela desde allí con **Abrir archivo de prueba…**.
+
+## Dónde guarda tScore las cosas <a id="where-tscore-keeps-things"></a>
+
+**Acerca de** (arriba a la derecha) muestra cada lugar de esta lista con su ruta real en este
+portátil y un botón **Abrir la carpeta**. Las rutas son ejemplos para un usuario de Windows
+llamado Sam.
+
+- **Pruebas**: una carpeta por prueba, con sus fotos de tarjetas y su carpeta `backups`. Los
+  puntos del campeonato están en la carpeta `Series` que hay dentro. Es `C:\Users\Sam\tScore`
+  cuando Documentos se sincroniza (OneDrive y similares) y, si no, `Documentos\tScore`.
+- **Copias en la nube**: una copia de cada copia de seguridad en **tScore backups** dentro de
+  Documentos, para que OneDrive o iCloud Drive la guarde fuera de este portátil. Solo aparece
+  cuando Documentos se sincroniza.
+- **Ajustes de este portátil**: idioma, cámara, memoria USB, tipos de tarjeta enseñados y fotos
+  de ajuste de tarjetas. En Windows es `C:\Users\Sam\AppData\Roaming\tScore`, una carpeta
+  oculta; en un Mac, `Library/Application Support/tScore` dentro de tu carpeta de inicio.
+- **Registro**: lo que hizo tScore, para entender un problema, en `logs\main.log` dentro de la
+  carpeta de ajustes. Solo tiene números, nunca nombres de pilotos.
+
+Las actualizaciones descargadas van a una carpeta propia (`AppData\Local\tscore-updater` en
+Windows). tScore se ocupa de ella y nunca necesitas abrirla, así que no aparece.
+
+**Por qué las pruebas no están en Documentos.** En muchos portátiles, Documentos se sincroniza
+con la nube, y una prueba abierta en una carpeta sincronizada puede dañarse o sobrescribirse
+(ver
+[Las pruebas y OneDrive y otras carpetas sincronizadas](#events-and-onedrive-and-other-synced-folders)).
+Las copias de seguridad llegan igualmente a la nube, cada una como un archivo completo.
+
+**Por qué los ajustes se quedan en cada portátil.** La cámara, la memoria USB y los tipos de
+tarjeta son del portátil de la mesa, no de una prueba. Restaurar una prueba, o moverla a otro
+portátil, nunca trae la cámara, la memoria USB ni los tipos de tarjeta de otro portátil. Para
+usar un tipo de tarjeta enseñado en otro portátil, importa allí su archivo `.tscore-card` (ver
+[Importar un tipo de tarjeta](card-types.md#import-a-card-type)).
 
 ## Restaurar una prueba desde una copia de seguridad <a id="restore-an-event-from-a-backup"></a>
 

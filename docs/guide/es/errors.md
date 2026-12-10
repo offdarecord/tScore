@@ -12,7 +12,7 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Algo ha salido mal.** tScore ha tenido un problema para el que no tiene un mensaje claro. Todo lo guardado antes de que ocurriera sigue guardado.
 
-**Qué hacer:** Inténtalo otra vez. Si vuelve a pasar, cierra tScore y ábrelo de nuevo. Si sigue pasando, díselo a los responsables del proyecto en <https://github.com/offdarecord/tScore/issues> (en inglés): cuenta qué estabas haciendo, da el código y adjunta el archivo de registro: Acerca de → Mostrar la carpeta del registro lo abre (contiene dorsales, nunca nombres).
+**Qué hacer:** Inténtalo otra vez. Si vuelve a pasar, cierra tScore y ábrelo de nuevo. Si sigue pasando, díselo a los responsables del proyecto en <https://github.com/offdarecord/tScore/issues> (en inglés): cuenta qué estabas haciendo, da el código y adjunta el archivo de registro: Acerca de → Abrir la carpeta junto a Registro abre su carpeta (contiene dorsales, nunca nombres).
 
 ### TS-APP-002
 

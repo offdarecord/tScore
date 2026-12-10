@@ -12,7 +12,7 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Etwas ist schiefgegangen.** tScore ist auf ein Problem gestoßen, für das es keine verständliche Meldung hat. Alles, was vorher gespeichert war, ist weiterhin gespeichert.
 
-**Was tun:** Versuchen Sie es erneut. Passiert es wieder, schließen Sie tScore und öffnen Sie es neu. Passiert es weiterhin, melden Sie es den Verantwortlichen unter <https://github.com/offdarecord/tScore/issues> (auf Englisch): Sagen Sie, was Sie gerade gemacht haben, nennen Sie den Code und hängen Sie die Protokolldatei an: Über → Protokollordner zeigen öffnet sie (sie enthält Startnummern, nie Namen).
+**Was tun:** Versuchen Sie es erneut. Passiert es wieder, schließen Sie tScore und öffnen Sie es neu. Passiert es weiterhin, melden Sie es den Verantwortlichen unter <https://github.com/offdarecord/tScore/issues> (auf Englisch): Sagen Sie, was Sie gerade gemacht haben, nennen Sie den Code und hängen Sie die Protokolldatei an: Über → Ordner öffnen neben Protokoll öffnet ihren Ordner (sie enthält Startnummern, nie Namen).
 
 ### TS-APP-002
 

@@ -12,7 +12,7 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Quelque chose s'est mal passé.** tScore a rencontré un problème pour lequel il n'a pas de message clair. Tout ce qui était enregistré avant reste enregistré.
 
-**Que faire:** Réessayez. Si cela se reproduit, fermez tScore et rouvrez-le. Si cela continue, prévenez les responsables du projet sur <https://github.com/offdarecord/tScore/issues> (en anglais) : dites ce que vous faisiez, donnez le code, et joignez le fichier journal : À propos → Afficher le dossier du journal l'ouvre (il contient des numéros de pilote, jamais de noms).
+**Que faire:** Réessayez. Si cela se reproduit, fermez tScore et rouvrez-le. Si cela continue, prévenez les responsables du projet sur <https://github.com/offdarecord/tScore/issues> (en anglais) : dites ce que vous faisiez, donnez le code, et joignez le fichier journal : À propos → Ouvrir le dossier à côté de Journal ouvre son dossier (il contient des numéros de pilote, jamais de noms).
 
 ### TS-APP-002
 

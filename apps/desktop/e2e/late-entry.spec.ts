@@ -22,6 +22,8 @@ const nav = () => window.getByRole('navigation', { name: 'Event' });
 
 async function eventWithTwoRiders() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByLabel('Add a class from the list').selectOption('Sidecar');
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();

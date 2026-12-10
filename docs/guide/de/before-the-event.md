@@ -1,4 +1,4 @@
-<!-- translated-from: e00be2aa -->
+<!-- translated-from: 0174e628 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -10,6 +10,21 @@ Schritt ist eine Seite in der Liste **Vor der Veranstaltung** links.
 Alles andere (Etiketten, Karten, Ergebnisse) ergibt sich aus dieser Seite. Legen Sie mit **Neue
 Veranstaltung** auf der Startseite eine neue Veranstaltung an; ändern Sie sie später unter
 **Einrichtung**.
+
+Eine neue Veranstaltung beginnt auf eine von zwei Arten:
+
+- **Mit der Nennliste beginnen** (am besten, wenn es eine gibt). Füllen Sie den Teil
+  **Veranstaltung** aus, wählen Sie dann **Mit der Nennliste beginnen …** und den Export. Die
+  Importseite zeigt die Klassen und Fahrer darin (siehe
+  [Nennliste importieren](#import-the-entry-list)); wählen Sie **Importieren**, und die
+  Veranstaltung wird mit genau diesen Klassen angelegt, in der Reihenfolge der Ergebnisse. Danach
+  kommen Sie hierher zurück, um für jede Klasse **Sektionen pro Runde** und **Runden** festzulegen.
+- **Fahrer von Hand eintragen**, für eine Veranstaltung ohne Nennsystem: Fügen Sie unten die
+  **Klassen** hinzu und wählen Sie **Veranstaltung anlegen**. Fahrer kommen unter
+  [Fahrer](#riders) hinzu.
+
+So oder so hat die Veranstaltung nur die Klassen, in denen jemand fährt oder die jemand hinzufügt:
+keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
 
 **Veranstaltung**
 
@@ -36,6 +51,20 @@ Veranstaltung** auf der Startseite eine neue Veranstaltung an; ändern Sie sie s
   und die Veranstaltung in einer anderen veröffentlicht.
 
 **Klassen**
+
+Eine neue Veranstaltung beginnt ohne Klassen. Fügen Sie sie auf drei Arten hinzu:
+
+- **Übliche Klassen hinzufügen** fügt die Klassen hinzu, die die meisten Veranstaltungen fahren:
+  Trial 1, Trial 2, Trial 3, Trial 4 Plus, Trial 4, Trial 5, Masters, Veterans, Twinshock,
+  Classic, Juniors und Sub Junior. Entfernen Sie die, die Sie nicht fahren.
+- **Klasse aus der Liste hinzufügen** fügt eine Klasse nach der anderen hinzu: zuerst die
+  üblichen, dann die anderen (Post Classic, Sidecar, Women, **Minder** und mehr). Minder kommen
+  ohne Runden, werden also nicht gewertet.
+- **Klasse hinzufügen** fügt eine leere Zeile für eine Klasse mit dem eigenen Namen Ihres Clubs
+  hinzu.
+
+Jede Klasse aus der Liste kommt in die Reihenfolge der Ergebnisse, mit den Sektionen und Runden,
+die die meisten anderen Klassen haben.
 
 Eine Zeile pro Klasse: ihr Name, und ihre **Sektionen pro Runde** und **Runden** für jeden Tag.
 Kreuzen Sie **Jugendklasse** für Jugendklassen an: Die Ergebnisse, die Sie weitergeben, können

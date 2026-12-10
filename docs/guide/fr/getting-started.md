@@ -1,4 +1,4 @@
-<!-- translated-from: 999c5a07 -->
+<!-- translated-from: 39b5538e -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -139,13 +139,18 @@ vers la dernière version.
 
 ## Votre première épreuve <a id="your-first-event"></a>
 
-1. Sur l'Accueil, choisissez **Nouvelle épreuve**.
-2. Remplissez l'épreuve, ses catégories et ses tours (voir
-   [Réglages de l'épreuve](before-the-event.md#event-setup)), puis **Créer
-   l'épreuve**.
-3. Importez la liste des engagés dans **Pilotes** (voir
-   [Importer la liste des engagés](before-the-event.md#import-the-entry-list)).
-4. Imprimez les étiquettes de carton (voir
+1. Sur l'Accueil, choisissez **Nouvelle épreuve** et remplissez l'épreuve (voir
+   [Réglages de l'épreuve](before-the-event.md#event-setup)).
+2. Avec une liste des engagés, choisissez **Partir de la liste des engagés…** et prenez-la : les
+   catégories de l'épreuve en viennent (voir
+   [Importer la liste des engagés](before-the-event.md#import-the-entry-list)). Réglez ensuite
+   les zones et les tours de chaque catégorie dans **Réglages de l'épreuve**.
+
+   Sans liste des engagés, choisissez **Ajouter les catégories habituelles** (ou ajoutez-les une
+   par une), réglez les tours, choisissez **Créer l'épreuve** et
+   ajoutez les pilotes dans **Pilotes**.
+
+3. Imprimez les étiquettes de carton (voir
    [Étiquettes de carton](before-the-event.md#card-labels)).
 
 ## Où sont gardées vos épreuves <a id="where-your-events-are-kept"></a>

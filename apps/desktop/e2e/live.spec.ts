@@ -42,6 +42,7 @@ async function typeCard(number: number, lap: number, scores: string) {
 /** A new event for today with these riders: `Number,Given name,Family name,Class,Club,Status` rows. */
 async function eventWithRiders(riders: readonly string[]) {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill(today());
   await window.getByLabel('Lap 1 starts').fill('00:00');

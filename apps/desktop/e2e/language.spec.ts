@@ -53,6 +53,7 @@ test("the big screen is in the event's results language, not the screens'", asyn
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, '0');
   await window.getByRole('button', { name: pseudo(en.home.newEvent) }).click();
+  await window.getByRole('button', { name: pseudo(en.setup.addUsual) }).click();
   await window.getByLabel(pseudo(en.setup.name)).fill('Example Club Trial');
   await window
     .getByLabel(pseudo(en.setup.date))
@@ -96,6 +97,7 @@ test("the results CSV is in the event's results language (#310)", async () => {
   run = await launchApp();
   const { window } = run;
   await window.getByRole('button', { name: en.home.newEvent }).click();
+  await window.getByRole('button', { name: en.setup.addUsual }).click();
   await window.getByRole('textbox', { name: en.setup.name }).fill('Example Club Trial');
   await window.getByLabel(en.setup.date).fill('2027-02-06');
   await window.getByLabel(en.setup.resultsLanguage).selectOption('de');
@@ -149,6 +151,8 @@ test('the scan desk’s message changes language at once, with a card waiting', 
   const nav = window.getByRole('navigation', { name: en.nav.label });
 
   await window.getByRole('button', { name: en.home.newEvent }).click();
+
+  await window.getByRole('button', { name: en.setup.addUsual }).click();
   await window.getByLabel(en.setup.name).fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('2');

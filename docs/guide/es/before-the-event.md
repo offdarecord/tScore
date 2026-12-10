@@ -1,4 +1,4 @@
-<!-- translated-from: e00be2aa -->
+<!-- translated-from: 0174e628 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -9,6 +9,20 @@ lista **Antes de la prueba**, a la izquierda.
 
 Todo lo demás (etiquetas, tarjetas, resultados) sale de esta página. Crea una prueba nueva con
 **Nueva prueba** en Inicio; cámbiala después en **Configuración**.
+
+Una prueba nueva empieza de una de dos formas:
+
+- **Empezar con la lista de inscritos** (lo mejor cuando la hay). Rellena la parte **Prueba**,
+  luego elige **Empezar con la lista de inscritos…** y escoge la exportación. La pantalla de
+  importación muestra las categorías y los pilotos que trae (consulta
+  [Importar la lista de inscritos](#import-the-entry-list)); elige **Importar** y la prueba se crea
+  exactamente con esas categorías, en orden de resultados. Vuelves aquí para fijar las **Zonas por
+  vuelta** y las **Vueltas** de cada categoría.
+- **Añadir los pilotos a mano**, para una prueba sin sistema de inscripciones: añade las
+  **Categorías** de abajo y elige **Crear la prueba**. Los pilotos se añaden en [Pilotos](#riders).
+
+De cualquier forma, la prueba solo tiene las categorías que alguien corre o que alguien añade: ninguna
+categoría sin usar en los resultados ni en las etiquetas.
 
 **Prueba**
 
@@ -36,6 +50,19 @@ Todo lo demás (etiquetas, tarjetas, resultados) sale de esta página. Crea una 
   en otro.
 
 **Categorías**
+
+Una prueba nueva empieza sin categorías. Añádelas de tres formas:
+
+- **Añadir las categorías habituales** añade las categorías que corren la mayoría de las pruebas:
+  Trial 1, Trial 2, Trial 3, Trial 4 Plus, Trial 4, Trial 5, Masters, Veterans, Twinshock,
+  Classic, Juniors y Sub Junior. Quita las que no corras.
+- **Añadir una categoría de la lista** añade una categoría cada vez: primero las habituales, luego
+  las demás (Post Classic, Sidecar, Women, **Minder** y más). Los Minder vienen sin vueltas, así que
+  no se puntúan.
+- **Añadir categoría** añade una fila vacía para una categoría con el nombre propio de tu club.
+
+Cada categoría de la lista ocupa su lugar en el orden de resultados, con las zonas y vueltas que
+tienen la mayoría de las demás categorías.
 
 Una fila por categoría: su nombre, y sus **Zonas por vuelta** y **Vueltas** de cada día. Marca
 **Categoría juvenil** en las categorías juveniles: los resultados que compartas pueden mostrar el

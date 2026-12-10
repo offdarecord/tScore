@@ -72,6 +72,7 @@ async function scanDesk(frames: readonly RgbaImage[]) {
 test('an empty light mat with a shadow says "Place a card", and the desk stays still (#328)', async () => {
   test.setTimeout(90_000);
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Event code/).fill('ECT');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

@@ -9,7 +9,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { newEventSetup } from '@tscore/core';
+import { newEventSetup, withUsualClasses } from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { copyBackup } from './backup-copy.js';
 import { EVENT_FILE } from './event-store.js';
@@ -45,7 +45,10 @@ function laptop() {
 }
 
 function makeEvent(lib: EventLibrary, code: string, date: string) {
-  const store = lib.create({ ...newEventSetup(date), event: { name: `${code} Trial`, code } });
+  const store = lib.create({
+    ...withUsualClasses(newEventSetup(date)),
+    event: { name: `${code} Trial`, code },
+  });
   store.addEntry({
     number: 7,
     riders: [{ givenName: 'Avery', familyName: 'Stone' }],
@@ -195,7 +198,7 @@ describe('copying backups to another place', () => {
   it('copies each backup to <place>\\<event>, keeping the newest automatic ones', () => {
     const { before, root } = laptop();
     const store = before.create({
-      ...newEventSetup('2027-02-06'),
+      ...withUsualClasses(newEventSetup('2027-02-06')),
       event: { name: 'Club Trial', code: 'CPY' },
     });
     writeFileSync(join(store.folder, 'cards', '7-1-1.jpg'), 'photo');

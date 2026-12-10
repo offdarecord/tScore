@@ -35,6 +35,7 @@ async function accessible(name: string) {
 
 test('a clear card is saved by itself; an unclear one goes to review and is decided there', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('2');
@@ -148,6 +149,7 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
 
 test('a review-queue card can be discarded and scanned again (#228)', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
@@ -214,6 +216,7 @@ test('a card is saved once, even while the save is slow', async () => {
   // The card still on the mat must not be read and saved again while its save is going (it
   // would say "already in").
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
@@ -259,6 +262,7 @@ test('a card is saved once, even while the save is slow', async () => {
 
 test('a card already saved shows amber, says whether it matches, and can be replaced (#235)', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('1');
@@ -344,6 +348,7 @@ test('a card already saved shows amber, says whether it matches, and can be repl
 
 test('a reading shows as the row, the card drawn with only the rider’s sections, or both (#234)', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
@@ -439,6 +444,7 @@ test('a card is read from the corners the desk marks, by mouse or keyboard', asy
   run = await launchApp(undefined, { TSCORE_DESK_CORNERS: '1' });
   ({ window } = run);
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();

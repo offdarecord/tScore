@@ -1,8 +1,25 @@
-import { cardProfile, checkCardProfile, newEventSetup, type CardProfile } from '@tscore/core';
+import {
+  cardProfile,
+  checkCardProfile,
+  newEventSetup,
+  withUsualClasses,
+  type CardProfile,
+} from '@tscore/core';
 import { describe, expect, it } from 'vitest';
-import { newOfficial, problems, sectionsOnDay, toDraft, toSetup } from './draft';
+import {
+  newOfficial,
+  problems,
+  sectionsOnDay,
+  toDraft,
+  toSetup,
+  withCatalogueClasses,
+  withDayCount,
+} from './draft';
 
-const base = { ...newEventSetup('2027-02-06'), event: { name: 'Example Trial', code: 'EXT' } };
+const base = {
+  ...withUsualClasses(newEventSetup('2027-02-06')),
+  event: { name: 'Example Trial', code: 'EXT' },
+};
 
 describe('section names, observers and officials in Event setup', () => {
   it('saves only what was entered, and reads it back', () => {
@@ -95,5 +112,56 @@ describe('the results language in Event setup (#310)', () => {
     expect(toSetup({ ...toDraft(chosen), resultsLanguage: '' }, chosen).event).not.toHaveProperty(
       'results_language',
     );
+  });
+});
+
+describe('classes from the catalogue in Event setup (#380)', () => {
+  const empty = { ...newEventSetup('2027-02-06'), event: { name: 'Example Trial', code: 'EXT' } };
+
+  it('starts with no classes, and asks for one', () => {
+    const draft = toDraft(empty);
+    expect(draft.classes).toEqual([]);
+    expect(problems(draft, empty).map((p) => p.field)).toContain('classes');
+  });
+
+  it('adds the usual classes in results order, saved valid', () => {
+    const draft = withCatalogueClasses(toDraft(empty), ['Juniors', 'Trial 1', 'Masters']);
+    expect(draft.classes.map((c) => c.name)).toEqual(['Trial 1', 'Masters', 'Juniors']);
+    expect(draft.classes.find((c) => c.name === 'Juniors')?.junior).toBe(true);
+    expect(problems(draft, empty)).toEqual([]);
+    expect(toSetup(draft, empty).classes.map((c) => [c.name, c.order])).toEqual([
+      ['Trial 1', 10],
+      ['Masters', 20],
+      ['Juniors', 30],
+    ]);
+  });
+
+  it('fits a picked class among the others, riding what they ride', () => {
+    const two = withDayCount(toDraft(base), 2);
+    for (const c of two.classes) c.days = c.days.map((d) => ({ ...d, sections: '8', laps: '3' }));
+    const draft = withCatalogueClasses(two, ['Sidecar', 'Twinshock', 'Trial 1']);
+    const names = draft.classes.map((c) => c.name);
+    expect(names.filter((n) => n === 'Trial 1')).toHaveLength(1);
+    expect(names.indexOf('Twinshock')).toBe(names.indexOf('Veterans') + 1);
+    expect(names.at(-1)).toBe('Sidecar');
+    expect(draft.classes.find((c) => c.name === 'Twinshock')?.days).toEqual([
+      { sections: '8', laps: '3', session: 'full' },
+      { sections: '8', laps: '3', session: 'full' },
+    ]);
+    // The rows' order is the results order once saved.
+    const orders = toSetup(draft, base).classes.map((c) => c.order ?? 0);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+  });
+
+  it('adds a minder unscored, and scores it once given laps', () => {
+    const draft = withCatalogueClasses(toDraft(empty), ['Trial 2', 'Minder']);
+    expect(toSetup(draft, empty).classes.at(-1)).toMatchObject({
+      name: 'Minder',
+      scored: false,
+      days: { '1': { sections: 0, laps: 0 } },
+    });
+    const minder = draft.classes.at(-1)!;
+    minder.days = [{ sections: '10', laps: '2', session: 'full' }];
+    expect(toSetup(draft, empty).classes.at(-1)?.scored).toBeUndefined();
   });
 });

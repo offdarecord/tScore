@@ -385,6 +385,7 @@ test('a black mat under a blue colour cast passes, and the cast is pointed out w
 
 test('the scan desk offers the check for a camera not checked, and says when one passed', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();

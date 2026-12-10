@@ -93,6 +93,7 @@ test('Teach a card goes back to Card types, by button or Alt+←', async () => {
 
 test('the event sidebar has the same button, and Alt+← closes the event', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
@@ -106,6 +107,7 @@ test('the event sidebar has the same button, and Alt+← closes the event', asyn
 
 test('on a short screen the sidebar scrolls, so Results is still in reach', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();

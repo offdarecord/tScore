@@ -122,7 +122,8 @@
     {
       "name": "Twinshock",
       "order": 130,
-      "also_called": ["Twin Shock", "Twin-Shock"]
+      "also_called": ["Twin Shock", "Twin-Shock"],
+      "common": true
     },
     {
       "name": "Air Cooled Mono",

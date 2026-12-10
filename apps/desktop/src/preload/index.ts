@@ -47,6 +47,7 @@ const api: TscoreApi = {
   saveProblemReport: call(IPC.saveProblemReport),
   recentEvents: call(IPC.recentEvents),
   createEvent: call(IPC.createEvent),
+  createEventFromList: call(IPC.createEventFromList),
   openEventFile: call(IPC.openEventFile),
   openRecentEvent: call(IPC.openRecentEvent),
   forgetEvent: call(IPC.forgetEvent),

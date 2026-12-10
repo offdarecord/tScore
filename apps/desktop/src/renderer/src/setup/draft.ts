@@ -7,6 +7,8 @@ import {
   acceptedCardTypes,
   CARD_PROFILES,
   cardProfile,
+  classDefaults,
+  compareClassNames,
   DEFAULT_CARD_PROFILE,
   DEFAULT_OVERDUE_MARGIN_MINUTES,
   defaultCardType,
@@ -39,6 +41,8 @@ export interface DraftClass {
   days: DraftClassDay[];
   /** The class as loaded, so fields the form doesn't show are kept. */
   original?: Class;
+  /** Added from the catalogue as a class that isn't scored (minders). */
+  unscored?: true;
 }
 
 export interface DraftSection {
@@ -148,6 +152,51 @@ export function newClass(dayCount: number): DraftClass {
   };
 }
 
+/** What a scored class rides each day: what most of the draft's scored classes ride. */
+function usualClassDays(draft: Draft): DraftClassDay[] {
+  return draft.days.map((_, j) => {
+    const seen = new Map<string, { n: number; v: DraftClassDay }>();
+    for (const c of draft.classes) {
+      const v = c.days[j];
+      if (!v || c.unscored || c.original?.scored === false || !(whole(v.laps) > 0)) continue;
+      if (Number.isNaN(whole(v.sections))) continue;
+      const k = `${whole(v.sections)}/${whole(v.laps)}/${v.session}`;
+      seen.set(k, { n: (seen.get(k)?.n ?? 0) + 1, v });
+    }
+    const best = [...seen.values()].sort((a, b) => b.n - a.n)[0]?.v;
+    return best ? { ...best } : { sections: '10', laps: '4', session: 'full' };
+  });
+}
+
+/**
+ * The draft with these catalogue classes added (#380). Each goes before the first class the
+ * catalogue puts after it, rides what most of the other classes ride, and takes the catalogue's
+ * settings (junior, not scored). A name the draft already has is skipped.
+ */
+export function withCatalogueClasses(draft: Draft, names: readonly string[]): Draft {
+  const have = new Set(draft.classes.map((c) => c.name.trim().toLowerCase()));
+  const usual = usualClassDays(draft);
+  const classes = [...draft.classes];
+  for (const name of [...names].sort((a, b) => compareClassNames(a, b))) {
+    if (have.has(name.toLowerCase())) continue;
+    have.add(name.toLowerCase());
+    const defaults = classDefaults(name);
+    const unscored = defaults.scored === false;
+    const c: DraftClass = {
+      key: newKey(),
+      name,
+      junior: defaults.junior ? true : undefined,
+      days: usual.map((u) => (unscored ? { sections: '0', laps: '0', session: 'full' } : { ...u })),
+      ...(unscored && { unscored: true }),
+    };
+    const at = classes.findIndex(
+      (x) => x.name.trim() !== '' && compareClassNames(x.name.trim(), name) > 0,
+    );
+    classes.splice(at === -1 ? classes.length : at, 0, c);
+  }
+  return { ...draft, classes };
+}
+
 /** Change the number of days, keeping what's entered for the days that stay. */
 export function withDayCount(draft: Draft, count: number): Draft {
   const resize = <T>(list: T[], make: (i: number) => T) =>
@@ -205,6 +254,9 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
   else delete scoring.direction;
 
   const margin = whole(draft.overdueMargin);
+  // Classes keep their orders while those follow the form's rows; otherwise the rows decide.
+  const wanted = draft.classes.map((c, i) => c.original?.order ?? (i + 1) * 10);
+  const inOrder = wanted.every((o, i) => i === 0 || o > (wanted[i - 1] ?? 0));
   const setup: EventSetup = {
     ...base,
     event,
@@ -239,11 +291,11 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
       const cls: Class = {
         ...c.original,
         name: c.name.trim(),
-        order: c.original?.order ?? (i + 1) * 10,
+        order: inOrder ? (wanted[i] ?? (i + 1) * 10) : (i + 1) * 10,
         days,
       };
       // A class that rides no laps (minders) stays unscored; one given laps becomes scored.
-      if (c.original?.scored === false && !ridesLaps) cls.scored = false;
+      if ((c.original?.scored === false || c.unscored) && !ridesLaps) cls.scored = false;
       else delete cls.scored;
       if (c.junior === undefined) delete cls.junior;
       else cls.junior = c.junior;

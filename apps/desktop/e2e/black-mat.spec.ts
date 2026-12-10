@@ -94,6 +94,7 @@ test('card setup refuses a blank card photographed on a light table', async () =
 
 test('the scan desk says to put the card on the black mat', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();

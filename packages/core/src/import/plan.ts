@@ -171,7 +171,7 @@ export function planImport(
     const ownName =
       renamed && renamed.length <= CLASS_NAME_MAX
         ? renamed
-        : tidyClassName(raw).slice(0, CLASS_NAME_MAX).trim();
+        : (resolver.presetName(raw) ?? tidyClassName(raw)).slice(0, CLASS_NAME_MAX).trim();
     const auto = renamed ? undefined : resolver.resolve(raw);
     const named = resolver.exact(ownName);
     if (auto) return { raw, riders: n, className: auto.name, by: auto.by, ownName };
@@ -252,7 +252,12 @@ export function planImport(
       riders: members.reduce((a, c) => a + c.riders, 0),
       // Renamed: the entry-list name wouldn't find the class next time without an alias.
       aliases: members
-        .filter((c) => c.by === 'new' && norm(tidyClassName(c.raw)) !== norm(name))
+        .filter(
+          (c) =>
+            c.by === 'new' &&
+            norm(tidyClassName(c.raw)) !== norm(name) &&
+            norm(resolver.presetName(c.raw) ?? '') !== norm(name),
+        )
         .map((c) => c.raw),
     };
   });
@@ -435,6 +440,8 @@ function classResolver(setup: EventSetup, preset: ImportMapping) {
   const exact = (name: string) => byName.get(norm(name));
   return {
     exact,
+    /** The entry system's name for this class, for a new class (the event has none of its names). */
+    presetName: (raw: string): string | undefined => presetAliases.get(norm(raw))?.[0],
     resolve(raw: string): { name: string; by: MatchedBy } | undefined {
       const n = norm(raw);
       const direct = byName.get(n);

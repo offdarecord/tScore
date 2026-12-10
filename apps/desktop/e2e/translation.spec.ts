@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { CLASS_CATALOGUE } from '@tscore/core';
 import en from '../src/locales/en.json';
 import { pseudo } from '../src/shared/i18n';
 import { launchApp, type Launched } from './app';
@@ -34,6 +35,8 @@ async function plainWords(window: Page, allowed: Iterable<string>): Promise<stri
 }
 
 const words = (...texts: string[]) => texts.flatMap((t) => t.match(/[A-Za-z]{3,}/g) ?? []);
+/** The class catalogue's names (#380): data, offered on Event setup, never translated. */
+const CLASS_NAMES = CLASS_CATALOGUE.classes.map((c) => c.name).join(' ');
 
 test('the home screen and the top bar show no English in the pseudo-language', async () => {
   run = await launchApp(undefined, { TSCORE_TEST_LOCALE: 'en-XA' });
@@ -62,7 +65,8 @@ test('Event setup and Riders show no English in the pseudo-language', async () =
   const data = words(
     run.eventsDir,
     run.userData,
-    'Trial Plus Juniors Sidecar Minder Ñöñé riders csv',
+    CLASS_NAMES,
+    'Ñöñé riders csv',
     'tScore rider list',
     'Évént Çlüb',
     // Built-in card type names are names, like a club's own card type (#241, #153).
@@ -72,6 +76,7 @@ test('Event setup and Riders show no English in the pseudo-language', async () =
   );
 
   await window.getByRole('button', { name: pseudo(en.home.newEvent) }).click();
+  await window.getByRole('button', { name: pseudo(en.setup.addUsual) }).click();
   await window.getByLabel(pseudo(en.setup.name)).fill('Évént Ñö');
   await window.getByLabel(pseudo(en.setup.date)).fill('2027-02-06');
   expect(await plainWords(window, data)).toEqual([]);
@@ -123,7 +128,8 @@ test('the event-day screens show no English in the pseudo-language', async () =>
   const data = words(
     run.eventsDir,
     run.userData,
-    'Trial Plus Juniors Sidecar Minder Ñöñé',
+    CLASS_NAMES,
+    'Ñöñé',
     'Mon Tue Wed Thu Fri Sat Sun Jan Feb Mar Apr May Jun Jul Aug Sep Sept Oct Nov Dec',
     // The card drawing's own markings and the scan desk's code names for problems.
     'SECTN TOTAL',
@@ -131,6 +137,7 @@ test('the event-day screens show no English in the pseudo-language', async () =>
     'Enter Esc',
   );
   await window.getByRole('button', { name: pseudo(en.home.newEvent) }).click();
+  await window.getByRole('button', { name: pseudo(en.setup.addUsual) }).click();
   await window.getByLabel(pseudo(en.setup.name)).fill('Évént Ñö');
   await window.getByLabel(pseudo(en.setup.date)).fill('2027-02-06');
   await window.getByLabel(pseudo(en.setup.lap1)).fill('00:00');
@@ -229,6 +236,7 @@ test('results, labels, series, manage events and the rest show their messages tr
     'common',
   ];
   await window.getByRole('button', { name: pseudo(en.home.newEvent) }).click();
+  await window.getByRole('button', { name: pseudo(en.setup.addUsual) }).click();
   await window.getByLabel(pseudo(en.setup.name)).fill('Évént Ñö');
   await window.getByLabel(pseudo(en.setup.date)).fill('2027-02-06');
   await window.getByRole('button', { name: pseudo(en.setup.create) }).click();

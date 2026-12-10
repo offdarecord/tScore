@@ -59,6 +59,7 @@ async function checkAxe() {
 
 test('the event and sponsor logos are chosen on Event setup and shown on the big screen', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
@@ -167,6 +168,7 @@ test('the event and sponsor logos are chosen on Event setup and shown on the big
 
 test("the club logo is shown beside the event's and filled in for the club's next event", async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel('Club', { exact: true }).fill('Example MCC');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -197,6 +199,7 @@ test("the club logo is shown beside the event's and filled in for the club's nex
   run = await launchApp(run);
   ({ window } = run);
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial 2');
   await window.getByLabel('Club', { exact: true }).fill('example mcc');
   await window.getByLabel(/^Date\b/).fill('2027-03-06');

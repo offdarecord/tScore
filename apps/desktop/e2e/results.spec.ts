@@ -23,6 +23,7 @@ const nav = () => window.getByRole('navigation', { name: 'Event' });
 /** The usual classes at 10 sections × 4 laps, and four riders (one NC, one junior). */
 async function eventWithRiders() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();

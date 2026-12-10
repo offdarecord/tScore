@@ -1,4 +1,4 @@
-<!-- translated-from: e00be2aa -->
+<!-- translated-from: 0174e628 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -10,6 +10,21 @@ Faites ceci chez vous dans la semaine qui précède l'épreuve, dans cet ordre. 
 Tout le reste (étiquettes, cartons, résultats) découle de cette page. Créez une nouvelle épreuve
 avec **Nouvelle épreuve** sur l'Accueil ; modifiez-la ensuite dans les **Réglages de
 l'épreuve**.
+
+Une nouvelle épreuve commence de l'une de deux façons :
+
+- **Partir de la liste des engagés** (le mieux quand il y en a une). Remplissez la partie
+  **Épreuve**, puis choisissez **Partir de la liste des engagés…** et prenez l'export. L'écran
+  d'import montre les catégories et les pilotes qu'il contient (voir
+  [Importer la liste des engagés](#import-the-entry-list)) ; choisissez **Importer** et l'épreuve
+  est créée avec exactement ces catégories, dans l'ordre des résultats. Vous revenez ici pour
+  régler les **Zones par tour** et les **Tours** de chaque catégorie.
+- **Ajouter les pilotes à la main**, pour une épreuve sans système d'engagement : ajoutez les
+  **Catégories** ci-dessous et choisissez **Créer l'épreuve**. Les pilotes s'ajoutent dans
+  [Pilotes](#riders).
+
+Dans les deux cas, l'épreuve n'a que les catégories dans lesquelles quelqu'un roule ou que
+quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les étiquettes.
 
 **Épreuve**
 
@@ -38,6 +53,19 @@ l'épreuve**.
   publie dans une autre.
 
 **Catégories**
+
+Une nouvelle épreuve commence sans catégorie. Ajoutez-les de trois façons :
+
+- **Ajouter les catégories habituelles** ajoute les catégories que courent la plupart des
+  épreuves : Trial 1, Trial 2, Trial 3, Trial 4 Plus, Trial 4, Trial 5, Masters, Veterans,
+  Twinshock, Classic, Juniors et Sub Junior. Retirez celles que vous ne courez pas.
+- **Ajouter une catégorie de la liste** ajoute une catégorie à la fois : d'abord les habituelles,
+  puis les autres (Post Classic, Sidecar, Women, **Minder** et d'autres). Les Minder viennent sans
+  tours : ils ne sont donc pas notés.
+- **Ajouter une catégorie** ajoute une ligne vide pour une catégorie au nom propre à votre club.
+
+Chaque catégorie de la liste prend sa place dans l'ordre des résultats, avec les zones et les
+tours de la plupart des autres catégories.
 
 Une ligne par catégorie : son nom, et ses **Zones par tour** et **Tours** pour chaque jour.
 Cochez **Catégorie jeunes** pour les catégories jeunes : les résultats que vous partagez peuvent

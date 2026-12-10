@@ -6,8 +6,10 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  checkClassMerge,
   computeSeries,
   DEFAULT_SERIES_POINTS,
+  seriesClassNames,
   seriesCsv,
   seriesHtml,
   type SeriesRules,
@@ -23,7 +25,7 @@ import {
   type SeriesSetup,
 } from '@tscore/store';
 import { app, dialog, type BrowserWindow } from 'electron';
-import type { SeriesSummary, SeriesView } from '../shared/ipc';
+import type { SeriesChange, SeriesSummary, SeriesView } from '../shared/ipc';
 import { pdfOf, rememberExport } from './results';
 import { dateLocale } from '../shared/i18n';
 import { coreT, pageLanguage, t } from './i18n';
@@ -59,11 +61,16 @@ function build(setup: SeriesSetup, juniorInitials: boolean) {
       ? [{ round: i + 1, results: r.results, ...(r.licences && { licences: r.licences }) }]
       : [],
   );
-  const tally = computeSeries(final, setup.rules, {
-    ...(juniorInitials && {
-      juniorSurnameInitialClasses: [...new Set(rounds.flatMap((r) => r.juniorClasses))],
-    }),
-  });
+  const tally = computeSeries(
+    final,
+    setup.rules,
+    {
+      ...(juniorInitials && {
+        juniorSurnameInitialClasses: [...new Set(rounds.flatMap((r) => r.juniorClasses))],
+      }),
+    },
+    setup.classMap,
+  );
   // The tally has a column per counted round; label them with their round number.
   const labels = rounds.flatMap((r, i) =>
     r.results
@@ -85,7 +92,7 @@ function build(setup: SeriesSetup, juniorInitials: boolean) {
           }),
     )
     .filter(Boolean);
-  return { rounds, tally, labels, notCounted, clubLogo: seriesClubLogo(rounds) };
+  return { rounds, final, tally, labels, notCounted, clubLogo: seriesClubLogo(rounds) };
 }
 
 /**
@@ -114,7 +121,8 @@ export function seriesView(eventsDir: string, file: string): SeriesView {
     throw new StoreError('APP_NO_SERIES', "That series isn't on this laptop any more.", {
       key: 'errors.APP_NO_SERIES',
     });
-  const { rounds, tally, labels, notCounted } = build(found.setup, false);
+  const { rounds, final, tally, labels, notCounted } = build(found.setup, false);
+  const map = found.setup.classMap ?? {};
   return {
     file,
     name: found.setup.name,
@@ -131,7 +139,38 @@ export function seriesView(eventsDir: string, file: string): SeriesView {
     roundLabels: labels,
     tally,
     notCounted,
+    classes: seriesClassNames(final).map((c) => {
+      const countsAs = map[c.name];
+      const refused = tally.refusedMerges.find((m) => m.from === c.name);
+      return {
+        ...c,
+        ...(countsAs !== undefined && { countsAs }),
+        ...(refused && { refusedRound: refused.round }),
+      };
+    }),
   };
+}
+
+/**
+ * The class map with `from` counted as `to` (#383), or as itself again when `to` is null.
+ * Refused, with the round, when a counted round ran both classes: that round would have two
+ * winners. Only the series file changes, never the rounds.
+ */
+function withCountAs(setup: SeriesSetup, from: string, to: string | null) {
+  const rest = Object.fromEntries(Object.entries(setup.classMap ?? {}).filter(([k]) => k !== from));
+  if (to === null || to === from) return rest;
+  const { final } = build(setup, false);
+  const clash = checkClassMerge(final, rest, from, to);
+  if (clash)
+    throw new StoreError(
+      'APP_SERIES_CLASS_CLASH',
+      `Round ${clash.round} ran both ${clash.classes[0]} and ${clash.classes[1]}: their places can't be combined.`,
+      {
+        key: 'errors.APP_SERIES_CLASS_CLASH',
+        values: { round: clash.round, a: clash.classes[0], b: clash.classes[1] },
+      },
+    );
+  return { ...rest, [from]: to };
 }
 
 export function newSeries(eventsDir: string, name: string): string {
@@ -148,21 +187,22 @@ function setupOf(eventsDir: string, file: string): SeriesSetup {
   return found.setup;
 }
 
-export function updateSeries(
-  eventsDir: string,
-  file: string,
-  change: { name?: string; rules?: SeriesRules; addRound?: string; removeRound?: string },
-): void {
+export function updateSeries(eventsDir: string, file: string, change: SeriesChange): void {
   const setup = setupOf(eventsDir, file);
   const rounds = setup.rounds.filter((f) => f !== change.removeRound);
   if (change.addRound && !rounds.includes(change.addRound)) rounds.push(change.addRound);
+  const { classMap, ...rest } = setup;
+  const map = change.countAs
+    ? withCountAs(setup, change.countAs.from, change.countAs.to)
+    : (classMap ?? {});
   saveSeries(
     eventsDir,
     {
-      ...setup,
+      ...rest,
       ...(change.name !== undefined && { name: change.name }),
       ...(change.rules && { rules: change.rules }),
       rounds,
+      ...(Object.keys(map).length > 0 && { classMap: map }),
     },
     file,
   );

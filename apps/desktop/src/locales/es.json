@@ -1195,7 +1195,18 @@
     "checks": "Revisa estos pilotos en las listas de inscritos",
     "checksIntro": "Los pilotos se emparejan por número de licencia, o por nombre si no lo hay. tScore no adivina más allá de esto:",
     "checkLicenceNames": "{{class}}: un mismo número de licencia aparece como {{names}}. Se cuenta como un solo piloto.",
-    "checkNameLicences": "{{class}}: {{name}} tiene un número de licencia distinto en distintas pruebas. Se cuentan como pilotos distintos."
+    "checkNameLicences": "{{class}}: {{name}} tiene un número de licencia distinto en distintas pruebas. Se cuentan como pilotos distintos.",
+    "classesTitle": "Categorías",
+    "classesHelp": "Todos los nombres de categoría de las pruebas que cuentan. Si un club llamó de otra forma a una categoría, elige aquí la categoría del campeonato con la que cuenta, en vez de cambiar esa prueba. Nada cuenta como otra categoría si no lo eliges: nombres distintos pueden tener reglas distintas.",
+    "className": "Categoría",
+    "classRoundsHead": "En las pruebas",
+    "classRounds_one": "Prueba {{rounds}}",
+    "classRounds_many": "Pruebas {{rounds}}",
+    "classRounds_other": "Pruebas {{rounds}}",
+    "countsAs": "Cuenta como",
+    "countsAsFor": "{{class}} cuenta como",
+    "itself": "Ella misma",
+    "refused": "No cuenta como {{class}}: la prueba {{round}} tuvo las dos categorías, así que sus puestos no se pueden juntar."
   },
   "labels": {
     "auto": "Automático",
@@ -2004,6 +2015,7 @@
     "APP_RESULTS_INCOMPLETE_2": "Aún no hay resultados que marcar como definitivos.",
     "APP_OPEN_FAILED": "No se pudo abrir el archivo: {{problem}}",
     "APP_NO_SERIES": "Ese campeonato ya no está en este portátil.",
+    "APP_SERIES_CLASS_CLASH": "La prueba {{round}} tuvo {{a}} y {{b}}: sus puestos no se pueden juntar.",
     "STORE_BAD_NAME_PAIR": "Ponle un nombre al piloto y al pasajero.",
     "STORE_BAD_NAME_ONE": "Escribe un nombre.",
     "IMPORT_OTHER_EXPORT_ridernet_1": "Esta es la exportación de preguntas de inscripción de Ridernet (su nombre de archivo empieza por eventRiderQuestions). Elige en su lugar la exportación de pilotos: el archivo cuyo nombre empieza por eventRiders.",

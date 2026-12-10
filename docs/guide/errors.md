@@ -242,7 +242,7 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 ### TS-IMP-008
 
-**Some choices still need a decision.** Some class names or double entries in the list haven't been decided yet.
+**Some choices still need a decision.** Someone in the list is entered in more than one class, and which class they ride hasn't been decided yet.
 
 **What to do:** Work through the items marked on the import screen, then choose **Import** again.
 
@@ -439,3 +439,9 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 **That series isn't on this laptop any more.** The series file was deleted or moved while the screen was open.
 
 **What to do:** Go back to **Series points** and choose it again, or make it again.
+
+### TS-SER-003
+
+**Those two classes can't be counted as one.** One round ran both classes side by side, so each has its own places and its own winner. Counted as one class, that round would have two winners.
+
+**What to do:** Leave the two classes apart in the series. If a round's class name was simply wrong, the club can correct it in that round and send it again.

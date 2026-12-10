@@ -127,9 +127,18 @@ export interface ImportMapping {
    */
   competition_status_rules?: CompetitionStatusRule[];
   /**
-   * Class names in this entry system, and the tScore class (or candidate classes, first that exists in the event) each one means.
+   * Class names only this entry system uses, and the tScore class (or candidate classes, first that exists in the event) each one means. Matched without asking, so only for names that can't mean anything else; a class that is a different class the desk may want to merge goes in class_suggestions.
    */
   class_aliases?: {
+    /**
+     * @minItems 1
+     */
+    [k: string]: string[];
+  };
+  /**
+   * Class names in this entry system that are classes of their own, and the tScore class (or candidate classes, first that exists in the event or the entry list) the desk is offered to merge them into, e.g. "Mini Trial Small Wheel (Non-Comp)" → Juniors. Never merged without the desk choosing it.
+   */
+  class_suggestions?: {
     /**
      * @minItems 1
      */

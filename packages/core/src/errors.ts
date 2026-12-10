@@ -340,7 +340,8 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
   {
     code: 'TS-IMP-008',
     title: 'Some choices still need a decision',
-    meaning: "Some class names or double entries in the list haven't been decided yet.",
+    meaning:
+      "Someone in the list is entered in more than one class, and which class they ride hasn't been decided yet.",
     fix: 'Work through the items marked on the import screen, then choose **Import** again.',
     internal: ['APP_IMPORT_NOT_READY'],
   },
@@ -583,6 +584,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     meaning: 'The series file was deleted or moved while the screen was open.',
     fix: 'Go back to **Series points** and choose it again, or make it again.',
     internal: ['APP_NO_SERIES'],
+  },
+  {
+    code: 'TS-SER-003',
+    title: "Those two classes can't be counted as one",
+    meaning:
+      'One round ran both classes side by side, so each has its own places and its own winner. Counted as one class, that round would have two winners.',
+    fix: "Leave the two classes apart in the series. If a round's class name was simply wrong, the club can correct it in that round and send it again.",
+    internal: ['APP_SERIES_CLASS_CLASH'],
   },
 ];
 

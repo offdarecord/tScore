@@ -15,6 +15,9 @@ Ground truth for automated tests:
   order and place column ("1", "NA", "NC", "DNF", "DNS") of the published sheet, where one was
   used. Tested by `packages/core/src/results/golden.test.ts`, which also checks that the files
   contain no text other than class names and status words.
+- **Entry lists** (`import/`): invented riders in an entry system's export columns, with the
+  class lists clubs run (a Ridernet club round, an Entryplace state round). Imported by
+  `packages/store/src/import.test.ts`, which checks the classes the import adds.
 - **Results files** (`trp/`): invented events in the
   [Trial Result Protocol](https://github.com/entry-place/trials-result-protocol), with made-up
   riders, clubs and venues. Each is imported as an event, its results worked out again and

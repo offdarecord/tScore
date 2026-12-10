@@ -17,6 +17,9 @@ by name when there isn't one), so the clubs need to use the same words:
   at another make two different classes in the tally. Agree the list in writing before the
   first round. A club that has opened another club's round file (below) can also use
   **Copy from a previous event…** on Event setup to start from its classes.
+  If a round still arrives with an odd class name, the keeper counts it as the right class on the
+  series screen (see [Classes](series.md#classes)). Don't rename the class in the club's round:
+  the change would be lost when the club sends a corrected round.
 - **Riders' licence numbers in every entry list.** Riders are matched by licence number, so a
   rider entered as "Sam" at one round and "Samuel" at another is still one line, as long as
   both entries have the licence number (Ridernet and Entryplace exports include it). Riders
@@ -63,7 +66,8 @@ If a club reopens a round to correct something and marks it final again:
 2. The keeper opens it. tScore opens it as a new event alongside the old copy (with "(2)" after
    its folder name), so nothing is overwritten.
 3. In the series, the keeper removes the old copy of the round and adds the new one, then saves
-   the tally again.
+   the tally again. Classes counted as another class (see [Classes](series.md#classes)) still
+   are: that's kept in the series, not the round.
 4. The old copy can then be deleted from **Manage events**.
 
 ## Good to know

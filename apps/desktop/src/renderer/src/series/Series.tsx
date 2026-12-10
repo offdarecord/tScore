@@ -339,6 +339,13 @@ function SeriesDetail(props: {
         </Stack>
       </Paper>
 
+      {view.classes.length > 0 && (
+        <SeriesClasses
+          classes={view.classes}
+          onCountAs={(from, to) => void change({ countAs: { from, to } })}
+        />
+      )}
+
       {view.notCounted.length > 0 && (
         <Paper
           radius="md"
@@ -489,5 +496,71 @@ function SeriesDetail(props: {
         )}
       </Paper>
     </Stack>
+  );
+}
+
+/**
+ * Every class name in the counted rounds, with the rounds it's in, so odd names stand out (#383).
+ * "Counts as" tallies one name as another class without changing the rounds. Nothing is merged
+ * by itself: different names can mean different rules.
+ */
+function SeriesClasses(props: {
+  classes: SeriesView['classes'];
+  onCountAs: (from: string, to: string | null) => void;
+}) {
+  const { classes } = props;
+  // A class can count as any class that counts as itself (so there's never a loop).
+  const targets = classes.filter((c) => c.countsAs === undefined).map((c) => c.name);
+  return (
+    <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="classes-h">
+      <Title order={3} size="h4" id="classes-h" mb={4}>
+        {i18next.t('series.classesTitle')}
+      </Title>
+      <Text size="sm" c="dimmed" mb="sm">
+        {i18next.t('series.classesHelp')}
+      </Text>
+      <Table>
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>{i18next.t('series.className')}</Table.Th>
+            <Table.Th>{i18next.t('series.classRoundsHead')}</Table.Th>
+            <Table.Th>{i18next.t('series.countsAs')}</Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
+          {classes.map((c) => (
+            <Table.Tr key={c.name}>
+              <Table.Td fw={700}>{c.name}</Table.Td>
+              <Table.Td>
+                {i18next.t('series.classRounds', {
+                  count: c.rounds.length,
+                  rounds: c.rounds.join(', '),
+                })}
+              </Table.Td>
+              <Table.Td>
+                <NativeSelect
+                  aria-label={i18next.t('series.countsAsFor', { class: c.name })}
+                  value={c.countsAs ?? ''}
+                  onChange={(e) => props.onCountAs(c.name, e.currentTarget.value || null)}
+                  data={[
+                    { value: '', label: i18next.t('series.itself') },
+                    ...targets.filter((t) => t !== c.name).map((t) => ({ value: t, label: t })),
+                    // A saved target that's no longer in any counted round still shows.
+                    ...(c.countsAs !== undefined && !targets.includes(c.countsAs)
+                      ? [{ value: c.countsAs, label: c.countsAs }]
+                      : []),
+                  ]}
+                />
+                {c.refusedRound !== undefined && c.countsAs !== undefined && (
+                  <Text size="sm" c="orange.9" fw={700} mt={4}>
+                    {i18next.t('series.refused', { class: c.countsAs, round: c.refusedRound })}
+                  </Text>
+                )}
+              </Table.Td>
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
+    </Paper>
   );
 }

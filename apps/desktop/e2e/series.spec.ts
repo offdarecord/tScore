@@ -49,7 +49,9 @@ async function round(
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByLabel('Event name').fill(name);
   await window.getByLabel(/^Date\b/).fill(date);
-  await window.getByLabel('Laps for Trial 3').fill('1');
+  for (const cls of new Set(riders.map((r) => r.split(',')[3]))) {
+    await window.getByLabel(`Laps for ${cls}`, { exact: true }).fill('1');
+  }
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
   const csv = join(run.userData, 'riders.csv');
@@ -216,6 +218,92 @@ test('a series matches riders by licence number, then by name, and lists clashes
   for (const out of [csv, page, readFileSync(pdf, 'latin1')]) {
     for (const licence of ['10442', '31111', '32222']) expect(out).not.toContain(licence);
   }
+
+  await window.mouse.move(700, 20);
+  const axe = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([]);
+});
+
+test('a series counts one class name as another, and refuses when a round ran both', async () => {
+  // Round 2's club called the class Trial 4. Round 3 ran Trial 3 and Trial 4 side by side.
+  await round('Autumn Round 1', '2027-03-06', [
+    [1, '0000000000'],
+    [2, '0000000001'],
+  ]);
+  await round(
+    'Autumn Round 2',
+    '2027-04-03',
+    [
+      [1, '0000000001'],
+      [2, '0000000000'],
+    ],
+    true,
+    ['1,Avery,Stone,Trial 4,,,', '2,Blake,River,Trial 4,,,'],
+  );
+
+  await window.getByRole('button', { name: 'Series points' }).click();
+  await window.getByLabel('Series name').fill('Autumn Series 2027');
+  await window.getByRole('button', { name: 'Make series' }).click();
+  const add = window.getByLabel('Add a round from your events');
+  for (const name of ['Autumn Round 1', 'Autumn Round 2']) {
+    await add.selectOption({ label: await add.locator('option', { hasText: name }).innerText() });
+    await window.getByRole('button', { name: 'Add round' }).click();
+    await expect(window.getByText(new RegExp(`^Round \\d: ${name}`))).toBeVisible();
+  }
+
+  // Every class name, with its rounds, so the odd one stands out.
+  const classes = window.getByRole('region', { name: 'Classes' });
+  await expect(classes.getByRole('row', { name: /Trial 3/ })).toContainText('Round 1');
+  await expect(classes.getByRole('row', { name: /Trial 4/ })).toContainText('Round 2');
+  const tally = window.getByRole('region', { name: /Points after 2 rounds/ });
+  await expect(tally.getByRole('tab')).toHaveText(['Trial 3 (2)', 'Trial 4 (2)']);
+
+  // Counted as Trial 3: one class, each rider on one line across both rounds.
+  await window.getByLabel('Trial 4 counts as').selectOption('Trial 3');
+  await expect(tally.getByRole('tab')).toHaveText(['Trial 3 (2)']);
+  await expect(tally.getByRole('row', { name: /Avery Stone/ })).toContainText('47');
+  await expect(tally.getByRole('row', { name: /Blake River/ })).toContainText('47');
+  await expect(window.getByLabel('Trial 4 counts as')).toHaveValue('Trial 3');
+
+  // A third round runs both classes: the merge is no longer applied, and the list says why.
+  await window.getByRole('button', { name: 'All series' }).click();
+  await window.getByRole('button', { name: 'All events' }).click();
+  await round(
+    'Autumn Round 3',
+    '2027-05-01',
+    [
+      [1, '0000000000'],
+      [2, '0000000000'],
+    ],
+    true,
+    ['1,Avery,Stone,Trial 3,,,', '2,Blake,River,Trial 4,,,'],
+  );
+  await window.getByRole('button', { name: 'Series points' }).click();
+  await window.getByRole('button', { name: 'Autumn Series 2027' }).click();
+  await add.selectOption({
+    label: await add.locator('option', { hasText: 'Autumn Round 3' }).innerText(),
+  });
+  await window.getByRole('button', { name: 'Add round' }).click();
+  await expect(classes).toContainText(
+    "Not counted as Trial 3: round 3 ran both classes, so their places can't be combined.",
+  );
+  await expect(
+    window.getByRole('region', { name: /Points after 3 rounds/ }).getByRole('tab'),
+  ).toHaveText(['Trial 3 (2)', 'Trial 4 (2)']);
+
+  // Counted as itself, then asked again: refused, with the reason.
+  await window.getByLabel('Trial 4 counts as').selectOption('');
+  await expect(classes).not.toContainText('Not counted as');
+  await window.getByLabel('Trial 4 counts as').selectOption('Trial 3');
+  await expect(window.getByRole('alert')).toContainText(
+    /Round 3 ran both Trial \d and Trial \d: their places can't be combined/,
+  );
+  await expect(window.getByLabel('Trial 4 counts as')).toHaveValue('');
 
   await window.mouse.move(700, 20);
   const axe = await new AxeBuilder({ page: window })

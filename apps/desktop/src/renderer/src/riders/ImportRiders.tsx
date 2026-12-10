@@ -1,5 +1,6 @@
 import {
   Alert,
+  Badge,
   Button,
   Checkbox,
   Group,
@@ -10,13 +11,14 @@ import {
   Stack,
   Table,
   Text,
+  TextInput,
   Title,
 } from '@mantine/core';
 import {
   planImport,
+  type ClassMatch,
   type CompetitionStatus,
   type ImportChoices,
-  type MatchedBy,
 } from '@tscore/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -32,24 +34,12 @@ interface Props {
   readonly onImported: (event: OpenEvent, count: number) => void;
 }
 
-const HOW = {
-  name: 'import.howName',
-  event_alias: 'import.howEventAlias',
-  preset: 'import.howPreset',
-  tidy: 'import.howTidy',
-  chosen: 'import.howChosen',
-  left_out: 'import.howLeftOut',
-  unknown: null,
-} as const satisfies Record<MatchedBy, string | null>;
+/** The Merge into… value for leaving a class's riders out. */
+const OUT = '__out';
 
 /** Check what an entry list will add before anything is saved. */
 export function ImportRiders({ event, file, onCancel, onImported }: Props) {
   const { t } = useTranslation();
-  /** How a class name was matched, in words ('' when it wasn't). */
-  const how = (by: MatchedBy) => {
-    const key = HOW[by];
-    return key ? t(key) : '';
-  };
   /** NA or NC ('' when competitive). */
   const short = (c: CompetitionStatus) => {
     const key = COMPETITION_STATUS_SHORT[c];
@@ -57,30 +47,56 @@ export function ImportRiders({ event, file, onCancel, onImported }: Props) {
   };
   const [existing, setExisting] = useState<RiderInfo[] | null>(null);
   const [classes, setClasses] = useState<Record<string, string | null>>({});
+  const [own, setOwn] = useState<string[]>([]);
+  const [renames, setRenames] = useState<Record<string, string>>({});
   const [dontKeep, setDontKeep] = useState<string[]>([]);
   const [duplicates, setDuplicates] = useState<Record<string, string[]>>({});
-  const [showMatches, setShowMatches] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => void window.tscore.riders().then(setExisting), []);
 
-  const choices: ImportChoices = { classes, dontKeep, duplicates };
+  const choices: ImportChoices = { classes, own, renames, dontKeep, duplicates };
   const plan = useMemo(
     () =>
       existing ? planImport(file.list, event.setup, existing, choices, undefined, coreT) : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [existing, file, event.setup, classes, dontKeep, duplicates],
+    [existing, file, event.setup, classes, own, renames, dontKeep, duplicates],
   );
   if (!plan) return null;
 
-  const auto = plan.classes.filter(
-    (c) => c.by !== 'unknown' && c.by !== 'chosen' && c.by !== 'left_out',
-  );
-  const toDecide = plan.classes.filter(
-    (c) => c.by === 'unknown' || c.by === 'chosen' || c.by === 'left_out',
-  );
   const eventClasses = event.setup.classes.map((c) => c.name);
+  const addedClasses = plan.newClasses.map((c) => c.name);
+  const ridersIn = (name: string) => plan.newClasses.find((c) => c.name === name)?.riders ?? 0;
+
+  /** Merge a class into another, leave it out (null), or keep it as its own class (''). */
+  function mergeInto(raw: string, target: string | null) {
+    setClasses((m) => {
+      const next = Object.fromEntries(Object.entries(m).filter(([k]) => k !== raw));
+      return target === '' ? next : { ...next, [raw]: target };
+    });
+    setOwn((o) =>
+      target === '' ? [...o.filter((x) => x !== raw), raw] : o.filter((x) => x !== raw),
+    );
+  }
+
+  function rename(raw: string, name: string) {
+    setRenames((m) => {
+      const next = Object.fromEntries(Object.entries(m).filter(([k]) => k !== raw));
+      return name.trim() ? { ...next, [raw]: name } : next;
+    });
+  }
+
+  /** The Merge into… choices for one entry-list class: every class but the one it is. */
+  const mergeOptions = (c: ClassMatch) => [
+    { value: '', label: t('import.ownClass') },
+    ...[...eventClasses, ...addedClasses]
+      .filter(
+        (n) => n !== c.ownName && !(c.by !== 'chosen' && c.by !== 'near' && n === c.className),
+      )
+      .map((n) => ({ value: n, label: n })),
+    { value: OUT, label: t('import.leaveOut') },
+  ];
   const first = plan.entries[0]?.number;
   const last = plan.entries.at(-1)?.number;
 
@@ -119,99 +135,123 @@ export function ImportRiders({ event, file, onCancel, onImported }: Props) {
             <Title order={3} id="classes-h" size="h4" mb="sm">
               {t('import.classes')}
             </Title>
-            <Text>
-              <Trans
-                i18nKey="import.matched"
-                values={{ auto: auto.length, total: plan.classes.length }}
-                components={{ strong: <strong /> }}
-              />{' '}
-              {auto.length > 0 && (
-                <Button
-                  variant="subtle"
-                  size="compact-sm"
-                  onClick={() => setShowMatches((s) => !s)}
-                >
-                  {showMatches ? t('import.hideMatches') : t('import.showMatches')}
-                </Button>
-              )}
+            <Text c="dimmed" mb="sm">
+              {t('import.classesHelp')}
             </Text>
-            {showMatches && (
-              <Table.ScrollContainer minWidth={480} mt="sm">
-                <Table>
-                  <Table.Thead>
-                    <Table.Tr>
-                      <Table.Th>{t('import.inList')}</Table.Th>
-                      <Table.Th>{t('import.riders')}</Table.Th>
-                      <Table.Th>{t('import.eventClass')}</Table.Th>
-                      <Table.Th>{t('import.how')}</Table.Th>
-                    </Table.Tr>
-                  </Table.Thead>
-                  <Table.Tbody>
-                    {auto.map((c) => (
-                      <Table.Tr key={c.raw}>
+            <Table.ScrollContainer minWidth={720}>
+              <Table verticalSpacing="xs" aria-label={t('import.classes')}>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>{t('import.inList')}</Table.Th>
+                    <Table.Th>{t('import.riders')}</Table.Th>
+                    <Table.Th>{t('import.eventClass')}</Table.Th>
+                    <Table.Th>{t('import.mergeInto')}</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {plan.classes.map((c) => {
+                    const merged = c.by === 'chosen' || c.by === 'near';
+                    const alone = c.by === 'new' && ridersIn(c.ownName) === 1;
+                    return (
+                      <Table.Tr key={c.raw} style={{ verticalAlign: 'top' }}>
                         <Table.Td>{c.raw}</Table.Td>
                         <Table.Td>{c.riders}</Table.Td>
-                        <Table.Td>{c.className}</Table.Td>
-                        <Table.Td>{how(c.by)}</Table.Td>
+                        <Table.Td>
+                          <Stack gap={4} align="flex-start">
+                            {c.by === 'new' ? (
+                              <TextInput
+                                key={c.ownName}
+                                aria-label={t('import.renameFor', { raw: c.raw })}
+                                defaultValue={c.ownName}
+                                maxLength={60}
+                                onBlur={(e) => rename(c.raw, e.currentTarget.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') e.currentTarget.blur();
+                                }}
+                                miw={200}
+                              />
+                            ) : (
+                              <Text>{c.className ?? '—'}</Text>
+                            )}
+                            {c.by === 'left_out' ? (
+                              <Badge
+                                color="gray"
+                                variant="light"
+                                style={{ minWidth: 'max-content' }}
+                              >
+                                {t('import.statusLeftOut')}
+                              </Badge>
+                            ) : c.isNew ? (
+                              <Badge
+                                color="blue"
+                                variant="light"
+                                style={{ minWidth: 'max-content' }}
+                              >
+                                {t('import.statusNew')}
+                              </Badge>
+                            ) : (
+                              <Badge
+                                color="gray"
+                                variant="light"
+                                style={{ minWidth: 'max-content' }}
+                              >
+                                {t('import.statusExisting')}
+                              </Badge>
+                            )}
+                          </Stack>
+                        </Table.Td>
+                        <Table.Td>
+                          <Stack gap={6} align="flex-start">
+                            <NativeSelect
+                              aria-label={t('import.mergeFor', { raw: c.raw })}
+                              value={c.by === 'left_out' ? OUT : merged ? (c.className ?? '') : ''}
+                              onChange={(e) => {
+                                const v = e.currentTarget.value;
+                                mergeInto(c.raw, v === OUT ? null : v);
+                              }}
+                              data={mergeOptions(c)}
+                              miw={220}
+                            />
+                            {c.by === 'near' && (
+                              <Text size="sm" c="dimmed">
+                                {t('import.nearMerged', { class: c.className })}
+                              </Text>
+                            )}
+                            {c.suggestion && (
+                              <Button
+                                variant="light"
+                                size="compact-sm"
+                                onClick={() => mergeInto(c.raw, c.suggestion ?? '')}
+                              >
+                                {t('import.suggest', { class: c.suggestion })}
+                              </Button>
+                            )}
+                            {alone && !c.suggestion && (
+                              <Text size="sm" fw={700}>
+                                {t('import.onlyOne')}
+                              </Text>
+                            )}
+                            {merged && (
+                              <Checkbox
+                                size="sm"
+                                label={t('import.keepAlias')}
+                                checked={!dontKeep.includes(c.raw)}
+                                onChange={(e) => {
+                                  const keep = e.currentTarget.checked;
+                                  setDontKeep((d) =>
+                                    keep ? d.filter((x) => x !== c.raw) : [...d, c.raw],
+                                  );
+                                }}
+                              />
+                            )}
+                          </Stack>
+                        </Table.Td>
                       </Table.Tr>
-                    ))}
-                  </Table.Tbody>
-                </Table>
-              </Table.ScrollContainer>
-            )}
-
-            {toDecide.map((c) => (
-              <Paper
-                key={c.raw}
-                withBorder
-                radius="md"
-                p="md"
-                mt="md"
-                style={{
-                  borderColor: c.by === 'unknown' ? 'var(--mantine-color-orange-7)' : undefined,
-                  borderWidth: 2,
-                }}
-              >
-                <Text mb="xs">
-                  <Trans
-                    i18nKey="import.question"
-                    count={c.riders}
-                    values={{ raw: c.raw }}
-                    components={{ strong: <strong /> }}
-                  />
-                </Text>
-                <Group align="flex-end" gap="lg" wrap="wrap">
-                  <NativeSelect
-                    label={t('import.classFor', { raw: c.raw })}
-                    value={c.by === 'left_out' ? '__out' : (c.className ?? '')}
-                    onChange={(e) => {
-                      const v = e.currentTarget.value;
-                      setClasses((m) => {
-                        const next = Object.entries(m).filter(([k]) => k !== c.raw);
-                        if (v !== '') next.push([c.raw, v === '__out' ? null : v]);
-                        return Object.fromEntries(next);
-                      });
-                    }}
-                    data={[
-                      { value: '', label: t('import.chooseClass') },
-                      ...eventClasses.map((n) => ({ value: n, label: n })),
-                      { value: '__out', label: t('import.leaveOut') },
-                    ]}
-                    miw={260}
-                  />
-                  {c.by === 'chosen' && (
-                    <Checkbox
-                      label={t('import.keepAlias')}
-                      checked={!dontKeep.includes(c.raw)}
-                      onChange={(e) => {
-                        const keep = e.currentTarget.checked;
-                        setDontKeep((d) => (keep ? d.filter((x) => x !== c.raw) : [...d, c.raw]));
-                      }}
-                    />
-                  )}
-                </Group>
-              </Paper>
-            ))}
+                    );
+                  })}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
           </Paper>
 
           {plan.duplicates.length > 0 && (

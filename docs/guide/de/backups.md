@@ -97,7 +97,7 @@ Deshalb hält tScore laufende Veranstaltungen aus synchronisierten Ordnern herau
 Nutzen Sie das, wenn die Veranstaltungsdatei beschädigt ist, der Laptop ausgefallen ist oder Sie
 zu einem früheren Zeitpunkt zurückmüssen. (Unsicher, ob öffnen, wiederherstellen oder
 importieren? Siehe
-[Öffnen, wiederherstellen oder importieren?](getting-started.md#open-restore-or-import).)
+[Erste Schritte](getting-started.md#open-restore-or-import).)
 
 1. Wählen Sie auf der Startseite **Aus Sicherung wiederherstellen …**.
 2. Wählen Sie eine Sicherung: aus dem Ordner `backups` der Veranstaltung oder vom USB-Stick.

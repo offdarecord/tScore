@@ -140,7 +140,7 @@ Die Ergebnisse einer früheren Veranstaltung, gespeichert im
 `.json`-Datei mit dem Protokoll `trials-result/0.1`), können zu einer tScore-Veranstaltung
 werden, damit ihre Ergebnisse auf die Art von tScore aufbewahrt, geprüft und gedruckt werden
 können. (Unsicher, ob öffnen, wiederherstellen oder importieren? Siehe
-[Öffnen, wiederherstellen oder importieren?](getting-started.md#open-restore-or-import).)
+[Erste Schritte](getting-started.md#open-restore-or-import).)
 
 1. Wählen Sie auf der Startseite **Ergebnisdatei importieren …** und wählen Sie die Datei.
 2. tScore macht daraus eine neue Veranstaltung: ihre Tage, Klassen, Runden und Sektionen, die

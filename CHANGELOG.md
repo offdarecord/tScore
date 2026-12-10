@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.9.5](https://github.com/offdarecord/tScore/compare/v0.9.4...v0.9.5) (2026-12-10)
+
+
+### Added
+
+* add Spanish, French and German translations, machine-drafted for review ([#366](https://github.com/offdarecord/tScore/issues/366)) ([a83fbd3](https://github.com/offdarecord/tScore/commit/a83fbd3a4758636fb54f726f3156af21d8532d11))
+* class catalogue built from published results (part 1 of 4) ([#382](https://github.com/offdarecord/tScore/issues/382)) ([4a609d8](https://github.com/offdarecord/tScore/commit/4a609d8a77510653818073d7d499d5d8f50a44b3))
+* dates and the installer follow the language ([#367](https://github.com/offdarecord/tScore/issues/367)) ([cfe76c0](https://github.com/offdarecord/tScore/commit/cfe76c03a376b5dda77d5d1d6b8735833fab821e))
+* language choice in the top bar and a results language per event ([#361](https://github.com/offdarecord/tScore/issues/361)) ([0f7faf7](https://github.com/offdarecord/tScore/commit/0f7faf717b1748ecc92dae5dda4440da792e87ad))
+* list where tScore keeps things in About, each with an open-folder button ([#389](https://github.com/offdarecord/tScore/issues/389)) ([b0d3b7a](https://github.com/offdarecord/tScore/commit/b0d3b7ad9f8daabdc57b3bf7fea65080f1f0494c))
+* logos card as a row of logo tiles (drag in, menu, less height) ([#362](https://github.com/offdarecord/tScore/issues/362)) ([0553503](https://github.com/offdarecord/tScore/commit/05535036de9e7b5f09957531c44546d09c76510d))
+* put a rider label on the camera setup test card, and say whether it reads ([#360](https://github.com/offdarecord/tScore/issues/360)) ([4d66cbf](https://github.com/offdarecord/tScore/commit/4d66cbf455555ede1a7cb2e28256e114159fd34a))
+* redesign the saving and backup card around one question: is this event safe? ([#346](https://github.com/offdarecord/tScore/issues/346)) ([d794b00](https://github.com/offdarecord/tScore/commit/d794b00d7f44931ba55bc2a767c17997b4dd9089))
+* restart and update from Home or About, and tidy the About box ([#343](https://github.com/offdarecord/tScore/issues/343)) ([582a094](https://github.com/offdarecord/tScore/commit/582a094585da51b7aa9342975f2eef2031d930d8))
+* same step buttons in every wizard, and checks that keep screens consistent ([#345](https://github.com/offdarecord/tScore/issues/345)) ([912fe47](https://github.com/offdarecord/tScore/commit/912fe47e041a5887f76fd8194b6383ded7ee8781))
+* say how to switch the live scores screen between full screen and a window ([#344](https://github.com/offdarecord/tScore/issues/344)) ([32ac2ca](https://github.com/offdarecord/tScore/commit/32ac2cab4abff1cd00a62038731eb6fe44fb127a))
+* search the help for key words, with ctrl+f in the help panel ([#352](https://github.com/offdarecord/tScore/issues/352)) ([24c34f3](https://github.com/offdarecord/tScore/commit/24c34f3071f7d2e023b13f279f0d633a8d090b88))
+* series keeper can count one class name as another, without editing the rounds ([#384](https://github.com/offdarecord/tScore/issues/384)) ([02bdabc](https://github.com/offdarecord/tScore/commit/02bdabc3024dd7b535431661bf462c5db1e5deea))
+* start a new event from the entry list (part 3 of 4) ([#386](https://github.com/offdarecord/tScore/issues/386)) ([5dead4c](https://github.com/offdarecord/tScore/commit/5dead4c78079d212965a366dcaa22691e538214d))
+* the entry-list import creates the event's classes (part 2 of 4) ([#385](https://github.com/offdarecord/tScore/issues/385)) ([497678b](https://github.com/offdarecord/tScore/commit/497678b67611a5cacdc0121990878520ce515aea))
+* the guide in Spanish, French and German, and a translator's guide ([#310](https://github.com/offdarecord/tScore/issues/310)) ([#369](https://github.com/offdarecord/tScore/issues/369)) ([64f5d33](https://github.com/offdarecord/tScore/commit/64f5d33b917733e9d550e17e97490619115a78f8))
+
+
+### Fixed
+
+* accept a label at the card's edge when the pose is read a degree off ([#368](https://github.com/offdarecord/tScore/issues/368)) ([7eed1d4](https://github.com/offdarecord/tScore/commit/7eed1d474e5a13985cfa70155365f02efab0dbbe))
+* address code scanning alerts ([#354](https://github.com/offdarecord/tScore/issues/354)) ([0aaa115](https://github.com/offdarecord/tScore/commit/0aaa1158ad840f7e6128f82c010c3caaa7e8ef9c))
+* import riders' classes table fits its card ([#390](https://github.com/offdarecord/tScore/issues/390)) ([74cfd6c](https://github.com/offdarecord/tScore/commit/74cfd6cf672ed8508350db480e7861abf0a69c54))
+* judge the mat against the card's paper, and stop the mat warning flickering ([#394](https://github.com/offdarecord/tScore/issues/394)) ([07b8a5c](https://github.com/offdarecord/tScore/commit/07b8a5c04e31a7212e0ec311aa33253034de166a))
+* let the scan desk's card drawing narrow so a 1024-wide window never scrolls sideways ([#373](https://github.com/offdarecord/tScore/issues/373)) ([1ea8c2b](https://github.com/offdarecord/tScore/commit/1ea8c2b59627b1d11695054016e41fbdc5497e3f))
+* list a large event's cards in a fraction of a second, not a minute ([#364](https://github.com/offdarecord/tScore/issues/364)) ([3bc9cab](https://github.com/offdarecord/tScore/commit/3bc9cab1a5361d1f138c5e01e7d0ded0eb9165d8))
+* skip damaged camera frames and exposure steps instead of restarting the settle wait ([#395](https://github.com/offdarecord/tScore/issues/395)) ([3d700ea](https://github.com/offdarecord/tScore/commit/3d700eaa363eb9634ddc73efaa070d206e91a80e))
+* the scan desk's message changes language at once ([#310](https://github.com/offdarecord/tScore/issues/310)) ([#374](https://github.com/offdarecord/tScore/issues/374)) ([b42d59d](https://github.com/offdarecord/tScore/commit/b42d59d3bbc763e76984c9623c4efc646e898136))
+* the TAS 15 card is 44.2 × 150 mm, not 58 × 197 ([#370](https://github.com/offdarecord/tScore/issues/370)) ([8103e0b](https://github.com/offdarecord/tScore/commit/8103e0b75e9f59566365417ac74ce1f13a768e5b))
+* the tour check needs pictures newer than the last screen change ([#358](https://github.com/offdarecord/tScore/issues/358)) ([da130d0](https://github.com/offdarecord/tScore/commit/da130d0a017922f85f266692a6598671ee745856))
+* the VIC 16 card is 43 × 145 mm, with its grid measured from real cards ([#363](https://github.com/offdarecord/tScore/issues/363)) ([88174af](https://github.com/offdarecord/tScore/commit/88174af4ffbcf05f15b26d18f85ea4f0fe5cef67))
+* trust TAS 15 from its real-card record and say why a card type can't save by itself ([#341](https://github.com/offdarecord/tScore/issues/341)) ([0472a72](https://github.com/offdarecord/tScore/commit/0472a72af196084dd74c1c7026a6a1ae64e24e60))
+* update dependencies with security fixes ([#356](https://github.com/offdarecord/tScore/issues/356)) ([bef4022](https://github.com/offdarecord/tScore/commit/bef4022b5f8b94d2180b2a8db520d0646fdc8e32))
+
+
+### Documentation
+
+* retake the tour's pictures for the 0.9.5 release ([#396](https://github.com/offdarecord/tScore/issues/396)) ([e287c27](https://github.com/offdarecord/tScore/commit/e287c276b638e72912cfabc75e0d6f686c00bb8c))
+
 ## [0.9.4](https://github.com/offdarecord/tScore/compare/v0.9.3...v0.9.4) (2026-12-08)
 
 

@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.9.5](https://github.com/offdarecord/tScore/compare/v0.9.4...v0.9.5) (2026-12-10)
+
+### Added
+
+* **Spanish, French and German.** Choose the language from the top bar. The screens, the guide, dates and the installer all follow it. The translations were drafted by machine and are being checked by native speakers, so some wording will change. A translator's guide explains how to help ([#361](https://github.com/offdarecord/tScore/issues/361), [#366](https://github.com/offdarecord/tScore/issues/366), [#367](https://github.com/offdarecord/tScore/issues/367), [#369](https://github.com/offdarecord/tScore/issues/369), [#381](https://github.com/offdarecord/tScore/issues/381))
+* Each event can publish in its own language: the results PDF and CSV, the card labels and the live scores screen. Set it in Event setup → Results language ([#361](https://github.com/offdarecord/tScore/issues/361))
+* **Classes come from the entry list.** Importing an entry list creates the event's classes, named as the entry list has them. Each one can be kept as its own class or merged into another. Near-misses are offered as merges, and a class with only one rider is pointed out. Nothing is saved until the whole import is ([#382](https://github.com/offdarecord/tScore/issues/382), [#385](https://github.com/offdarecord/tScore/issues/385))
+* Start a new event straight from the entry list ([#386](https://github.com/offdarecord/tScore/issues/386))
+* Series: count one class name as another, such as "Masters 35+ counts as Masters", without editing the rounds. tScore refuses if one round ran both classes ([#384](https://github.com/offdarecord/tScore/issues/384))
+* Help → About lists where tScore keeps its files on this laptop, each with an Open folder button ([#389](https://github.com/offdarecord/tScore/issues/389))
+* The camera setup test card now has a rider label on it, and tScore says whether it could read the label ([#360](https://github.com/offdarecord/tScore/issues/360))
+* Search the help: press Ctrl+F in the help panel ([#352](https://github.com/offdarecord/tScore/issues/352))
+* Restart tScore, or install a waiting update, from Home or Help → About ([#343](https://github.com/offdarecord/tScore/issues/343))
+* The live scores screen says how to switch between full screen and a window ([#344](https://github.com/offdarecord/tScore/issues/344))
+
+### Changed
+
+* **Events entered by hand start with no classes.** One button, "Add the usual classes", adds Trial 1–5, 4 Plus, Masters, Veterans, Twinshock, Classic, Juniors and Sub Junior ([#387](https://github.com/offdarecord/tScore/issues/387))
+* The saving and backup card now answers one question: is this event safe? ([#346](https://github.com/offdarecord/tScore/issues/346))
+* Event logos show as a row of tiles: drag a logo in, or use a tile's menu ([#362](https://github.com/offdarecord/tScore/issues/362))
+* Every step-by-step screen has the same step buttons in the same place ([#345](https://github.com/offdarecord/tScore/issues/345))
+
+### Fixed
+
+* The black mat check compares the mat with the card's own paper, so a mat the camera shows as grey still passes, and the warning no longer flickers on and off ([#394](https://github.com/offdarecord/tScore/issues/394))
+* A single damaged camera frame, or the camera adjusting its brightness, no longer restarts the wait for a card to settle. Damaged frames are counted in the log, so a faulty cable shows up there ([#395](https://github.com/offdarecord/tScore/issues/395))
+* A large event's card list opens in a fraction of a second instead of up to a minute ([#364](https://github.com/offdarecord/tScore/issues/364))
+* A label printed right at the edge of a card is read instead of refused ([#368](https://github.com/offdarecord/tScore/issues/368))
+* The TAS 15 card (44.2 × 150 mm) and the VIC 16 card (43 × 145 mm) are the right sizes, measured from real cards, and TAS 15 cards can save without a check by hand ([#370](https://github.com/offdarecord/tScore/issues/370), [#363](https://github.com/offdarecord/tScore/issues/363), [#341](https://github.com/offdarecord/tScore/issues/341))
+* The scan desk no longer scrolls sideways in a 1024-wide window, and its message changes language straight away ([#373](https://github.com/offdarecord/tScore/issues/373), [#374](https://github.com/offdarecord/tScore/issues/374))
+* Updated libraries with known security problems, and fixed issues found by automatic code checks ([#356](https://github.com/offdarecord/tScore/issues/356), [#354](https://github.com/offdarecord/tScore/issues/354))
+
+### Event files
+
+* An event with a Results language set can't be opened by tScore 0.9.4 or earlier. Update every laptop at the event to 0.9.5 before you set one.
+* Series files with a "counts as" class still open in 0.9.4; the classes just show unmerged there.
+
 ## [0.9.4](https://github.com/offdarecord/tScore/compare/v0.9.3...v0.9.4) (2026-12-08)
 
 

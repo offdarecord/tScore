@@ -3,6 +3,7 @@ import { computeResults } from './results/compute.js';
 import { DEMO_EVENT, DEMO_OPTIONS } from './results/demo-event.test-fixture.js';
 import { resultsHtml, thanksFromSetup } from './results/output.js';
 import { newEventSetup } from './setup-defaults.js';
+import { withUsualClasses } from './import/new-classes.js';
 import {
   checkTestTrial,
   isTestTrialEvent,
@@ -39,7 +40,7 @@ describe('the Test trial kit', () => {
   });
 
   it("uses the default setup's class names", () => {
-    const classes = newEventSetup('2027-01-01').classes.map((c) => c.name);
+    const classes = withUsualClasses(newEventSetup('2027-01-01')).classes.map((c) => c.name);
     for (const r of TEST_TRIAL_RIDERS) expect(classes).toContain(r.className);
   });
 
@@ -96,7 +97,7 @@ describe('checking a rehearsal against the key', () => {
 
 /** The setup the kit's instructions make: the default classes, Trial 2–4 at 6 × 2. */
 function kitSetup(days = 1): EventSetup {
-  const setup = newEventSetup('2027-02-06');
+  const setup = withUsualClasses(newEventSetup('2027-02-06'));
   setup.event = { name: TEST_TRIAL_EVENT.name, code: TEST_TRIAL_EVENT.code };
   setup.days = Array.from({ length: days }, (_, i) => ({ day: i + 1 }));
   for (const c of setup.classes) {

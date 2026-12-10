@@ -57,6 +57,7 @@ const unread = () => (existsSync(unreadDir()) ? readdirSync(unreadDir()).sort() 
 /** A new event with one rider, at the Scan desk. */
 async function deskWithOneRider() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Event code/).fill('ECT');
   await window.getByLabel(/^Date\b/).fill(DATE);

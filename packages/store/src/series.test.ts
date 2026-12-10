@@ -1,7 +1,12 @@
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DEFAULT_SERIES_POINTS, newEventSetup, type EntryInput } from '@tscore/core';
+import {
+  DEFAULT_SERIES_POINTS,
+  newEventSetup,
+  withUsualClasses,
+  type EntryInput,
+} from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { EventLibrary } from './library.js';
 import { deleteSeries, listSeries, readSeriesRound, saveSeries, SERIES_FORMAT } from './series.js';
@@ -28,7 +33,7 @@ describe('series on this laptop', () => {
   it('reads a round read-only: provisional until final, then its final results', () => {
     const lib = laptop();
     const store = lib.create({
-      ...newEventSetup('2027-02-06'),
+      ...withUsualClasses(newEventSetup('2027-02-06')),
       event: { name: 'Winter Round 1', code: 'WR1' },
     });
     const before = readFileSync(join(store.folder, 'event.sqlite'));
@@ -51,7 +56,10 @@ describe('series on this laptop', () => {
 
   it('saves, lists and deletes series files, never their events', () => {
     const lib = laptop();
-    const store = lib.create({ ...newEventSetup('2027-02-06'), event: { name: 'R1', code: 'R1' } });
+    const store = lib.create({
+      ...withUsualClasses(newEventSetup('2027-02-06')),
+      event: { name: 'R1', code: 'R1' },
+    });
     const setup = {
       schema: SERIES_FORMAT,
       name: 'Winter Series 2027',
@@ -80,7 +88,10 @@ describe('series on this laptop', () => {
 describe('a round file with licence numbers (#125)', () => {
   it('reads rider number → licences from the entry list, only with final results', () => {
     const lib = laptop();
-    const store = lib.create({ ...newEventSetup('2027-03-06'), event: { name: 'R2', code: 'R2' } });
+    const store = lib.create({
+      ...withUsualClasses(newEventSetup('2027-03-06')),
+      event: { name: 'R2', code: 'R2' },
+    });
     const entry = (number: number, riders: EntryInput['riders']): EntryInput => ({
       number,
       riders,

@@ -36,6 +36,7 @@ function daysAgo(days: number): string {
 
 async function newEvent(name: string, code: string, date: string): Promise<string> {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill(name);
   await window.getByLabel(/^Event code/).fill(code);
   await window.getByLabel(/^Date\b/).fill(date);

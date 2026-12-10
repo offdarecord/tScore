@@ -47,6 +47,7 @@ async function round(
   riders = ['1,Avery,Stone,Trial 3,,,', '2,Blake,River,Trial 3,,,'],
 ) {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill(name);
   await window.getByLabel(/^Date\b/).fill(date);
   await window.getByLabel('Laps for Trial 3').fill('1');

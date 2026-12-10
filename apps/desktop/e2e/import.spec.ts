@@ -50,6 +50,7 @@ async function pick(path: string) {
 
 async function newEventAtRiders() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
@@ -190,6 +191,7 @@ test('a new event starts from its entry list, with exactly the classes in it', a
   writeFileSync(path, XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }) as Buffer);
 
   await window.getByRole('button', { name: 'New event' }).click();
+
   const fromList = window.getByRole('button', { name: 'Start from the entry list…' });
   // Both ways are offered; the entry list comes first.
   const panels = window.getByRole('region');

@@ -79,6 +79,7 @@ test('Card types marks a card type the camera cannot find by itself', async () =
 
 test('Event setup warns beside an accepted card type the camera cannot find by itself', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   // A new event accepts every card type on this laptop: the warning shows already.

@@ -34,6 +34,7 @@ const at = (minutes: number) => `${p(start.getHours())}:${p(minutes)}`;
 
 async function eventEarlier() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill(eventDate);
   await window.getByLabel('Lap 1 starts').fill(at(0));

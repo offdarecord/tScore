@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { newEventSetup } from '@tscore/core';
+import { newEventSetup, withUsualClasses } from '@tscore/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { StoreError } from './errors.js';
 import { EventStore } from './event-store.js';
@@ -30,7 +30,7 @@ function library() {
 }
 
 const setup = (code: string, date: string) => ({
-  ...newEventSetup(date),
+  ...withUsualClasses(newEventSetup(date)),
   event: { name: `Example Trial ${code}`, code },
 });
 

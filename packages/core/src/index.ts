@@ -69,7 +69,6 @@ export {
   newEventSetup,
   suggestEventCode,
   isEventCode,
-  STARTER_CLASSES,
   STARTER_SECTIONS,
   STARTER_LAPS,
 } from './setup-defaults.js';

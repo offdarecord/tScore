@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { newEventSetup } from '@tscore/core';
+import { newEventSetup, withUsualClasses } from '@tscore/core';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { afterEach, describe, expect, it } from 'vitest';
 import { EventLibrary } from './library.js';
@@ -35,7 +35,7 @@ function laptop() {
 
 function eventWithARider(lib: EventLibrary) {
   const store = lib.create({
-    ...newEventSetup('2027-02-06'),
+    ...withUsualClasses(newEventSetup('2027-02-06')),
     event: { name: 'Club Trial', code: 'MV1' },
   });
   store.addEntry({

@@ -18,7 +18,7 @@ Sie es. Es enthält:
 ## Die Schritte <a id="the-steps"></a>
 
 1. **Veranstaltung anlegen:** **Neue Veranstaltung**, Name `TEST TRIAL Practice Event`, Code
-   `TEST`. **Trial 2**, **Trial 3** und **Trial 4** auf 6 Sektionen pro Runde und 2 Runden
+   `TEST`. **Übliche Klassen hinzufügen** wählen, dann **Trial 2**, **Trial 3** und **Trial 4** auf 6 Sektionen pro Runde und 2 Runden
    stellen.
 2. **Importieren** Sie `entry-list.xlsx` unter **Fahrer**.
 3. **Drucken Sie die Etiketten** unter **Kartenetiketten** (Avery L7651, oder Normalpapier für

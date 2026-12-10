@@ -16,7 +16,7 @@ Download `tScore-Test-Trial-<version>.zip` from the
 ## The steps
 
 1. **Make the event:** **New event**, named `TEST TRIAL Practice Event` with the code `TEST`.
-   Set **Trial 2**, **Trial 3** and **Trial 4** to 6 sections per lap and 2 laps.
+   Choose **Add the usual classes**, then set **Trial 2**, **Trial 3** and **Trial 4** to 6 sections per lap and 2 laps.
 2. **Import** `entry-list.xlsx` on **Riders**.
 3. **Print the labels** on **Card labels** (Avery L7651, or plain paper for a test).
 4. **Print the practice cards** at **100% (actual size)**, on light card if you can, and check

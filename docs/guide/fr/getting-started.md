@@ -144,7 +144,8 @@ vers la dernière version.
    [Importer la liste des engagés](../before-the-event.md#import-the-entry-list)). Réglez ensuite
    les zones et les tours de chaque catégorie dans **Réglages de l'épreuve**.
 
-   Sans liste des engagés, réglez les catégories et les tours, choisissez **Créer l'épreuve** et
+   Sans liste des engagés, choisissez **Ajouter les catégories habituelles** (ou ajoutez-les une
+   par une), réglez les tours, choisissez **Créer l'épreuve** et
    ajoutez les pilotes dans **Pilotes**.
 
 3. Imprimez les étiquettes de carton (voir

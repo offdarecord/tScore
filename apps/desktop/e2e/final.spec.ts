@@ -41,6 +41,7 @@ async function stubDialog(which: 'showOpenDialog' | 'showSaveDialog', path: stri
 /** Trial 3 at one lap, two riders. */
 async function smallEvent() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('1');

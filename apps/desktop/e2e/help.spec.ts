@@ -36,6 +36,7 @@ async function expectHelp(heading: string) {
 
 async function newEvent() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await expectHelp('Event setup');
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

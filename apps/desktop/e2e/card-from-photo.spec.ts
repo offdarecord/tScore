@@ -142,6 +142,7 @@ async function eventWithPhotoCard() {
   await window.getByRole('button', { name: 'Card types', exact: true }).click();
   await window.getByRole('button', { name: 'All events', exact: true }).click();
   await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('2');

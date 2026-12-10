@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/offdarecord/tScore/main/schemas/tscore.classes.v1.schema.json",
+  "title": "ClassCatalogue",
+  "description": "tscore.classes/1: the classes clubs in one region run, in results order, with the decorated forms their names take in entry lists and results. Used to tidy class names from an entry list, to put new classes in order and to give them sensible settings. It never merges one class into another: regional names (\"A Grade\"), age-qualified names (\"Veterans 55 Plus\") and graded classes (\"Twinshock A\") are left as written. Catalogues live in presets/classes/ and contain no personal data.",
+  "type": "object",
+  "required": ["schema", "region", "classes"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "description": "Format identifier and major version.",
+      "const": "tscore.classes/1"
+    },
+    "region": {
+      "description": "Where these classes are run, as an ISO 3166 country code, e.g. AU.",
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "source": {
+      "description": "Where the list came from, e.g. which published results were surveyed.",
+      "type": "string",
+      "maxLength": 300
+    },
+    "classes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/CatalogueClass"
+      }
+    }
+  },
+  "$defs": {
+    "CatalogueClass": {
+      "type": "object",
+      "required": ["name", "order"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The name tScore shows, e.g. \"Trial 4 Plus\".",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "also_called": {
+          "description": "Decorated forms of the same name seen in entry lists and results, e.g. \"Trial 4+ (C+ Grade)\" or \"Twin Shock\". Each is tidied to name. Never a different class: not a regional name on its own (\"A Grade\"), an age-qualified name or a graded class.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "uniqueItems": true
+        },
+        "regional_names": {
+          "description": "Names some clubs give the same level of class, e.g. \"A Grade\" or \"Expert\". They are never renamed: a class with one of these names keeps it, and only takes this class's place in results order and its settings.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "uniqueItems": true
+        },
+        "order": {
+          "description": "Results order (lower first). Names that start with this class's name, such as \"Twinshock B\" or \"Veterans 55 Plus\", follow it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "common": {
+          "description": "true for the classes most events run, offered first and added together.",
+          "type": "boolean",
+          "default": false
+        },
+        "junior": {
+          "description": "true for a junior class (surnames may be published as an initial).",
+          "type": "boolean",
+          "default": false
+        },
+        "sidecar": {
+          "description": "true when each entry is a driver and a passenger.",
+          "type": "boolean",
+          "default": false
+        },
+        "scored": {
+          "description": "false for entries that ride but aren't scored, such as minders.",
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  }
+}

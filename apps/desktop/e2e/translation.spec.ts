@@ -98,7 +98,7 @@ test('Event setup and Riders show no English in the pseudo-language', async () =
   await expect(window.getByRole('heading', { name: pseudo(en.import.title) })).toBeVisible();
   expect(await plainWords(window, data)).toEqual([]);
   await window
-    .getByLabel(pseudo(en.import.classFor).replace('{{raw}}', 'Ñöñé'))
+    .getByLabel(pseudo(en.import.mergeFor).replace('{{raw}}', 'Ñöñé'))
     .selectOption('Trial 3');
   await window
     .getByRole('button', { name: pseudo(en.import.importN_other).replace('{{count}}', '2') })

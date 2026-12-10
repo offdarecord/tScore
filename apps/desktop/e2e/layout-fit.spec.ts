@@ -75,7 +75,7 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await button('riders.import').click();
     await expect(window.getByRole('heading', { name: w('import.title') })).toBeVisible();
     await report.check('Import review');
-    await window.getByLabel(w('import.classFor', { raw: 'Unknown' })).selectOption('Trial 3');
+    await window.getByLabel(w('import.mergeFor', { raw: 'Unknown' })).selectOption('Trial 3');
     await button('import.importN_other', { count: 3 }).click();
     await expect(window.getByRole('heading', { name: w('riders.title') })).toBeVisible();
     await report.check('Riders');

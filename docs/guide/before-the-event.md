@@ -83,12 +83,23 @@ tScore reads **Entryplace** and **Ridernet** exports as they come; don't edit th
 first. For any other source, copy the riders into a [tScore rider list](#tscore-rider-list)
 first.
 
-Nothing is saved until you choose **Import**. The import screen asks only what tScore can't
-decide itself:
+Nothing is saved until you choose **Import**. Then the riders, and any classes they bring,
+are saved together: an import never stops half way.
 
-- **Classes.** Most class names match automatically (**Show matches** lists them). For a name
-  that isn't one of the event's classes, choose which class those riders ride, or **Leave these
-  riders out**. Tick **Keep for future events** to remember the answer.
+- **Classes.** Every class in the entry list becomes a class in the event. The **Classes**
+  table shows each one: **Already in this event**, or **New**. A new class goes in results
+  order among the others, with the same sections and laps. Decorated names are tidied ("Trial
+  4+ (C+ Grade)" becomes Trial 4 Plus), but names clubs choose are kept: "A Grade",
+  "Veterans 55 Plus" and "Twinshock A", "Twinshock B" stay as written. If a class isn't
+  right:
+  - type a new **name** for it;
+  - choose **Merge into…** another class, such as merging Mini Trial Small Wheel into Juniors;
+  - or choose **Leave these riders out**.
+
+  A name one or two letters from another class ("Twinshok") is merged into it for you, with a
+  note: choose **Its own class** to keep it apart. A class with only 1 rider is marked, in case
+  it belongs with another. Tick **Keep for future events** to remember a merge.
+
 - **Entered more than once.** Often a double entry nobody cleaned up; sometimes a rider really
   does ride a second class. Choose **Only** one class, or the class **with** a second class.
 - **Rider numbers.** tScore numbers riders in class order, then by surname, from the **First
@@ -99,7 +110,8 @@ addresses, phone numbers, medical and emergency details stay in the entry system
 
 > [!TIP]
 > If more entries arrive, import the new export again. Riders already in the event are left as
-> they are, and only the new ones are added, with new numbers.
+> they are, and only the new ones are added, with new numbers. A class nobody had entered
+> before is added too, with a note ("Added class Twinshock, 5 riders.").
 
 ### tScore rider list
 

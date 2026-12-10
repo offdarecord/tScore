@@ -147,7 +147,8 @@ describe('planning the import (Ridernet)', () => {
     const plan = planImport(list, setup(), []);
     const by = Object.fromEntries(plan.classes.map((c) => [c.raw, [c.className, c.by]]));
     expect(by['Trial 4']).toEqual(['Trial 4', 'name']);
-    expect(by['TMTC Trial 6 JNR (Up to 200CC)']).toEqual(['Juniors', 'preset']);
+    expect(by['TMTC Trial 6 JNR (Up to 200CC)']).toEqual(['TMTC Trial 6 JNR (Up to 200CC)', 'new']);
+    expect(plan.classes.find((c) => c.raw.startsWith('TMTC Trial 6'))?.suggestion).toBe('Juniors');
     expect(by['TMTC SNR Non Comp']).toEqual(['Trial 5', 'preset']);
     expect(by['Twinshock']).toEqual(['Twinshock', 'name']);
   });
@@ -186,7 +187,7 @@ describe('planning the import (Ridernet)', () => {
       [4, 'Trial 4', 'Stone'],
       [5, 'Trial 5', 'Moss'],
       [6, 'Twinshock', 'Vale'],
-      [7, 'Juniors', 'Brook'],
+      [7, 'TMTC Trial 6 JNR (Up to 200CC)', 'Brook'],
     ]);
     expect(plan.entries[0]?.riders[0]?.licence).toBe('900004');
   });
@@ -231,17 +232,20 @@ describe('planning the import (Entryplace)', () => {
     );
   });
 
-  it('stops at a class name it does not know, until the desk picks one', () => {
+  it('makes a class it does not know a class of its own, until the desk merges it', () => {
     const before = planImport(list, setup(), []);
     expect(before.classes.find((c) => c.raw === 'Clubman (Open)')).toMatchObject({
-      className: null,
-      by: 'unknown',
+      className: 'Clubman (Open)',
+      by: 'new',
+      isNew: true,
       riders: 2,
     });
-    expect(before.ready).toBe(false);
+    expect(before.newClasses).toEqual([{ name: 'Clubman (Open)', riders: 2, aliases: [] }]);
+    expect(before.ready).toBe(true);
 
     const after = planImport(list, setup(), [], { classes: { 'clubman (open)': 'Trial 5' } });
     expect(after.ready).toBe(true);
+    expect(after.newClasses).toEqual([]);
     expect(after.newAliases).toEqual([{ className: 'Trial 5', alias: 'Clubman (Open)' }]);
 
     const once = planImport(list, setup(), [], {

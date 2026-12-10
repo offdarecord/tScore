@@ -1651,16 +1651,19 @@ export const eventHandlers = {
       if (!plan.ready) {
         throw new StoreError(
           'APP_IMPORT_NOT_READY',
-          'Some class names or double entries still need a decision.',
-          { key: 'errors.APP_IMPORT_NOT_READY' },
+          'Someone is entered in more than one class: choose which they ride.',
+          {
+            key: 'errors.APP_IMPORT_NOT_READY',
+          },
         );
       }
-      store.importEntries(plan.entries, plan.newAliases, pending.list.source);
+      store.importEntries(plan.entries, plan.newAliases, pending.list.source, plan.newClasses);
       log.info('riders imported', {
         eventId: store.eventId,
         source: pending.list.presetId,
         riders: plan.entries.length,
         aliases: plan.newAliases.length,
+        classesAdded: plan.newClasses.length,
       });
       pending = null;
       return describe(store);

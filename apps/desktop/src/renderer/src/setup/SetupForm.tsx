@@ -402,9 +402,9 @@ export function SetupForm({
       >
         {draft.classes.length === 0 && <Text c="dimmed">{t('setup.noClassesYet')}</Text>}
         {draft.classes.length > 0 && (
-          <Table.ScrollContainer minWidth={days > 1 ? 1000 : 760}>
+          <Table.ScrollContainer minWidth={days > 1 ? 1000 : 600}>
             <Table verticalSpacing={6}>
-              <Table.Thead>
+              <Table.Thead style={{ overflowWrap: 'anywhere' }}>
                 <Table.Tr>
                   <Table.Th rowSpan={days > 1 ? 2 : 1}>
                     {t('setup.class')} <RequiredMark />

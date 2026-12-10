@@ -146,7 +146,11 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
           {events.length === 0 ? (
             <Text c="dimmed">{i18next.t('manage.none')}</Text>
           ) : (
-            <Table.ScrollContainer minWidth={900}>
+            <Table.ScrollContainer
+              minWidth={900}
+              // Its action buttons stay on one line, so it scrolls sideways in a narrow window.
+              data-may-scroll
+            >
               <Table verticalSpacing="sm">
                 <Table.Thead>
                   <Table.Tr>

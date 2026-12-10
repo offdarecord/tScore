@@ -7,6 +7,8 @@ import { messagesFor, type PartialMessages } from '../src/shared/i18n';
 export const LAPTOP = { width: 1366, height: 689 } as const;
 /** The smallest window tScore allows (1024 × 700), less its title bar. */
 export const NARROW = { width: 1024, height: 660 } as const;
+/** The window the tour's pictures and the screenshot tests are taken at. */
+export const TOUR = { width: 1280, height: 800 } as const;
 
 /** Every message in a language, by key ("home.newEvent"). */
 export function flatMessages(lang: string): Map<string, string> {
@@ -166,6 +168,23 @@ export async function misfits(page: Page): Promise<Misfit[]> {
           problem: block.tagName === 'TH' ? 'table heading overflows' : 'runs past its box',
           text,
         });
+    }
+    // A table that scrolls sideways inside its card hides columns behind the card's edge: the
+    // page doesn't scroll, so the check above can't see it. A table wide by nature (one column
+    // per section) is marked data-may-scroll.
+    for (const table of document.querySelectorAll<HTMLElement>('table')) {
+      if (!table.checkVisibility() || table.closest('[data-may-scroll]')) continue;
+      for (let a = table.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (getComputedStyle(a).overflowX === 'visible') continue;
+        if (a.scrollWidth > a.clientWidth + 1) {
+          const heading = table.querySelector('th')?.innerText.trim() ?? '';
+          out.push({
+            problem: `a table scrolls sideways in its box (${a.scrollWidth}px in ${a.clientWidth}px; first heading "${heading}")`,
+            text: '',
+          });
+        }
+        break;
+      }
     }
     for (const th of document.querySelectorAll<HTMLElement>('th')) {
       if (th.checkVisibility() && th.scrollWidth > th.clientWidth + 1)

@@ -308,6 +308,7 @@ function ClassTable(props: {
       <div
         role="region"
         aria-label={i18next.t('results.scrolls', { class: cls.name })}
+        data-may-scroll
         tabIndex={0}
         style={{ overflowX: 'auto' }}
       >

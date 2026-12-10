@@ -13,7 +13,7 @@ const api: TscoreApi = {
   stopTestTrialReminder: call(IPC.stopTestTrialReminder),
   languageChoice: call(IPC.languageChoice),
   chooseLanguage: call(IPC.chooseLanguage),
-  showLogFolder: call(IPC.showLogFolder),
+  openPlace: call(IPC.openPlace),
   listSeries: call(IPC.listSeries),
   newSeries: call(IPC.newSeries),
   seriesView: call(IPC.seriesView),

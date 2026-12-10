@@ -46,7 +46,7 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix:
       `Try again. If it happens again, close tScore and open it again. If it keeps happening, ` +
       `tell the maintainers at <${ISSUES}>: say what you were doing, give the code, and attach ` +
-      `the log file: About → Show log folder opens it (it holds rider numbers, never names).`,
+      `the log file: About → Open folder beside Log opens it (it holds rider numbers, never names).`,
     internal: ['APP_UNEXPECTED'],
   },
   {

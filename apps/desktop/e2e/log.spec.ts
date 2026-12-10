@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type ElectronApplication } from '@playwright/test';
@@ -15,10 +15,10 @@ test.afterEach(async () => {
   app = undefined;
 });
 
-test('every start writes its own line to the log, and About shows the log', async () => {
+test('every start writes its own line to the log, and About lists where tScore keeps things', async () => {
   const launched = await launchApp();
   app = launched.app;
-  const { window, userData } = launched;
+  const { window, userData, eventsDir } = launched;
   const mainLog = join(userData, 'logs', 'main.log');
 
   const text = readFileSync(mainLog, 'utf8');
@@ -30,8 +30,30 @@ test('every start writes its own line to the log, and About shows the log', asyn
 
   await window.getByRole('button', { name: 'About' }).click();
   const dialog = window.getByRole('dialog', { name: 'About tScore' });
-  await expect(dialog.getByRole('button', { name: 'Show log folder' })).toBeVisible();
-  await expect(dialog.getByTestId('about-log-path')).toHaveText(`Log file: ${mainLog}`);
+  // Where tScore keeps things (#388): no cloud-backups line when Documents isn't synced.
+  const places = dialog.getByRole('region', { name: 'Where tScore keeps things' });
+  await expect(places.getByTestId(/^about-place-/)).toHaveCount(3);
+  await expect(places.getByTestId('about-events-path')).toHaveText(eventsDir);
+  await expect(places.getByTestId('about-settings-path')).toHaveText(userData);
+  await expect(places.getByTestId('about-log-path')).toHaveText(mainLog);
+  await expect(places.getByTestId('about-place-backups')).toHaveCount(0);
+
+  // Open folder opens the real folder, making the events folder if no event has been made yet.
+  await app.evaluate(({ shell }) => {
+    const opened: string[] = [];
+    (globalThis as { opened?: string[] }).opened = opened;
+    shell.openPath = (path: string) => {
+      opened.push(path);
+      return Promise.resolve('');
+    };
+  });
+  await places.getByRole('button', { name: 'Open folder: Events' }).click();
+  await places.getByRole('button', { name: 'Open folder: Log' }).click();
+  await expect
+    .poll(() => app?.evaluate(() => (globalThis as { opened?: string[] }).opened))
+    .toEqual([eventsDir, join(userData, 'logs')]);
+  expect(existsSync(eventsDir)).toBe(true);
+
   // The path wraps only after a folder separator, never mid-name (#177).
   const breaks = await dialog
     .getByTestId('about-log-path')
@@ -75,5 +97,5 @@ test("if electron-log's first message doesn't arrive, the session logs to its ow
   expect(usual).toContain(`logs to ${ownLog}`);
 
   await window.getByRole('button', { name: 'About' }).click();
-  await expect(window.getByTestId('about-log-path')).toHaveText(`Log file: ${ownLog}`);
+  await expect(window.getByTestId('about-log-path')).toHaveText(ownLog);
 });

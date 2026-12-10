@@ -73,7 +73,7 @@ pregunta:
    ordenador. Marca **Incluir fotos de tarjetas** solo para un problema al leer tarjetas: añade
    las fotos leídas al configurar un tipo de tarjeta con una foto, y las tarjetas de la prueba
    abierta que la mesa de escaneo no pudo leer. Una foto puede mostrar el nombre de un piloto.
-   (Para ver el propio registro, **Acerca de → Mostrar la carpeta del registro** abre su
+   (Para ver el propio registro, **Acerca de → Abrir la carpeta** junto a **Registro** abre su
    carpeta, o en el Explorador de archivos escribe `%APPDATA%\tScore\logs` en la barra de
    direcciones.)
 3. Abre una incidencia en <https://github.com/offdarecord/tScore/issues> con el código, qué pasó

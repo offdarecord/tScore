@@ -76,7 +76,7 @@ question :
    un problème de lecture de cartons : cela ajoute les photos lues en réglant un type de carton
    d'après une photo, et les cartons de l'épreuve ouverte que le poste de scan n'a pas pu lire.
    Une photo peut montrer le nom d'un pilote. (Pour voir le journal lui-même, **À propos →
-   Afficher le dossier du journal** ouvre son dossier, ou dans l'Explorateur de fichiers tapez
+   Ouvrir le dossier** à côté de **Journal** ouvre son dossier, ou dans l'Explorateur de fichiers tapez
    `%APPDATA%\tScore\logs` dans la barre d'adresse.)
 3. Ouvrez un ticket sur <https://github.com/offdarecord/tScore/issues> avec le code, ce qui
    s'est passé, et le rapport joint (en anglais si possible).

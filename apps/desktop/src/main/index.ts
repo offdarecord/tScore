@@ -1,5 +1,6 @@
+import { mkdirSync } from 'node:fs';
 import os from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { app, BrowserWindow, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
 import log from 'electron-log/main';
 import {
@@ -22,7 +23,9 @@ import { closeEvents, currentStore, eventHandlers, eventsDir } from './events';
 import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen } from './live';
 import { chooseLanguage, chosenLanguage, isChoosable, uiLanguage } from './locale';
 import { resultsLanguage, screenLanguage } from './i18n';
-import { logFolder, startLogging } from './logging';
+import { startLogging } from './logging';
+import { places } from './places';
+import { placeList } from './where';
 import { copySuggestion, emailSuggestion, saveSuggestion } from './suggestion';
 import { cardProfileHandlers } from './card-profiles';
 import { saveTestCard } from './test-card';
@@ -98,6 +101,17 @@ let unsaved = false;
 /** tScore is quitting after the question was answered (or nothing was unsaved). */
 let quitting = false;
 
+/** Where tScore keeps things on this laptop, for About (#388). */
+function placesHere() {
+  return placeList({
+    eventsDir: eventsDir(),
+    backupsCopyDir: places().backupsCopyDir,
+    settingsDir: app.getPath('userData'),
+    logFile: logging.path,
+    logDir: dirname(logging.path),
+  });
+}
+
 function registerIpc(): void {
   handle(IPC.welcomeState, () => welcomeState(eventHandlers.hasEvents));
   handle(IPC.closeWelcome, () => closeWelcome());
@@ -120,8 +134,15 @@ function registerIpc(): void {
     os: `${os.version()} (${os.release()})`,
     eventsDir: eventsDir(),
     logFile: logging.path,
+    places: placesHere().map(({ id, path }) => ({ id, path })),
   }));
-  handle(IPC.showLogFolder, () => shell.openPath(logFolder()).then(() => undefined));
+  handle(IPC.openPlace, async (_e, id: unknown) => {
+    const place = placesHere().find((p) => p.id === id);
+    if (!place) throw new Error('Not a place tScore keeps things');
+    mkdirSync(place.folder, { recursive: true });
+    const problem = await shell.openPath(place.folder);
+    if (problem) log.warn('about: could not open the', place.id, 'folder:', problem);
+  });
   handle(IPC.emailSuggestion, (_e, text: string) => emailSuggestion(text));
   handle(IPC.copySuggestion, (_e, text: string) => copySuggestion(text));
   handle(IPC.saveSuggestion, (e, text: string) =>

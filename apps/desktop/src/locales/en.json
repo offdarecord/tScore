@@ -7,11 +7,23 @@
     "version": "Version {{version}}",
     "tagline": "Artisanally AI-crafted by trials nerds, for trials nerds.",
     "runtime": "Electron {{electron}} · {{platform}} {{arch}}",
-    "showLogFolder": "Show log folder",
-    "logLabel": "Log file:",
     "aboutUpdates": "Updates",
     "aboutHelp": "Help and feedback",
     "aboutDetails": "Technical details",
+    "places": "Where tScore keeps things",
+    "openPlace": "Open folder: {{place}}",
+    "place": {
+      "events": "Events",
+      "backups": "Cloud backups",
+      "settings": "This laptop's settings",
+      "log": "Log"
+    },
+    "placeAbout": {
+      "events": "One folder for each event, with its card photos and backups. Series points are in its Series folder.",
+      "backups": "A copy of every backup, for your cloud service to keep off this laptop.",
+      "settings": "Language, camera, USB stick, taught card types and card setup photos. They stay on this laptop.",
+      "log": "What tScore did, for working out a problem. Numbers only, never riders' names."
+    },
     "licence": "Free and open source under the Apache License 2.0.",
     "source": "Source and changelog",
     "suggest": "Suggest a feature",

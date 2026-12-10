@@ -74,6 +74,36 @@ So tScore keeps live events out of synced folders:
   close it, move its folder into tScore's events folder (shown at the foot of the home screen),
   and open it from there with **Open event file…**.
 
+## Where tScore keeps things
+
+**About** (top right) lists each place below with its real path on this laptop and an
+**Open folder** button. The paths here are examples for a Windows user called Sam.
+
+- **Events**: one folder for each event, with its card photos and its `backups` folder. Series
+  points are in the `Series` folder inside it. This is `C:\Users\Sam\tScore` when Documents is
+  synced (OneDrive and so on), otherwise `Documents\tScore`.
+- **Cloud backups**: a copy of every backup in **tScore backups** in Documents, for OneDrive or
+  iCloud Drive to keep off this laptop. Only listed when Documents is synced.
+- **This laptop's settings**: the language, camera, USB stick, taught card types and card setup
+  photos. On Windows this is `C:\Users\Sam\AppData\Roaming\tScore`, which is hidden; on a Mac,
+  `Library/Application Support/tScore` in your home folder.
+- **Log**: what tScore did, for working out a problem, in `logs\main.log` in the settings
+  folder. It has numbers only, never riders' names.
+
+Downloaded updates go in a folder of their own (`AppData\Local\tscore-updater` on Windows).
+tScore manages it and you never need to open it, so it isn't listed.
+
+**Why events aren't in Documents.** On many laptops Documents is synced to the cloud, and a
+live event in a synced folder can be damaged or overwritten (see
+[Events and OneDrive and other synced folders](#events-and-onedrive-and-other-synced-folders)).
+The backups still reach the cloud, one complete file at a time.
+
+**Why settings stay on each laptop.** The camera, USB stick and card types belong to the desk
+laptop, not to an event. Restoring an event, or moving it to another laptop, never brings
+another laptop's camera, USB stick or card types with it. To use a taught card type on another
+laptop, import its `.tscore-card` file there (see
+[Import a card type](card-types.md#import-a-card-type)).
+
 ## Restore an event from a backup
 
 Use this if the event file is damaged, the laptop has died, or you need to go back to an

@@ -30,7 +30,7 @@ export const IPC = {
   stopTestTrialReminder: 'welcome:no-reminder',
   languageChoice: 'language:choice',
   chooseLanguage: 'language:choose',
-  showLogFolder: 'app:show-log-folder',
+  openPlace: 'app:open-place',
   listSeries: 'series:list',
   newSeries: 'series:new',
   seriesView: 'series:view',
@@ -643,6 +643,17 @@ export interface AppInfo {
   readonly eventsDir: string;
   /** The diagnostic log this session writes to (ADR 0012). */
   readonly logFile: string;
+  /** Where tScore keeps things on this laptop, for About (#388). */
+  readonly places: readonly Place[];
+}
+
+/** A folder tScore keeps things in (#388). `backups` only when backups are copied for the cloud. */
+export type PlaceId = 'events' | 'backups' | 'settings' | 'log';
+
+export interface Place {
+  readonly id: PlaceId;
+  /** The real path on this laptop (the log's is its file). */
+  readonly path: string;
 }
 
 /**
@@ -1056,8 +1067,8 @@ export interface TscoreApi {
   languageChoice(): Promise<LanguageChoice>;
   /** Choose the screens' language on this laptop (null: match the laptop's). */
   chooseLanguage(language: string | null): Promise<LanguageChoice>;
-  /** Open the folder the log is in (About → Show log folder). */
-  showLogFolder(): Promise<void>;
+  /** Open one of the places in About's "Where tScore keeps things" in the file manager. */
+  openPlace(id: PlaceId): Promise<void>;
   listSeries(): Promise<Outcome<SeriesSummary[]>>;
   newSeries(name: string): Promise<Outcome<SeriesView>>;
   seriesView(file: string): Promise<Outcome<SeriesView>>;

@@ -1,9 +1,20 @@
-import { Alert, Anchor, AppShell, Button, Group, Modal, Stack, Text, Title } from '@mantine/core';
+import {
+  Alert,
+  Anchor,
+  AppShell,
+  Button,
+  Group,
+  Modal,
+  SimpleGrid,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { isTestTrialEvent, newEventSetup, withTestTrialPeople } from '@tscore/core';
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppInfo, OpenEvent, WelcomeState } from '../../shared/ipc';
+import type { AppInfo, OpenEvent, Place, WelcomeState } from '../../shared/ipc';
 import { CameraSetup } from './camera/CameraSetup';
 import { CardTypes } from './cards/CardTypes';
 import { CardFromPhoto } from './cards/CardFromPhoto';
@@ -314,87 +325,82 @@ function Shell() {
         onClose={about.close}
         title={t('app.aboutTitle')}
         closeButtonProps={{ 'aria-label': t('app.close') }}
+        size="xl"
       >
-        <Stack gap="lg">
-          <Stack gap={2}>
-            <Title order={2} size="h3">
-              {t('app.name')}
-            </Title>
-            <Text size="sm">{t('app.version', { version: info?.version ?? '…' })}</Text>
-            <Text size="sm" fs="italic" c="dimmed">
-              {t('app.tagline')}
+        {/* Two columns, so About fits a 1366 × 768 laptop without scrolling (#388). */}
+        <SimpleGrid cols={2} spacing="xl">
+          <Stack gap="lg">
+            <Stack gap={2}>
+              <Title order={2} size="h3">
+                {t('app.name')}
+              </Title>
+              <Text size="sm">{t('app.version', { version: info?.version ?? '…' })}</Text>
+              <Text size="sm" fs="italic" c="dimmed">
+                {t('app.tagline')}
+              </Text>
+            </Stack>
+
+            <AboutSection title={t('app.aboutUpdates')}>
+              <UpdateAbout />
+            </AboutSection>
+
+            <AboutSection title={t('app.aboutHelp')}>
+              <Group gap="sm">
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => {
+                    about.close();
+                    help.show(HELP_TOPICS.testTrial);
+                  }}
+                >
+                  {t('app.runTestTrial')}
+                </Button>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => {
+                    about.close();
+                    suggest.open();
+                  }}
+                >
+                  {t('app.suggest')}
+                </Button>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => {
+                    about.close();
+                    report.open();
+                  }}
+                >
+                  {t('report.open')}
+                </Button>
+              </Group>
+              <Anchor size="sm" href="https://github.com/offdarecord/tScore" target="_blank">
+                {t('app.source')}
+              </Anchor>
+            </AboutSection>
+
+            <AboutSection title={t('app.aboutDetails')}>
+              <Text size="xs" c="dimmed">
+                {t('app.runtime', {
+                  electron: info?.electron ?? '',
+                  platform: info?.platform ?? '',
+                  arch: info?.arch ?? '',
+                })}
+              </Text>
+            </AboutSection>
+
+            <Text size="xs" c="dimmed">
+              {t('app.licence')}
             </Text>
           </Stack>
 
-          <AboutSection title={t('app.aboutUpdates')}>
-            <UpdateAbout />
+          <AboutSection title={t('app.places')}>
+            <PlaceList places={info?.places ?? []} />
           </AboutSection>
-
-          <AboutSection title={t('app.aboutHelp')}>
-            <Group gap="sm">
-              <Button
-                variant="default"
-                size="sm"
-                onClick={() => {
-                  about.close();
-                  help.show(HELP_TOPICS.testTrial);
-                }}
-              >
-                {t('app.runTestTrial')}
-              </Button>
-              <Button
-                variant="default"
-                size="sm"
-                onClick={() => {
-                  about.close();
-                  suggest.open();
-                }}
-              >
-                {t('app.suggest')}
-              </Button>
-              <Button
-                variant="default"
-                size="sm"
-                onClick={() => {
-                  about.close();
-                  report.open();
-                }}
-              >
-                {t('report.open')}
-              </Button>
-            </Group>
-            <Anchor size="sm" href="https://github.com/offdarecord/tScore" target="_blank">
-              {t('app.source')}
-            </Anchor>
-          </AboutSection>
-
-          <AboutSection title={t('app.aboutDetails')}>
-            <Text size="xs" c="dimmed">
-              {t('app.runtime', {
-                electron: info?.electron ?? '',
-                platform: info?.platform ?? '',
-                arch: info?.arch ?? '',
-              })}
-            </Text>
-            <Group justify="space-between" align="flex-start" wrap="nowrap" gap="md">
-              <Text size="xs" c="dimmed" data-testid="about-log-path">
-                {t('app.logLabel')} <PathText path={info?.logFile ?? ''} />
-              </Text>
-              <Button
-                variant="default"
-                size="sm"
-                style={{ flexShrink: 0 }}
-                onClick={() => void window.tscore.showLogFolder()}
-              >
-                {t('app.showLogFolder')}
-              </Button>
-            </Group>
-          </AboutSection>
-
-          <Text size="xs" c="dimmed">
-            {t('app.licence')}
-          </Text>
-        </Stack>
+        </SimpleGrid>
       </Modal>
 
       <ReportProblem opened={reportOpen} onClose={report.close} />
@@ -419,12 +425,52 @@ function Shell() {
 
 /** A titled group in the About box (#177). */
 function AboutSection({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
   return (
-    <Stack gap="xs" component="section">
-      <Title order={3} size="h5">
+    <Stack gap="xs" component="section" aria-labelledby={id}>
+      <Title order={3} size="h5" id={id}>
         {title}
       </Title>
       {children}
+    </Stack>
+  );
+}
+
+/**
+ * Where tScore keeps things on this laptop (#388): one line per place, with its real path and
+ * an Open folder button. The cloud-backups line comes from main only when that folder is in use.
+ */
+function PlaceList({ places }: { places: readonly Place[] }) {
+  const { t } = useTranslation();
+  return (
+    <Stack gap="sm" data-testid="about-places">
+      {places.map((place) => {
+        const name = t(`app.place.${place.id}`);
+        return (
+          <Stack key={place.id} gap={2} data-testid={`about-place-${place.id}`}>
+            <Group justify="space-between" align="center" wrap="nowrap" gap="md">
+              <Text size="sm" fw={500}>
+                {name}
+              </Text>
+              <Button
+                variant="default"
+                size="compact-xs"
+                style={{ flexShrink: 0 }}
+                aria-label={t('app.openPlace', { place: name })}
+                onClick={() => void window.tscore.openPlace(place.id)}
+              >
+                {t('backup.openFolder')}
+              </Button>
+            </Group>
+            <Text size="xs" c="dimmed">
+              {t(`app.placeAbout.${place.id}`)}
+            </Text>
+            <Text size="xs" c="dimmed" data-testid={`about-${place.id}-path`}>
+              <PathText path={place.path} />
+            </Text>
+          </Stack>
+        );
+      })}
     </Stack>
   );
 }

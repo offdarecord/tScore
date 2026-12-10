@@ -19,6 +19,7 @@ import {
   CardShareError,
   planImport,
   readEntryList,
+  withNewClasses,
   scoringFromSetup,
   type EntryInput,
   type EntryList,
@@ -213,7 +214,8 @@ function cardDesk(store: EventStore): CardDesk {
 let library: EventLibrary | null = null;
 
 /** The entry list the desk last picked, waiting for "Import". Only its scoring columns. */
-let pending: { eventId: string; list: EntryList } | null = null;
+/** The entry list being imported: for the open event, or (`null`) for a new one (#379). */
+let pending: { eventId: string | null; list: EntryList } | null = null;
 
 const COMPETITION_STATUSES = ['competitive', 'no_award', 'non_competitive'] as const;
 const STATUSES = ['riding', 'dnf', 'dns'] as const;
@@ -495,6 +497,44 @@ function failed(what: string, err: unknown): { ok: false; error: AppError } {
 export const eventHandlers = {
   recent(): RecentEventInfo[] {
     return events().recent();
+  },
+
+  /** A new event from the entry list chosen for it (#379): its classes and riders together. */
+  createFromList(setup: EventSetup, choices: ImportChoices): Outcome<OpenEvent> {
+    return attempt('creating the event from the entry list', () => {
+      if (!pending || pending.eventId !== null) {
+        throw new StoreError('APP_NO_ENTRY_LIST', 'Choose the entry list again.', {
+          key: 'errors.APP_NO_ENTRY_LIST',
+        });
+      }
+      // The classes come from the list, worked out again here, not taken from the window.
+      const base: EventSetup = { ...setup, classes: [] };
+      const plan = planImport(pending.list, base, [], choices ?? {});
+      if (!plan.ready) {
+        throw new StoreError(
+          'APP_IMPORT_NOT_READY',
+          'Someone is entered in more than one class: choose which they ride.',
+          { key: 'errors.APP_IMPORT_NOT_READY' },
+        );
+      }
+      const full = withNewClasses(base, plan.newClasses);
+      checkCardTypes(full);
+      const store = events().createFromEntryList(
+        full,
+        plan.entries,
+        plan.newAliases,
+        pending.list.source,
+      );
+      log.info('event created from an entry list', {
+        eventId: store.eventId,
+        folder: store.folder,
+        source: pending.list.presetId,
+        riders: plan.entries.length,
+        classes: plan.newClasses.length,
+      });
+      pending = null;
+      return describe(store);
+    });
   },
 
   create(setup: EventSetup): Outcome<OpenEvent> {
@@ -941,7 +981,10 @@ export const eventHandlers = {
     });
   },
 
-  async chooseEntryList(win: BrowserWindow | null): Promise<Outcome<EntryListFile | null>> {
+  async chooseEntryList(
+    win: BrowserWindow | null,
+    forNewEvent = false,
+  ): Promise<Outcome<EntryListFile | null>> {
     const options: Electron.OpenDialogOptions = {
       title: t('dialog.importRiders'),
       defaultPath: app.getPath('downloads'),
@@ -954,7 +997,7 @@ export const eventHandlers = {
     const file = picked.filePaths[0];
     if (picked.canceled || !file) return { ok: true, value: null };
     return attempt('reading the entry list', () => {
-      const store = openStore();
+      const eventId = forNewEvent ? null : openStore().eventId;
       // Only the preset's columns survive this line; the rest of the file is dropped here.
       let list: EntryList;
       try {
@@ -969,7 +1012,7 @@ export const eventHandlers = {
         });
         throw err;
       }
-      pending = { eventId: store.eventId, list };
+      pending = { eventId, list };
       log.info('entry list read', { source: list.presetId, rows: list.rows.length });
       return { fileName: basename(file), list };
     });

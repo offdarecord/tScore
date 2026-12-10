@@ -250,6 +250,10 @@
     "fixThese": "Fix these before saving",
     "notSaved": "The event wasn't saved",
     "create": "Create event",
+    "fromListTitle": "Start from the entry list",
+    "fromListHelp": "Have an entry list from Ridernet, Entryplace or a tScore rider list? Fill in the event above, then choose the list. The event's classes come from it, and its riders are imported.",
+    "fromList": "Start from the entry list…",
+    "byHand": "No entry list? Add riders by hand: set the classes below, then choose Create event.",
     "save": "Save changes",
     "cancel": "Cancel",
     "saved": "Saved"
@@ -463,6 +467,7 @@
   },
   "import": {
     "title": "Import riders",
+    "forNewEvent": "New event: {{name}}. It's made, with these classes and riders, when you choose Import.",
     "recognised": "✓ Recognised: {{source}}",
     "classes": "Classes",
     "classesHelp": "Each class in the entry list becomes a class in this event. If one isn't right, rename it or merge it into another class.",

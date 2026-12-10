@@ -174,6 +174,63 @@ test('the entry list adds its classes, and the desk merges, undoes and renames t
   await expect(window.getByRole('table', { name: 'Classes' })).not.toContainText('New');
 }); // prettier-ignore
 
+test('a new event starts from its entry list, with exactly the classes in it', async () => {
+  const rows = [
+    ['Entry Form Reference', 'First Name', 'Last Name', 'Class', 'Competitive', 'Entry Group', 'Licence Number'],
+    ['EF-1', 'Avery', 'Stone', 'Trial 2 (A Grade)', 'Y', 'Solo', '920001'],
+    ['EF-2', 'Blake', 'River', 'Veterans 55 Plus', 'Y', 'Solo', '920002'],
+    ['EF-3', 'Casey', 'Hill', 'Twinshock B', 'Y', 'Solo', '920003'],
+    ['EF-4', 'Drew', 'Field', 'Twinshock A', 'Y', 'Solo', '920004'],
+    ['EF-5', 'Emery', 'Lake', 'Sub Junior', 'Y', 'Junior', '920005'],
+    ['EF-6', 'Finley', 'Glen', 'Sub-Juniors', 'Y', 'Junior', '920006'],
+  ];
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), 'Entry List');
+  const path = join(run.userData, 'entries.xlsx');
+  writeFileSync(path, XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }) as Buffer);
+
+  await window.getByRole('button', { name: 'New event' }).click();
+  const fromList = window.getByRole('button', { name: 'Start from the entry list…' });
+  // Both ways are offered; the entry list comes first.
+  const panels = window.getByRole('region');
+  const titles = await panels.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  expect(titles.indexOf('Start from the entry list')).toBeLessThan(titles.indexOf('Classes'));
+  await expect(window.getByRole('button', { name: 'Create event' })).toBeVisible();
+
+  // The event's details come first.
+  await fromList.click();
+  await expect(window.getByRole('alert')).toContainText('Give the event a name.');
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await pick(path);
+  await fromList.click();
+
+  await expect(window.getByRole('heading', { name: 'Import riders' })).toBeVisible();
+  await expect(window.getByText('New event: Example Club Trial.')).toBeVisible();
+  const classes = window.getByRole('table', { name: 'Classes' });
+  await expect(classes).not.toContainText('Already in this event');
+  const axe = await new AxeBuilder({ page: window }).setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+
+  // Cancel keeps what was entered.
+  await window.getByRole('button', { name: 'Cancel' }).click();
+  await expect(window.getByLabel('Event name')).toHaveValue('Example Club Trial');
+  await fromList.click();
+  await window.getByRole('button', { name: 'Import 6 riders' }).click();
+
+  // Straight on to Event setup, for sections and laps: only the list's classes, in results order.
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  const names = window.getByRole('textbox', { name: /^Name of (?!section)/ });
+  await expect(names).toHaveCount(5);
+  expect(await names.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toEqual([
+    'Trial 2', 'Veterans 55 Plus', 'Twinshock A', 'Twinshock B', 'Sub Junior',
+  ]);
+  await window.getByRole('navigation', { name: 'Event' }).getByRole('button', { name: /Riders/ }).click();
+  await expect(window.getByText('6 riders.')).toBeVisible();
+  await expect(window.getByRole('row', { name: /Finley Glen/ })).toContainText('Sub Junior');
+}); // prettier-ignore
+
 test('the desk can change a rider’s competition status and class, and it is kept', async () => {
   await newEventAtRiders();
   await importRidernet();

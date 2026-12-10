@@ -256,6 +256,10 @@
     "fixThese": "Corrige esto antes de guardar",
     "notSaved": "La prueba no se guardó",
     "create": "Crear la prueba",
+    "fromListTitle": "Empezar con la lista de inscritos",
+    "fromListHelp": "¿Tienes una lista de inscritos de Ridernet, Entryplace o una lista de pilotos de tScore? Rellena la prueba arriba y elige la lista. Las categorías de la prueba salen de ella y se importan sus pilotos.",
+    "fromList": "Empezar con la lista de inscritos…",
+    "byHand": "¿Sin lista de inscritos? Añade los pilotos a mano: define las categorías abajo y elige Crear la prueba.",
     "save": "Guardar cambios",
     "cancel": "Cancelar",
     "saved": "Guardado"
@@ -473,6 +477,7 @@
   },
   "import": {
     "title": "Importar pilotos",
+    "forNewEvent": "Prueba nueva: {{name}}. Se crea, con estas categorías y pilotos, al elegir Importar.",
     "recognised": "✓ Reconocido: {{source}}",
     "classes": "Categorías",
     "classesHelp": "Cada categoría de la lista de inscritos pasa a ser una categoría de esta prueba. Si alguna no es correcta, cámbiale el nombre o únela a otra categoría.",

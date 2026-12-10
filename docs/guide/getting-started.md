@@ -123,12 +123,16 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
 
 ## Your first event
 
-1. On Home, choose **New event**.
-2. Fill in the event, its classes and laps (see [Event setup](before-the-event.md#event-setup)),
-   then **Create event**.
-3. Import the entry list on **Riders** (see
-   [Import the entry list](before-the-event.md#import-the-entry-list)).
-4. Print the card labels (see [Card labels](before-the-event.md#card-labels)).
+1. On Home, choose **New event**, and fill in the event (see
+   [Event setup](before-the-event.md#event-setup)).
+2. With an entry list, choose **Start from the entry list…** and pick it: the event's classes
+   come from it (see [Import the entry list](before-the-event.md#import-the-entry-list)). Then
+   set each class's sections and laps on **Event setup**.
+
+   With no entry list, set the classes and laps, choose **Create event**, and add riders on
+   **Riders**.
+
+3. Print the card labels (see [Card labels](before-the-event.md#card-labels)).
 
 ## Where your events are kept
 

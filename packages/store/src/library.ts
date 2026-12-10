@@ -510,8 +510,13 @@ export class EventLibrary {
     if (!r.ok) throw new SetupError(r.issues);
     mkdirSync(this.eventsDir, { recursive: true });
     const store = this.#use(EventStore.create(this.folderFor(r.value), r.value, this.context()));
-    // The organising club's logo, as last chosen on this laptop (#111).
-    const club = r.value.event.club;
+    this.#addClubLogo(store);
+    return store;
+  }
+
+  /** The organising club's logo, as last chosen on this laptop (#111). */
+  #addClubLogo(store: EventStore): void {
+    const club = store.setup.event.club;
     const logo = club ? this.clubLogo(club) : null;
     if (logo) {
       try {
@@ -520,6 +525,32 @@ export class EventLibrary {
         // A remembered logo that is no longer valid is simply not used.
       }
     }
+  }
+
+  /**
+   * Make a new event from an entry list (#379) and open it: the classes the list brings
+   * (already in `setup`), its riders, and the class names the desk merged, saved as aliases.
+   * All of it goes in, or the new folder is removed again.
+   */
+  createFromEntryList(
+    setup: unknown,
+    entries: readonly EntryInput[],
+    aliases: readonly { readonly className: string; readonly alias: string }[],
+    source: string,
+  ): EventStore {
+    const r = validateEventSetup(setup, CARD_PROFILES);
+    if (!r.ok) throw new SetupError(r.issues);
+    mkdirSync(this.eventsDir, { recursive: true });
+    const store = EventStore.create(this.folderFor(r.value), r.value, this.context());
+    try {
+      store.importEntries(entries, aliases, source);
+    } catch (err) {
+      store.close();
+      rmSync(store.folder, { recursive: true, force: true });
+      throw err;
+    }
+    this.#use(store);
+    this.#addClubLogo(store);
     return store;
   }
 

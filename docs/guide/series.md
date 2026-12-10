@@ -31,7 +31,8 @@ one laptop for the tally.
 DNF and No award riders score 0 for the round. A round a rider didn't ride is left blank.
 Non-competitive riders take no series points and aren't listed.
 
-Each class has its own tally, matched by class name. Riders are matched by **licence number**,
+Each class has its own tally, matched by class name (see [Classes](#classes) for a class
+named differently at one round). Riders are matched by **licence number**,
 or by name when there isn't one, so a new number at a later round doesn't matter. Licence
 numbers come from each round's entry list (Ridernet and Entryplace exports have them). Sidecar
 pairs match by licence when both riders have one, otherwise by their names. Names match
@@ -54,6 +55,30 @@ these riders in the entry lists**:
 
 A round entered without a licence number for a rider joins the rider with that name, unless
 two licence numbers share the name; then it stays a line of its own.
+
+## Classes
+
+The **Classes** list shows every class name in the counted rounds, and the rounds it's in, for
+example "Masters 35+: Round 3". A name that's only in one round stands out.
+
+When a club named a class differently (for example "Masters 35+" at one round and "Masters" at
+the others), choose **Counts as** beside the odd name and pick the series class, here
+"Masters". The tally then shows one Masters class, in Masters' place, with each rider on one
+line across all the rounds. Best rounds, equal totals and junior surnames work as for any
+class: if either name was a junior class, surnames show as an initial for the whole class.
+
+> [!TIP]
+> Fix odd class names here, not by renaming the class in the round's event. "Counts as" is kept
+> in the series file and never changes the rounds, so it still holds when a club sends a
+> corrected round. Choose **Itself** to count the class on its own again.
+
+tScore never counts one class as another by itself: different names can mean different rules,
+for example "Veterans 55 Plus" and "Veterans 60+".
+
+A round that ran **both** classes can't have them counted as one: each has its own 1st place, so
+that round would have two winners. tScore refuses and says which round, for example "Round 2
+ran both Masters and Masters 35+: their places can't be combined." If a round sent later runs
+both, the two classes are tallied apart again and the list says why.
 
 ## Which rounds count
 

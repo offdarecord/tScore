@@ -1506,6 +1506,10 @@ export const eventHandlers = {
         ...(change?.rules && { rules: change.rules }),
         ...(typeof change?.addRound === 'string' && { addRound: change.addRound }),
         ...(typeof change?.removeRound === 'string' && { removeRound: change.removeRound }),
+        ...(typeof change?.countAs?.from === 'string' &&
+          (typeof change.countAs.to === 'string' || change.countAs.to === null) && {
+            countAs: { from: change.countAs.from, to: change.countAs.to },
+          }),
       });
       return seriesView(seriesDir(), String(file));
     });

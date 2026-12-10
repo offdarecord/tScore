@@ -1,4 +1,4 @@
-<!-- translated-from: 3c42c0f7 -->
+<!-- translated-from: 910b1daf -->
 
 # Un championnat organisé par plusieurs clubs <a id="a-series-run-by-several-clubs"></a>
 
@@ -21,6 +21,10 @@ employer les mêmes mots.
   liste par écrit avant la première manche. Un club qui a ouvert le fichier de manche d'un autre
   club (voir plus bas) peut aussi utiliser **Copier d'une épreuve précédente…** dans les Réglages
   de l'épreuve pour partir de ses catégories.
+  Si une manche arrive quand même avec un nom de catégorie bizarre, le responsable la compte
+  comme la bonne catégorie sur l'écran du championnat (voir [Catégories](series.md#classes)). Ne
+  renommez pas la catégorie dans la manche du club : le changement serait perdu quand le club
+  enverrait une manche corrigée.
 - **Les numéros de licence des pilotes dans chaque liste des engagés.** Les pilotes sont
   rapprochés par numéro de licence : un pilote engagé comme « Sam » à une manche et « Samuel » à
   une autre reste une seule ligne, tant que les deux engagements portent le numéro de licence
@@ -73,7 +77,9 @@ Si un club rouvre une manche pour corriger quelque chose et la marque de nouveau
 2. Le responsable l'ouvre. tScore l'ouvre comme une nouvelle épreuve à côté de l'ancienne copie
    (avec « (2) » après le nom de son dossier) : rien n'est écrasé.
 3. Dans le championnat, le responsable retire l'ancienne copie de la manche et ajoute la
-   nouvelle, puis enregistre de nouveau le classement.
+   nouvelle, puis enregistre de nouveau le classement. Les catégories comptées comme une autre (voir
+   [Catégories](series.md#classes)) le restent : c'est gardé dans le championnat, pas dans la
+   manche.
 4. L'ancienne copie peut ensuite être supprimée depuis **Gérer les épreuves**.
 
 ## Bon à savoir <a id="good-to-know"></a>

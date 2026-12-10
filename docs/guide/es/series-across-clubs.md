@@ -1,4 +1,4 @@
-<!-- translated-from: 3c42c0f7 -->
+<!-- translated-from: 910b1daf -->
 
 # Un campeonato organizado por varios clubes <a id="a-series-run-by-several-clubs"></a>
 
@@ -21,6 +21,10 @@ mismas palabras:
   escrito antes de la primera prueba. Un club que ha abierto el archivo de la prueba de otro club
   (más abajo) también puede usar **Copiar de una prueba anterior…** en Configuración para partir
   de sus categorías.
+  Si aun así una prueba llega con un nombre de categoría raro, el responsable la cuenta como la
+  categoría correcta en la pantalla del campeonato (consulta [Categorías](series.md#classes)). No
+  cambies el nombre de la categoría en la prueba del club: el cambio se perdería cuando el club
+  envíe una prueba corregida.
 - **Los números de licencia de los pilotos en todas las listas de inscritos.** Los pilotos se
   emparejan por número de licencia, así que un piloto inscrito como "Sam" en una prueba y
   "Samuel" en otra sigue siendo una sola línea, siempre que ambas inscripciones tengan el número
@@ -72,7 +76,9 @@ Si un club reabre una prueba para corregir algo y la vuelve a marcar como defini
 2. El responsable lo abre. tScore lo abre como una prueba nueva junto a la copia antigua (con
    "(2)" después del nombre de su carpeta), así que no se sobrescribe nada.
 3. En el campeonato, el responsable quita la copia antigua de la prueba y añade la nueva, y luego
-   vuelve a guardar la tabla.
+   vuelve a guardar la tabla. Las categorías que cuentan como otra (consulta
+   [Categorías](series.md#classes)) lo siguen haciendo: eso se guarda en el campeonato, no en la
+   prueba.
 4. Después, la copia antigua se puede borrar desde **Gestionar pruebas**.
 
 ## Conviene saber <a id="good-to-know"></a>

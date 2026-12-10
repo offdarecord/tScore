@@ -240,7 +240,7 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 ### TS-IMP-008
 
-**Des choix restent à faire.** Certains noms de catégorie ou engagements en double de la liste n'ont pas encore été tranchés.
+**Des choix restent à faire.** Quelqu'un dans la liste est engagé dans plus d'une catégorie, et la catégorie dans laquelle il roule n'a pas encore été choisie.
 
 **Que faire:** Traitez les points signalés sur l'écran d'import, puis choisissez de nouveau **Importer**.
 
@@ -437,3 +437,9 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 **Ce championnat n'est plus sur cet ordinateur.** Le fichier du championnat a été supprimé ou déplacé pendant que l'écran était ouvert.
 
 **Que faire:** Revenez à **Points du championnat** et choisissez-le de nouveau, ou recréez-le.
+
+### TS-SER-003
+
+**Ces deux catégories ne peuvent pas compter comme une seule.** Une manche a fait courir les deux catégories côte à côte : chacune a ses propres places et son propre vainqueur. Comptées comme une seule catégorie, cette manche aurait deux vainqueurs.
+
+**Que faire:** Laissez les deux catégories séparées dans le championnat. Si le nom de catégorie d'une manche était simplement faux, le club peut le corriger dans cette manche et l'envoyer de nouveau.

@@ -240,7 +240,7 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 ### TS-IMP-008
 
-**Einige Fragen sind noch offen.** Einige Klassennamen oder doppelte Nennungen in der Liste sind noch nicht entschieden.
+**Einige Fragen sind noch offen.** Jemand in der Liste ist in mehr als einer Klasse genannt, und es ist noch nicht entschieden, welche Klasse er fährt.
 
 **Was tun:** Arbeiten Sie die auf der Importseite markierten Punkte durch und wählen Sie dann erneut **Importieren**.
 
@@ -437,3 +437,9 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 **Diese Meisterschaft ist nicht mehr auf diesem Laptop.** Die Meisterschaftsdatei wurde gelöscht oder verschoben, während die Seite offen war.
 
 **Was tun:** Gehen Sie zurück zu **Meisterschaftspunkte** und wählen Sie sie erneut, oder legen Sie sie neu an.
+
+### TS-SER-003
+
+**Diese zwei Klassen können nicht als eine zählen.** In einem Lauf wurden beide Klassen nebeneinander gefahren, also hat jede ihre eigenen Plätze und ihren eigenen Sieger. Als eine Klasse gezählt, hätte dieser Lauf zwei Sieger.
+
+**Was tun:** Lassen Sie die beiden Klassen in der Meisterschaft getrennt. War der Klassenname eines Laufs einfach falsch, kann der Club ihn in diesem Lauf korrigieren und den Lauf erneut schicken.

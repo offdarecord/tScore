@@ -1,4 +1,4 @@
-<!-- translated-from: 81950a92 -->
+<!-- translated-from: e00be2aa -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -97,13 +97,26 @@ Nennsystem. tScore liest Exporte von **Entryplace** und **Ridernet** so, wie sie
 bearbeiten Sie sie vorher nicht in Excel. Für jede andere Quelle übertragen Sie die Fahrer
 zuerst in eine [tScore-Fahrerliste](#tscore-rider-list).
 
-Nichts wird gespeichert, bevor Sie **Importieren** wählen. Die Importseite fragt nur, was tScore
-nicht selbst entscheiden kann:
+Nichts wird gespeichert, bevor Sie **Importieren** wählen. Dann werden die Fahrer und alle
+Klassen, die sie mitbringen, zusammen gespeichert: Ein Import bleibt nie auf halbem Weg stehen.
 
-- **Klassen.** Die meisten Klassennamen werden automatisch zugeordnet (**Zuordnungen zeigen**
-  listet sie). Für einen Namen, der keine Klasse der Veranstaltung ist, wählen Sie, in welcher
-  Klasse diese Fahrer fahren, oder **Diese Fahrer weglassen**. Kreuzen Sie **Für künftige
-  Veranstaltungen behalten** an, um die Antwort zu merken.
+- **Klassen.** Jede Klasse in der Nennliste wird eine Klasse der Veranstaltung. Die Tabelle
+  **Klassen** zeigt jede davon: **Schon vorhanden** oder **Neu**. Eine neue Klasse kommt in der
+  Reihenfolge der Ergebnisse zwischen die anderen, mit denselben Sektionen und Runden. Verzierte
+  Namen werden bereinigt („Trial 4+ (C+ Grade)“ wird zu Trial 4 Plus), aber Namen, die Clubs
+  wählen, bleiben: „A Grade“, „Veterans 55 Plus“ und „Twinshock A“, „Twinshock B“ bleiben, wie
+  sie geschrieben sind. Stimmt eine Klasse nicht:
+  - tippen Sie einen neuen **Namen** ein;
+  - wählen Sie **Zusammenführen mit …** einer anderen Klasse, etwa Mini Trial Small Wheel mit
+    Juniors;
+  - oder wählen Sie **Diese Fahrer weglassen**.
+
+  Ein Name, der nur ein oder zwei Buchstaben von einer anderen Klasse abweicht („Twinshok“), wird
+  für Sie mit ihr zusammengeführt, mit einem Hinweis: Wählen Sie **Eigene Klasse**, um sie
+  getrennt zu halten. Eine Klasse mit nur 1 Fahrer wird markiert, falls sie zu einer anderen
+  gehört. Kreuzen Sie **Für künftige Veranstaltungen behalten** an, um eine Zusammenführung zu
+  merken.
+
 - **Mehrfach genannt.** Oft eine doppelte Nennung, die niemand bereinigt hat; manchmal fährt ein
   Fahrer wirklich eine zweite Klasse. Wählen Sie **Nur** eine Klasse oder die Klasse **mit**
   einer zweiten Klasse.
@@ -118,7 +131,8 @@ Nennsystem.
 > [!TIP]
 > Wenn weitere Nennungen kommen, importieren Sie den neuen Export erneut. Fahrer, die schon in
 > der Veranstaltung sind, bleiben, wie sie sind, und nur die neuen kommen hinzu, mit neuen
-> Nummern.
+> Nummern. Eine Klasse, die vorher niemand genannt hatte, kommt ebenfalls hinzu, mit einem Hinweis
+> („Klasse Twinshock hinzugefügt, 5 Fahrer.“).
 
 ### tScore-Fahrerliste <a id="tscore-rider-list"></a>
 

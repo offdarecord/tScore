@@ -1,4 +1,4 @@
-<!-- translated-from: edb9a205 -->
+<!-- translated-from: 92c615de -->
 
 # Puntos del campeonato <a id="series-points"></a>
 
@@ -40,7 +40,7 @@ Los pilotos DNF (no terminó) y **Sin premio** suman 0 en esa prueba. Una prueba
 no corrió queda en blanco. Los pilotos fuera de competición no suman puntos del campeonato y no
 aparecen en la tabla.
 
-Cada categoría tiene su propia tabla, emparejada por el nombre de la categoría. Los pilotos se
+Cada categoría tiene su propia tabla, emparejada por el nombre de la categoría (consulta [Categorías](#classes) para una categoría con otro nombre en una prueba). Los pilotos se
 emparejan por **número de licencia**, o por nombre cuando no lo hay, así que un dorsal nuevo en
 una prueba posterior no importa. Los números de licencia vienen de la lista de inscritos de cada
 prueba (las exportaciones de Ridernet y Entryplace los incluyen). Los pilotos de sidecar se
@@ -65,6 +65,33 @@ muestra en **Revisa estos pilotos en las listas de inscritos**:
 
 Una prueba registrada sin número de licencia para un piloto se une al piloto con ese nombre,
 salvo que dos números de licencia compartan el nombre; entonces queda en una línea propia.
+
+## Categorías <a id="classes"></a>
+
+La lista **Categorías** muestra cada nombre de categoría de las pruebas que cuentan, y las pruebas
+en que aparece, por ejemplo "Masters 35+: Prueba 3". Un nombre que solo está en una prueba destaca.
+
+Cuando un club llamó de otra forma a una categoría (por ejemplo "Masters 35+" en una prueba y
+"Masters" en las demás), elige **Cuenta como** junto al nombre raro y escoge la categoría del
+campeonato, aquí "Masters". La tabla muestra entonces una sola categoría Masters, en el lugar de
+Masters, con cada piloto en una línea a lo largo de todas las pruebas. Las mejores pruebas, los
+empates y los apellidos de juveniles funcionan como en cualquier categoría: si alguno de los dos
+nombres era una categoría juvenil, los apellidos se muestran como inicial en toda la categoría.
+
+> [!TIP]
+> Corrige aquí los nombres de categoría raros, no cambiando el nombre de la categoría en la prueba.
+> "Cuenta como" se guarda en el archivo del campeonato y nunca cambia las pruebas, así que sigue
+> valiendo cuando un club envía una prueba corregida. Elige **Ella misma** para que la categoría
+> vuelva a contar por separado.
+
+tScore nunca cuenta por sí mismo una categoría como otra: nombres distintos pueden significar
+reglas distintas, por ejemplo "Veterans 55 Plus" y "Veterans 60+".
+
+Una prueba que corrió **las dos** categorías no puede contarlas como una: cada una tiene su propio
+1.er puesto, así que esa prueba tendría dos ganadores. tScore se niega y dice qué prueba, por
+ejemplo "La prueba 2 tuvo Masters y Masters 35+: sus puestos no se pueden juntar." Si una
+prueba enviada más tarde corre las dos, las dos categorías vuelven a sumarse por separado y la
+lista dice por qué.
 
 ## Qué pruebas cuentan <a id="which-rounds-count"></a>
 

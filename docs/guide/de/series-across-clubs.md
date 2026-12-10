@@ -1,4 +1,4 @@
-<!-- translated-from: 3c42c0f7 -->
+<!-- translated-from: 910b1daf -->
 
 # Eine Meisterschaft mehrerer Clubs <a id="a-series-run-by-several-clubs"></a>
 
@@ -21,6 +21,10 @@ verwenden:
   ersten Lauf schriftlich fest. Ein Club, der die Laufdatei eines anderen Clubs geöffnet hat
   (siehe unten), kann unter Einrichtung auch **Von einer früheren Veranstaltung kopieren …**
   nutzen, um mit dessen Klassen zu beginnen.
+  Kommt ein Lauf trotzdem mit einem seltsamen Klassennamen, zählt die verantwortliche Person ihn
+  auf der Meisterschaftsseite als die richtige Klasse (siehe [Klassen](series.md#classes)).
+  Benennen Sie die Klasse nicht im Lauf des Clubs um: Die Änderung ginge verloren, wenn der Club
+  einen korrigierten Lauf schickt.
 - **Die Lizenznummern der Fahrer in jeder Nennliste.** Fahrer werden über die Lizenznummer
   zugeordnet; ein Fahrer, der bei einem Lauf als „Sam“ und bei einem anderen als „Samuel“
   genannt ist, bleibt also eine Zeile, solange beide Nennungen die Lizenznummer haben (Exporte
@@ -75,7 +79,9 @@ Wenn ein Club einen Lauf für eine Korrektur wieder öffnet und ihn erneut als e
 2. Die verantwortliche Person öffnet sie. tScore öffnet sie als neue Veranstaltung neben der
    alten Kopie (mit „(2)“ hinter dem Ordnernamen); nichts wird überschrieben.
 3. In der Meisterschaft entfernt die verantwortliche Person die alte Kopie des Laufs, fügt die
-   neue hinzu und speichert den Punktestand erneut.
+   neue hinzu und speichert den Punktestand erneut. Klassen, die als eine andere zählen (siehe
+   [Klassen](series.md#classes)), tun das weiterhin: Das steht in der Meisterschaft, nicht im
+   Lauf.
 4. Die alte Kopie kann danach unter **Veranstaltungen verwalten** gelöscht werden.
 
 ## Gut zu wissen <a id="good-to-know"></a>

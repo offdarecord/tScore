@@ -1,4 +1,4 @@
-<!-- translated-from: 81950a92 -->
+<!-- translated-from: e00be2aa -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -96,13 +96,23 @@ de inscripciones. tScore lee las exportaciones de **Entryplace** y **Ridernet** 
 no las edites antes en Excel. Para cualquier otro origen, copia antes los pilotos en una
 [lista de pilotos de tScore](#tscore-rider-list).
 
-No se guarda nada hasta que eliges **Importar**. La pantalla de importación solo pregunta lo que
-tScore no puede decidir por sí mismo:
+No se guarda nada hasta que eliges **Importar**. Entonces los pilotos, y las categorías que traigan,
+se guardan juntos: una importación nunca se queda a medias.
 
-- **Categorías.** La mayoría de los nombres de categoría coinciden solos (**Mostrar
-  coincidencias** los enumera). Para un nombre que no es una de las categorías de la prueba, elige
-  en qué categoría corren esos pilotos, o **Dejar fuera a estos pilotos**. Marca **Guardar para
-  futuras pruebas** para recordar la respuesta.
+- **Categorías.** Cada categoría de la lista de inscritos pasa a ser una categoría de la prueba. La
+  tabla **Categorías** muestra cada una: **Ya está en esta prueba**, o **Nueva**. Una categoría nueva
+  ocupa su lugar en el orden de los resultados entre las demás, con las mismas zonas y vueltas. Los
+  nombres adornados se ordenan ("Trial 4+ (C+ Grade)" pasa a ser Trial 4 Plus), pero se conservan
+  los nombres que eligen los clubes: "A Grade", "Veterans 55 Plus" y "Twinshock A", "Twinshock B" se
+  quedan como están escritos. Si una categoría no está bien:
+  - escribe un **nombre** nuevo para ella;
+  - elige **Unir a…** otra categoría, por ejemplo unir Mini Trial Small Wheel a Juniors;
+  - o elige **Dejar fuera a estos pilotos**.
+
+  Un nombre a una o dos letras de otra categoría ("Twinshok") se une a ella automáticamente, con una
+  nota: elige **Categoría propia** para mantenerla aparte. Una categoría con un solo piloto se
+  marca, por si va con otra. Marca **Guardar para futuras pruebas** para recordar una unión.
+
 - **Inscritos más de una vez.** A menudo es una inscripción doble que nadie limpió; a veces un
   piloto corre de verdad una segunda categoría. Elige **Solo** una categoría, o la categoría
   **con** una segunda categoría.
@@ -115,7 +125,8 @@ direcciones, teléfonos y datos médicos y de emergencia se quedan en el sistema
 
 > [!TIP]
 > Si llegan más inscripciones, vuelve a importar la nueva exportación. Los pilotos que ya están
-> en la prueba se quedan como están, y solo se añaden los nuevos, con números nuevos.
+> en la prueba se quedan como están, y solo se añaden los nuevos, con números nuevos. Una categoría
+> que nadie había inscrito antes también se añade, con una nota ("Se añadió la categoría Twinshock, 5 pilotos.").
 
 ### Lista de pilotos de tScore <a id="tscore-rider-list"></a>
 

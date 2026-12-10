@@ -1,4 +1,4 @@
-<!-- translated-from: 81950a92 -->
+<!-- translated-from: e00be2aa -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -100,13 +100,25 @@ système d'engagement. tScore lit les exports **Entryplace** et **Ridernet** tel
 modifiez pas d'abord dans Excel. Pour toute autre source, copiez d'abord les pilotes dans une
 [liste de pilotes tScore](#tscore-rider-list).
 
-Rien n'est enregistré avant que vous choisissiez **Importer**. L'écran d'import ne demande que ce
-que tScore ne peut pas décider seul :
+Rien n'est enregistré avant que vous choisissiez **Importer**. Les pilotes, et les catégories
+qu'ils apportent, sont alors enregistrés ensemble : un import ne s'arrête jamais à mi-chemin.
 
-- **Catégories.** La plupart des noms de catégorie correspondent automatiquement (**Afficher les
-  correspondances** les liste). Pour un nom qui n'est pas une catégorie de l'épreuve, choisissez
-  dans quelle catégorie roulent ces pilotes, ou **Laisser ces pilotes de côté**. Cochez **Garder
-  pour les prochaines épreuves** pour mémoriser la réponse.
+- **Catégories.** Chaque catégorie de la liste des engagés devient une catégorie de l'épreuve. Le
+  tableau **Catégories** montre chacune : **Déjà dans cette épreuve**, ou **Nouvelle**. Une
+  nouvelle catégorie prend sa place dans l'ordre des résultats parmi les autres, avec les mêmes
+  zones et tours. Les noms décorés sont simplifiés (« Trial 4+ (C+ Grade) » devient Trial 4 Plus),
+  mais les noms choisis par les clubs sont gardés : « A Grade », « Veterans 55 Plus » et
+  « Twinshock A », « Twinshock B » restent tels qu'écrits. Si une catégorie ne convient pas :
+  - tapez un nouveau **nom** ;
+  - choisissez **Fusionner avec…** une autre catégorie, par exemple fusionner Mini Trial Small
+    Wheel avec Juniors ;
+  - ou choisissez **Laisser ces pilotes de côté**.
+
+  Un nom à une ou deux lettres d'une autre catégorie (« Twinshok ») est fusionné avec elle pour
+  vous, avec une note : choisissez **Catégorie à part** pour la garder séparée. Une catégorie avec
+  un seul pilote est signalée, au cas où elle irait avec une autre. Cochez **Garder pour les
+  prochaines épreuves** pour mémoriser une fusion.
+
 - **Engagés plus d'une fois.** Souvent un engagement en double que personne n'a nettoyé ;
   parfois un pilote roule vraiment dans une deuxième catégorie. Choisissez **Seulement** une
   catégorie, ou la catégorie **avec** une deuxième catégorie.
@@ -120,7 +132,9 @@ d'engagement.
 
 > [!TIP]
 > Si d'autres engagements arrivent, importez de nouveau le nouvel export. Les pilotes déjà dans
-> l'épreuve restent tels quels, et seuls les nouveaux sont ajoutés, avec de nouveaux numéros.
+> l'épreuve restent tels quels, et seuls les nouveaux sont ajoutés, avec de nouveaux numéros. Une
+> catégorie que personne n'avait encore engagée est ajoutée aussi, avec une note (« Catégorie
+> Twinshock ajoutée, 5 pilotes. »).
 
 ### Liste de pilotes tScore <a id="tscore-rider-list"></a>
 

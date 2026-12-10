@@ -241,9 +241,9 @@
     },
     "TS-IMP-008": {
       "title": "Quedan elecciones por decidir",
-      "meaning": "Algunos nombres de categoría o inscripciones dobles de la lista aún no se han decidido.",
+      "meaning": "Alguien de la lista está inscrito en más de una categoría y aún no se ha decidido qué categoría corre.",
       "fix": "Revisa los puntos marcados en la pantalla de importación y vuelve a elegir **Importar**.",
-      "from": "8cb2ad4c"
+      "from": "fcb29bd6"
     },
     "TS-IMP-009": {
       "title": "Vuelve a elegir la lista de inscritos",
@@ -430,6 +430,12 @@
       "meaning": "El archivo del campeonato se borró o se movió mientras la pantalla estaba abierta.",
       "fix": "Vuelve a **Puntos del campeonato** y elígelo otra vez, o vuelve a crearlo.",
       "from": "e09bdade"
+    },
+    "TS-SER-003": {
+      "title": "Esas dos categorías no pueden contar como una",
+      "meaning": "Una prueba tuvo las dos categorías a la vez, así que cada una tiene sus propios puestos y su propio ganador. Contadas como una sola categoría, esa prueba tendría dos ganadores.",
+      "fix": "Deja las dos categorías separadas en el campeonato. Si el nombre de la categoría de una prueba simplemente estaba mal, el club puede corregirlo en esa prueba y volver a enviarla.",
+      "from": "ea8f2ea2"
     }
   }
 }

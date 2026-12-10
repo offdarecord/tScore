@@ -1,4 +1,4 @@
-<!-- translated-from: edb9a205 -->
+<!-- translated-from: 92c615de -->
 
 # Meisterschaftspunkte <a id="series-points"></a>
 
@@ -40,7 +40,7 @@ Fahrer mit DNF (nicht beendet) und **Ohne Preis** bekommen 0 für den Lauf. Ein 
 Fahrer nicht gefahren ist, bleibt leer. Fahrer außer Konkurrenz bekommen keine
 Meisterschaftspunkte und stehen nicht im Punktestand.
 
-Jede Klasse hat ihren eigenen Punktestand, zugeordnet über den Klassennamen. Fahrer werden über
+Jede Klasse hat ihren eigenen Punktestand, zugeordnet über den Klassennamen (siehe [Klassen](#classes) für eine Klasse, die bei einem Lauf anders heißt). Fahrer werden über
 die **Lizenznummer** zugeordnet, oder über den Namen, wenn es keine gibt; eine neue Startnummer
 bei einem späteren Lauf spielt also keine Rolle. Die Lizenznummern stammen aus der Nennliste
 jedes Laufs (Exporte von Ridernet und Entryplace enthalten sie). Gespanne werden über die Lizenz
@@ -65,6 +65,33 @@ unter **Diese Fahrer in den Nennlisten prüfen**:
 
 Ein Lauf, in dem ein Fahrer ohne Lizenznummer steht, wird dem Fahrer mit diesem Namen
 zugeschlagen, außer zwei Lizenznummern teilen sich den Namen; dann bleibt er eine eigene Zeile.
+
+## Klassen <a id="classes"></a>
+
+Die Liste **Klassen** zeigt jeden Klassennamen in den gezählten Läufen und die Läufe, in denen er
+vorkommt, zum Beispiel „Masters 35+: Lauf 3“. Ein Name, der nur in einem Lauf vorkommt, fällt auf.
+
+Hat ein Club eine Klasse anders benannt (zum Beispiel „Masters 35+“ bei einem Lauf und „Masters“
+bei den anderen), wählen Sie neben dem seltsamen Namen **Zählt als** und dann die Klasse der
+Meisterschaft, hier „Masters“. Der Punktestand zeigt dann eine Klasse Masters, an der Stelle von
+Masters, mit jedem Fahrer in einer Zeile über alle Läufe. Beste Läufe, Punktgleichheit und
+Nachnamen von Jugendlichen funktionieren wie bei jeder Klasse: War einer der beiden Namen eine
+Jugendklasse, erscheinen die Nachnamen in der ganzen Klasse als Initiale.
+
+> [!TIP]
+> Korrigieren Sie seltsame Klassennamen hier, nicht durch Umbenennen der Klasse in der
+> Veranstaltung des Laufs. „Zählt als“ steht in der Meisterschaftsdatei und ändert die Läufe nie;
+> es gilt also weiter, wenn ein Club einen korrigierten Lauf schickt. Wählen Sie **Sich selbst**,
+> damit die Klasse wieder für sich zählt.
+
+tScore zählt nie von selbst eine Klasse als eine andere: Verschiedene Namen können verschiedene
+Regeln bedeuten, zum Beispiel „Veterans 55 Plus“ und „Veterans 60+“.
+
+Ein Lauf, in dem **beide** Klassen gefahren wurden, kann sie nicht als eine zählen: Jede hat ihren
+eigenen 1. Platz, der Lauf hätte also zwei Sieger. tScore lehnt ab und nennt den Lauf, zum Beispiel
+„Lauf 2 hatte Masters und Masters 35+: Ihre Platzierungen lassen sich nicht zusammenlegen.“ Fährt
+ein später geschickter Lauf beide, werden die zwei Klassen wieder getrennt gewertet, und die Liste
+sagt, warum.
 
 ## Welche Läufe zählen <a id="which-rounds-count"></a>
 

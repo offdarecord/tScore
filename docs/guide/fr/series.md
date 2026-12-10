@@ -1,4 +1,4 @@
-<!-- translated-from: edb9a205 -->
+<!-- translated-from: 92c615de -->
 
 # Points du championnat <a id="series-points"></a>
 
@@ -39,7 +39,7 @@ Les pilotes DNF (abandon) et **Sans récompense** marquent 0 pour la manche. Une
 pilote n'a pas courue reste vide. Les pilotes hors compétition ne marquent pas de points de
 championnat et n'apparaissent pas.
 
-Chaque catégorie a son propre classement, rapproché par le nom de la catégorie. Les pilotes sont
+Chaque catégorie a son propre classement, rapproché par le nom de la catégorie (voir [Catégories](#classes) pour une catégorie nommée autrement à une manche). Les pilotes sont
 rapprochés par **numéro de licence**, ou par le nom quand il n'y en a pas : un nouveau numéro
 de course à une manche suivante ne change donc rien. Les numéros de licence viennent de la liste
 des engagés de chaque manche (les exports Ridernet et Entryplace les contiennent). Les équipages
@@ -64,6 +64,33 @@ signale sous **Vérifiez ces pilotes dans les listes d'engagés** :
 
 Une manche saisie sans numéro de licence pour un pilote rejoint le pilote de ce nom, sauf si
 deux numéros de licence partagent ce nom ; elle reste alors sur une ligne à part.
+
+## Catégories <a id="classes"></a>
+
+La liste **Catégories** montre chaque nom de catégorie des manches retenues, et les manches où il
+apparaît, par exemple « Masters 35+ : Manche 3 ». Un nom présent dans une seule manche se remarque.
+
+Quand un club a nommé une catégorie autrement (par exemple « Masters 35+ » à une manche et
+« Masters » aux autres), choisissez **Compte comme** à côté du nom bizarre et prenez la catégorie
+du championnat, ici « Masters ». Le classement montre alors une seule catégorie Masters, à la place
+de Masters, avec chaque pilote sur une ligne pour toutes les manches. Meilleures manches, égalités
+et noms des jeunes fonctionnent comme pour toute catégorie : si l'un des deux noms était une
+catégorie jeunes, les noms s'affichent en initiale pour toute la catégorie.
+
+> [!TIP]
+> Corrigez ici les noms de catégorie bizarres, pas en renommant la catégorie dans l'épreuve de la
+> manche. « Compte comme » est gardé dans le fichier du championnat et ne change jamais les
+> manches : il tient toujours quand un club envoie une manche corrigée. Choisissez **Elle-même**
+> pour que la catégorie compte de nouveau seule.
+
+tScore ne compte jamais de lui-même une catégorie comme une autre : des noms différents peuvent
+vouloir dire des règles différentes, par exemple « Veterans 55 Plus » et « Veterans 60+ ».
+
+Une manche qui a fait courir **les deux** catégories ne peut pas les compter comme une seule :
+chacune a sa propre 1re place, et cette manche aurait deux vainqueurs. tScore refuse et dit quelle
+manche, par exemple « La manche 2 avait Masters et Masters 35+ : leurs classements ne peuvent pas
+être réunis. » Si une manche envoyée plus tard fait courir les deux, les deux catégories sont de
+nouveau classées à part et la liste dit pourquoi.
 
 ## Manches retenues <a id="which-rounds-count"></a>
 

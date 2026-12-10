@@ -241,9 +241,9 @@
     },
     "TS-IMP-008": {
       "title": "Des choix restent à faire",
-      "meaning": "Certains noms de catégorie ou engagements en double de la liste n'ont pas encore été tranchés.",
+      "meaning": "Quelqu'un dans la liste est engagé dans plus d'une catégorie, et la catégorie dans laquelle il roule n'a pas encore été choisie.",
       "fix": "Traitez les points signalés sur l'écran d'import, puis choisissez de nouveau **Importer**.",
-      "from": "8cb2ad4c"
+      "from": "fcb29bd6"
     },
     "TS-IMP-009": {
       "title": "Choisissez de nouveau la liste des engagés",
@@ -430,6 +430,12 @@
       "meaning": "Le fichier du championnat a été supprimé ou déplacé pendant que l'écran était ouvert.",
       "fix": "Revenez à **Points du championnat** et choisissez-le de nouveau, ou recréez-le.",
       "from": "e09bdade"
+    },
+    "TS-SER-003": {
+      "title": "Ces deux catégories ne peuvent pas compter comme une seule",
+      "meaning": "Une manche a fait courir les deux catégories côte à côte : chacune a ses propres places et son propre vainqueur. Comptées comme une seule catégorie, cette manche aurait deux vainqueurs.",
+      "fix": "Laissez les deux catégories séparées dans le championnat. Si le nom de catégorie d'une manche était simplement faux, le club peut le corriger dans cette manche et l'envoyer de nouveau.",
+      "from": "ea8f2ea2"
     }
   }
 }

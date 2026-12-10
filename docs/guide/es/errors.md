@@ -240,7 +240,7 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 ### TS-IMP-008
 
-**Quedan elecciones por decidir.** Algunos nombres de categoría o inscripciones dobles de la lista aún no se han decidido.
+**Quedan elecciones por decidir.** Alguien de la lista está inscrito en más de una categoría y aún no se ha decidido qué categoría corre.
 
 **Qué hacer:** Revisa los puntos marcados en la pantalla de importación y vuelve a elegir **Importar**.
 
@@ -437,3 +437,9 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 **Ese campeonato ya no está en este portátil.** El archivo del campeonato se borró o se movió mientras la pantalla estaba abierta.
 
 **Qué hacer:** Vuelve a **Puntos del campeonato** y elígelo otra vez, o vuelve a crearlo.
+
+### TS-SER-003
+
+**Esas dos categorías no pueden contar como una.** Una prueba tuvo las dos categorías a la vez, así que cada una tiene sus propios puestos y su propio ganador. Contadas como una sola categoría, esa prueba tendría dos ganadores.
+
+**Qué hacer:** Deja las dos categorías separadas en el campeonato. Si el nombre de la categoría de una prueba simplemente estaba mal, el club puede corregirlo en esa prueba y volver a enviarla.

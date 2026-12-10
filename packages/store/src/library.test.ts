@@ -125,6 +125,48 @@ describe('the event library', () => {
   });
 });
 
+describe('a new event from its entry list (#379)', () => {
+  const rider = (number: number, cls: string) => ({
+    number,
+    riders: [{ givenName: 'Avery', familyName: `Example${number}` }],
+    competitionStatus: 'competitive' as const,
+    status: 'riding' as const,
+    classes: [cls],
+  });
+  const withClasses = (code: string) => {
+    const s = setup(code);
+    return { ...s, classes: s.classes.filter((c) => c.name === 'Trial 2' || c.name === 'Juniors') };
+  };
+
+  it('makes the event with its riders and merged class names, and opens it', () => {
+    const { lib } = library();
+    const store = lib.createFromEntryList(
+      withClasses('EL1'),
+      [rider(1, 'Trial 2'), rider(2, 'Juniors')],
+      [{ className: 'Juniors', alias: 'Mini Trial' }],
+      'Entryplace export',
+    );
+    expect(lib.current).toBe(store);
+    expect(store.entries().map((e) => e.classes[0])).toEqual(['Trial 2', 'Juniors']);
+    expect(store.setup.classes.find((c) => c.name === 'Juniors')?.aliases).toEqual(['Mini Trial']);
+    expect(lib.recent().map((r) => r.code)).toEqual(['EL1']);
+  });
+
+  it('leaves nothing behind when a rider fails', () => {
+    const { lib } = library();
+    expect(() =>
+      lib.createFromEntryList(
+        withClasses('EL2'),
+        [rider(1, 'Trial 2'), rider(1, 'Juniors')],
+        [],
+        'x',
+      ),
+    ).toThrow();
+    expect(existsSync(join(lib.eventsDir, '2027-02-06 EL2'))).toBe(false);
+    expect(lib.current).toBeNull();
+  });
+});
+
 describe('backups and restore', () => {
   it('restores a backup as a new event folder, leaving the original untouched', () => {
     const { lib } = library();

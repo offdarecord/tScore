@@ -8,6 +8,16 @@ Do these at home in the week before the event, in this order. Each step is a scr
 Everything else (labels, cards, results) follows from this page. Make a new event with **New
 event** on Home; change it later on **Event setup**.
 
+A new event starts one of two ways:
+
+- **Start from the entry list** (best when there is one). Fill in the **Event** part, then
+  choose **Start from the entry list…** and pick the export. The import screen shows the
+  classes and riders in it (see [Import the entry list](#import-the-entry-list)); choose
+  **Import** and the event is made with exactly those classes, in results order. You come
+  back here to set each class's **Sections per lap** and **Laps**.
+- **Add riders by hand**, for an event with no entry system: set the **Classes** below and
+  choose **Create event**. Riders are added on [Riders](#riders).
+
 **Event**
 
 - **Event name**, and **Event code**: a short code made from the name. It goes in each card

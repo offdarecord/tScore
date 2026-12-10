@@ -1,9 +1,14 @@
 import { Alert, Anchor, AppShell, Button, Group, Modal, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { isTestTrialEvent, newEventSetup, withTestTrialPeople } from '@tscore/core';
+import {
+  isTestTrialEvent,
+  newEventSetup,
+  withTestTrialPeople,
+  type EventSetup,
+} from '@tscore/core';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppInfo, OpenEvent, WelcomeState } from '../../shared/ipc';
+import type { AppInfo, EntryListFile, OpenEvent, WelcomeState } from '../../shared/ipc';
 import { CameraSetup } from './camera/CameraSetup';
 import { CardTypes } from './cards/CardTypes';
 import { CardFromPhoto } from './cards/CardFromPhoto';
@@ -20,6 +25,7 @@ import type { HelpTopicName } from './help/topics';
 import { Home } from './Home';
 import { ManageEvents, type ManageAction } from './manage/ManageEvents';
 import { serviceName } from './manage/MoveEvents';
+import { ImportRiders } from './riders/ImportRiders';
 import { Series } from './series/Series';
 import { SetupForm } from './setup/SetupForm';
 import { ReportProblem } from './ReportProblem';
@@ -29,7 +35,10 @@ import { UpdateAbout } from './Updates';
 
 type Screen =
   | { kind: 'home' }
-  | { kind: 'new' }
+  /** A new event; `setup` keeps what was entered when the desk comes back from the list. */
+  | { kind: 'new'; setup?: EventSetup }
+  /** A new event from its entry list (#379): the import screen, before the event is made. */
+  | { kind: 'newFromList'; setup: EventSetup; file: EntryListFile }
   | { kind: 'series' }
   | { kind: 'cardTypes' }
   | { kind: 'teachCard'; start?: TeachStart; back?: Screen }
@@ -69,24 +78,27 @@ const screenName = (s: Screen) =>
     ? 'Home'
     : s.kind === 'new'
       ? 'New event'
-      : s.kind === 'series'
-        ? 'Series points'
-        : s.kind === 'manage'
-          ? 'Manage events'
-          : s.kind === 'cardTypes'
-            ? 'Card types'
-            : s.kind === 'teachCard'
-              ? 'Teach a card'
-              : s.kind === 'cardFromPhoto'
-                ? 'Card type from a photo'
-                : s.kind === 'cameraSetup'
-                  ? 'Camera setup'
-                  : SCREEN_NAMES[s.page.name];
+      : s.kind === 'newFromList'
+        ? 'Import review'
+        : s.kind === 'series'
+          ? 'Series points'
+          : s.kind === 'manage'
+            ? 'Manage events'
+            : s.kind === 'cardTypes'
+              ? 'Card types'
+              : s.kind === 'teachCard'
+                ? 'Teach a card'
+                : s.kind === 'cardFromPhoto'
+                  ? 'Card type from a photo'
+                  : s.kind === 'cameraSetup'
+                    ? 'Camera setup'
+                    : SCREEN_NAMES[s.page.name];
 
 /** The guide page for the screen in front of the desk. */
 function topicFor(screen: Screen): HelpTopicName {
   if (screen.kind === 'home') return 'home';
   if (screen.kind === 'new') return 'newEvent';
+  if (screen.kind === 'newFromList') return 'import';
   if (screen.kind === 'series') return 'series';
   if (screen.kind === 'manage') return 'home';
   if (screen.kind === 'cardTypes') return 'cardTypes';
@@ -253,7 +265,12 @@ function Shell() {
         {screen.kind === 'new' && (
           <SetupForm
             mode="new"
-            setup={newEventSetup(today())}
+            setup={screen.setup ?? newEventSetup(today())}
+            onStartFromList={async (setup) => {
+              const r = await window.tscore.chooseEntryList(true);
+              if (r.ok && r.value) setScreen({ kind: 'newFromList', setup, file: r.value });
+              return r;
+            }}
             onSave={async (entered) => {
               // A Test trial comes with its observers and officials filled in (#166).
               const setup = isTestTrialEvent(entered.event.name)
@@ -265,6 +282,19 @@ function Shell() {
             }}
             // Saved from the question, the new event is created, then closed as asked.
             onCancel={() => leave(toHome)}
+          />
+        )}
+        {screen.kind === 'newFromList' && (
+          <ImportRiders
+            newEvent
+            setup={{ ...screen.setup, classes: [] }}
+            file={screen.file}
+            onImport={(choices) =>
+              window.tscore.createEventFromList({ ...screen.setup, classes: [] }, choices)
+            }
+            onCancel={() => setScreen({ kind: 'new', setup: screen.setup })}
+            // Made: on to Event setup, for the sections and laps of the list's classes.
+            onImported={(event) => open(event)}
           />
         )}
         {screen.kind === 'event' &&

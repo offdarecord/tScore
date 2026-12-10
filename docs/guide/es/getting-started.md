@@ -136,13 +136,17 @@ versión.
 
 ## Tu primera prueba <a id="your-first-event"></a>
 
-1. En Inicio, elige **Nueva prueba**.
-2. Rellena la prueba, sus categorías y vueltas (consulta
-   [Configuración de la prueba](../before-the-event.md#event-setup), en inglés), y luego **Crear
-   la prueba**.
-3. Importa la lista de inscritos en **Pilotos** (consulta
-   [Importar la lista de inscritos](../before-the-event.md#import-the-entry-list)).
-4. Imprime las etiquetas de tarjeta (consulta
+1. En Inicio, elige **Nueva prueba** y rellena la prueba (consulta
+   [Configuración de la prueba](../before-the-event.md#event-setup), en inglés).
+2. Con una lista de inscritos, elige **Empezar con la lista de inscritos…** y escógela: las
+   categorías de la prueba salen de ella (consulta
+   [Importar la lista de inscritos](../before-the-event.md#import-the-entry-list)). Después
+   define las zonas y vueltas de cada categoría en **Configuración**.
+
+   Sin lista de inscritos, define las categorías y vueltas, elige **Crear la prueba** y añade
+   los pilotos en **Pilotos**.
+
+3. Imprime las etiquetas de tarjeta (consulta
    [Etiquetas de tarjeta](../before-the-event.md#card-labels)).
 
 ## Dónde se guardan tus pruebas <a id="where-your-events-are-kept"></a>

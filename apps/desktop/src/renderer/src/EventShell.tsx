@@ -301,7 +301,8 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard, onCamer
   if (page.name === 'import') {
     return (
       <ImportRiders
-        event={event}
+        setup={event.setup}
+        onImport={(choices) => window.tscore.importRiders(choices)}
         file={page.file}
         onCancel={() => onNavigate({ name: 'riders' })}
         onImported={(next, count) => {

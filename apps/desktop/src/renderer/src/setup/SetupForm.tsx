@@ -62,6 +62,11 @@ interface Props {
   /** `shorten`: why laps are lowered after cards are in, when the desk was asked (#164). */
   readonly onSave: (setup: EventSetup, shorten?: ShortenChoice) => Promise<Outcome<OpenEvent>>;
   readonly onCancel?: () => void;
+  /**
+   * A new event: choose its entry list (#379), with the event details entered so far (its
+   * classes come from the list). Returns what choosing the file came to.
+   */
+  readonly onStartFromList?: (setup: EventSetup) => Promise<Outcome<unknown>>;
   /** Set a card type up again from one photo of a blank card (#186, #204). */
   readonly onSetUpCard?: () => void;
 }
@@ -72,6 +77,7 @@ export function SetupForm({
   ridersByClass = {},
   onSave,
   onCancel,
+  onStartFromList,
   onSetUpCard,
 }: Props) {
   const { t } = useTranslation();
@@ -81,6 +87,7 @@ export function SetupForm({
   const [tried, setTried] = useState(false);
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
   const [saving, setSaving] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [saveError, setSaveError] = useState<AppError | null>(null);
   // Lowering laps after cards are in: asked before saving (#164).
   const [asking, setAsking] = useState<{
@@ -188,6 +195,23 @@ export function SetupForm({
     return false;
   }
   useUnsavedChanges(unsaved, mode === 'new' ? t('setup.newEvent') : t('setup.title'), save);
+
+  /** The entry-list path (#379): the event's details must be right; its classes don't matter. */
+  async function startFromList() {
+    if (!onStartFromList) return;
+    setTried(true);
+    if (problems.some((p) => !p.field.startsWith('classes'))) {
+      summaryRef.current?.focus();
+      return;
+    }
+    setStarting(true);
+    const outcome = await onStartFromList(toSetup(draft, base));
+    setStarting(false);
+    if (!outcome.ok) {
+      setSaveError(outcome.error);
+      summaryRef.current?.focus();
+    }
+  }
 
   const listed = tried ? [...problems, ...serverProblems] : [];
   const days = draft.days.length;
@@ -339,6 +363,18 @@ export function SetupForm({
           maw={520}
         />
       </Card>
+
+      {mode === 'new' && onStartFromList && (
+        <Card title={t('setup.fromListTitle')}>
+          <Text>{t('setup.fromListHelp')}</Text>
+          <Group>
+            <Button size="md" loading={starting} onClick={() => void startFromList()}>
+              {t('setup.fromList')}
+            </Button>
+          </Group>
+          <Text c="dimmed">{t('setup.byHand')}</Text>
+        </Card>
+      )}
 
       <Card
         title={t('setup.classes')}

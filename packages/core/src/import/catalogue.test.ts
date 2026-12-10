@@ -9,6 +9,7 @@ import {
   classOrder,
   commonClasses,
   compareClassNames,
+  isNearMiss,
   tidyClassName,
 } from './catalogue.js';
 
@@ -197,5 +198,24 @@ describe('class catalogue', () => {
       'Trial 1', 'Trial 2', 'Trial 3', 'Trial 4 Plus', 'Trial 4', 'Trial 5', 'Masters',
       'Veterans', 'Classic', 'Juniors', 'Sub Junior',
     ]); // prettier-ignore
+  });
+});
+
+describe('near misses', () => {
+  it('spots a slip of one or two letters', () => {
+    expect(isNearMiss('Twinshok', 'Twinshock')).toBe(true);
+    expect(isNearMiss('Masterss', 'Masters')).toBe(true);
+    expect(isNearMiss('Womens', 'Women')).toBe(true);
+    expect(isNearMiss('Twinshock', 'Twinshock')).toBe(false);
+  });
+
+  it('never calls different classes a slip', () => {
+    expect(isNearMiss('Trial 4', 'Trial 5')).toBe(false);
+    expect(isNearMiss('Trial 4', 'Trial 4+')).toBe(false);
+    expect(isNearMiss('Twinshock A', 'Twinshock B')).toBe(false);
+    expect(isNearMiss('B Grade', 'C Grade')).toBe(false);
+    expect(isNearMiss('Veterans 55 Plus', 'Veterans 60 Plus')).toBe(false);
+    expect(isNearMiss('Mini', 'Minder')).toBe(false);
+    expect(isNearMiss('Red Line', 'Redline')).toBe(true);
   });
 });

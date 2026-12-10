@@ -137,6 +137,116 @@ describe('importing riders into an event', () => {
   }); // prettier-ignore
 });
 
+describe('classes from the entry list (#378)', () => {
+  let store: EventStore | undefined;
+  afterEach(() => store?.close());
+  const fixture = (name: string) => join(__dirname, '../../../fixtures/import', name);
+  const starter = () => ({ ...newEventSetup('2027-02-06'), event: { name: 'T', code: 'T1' } });
+
+  it('adds the new classes, their aliases and the riders in one go', () => {
+    store = EventStore.create(tempFolder(), SETUP, testContext());
+    const path = join(dir(), 'eventRiders.xls');
+    const rows = RIDERNET.map((r) => [...r]);
+    rows.push(['Drew', 'Field', '900004', '', 'Rider', 'Twinshock', 'Active', 'SRN', '', '']);
+    rows.push(['Emery', 'Lake', '900005', '', 'Rider', 'Sportsman Twins', 'Active', 'SRN', '', '']);
+    save(workbook(rows), path, 'biff8');
+    const list = readEntryList(readEntryFile(path));
+    const plan = planImport(list, store.setup, store.entries(), {
+      renames: { 'Sportsman Twins': 'Twinshock Sportsman' },
+    });
+    expect(plan.ready).toBe(true);
+    store.importEntries(plan.entries, plan.newAliases, list.source, plan.newClasses);
+    expect(store.setup.classes.map((c) => [c.name, c.days['1']])).toEqual([
+      ['Trial 4 Plus', { sections: 4, laps: 2 }],
+      ['Trial 4', { sections: 4, laps: 2 }],
+      ['Twinshock', { sections: 4, laps: 2 }],
+      ['Twinshock Sportsman', { sections: 4, laps: 2 }],
+    ]);
+    expect(store.setup.classes.at(-1)?.aliases).toEqual(['Sportsman Twins']);
+    expect(store.entries().map((e) => e.classes[0])).toEqual([
+      'Trial 4 Plus',
+      'Trial 4',
+      'Twinshock',
+      'Twinshock Sportsman',
+    ]);
+    const kinds = store.auditLog().map((a) => a.kind);
+    expect(kinds).toContain('setup.classes');
+    expect(kinds).toContain('entry.import');
+
+    // Saved: the same list again matches every class and adds no one.
+    const again = planImport(list, store.setup, store.entries());
+    expect(again.newClasses).toEqual([]);
+    expect(again.entries).toEqual([]);
+  });
+
+  it('adds no class if a rider fails', () => {
+    store = EventStore.create(tempFolder(), SETUP, testContext());
+    const rider = { number: 1, riders: [{ givenName: 'A', familyName: 'B' }], competitionStatus: 'competitive' as const, status: 'riding' as const, classes: ['Twinshock'] };
+    expect(code(() => store?.importEntries([rider, rider], [], 'test', [{ name: 'Twinshock' }]))).toBe('STORE_DUPLICATE_RIDER');
+    expect(store.setup.classes.map((c) => c.name)).toEqual(['Trial 4', 'Trial 4 Plus']);
+    expect(store.entries()).toEqual([]);
+    // A rider in a class that is neither in the event nor added is refused too.
+    expect(code(() => store?.importEntries([{ ...rider, classes: ['Nope'] }], [], 'test', [{ name: 'Twinshock' }]))).toBe('STORE_NO_CLASS');
+    expect(store.setup.classes).toHaveLength(2);
+  }); // prettier-ignore
+
+  it('golden: a Ridernet club round, with nothing to choose', () => {
+    const list = readEntryList(readEntryFile(fixture('ridernet-club-round.csv')));
+    expect(list.presetId).toBe('ridernet');
+    store = EventStore.create(tempFolder(), starter(), testContext());
+    const plan = planImport(list, store.setup, []);
+    expect(plan.ready).toBe(true);
+    const small = plan.classes.find((c) => c.raw.startsWith('Mini'));
+    expect(small).toMatchObject({ by: 'new', suggestion: 'Juniors' });
+    store.importEntries(plan.entries, plan.newAliases, list.source, plan.newClasses);
+    const count = (name: string) => store?.entries().filter((e) => e.classes[0] === name).length;
+    expect(store.setup.classes.map((c) => [c.name, count(c.name)])).toEqual([
+      ['Trial 1', 2],
+      ['Trial 2', 3],
+      ['Trial 3', 4],
+      ['Trial 4 Plus', 3],
+      ['Trial 4', 5],
+      ['Trial 5', 6], // 4, and 2 "TMTC SNR Non Comp": a Ridernet-only name
+      ['Masters', 3],
+      ['Twinshock', 5],
+      ['Juniors', 3],
+      ['Mini Trial Small Wheel (Non-Comp)', 1],
+      ['Sidecar', 0],
+      ['Minder', 0],
+    ]);
+  });
+
+  it('golden: an Entryplace state round, every class kept as clubs name it', () => {
+    const list = readEntryList(readEntryFile(fixture('entryplace-state-round.csv')));
+    expect(list.presetId).toBe('entryplace');
+    store = EventStore.create(tempFolder(), starter(), testContext());
+    const plan = planImport(list, store.setup, []);
+    expect(plan.ready).toBe(true);
+    expect(plan.skipped).toEqual([{ reason: 'observers', count: 1 }]);
+    store.importEntries(plan.entries, plan.newAliases, list.source, plan.newClasses);
+    const count = (name: string) => store?.entries().filter((e) => e.classes[0] === name).length;
+    expect(store.setup.classes.map((c) => [c.name, count(c.name)])).toEqual([
+      ['Trial 1', 2],
+      ['Trial 2', 3],
+      ['Trial 3', 3],
+      ['Trial 4 Plus', 2],
+      ['Trial 4', 4],
+      ['Trial 5', 0],
+      ['Veterans 55 Plus', 3],
+      ['Veterans 60+', 2],
+      ['Twinshock A', 2],
+      ['Twinshock B', 1],
+      ['Twinshock C', 2],
+      ['Juniors', 3],
+      ['Sub Junior', 2],
+      ['Sidecar', 0],
+      ['Twinshok', 1], // not near enough to one Twinshock grade to guess which
+      ['Minder', 0],
+    ]);
+    expect(store.setup.classes.find((c) => c.name === 'Sub Junior')?.junior).toBe(true);
+  });
+});
+
 describe("the website's sample rider list", () => {
   it('imports cleanly into a new event, every column read and every class known', () => {
     const file = join(__dirname, '../../../site/tscore-rider-list-sample.csv');

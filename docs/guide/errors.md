@@ -242,7 +242,7 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 ### TS-IMP-008
 
-**Some choices still need a decision.** Some class names or double entries in the list haven't been decided yet.
+**Some choices still need a decision.** Someone in the list is entered in more than one class, and which class they ride hasn't been decided yet.
 
 **What to do:** Work through the items marked on the import screen, then choose **Import** again.
 

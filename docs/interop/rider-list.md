@@ -46,9 +46,26 @@ club; it isn't in the results CSV or the results file sent to websites.
 ## Class names
 
 A class name in the entry list is matched to the event's classes by, in order: the same name;
-a name saved for this event; the entry system's known names; the name with `(…)` removed and
-`4+` read as `4 Plus`. Anything else is asked about on the import screen, and the answer can
-be kept in the event's setup for next time.
+a name saved for this event; the entry system's own names (`class_aliases` in its preset,
+kept for names only that system uses, such as "TMTC SNR Non Comp"); the name tidied by the
+class catalogue (below).
+
+**Any other name becomes a new class in the event**, with its name tidied by the catalogue,
+in results order, with the catalogue's settings (junior, not scored) and the sections and laps
+of the event's other classes. On the import screen the desk can rename it, merge it into
+another class, or leave its riders out. tScore proposes a merge only when:
+
+- the name is one or two letters from another class (a typo): merged, shown so the desk can
+  undo it. Never between names with different numbers ("Trial 4", "Trial 5"), a different grade
+  letter ("Twinshock A", "Twinshock B") or two different catalogue classes ("B Grade", "C
+  Grade");
+- the entry system says the class is often run with another (`class_suggestions` in its
+  preset, e.g. Ridernet's "Mini Trial Small Wheel (Non-Comp)" → Juniors), or the name without
+  its `(…)` is another class ("Veterans (55 Plus)" → Veterans): offered, not done.
+
+A class with one rider is flagged, not merged. Merges and renames are saved in the event's
+setup as aliases, so the next import of the same list matches without asking. The new classes,
+the aliases and the riders are saved in one transaction.
 
 ### The class catalogue
 
@@ -77,7 +94,7 @@ The catalogue never puts one class into another:
   results order;
 - a name the catalogue doesn't know is kept as written, after the catalogue's classes.
 
-Putting two classes together is the desk's choice at import. To add a class or a form clubs
+Putting two classes together is the desk's choice at import (above). To add a class or a form clubs
 use, change the catalogue and its tests (`packages/core/src/import/catalogue.test.ts`).
 
 ## The tScore rider list (CSV)

@@ -1,0 +1,416 @@
+<!-- translated-from: c9c69706 -->
+
+# Le jour J <a id="event-day"></a>
+
+Faites le [Contrôle préalable](before-the-event.md#pre-event-check) en arrivant. Ensuite, à mesure
+que les pilotes rendent leurs cartons, saisissez chacun d'eux. Les écrans de **Le jour J** servent
+à cela.
+
+## Poste de scan <a id="scan-desk"></a>
+
+Lisez les cartons avec une caméra de documents USB pointée vers le bas sur un tapis noir mat.
+tScore lit un trou comme le tapis vu à travers : le tour de chaque carton doit donc être le tapis
+sombre : sur une surface claire, colorée ou à motifs, le poste dit **Posez le carton sur le tapis
+noir**. Quand seule une partie de l'image est hors du tapis (une image 4:3 peut montrer la table
+sous un petit tapis), il indique plutôt de quel côté, par exemple **Sur l'image, en bas n'est pas
+sur le tapis**, et seulement quand aucun carton n'est en cours de lecture : utilisez un tapis plus
+grand, ou déplacez la caméra pour que le tapis remplisse l'image.
+
+Éclairez le tapis de façon égale : la lampe de la caméra elle-même, ou une lampe basse sur un
+côté, pas une seule lumière juste au-dessus, qui met l'ombre de la tête de la caméra sur les
+cartons. Quand un carton est lu avec une ombre sur son papier, le poste dit **Il y a une ombre sur
+le carton** avec la lecture (et sous **Dernier carton enregistré**). Les trous dans l'ombre
+peuvent être lus moins sûrement : égalisez donc la lumière avant le carton suivant.
+
+À mesure que la lumière change dans la journée, le poste garde la caméra adaptée : avec **Adapter
+la caméra à la lumière** activé (dans la partie Caméra, activé par défaut), il ajuste un peu la
+luminosité de la caméra entre deux cartons quand les cartons sortent sans cesse trop clairs ou
+trop sombres, et l'indique sous la caméra. Si la caméra ne peut pas aller plus loin, il vous
+demande d'appuyer sur le bouton de luminosité de la caméra elle-même. Voir
+[Caméras, tapis et lumière](cameras.md#when-the-light-changes-during-the-day).
+
+1. Dans **Poste de scan**, choisissez la caméra sous **Caméra**, sous la vue de la caméra et la
+   lecture. tScore la mémorise sur cet ordinateur.
+2. Posez un carton sur le tapis, à la verticale, à peu près au milieu. Restez immobile un instant.
+   Gardez les autres cartons hors du champ de la caméra : avec deux cartons, ou deux étiquettes,
+   dans le champ, tScore dit **Un carton à la fois** et ne lit ni l'un ni l'autre, pour qu'un
+   carton ne soit jamais enregistré sous l'étiquette d'un autre.
+3. tScore lit le carton. Un carton avec une étiquette imprimée est rattaché au pilote par le code
+   QR de l'étiquette. Pour un carton sans étiquette, trouvez d'abord le pilote : tapez son numéro
+   ou une partie de son nom, comme dans l'écran Pilotes, et choisissez-le dans la liste. Le tour
+   est le prochain pas encore rendu. **Quand le code QR n'est pas lu** (reflet, pli, tache),
+   tScore lit le grand numéro imprimé à côté et demande : **Ce carton est-il celui de 26 · Alex
+   Marsh ?** Il n'enregistre jamais seul un tel carton, aussi nets que soient ses trous. Appuyez
+   sur **Entrée** pour l'enregistrer pour ce pilote, ou trouvez le bon pilote dans la case
+   ci-dessous et le carton est relu pour lui. Il ne propose qu'un numéro qui est celui d'un pilote
+   de cette épreuve, et seulement quand chaque chiffre est net : sinon il dit **Pas d'étiquette**
+   et vous trouvez le pilote comme pour un carton sans étiquette. Les chiffres sont comparés à
+   l'Arial de cet ordinateur, la police dans laquelle les étiquettes sont imprimées.
+4. **Un carton net montre ce que tScore a lu** : comparez avec le carton et appuyez sur
+   **Enregistrer cette lecture** (Entrée), ou sur **Échap** pour le relire. Il s'enregistre avec
+   un bip aigu, et l'encadré gris sous la vue de la caméra et la lecture dit **Dernier carton
+   enregistré : 31 · Alex Marsh · Tour 1** (avec le jour, pour une épreuve de plus d'un jour), et
+   ses scores en dessous. Avec l'[enregistrement automatique](#automatic-saving) activé, un carton
+   net s'enregistre seul après un court compte à rebours.
+   **Un carton qui demande un coup d'œil** (un trou manqué, deux trous sur une ligne, ou un trou
+   déchiré) fait un bip grave. Appuyez sur **Entrée** pour l'envoyer dans À vérifier avec sa
+   photo, ou sur **Échap** pour le relire (par exemple après l'avoir redressé).
+   **Un carton avec un trou décentré** (sur le bord de son cercle, ou à moitié déchiré) peut
+   montrer le score probable de cette zone **en bleu, dans un cadre en pointillé**, et dire
+   **Vérifiez la zone 2 sur le carton : son score est probable, pas net**. Le carton dessiné
+   montre la même zone en bleu. Regardez le carton : si le score est juste, appuyez sur **Entrée**
+   pour l'enregistrer ; sinon, appuyez sur **Échap** pour le relire, ou enregistrez-le et
+   modifiez-le dans la Saisie manuelle. tScore ne propose un score probable que quand une case
+   ressort nettement et que le reste de la ligne est vide ; deux marques, ou un trou entre deux
+   cases, demandent toujours un coup d'œil. Un carton avec une zone probable ne s'enregistre jamais
+   seul, et l'encadré gris dit **Z2 probable(s), confirmé(s)** une fois enregistré. **Voir les
+   statistiques** compte les lectures probables, et combien ont été changées ensuite par une
+   personne.
+   **Un 0 ou un 5 poinçonné sur le bord du carton** (une demi-lune mordue dans le bord gauche pour
+   0, ou dans le bord droit pour 5) est proposé de la même façon, comme score probable, et la
+   lecture dit aussi **Lu sur une demi-lune au bord du carton : zone 2**. Il n'est proposé que
+   quand c'est la seule marque de la ligne. Un bord déchiré, mâchonné ou plié n'est jamais lu
+   comme un score : ses lignes vont dans À vérifier comme **bord du carton abîmé**.
+   **Un carton dont les seules zones non lues n'ont aucun trou** (généralement une zone oubliée)
+   propose aussi **Noter les zones 6 et 7 comme oubliées : 5**, en ambre, ou appuyez sur **5**.
+   Les zones vides affichent **5?** en ambre jusqu'à votre choix. tScore ne note jamais un oubli
+   de lui-même : ce choix enregistre le carton avec 5 dans ces zones, le journal d'audit inscrit
+   chacune comme oubliée au poste de scan, et l'encadré gris dit **Z6, Z7 oubliée(s) (5)** avec un
+   bord ambre jusqu'au carton suivant. Si une zone est douteuse (une marque pâle, deux trous),
+   seuls Entrée et Échap sont proposés.
+   **Annuler (Ctrl+Z)**, dans l'encadré gris, reprend la dernière action du poste, et dit
+   exactement ce qu'il va annuler, par exemple **Annuler : pilote 12, tour 1 enregistré 14:32**.
+   Un carton enregistré est retiré, comme s'il n'avait jamais été scanné : rescannez-le ou
+   saisissez-le à la main. Un carton envoyé dans À vérifier en ressort, et un carton avec des zones
+   notées comme oubliées perd ses 5 ; les deux reviennent comme lecture, pour choisir de nouveau.
+   Appuyez encore pour remonter les 10 dernières actions du poste (des 10 dernières minutes). Rien
+   n'est supprimé : l'historique du carton et le journal d'audit gardent l'enregistrement et
+   l'annulation. Annuler s'arrête à un carton modifié depuis sur un autre écran (Saisie manuelle,
+   À vérifier, une correction) : modifiez celui-là dans la Saisie manuelle.
+5. Retirez le carton, et posez le suivant.
+
+Une lecture qui attend **Entrée** peut s'afficher comme la **Ligne** de cases de score, le
+**Carton** dessiné tel qu'il est imprimé (seulement les zones que roule le pilote, chaque score à
+l'endroit de son trou, les lignes douteuses en rouge), ou **Les deux** : tenez le vrai carton à
+côté du dessin pour vérifier les trous d'un coup d'œil. Le sélecteur est sur la ligne des boutons
+de la lecture, et cet ordinateur mémorise le choix. Un écran large commence avec les deux ; un
+écran étroit, avec la ligne.
+
+Si les cartons sortent sans cesse petits dans l'image, le Poste de scan propose de les agrandir.
+Un carton haut dans une image large n'en occupe qu'une bande étroite : choisissez **Rotation**,
+**90° à droite** (ou **90° à gauche**) sous **Caméra** pour que le carton suive le grand côté de
+l'image, ou baissez la caméra ou zoomez. tScore mémorise la rotation de chaque caméra sur cet
+ordinateur, et l'utilise aussi dans Apprendre un carton. tScore relit un petit carton dans l'image
+complète de la caméra, mais un carton qui remplit davantage l'image lit ses trous plus sûrement.
+
+Sous **Caméra**, tScore montre la taille d'image que la caméra envoie (par exemple
+**3264 × 2448 · tournée de 90°**). Utilisez la Rotation de tScore plutôt que le réglage de rotation
+de la caméra ou de l'ordinateur : la **Rotation vidéo** de Windows (Paramètres, Bluetooth et
+appareils, Caméras) coupe le haut et le bas de l'image, et tScore avertit quand il voit l'image
+tournée.
+
+Si la caméra envoie une image d'une autre forme, comme un **2560 × 1440** panoramique depuis une
+caméra dont l'image complète est en 4:3, les bouts du carton peuvent être coupés. Cela veut
+généralement dire qu'une autre application a ouvert la caméra dans son propre format (comme la page
+de la caméra dans les Paramètres de Windows, Teams ou l'application Caméra). tScore redemande
+l'image à la caméra de lui-même une fois ; si la forme est encore fausse, il le dit, avec
+**Réessayer** : fermez l'autre application, puis appuyez dessus.
+
+tScore demande à la caméra sa plus grande image. Si une caméra s'ouvre à cette taille mais n'envoie
+pas d'image (une vue noire, et une taille minuscule comme **2 × 2**), tScore essaie des tailles
+plus petites tour à tour : 2592 × 1944, puis 1920 × 1080, puis ce que la caméra donne d'elle-même.
+La taille affichée sous **Caméra** est celle qui a marché. Si aucune ne donne d'image, tScore dit
+**Cette caméra s'est ouverte mais n'envoie pas d'image** : fermez les autres applications qui
+utilisent la caméra (comme l'application Caméra de Windows ou un appel vidéo), ou branchez-la sur
+un autre port USB, puis choisissez de nouveau la caméra.
+
+Une correction poinçonnée sous forme de toutes les valeurs sauf la bonne est lue comme cette
+valeur. tScore ne devine jamais : tout ce qui est douteux va à une personne. Un pilote inconnu ou
+un tour que la catégorie ne roule pas est refusé avec la raison ; utilisez la **Saisie manuelle**
+pour ces cas.
+
+Un carton déjà enregistré, scanné de nouveau, affiche un encadré ambre avec un panneau
+d'avertissement : **Déjà enregistré : pilote 32, tour 1**, et un double bip différent. Rien n'est
+enregistré. Si la lecture correspond à ce qui est enregistré, il le dit : retirez le carton. Sinon,
+les scores enregistrés et cette lecture s'affichent l'un au-dessus de l'autre, avec les zones qui
+diffèrent marquées. Pour garder cette lecture, choisissez **Remplacer les scores enregistrés par
+cette lecture…** et confirmez : elle est enregistrée comme une modification, et les anciens scores
+restent dans l'historique du carton, comme pour une modification dans la Saisie manuelle.
+**Entrée** ne remplace jamais un carton enregistré. **Relire (Échap)** le relit, et **Ouvrir en
+Saisie manuelle** y ouvre le carton.
+
+Quand un carton est sur le tapis et que tScore ne peut pas le lire, le poste dit **Un carton est là
+mais il ne peut pas être lu** (il dit **Posez un carton sur le tapis** seulement quand le tapis est
+vide) : tenez le carton immobile, à plat et bien face à la caméra. tScore ne prend quelque chose
+pour un carton que quand cela a la forme d'un carton (une forme claire, longue et étroite,
+entièrement dans l'image) et est resté immobile un instant : le tapis vide (avec une ombre dessus,
+ou la trame d'un tapis maillé), un carton qu'on glisse ou qu'on retire, et une main au-dessus du
+carton ne comptent donc jamais. Tant qu'une main est au-dessus du carton, le poste dit **Retirez
+votre main**. Après quelques secondes avec un carton immobile, la photo est gardée dans le dossier
+de l'épreuve, sous `cards/unread`, avec une note de la raison (les 200 dernières) et de ce que
+montrait la caméra (à quel point le tapis et la colonne étaient sombres par rapport au papier, la
+taille du carton et la netteté de l'image), pour que le problème puisse être étudié plus tard. Le
+carton n'est pas perdu non plus : si son étiquette est lue, il va dans À vérifier comme
+**Illisible : à saisir à la main**, avec sa photo, et Avancement le montre comme rendu mais pas
+noté. Si l'étiquette n'est pas lue non plus, le poste propose **Tapez le numéro du pilote**, puis
+**Envoyer dans À vérifier**. Un carton envoyé ainsi, puis rescanné et lu, remplace l'élément. Les
+cartons envoyés ainsi dans À vérifier sont ce que compte **Cartons pas lus du tout** dans les
+statistiques du poste.
+
+Le poste reste calme pendant qu'on pose un carton : un message ne change qu'après s'être maintenu
+environ une seconde, et tant qu'une main ou un carton qui glisse est dans le champ, il dit
+seulement **Attente que le carton soit immobile**. Le contour autour de l'image montre la même
+chose de l'autre bout de la table : gris pendant la recherche d'un carton, ambre pendant que le
+carton se stabilise, vert une fois lu. Tant qu'une lecture attend **Entrée** ou **Échap**, rien
+d'autre n'est dit avant qu'elle soit réglée.
+
+### Enregistrement automatique <a id="automatic-saving"></a>
+
+Par défaut, une personne confirme chaque carton, comme ci-dessus : rien n'est enregistré avant que
+vous appuyiez sur **Enregistrer cette lecture** (Entrée). **Enregistrement automatique**, sous la
+vue de la caméra au Poste de scan, change cela pour cette épreuve :
+
+- **Enregistrer automatiquement les cartons nets** : désactivé pour chaque nouvelle épreuve.
+- **Après un délai de (secondes)** : 3 au départ, n'importe quelle valeur de 0 à 10. Pendant le
+  compte à rebours, la lecture dit **Enregistrement dans 3… (Entrée pour enregistrer tout de
+  suite, Échap pour arrêter)** au-dessus d'une barre. **Entrée** enregistre aussitôt, **Échap**
+  l'arrête pour que le carton vous attende comme avec l'enregistrement désactivé, et retirer le
+  carton du tapis l'arrête aussi, sans rien enregistrer.
+
+Le réglage est gardé avec l'épreuve, et chaque changement figure dans son journal d'audit. Un
+carton avec une zone douteuse va toujours dans À vérifier, quel que soit le réglage.
+
+Seul un type de carton de confiance peut s'enregistrer seul : VIC 16 sections, TAS 15 sections
+(essayé sur 123 vrais cartons sans aucun score faux), ou un type de carton auquel vous avez
+[fait confiance sur cet ordinateur](card-types.md#trusting-a-card-type). Pour tout autre, le poste
+dit pourquoi sous l'interrupteur : par exemple, qu'il a été ajouté sur cet ordinateur et que
+tScore propose de lui faire confiance après 20 cartons d'affilée confirmés sans changement. Ses
+cartons attendent toujours Entrée. Avec seulement de tels types dans l'épreuve, l'interrupteur est
+désactivé et ne peut pas être activé.
+[Ce qui se passe quand un carton est lu](card-types.md#what-happens-when-a-card-is-read) le
+présente dans un tableau.
+
+tScore compare chaque case avec l'aspect du carton vierge : le chiffre imprimé n'est donc jamais
+pris pour une marque. Cela lui permet de lire des cartons marqués d'un stylo enfoncé à travers le
+chiffre, ou d'encre par-dessus, aussi bien que des cartons poinçonnés. Les cartons marqués au stylo
+ou à l'encre restent lus avec aide jusqu'à ce qu'ils aient été essayés sur de vrais cartons.
+
+### Épreuves avec plusieurs types de carton <a id="events-with-more-than-one-card-type"></a>
+
+Une épreuve peut accepter plusieurs types de carton, par exemple quand un club a deux stocks de
+cartons, l'un à 15 lignes et l'autre à 16 (voir
+[Réglages de l'épreuve](before-the-event.md#event-setup)). Posez n'importe lequel sur le tapis :
+tScore lit chaque carton comme le type auquel il correspond (ses lignes, l'emplacement de ses cases
+de score, et sa taille) et affiche **Lu comme** avec le nom du type de carton, sur le carton et
+sous **Dernier carton**. Si un carton correspond autant à deux types, le type de carton par défaut
+de l'épreuve est utilisé. S'il ne correspond à aucun, il n'est pas lu : saisissez-le dans la
+**Saisie manuelle**.
+
+Chaque carton ne s'enregistre encore seul que si son propre type est de confiance. Un carton d'un
+type appris ou importé est toujours confirmé par une personne, même sur une épreuve qui accepte
+aussi le carton régional.
+
+Un type de carton que vous avez appris ou importé est lu par rapport au carton vierge gardé avec
+lui, comme dans l'assistant Apprendre un carton.
+
+### Un type de carton absent de cet ordinateur <a id="a-card-type-that-isnt-on-this-laptop"></a>
+
+Une épreuve réglée sur un ordinateur peut accepter un type de carton qui y a été appris ou
+importé. Quand l'épreuve est ouverte sur un ordinateur qui ne l'a pas, les Réglages de l'épreuve,
+le Contrôle préalable, le Poste de scan, la Saisie manuelle et À vérifier le disent tous, en
+nommant le type de carton. Tant qu'il n'est pas importé, ses cartons ne peuvent pas être lus avec
+la caméra : saisissez-les dans la **Saisie manuelle** (**Aller à la Saisie manuelle**), qui marche
+comme d'habitude. Pour régler cela, obtenez le fichier `.tscore-card` du type de carton auprès de
+la personne qui a réglé l'épreuve (elle peut en enregistrer un avec **Partager…** dans **Types de
+carton**), puis choisissez **Importer un type de carton…** sur l'avis.
+
+Pour vous entraîner, utilisez le [kit du trial d'essai](test-trial.md) : imprimez ses cartons
+d'entraînement et scannez-les sous la vraie caméra.
+
+En haut à droite du poste, **Son** active ou coupe le bip du poste (l'écran dit toujours ce qui
+s'est passé), et **Voir les statistiques** montre où en est le poste pour cette épreuve : cartons
+scannés, combien ont été lus sans aide, la part du poste de scan et celle de la Saisie manuelle,
+pourquoi des zones sont allées en vérification, combien de lectures une personne a changées,
+combien de cartons avaient une ombre dessus, et comment le pilote de chaque carton a été trouvé :
+par le code QR de l'étiquette, par le numéro imprimé sur l'étiquette (confirmé au poste), ou
+saisi. Les deux sont mémorisés sur cet ordinateur.
+
+Chaque carton scanné garde la façon dont son pilote a été trouvé, pour que vous puissiez le
+vérifier plus tard : À vérifier et la liste des cartons de la Saisie manuelle disent **Pilote
+d'après le code QR**, **Pilote d'après le numéro imprimé (confirmé)** ou **Pilote saisi**. Les
+cartons scannés avant tScore 0.9.4 ne le disent pas.
+
+Le haut du poste s'en tient à ce que vous utilisez pour chaque carton : la vue de la caméra et, à
+côté, la case du pilote, la lecture et ses boutons. **Dernier carton enregistré**, avec **Annuler**
+et le compte de À vérifier, est sous les deux, sur toute la largeur ; sur un petit écran
+d'ordinateur portable, il faudra peut-être faire défiler un peu pour le voir. Les réglages de la
+caméra (la caméra, **Rotation**, la taille de l'image et le résultat de son Réglage de la caméra)
+sont dans la partie **Caméra** plus bas. Quand la caméra a besoin de quelque chose, une courte
+ligne le dit au-dessus de la vue de la caméra, avec un bouton **Réglages de la caméra** : aucune
+caméra trouvée, la caméra du poste débranchée (tScore la reprend quand elle est rebranchée), pas
+encore de caméra choisie, ou une caméra qui n'envoie pas d'image. Une caméra pas encore vérifiée y
+affiche aussi l'offre de la vérifier.
+
+tScore mémorise la caméra du poste par son nom et son identifiant USB ainsi que par l'identifiant
+que Windows lui donne : une caméra qui revient d'un court débranchement USB avec un nouvel
+identifiant (les caméras bon marché peuvent le faire, après un changement de leurs réglages) est
+donc reprise sans rien demander. La ligne nomme la caméra quand elle n'est pas branchée, et si
+deux caméras du même modèle sont branchées, elle demande laquelle. **Réglages de la caméra** vous
+emmène dans la partie Caméra, l'entoure de rouge un instant, et vous place dans la liste des
+caméras. Le Réglage de la caméra remarque aussi une caméra branchée ou débranchée pendant qu'il est
+ouvert.
+
+### Un carton que la caméra ne trouve pas <a id="a-card-the-camera-cant-find"></a>
+
+Si la caméra ne peut pas trouver ou lire un carton, le poste le dit, avec **Le carton n'est pas
+trouvé ? Placez-le au milieu du tapis, ou saisissez-le.** et un bouton **Saisie manuelle** à côté.
+Avec le numéro du pilote tapé dans la case du pilote, la Saisie manuelle s'ouvre prête pour le
+tour suivant de ce pilote. La ligne apparaît et disparaît avec le message au-dessus, et garde sa
+place quand elle est masquée : rien en dessous ne bouge. Sur un tapis vide, le poste dit **Posez un
+carton sur le tapis**, même sur un tapis clair avec une ombre ou une bande sombre au bord du champ.
+
+Certains types de carton n'ont aucun repère que tScore puisse trouver de lui-même. Le poste ne peut
+pas les lire ; saisissez-les dans la Saisie manuelle.
+
+## À vérifier <a id="review-queue"></a>
+
+Les cartons scannés avec un score que le lecteur n'a pas pu trancher attendent ici avec leur
+photo. Tant qu'il y en a en attente, un compteur rouge s'affiche sur **À vérifier** dans le menu
+latéral et à côté du dernier message du poste de scan, pour que vous les voyiez s'accumuler sans
+quitter le poste. Pour chacun, regardez la photo (ou le carton lui-même), choisissez le score de
+chaque zone indiquée, et choisissez **Enregistrer les scores**. Seuls les scores que le type du
+carton peut contenir sont proposés ; sur une épreuve avec plusieurs types de carton, chaque carton
+dit comme quel type il a été lu. Les résultats restent provisoires tant que la liste n'est pas
+vide. La photo montre le carton lui-même, redressé, avec les zones à trancher entourées en ambre et
+numérotées. Cliquez dessus pour l'agrandir ; **Afficher toute la photo** y montre l'image complète
+de la caméra. (Les cartons scannés avant tScore 0.9.0 montrent la photo entière.) Un carton qui ne
+peut pas être lu du tout est plus vite saisi : **Aller à la Saisie manuelle**, en bas de la liste,
+vous y emmène. Un carton dont les zones à trancher n'ont aucun trou propose aussi **Noter les
+zones … comme oubliées : 5**, le même choix qu'au Poste de scan. Un carton que le poste de scan
+n'a pas pu lire montre sa photo et **Saisir à la main**, qui ouvre ce carton dans la Saisie
+manuelle ; y enregistrer ses scores le retire de la liste.
+
+Un carton mal lu (bougé, gondolé, mal éclairé, ou lu comme le mauvais type de carton) est souvent
+plus vite rescanné : choisissez **Écarter et rescanner**, puis **L'écarter**. Ce qui avait été lu
+est mis de côté (gardé dans l'historique du carton, et le journal d'audit inscrit l'écart), le
+carton quitte la liste, et sa photo est gardée. Rescannez-le ensuite au Poste de scan, qui le
+prend comme un nouveau carton. Seuls les cartons encore dans la liste peuvent être écartés ; un
+carton réglé se modifie dans la Saisie manuelle.
+
+## Saisie manuelle <a id="manual-entry"></a>
+
+Saisissez un carton à la main. C'est rapide au clavier seul :
+
+1. Tapez le **numéro** du pilote (ou une partie de son nom) et appuyez sur **Entrée**. Son nom, sa
+   catégorie et son tour s'affichent, avec le prochain tour qu'il n'a pas rendu.
+2. Vérifiez le **Jour** et le **Tour**. **Carton rendu à** est l'heure de l'ordinateur : ne la
+   changez que pour un carton rendu plus tôt.
+3. Tapez les **scores**, à partir de la zone 1. Avec des scores à un chiffre, tapez un chiffre par
+   zone (`0010352000`) ; les espaces sont ignorés. Le total du tour et l'**Aperçu du carton** se
+   remplissent pendant la saisie : tenez l'aperçu contre le carton que vous avez en main, et les
+   trous doivent être aux mêmes endroits.
+4. Appuyez sur **Entrée** (**Enregistrer le carton**). tScore dit « Enregistré pilote 12 tour 2 :
+   total 7. Carton suivant. » et est prêt pour le suivant.
+
+**Échap** (**Effacer**) vide le formulaire sans enregistrer.
+
+Sur une épreuve avec plusieurs types de carton, choisissez le **Type de carton** que vous avez en
+main avant de taper les scores : l'Aperçu du carton montre ses lignes, et seuls les scores que
+ses cases contiennent sont acceptés. Modifier un carton scanné utilise le type sous lequel il a été
+lu.
+
+Si ce tour est déjà rendu, tScore le dit, et l'**Aperçu du carton** montre ce carton tel
+qu'enregistré (marqué **Lecture seule**, avec la date de son scan ou de sa saisie ; les zones qui
+attendent encore une personne affichent **?** en ambre). Choisissez **Modifier plutôt ce carton**
+pour le changer.
+
+### Corriger un carton <a id="correct-a-card"></a>
+
+Les cartons précédents sont listés à côté du formulaire (tous les tours du pilote une fois un
+pilote choisi). **Modifier** charge un carton dans le formulaire ; changez les scores et
+choisissez **Enregistrer la modification**. Les anciens scores, qui les a changés et quand sont
+gardés dans le journal d'audit. Si les résultats sont déjà définitifs, rouvrez-les d'abord (voir
+[Résultats](results.md#reopen-to-correct-something)).
+
+### Pénalités <a id="penalties"></a>
+
+Un dépassement des 90 secondes dans une zone, c'est juste un 5 sur le carton. Pour tout le reste,
+choisissez le pilote et choisissez **Ajouter une pénalité…** : les **Points**, le **Motif**
+(temps, contestation, aide extérieure, coupe du parcours, ou autre avec une remarque qui dit
+pourquoi), et le tour s'il en concerne un. Les pénalités s'ajoutent au total du pilote dans les
+résultats. Retirez-en une depuis **Pénalités de ce pilote** ; ajout et retrait sont tous deux
+inscrits au journal.
+
+## Engagements tardifs <a id="late-entries"></a>
+
+Ajoutez un pilote qui se présente le jour même avec **Engagement tardif…** dans **Pilotes** (voir
+[Pilotes](before-the-event.md#riders)), puis imprimez ses étiquettes : dans **Étiquettes de
+carton**, choisissez **Seulement les étiquettes pas encore imprimées**.
+
+## DNF et DNS <a id="dnf-and-dns"></a>
+
+Dans **Pilotes**, choisissez **Modifier** et réglez **État en course** sur **Abandon** (DNF) ou
+**Non partant** (DNS). Vous pouvez aussi marquer un pilote DNF depuis **Avancement** ou **Encore
+en piste**, avec **Annuler** juste après. Chaque changement est inscrit au journal.
+
+Les pilotes DNF et DNS ressortent partout où les pilotes sont listés (Pilotes, Avancement et
+Encore en piste) : la ligne est teintée, avec une barre sur son bord gauche et l'état dans un
+badge. **Ambre**, c'est Abandon ; **ardoise**, c'est Non partant. Au-dessus de la liste des
+pilotes, Pilotes les compte, par exemple « 2 non partants, 1 abandon ».
+
+## Arrêter une épreuve plus tôt <a id="calling-an-event-early"></a>
+
+Si le directeur de course arrête le trial plus tôt (mauvais temps, incident), réduisez les tours
+des catégories concernées dans les **Réglages de l'épreuve** et enregistrez. Le secrétariat a le
+dernier mot : les résultats n'utilisent que les tours qu'indiquent les Réglages de l'épreuve.
+
+- Si des cartons sont déjà rendus pour les tours que vous supprimez, tScore nomme les pilotes et
+  demande d'abord. Ces cartons sont **gardés mais pas comptés**, avec leurs photos, pour les
+  réclamations et le directeur de course. La Saisie manuelle les liste comme « Non compté : tour
+  annulé ». Remettez les tours et ils comptent de nouveau.
+- Dès qu'une catégorie a un carton rendu pour ce jour-là, tScore demande aussi **pourquoi les
+  tours changent** :
+  - **L'épreuve a été arrêtée plus tôt** : le PDF des résultats dit « (réduite de 4) » dans le
+    titre de la catégorie, avec une remarque en dessous. Ajoutez une raison (par exemple « météo »)
+    si vous le souhaitez ; elle va dans la remarque.
+  - **Corriger une erreur de réglage** : les résultats se lisent comme si les nouveaux tours
+    avaient toujours été réglés.
+- Un carton scanné pour un tour annulé n'est pas enregistré : le poste est informé que le tour a
+  été annulé. Gardez le carton papier pour le directeur de course.
+- Supprimer un jour entier marche de la même façon : les cartons de ce jour sont gardés mais pas
+  comptés.
+
+Vous pouvez changer la remarque, ou passer de « arrêtée plus tôt » à « erreur de réglage », dans
+[Résultats](results.md#notes-on-the-results). Chaque changement figure dans le journal de
+l'épreuve.
+
+## Avancement <a id="progress"></a>
+
+Quels cartons sont rendus, pour chaque pilote et chaque tour, mis à jour à chaque enregistrement
+de carton et toutes les 30 secondes.
+
+- Les compteurs en haut : **Cartons rendus**, **En retard**, **Encore en piste**, et **DNF /
+  DNS**.
+- Affichez **Tous les pilotes**, seulement les **Tours manquants**, ou seulement les pilotes **En
+  retard**.
+- Chaque tour affiche son total dès que le carton est rendu. **Retard** veut dire en retard : le
+  pilote a dépassé le tour moyen de sa catégorie de plus que la marge réglée dans les Réglages de
+  l'épreuve. Les pilotes en retard sont listés avec **Marquer DNF…**, mais tScore ne marque jamais
+  personne DNF de lui-même : c'est le secrétariat qui décide.
+
+## Encore en piste <a id="still-on-course"></a>
+
+Qui est encore dehors, pour clôturer l'épreuve en toute sécurité. Un pilote est en piste depuis le
+départ jusqu'à ce que le carton de chaque tour du jour soit rendu, ou qu'il soit marqué DNF ou
+DNS. Les cartons peuvent arriver dans n'importe quel ordre : un pilote dont le dernier tour est
+rendu mais à qui il manque un tour précédent reste en piste, et c'est le tour manquant qui est
+surveillé pour le retard. Ce n'est calculé qu'à partir des cartons rendus et de ces marques.
+
+- Les pilotes encore en piste sont listés en premier, avec leur dernier carton rendu et le temps
+  écoulé depuis.
+- Quand **Tout le monde est rentré ou compté**, choisissez **Clôturer l'épreuve : vérifier et
+  marquer les résultats définitifs** pour aller à [Résultats](results.md).
+
+> [!IMPORTANT]
+> Avant de clôturer, assurez-vous que chaque pilote affiché en piste est vraiment rentré. Demandez
+> au directeur de course pour toute personne dont vous ne savez pas où elle est.

@@ -1,0 +1,441 @@
+{
+  "title": "Codes d'erreur",
+  "intro": [
+    "Quand tScore signale un problème, le message se termine par un code comme **TS-DB-003**. Cherchez le code ci-dessous pour savoir ce qu'il veut dire et que faire. Dans tScore, choisissez **Que faire** sur le message pour arriver directement ici.",
+    "Si un problème revient, voir [Dépannage](troubleshooting.md)."
+  ],
+  "whatToDo": "Que faire",
+  "areas": {
+    "APP": "Général",
+    "DB": "Fichiers d'épreuve",
+    "SET": "Réglages de l'épreuve",
+    "RID": "Pilotes",
+    "IMP": "Import des engagés",
+    "CARD": "Cartons et scores",
+    "RES": "Résultats et pénalités",
+    "LBL": "Étiquettes de carton",
+    "SER": "Points du championnat"
+  },
+  "codes": {
+    "TS-APP-001": {
+      "title": "Quelque chose s'est mal passé",
+      "meaning": "tScore a rencontré un problème pour lequel il n'a pas de message clair. Tout ce qui était enregistré avant reste enregistré.",
+      "fix": "Réessayez. Si cela se reproduit, fermez tScore et rouvrez-le. Si cela continue, prévenez les responsables du projet sur <https://github.com/offdarecord/tScore/issues> (en anglais) : dites ce que vous faisiez, donnez le code, et joignez le fichier journal : À propos → Afficher le dossier du journal l'ouvre (il contient des numéros de pilote, jamais de noms).",
+      "from": "e46afd0c"
+    },
+    "TS-APP-002": {
+      "title": "Il manque quelque chose dans le formulaire",
+      "meaning": "Un champ est resté vide ou un choix n'a pas été fait : rien n'a été enregistré.",
+      "fix": "Le message indique quel champ. Remplissez-le et réessayez.",
+      "from": "87c44946"
+    },
+    "TS-APP-003": {
+      "title": "Aucune épreuve n'est ouverte",
+      "meaning": "L'écran avait besoin d'une épreuve ouverte, mais aucune ne l'est, ou le fichier d'épreuve n'en contient pas.",
+      "fix": "Choisissez **Toutes les épreuves** et rouvrez l'épreuve. Si le fichier d'épreuve lui-même ne contient aucune épreuve, il est endommagé : restaurez-le depuis une sauvegarde (voir [Sauvegardes et restauration](backups.md)).",
+      "from": "66b575d9"
+    },
+    "TS-APP-004": {
+      "title": "Cette épreuve n'est pas dans la liste des épreuves récentes",
+      "meaning": "L'épreuve a été retirée de la liste de l'écran d'accueil, ou déplacée.",
+      "fix": "Choisissez **Ouvrir un fichier d'épreuve…** et trouvez le fichier de l'épreuve (`event.sqlite`) dans son dossier.",
+      "from": "4e923c40"
+    },
+    "TS-APP-005": {
+      "title": "Impossible d'ouvrir le fichier",
+      "meaning": "Windows n'a pas pu ouvrir le fichier enregistré (par exemple un PDF de résultats) dans son programme habituel.",
+      "fix": "Le fichier est enregistré. Ouvrez-le depuis son dossier, ou installez un programme pour ce type de fichier (un lecteur PDF pour les PDF).",
+      "from": "ecf172af"
+    },
+    "TS-APP-006": {
+      "title": "Impossible d'enregistrer le fichier",
+      "meaning": "Windows n'a pas laissé tScore écrire le fichier à cet endroit (le dossier est peut-être en lecture seule, plein ou disparu).",
+      "fix": "Choisissez un autre dossier, comme Documents, et enregistrez de nouveau.",
+      "from": "ea8fe404"
+    },
+    "TS-APP-007": {
+      "title": "Ce n'est pas un corrigé du trial d'essai",
+      "meaning": "Vérifier un trial d'essai demande le fichier `answer-key.json` du kit du trial d'essai, et le fichier choisi n'en est pas un.",
+      "fix": "Choisissez `answer-key.json` dans le kit du trial d'essai décompressé (téléchargez-le depuis la dernière version publiée).",
+      "from": "83e7a4e4"
+    },
+    "TS-DB-001": {
+      "title": "Aucune épreuve tScore dans ce dossier",
+      "meaning": "Le dossier ou le fichier choisi n'est pas une épreuve tScore.",
+      "fix": "Chaque épreuve a son propre dossier, avec un fichier `event.sqlite` dedans. Choisissez ce fichier. Les épreuves sont rangées dans `Documents\\tScore`, sauf si elles ont été enregistrées ailleurs.",
+      "from": "17f34aa1"
+    },
+    "TS-DB-002": {
+      "title": "Enregistrée par un tScore plus récent",
+      "meaning": "L'épreuve a été enregistrée par une version plus récente de tScore. L'ouvrir avec cette version pourrait perdre des données : tScore refuse donc.",
+      "fix": "Mettez tScore à jour sur cet ordinateur (voir [Prise en main](getting-started.md)), puis ouvrez l'épreuve.",
+      "from": "7510bf9c"
+    },
+    "TS-DB-003": {
+      "title": "Le fichier d'épreuve est endommagé",
+      "meaning": "Le fichier d'épreuve n'a pas passé sa vérification à l'ouverture : tScore s'est arrêté avant de l'utiliser.",
+      "fix": "Restaurez l'épreuve depuis sa sauvegarde la plus récente (voir [Sauvegardes et restauration](backups.md)).",
+      "from": "f44da768"
+    },
+    "TS-DB-004": {
+      "title": "Le dossier d'une nouvelle épreuve doit être vide",
+      "meaning": "Une nouvelle épreuve a besoin de son propre dossier, et celui choisi contient déjà des fichiers.",
+      "fix": "Choisissez un nouveau dossier vide, ou laissez tScore en créer un dans son dossier des épreuves (indiqué en bas de l'écran d'accueil).",
+      "from": "7f197532"
+    },
+    "TS-DB-005": {
+      "title": "Cette copie de l'épreuve ne peut pas être ouverte",
+      "meaning": "Le fichier enregistré pour passer une épreuve sur un autre ordinateur n'est pas complet ou a été endommagé (par exemple la clé USB a été retirée pendant l'enregistrement), ou ce n'est pas un fichier d'épreuve tScore.",
+      "fix": "Sur le premier ordinateur, choisissez de nouveau **Enregistrer en un seul fichier…** sous **Partager ou déplacer cette épreuve**, attendez « Enregistré et vérifié », puis ouvrez la nouvelle copie (voir [Partager ou déplacer cette épreuve](backups.md#share-or-move-this-event)).",
+      "from": "2e96b523"
+    },
+    "TS-DB-006": {
+      "title": "Saisissez le code de l'épreuve pour la supprimer",
+      "meaning": "Supprimer une épreuve demande de saisir son code, pour que personne ne supprime la mauvaise par accident. Ce qui a été saisi ne correspond pas.",
+      "fix": "Saisissez le code indiqué dans le message (par exemple `ECT`), puis choisissez de nouveau **Supprimer**.",
+      "from": "fc298618"
+    },
+    "TS-DB-007": {
+      "title": "Cette épreuve ne peut pas être rangée tant qu'elle est ouverte",
+      "meaning": "On ne peut pas retirer les scans de cartons, ni supprimer une épreuve, tant que c'est l'épreuve ouverte.",
+      "fix": "Fermez l'épreuve (**← Toutes les épreuves**), puis utilisez **Gérer les épreuves** sur l'écran d'accueil.",
+      "from": "d68f2b7e"
+    },
+    "TS-DB-008": {
+      "title": "Ce dossier ne fait pas partie des épreuves de cet ordinateur",
+      "meaning": "Gérer les épreuves ne range que les dossiers d'épreuve qu'il liste : ceux du dossier des épreuves de tScore ou de la liste des épreuves récentes. Le dossier a peut-être été déplacé ou supprimé depuis l'affichage de la liste.",
+      "fix": "Fermez **Gérer les épreuves** et rouvrez-le pour actualiser la liste.",
+      "from": "94f8a6fc"
+    },
+    "TS-DB-009": {
+      "title": "Impossible de déplacer les épreuves quand l'une d'elles est ouverte",
+      "meaning": "Sortir les épreuves d'un dossier synchronisé (comme OneDrive) copie et vérifie chaque fichier d'épreuve : aucune épreuve ne doit être ouverte pendant ce temps.",
+      "fix": "Fermez l'épreuve (**← Toutes les épreuves**), puis choisissez **Déplacer les épreuves** dans **Gérer les épreuves**.",
+      "from": "3b6bc332"
+    },
+    "TS-DB-010": {
+      "title": "Les épreuves n'ont pas été déplacées",
+      "meaning": "Une épreuve n'a pas pu être copiée hors du dossier synchronisé, ou sa copie n'a pas passé sa vérification (le message dit laquelle). Toutes les copies faites ont été retirées : toutes les épreuves sont toujours à leur place et rien n'est perdu.",
+      "fix": "Continuez à pointer comme avant : les épreuves s'ouvrent toujours depuis leur emplacement. Réessayez **Déplacer les épreuves** dans **Gérer les épreuves** plus tard (si le dossier synchronisé ne garde les fichiers qu'en ligne, laissez-les d'abord se télécharger). Si cela échoue encore, envoyez le journal aux responsables du projet (voir [Sauvegardes et restauration](backups.md)).",
+      "from": "9f38744e"
+    },
+    "TS-SET-001": {
+      "title": "Les réglages de l'épreuve ne sont pas valides",
+      "meaning": "Quelque chose dans les Réglages de l'épreuve manque ou en contredit autre chose : rien n'a été enregistré.",
+      "fix": "Chaque problème est signalé sur l'écran des Réglages de l'épreuve. Corrigez-les, puis enregistrez de nouveau.",
+      "from": "83d67f29"
+    },
+    "TS-SET-002": {
+      "title": "Cette catégorie a des pilotes",
+      "meaning": "Une catégorie ne peut être ni retirée ni renommée tant que des pilotes y sont engagés.",
+      "fix": "Dans **Pilotes**, déplacez d'abord ses pilotes vers une autre catégorie, puis modifiez la catégorie.",
+      "from": "231f5432"
+    },
+    "TS-SET-003": {
+      "title": "Des cartons utilisent déjà cette zone",
+      "meaning": "On ne peut pas retirer une zone à une catégorie tant qu'un carton déjà rendu a des scores pour elle. (On peut réduire les tours après le retour des cartons : voir Arrêter une épreuve plus tôt, dans Le jour J.)",
+      "fix": "Vérifiez que les réglages sont justes. Si le carton est faux, corrigez-le d'abord dans la **Saisie manuelle**, puis modifiez les réglages.",
+      "from": "c76cb86d"
+    },
+    "TS-SET-004": {
+      "title": "Un jour n'a pas de date",
+      "meaning": "Chaque jour de l'épreuve doit avoir une date avant que les résultats puissent être calculés.",
+      "fix": "Réglez la date de chaque jour dans les **Réglages de l'épreuve**.",
+      "from": "3688cf41"
+    },
+    "TS-SET-005": {
+      "title": "Cette image ne peut pas servir de logo",
+      "meaning": "Les logos doivent être des images PNG ou JPEG.",
+      "fix": "Enregistrez le logo en PNG ou JPEG (la plupart des logiciels d'image le font), puis choisissez-le de nouveau.",
+      "from": "f005597e"
+    },
+    "TS-SET-006": {
+      "title": "Ce logo est trop lourd",
+      "meaning": "Les logos peuvent peser jusqu'à 1 Mo chacun, pour que les sauvegardes et le PDF des résultats restent légers.",
+      "fix": "Enregistrez une copie plus petite (environ 1000 pixels de large suffisent pour l'impression), puis choisissez-la de nouveau.",
+      "from": "76889b27"
+    },
+    "TS-SET-007": {
+      "title": "Trop de logos de partenaires",
+      "meaning": "Les résultats ont de la place pour 8 logos de partenaires au plus.",
+      "fix": "Retirez-en un avant d'en ajouter un autre.",
+      "from": "a734ea22"
+    },
+    "TS-SET-008": {
+      "title": "Indiquez pourquoi les tours changent",
+      "meaning": "Des cartons sont déjà rendus pour des tours que ce changement supprime : tScore doit savoir si l'épreuve a été arrêtée plus tôt ou si les réglages étaient faux.",
+      "fix": "Enregistrez de nouveau les **Réglages de l'épreuve** et répondez à la question sur les tours.",
+      "from": "d72419de"
+    },
+    "TS-RID-001": {
+      "title": "Ce numéro de pilote est déjà pris",
+      "meaning": "Chaque numéro appartient à un seul pilote pour toute l'épreuve, et celui-ci est déjà utilisé.",
+      "fix": "Utilisez un autre numéro. **Engagement tardif…** indique le prochain libre.",
+      "from": "ce2dea8e"
+    },
+    "TS-RID-002": {
+      "title": "Aucun pilote avec ce numéro",
+      "meaning": "Aucun pilote n'est engagé avec le numéro indiqué.",
+      "fix": "Vérifiez le numéro sur le carton ou la liste. S'il s'agit d'un nouveau pilote, ajoutez-le dans **Pilotes** avec **Engagement tardif…**.",
+      "from": "ce7e407c"
+    },
+    "TS-RID-003": {
+      "title": "Une information du pilote manque ou est trop longue",
+      "meaning": "Un pilote doit avoir un prénom ou un nom, et les noms, clubs et motos ont une longueur maximale.",
+      "fix": "Le message indique quelle information. Raccourcissez-la ou remplissez-la, puis enregistrez de nouveau.",
+      "from": "db7b188b"
+    },
+    "TS-RID-004": {
+      "title": "Aucune catégorie de ce nom",
+      "meaning": "La catégorie indiquée ne fait pas partie des catégories de l'épreuve.",
+      "fix": "Choisissez une catégorie dans la liste, ou ajoutez d'abord la catégorie dans les **Réglages de l'épreuve**.",
+      "from": "801a528d"
+    },
+    "TS-RID-005": {
+      "title": "Un pilote doit être dans une ou deux catégories",
+      "meaning": "Chaque pilote roule dans une catégorie, et peut aussi s'engager dans une deuxième catégorie avec le même numéro.",
+      "fix": "Choisissez une catégorie, ou deux au plus.",
+      "from": "75e9483d"
+    },
+    "TS-IMP-001": {
+      "title": "Ce n'est pas une feuille de calcul",
+      "meaning": "Une liste des engagés doit être un classeur Excel (.xlsx ou .xls) ou un fichier CSV.",
+      "fix": "Téléchargez de nouveau la liste des engagés depuis le système d'engagement, en Excel ou en CSV, et choisissez ce fichier.",
+      "from": "2f250842"
+    },
+    "TS-IMP-002": {
+      "title": "Ce fichier est introuvable",
+      "meaning": "Le fichier a été déplacé, renommé ou supprimé après avoir été choisi, ou il est sur une clé USB qui a été retirée.",
+      "fix": "Choisissez de nouveau le fichier là où il se trouve maintenant.",
+      "from": "40fc5ff0"
+    },
+    "TS-IMP-003": {
+      "title": "Ce fichier est trop gros pour être une liste des engagés",
+      "meaning": "Le fichier est bien plus gros que n'importe quelle liste des engagés : ce n'est probablement pas le bon fichier.",
+      "fix": "Vérifiez que vous avez choisi l'export de la liste des engagés, et pas un autre fichier.",
+      "from": "83b3c2ee"
+    },
+    "TS-IMP-004": {
+      "title": "Ce fichier n'a pas pu être lu",
+      "meaning": "tScore n'a pas pu lire le fichier comme une feuille de calcul. Souvent, il est encore ouvert dans Excel.",
+      "fix": "Si le fichier est ouvert dans Excel, enregistrez-le, fermez Excel et réessayez. Sinon, téléchargez-le de nouveau.",
+      "from": "60d64178"
+    },
+    "TS-IMP-005": {
+      "title": "tScore ne reconnaît pas ce fichier",
+      "meaning": "La feuille de calcul n'est ni un export Entryplace ou Ridernet, ni une liste au format de liste de pilotes tScore.",
+      "fix": "Téléchargez de nouveau l'export des pilotes depuis le système d'engagement, sans le modifier. Pour toute autre liste, copiez-la au format de liste de pilotes tScore (voir [Liste de pilotes tScore](before-the-event.md#tscore-rider-list)).",
+      "from": "e1f1221c"
+    },
+    "TS-IMP-006": {
+      "title": "C'est un autre export",
+      "meaning": "tScore a reconnu le fichier, mais c'est un autre rapport du système d'engagement, pas l'export des pilotes.",
+      "fix": "Le message nomme le fichier à choisir à la place. Téléchargez celui-là et importez-le.",
+      "from": "5b9cc6e1"
+    },
+    "TS-IMP-007": {
+      "title": "Il manque une colonne",
+      "meaning": "Il manque à la liste des engagés une colonne dont tScore a besoin : prénom, nom ou catégorie.",
+      "fix": "Téléchargez de nouveau l'export sans retirer de colonnes. Ne le modifiez pas dans Excel avant l'import.",
+      "from": "7ec90c4c"
+    },
+    "TS-IMP-008": {
+      "title": "Des choix restent à faire",
+      "meaning": "Quelqu'un dans la liste est engagé dans plus d'une catégorie, et la catégorie dans laquelle il roule n'a pas encore été choisie.",
+      "fix": "Traitez les points signalés sur l'écran d'import, puis choisissez de nouveau **Importer**.",
+      "from": "fcb29bd6"
+    },
+    "TS-IMP-009": {
+      "title": "Choisissez de nouveau la liste des engagés",
+      "meaning": "tScore n'a plus la liste en cours d'import, par exemple après un changement d'épreuve.",
+      "fix": "Dans **Pilotes**, choisissez **Importer la liste des engagés…** et choisissez de nouveau le fichier.",
+      "from": "a0be00e2"
+    },
+    "TS-IMP-010": {
+      "title": "Ce n'est pas un fichier de résultats",
+      "meaning": "**Importer un fichier de résultats…** lit les résultats enregistrés au format Trial Result Protocol (un fichier JSON dont le protocole est `trials-result/0.1`). Ce fichier n'en est pas un, ou n'a pas pu être lu.",
+      "fix": "Choisissez de nouveau le fichier de résultats. Les feuilles de résultats enregistrées en PDF ou en tableur doivent d'abord être converties au protocole.",
+      "from": "ff4f89ef"
+    },
+    "TS-IMP-011": {
+      "title": "Ce fichier de résultats ne peut pas être importé",
+      "meaning": "Le fichier de résultats contient quelque chose que tScore ne peut pas garder comme épreuve, comme des totaux sans le score de chaque zone, des épreuves chronométrées, des équipes, ou une zone manquée pour un pilote arrivé. Le message liste chaque problème.",
+      "fix": "Rien n'a été enregistré. Si le fichier peut être corrigé, corrigez-le et importez-le de nouveau. Voir [Importer un fichier de résultats](results.md#import-a-results-file).",
+      "from": "fc424bf3"
+    },
+    "TS-CARD-001": {
+      "title": "Ce carton est déjà rendu",
+      "meaning": "Un carton pour ce pilote, ce jour et ce tour a déjà été saisi.",
+      "fix": "Vérifiez le numéro du pilote et le tour sur le carton. Pour changer les scores, ouvrez plutôt le carton et modifiez-le.",
+      "from": "5c1cd490"
+    },
+    "TS-CARD-002": {
+      "title": "Pas encore de carton",
+      "meaning": "Aucun carton n'est rendu pour ce pilote, ce jour et ce tour : il n'y a rien à modifier.",
+      "fix": "Saisissez d'abord le carton.",
+      "from": "2749308e"
+    },
+    "TS-CARD-003": {
+      "title": "Le nombre de scores ne correspond pas",
+      "meaning": "Le carton n'a pas autant de scores que de zones dans la catégorie du pilote.",
+      "fix": "Vérifiez que chaque zone a un score. Si les zones de la catégorie sont fausses, corrigez-les dans les **Réglages de l'épreuve**.",
+      "from": "b4ba9406"
+    },
+    "TS-CARD-004": {
+      "title": "Ce n'est pas un score",
+      "meaning": "Une zone a une valeur que le pointage de l'épreuve n'autorise pas.",
+      "fix": "Le message liste les scores autorisés. Corrigez cette zone.",
+      "from": "ba185bb6"
+    },
+    "TS-CARD-005": {
+      "title": "La catégorie du pilote ne roule pas ce jour-là",
+      "meaning": "Le jour indiqué ne fait pas partie des jours de la catégorie du pilote.",
+      "fix": "Vérifiez le jour sur le carton, et les jours de la catégorie dans les **Réglages de l'épreuve**.",
+      "from": "c4d967c2"
+    },
+    "TS-CARD-006": {
+      "title": "Ce tour n'existe pas",
+      "meaning": "Le tour indiqué dépasse le nombre de tours de la catégorie du pilote ce jour-là.",
+      "fix": "Vérifiez le tour sur le carton, et les tours de la catégorie dans les **Réglages de l'épreuve**.",
+      "from": "586a9a00"
+    },
+    "TS-CARD-007": {
+      "title": "Cette zone n'est pas sur ce carton",
+      "meaning": "La zone indiquée dépasse le nombre de zones de la catégorie du pilote.",
+      "fix": "Vérifiez le numéro de la zone.",
+      "from": "ee291045"
+    },
+    "TS-CARD-008": {
+      "title": "Ce n'est pas une heure",
+      "meaning": "Une heure n'a pas pu être comprise.",
+      "fix": "Saisissez l'heure en heures et minutes, par exemple 09:30.",
+      "from": "494d42e3"
+    },
+    "TS-CARD-009": {
+      "title": "Ce n'est pas un profil de carton que tScore peut utiliser",
+      "meaning": "Le fichier choisi n'est pas un fichier `.tscore-card`, ou il est endommagé ou incomplet, ou il a été modifié après son enregistrement. Le message dit ce qui ne va pas. Rien n'a été importé.",
+      "fix": "Demandez à la personne qui l'a envoyé de partager de nouveau le type de carton depuis tScore (**Types de carton**, puis **Partager…** dans son menu) et d'envoyer le nouveau fichier. Ouvrez-le directement depuis l'e-mail ou la clé USB, sans le modifier.",
+      "from": "6ea5f2b6"
+    },
+    "TS-CARD-010": {
+      "title": "Ce type de carton est intégré à tScore",
+      "meaning": "Le fichier concerne un type de carton déjà fourni avec tScore. Un type de carton intégré n'est jamais remplacé par un fichier : rien n'a été importé.",
+      "fix": "Rien à faire : choisissez le type de carton intégré. Si ses lectures semblent fausses, prévenez les responsables du projet.",
+      "from": "998852d6"
+    },
+    "TS-CARD-011": {
+      "title": "Le type de carton n'est pas terminé",
+      "meaning": "Il manque quelque chose dont le type de carton a besoin : il n'a pas été enregistré. Le message dit ce qui manque.",
+      "fix": "Revenez à l'étape que nomme le message, complétez-la, puis enregistrez de nouveau.",
+      "from": "16cd785d"
+    },
+    "TS-CARD-012": {
+      "title": "L'image du carton vierge n'a pas pu être gardée",
+      "meaning": "tScore n'a pas pu transformer l'image du carton vierge en fichier à garder avec le type de carton : le type de carton n'a pas été enregistré.",
+      "fix": "Choisissez de nouveau d'enregistrer. Si cela se reproduit, reprenez la photo du carton vierge, ou fermez tScore, rouvrez-le et recommencez le type de carton.",
+      "from": "bdff05c8"
+    },
+    "TS-CARD-013": {
+      "title": "Ce tour a été annulé",
+      "meaning": "L'épreuve a été réduite dans les **Réglages de l'épreuve** : ce tour ne compte plus pour la catégorie du pilote. Le carton n'a pas été enregistré.",
+      "fix": "Gardez le carton papier pour le directeur de course. Si le tour doit compter, remettez les tours dans les **Réglages de l'épreuve**.",
+      "from": "a23b8c68"
+    },
+    "TS-CARD-014": {
+      "title": "Ce carton n'attend pas dans À vérifier",
+      "meaning": "Seul un carton avec une zone encore à trancher peut être écarté et scanné de nouveau. Celui-ci a tous ses scores : il est réglé.",
+      "fix": "Pour modifier un carton réglé, ouvrez-le dans la **Saisie manuelle** et modifiez-le.",
+      "from": "374d8be6"
+    },
+    "TS-CARD-015": {
+      "title": "Ce carton a changé depuis son scan",
+      "meaning": "**Annuler** au poste de scan ne reprend un carton que tel que le poste l'a enregistré. Ce carton a été modifié depuis, dans la **Saisie manuelle**, dans **À vérifier** ou par une correction : il n'a pas été annulé.",
+      "fix": "Ouvrez le carton dans la **Saisie manuelle** et modifiez-le là.",
+      "from": "9c997de5"
+    },
+    "TS-CARD-016": {
+      "title": "L'enregistrement automatique n'a pas pu être modifié",
+      "meaning": "L'enregistrement automatique au poste de scan est activé ou désactivé, avec un délai de 0 à 10 secondes entières. Le réglage demandé sortait de ces limites : il est resté tel quel.",
+      "fix": "Choisissez un délai de 0 à 10 secondes sous **Enregistrement automatique**, au Poste de scan.",
+      "from": "907b0b18"
+    },
+    "TS-RES-001": {
+      "title": "Les résultats sont définitifs",
+      "meaning": "Les résultats ont été marqués définitifs : rien de ce qui les modifierait ne peut être enregistré.",
+      "fix": "Pour corriger quelque chose, rouvrez les résultats dans **Résultats** en donnant une raison, faites la modification, puis marquez-les de nouveau définitifs (voir [Résultats](results.md#reopen-to-correct-something)).",
+      "from": "3449f058"
+    },
+    "TS-RES-002": {
+      "title": "Les résultats ne sont pas définitifs",
+      "meaning": "Cela demande des résultats définitifs, et ils sont encore provisoires.",
+      "fix": "Marquez d'abord les résultats définitifs dans **Résultats**.",
+      "from": "5d413fcc"
+    },
+    "TS-RES-003": {
+      "title": "Pas encore de résultats",
+      "meaning": "Il n'y a pas de résultats à marquer définitifs, car aucun carton n'est rendu.",
+      "fix": "Saisissez d'abord les cartons.",
+      "from": "4502ea5e"
+    },
+    "TS-RES-004": {
+      "title": "Indiquez pourquoi",
+      "meaning": "Rouvrir des résultats définitifs demande une raison, pour que l'historique montre pourquoi ils ont changé.",
+      "fix": "Saisissez la raison, puis choisissez de nouveau **Rouvrir les résultats**.",
+      "from": "15fd735d"
+    },
+    "TS-RES-005": {
+      "title": "Les résultats ont changé",
+      "meaning": "Quelque chose a modifié les résultats pendant l'opération, par exemple sur un autre écran.",
+      "fix": "Regardez de nouveau les résultats, puis réessayez.",
+      "from": "a2507b2e"
+    },
+    "TS-RES-006": {
+      "title": "Cette révision n'existe pas",
+      "meaning": "Cette version des résultats définitifs n'existe pas.",
+      "fix": "Choisissez une révision dans la liste de **Résultats**.",
+      "from": "44663a53"
+    },
+    "TS-RES-007": {
+      "title": "Cette pénalité n'est pas en vigueur",
+      "meaning": "La pénalité avait déjà été retirée.",
+      "fix": "Rien à faire. La liste des pénalités montre celles qui sont en vigueur.",
+      "from": "eccecf05"
+    },
+    "TS-RES-008": {
+      "title": "Indiquez la raison de la pénalité",
+      "meaning": "Une pénalité avec la raison « Autre » demande une remarque, pour que les résultats disent à quoi elle correspond.",
+      "fix": "Saisissez une courte remarque, puis ajoutez de nouveau la pénalité.",
+      "from": "3db28220"
+    },
+    "TS-RES-009": {
+      "title": "Cette remarque est trop longue",
+      "meaning": "Une remarque dans les résultats peut contenir jusqu'à 500 caractères.",
+      "fix": "Raccourcissez la remarque, puis enregistrez-la de nouveau.",
+      "from": "f44554f6"
+    },
+    "TS-LBL-001": {
+      "title": "Aucune étiquette à imprimer",
+      "meaning": "Avec les réglages choisis, il n'y a aucun pilote pour qui imprimer des étiquettes.",
+      "fix": "Vérifiez que les pilotes sont saisis et que les catégories ou numéros choisis les incluent.",
+      "from": "9617eb33"
+    },
+    "TS-SER-001": {
+      "title": "Le championnat a besoin d'un nom",
+      "meaning": "Un championnat est enregistré sous son nom : il lui en faut un.",
+      "fix": "Saisissez un nom, par exemple « Championnat d'hiver 2027 », puis enregistrez de nouveau.",
+      "from": "af1f5032"
+    },
+    "TS-SER-002": {
+      "title": "Ce championnat n'est plus sur cet ordinateur",
+      "meaning": "Le fichier du championnat a été supprimé ou déplacé pendant que l'écran était ouvert.",
+      "fix": "Revenez à **Points du championnat** et choisissez-le de nouveau, ou recréez-le.",
+      "from": "e09bdade"
+    },
+    "TS-SER-003": {
+      "title": "Ces deux catégories ne peuvent pas compter comme une seule",
+      "meaning": "Une manche a fait courir les deux catégories côte à côte : chacune a ses propres places et son propre vainqueur. Comptées comme une seule catégorie, cette manche aurait deux vainqueurs.",
+      "fix": "Laissez les deux catégories séparées dans le championnat. Si le nom de catégorie d'une manche était simplement faux, le club peut le corriger dans cette manche et l'envoyer de nouveau.",
+      "from": "ea8f2ea2"
+    }
+  }
+}

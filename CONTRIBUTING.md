@@ -88,6 +88,7 @@ language and knows trials**. You don't need to write code.
 | Screens, results PDF and CSV, big screen, labels and errors | `apps/desktop/src/locales/en.json` | `apps/desktop/src/locales/<lang>.json`        |
 | Trials words to keep the same everywhere                    | (none)                             | `apps/desktop/src/locales/<lang>.glossary.md` |
 | The user guide (Help, **F1**)                               | `docs/guide/<page>.md`             | `docs/guide/<lang>/<page>.md`                 |
+| The guide's error-code page                                 | `packages/core/src/errors.ts`      | `docs/guide/<lang>/errors.json`               |
 
 **Start with the glossary.** Its words (section, lap, clean, dab, observer, minder…) appear on
 almost every screen. Agree them first, then check the rest against them. A glossary marked
@@ -113,11 +114,23 @@ say so in your pull request, and change the status line.
 - Link to another translated page as `page.md`, and to a page not translated yet as
   `../page.md`. Add "(in English)" in your language after such a link.
 - Pictures stay in `docs/guide/images/`: write `../images/picture.png`.
+- When the page matches the English, stamp it: `npm run stamp:translation -- es results.md`. This
+  writes `<!-- translated-from: … -->` on its first line, a fingerprint of the English page as it
+  is now. When someone later changes the English page, `check:translations` lists your page as
+  behind English, with the command that shows what changed. Bring it up to date, then stamp it
+  again.
+- Don't translate `errors.md`: it is made from the error catalogue. Translate
+  `docs/guide/<lang>/errors.json` (the page title, intro, area names and each code's title,
+  meaning and what to do), then run `npm run gen:errors`. Stamp the codes you translated with
+  `npm run stamp:translation -- es errors.json TS-CARD-001 TS-CARD-002` (or no codes, for all of
+  them): each keeps a `from` fingerprint of its English wording, and `check:translations` lists
+  codes missing or behind English. A code left out shows in English.
 
 **Check your work.**
 
 ```sh
 npm run check:translations       # keys, placeholders and tags match English; lists what's left
+node scripts/gen-errors.mjs --check   # every language's error-code page is up to date
 npx vitest run apps/desktop/src/renderer/src/help   # the guide's links and headings
 npm run screenshots -- --lang es # the main screens in your language, in docs/media/es/
 ```

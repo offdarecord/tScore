@@ -1,8 +1,10 @@
+<!-- translated-from: bd687c51 -->
+
 # Dépannage <a id="troubleshooting"></a>
 
 Quand tScore signale un problème, le message se termine par un code comme **TS-DB-003**.
 Choisissez **Que faire** sur le message, ou cherchez le code dans
-[Codes d'erreur](../errors.md) (en anglais).
+[Codes d'erreur](errors.md).
 
 ## Problèmes courants <a id="common-problems"></a>
 
@@ -29,7 +31,7 @@ saisie, un score chacune. Si les zones ou les tours de la catégorie sont faux, 
 - Vérifiez les pénalités dans **Saisie manuelle** pour les pilotes concernés.
 - Vérifiez la catégorie et le statut de compétition de chaque pilote dans **Pilotes**.
 - Si les résultats sont définitifs, rien ne change tant que vous ne les rouvrez pas (voir
-  [Résultats](../results.md#reopen-to-correct-something), en anglais).
+  [Résultats](results.md#reopen-to-correct-something)).
 
 ### "En retard" ou les temps de tour semblent faux <a id="overdue-or-lap-times-look-wrong"></a>
 
@@ -40,13 +42,12 @@ l'heure de l'ordinateur, et l'heure de départ dans **Réglages de l'épreuve**.
 
 Utilisez l'export tel que le système d'engagement le fournit : ne l'ouvrez pas et ne
 l'enregistrez pas d'abord dans Excel. Si Excel a le fichier ouvert, fermez Excel. Le message
-indique le problème ; voir [Codes d'erreur](../errors.md#importing-entries) (en anglais).
+indique le problème ; voir [Codes d'erreur](errors.md#importing-entries).
 
 ### Les étiquettes s'impriment au mauvais endroit <a id="labels-print-in-the-wrong-place"></a>
 
 Imprimez à **100 % (taille réelle)** dans Word, jamais "ajuster à la page". Puis réglez une fois
-l'alignement de l'imprimante (voir [Étiquettes de carton](../before-the-event.md#card-labels), en
-anglais).
+l'alignement de l'imprimante (voir [Étiquettes de carton](before-the-event.md#card-labels)).
 
 ### La clé USB n'est pas disponible <a id="the-usb-stick-isnt-available"></a>
 
@@ -56,7 +57,7 @@ sur la clé.
 ### L'épreuve ne s'ouvre pas <a id="the-event-wont-open"></a>
 
 Si tScore dit que le fichier de l'épreuve est abîmé ou n'est pas une épreuve, utilisez
-**Restaurer une sauvegarde…** (voir [Sauvegardes et restauration](../backups.md), en anglais).
+**Restaurer une sauvegarde…** (voir [Sauvegardes et restauration](backups.md)).
 Vos sauvegardes sont dans le dossier `backups` de l'épreuve et sur la clé USB.
 
 ### tScore ne répond plus <a id="tscore-stops-responding"></a>

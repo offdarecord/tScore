@@ -1,0 +1,424 @@
+<!-- translated-from: c9c69706 -->
+
+# Am Veranstaltungstag <a id="event-day"></a>
+
+Führen Sie bei der Ankunft die [Vorab-Prüfung](before-the-event.md#pre-event-check) durch. Geben
+Sie dann jede Karte ein, sobald die Fahrer sie abgeben. Dafür sind die Seiten unter **Am
+Veranstaltungstag** da.
+
+## Scanplatz <a id="scan-desk"></a>
+
+Lesen Sie Karten mit einer USB-Dokumentenkamera, die nach unten auf eine matte schwarze Unterlage
+zeigt. tScore liest ein Loch als die durchscheinende Unterlage; die Fläche um jede Karte muss also
+die dunkle Unterlage sein: Auf einer hellen, farbigen oder gemusterten Fläche sagt der Scanplatz
+**Legen Sie die Karte auf die schwarze Unterlage**. Liegt nur ein Teil des Bildes neben der
+Unterlage (ein 4:3-Bild kann unter einer kleinen Unterlage den Tisch zeigen), sagt er stattdessen,
+welche Seite, zum Beispiel **Im Bild liegt unten nicht auf der Unterlage**, und nur, solange keine
+Karte gelesen wird: Nehmen Sie eine größere Unterlage, oder verschieben Sie die Kamera, bis die
+Unterlage das Bild füllt.
+
+Beleuchten Sie die Unterlage gleichmäßig: die eigene Lampe der Kamera oder eine niedrige Lampe auf
+einer Seite, nicht ein einzelnes Licht direkt darüber, das den Schatten des Kamerakopfes auf die
+Karten wirft. Wird eine Karte mit einem Schatten auf ihrem Papier gelesen, sagt der Scanplatz **Auf
+der Karte liegt ein Schatten** bei der Lesung (und unter **Zuletzt gespeicherte Karte**). Löcher im
+Schatten werden unter Umständen weniger sicher gelesen; gleichen Sie das Licht also vor der
+nächsten Karte aus.
+
+Wenn sich das Licht im Lauf des Tages ändert, hält der Scanplatz die Kamera passend: Mit **Kamera
+an das Licht anpassen** an (im Bereich Kamera, standardmäßig an) verstellt er die Helligkeit der
+Kamera zwischen den Karten ein wenig, wenn Karten immer wieder zu hell oder zu dunkel herauskommen,
+und sagt das unter der Kamera. Kann die Kamera nicht weiter, bittet er Sie, die Helligkeitstaste an
+der Kamera selbst zu drücken. Siehe
+[Kameras, Unterlage und Licht](cameras.md#when-the-light-changes-during-the-day).
+
+1. Wählen Sie unter **Scanplatz** die Kamera unter **Kamera**, unterhalb des Kamerabildes und der
+   Lesung. tScore merkt sie sich auf diesem Laptop.
+2. Legen Sie eine Karte hochkant und ungefähr mittig auf die Unterlage. Halten Sie einen Moment
+   still. Halten Sie andere Karten aus dem Bild der Kamera: Mit zwei Karten oder zwei Etiketten im
+   Bild sagt tScore **Eine Karte nach der anderen** und liest keine, damit nie eine Karte unter dem
+   Etikett einer anderen gespeichert wird.
+3. tScore liest die Karte. Eine Karte mit gedrucktem Etikett wird über den QR-Code des Etiketts dem
+   Fahrer zugeordnet. Bei einer Karte ohne Etikett suchen Sie zuerst den Fahrer: Tippen Sie seine
+   Nummer oder einen Teil seines Namens ein, wie auf der Seite Fahrer, und wählen Sie ihn aus der
+   Liste. Die Runde ist die nächste noch nicht abgegebene. **Wenn der QR-Code nicht lesbar ist**
+   (Spiegelung, Knick, Fleck), liest tScore die große aufgedruckte Nummer daneben und fragt: **Ist
+   das die Karte von 26 · Alex Marsh?** Eine solche Karte speichert es nie selbst, wie eindeutig
+   ihre Löcher auch sind. Drücken Sie **Eingabe**, um sie für diesen Fahrer zu speichern, oder
+   suchen Sie im Feld darunter den richtigen Fahrer, und die Karte wird für ihn neu gelesen. Es
+   schlägt nur eine Nummer vor, die einem Fahrer dieser Veranstaltung gehört, und nur, wenn jede
+   Ziffer eindeutig ist: Sonst sagt es **Kein Etikett**, und Sie suchen den Fahrer wie bei einer
+   Karte ohne Etikett. Die Ziffern werden mit der Arial dieses Laptops verglichen, der Schrift, in
+   der die Etiketten gedruckt werden.
+4. **Eine eindeutige Karte zeigt, was tScore gelesen hat**: Vergleichen Sie mit der Karte und
+   drücken Sie **Diese Lesung speichern** (Eingabe), oder **Esc**, um sie erneut zu lesen. Sie
+   wird mit einem hohen Piepton gespeichert, und das graue Feld unter Kamerabild und Lesung sagt
+   **Zuletzt gespeicherte Karte: 31 · Alex Marsh · Runde 1** (mit dem Tag, bei einer
+   mehrtägigen Veranstaltung) und darunter ihre Wertungen. Mit eingeschaltetem
+   [automatischem Speichern](#automatic-saving) speichert sich eine eindeutige Karte nach einem
+   kurzen Countdown selbst.
+   **Eine Karte, die einen Blick braucht** (ein fehlendes Loch, zwei Löcher in einer Zeile oder
+   ein eingerissenes), bekommt einen tiefen Piepton. Drücken Sie **Eingabe**, um sie mit ihrem
+   Foto nach Zu prüfen zu schicken, oder **Esc**, um sie erneut zu lesen (zum Beispiel nachdem Sie
+   sie gerade gelegt haben).
+   **Eine Karte mit einem außermittig gelochten Loch** (über den Rand seines Kreises oder halb
+   eingerissen) kann die wahrscheinliche Wertung dieser Sektion **in Blau, mit gestricheltem
+   Rahmen** zeigen und sagen **Prüfen Sie Sektion 2 an der Karte: die Wertung ist wahrscheinlich,
+   nicht eindeutig**. Die gezeichnete Karte zeigt dieselbe Sektion in Blau. Sehen Sie sich die
+   Karte an: Stimmt die Wertung, drücken Sie **Eingabe**, um sie zu speichern; wenn nicht, drücken
+   Sie **Esc**, um sie erneut zu lesen, oder speichern Sie sie und ändern Sie sie unter Manuelle
+   Eingabe. tScore bietet eine wahrscheinliche Wertung nur an, wenn ein Feld deutlich hervortritt
+   und der Rest der Zeile leer ist; zwei Markierungen oder ein Loch zwischen zwei Feldern brauchen
+   weiter einen Blick. Eine Karte mit einer wahrscheinlichen Sektion speichert sich nie selbst,
+   und das graue Feld sagt nach dem Speichern **S2 wahrscheinlich, bestätigt**. **Statistik
+   zeigen** zählt wahrscheinliche Lesungen, und wie viele davon eine Person später geändert hat.
+   **Eine über den Kartenrand gelochte 0 oder 5** (ein Halbmond, der für 0 aus dem linken Rand
+   oder für 5 aus dem rechten Rand gebissen ist) wird genauso angeboten, als wahrscheinliche
+   Wertung, und die Lesung sagt außerdem **Aus einem Halbmond am Kartenrand gelesen: Sektion 2**.
+   Sie wird nur angeboten, wenn sie die einzige Markierung der Zeile ist. Ein eingerissener,
+   zerkauter oder geknickter Rand wird nie als Wertung gelesen: Seine Zeilen gehen als
+   **Kartenrand beschädigt** nach Zu prüfen.
+   **Eine Karte, deren einzige ungelesene Sektionen gar kein Loch haben** (meist eine
+   ausgelassene Sektion), bietet außerdem **Sektionen 6 und 7 als ausgelassen werten: 5** an, in
+   Gelb, oder drücken Sie **5**. Die leeren Sektionen zeigen **5?** in Gelb, bis Sie wählen.
+   tScore wertet nie selbst etwas als ausgelassen: Die Wahl speichert die Karte mit 5 in diesen
+   Sektionen, das Prüfprotokoll vermerkt jede als am Scanplatz ausgelassen, und das graue Feld
+   sagt **S6, S7 ausgelassen (5)** mit gelbem Rand bis zur nächsten Karte. Ist eine Sektion
+   unsicher (eine schwache Markierung, zwei Löcher), werden nur Eingabe und Esc angeboten.
+   **Rückgängig (Strg+Z)** im grauen Feld nimmt die letzte Aktion des Scanplatzes zurück und sagt
+   genau, was es rückgängig macht, zum Beispiel **Rückgängig: Fahrer 12, Runde 1 gespeichert
+   14:32**. Eine gespeicherte Karte wird herausgenommen, als wäre sie nie gescannt worden: Scannen
+   Sie sie erneut oder geben Sie sie von Hand ein. Eine nach Zu prüfen geschickte Karte kommt
+   wieder heraus, und eine mit als ausgelassen gewerteten Sektionen verliert ihre 5en; beide
+   kommen als Lesung zurück, um neu zu wählen. Drücken Sie es erneut, um durch die letzten 10
+   Aktionen des Scanplatzes (der letzten 10 Minuten) zurückzugehen. Nichts wird gelöscht: Der
+   Verlauf der Karte und das Prüfprotokoll behalten sowohl das Speichern als auch das Rückgängig.
+   Rückgängig hält bei einer Karte an, die seitdem auf einer anderen Seite geändert wurde
+   (Manuelle Eingabe, Zu prüfen, eine Korrektur): Ändern Sie diese unter Manuelle Eingabe.
+5. Nehmen Sie die Karte weg und legen Sie die nächste auf.
+
+Eine Lesung, die auf **Eingabe** wartet, lässt sich als **Zeile** von Wertungsfeldern zeigen, als
+**Karte**, gezeichnet wie gedruckt (nur die Sektionen, die der Fahrer fährt, jede Wertung dort, wo
+ihr Loch sein sollte, unsichere Zeilen in Rot), oder als **Beides**: Halten Sie die echte Karte
+neben die Zeichnung, um die Löcher auf einen Blick zu prüfen. Der Umschalter steht in der Zeile
+mit den Schaltflächen der Lesung, und dieser Laptop merkt sich die Wahl. Ein breiter Bildschirm
+beginnt mit beidem, ein schmaler mit der Zeile.
+
+Kommen die Karten im Bild immer wieder klein heraus, schlägt der Scanplatz vor, sie größer zu
+machen. Eine hohe Karte in einem breiten Bild nutzt nur einen schmalen Streifen davon: Wählen Sie
+unter **Kamera** **Drehen**, **90° rechts** (oder **90° links**), damit die Karte an der langen
+Seite des Bildes entlangläuft, oder senken Sie die Kamera oder zoomen Sie hinein. tScore merkt sich
+die Drehung jeder Kamera auf diesem Laptop und nutzt sie auch in Karte anlernen. tScore liest eine
+kleine Karte aus dem vollen Kamerabild erneut, aber eine Karte, die mehr vom Bild füllt, liest
+ihre Löcher sicherer.
+
+Unter **Kamera** zeigt tScore die Bildgröße, die die Kamera sendet (zum Beispiel
+**3264 × 2448 · um 90° gedreht**). Nutzen Sie das Drehen von tScore statt der Dreheinstellung der
+Kamera oder des Computers: Die **Videodrehung** von Windows (Einstellungen, Bluetooth und Geräte,
+Kameras) schneidet oben und unten vom Bild ab, und tScore warnt, wenn es das Bild gedreht sieht.
+
+Sendet die Kamera ein Bild anderer Form, etwa ein breites **2560 × 1440** von einer Kamera, deren
+volles Bild 4:3 ist, können die Enden der Karte abgeschnitten sein. Das heißt meist, dass eine
+andere App die Kamera in ihrem eigenen Format geöffnet hat (etwa die Kameraseite in den
+Windows-Einstellungen, Teams oder die Kamera-App). tScore fragt die Kamera einmal von selbst neu
+an; ist die Form dann noch falsch, sagt es das, mit **Erneut versuchen**: Schließen Sie die andere
+App und drücken Sie dann darauf.
+
+tScore fragt die Kamera nach ihrem größten Bild. Öffnet sich eine Kamera in dieser Größe, sendet
+aber kein Bild (ein schwarzes Bild und eine winzige Größe wie **2 × 2**), probiert tScore
+nacheinander kleinere Größen: 2592 × 1944, dann 1920 × 1080, dann was die Kamera von selbst
+liefert. Die unter **Kamera** gezeigte Größe ist die, die funktioniert hat. Liefert keine ein
+Bild, sagt tScore **Diese Kamera ist offen, sendet aber kein Bild**: Schließen Sie andere Apps,
+die die Kamera nutzen (etwa die Windows-Kamera-App oder einen Videoanruf), oder stecken Sie sie an
+einen anderen USB-Anschluss, und wählen Sie dann die Kamera erneut.
+
+Eine Korrektur, gelocht als jeder Wert außer dem richtigen, wird als dieser Wert gelesen. tScore
+rät nie: Alles Unsichere geht an eine Person. Ein unbekannter Fahrer oder eine Runde, die die
+Klasse nicht fährt, wird mit Begründung abgelehnt; nutzen Sie dafür **Manuelle Eingabe**.
+
+Eine schon gespeicherte Karte, die erneut gescannt wird, zeigt ein gelbes Feld mit Warnzeichen:
+**Schon gespeichert: Fahrer 32, Runde 1**, und einen anderen Doppelpiepton. Nichts wird
+gespeichert. Stimmt die Lesung mit dem Gespeicherten überein, sagt er das: Nehmen Sie die Karte
+weg. Wenn nicht, werden die gespeicherten Wertungen und diese Lesung übereinander gezeigt, mit den
+abweichenden Sektionen markiert. Um diese Lesung zu behalten, wählen Sie **Gespeicherte Wertungen
+durch diese Lesung ersetzen …** und bestätigen: Sie wird als Änderung gespeichert, und die alten
+Wertungen bleiben im Verlauf der Karte, genauso wie bei einer Änderung unter Manuelle Eingabe.
+**Eingabe** ersetzt nie eine gespeicherte Karte. **Erneut lesen (Esc)** liest sie erneut, und **In
+der Manuellen Eingabe öffnen** öffnet die Karte dort.
+
+Liegt eine Karte auf der Unterlage und tScore kann sie nicht lesen, sagt der Scanplatz **Eine
+Karte liegt da, lässt sich aber nicht lesen** (er sagt **Legen Sie eine Karte auf die Unterlage**
+nur, wenn die Unterlage leer ist): Halten Sie die Karte still, flach und gerade zur Kamera. tScore
+hält etwas nur dann für eine Karte, wenn es kartenförmig ist (eine helle, lange, schmale Form,
+ganz im Bild) und einen Moment still gelegen hat; die leere Unterlage (mit einem Schatten darauf
+oder dem Muster einer Gitterunterlage), eine Karte, die hineingeschoben oder abgehoben wird, und
+eine Hand über der Karte zählen also nie. Solange eine Hand über der Karte ist, sagt der Scanplatz
+**Nehmen Sie die Hand weg**. Nach ein paar Sekunden mit einer still liegenden Karte wird das Foto
+im Veranstaltungsordner unter `cards/unread` aufbewahrt, mit einer Notiz zum Grund (die letzten 200) und dazu, was die Kamera zeigte (wie dunkel Unterlage und Spalte gegenüber dem Papier waren,
+die Größe der Karte und wie scharf das Bild war), damit das Problem später untersucht werden kann.
+Auch die Karte geht nicht verloren: Ist ihr Etikett lesbar, geht sie als **Nicht lesbar: von Hand
+eingeben** mit ihrem Foto nach Zu prüfen, und Fortschritt zeigt sie als abgegeben, aber nicht
+gewertet. Ist auch das Etikett nicht lesbar, bietet der Scanplatz **Startnummer eintippen** an,
+dann **Zu „Zu prüfen“ schicken**. Eine so geschickte Karte, die danach erneut gescannt und gelesen
+wird, ersetzt den Eintrag. So nach Zu prüfen geschickte Karten sind das, was **Gar nicht gelesene
+Karten** in der Statistik des Scanplatzes zählt.
+
+Der Scanplatz bleibt ruhig, während eine Karte hingelegt wird: Eine Meldung ändert sich erst, wenn
+sie etwa eine Sekunde lang gilt, und solange eine Hand oder eine gleitende Karte im Bild ist, sagt
+er nur **Warten, bis die Karte ruhig liegt**. Der Rahmen um das Bild zeigt dasselbe quer über den
+Tisch: grau bei der Suche nach einer Karte, gelb, während sich die Karte beruhigt, grün, sobald sie
+gelesen ist. Solange eine Lesung auf **Eingabe** oder **Esc** wartet, wird nichts anderes gesagt,
+bis sie erledigt ist.
+
+### Automatisches Speichern <a id="automatic-saving"></a>
+
+Standardmäßig bestätigt eine Person jede Karte, wie oben: Nichts wird gespeichert, bis Sie **Diese
+Lesung speichern** (Eingabe) drücken. **Automatisches Speichern**, unter dem Kamerabild am
+Scanplatz, ändert das für diese Veranstaltung:
+
+- **Eindeutige Karten automatisch speichern**: bei jeder neuen Veranstaltung aus.
+- **Nach einer Wartezeit von (Sekunden)**: anfangs 3, beliebig von 0 bis 10. Während der
+  Countdown läuft, sagt die Lesung **Speichern in 3 … (Eingabe speichert sofort, Esc hält an)**
+  über einem Balken. **Eingabe** speichert sofort, **Esc** hält an, sodass die Karte auf Sie
+  wartet wie bei ausgeschaltetem Speichern, und die Karte von der Unterlage zu nehmen hält ebenfalls
+  an, ohne etwas zu speichern.
+
+Die Einstellung wird mit der Veranstaltung gespeichert, und jede Änderung steht in ihrem
+Prüfprotokoll. Eine Karte mit einer unsicheren Sektion geht immer nach Zu prüfen, egal wie die
+Einstellung ist.
+
+Nur ein vertrauenswürdiger Kartentyp kann sich selbst speichern: VIC 16 sections, TAS 15 sections
+(an 123 echten Karten ohne falsche Wertung getestet) oder ein Kartentyp, dem Sie
+[auf diesem Laptop vertraut haben](card-types.md#trusting-a-card-type). Bei jedem anderen sagt der
+Scanplatz unter dem Schalter, warum: zum Beispiel, dass er auf diesem Laptop hinzugefügt wurde und
+tScore anbietet, ihm nach 20 hintereinander ohne Änderung bestätigten Karten zu vertrauen. Seine
+Karten warten immer auf Eingabe. Gibt es in der Veranstaltung nur solche Typen, ist der Schalter
+aus und lässt sich nicht einschalten.
+[Was passiert, wenn eine Karte gelesen wird](card-types.md#what-happens-when-a-card-is-read) zeigt
+das in einer Tabelle.
+
+tScore vergleicht jedes Feld damit, wie die Karte leer aussieht; die gedruckte Zahl wird also nie
+für eine Markierung gehalten. So kann es Karten lesen, die mit einem durch die Zahl gestochenen
+Stift oder mit Tinte darüber markiert sind, ebenso wie gelochte. Mit Stift oder Tinte markierte
+Karten bleiben unterstützt gelesen, bis sie an echten Karten getestet sind.
+
+### Veranstaltungen mit mehr als einem Kartentyp <a id="events-with-more-than-one-card-type"></a>
+
+Eine Veranstaltung kann mehr als einen Kartentyp annehmen, zum Beispiel wenn ein Verein zwei
+Kartenvorräte hat, einen mit 15 Zeilen und einen mit 16 (siehe
+[Einrichtung](before-the-event.md#event-setup)). Legen Sie irgendeine davon auf die Unterlage:
+tScore liest jede Karte als den Typ, zu dem sie passt (ihre Zeilen, wo ihre Wertungsfelder liegen,
+und ihre Größe), und zeigt **Gelesen als** mit dem Namen des Kartentyps, auf der Karte und unter
+**Zuletzt gespeicherte Karte**. Passt eine Karte gleich gut zu zwei Typen, wird der
+Standard-Kartentyp der Veranstaltung genommen. Passt sie zu keinem, wird sie nicht gelesen: Tippen
+Sie sie unter **Manuelle Eingabe** ein.
+
+Jede Karte speichert sich weiterhin nur dann selbst, wenn ihrem eigenen Typ vertraut wird. Eine
+Karte eines angelernten oder importierten Typs wird immer von einer Person bestätigt, auch bei
+einer Veranstaltung, die auch die regionale Karte annimmt.
+
+Ein Kartentyp, den Sie angelernt oder importiert haben, wird gegen die mit ihm aufbewahrte leere
+Karte gelesen, genauso wie im Assistenten Karte anlernen.
+
+### Ein Kartentyp, der nicht auf diesem Laptop ist <a id="a-card-type-that-isnt-on-this-laptop"></a>
+
+Eine auf einem Laptop eingerichtete Veranstaltung kann einen Kartentyp annehmen, der dort angelernt
+oder importiert wurde. Wird die Veranstaltung auf einem Laptop geöffnet, der ihn nicht hat, sagen
+Einrichtung, Vorab-Prüfung, Scanplatz, Manuelle Eingabe und Zu prüfen das alle und nennen den
+Kartentyp. Bis er importiert ist, lassen sich seine Karten nicht mit der Kamera lesen: Tippen Sie
+sie unter **Manuelle Eingabe** ein (**Zur Manuellen Eingabe**), die wie gewohnt funktioniert. Zur
+Abhilfe besorgen Sie die `.tscore-card`-Datei des Kartentyps von der Person, die die Veranstaltung
+eingerichtet hat (sie kann eine mit **Teilen …** unter **Kartentypen** speichern), und wählen dann
+**Kartentyp importieren …** auf dem Hinweis.
+
+Zum Üben nutzen Sie das [Probe-Trial-Paket](test-trial.md): Drucken Sie seine Übungskarten aus und
+scannen Sie sie unter der echten Kamera.
+
+Oben rechts am Scanplatz schaltet **Ton** den Piepton des Scanplatzes ein oder aus (der Bildschirm
+sagt weiterhin, was passiert ist), und **Statistik zeigen** zeigt, wie es am Scanplatz bei dieser
+Veranstaltung läuft: gescannte Karten, wie viele ohne Hilfe gelesen wurden, der Anteil vom
+Scanplatz und von der Manuellen Eingabe, warum Sektionen zur Prüfung gingen, wie viele Lesungen
+eine Person geändert hat, wie viele Karten einen Schatten hatten und wie der Fahrer jeder Karte
+gefunden wurde: über den QR-Code des Etiketts, über die aufgedruckte Nummer auf dem Etikett (am
+Scanplatz bestätigt) oder eingetippt. Beides merkt sich dieser Laptop.
+
+Jede gescannte Karte behält, wie ihr Fahrer gefunden wurde, damit Sie es später prüfen können: Zu
+prüfen und die Kartenliste unter Manuelle Eingabe sagen **Fahrer aus dem QR-Code**, **Fahrer aus
+der aufgedruckten Nummer (bestätigt)** oder **Fahrer eingetippt**. Karten, die vor tScore 0.9.4
+gescannt wurden, sagen es nicht.
+
+Der obere Teil des Scanplatzes beschränkt sich auf das, was Sie bei jeder Karte nutzen: das
+Kamerabild und daneben das Fahrerfeld, die Lesung und ihre Schaltflächen. **Zuletzt gespeicherte
+Karte**, mit **Rückgängig** und der Zahl unter Zu prüfen, steht unter beidem, über die volle
+Breite; auf einem kleinen Laptopbildschirm müssen Sie dafür vielleicht ein wenig scrollen. Die
+Einstellungen der Kamera (die Kamera, **Drehen**, die Bildgröße und das Ergebnis von Kamera
+einrichten) stehen im Bereich **Kamera** weiter unten. Braucht die Kamera etwas, sagt das eine
+kurze Zeile über dem Kamerabild, mit einer Schaltfläche **Kameraeinstellungen**: keine Kamera
+gefunden, die Kamera des Scanplatzes abgesteckt (tScore nimmt sie wieder auf, wenn sie wieder
+angesteckt wird), noch keine Kamera gewählt, oder eine, die kein Bild sendet. Eine noch nicht
+geprüfte Kamera zeigt dort auch das Angebot, sie zu prüfen.
+
+tScore merkt sich die Kamera des Scanplatzes über ihren Namen und ihre USB-Kennung sowie über die
+Kennung, die Windows ihr gibt; eine Kamera, die nach einem kurzen Abstecken mit einer neuen Kennung
+zurückkommt (billige Kameras können das, nachdem sich ihre Einstellungen geändert haben), wird also
+ohne Rückfrage wieder aufgenommen. Die Zeile nennt die Kamera, wenn sie nicht angesteckt ist, und
+sind zwei Kameras desselben Modells angesteckt, fragt sie, welche. **Kameraeinstellungen** bringt
+Sie zum Bereich Kamera, umrandet ihn kurz rot und setzt Sie in die Kameraliste. Kamera einrichten
+bemerkt auch eine Kamera, die angesteckt oder abgesteckt wird, während es offen ist.
+
+### Eine Karte, die die Kamera nicht findet <a id="a-card-the-camera-cant-find"></a>
+
+Kann die Kamera eine Karte nicht finden oder lesen, sagt der Scanplatz das, mit **Karte wird nicht
+gefunden? In die Mitte der Unterlage schieben, oder eintippen.** und einer Schaltfläche **Manuelle
+Eingabe** daneben. Ist die Startnummer des Fahrers im Fahrerfeld eingetippt, öffnet sich Manuelle
+Eingabe bereit für die nächste Runde dieses Fahrers. Die Zeile erscheint und verschwindet mit der
+Meldung darüber und behält ihren Platz, solange sie verborgen ist; darunter verschiebt sich also
+nichts. Bei leerer Unterlage sagt der Scanplatz **Legen Sie eine Karte auf die Unterlage**, auch
+bei einer hellen Unterlage mit einem Schatten oder einem dunklen Streifen am Bildrand.
+
+Manche Kartentypen haben kein Merkmal, das tScore selbst finden kann. Der Scanplatz kann sie nicht
+lesen; tippen Sie sie unter Manuelle Eingabe ein.
+
+## Zu prüfen <a id="review-queue"></a>
+
+Gescannte Karten mit einer Wertung, die der Leser nicht entscheiden konnte, warten hier mit ihrem
+Foto. Solange welche warten, steht eine rote Zahl an **Zu prüfen** im Seitenmenü und neben der
+letzten Meldung des Scanplatzes, sodass Sie sehen, wie sie sich ansammeln, ohne den Scanplatz zu
+verlassen. Prüfen Sie bei jeder das Foto (oder die Karte selbst), wählen Sie die Wertung jeder
+aufgeführten Sektion und wählen Sie **Wertungen speichern**. Angeboten werden nur die Wertungen,
+die der Typ der Karte haben kann; bei einer Veranstaltung mit mehr als einem Kartentyp sagt jede
+Karte, als welcher Typ sie gelesen wurde. Die Ergebnisse bleiben vorläufig, bis die Liste leer
+ist. Das Foto zeigt die Karte selbst, gerade gerückt, mit den zu entscheidenden Sektionen gelb
+umkreist und nummeriert. Klicken Sie darauf, um es groß zu sehen; **Ganzes Foto zeigen** zeigt
+dort das ganze Kamerabild. (Vor tScore 0.9.0 gescannte Karten zeigen das ganze Foto.) Eine Karte,
+die sich gar nicht lesen lässt, ist schneller eingetippt: **Zur Manuellen Eingabe** unten in der
+Liste bringt Sie dorthin. Eine Karte, deren zu entscheidende Sektionen alle kein Loch haben, bietet
+außerdem **Sektionen … als ausgelassen werten: 5** an, dieselbe Wahl wie am Scanplatz. Eine Karte,
+die der Scanplatz nicht lesen konnte, zeigt ihr Foto und **Von Hand eingeben**, was diese Karte
+unter Manuelle Eingabe öffnet; ihre Wertungen dort zu speichern nimmt sie aus der Liste.
+
+Eine schlecht gelesene Karte (verrutscht, gewellt, schlecht beleuchtet oder als falscher Kartentyp
+gelesen) ist oft am schnellsten neu gescannt: Wählen Sie **Verwerfen und neu scannen**, dann
+**Verwerfen**. Das Gelesene wird beiseitegelegt (im Verlauf der Karte aufbewahrt, und das
+Prüfprotokoll vermerkt das Verwerfen), die Karte verlässt die Liste, und ihr Foto bleibt erhalten.
+Scannen Sie sie dann am Scanplatz erneut, der sie als neue Karte nimmt. Nur Karten, die noch in der
+Liste sind, lassen sich verwerfen; eine erledigte Karte wird unter Manuelle Eingabe geändert.
+
+## Manuelle Eingabe <a id="manual-entry"></a>
+
+Tippen Sie eine Karte von Hand ein. Mit der Tastatur allein geht das schnell:
+
+1. Tippen Sie die **Startnummer** des Fahrers (oder einen Teil seines Namens) und drücken Sie
+   **Eingabe**. Name, Klasse und Runde erscheinen, mit der nächsten Runde, die er noch nicht
+   abgegeben hat.
+2. Prüfen Sie **Tag** und **Runde**. **Karte abgegeben um** ist die Uhrzeit des Laptops: Ändern Sie
+   sie nur für eine Karte, die früher abgegeben wurde.
+3. Tippen Sie die **Wertungen**, ab Sektion 1. Bei einstelligen Wertungen tippen Sie eine Ziffer
+   pro Sektion (`0010352000`); Leerzeichen werden ignoriert. Rundensumme und **Kartenvorschau**
+   füllen sich beim Tippen: Halten Sie die Vorschau gegen die Karte in Ihrer Hand, und die Löcher
+   sollten an denselben Stellen sitzen.
+4. Drücken Sie **Eingabe** (**Karte speichern**). tScore sagt „Fahrer 12 Runde 2 gespeichert:
+   Summe 7. Nächste Karte.“ und ist für die nächste bereit.
+
+**Esc** (**Leeren**) leert das Formular, ohne zu speichern.
+
+Bei einer Veranstaltung mit mehr als einem Kartentyp wählen Sie den **Kartentyp** in Ihrer Hand,
+bevor Sie die Wertungen tippen: Die Kartenvorschau zeigt seine Zeilen, und nur Wertungen, die
+seine Felder haben, werden angenommen. Eine gescannte Karte zu bearbeiten nutzt den Typ, als den
+sie gelesen wurde.
+
+Ist diese Runde schon da, sagt tScore das, und die **Kartenvorschau** zeigt diese Karte wie
+gespeichert (markiert mit **Nur ansehen**, mit dem Zeitpunkt des Scannens oder Eintippens;
+Sektionen, die noch auf eine Person warten, zeigen **?** in Gelb). Wählen Sie **Stattdessen diese
+Karte bearbeiten**, um sie zu ändern.
+
+### Eine Karte korrigieren <a id="correct-a-card"></a>
+
+Frühere Karten stehen neben dem Formular (alle Runden des Fahrers, sobald ein Fahrer gewählt ist).
+**Bearbeiten** lädt eine Karte ins Formular; ändern Sie die Wertungen und wählen Sie **Änderung
+speichern**. Die alten Wertungen, wer sie geändert hat und wann, bleiben im Prüfprotokoll. Sind die
+Ergebnisse schon endgültig, öffnen Sie sie zuerst wieder (siehe
+[Ergebnisse](results.md#reopen-to-correct-something)).
+
+### Strafen <a id="penalties"></a>
+
+Eine Überschreitung der 90-Sekunden-Sektionszeit ist einfach eine 5 auf der Karte. Für alles
+andere wählen Sie den Fahrer und dann **Strafe hinzufügen …**: die **Punkte**, den **Grund** (Zeit,
+Widerspruch, fremde Hilfe, Abkürzen der Strecke oder Sonstiges mit einer Notiz, wofür) und die
+Runde, wenn sie zu einer gehört. Strafen werden in den Ergebnissen zur Summe des Fahrers addiert.
+Entfernen Sie eine unter **Strafen dieses Fahrers**; Hinzufügen und Entfernen werden beide
+protokolliert.
+
+## Nachnennungen <a id="late-entries"></a>
+
+Fügen Sie einen Fahrer, der am Tag auftaucht, mit **Nachnennung …** unter **Fahrer** hinzu (siehe
+[Fahrer](before-the-event.md#riders)) und drucken Sie dann seine Etiketten: Wählen Sie unter
+**Kartenetiketten** **Nur noch nicht gedruckte Etiketten**.
+
+## DNF und DNS <a id="dnf-and-dns"></a>
+
+Wählen Sie unter **Fahrer** **Ändern** und stellen Sie **Fahrstatus** auf **Ausgefallen** (DNF)
+oder **Nicht gestartet** (DNS). Sie können einen Fahrer auch unter **Fortschritt** oder **Noch auf
+der Strecke** als DNF markieren, mit **Rückgängig** gleich danach. Jede Änderung wird
+protokolliert.
+
+DNF- und DNS-Fahrer fallen überall auf, wo Fahrer aufgelistet sind (Fahrer, Fortschritt und Noch
+auf der Strecke): Die Zeile ist eingefärbt, mit einem Balken am linken Rand und dem Status in einem
+Abzeichen. **Gelb** ist Ausgefallen; **Schiefergrau** ist Nicht gestartet. Über der Fahrerliste
+zählt Fahrer sie, z. B. „2 nicht gestartet, 1 ausgefallen.“
+
+## Eine Veranstaltung vorzeitig beenden <a id="calling-an-event-early"></a>
+
+Beendet der Fahrtleiter das Trial vorzeitig (schlechtes Wetter, ein Zwischenfall), senken Sie die
+Runden der betroffenen Klassen unter **Einrichtung** und speichern. Die Auswertung hat das letzte
+Wort: Die Ergebnisse nutzen nur die Runden, die die Einrichtung angibt.
+
+- Sind für die Runden, die Sie wegnehmen, schon Karten da, nennt tScore die Fahrer und fragt
+  zuerst. Diese Karten werden **behalten, aber nicht gezählt**, mit ihren Fotos, für Proteste und
+  den Fahrtleiter. Manuelle Eingabe führt sie als „Zählt nicht: Runde gestrichen“. Setzen Sie die
+  Runden zurück, und sie zählen wieder.
+- Sobald eine Klasse für diesen Tag eine Karte hat, fragt tScore auch, **warum sich die Runden
+  ändern**:
+  - **Die Veranstaltung wurde vorzeitig beendet**: Das Ergebnis-PDF sagt „(gekürzt von 4)“ in der
+    Überschrift der Klasse, mit einer Notiz darunter. Fügen Sie, wenn Sie möchten, einen Grund
+    hinzu (z. B. „Wetter“); er kommt in die Notiz.
+  - **Einen Einrichtungsfehler beheben**: Die Ergebnisse lesen sich, als wären die neuen Runden
+    immer eingestellt gewesen.
+- Eine für eine gestrichene Runde gescannte Karte wird nicht gespeichert: Der Scanplatz erfährt,
+  dass die Runde gestrichen wurde. Heben Sie die Papierkarte für den Fahrtleiter auf.
+- Einen ganzen Tag wegzunehmen funktioniert genauso: Die Karten dieses Tages werden behalten, aber
+  nicht gezählt.
+
+Sie können die Notiz ändern oder zwischen „vorzeitig beendet“ und „Einrichtungsfehler“ wechseln,
+unter [Ergebnisse](results.md#notes-on-the-results). Jede Änderung steht im Protokoll der
+Veranstaltung.
+
+## Fortschritt <a id="progress"></a>
+
+Welche Karten da sind, für jeden Fahrer und jede Runde, aktualisiert beim Speichern von Karten und
+alle 30 Sekunden.
+
+- Die Zahlen oben: **Abgegebene Karten**, **Überfällig**, **Noch auf der Strecke** und **DNF /
+  DNS**.
+- Zeigen Sie **Alle Fahrer**, nur **Fehlende Runden** oder nur **Überfällig**e Fahrer.
+- Jede Runde zeigt ihre Summe, sobald die Karte da ist. **Spät** heißt überfällig: Der Fahrer ist
+  um mehr als den in der Einrichtung festgelegten Spielraum später als die durchschnittliche Runde
+  seiner Klasse. Überfällige Fahrer stehen mit **Als DNF markieren …** in der Liste, aber tScore
+  markiert nie jemanden selbst als DNF: Die Auswertung entscheidet.
+
+## Noch auf der Strecke <a id="still-on-course"></a>
+
+Wer noch draußen ist, um die Veranstaltung sicher abzuschließen. Ein Fahrer ist vom Start an auf
+der Strecke, bis die Karte jeder Runde des Tages da ist oder er als DNF oder DNS markiert ist.
+Karten können in beliebiger Reihenfolge kommen: Ein Fahrer, dessen letzte Runde da ist, dem aber
+eine frühere Runde fehlt, bleibt auf der Strecke, und die fehlende Runde ist die, die auf
+Überfälligkeit beobachtet wird. Das wird nur aus den abgegebenen Karten und diesen Markierungen
+berechnet.
+
+- Fahrer, die noch auf der Strecke sind, stehen zuerst, mit ihrer letzten abgegebenen Karte und
+  wie lange das her ist.
+- Wenn **Alle sind erfasst**, wählen Sie **Veranstaltung abschließen: Ergebnisse prüfen und als
+  endgültig markieren**, um zu den [Ergebnissen](results.md) zu gehen.
+
+> [!IMPORTANT]
+> Vergewissern Sie sich vor dem Abschließen, dass jeder als auf der Strecke gezeigte Fahrer
+> wirklich zurück ist. Fragen Sie den Fahrtleiter nach jedem, über den Sie keine Klarheit haben.

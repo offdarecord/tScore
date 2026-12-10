@@ -1,7 +1,9 @@
+<!-- translated-from: bd687c51 -->
+
 # Solución de problemas <a id="troubleshooting"></a>
 
 Cuando tScore muestra un problema, el mensaje termina con un código como **TS-DB-003**. Elige
-**Qué hacer** en el mensaje, o busca el código en [Códigos de error](../errors.md) (en inglés).
+**Qué hacer** en el mensaje, o busca el código en [Códigos de error](errors.md).
 
 ## Problemas habituales <a id="common-problems"></a>
 
@@ -28,7 +30,7 @@ corrígelas en **Configuración**.
 - Revisa las penalizaciones en **Entrada manual** de los pilotos afectados.
 - Revisa la categoría y el estado de competición de cada piloto en **Pilotos**.
 - Si los resultados son definitivos, nada cambia hasta que los reabras (consulta
-  [Resultados](../results.md#reopen-to-correct-something), en inglés).
+  [Resultados](results.md#reopen-to-correct-something)).
 
 ### "Con retraso" o los tiempos de vuelta parecen incorrectos <a id="overdue-or-lap-times-look-wrong"></a>
 
@@ -39,13 +41,13 @@ del portátil, y la hora de inicio en **Configuración**.
 
 Usa la exportación tal como la da el sistema de inscripciones: no la abras ni la guardes antes
 en Excel. Si Excel tiene el archivo abierto, cierra Excel. El mensaje dice cuál es el problema;
-consulta [Códigos de error](../errors.md#importing-entries) (en inglés).
+consulta [Códigos de error](errors.md#importing-entries).
 
 ### Las etiquetas se imprimen descolocadas <a id="labels-print-in-the-wrong-place"></a>
 
 Imprime al **100 % (tamaño real)** en Word, nunca "ajustar a la página". Luego ajusta la
 alineación de la impresora una vez (consulta
-[Etiquetas de tarjeta](../before-the-event.md#card-labels), en inglés).
+[Etiquetas de tarjeta](before-the-event.md#card-labels)).
 
 ### La memoria USB no está disponible <a id="the-usb-stick-isnt-available"></a>
 
@@ -54,7 +56,7 @@ Vuelve a conectarla. La puntuación sigue igualmente; la siguiente copia vuelve 
 ### La prueba no se abre <a id="the-event-wont-open"></a>
 
 Si tScore dice que el archivo de la prueba está dañado o no es una prueba, usa **Restaurar una
-copia de seguridad…** (consulta [Copias de seguridad y restauración](../backups.md), en inglés).
+copia de seguridad…** (consulta [Copias de seguridad y restauración](backups.md)).
 Tus copias están en la carpeta `backups` de la prueba y en la memoria USB.
 
 ### tScore deja de responder <a id="tscore-stops-responding"></a>

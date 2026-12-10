@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { CardProfile } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import type { RgbaImage } from './image.js';
-import { emptyMat, matAround } from './mat.js';
+import { emptyMat, matAround, MatWatch } from './mat.js';
 import { readCard, type Point } from './reader.js';
 import { syntheticCard, type SyntheticCard } from './synthetic.js';
 import { cornersFromPose } from './teach.js';
@@ -142,5 +142,85 @@ describe('a black mat under a camera colour cast (#325)', () => {
     ['a dark green cloth', [20, 90, 30]],
   ] as const)('still fails %s', (_, rgb) => {
     expect(emptyMat(plainView(rgb)).onMat).toBe(false);
+  });
+});
+
+/** A grey level with a little grain, as the camera shows a plain surface. */
+function grey(level: number): (x: number, y: number) => Rgb {
+  return (x, y) => {
+    const v = level + 5 * Math.sin(x * 12.9898 + y * 78.233);
+    return [v, v, v + 1];
+  };
+}
+
+describe("the mat judged against the card's paper, not a fixed darkness (#392)", () => {
+  it.each([100, 105, 110])('passes a black mat lifted to grey %i under a bright card', (level) => {
+    const frame = frameOf({ background: grey(level), angle: 3 });
+    const around = outline(frame);
+    expect(around).not.toBeNull();
+    expect(matAround(frame, around)).toMatchObject({ onMat: true, light: false });
+  });
+
+  it.each([
+    ['a light table', [205, 203, 198]],
+    ['a grey table', [150, 150, 148]],
+  ] as const)('still fails %s under the same card', (_, rgb) => {
+    const frame = frameOf({ background: () => rgb, angle: 3 });
+    expect(matAround(frame, outline(frame)).onMat).toBe(false);
+  });
+
+  it('asks no more of the mat under a dim card than the fixed limit did', () => {
+    const frame = frameOf({ background: grey(85), paper: 150, angle: 3 });
+    const around = outline(frame);
+    expect(around).not.toBeNull();
+    expect(matAround(frame, around).onMat).toBe(true);
+  });
+
+  it('passes an empty mat a little lifted, and still fails a grey table filling the view', () => {
+    expect(emptyMat(plainView([105, 105, 106])).onMat).toBe(true);
+    expect(emptyMat(plainView([150, 150, 148])).onMat).toBe(false);
+  });
+});
+
+describe('the mat warning near the limit (#392)', () => {
+  // Paper 235: the mat's limit is about 117, and about 106 to clear once the warning is up.
+  const near = [112, 122].map((level) => frameOf({ background: grey(level), angle: 3 }));
+  const table = frameOf({ background: () => [205, 203, 198], angle: 3 });
+  const mat = frameOf({ angle: 3 });
+  const outlines = new Map([...near, table, mat].map((f) => [f, outline(f)]));
+
+  /** The warning after each frame. */
+  function warnings(frames: readonly RgbaImage[], watch = new MatWatch()): boolean[] {
+    return frames.map((f) => watch.push(f, outlines.get(f) ?? null).warn);
+  }
+
+  it('reads the card on each frame', () => {
+    for (const o of outlines.values()) expect(o).not.toBeNull();
+  });
+
+  it("doesn't raise the warning for a mat that hovers at the limit", () => {
+    const frames = Array.from({ length: 12 }, (_, i) => near[i % 2] as RgbaImage);
+    expect(warnings(frames)).not.toContain(true);
+  });
+
+  it("doesn't clear and raise it again frame to frame once it's up", () => {
+    const watch = new MatWatch();
+    warnings([table, table, table], watch);
+    expect(watch.warning).toBe(true);
+    const frames = Array.from({ length: 12 }, (_, i) => near[i % 2] as RgbaImage);
+    expect(warnings(frames, watch)).not.toContain(false);
+  });
+
+  it('raises it after a few frames off the mat, and clears it after a few on the black mat', () => {
+    expect(warnings([table, table, table, mat, mat, mat])).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
+    // A passing hand (one frame) doesn't raise it.
+    expect(warnings([mat, table, mat, table, mat])).not.toContain(true);
   });
 });

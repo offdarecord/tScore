@@ -1,4 +1,4 @@
-<!-- translated-from: c9c69706 -->
+<!-- translated-from: a2409bfb -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -15,6 +15,8 @@ dice **Pon la tarjeta sobre el tapete negro**. Cuando solo una parte de la image
 tapete (una imagen 4:3 puede mostrar la mesa debajo de un tapete pequeño), dice qué lado, por
 ejemplo **El lado abajo de la imagen no está sobre el tapete**, y solo mientras no se está leyendo
 ninguna tarjeta: usa un tapete más grande, o mueve la cámara para que el tapete llene la imagen.
+El tapete se compara con el blanco de la propia tarjeta, así que no pasa nada si la cámara aclara
+la imagen por sí sola y muestra el tapete gris; una mesa clara sigue sin valer.
 
 Ilumina el tapete por igual: la lámpara propia de la cámara, o una lámpara baja a un lado, no una
 sola luz justo encima, que pone la sombra del cabezal de la cámara sobre las tarjetas. Cuando se

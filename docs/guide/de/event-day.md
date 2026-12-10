@@ -1,4 +1,4 @@
-<!-- translated-from: c9c69706 -->
+<!-- translated-from: a2409bfb -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -15,7 +15,9 @@ die dunkle Unterlage sein: Auf einer hellen, farbigen oder gemusterten Fläche s
 Unterlage (ein 4:3-Bild kann unter einer kleinen Unterlage den Tisch zeigen), sagt er stattdessen,
 welche Seite, zum Beispiel **Im Bild liegt unten nicht auf der Unterlage**, und nur, solange keine
 Karte gelesen wird: Nehmen Sie eine größere Unterlage, oder verschieben Sie die Kamera, bis die
-Unterlage das Bild füllt.
+Unterlage das Bild füllt. Die Unterlage wird am Weiß der Karte selbst gemessen: Eine Kamera, die
+das Bild von sich aus aufhellt und die Unterlage grau zeigt, ist also in Ordnung; ein heller Tisch
+weiterhin nicht.
 
 Beleuchten Sie die Unterlage gleichmäßig: die eigene Lampe der Kamera oder eine niedrige Lampe auf
 einer Seite, nicht ein einzelnes Licht direkt darüber, das den Schatten des Kamerakopfes auf die

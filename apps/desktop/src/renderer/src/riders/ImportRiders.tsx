@@ -154,9 +154,10 @@ export function ImportRiders({
             <Text c="dimmed" mb="sm">
               {t('import.classesHelp')}
             </Text>
-            <Table.ScrollContainer minWidth={720}>
+            <Table.ScrollContainer minWidth={480}>
               <Table verticalSpacing="xs" aria-label={t('import.classes')}>
-                <Table.Thead>
+                {/* A long one-word heading (German) breaks rather than push the table past its card. */}
+                <Table.Thead style={{ overflowWrap: 'anywhere' }}>
                   <Table.Tr>
                     <Table.Th>{t('import.inList')}</Table.Th>
                     <Table.Th>{t('import.riders')}</Table.Th>
@@ -184,7 +185,8 @@ export function ImportRiders({
                                 onKeyDown={(e) => {
                                   if (e.key === 'Enter') e.currentTarget.blur();
                                 }}
-                                miw={200}
+                                w="100%"
+                                miw={130}
                               />
                             ) : (
                               <Text>{c.className ?? '—'}</Text>
@@ -226,7 +228,8 @@ export function ImportRiders({
                                 mergeInto(c.raw, v === OUT ? null : v);
                               }}
                               data={mergeOptions(c)}
-                              miw={220}
+                              w="100%"
+                              miw={130}
                             />
                             {c.by === 'near' && (
                               <Text size="sm" c="dimmed">

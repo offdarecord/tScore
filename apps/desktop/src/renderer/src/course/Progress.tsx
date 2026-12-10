@@ -207,6 +207,7 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
         <div
           role="region"
           aria-label={i18next.t('course.lapsScroll')}
+          data-may-scroll
           tabIndex={0}
           style={{ overflowX: 'auto' }}
         >

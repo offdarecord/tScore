@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { PSEUDO, PSEUDO_LONG } from '../src/shared/i18n';
 import { launchApp, type Launched } from './app';
-import { escape, FitReport, wording } from './fit';
+import { escape, FitReport, LAPTOP, NARROW, TOUR, wording } from './fit';
 
 // Every screen's wording fits in a long language (#310), at a maximised 1366 × 768 laptop and
 // the narrowest window tScore allows: nothing cut off, no button, tab or badge label wrapping
@@ -76,7 +76,8 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     }, csv);
     await button('riders.import').click();
     await expect(window.getByRole('heading', { name: w('import.title') })).toBeVisible();
-    await report.check('Import review');
+    // And at the tour's window size, where the summary sits beside the classes, not under them.
+    await report.check('Import review', window, [LAPTOP, TOUR, NARROW]);
     await window.getByLabel(w('import.mergeFor', { raw: 'Unknown' })).selectOption('Trial 3');
     await button('import.importN_other', { count: 3 }).click();
     await expect(window.getByRole('heading', { name: w('riders.title') })).toBeVisible();

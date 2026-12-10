@@ -160,8 +160,8 @@ export function ImportRiders({
                 <Table.Thead style={{ overflowWrap: 'anywhere' }}>
                   <Table.Tr>
                     <Table.Th>{t('import.inList')}</Table.Th>
-                    {/* A short word (Fahrer, Pilotes): keep it whole, the class columns give way instead. */}
-                    <Table.Th style={{ overflowWrap: 'normal' }}>{t('import.riders')}</Table.Th>
+                    {/* Room for a short word (Fahrer, Pilotes) to stay whole; a longer one still breaks. */}
+                    <Table.Th style={{ minWidth: '9ch' }}>{t('import.riders')}</Table.Th>
                     <Table.Th>{t('import.eventClass')}</Table.Th>
                     <Table.Th>{t('import.mergeInto')}</Table.Th>
                   </Table.Tr>

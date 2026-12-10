@@ -76,7 +76,7 @@ test('changes to the setup are kept, and the event is in the recent list after a
   await window.getByLabel('Laps for Juniors').fill('3');
   await window.getByLabel('Club', { exact: true }).fill('Example Motorcycle Club');
   await window.getByRole('button', { name: 'Add class' }).click();
-  await window.getByLabel('Name of class 12').fill('Club Championship');
+  await window.getByLabel('Name of class 13').fill('Club Championship');
   await save.click();
   await expect(window.getByRole('status')).toHaveText('Saved');
 
@@ -192,6 +192,7 @@ test('a new event starts with no classes; the usual ones and single ones are add
     'Trial 5',
     'Masters',
     'Veterans',
+    'Twinshock',
     'Classic',
     'Juniors',
     'Sub Junior',

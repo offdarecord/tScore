@@ -19,12 +19,13 @@ describe('a new event', () => {
       'Trial 5',
       'Masters',
       'Veterans',
+      'Twinshock',
       'Classic',
       'Juniors',
       'Sub Junior',
     ]);
     expect(setup.classes.map((c) => c.order)).toEqual([
-      10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110,
+      10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120,
     ]);
     expect(setup.classes.find((c) => c.name === 'Juniors')).toMatchObject({
       junior: true,

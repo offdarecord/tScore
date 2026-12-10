@@ -29,7 +29,7 @@ const RIDERNET = [
   ["{ts '2027-01-02 10:04:00'}", 'Drew', 'Field', '900004', '04/04/1975', '0400 000 004', 'Contact Four', 'Rider', 'TMTC Minder', 'Active', 'SRN', 'Example Trials Club', '0', '', '', ''],
   ["{ts '2027-01-02 10:05:00'}", 'Emery', 'Lake', '900005', '05/05/1970', '0400 000 005', 'Contact Five', 'Crew', 'Trial 2', '', 'SRN', 'Example Trials Club', '', '', '', ''],
   ["{ts '2027-01-02 10:06:00'}", 'Gray', 'Moss', '900007', '07/07/1995', '0400 000 007', 'Contact Seven', 'Rider', 'Trial 5', 'Active', 'OREC', '', '', '', '', ''],
-  ["{ts '2027-01-02 10:07:00'}", 'Harper', 'Vale', '900008', '08/08/1965', '0400 000 008', 'Contact Eight', 'Rider', 'Twinshock', 'Active', 'SNA', 'Example Trials Club', '', '', '', ''],
+  ["{ts '2027-01-02 10:07:00'}", 'Harper', 'Vale', '900008', '08/08/1965', '0400 000 008', 'Contact Eight', 'Rider', 'Sidecar', 'Active', 'SNA', 'Example Trials Club', '', '', '', ''],
 ]; // prettier-ignore
 
 function writeRidernet(): string {
@@ -79,9 +79,9 @@ test('a Ridernet export is checked, matched and imported, without personal detai
   await expect(fromFile).toContainText('1 minders skipped');
   await expect(fromFile).toContainText('1 crew skipped');
 
-  // Twinshock isn't one of this event's classes, so it becomes one; Casey is entered twice.
+  // Sidecar isn't one of this event's classes, so it becomes one; Casey is entered twice.
   const classes = window.getByRole('table', { name: 'Classes' });
-  await expect(classes.getByRole('row', { name: /^Twinshock 1/ })).toContainText('New');
+  await expect(classes.getByRole('row', { name: /^Sidecar 1/ })).toContainText('New');
   await expect(classes.getByRole('row', { name: /^Trial 4 3/ })).toContainText('Already in this event');
   const importButton = window.getByRole('button', { name: /^Import \d+ riders?$/ });
   await expect(importButton).toBeDisabled();
@@ -104,11 +104,11 @@ test('a Ridernet export is checked, matched and imported, without personal detai
   await expect(list.getByRole('row', { name: /Blake River/ })).toContainText('GasGas TXT 125');
   await expect(list).not.toContainText('VIN0000000001');
 
-  await expect(list.getByRole('row', { name: /Harper Vale/ })).toContainText('Twinshock');
+  await expect(list.getByRole('row', { name: /Harper Vale/ })).toContainText('Sidecar');
 
   // The new class is in the event's setup, saved with the riders.
   await window.getByRole('navigation', { name: 'Event' }).getByRole('button', { name: 'Event setup' }).click();
-  await expect(window.getByRole('textbox', { name: 'Name of Twinshock' })).toHaveValue('Twinshock');
+  await expect(window.getByRole('textbox', { name: 'Name of Sidecar' })).toHaveValue('Sidecar');
   await window.getByRole('navigation', { name: 'Event' }).getByRole('button', { name: /Riders/ }).click();
 
   // Importing the same file again adds no one.

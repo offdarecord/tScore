@@ -46,10 +46,10 @@ results or on the labels.
 A new event starts with no classes. Add them three ways:
 
 - **Add the usual classes** adds the classes most events run: Trial 1, Trial 2, Trial 3,
-  Trial 4 Plus, Trial 4, Trial 5, Masters, Veterans, Classic, Juniors and Sub Junior. Remove
-  any you don't run.
+  Trial 4 Plus, Trial 4, Trial 5, Masters, Veterans, Twinshock, Classic, Juniors and Sub
+  Junior. Remove any you don't run.
 - **Add a class from the list** adds one class at a time: the usual ones first, then the
-  others (Twinshock, Sidecar, Women, **Minder** and more). Minders come with no laps, so they
+  others (Post Classic, Sidecar, Women, **Minder** and more). Minders come with no laps, so they
   aren't scored.
 - **Add class** adds an empty row for a class with your club's own name.
 

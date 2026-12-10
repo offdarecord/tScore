@@ -196,7 +196,7 @@ describe('class catalogue', () => {
   it('lists the common classes in results order', () => {
     expect(commonClasses().map((c) => c.name)).toEqual([
       'Trial 1', 'Trial 2', 'Trial 3', 'Trial 4 Plus', 'Trial 4', 'Trial 5', 'Masters',
-      'Veterans', 'Classic', 'Juniors', 'Sub Junior',
+      'Veterans', 'Twinshock', 'Classic', 'Juniors', 'Sub Junior',
     ]); // prettier-ignore
   });
 });

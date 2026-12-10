@@ -227,7 +227,7 @@ export function ImportRiders({ event, file, onCancel, onImported }: Props) {
                               </Button>
                             )}
                             {alone && !c.suggestion && (
-                              <Text size="sm" c="orange.8">
+                              <Text size="sm" fw={700}>
                                 {t('import.onlyOne')}
                               </Text>
                             )}

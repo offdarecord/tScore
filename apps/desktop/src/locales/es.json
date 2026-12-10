@@ -679,6 +679,7 @@
     "noLabel": "Sin etiqueta: busca al piloto por dorsal o nombre.",
     "printedAsk": "¿Es esta la tarjeta de {{rider}}? El código QR de la etiqueta no se leyó, así que el piloto sale del número impreso. Pulsa Intro para guardarla, busca abajo el piloto correcto o pulsa Esc para leerla otra vez.",
     "offMat": "Pon la tarjeta sobre el tapete negro.",
+    "breakingUp": "La imagen de la cámara se está cortando: revisa su cable y conéctala directamente al portátil.",
     "offMatSide_one": "El lado {{sides}} de la imagen no está sobre el tapete.",
     "offMatSide_many": "Los lados {{sides}} de la imagen no están sobre el tapete.",
     "offMatSide_other": "Los lados {{sides}} de la imagen no están sobre el tapete.",

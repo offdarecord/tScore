@@ -77,7 +77,8 @@ import {
 } from './deskCardTypes';
 import {
   confirmed,
-  frameMoved,
+  DamagedFrames,
+  FrameWatch,
   frameThumb,
   fromLabel,
   identityProblem,
@@ -103,7 +104,6 @@ import {
   type Verdict,
   verdict,
   type Identity,
-  type Thumb,
   type Unread,
 } from './scanLogic';
 
@@ -393,8 +393,12 @@ export function ScanDesk({
   const cutOffRun = useRef(new CutOffRun());
   // The outline on the picture (#233): searching, steadying (a card found, lying still), read.
   const [phase, setPhase] = useState<'searching' | 'steadying' | 'read'>('searching');
-  // The last frame, small, to tell a hand or a sliding card from a card lying still (#233).
-  const lastThumb = useRef<Thumb | null>(null);
+  // The frames, small, to tell a hand or a sliding card from a card lying still (#233), and a
+  // frame damaged on its way from the camera from either (#393).
+  const frameWatch = useRef(new FrameWatch());
+  // Damaged frames counted for the log, and whether the camera's picture is breaking up (#393).
+  const damagedFrames = useRef(new DamagedFrames());
+  const [breakingUp, setBreakingUp] = useState(false);
   // Frames running with no card, while waiting for a card taken to be lifted off (#233).
   const liftRun = useRef(0);
   // A card with no label is for the rider found here: picked from the list, or a whole number typed.
@@ -926,6 +930,20 @@ export function ScanDesk({
           if (!waitingForLift.current) say(said('scan.markCornersPrompt'));
           return;
         }
+        // A frame damaged on its way from the camera (a jiggled cable, a USB problem) is skipped,
+        // not read or taken for movement; counted for the log, and said when it keeps happening
+        // (#393).
+        const step = got ? frameWatch.current.push(frameThumb(got.frame)) : null;
+        if (step) {
+          const d = damagedFrames.current.push(step.damaged);
+          setBreakingUp(d.warn);
+          if (d.log) {
+            void window.tscore
+              ?.deskDamagedFrames?.({ damaged: d.total, frames: d.frames, breakingUp: d.warn })
+              .catch(() => undefined);
+          }
+          if (step.skip) return;
+        }
         const r = got
           ? readAsAccepted(got.frame, types, got.full ? { fullResolution: got.full } : {})
           : ({ ok: false, reason: 'NO_CARD' } as const);
@@ -952,9 +970,7 @@ export function ScanDesk({
           }
         }
         // Something moving in view: a hand, or a card being slid into place (#233).
-        const thumb = got ? frameThumb(got.frame) : null;
-        const moving = !!thumb && frameMoved(lastThumb.current, thumb);
-        lastThumb.current = thumb;
+        const moving = !!step?.moving;
         // A reading waits for Enter or Esc: nothing else is said until it's dealt with (#233).
         if (shownRef.current?.verdict.kind === 'review') return;
         if (waitingForLift.current) {
@@ -1506,6 +1522,8 @@ export function ScanDesk({
           {offMat && !shown && phase !== 'read' && (
             <MatWarning sides={offMat.sides} searching={phase === 'searching'} />
           )}
+          {/* Frames damaged on their way from the camera, again and again (#393). */}
+          {breakingUp && <PictureAlert at="top">{t('scan.breakingUp')}</PictureAlert>}
         </Paper>
         {/* Never narrower than its widest button or word: the camera narrows instead (#310). */}
         <Stack gap="md" style={{ flex: 1, minWidth: 'min-content' }}>
@@ -1794,19 +1812,28 @@ function MatWarning({ sides, searching }: { sides: readonly ViewSide[]; searchin
   const some = sides.length > 0 && sides.length < 4;
   if (some && !searching) return null;
   return (
+    <PictureAlert at="bottom">
+      {some
+        ? t('scan.offMatSide', {
+            count: sides.length,
+            sides: sides.map((side) => t(`scan.side.${side}`)).join(t('scan.sidesAnd')),
+          })
+        : t('scan.offMat')}
+    </PictureAlert>
+  );
+}
+
+/** A warning over the top or bottom of the camera's picture, so it never pushes the page down. */
+function PictureAlert({ at, children }: { at: 'top' | 'bottom'; children: string }) {
+  return (
     <Alert
       color="yellow"
       variant="filled"
       role="alert"
-      style={{ position: 'absolute', left: 8, right: 8, bottom: 8 }}
+      style={{ position: 'absolute', left: 8, right: 8, [at]: 8 }}
     >
       <Text fz="lg" fw={700} c="black">
-        {some
-          ? t('scan.offMatSide', {
-              count: sides.length,
-              sides: sides.map((side) => t(`scan.side.${side}`)).join(t('scan.sidesAnd')),
-            })
-          : t('scan.offMat')}
+        {children}
       </Text>
     </Alert>
   );

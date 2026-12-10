@@ -679,6 +679,7 @@
     "noLabel": "Pas d'étiquette : trouvez le pilote par son numéro ou son nom.",
     "printedAsk": "Ce carton est-il celui de {{rider}} ? Le code QR de l'étiquette n'a pas été lu, le pilote vient donc du numéro imprimé. Appuyez sur Entrée pour l'enregistrer, trouvez le bon pilote ci-dessous, ou appuyez sur Échap pour le relire.",
     "offMat": "Posez le carton sur le tapis noir.",
+    "breakingUp": "L'image de la caméra se brouille : vérifiez son câble, et branchez-la directement sur l'ordinateur portable.",
     "offMatSide_one": "Sur l'image, {{sides}} n'est pas sur le tapis.",
     "offMatSide_many": "Sur l'image, {{sides}} ne sont pas sur le tapis.",
     "offMatSide_other": "Sur l'image, {{sides}} ne sont pas sur le tapis.",

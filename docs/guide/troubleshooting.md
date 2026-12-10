@@ -44,6 +44,15 @@ Excel has the file open, close Excel. The message names the problem; see
 Print at **100% (actual size)** in Word, never "fit to page". Then set the printer alignment once
 (see [Card labels](before-the-event.md#card-labels)).
 
+### The camera's picture is breaking up
+
+The scan desk says this when pictures keep arriving damaged from the camera: a card lying still
+jumps sideways for a moment, or a line runs down the picture. tScore skips those pictures, but
+cards read slowly while it happens. It's nearly always the connection: check the camera's cable
+is pushed fully in at both ends, plug it straight into the laptop rather than through a hub or
+extension, and try another USB port. Damaged pictures are counted in tScore's log, which goes in
+a problem report.
+
 ### The USB stick isn't available
 
 Plug it back in. Scoring carries on regardless; the next backup goes to the stick again.

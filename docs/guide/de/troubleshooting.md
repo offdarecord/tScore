@@ -1,4 +1,4 @@
-<!-- translated-from: 579b4a48 -->
+<!-- translated-from: cf19dcf9 -->
 
 # Fehlerbehebung <a id="troubleshooting"></a>
 
@@ -50,6 +50,16 @@ speichern. Hat Excel die Datei offen, schließen Sie Excel. Die Meldung nennt da
 Drucken Sie in Word mit **100 % (Originalgröße)**, nie "An Seite anpassen". Stellen Sie dann
 einmal die Druckerausrichtung ein (siehe
 [Kartenetiketten](before-the-event.md#card-labels)).
+
+### Das Kamerabild setzt aus <a id="the-cameras-picture-is-breaking-up"></a>
+
+Der Scanplatz sagt das, wenn Bilder immer wieder beschädigt von der Kamera ankommen: Eine
+ruhig liegende Karte springt kurz zur Seite, oder eine Linie läuft das Bild hinunter. tScore
+überspringt diese Bilder, aber Karten werden währenddessen langsam gelesen. Fast immer liegt es an
+der Verbindung: Prüfen Sie, ob das Kabel der Kamera an beiden Enden ganz eingesteckt ist, stecken
+Sie die Kamera direkt am Laptop ein statt über einen Hub oder eine Verlängerung, und versuchen Sie
+einen anderen USB-Anschluss. Beschädigte Bilder werden im Protokoll von tScore gezählt, das in
+einem Problembericht enthalten ist.
 
 ### Der USB-Stick ist nicht verfügbar <a id="the-usb-stick-isnt-available"></a>
 

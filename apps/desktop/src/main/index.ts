@@ -275,6 +275,16 @@ function registerIpc(): void {
       matShare: num(m['matShare']),
     });
   });
+  handle(IPC.deskDamagedFrames, (_e, info: unknown) => {
+    // Frames damaged on their way from the camera (#393): numbers only.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+    log.info('scan desk: camera frames damaged', {
+      damaged: num(i['damaged']),
+      frames: num(i['frames']),
+      breakingUp: i['breakingUp'] === true,
+    });
+  });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
   );

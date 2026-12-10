@@ -663,6 +663,7 @@
     "noLabel": "Kein Etikett: Fahrer nach Nummer oder Name suchen.",
     "printedAsk": "Ist das die Karte von {{rider}}? Der QR-Code des Etiketts wurde nicht gelesen, daher stammt der Fahrer aus der aufgedruckten Nummer. Eingabe zum Speichern, unten den richtigen Fahrer suchen, oder Esc zum erneuten Lesen.",
     "offMat": "Legen Sie die Karte auf die schwarze Unterlage.",
+    "breakingUp": "Das Kamerabild setzt aus: Prüfen Sie das Kabel, und stecken Sie die Kamera direkt am Laptop ein.",
     "offMatSide_one": "Im Bild liegt {{sides}} nicht auf der Unterlage.",
     "offMatSide_other": "Im Bild liegen {{sides}} nicht auf der Unterlage.",
     "side": {

@@ -333,13 +333,20 @@ describe('series class merges (#383)', () => {
   const lines = (t: ReturnType<typeof computeSeries>) =>
     t.classes.map((c) => [c.name, c.rows.map((r) => [r.name, r.rounds, r.total, r.place])]);
 
-  it('lists every class name with the rounds it ran in, leaving out classes with no riders', () => {
+  it('lists every class name in results order with the rounds it ran in, leaving out classes with no riders', () => {
     const rounds = numbered([
-      round({ Masters: [entry('Avery Stone', 1, 1)], Clubman: [], Juniors: [] }),
+      round({
+        'Trial 4': [entry('Blake River', 2, 1)],
+        Masters: [entry('Avery Stone', 1, 1)],
+        Clubman: [],
+        Juniors: [],
+      }),
       round({ 'Masters 35+': [entry('Avery Stone', 1, 1)] }),
       round({ Masters: [entry('Avery Stone', 1, 2)] }),
     ]);
+    // Trial 4 first, as in results; a kind of Masters straight after Masters.
     expect(seriesClassNames(rounds)).toEqual([
+      { name: 'Trial 4', rounds: [1] },
       { name: 'Masters', rounds: [1, 3] },
       { name: 'Masters 35+', rounds: [2] },
     ]);

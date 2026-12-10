@@ -23,6 +23,7 @@ import type { Results } from './generated/results.js';
 import { BOM, csvField, esc, headHtml } from './results/output.js';
 import { CREDIT_CSS, creditHtml } from './credit.js';
 import { english, type Translate } from './words.js';
+import { compareClassNames } from './import/catalogue.js';
 
 type Entry = Results['classes'][number]['entries'][number];
 
@@ -121,8 +122,8 @@ const ranClasses = (round: SeriesRound) =>
   round.results.classes.filter((cls) => cls.entries.length > 0);
 
 /**
- * Every class name the rounds ran (with riders), as first seen in round order: so odd names
- * stand out.
+ * Every class name the rounds ran (with riders), in results order (#377's catalogue), so a
+ * kind of a class sits next to it and odd names stand out. Nothing is merged by name here.
  */
 export function seriesClassNames(rounds: readonly SeriesRound[]): SeriesClassName[] {
   const found = new Map<string, number[]>();
@@ -133,7 +134,9 @@ export function seriesClassNames(rounds: readonly SeriesRound[]): SeriesClassNam
       found.set(cls.name, list);
     }
   }
-  return [...found].map(([name, list]) => ({ name, rounds: list }));
+  return [...found]
+    .map(([name, list]) => ({ name, rounds: list }))
+    .sort((a, b) => compareClassNames(a.name, b.name));
 }
 
 /** The class a name is tallied in, following the map (A → B → C); a loop stops where it began. */

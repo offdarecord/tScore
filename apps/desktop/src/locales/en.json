@@ -262,6 +262,10 @@
     "fixThese": "Fix these before saving",
     "notSaved": "The event wasn't saved",
     "create": "Create event",
+    "fromListTitle": "Start from the entry list",
+    "fromListHelp": "Have an entry list from Ridernet, Entryplace or a tScore rider list? Fill in the event above, then choose the list. The event's classes come from it, and its riders are imported.",
+    "fromList": "Start from the entry list…",
+    "byHand": "No entry list? Add riders by hand: set the classes below, then choose Create event.",
     "save": "Save changes",
     "cancel": "Cancel",
     "saved": "Saved"
@@ -475,6 +479,7 @@
   },
   "import": {
     "title": "Import riders",
+    "forNewEvent": "New event: {{name}}. It's made, with these classes and riders, when you choose Import.",
     "recognised": "✓ Recognised: {{source}}",
     "classes": "Classes",
     "classesHelp": "Each class in the entry list becomes a class in this event. If one isn't right, rename it or merge it into another class.",
@@ -1173,7 +1178,17 @@
     "checks": "Check these riders in the entry lists",
     "checksIntro": "Riders are matched by licence number, or by name when there isn't one. tScore doesn't guess past these:",
     "checkLicenceNames": "{{class}}: one licence number is entered as {{names}}. Counted as one rider.",
-    "checkNameLicences": "{{class}}: {{name}} has a different licence number in different rounds. Counted as separate riders."
+    "checkNameLicences": "{{class}}: {{name}} has a different licence number in different rounds. Counted as separate riders.",
+    "classesTitle": "Classes",
+    "classesHelp": "Every class name in the counted rounds. If a club named a class differently, choose the series class it counts as here, not by changing that round. Nothing is counted as another class unless you choose it: different names can mean different rules.",
+    "className": "Class",
+    "classRoundsHead": "In rounds",
+    "classRounds_one": "Round {{rounds}}",
+    "classRounds_other": "Rounds {{rounds}}",
+    "countsAs": "Counts as",
+    "countsAsFor": "{{class}} counts as",
+    "itself": "Itself",
+    "refused": "Not counted as {{class}}: round {{round}} ran both classes, so their places can't be combined."
   },
   "labels": {
     "auto": "Automatic",
@@ -1954,6 +1969,7 @@
     "APP_RESULTS_INCOMPLETE_2": "There are no results to mark final yet.",
     "APP_OPEN_FAILED": "Couldn't open the file: {{problem}}",
     "APP_NO_SERIES": "That series isn't on this laptop any more.",
+    "APP_SERIES_CLASS_CLASH": "Round {{round}} ran both {{a}} and {{b}}: their places can't be combined.",
     "STORE_BAD_NAME_PAIR": "Give the driver and the passenger a name.",
     "STORE_BAD_NAME_ONE": "Give one name.",
     "IMPORT_OTHER_EXPORT_ridernet_1": "This is Ridernet's entry questions export (its file name starts eventRiderQuestions). Choose the riders export instead: the file whose name starts eventRiders.",

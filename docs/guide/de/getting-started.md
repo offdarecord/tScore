@@ -140,13 +140,17 @@ Version.
 
 ## Ihre erste Veranstaltung <a id="your-first-event"></a>
 
-1. Wählen Sie auf Start **Neue Veranstaltung**.
-2. Füllen Sie Veranstaltung, Klassen und Runden aus (siehe
-   [Veranstaltung einrichten](../before-the-event.md#event-setup), auf Englisch), dann
-   **Veranstaltung anlegen**.
-3. Importieren Sie die Nennliste unter **Fahrer** (siehe
-   [Nennliste importieren](../before-the-event.md#import-the-entry-list)).
-4. Drucken Sie die Kartenetiketten (siehe
+1. Wählen Sie auf Start **Neue Veranstaltung** und füllen Sie die Veranstaltung aus (siehe
+   [Veranstaltung einrichten](../before-the-event.md#event-setup), auf Englisch).
+2. Mit einer Nennliste wählen Sie **Mit der Nennliste beginnen …** und wählen die Liste: Die
+   Klassen der Veranstaltung kommen aus ihr (siehe
+   [Nennliste importieren](../before-the-event.md#import-the-entry-list)). Legen Sie dann unter
+   **Einrichtung** Sektionen und Runden jeder Klasse fest.
+
+   Ohne Nennliste legen Sie Klassen und Runden fest, wählen **Veranstaltung anlegen** und tragen
+   die Fahrer unter **Fahrer** ein.
+
+3. Drucken Sie die Kartenetiketten (siehe
    [Kartenetiketten](../before-the-event.md#card-labels)).
 
 ## Wo Ihre Veranstaltungen liegen <a id="where-your-events-are-kept"></a>

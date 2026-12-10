@@ -14,11 +14,16 @@
  * number where the entry has one (#125), otherwise by name (not number, which can change between
  * events); a rider who changes class has a separate line in each class. Licence numbers are used
  * only for matching: they never reach the tally, its checks, the PDF or the CSV.
+ *
+ * The series keeper can count one class name as another (#383), e.g. "Masters 35+" as "Masters",
+ * without editing the rounds. Nothing merges by itself: different names can mean different rules.
+ * A merge is refused when one round ran both classes, as each has its own winner.
  */
 import type { Results } from './generated/results.js';
 import { BOM, csvField, esc, headHtml } from './results/output.js';
 import { CREDIT_CSS, creditHtml } from './credit.js';
 import { english, type Translate } from './words.js';
+import { compareClassNames } from './import/catalogue.js';
 
 type Entry = Results['classes'][number]['entries'][number];
 
@@ -87,6 +92,119 @@ export interface SeriesTally {
   readonly classes: readonly SeriesClass[];
   /** Riders the keeper should check: matching never guesses past these. */
   readonly checks: readonly SeriesCheck[];
+  /**
+   * Merges in the class map that weren't applied, because a round ran both classes (e.g. a round
+   * re-sent since the merge was made). Those classes stay apart until the keeper changes the map.
+   */
+  readonly refusedMerges: readonly SeriesMergeClash[];
+}
+
+/** "Counts as": a round's class name → the class it's tallied in (#383). Saved with the series. */
+export type SeriesClassMap = Readonly<Record<string, string>>;
+
+/** Why a merge can't be made: this round ran both classes, so each has its own places. */
+export interface SeriesMergeClash {
+  readonly from: string;
+  readonly to: string;
+  readonly round: number;
+  /** The two class names that round ran which would become one. */
+  readonly classes: readonly [string, string];
+}
+
+/** A class name in the counted rounds, and the rounds it appears in (round numbers, ascending). */
+export interface SeriesClassName {
+  readonly name: string;
+  readonly rounds: readonly number[];
+}
+
+/** A round's classes that had riders: a class set up but not run doesn't count. */
+const ranClasses = (round: SeriesRound) =>
+  round.results.classes.filter((cls) => cls.entries.length > 0);
+
+/**
+ * Every class name the rounds ran (with riders), in results order (#377's catalogue), so a
+ * kind of a class sits next to it and odd names stand out. Nothing is merged by name here.
+ */
+export function seriesClassNames(rounds: readonly SeriesRound[]): SeriesClassName[] {
+  const found = new Map<string, number[]>();
+  for (const round of [...rounds].sort((a, b) => a.round - b.round)) {
+    for (const cls of ranClasses(round)) {
+      const list = found.get(cls.name) ?? [];
+      if (!list.includes(round.round)) list.push(round.round);
+      found.set(cls.name, list);
+    }
+  }
+  return [...found]
+    .map(([name, list]) => ({ name, rounds: list }))
+    .sort((a, b) => compareClassNames(a.name, b.name));
+}
+
+/** The class a name is tallied in, following the map (A → B → C); a loop stops where it began. */
+function resolveClass(map: SeriesClassMap, name: string): string {
+  const seen = new Set<string>();
+  let at = name;
+  while (Object.hasOwn(map, at) && !seen.has(at)) {
+    seen.add(at);
+    const next = map[at];
+    if (next === undefined || next === name) break;
+    at = next;
+  }
+  return at;
+}
+
+/** The first round where two of its classes would be tallied as one under `map`, or null. */
+function firstClash(
+  rounds: readonly SeriesRound[],
+  map: SeriesClassMap,
+  from: string,
+  to: string,
+): SeriesMergeClash | null {
+  for (const round of [...rounds].sort((a, b) => a.round - b.round)) {
+    const byTarget = new Map<string, string>();
+    for (const cls of ranClasses(round)) {
+      const target = resolveClass(map, cls.name);
+      const other = byTarget.get(target);
+      if (other !== undefined && other !== cls.name) {
+        return { from, to, round: round.round, classes: [other, cls.name] };
+      }
+      byTarget.set(target, cls.name);
+    }
+  }
+  return null;
+}
+
+/**
+ * Can `from` be counted as `to`, given the merges already made? Null if so, or the round that ran
+ * both. Counting a class as itself, or as a class that counts as it (a loop), is never a merge.
+ */
+export function checkClassMerge(
+  rounds: readonly SeriesRound[],
+  map: SeriesClassMap,
+  from: string,
+  to: string,
+): SeriesMergeClash | null {
+  return firstClash(rounds, { ...map, [from]: to }, from, to);
+}
+
+/** Whether `to` ends up back at `from` (a loop), which is never a merge. */
+export function isClassLoop(map: SeriesClassMap, from: string, to: string): boolean {
+  return to === from || resolveClass(map, to) === from;
+}
+
+/** The merges that can be made, in the map's order; the rest are refused with the round why. */
+export function applicableMerges(
+  rounds: readonly SeriesRound[],
+  map: SeriesClassMap,
+): { map: SeriesClassMap; refused: SeriesMergeClash[] } {
+  const applied: Record<string, string> = {};
+  const refused: SeriesMergeClash[] = [];
+  for (const [from, to] of Object.entries(map)) {
+    if (isClassLoop(applied, from, to)) continue;
+    const clash = checkClassMerge(rounds, applied, from, to);
+    if (clash) refused.push(clash);
+    else applied[from] = to;
+  }
+  return { map: applied, refused };
 }
 
 /** Points for one entry in one round, or null if it isn't in the series. */
@@ -211,59 +329,82 @@ function matchRiders(
   return groups.map((g) => g.sort((a, b) => a.index - b.index));
 }
 
-/** The tally after the given rounds (round numbers from 1, any order in). */
+/**
+ * The tally after the given rounds (round numbers from 1, any order in). `classMap` counts one
+ * class name as another (#383); a merge that would join two classes of one round isn't applied,
+ * and is listed in `refusedMerges`.
+ */
 export function computeSeries(
   rounds: readonly SeriesRound[],
   rules: SeriesRules,
   privacy: SeriesPrivacy = {},
+  classMap: SeriesClassMap = {},
 ): SeriesTally {
-  const juniors = new Set(privacy.juniorSurnameInitialClasses ?? []);
+  const merges = applicableMerges(rounds, classMap);
+  const classOf = (name: string) => resolveClass(merges.map, name);
+  // A merged class is a junior class if any of its round classes was.
+  const juniors = new Set((privacy.juniorSurnameInitialClasses ?? []).map(classOf));
   const ordered = [...rounds].sort((a, b) => a.round - b.round);
   const count = ordered.length;
   const winPoints = rules.points[0];
-  // Every scoring entry, by class (class order: as first seen, in round order).
+  // Class order: as first seen, in round order. A merged class takes the place of the class it
+  // counts as (or of its first member, if that class has no scoring entries of its own).
+  const order = new Map<string, number>();
+  for (const round of ordered) {
+    for (const cls of round.results.classes) {
+      if (!order.has(cls.name)) order.set(cls.name, order.size);
+    }
+  }
+  // Every scoring entry, by the class it's tallied in.
   const entries = new Map<string, Item[]>();
   ordered.forEach((round, index) => {
     for (const cls of round.results.classes) {
+      const name = classOf(cls.name);
       for (const e of cls.entries) {
         const pts = roundPoints(e, rules);
         if (pts === null) continue;
-        let items = entries.get(cls.name);
-        if (!items) entries.set(cls.name, (items = []));
+        let items = entries.get(name);
+        if (!items) entries.set(name, (items = []));
         items.push({
           index,
           entry: e,
           pts,
           licence: entryLicence(e, round.licences),
           key: riderKey(e),
-          shown: displayName(e, juniors.has(cls.name)),
+          shown: displayName(e, juniors.has(name)),
         });
       }
     }
   });
+  const place = (name: string) =>
+    order.get(name) ??
+    Math.min(...[...order].flatMap(([n, i]) => (classOf(n) === name ? [i] : [])));
 
   type Row = { name: string; number: number; club?: string; rounds: (number | null)[] };
   const checks: SeriesCheck[] = [];
-  const classes = [...entries].map(([cls, items]): [string, Row[]] => [
-    cls,
-    matchRiders(items, (c) => checks.push({ ...c, class: cls })).map((group) => {
-      const row: Row = { name: '', number: 0, rounds: Array<number | null>(count).fill(null) };
-      // In round order, so the name, number and club shown are the latest round's.
-      for (const { index, entry: e, pts, shown } of group) {
-        // Two entries for one rider in a round (unlikely): keep the better.
-        row.rounds[index] = Math.max(row.rounds[index] ?? 0, pts);
-        row.name = shown;
-        row.number = e.number;
-        if (e.club !== undefined) row.club = e.club;
-        else delete row.club;
-      }
-      return row;
-    }),
-  ]);
+  const classes = [...entries]
+    .sort(([a], [b]) => place(a) - place(b))
+    .map(([cls, items]): [string, Row[]] => [
+      cls,
+      matchRiders(items, (c) => checks.push({ ...c, class: cls })).map((group) => {
+        const row: Row = { name: '', number: 0, rounds: Array<number | null>(count).fill(null) };
+        // In round order, so the name, number and club shown are the latest round's.
+        for (const { index, entry: e, pts, shown } of group) {
+          // Two entries for one rider in a round (unlikely): keep the better.
+          row.rounds[index] = Math.max(row.rounds[index] ?? 0, pts);
+          row.name = shown;
+          row.number = e.number;
+          if (e.club !== undefined) row.club = e.club;
+          else delete row.club;
+        }
+        return row;
+      }),
+    ]);
 
   return {
     rounds: count,
     checks,
+    refusedMerges: merges.refused,
     classes: classes.map(([name, riders]) => {
       const rows = riders.map((r) => ({
         ...r,

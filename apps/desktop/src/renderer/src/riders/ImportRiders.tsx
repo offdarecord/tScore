@@ -18,17 +18,23 @@ import {
   planImport,
   type ClassMatch,
   type CompetitionStatus,
+  type EventSetup,
   type ImportChoices,
 } from '@tscore/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { coreT } from '../i18n';
-import type { AppError, EntryListFile, OpenEvent, RiderInfo } from '../../../shared/ipc';
+import type { AppError, EntryListFile, OpenEvent, Outcome, RiderInfo } from '../../../shared/ipc';
 import { COMPETITION_STATUS_SHORT, riderName } from './Riders';
 import { ErrorAlert } from '../ErrorAlert';
 
 interface Props {
-  readonly event: OpenEvent;
+  /** The event's setup; for a new event (#379), its setup with no classes yet. */
+  readonly setup: EventSetup;
+  /** A new event: no riders yet, and Import makes the event. */
+  readonly newEvent?: boolean;
+  /** Save the import (or make the event from it). */
+  readonly onImport: (choices: ImportChoices) => Promise<Outcome<OpenEvent>>;
   readonly file: EntryListFile;
   readonly onCancel: () => void;
   readonly onImported: (event: OpenEvent, count: number) => void;
@@ -38,14 +44,22 @@ interface Props {
 const OUT = '__out';
 
 /** Check what an entry list will add before anything is saved. */
-export function ImportRiders({ event, file, onCancel, onImported }: Props) {
+export function ImportRiders({
+  setup,
+  newEvent = false,
+  onImport,
+  file,
+  onCancel,
+  onImported,
+}: Props) {
   const { t } = useTranslation();
   /** NA or NC ('' when competitive). */
   const short = (c: CompetitionStatus) => {
     const key = COMPETITION_STATUS_SHORT[c];
     return key ? t(key) : '';
   };
-  const [existing, setExisting] = useState<RiderInfo[] | null>(null);
+  // A new event has no riders yet; an open one's are asked for.
+  const [existing, setExisting] = useState<RiderInfo[] | null>(newEvent ? [] : null);
   const [classes, setClasses] = useState<Record<string, string | null>>({});
   const [own, setOwn] = useState<string[]>([]);
   const [renames, setRenames] = useState<Record<string, string>>({});
@@ -54,18 +68,19 @@ export function ImportRiders({ event, file, onCancel, onImported }: Props) {
   const [error, setError] = useState<AppError | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => void window.tscore.riders().then(setExisting), []);
+  useEffect(() => {
+    if (!newEvent) void window.tscore.riders().then(setExisting);
+  }, [newEvent]);
 
   const choices: ImportChoices = { classes, own, renames, dontKeep, duplicates };
   const plan = useMemo(
-    () =>
-      existing ? planImport(file.list, event.setup, existing, choices, undefined, coreT) : null,
+    () => (existing ? planImport(file.list, setup, existing, choices, undefined, coreT) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [existing, file, event.setup, classes, own, renames, dontKeep, duplicates],
+    [existing, file, setup, classes, own, renames, dontKeep, duplicates],
   );
   if (!plan) return null;
 
-  const eventClasses = event.setup.classes.map((c) => c.name);
+  const eventClasses = setup.classes.map((c) => c.name);
   const addedClasses = plan.newClasses.map((c) => c.name);
   const ridersIn = (name: string) => plan.newClasses.find((c) => c.name === name)?.riders ?? 0;
 
@@ -102,7 +117,7 @@ export function ImportRiders({ event, file, onCancel, onImported }: Props) {
 
   async function doImport() {
     setBusy(true);
-    const r = await window.tscore.importRiders(choices);
+    const r = await onImport(choices);
     setBusy(false);
     if (r.ok) onImported(r.value, plan?.entries.length ?? 0);
     else setError(r.error);
@@ -114,6 +129,7 @@ export function ImportRiders({ event, file, onCancel, onImported }: Props) {
         <div>
           <Title order={2}>{t('import.title')}</Title>
           <Text c="dimmed">{file.fileName}</Text>
+          {newEvent && <Text>{t('import.forNewEvent', { name: setup.event.name })}</Text>}
         </div>
         <Text
           fw={700}

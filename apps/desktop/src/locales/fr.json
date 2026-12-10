@@ -268,6 +268,10 @@
     "fixThese": "Corrigez ceci avant d'enregistrer",
     "notSaved": "L'épreuve n'a pas été enregistrée",
     "create": "Créer l'épreuve",
+    "fromListTitle": "Partir de la liste des engagés",
+    "fromListHelp": "Vous avez une liste des engagés de Ridernet, d'Entryplace ou une liste de pilotes tScore ? Remplissez l'épreuve ci-dessus, puis choisissez la liste. Les catégories de l'épreuve en viennent, et ses pilotes sont importés.",
+    "fromList": "Partir de la liste des engagés…",
+    "byHand": "Pas de liste des engagés ? Ajoutez les pilotes à la main : réglez les catégories ci-dessous, puis choisissez Créer l'épreuve.",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "saved": "Enregistré"
@@ -485,6 +489,7 @@
   },
   "import": {
     "title": "Importer des pilotes",
+    "forNewEvent": "Nouvelle épreuve : {{name}}. Elle est créée, avec ces catégories et ces pilotes, quand vous choisissez Importer.",
     "recognised": "✓ Reconnu : {{source}}",
     "classes": "Catégories",
     "classesHelp": "Chaque catégorie de la liste des engagés devient une catégorie de cette épreuve. Si l'une ne convient pas, renommez-la ou fusionnez-la avec une autre catégorie.",
@@ -1207,7 +1212,18 @@
     "checks": "Vérifiez ces pilotes dans les listes d'engagés",
     "checksIntro": "Les pilotes sont reconnus par leur numéro de licence, ou par leur nom s'il n'y en a pas. tScore ne devine pas au-delà :",
     "checkLicenceNames": "{{class}} : un même numéro de licence est saisi sous {{names}}. Compté comme un seul pilote.",
-    "checkNameLicences": "{{class}} : {{name}} a un numéro de licence différent selon les manches. Comptés comme des pilotes distincts."
+    "checkNameLicences": "{{class}} : {{name}} a un numéro de licence différent selon les manches. Comptés comme des pilotes distincts.",
+    "classesTitle": "Catégories",
+    "classesHelp": "Tous les noms de catégorie des manches comptées. Si un club a nommé une catégorie autrement, choisissez ici la catégorie du championnat dans laquelle elle compte, au lieu de modifier cette manche. Rien ne compte dans une autre catégorie sans votre choix : des noms différents peuvent cacher des règles différentes.",
+    "className": "Catégorie",
+    "classRoundsHead": "Dans les manches",
+    "classRounds_one": "Manche {{rounds}}",
+    "classRounds_many": "Manches {{rounds}}",
+    "classRounds_other": "Manches {{rounds}}",
+    "countsAs": "Compte comme",
+    "countsAsFor": "{{class}} compte comme",
+    "itself": "Elle-même",
+    "refused": "Ne compte pas comme {{class}} : la manche {{round}} avait les deux catégories, leurs classements ne peuvent pas être réunis."
   },
   "labels": {
     "auto": "Automatique",
@@ -2016,6 +2032,7 @@
     "APP_RESULTS_INCOMPLETE_2": "Il n'y a pas encore de résultats à marquer définitifs.",
     "APP_OPEN_FAILED": "Impossible d'ouvrir le fichier : {{problem}}",
     "APP_NO_SERIES": "Ce championnat n'est plus sur cet ordinateur.",
+    "APP_SERIES_CLASS_CLASH": "La manche {{round}} avait {{a}} et {{b}} : leurs classements ne peuvent pas être réunis.",
     "STORE_BAD_NAME_PAIR": "Donnez un nom au pilote et au passager.",
     "STORE_BAD_NAME_ONE": "Donnez un nom.",
     "IMPORT_OTHER_EXPORT_ridernet_1": "C'est l'export des questions d'engagement de Ridernet (son nom de fichier commence par eventRiderQuestions). Choisissez plutôt l'export des pilotes : le fichier dont le nom commence par eventRiders.",

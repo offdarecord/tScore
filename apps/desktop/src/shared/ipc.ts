@@ -64,6 +64,7 @@ export const IPC = {
   saveProblemReport: 'app:save-problem-report',
   recentEvents: 'events:recent',
   createEvent: 'events:create',
+  createEventFromList: 'events:create-from-list',
   openEventFile: 'events:open-file',
   openRecentEvent: 'events:open-recent',
   forgetEvent: 'events:forget',
@@ -420,11 +421,26 @@ export interface SeriesView {
   readonly tally: SeriesTally;
   /** Rounds not counted yet, and why. */
   readonly notCounted: readonly string[];
+  /** Every class name in the counted rounds, and what each counts as (#383). */
+  readonly classes: readonly SeriesClassView[];
+}
+
+/** A class name in the series' counted rounds (#383). */
+export interface SeriesClassView {
+  readonly name: string;
+  /** Round numbers it appears in. */
+  readonly rounds: readonly number[];
+  /** The class it counts as, if the keeper chose one. */
+  readonly countsAs?: string;
+  /** Set when that merge isn't applied: the round that ran both classes. */
+  readonly refusedRound?: number;
 }
 
 export interface SeriesChange {
   readonly name?: string;
   readonly rules?: SeriesRules;
+  /** Count one class as another (#383); `to: null` counts it as itself again. */
+  readonly countAs?: { readonly from: string; readonly to: string | null };
   /** An event folder from the recent list. */
   readonly addRound?: string;
   readonly removeRound?: string;
@@ -1151,6 +1167,11 @@ export interface TscoreApi {
   saveProblemReport(withSetupPhotos: boolean): Promise<Outcome<string | null>>;
   recentEvents(): Promise<RecentEventInfo[]>;
   createEvent(setup: EventSetup): Promise<Outcome<OpenEvent>>;
+  /**
+   * Make a new event from the entry list chosen for it (#379): `setup` without classes, and the
+   * desk's choices. Its classes are the list's; its riders are imported with it, all in one go.
+   */
+  createEventFromList(setup: EventSetup, choices: ImportChoices): Promise<Outcome<OpenEvent>>;
   /** Shows the open dialog. `null` if the desk cancels. */
   openEventFile(): Promise<Outcome<OpenEvent | null>>;
   openRecentEvent(folder: string): Promise<Outcome<OpenEvent>>;
@@ -1188,8 +1209,11 @@ export interface TscoreApi {
   addLateEntry(
     rider: NewRider,
   ): Promise<Outcome<{ readonly number: number; readonly riders: RiderInfo[] }>>;
-  /** Shows the open dialog and reads the file. `null` if the desk cancels. */
-  chooseEntryList(): Promise<Outcome<EntryListFile | null>>;
+  /**
+   * Shows the open dialog and reads the file. `null` if the desk cancels. `forNewEvent`: for
+   * an event not made yet (#379), imported with `createEventFromList`.
+   */
+  chooseEntryList(forNewEvent?: boolean): Promise<Outcome<EntryListFile | null>>;
   /** Shows the save dialog, then saves the sample tScore rider list. `null` if cancelled. */
   saveSampleRiderList(): Promise<Outcome<string | null>>;
   /** Import the chosen list's riders, with the desk's choices. */

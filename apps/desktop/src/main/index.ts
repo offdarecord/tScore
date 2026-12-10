@@ -295,6 +295,14 @@ function registerIpc(): void {
   handle(IPC.createEvent, (_e, setup: Parameters<typeof eventHandlers.create>[0]) =>
     eventHandlers.create(setup),
   );
+  handle(
+    IPC.createEventFromList,
+    (
+      _e,
+      setup: Parameters<typeof eventHandlers.createFromList>[0],
+      choices: Parameters<typeof eventHandlers.createFromList>[1],
+    ) => eventHandlers.createFromList(setup, choices),
+  );
   handle(IPC.openEventFile, (e) => eventHandlers.openFile(BrowserWindow.fromWebContents(e.sender)));
   handle(IPC.openRecentEvent, (_e, folder: string) => eventHandlers.openRecent(folder));
   handle(IPC.forgetEvent, (_e, folder: string) => eventHandlers.forget(folder));
@@ -337,8 +345,8 @@ function registerIpc(): void {
   handle(IPC.addLateEntry, (_e, rider: Parameters<typeof eventHandlers.addLateEntry>[0]) =>
     eventHandlers.addLateEntry(rider),
   );
-  handle(IPC.chooseEntryList, (e) =>
-    eventHandlers.chooseEntryList(BrowserWindow.fromWebContents(e.sender)),
+  handle(IPC.chooseEntryList, (e, forNewEvent?: unknown) =>
+    eventHandlers.chooseEntryList(BrowserWindow.fromWebContents(e.sender), forNewEvent === true),
   );
   handle(IPC.saveSampleRiderList, (e) =>
     saveSampleRiderList(BrowserWindow.fromWebContents(e.sender)),

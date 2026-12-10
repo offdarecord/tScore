@@ -262,6 +262,10 @@
     "fixThese": "Vor dem Speichern beheben",
     "notSaved": "Die Veranstaltung wurde nicht gespeichert",
     "create": "Veranstaltung anlegen",
+    "fromListTitle": "Mit der Nennliste beginnen",
+    "fromListHelp": "Haben Sie eine Nennliste von Ridernet, Entryplace oder eine tScore-Fahrerliste? Füllen Sie oben die Veranstaltung aus und wählen Sie dann die Liste. Die Klassen der Veranstaltung kommen aus ihr, und ihre Fahrer werden importiert.",
+    "fromList": "Mit der Nennliste beginnen …",
+    "byHand": "Keine Nennliste? Fahrer von Hand eintragen: Legen Sie unten die Klassen fest und wählen Sie dann Veranstaltung anlegen.",
     "save": "Änderungen speichern",
     "cancel": "Abbrechen",
     "saved": "Gespeichert"
@@ -475,6 +479,7 @@
   },
   "import": {
     "title": "Fahrer importieren",
+    "forNewEvent": "Neue Veranstaltung: {{name}}. Sie wird mit diesen Klassen und Fahrern angelegt, wenn Sie Importieren wählen.",
     "recognised": "✓ Erkannt: {{source}}",
     "classes": "Klassen",
     "classesHelp": "Jede Klasse aus der Nennliste wird eine Klasse dieser Veranstaltung. Stimmt eine nicht, benennen Sie sie um oder führen Sie sie mit einer anderen Klasse zusammen.",
@@ -1173,7 +1178,17 @@
     "checks": "Diese Fahrer in den Nennlisten prüfen",
     "checksIntro": "Fahrer werden über die Lizenznummer zugeordnet, oder über den Namen, wenn es keine gibt. Darüber hinaus rät tScore nicht:",
     "checkLicenceNames": "{{class}}: eine Lizenznummer ist als {{names}} eingetragen. Als ein Fahrer gezählt.",
-    "checkNameLicences": "{{class}}: {{name}} hat in verschiedenen Läufen verschiedene Lizenznummern. Als getrennte Fahrer gezählt."
+    "checkNameLicences": "{{class}}: {{name}} hat in verschiedenen Läufen verschiedene Lizenznummern. Als getrennte Fahrer gezählt.",
+    "classesTitle": "Klassen",
+    "classesHelp": "Alle Klassennamen der gezählten Läufe. Hat ein Verein eine Klasse anders benannt, wählen Sie hier die Meisterschaftsklasse, als die sie zählt, statt den Lauf zu ändern. Nichts zählt als andere Klasse, ohne dass Sie es wählen: Verschiedene Namen können verschiedene Regeln bedeuten.",
+    "className": "Klasse",
+    "classRoundsHead": "In Läufen",
+    "classRounds_one": "Lauf {{rounds}}",
+    "classRounds_other": "Läufe {{rounds}}",
+    "countsAs": "Zählt als",
+    "countsAsFor": "{{class}} zählt als",
+    "itself": "Sich selbst",
+    "refused": "Nicht als {{class}} gezählt: Lauf {{round}} hatte beide Klassen, ihre Platzierungen lassen sich nicht zusammenlegen."
   },
   "labels": {
     "auto": "Automatisch",
@@ -1954,6 +1969,7 @@
     "APP_RESULTS_INCOMPLETE_2": "Es gibt noch keine Ergebnisse, die als endgültig markiert werden können.",
     "APP_OPEN_FAILED": "Die Datei konnte nicht geöffnet werden: {{problem}}",
     "APP_NO_SERIES": "Diese Meisterschaft ist nicht mehr auf diesem Laptop.",
+    "APP_SERIES_CLASS_CLASH": "Lauf {{round}} hatte {{a}} und {{b}}: Ihre Platzierungen lassen sich nicht zusammenlegen.",
     "STORE_BAD_NAME_PAIR": "Geben Sie Fahrer und Beifahrer einen Namen.",
     "STORE_BAD_NAME_ONE": "Geben Sie einen Namen ein.",
     "IMPORT_OTHER_EXPORT_ridernet_1": "Das ist Ridernets Export der Nennungsfragen (der Dateiname beginnt mit eventRiderQuestions). Wählen Sie stattdessen den Fahrerexport: die Datei, deren Name mit eventRiders beginnt.",

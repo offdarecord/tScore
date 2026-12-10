@@ -19,6 +19,7 @@ import {
   juniorClassesFromSetup,
   type EventSetup,
   type Results,
+  type SeriesClassMap,
   type SeriesRules,
 } from '@tscore/core';
 import { StoreError } from './errors.js';
@@ -34,6 +35,21 @@ export interface SeriesSetup {
   /** Event folders, one per round. Rounds are numbered by date. */
   readonly rounds: readonly string[];
   readonly rules: SeriesRules;
+  /**
+   * "Counts as" (#383): a round's class name → the class it's tallied in, e.g.
+   * `{ "Masters 35+": "Masters" }`. Optional: files without it (before 0.9.5) still open, and
+   * older versions keep it when they save. Never changes the rounds' events.
+   */
+  readonly classMap?: SeriesClassMap;
+}
+
+/** The class map as read from a file: only text → text, never itself; anything else is dropped. */
+function cleanClassMap(raw: unknown): SeriesClassMap | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+  const pairs = Object.entries(raw).filter(
+    (p): p is [string, string] => typeof p[1] === 'string' && p[1] !== '' && p[1] !== p[0],
+  );
+  return pairs.length ? Object.fromEntries(pairs) : undefined;
 }
 
 /** A round as the series sees it. */
@@ -151,8 +167,12 @@ export function listSeries(eventsDir: string): { file: string; setup: SeriesSetu
     .filter((f) => f.endsWith('.json'))
     .flatMap((f) => {
       try {
-        const setup = JSON.parse(readFileSync(join(dir, f), 'utf8')) as SeriesSetup;
-        return setup.schema === SERIES_FORMAT ? [{ file: join(dir, f), setup }] : [];
+        const read = JSON.parse(readFileSync(join(dir, f), 'utf8')) as SeriesSetup;
+        if (read.schema !== SERIES_FORMAT) return [];
+        const { classMap, ...rest } = read;
+        const map = cleanClassMap(classMap);
+        const setup: SeriesSetup = { ...rest, ...(map && { classMap: map }) };
+        return [{ file: join(dir, f), setup }];
       } catch {
         return [];
       }

@@ -97,36 +97,6 @@ The catalogue never puts one class into another:
 Putting two classes together is the desk's choice at import (above). To add a class or a form clubs
 use, change the catalogue and its tests (`packages/core/src/import/catalogue.test.ts`).
 
-### The class catalogue
-
-tScore keeps a list of the classes clubs run, built from the class names in 23 published
-results (2015–2026): [`presets/classes/au.json`](../../presets/classes/au.json), in the
-format [`tscore.classes/1`](../../schemas/tscore.classes.v1.schema.json). For each class it
-records:
-
-- **the name tScore shows**, e.g. `Trial 4 Plus`;
-- **decorated forms** of that name seen in entry lists (`also_called`), e.g. `T4+ (C+ Grade)`
-  or `Trial 4+ (C+ Grade)`. These are tidied to the name;
-- **regional names** for the same level (`regional_names`), e.g. `C+ Grade`. These are
-  **never renamed**: they only take the class's place in results order and its settings;
-- its place in **results order**, starting from the Victorian list in
-  [regions](../regions/README.md) (D1) with the other states' classes added;
-- its **settings**: junior, sidecar, or not scored (Minder);
-- whether it's **common**: most events run it.
-
-The catalogue never puts one class into another:
-
-- regional names stay as the club wrote them: "A Grade" isn't renamed "Trial 2";
-- age-qualified names stay as written: "Veterans 55 Plus" and "Veterans 60+" have different
-  rules, so they're different classes;
-- graded classes stay apart: "Twinshock A", "Twinshock B" and "Twinshock C" are three
-  classes. A name that starts with a catalogue class's name comes straight after it in
-  results order;
-- a name the catalogue doesn't know is kept as written, after the catalogue's classes.
-
-Putting two classes together is the desk's choice at import. To add a class or a form clubs
-use, change the catalogue and its tests (`packages/core/src/import/catalogue.test.ts`).
-
 ## The tScore rider list (CSV)
 
 For entry systems tScore doesn't know, save the list as **CSV UTF-8** with these headings

@@ -12,6 +12,10 @@ import {
 import { describe, expect, it } from 'vitest';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
 import {
+  DamagedFrames,
+  DAMAGED_FRAMES,
+  DAMAGED_WINDOW,
+  FrameWatch,
   frameMoved,
   frameThumb,
   confirmed,
@@ -593,6 +597,131 @@ describe('frameMoved (#233)', () => {
     expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(card(160))))).toBe(true);
     const hand = (x: number, y: number) => (x < 120 ? 150 : card(100)(x, y));
     expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(hand)))).toBe(true);
+  });
+
+  // The camera's exposure stepping (#393): the whole picture brighter or darker, the paper
+  // clipped at white when brighter.
+  const lit = (gain: number) => (x: number, y: number) => Math.min(255, card(100)(x, y) * gain);
+
+  it.each([1.3, 1.15, 0.85, 0.7])('the whole picture brightening by %s is not moving', (gain) => {
+    expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(lit(gain))))).toBe(false);
+  });
+
+  it('a hand coming in as the picture darkens is still moving', () => {
+    const hand = (x: number, y: number) => (x < 120 ? 150 : lit(0.8)(x, y));
+    expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(hand)))).toBe(true);
+    // A card slid as the picture brightens.
+    const slid = (x: number, y: number) => Math.min(255, card(160)(x, y) * 1.2);
+    expect(frameMoved(frameThumb(frame(card(100))), frameThumb(frame(slid)))).toBe(true);
+  });
+});
+
+describe('frames damaged on their way from the camera (#393)', () => {
+  const frame = (fill: (x: number, y: number) => number): RgbaImage => {
+    const width = 320;
+    const height = 240;
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const g = fill(x, y) + ((x * 7 + y * 3) % 5) - 2;
+        data[i] = data[i + 1] = data[i + 2] = g;
+        data[i + 3] = 255;
+      }
+    }
+    return { width, height, data };
+  };
+  const card = (left: number) => (x: number, y: number) =>
+    x >= left && x < left + 60 && y >= 40 && y < 200 ? 220 : 20;
+  const still = frameThumb(frame(card(100)));
+  // As seen in testing: the still card jumped sideways a few pixels for one frame, with a dark
+  // line from partway down to the bottom.
+  const damaged = frameThumb(frame((x, y) => (x === 130 && y > 90 ? 0 : card(106)(x, y))));
+  const hand = frameThumb(frame((x, y) => (x < 120 ? 150 : card(100)(x, y))));
+  const handIn = frameThumb(frame((x, y) => (x < 200 ? 150 : card(100)(x, y))));
+
+  it('the damaged frame changes the picture', () => {
+    expect(frameMoved(still, damaged)).toBe(true);
+  });
+
+  it('skips one damaged frame between two still ones, and says nothing is moving', () => {
+    const watch = new FrameWatch();
+    const steps = [still, still, still, damaged, still, still].map((f) => watch.push(f));
+    expect(steps.map((s) => s.moving)).not.toContain(true);
+    expect(steps.map((s) => s.skip)).toEqual([false, false, false, true, false, false]);
+    expect(steps.map((s) => s.damaged)).toEqual([false, false, false, false, true, false]);
+  });
+
+  it('keeps skipping damaged frames that come every few frames', () => {
+    const watch = new FrameWatch();
+    const run = [still, still, damaged, still, still, damaged, still, damaged, still];
+    const steps = run.map((f) => watch.push(f));
+    expect(steps.map((s) => s.moving)).not.toContain(true);
+    expect(steps.filter((s) => s.damaged)).toHaveLength(3);
+  });
+
+  it('a hand coming in is still movement, a frame later', () => {
+    const watch = new FrameWatch();
+    const steps = [still, still, hand, handIn, handIn].map((f) => watch.push(f));
+    expect(steps.map((s) => s.skip)).toEqual([false, false, true, false, false]);
+    expect(steps.map((s) => s.moving)).toEqual([false, false, false, true, false]);
+    expect(steps.map((s) => s.damaged)).not.toContain(true);
+  });
+
+  it('a change that stays is movement, not damage', () => {
+    const watch = new FrameWatch();
+    const steps = [still, still, hand, hand, hand].map((f) => watch.push(f));
+    expect(steps.map((s) => s.moving)).toEqual([false, false, false, true, false]);
+    expect(steps.map((s) => s.damaged)).not.toContain(true);
+  });
+
+  it('reads a card settling after a hand at once: only a change from a still picture waits', () => {
+    const watch = new FrameWatch();
+    const steps = [still, still, hand, handIn, hand, still, still].map((f) => watch.push(f));
+    // The hand's first frame waits; the card coming to rest after the hand doesn't.
+    expect(steps.map((s) => s.skip)).toEqual([false, false, true, false, false, false, false]);
+    expect(steps.map((s) => s.moving)).toEqual([false, false, false, true, true, true, false]);
+  });
+
+  it('a brightness step is neither movement nor damage', () => {
+    const brighter = frameThumb(frame((x, y) => Math.min(255, card(100)(x, y) * 1.25)));
+    const watch = new FrameWatch();
+    const steps = [still, still, brighter, brighter].map((f) => watch.push(f));
+    expect(steps.map((s) => s.moving || s.skip || s.damaged)).not.toContain(true);
+  });
+
+  it('counts damaged frames for the log, at the first, the 10th, the 100th', () => {
+    const count = new DamagedFrames();
+    const logged: number[] = [];
+    // One damaged frame in every 50: never enough to say the picture is breaking up.
+    for (let i = 1; i <= 50 * 100; i++) {
+      const r = count.push(i % 50 === 0);
+      expect(r.warn).toBe(false);
+      if (r.log) logged.push(r.total);
+      expect(r.frames).toBe(i);
+    }
+    expect(logged).toEqual([1, 10, 100]);
+  });
+
+  it('says the picture is breaking up when damaged frames keep coming, until they stop', () => {
+    const count = new DamagedFrames();
+    const warn: boolean[] = [];
+    const log: boolean[] = [];
+    for (let i = 0; i < 4 * DAMAGED_FRAMES; i++) {
+      const r = count.push(i % 4 === 0);
+      warn.push(r.warn);
+      log.push(r.log);
+    }
+    // Raised at the fifth damaged frame, and logged then.
+    const raised = warn.indexOf(true);
+    expect(raised).toBe(4 * (DAMAGED_FRAMES - 1));
+    expect(log[raised]).toBe(true);
+    // Still said while any damaged frame is recent; cleared once a whole window is clean.
+    let r = count.push(false);
+    for (let i = 1; i < DAMAGED_WINDOW - 4; i++) r = count.push(false);
+    expect(r.warn).toBe(true);
+    for (let i = 0; i < 4; i++) r = count.push(false);
+    expect(r.warn).toBe(false);
   });
 });
 

@@ -622,11 +622,6 @@ export const LIFT_FRAMES = 3;
 
 /** A frame cut into this many cells across (and as many down as fit), each its mean grey. */
 const THUMB_CELLS = 32;
-/** A cell changed when its grey moved this much from the last frame (camera noise is far less). */
-const CELL_CHANGE = 24;
-/** The frame is moving when this share of its cells changed: a hand in view, a card slid. */
-const MOVING_SHARE = 0.03;
-
 /** A small grey picture of a frame, to compare with the next (#233). */
 export interface Thumb {
   readonly width: number;
@@ -658,12 +653,140 @@ export function frameThumb(frame: RgbaImage): Thumb {
   return { width, height, grey };
 }
 
-/** Whether a frame differs a lot from the last one: something is moving in view (#233). */
+/** A cell changed when its grey moved this much from the last frame (camera noise is far less). */
+const CELL_CHANGE = 24;
+/** The frame is moving when this share of its cells changed: a hand in view, a card slid. */
+const MOVING_SHARE = 0.03;
+/**
+ * A camera on auto-exposure brightens or darkens the whole picture by a step (#393): the change
+ * in brightness is taken out before comparing, as the middle of the cells' ratios, now to last.
+ * Cells darker than this are left out of it (their ratio is mostly noise)...
+ */
+const GAIN_FLOOR = 12;
+/** ...and the step taken out is never more than this either way. */
+const GAIN_MAX = 2;
+/** A cell this bright may be clipped at white: it can't get brighter with the step. */
+const CLIPPED = 250;
+
+/** The overall brightness change from `last` to `now`: the middle of the cells' ratios. */
+function brightnessStep(last: Thumb, now: Thumb): number {
+  const ratios: number[] = [];
+  for (let c = 0; c < now.grey.length; c++) {
+    const a = last.grey[c] ?? 0;
+    const b = now.grey[c] ?? 0;
+    if (a >= GAIN_FLOOR && b >= GAIN_FLOOR && a < CLIPPED && b < CLIPPED) ratios.push(b / a);
+  }
+  if (ratios.length === 0) return 1;
+  ratios.sort((x, y) => x - y);
+  const middle = ratios[Math.floor(ratios.length / 2)] ?? 1;
+  return Math.min(GAIN_MAX, Math.max(1 / GAIN_MAX, middle));
+}
+
+/**
+ * Whether a frame differs a lot from the last one: something is moving in view (#233). The
+ * picture brightening or darkening all over (the camera's exposure, #393) isn't movement.
+ */
 export function frameMoved(last: Thumb | null, now: Thumb): boolean {
   if (!last || last.width !== now.width || last.height !== now.height) return false;
+  const step = brightnessStep(last, now);
   let changed = 0;
   for (let c = 0; c < now.grey.length; c++) {
-    if (Math.abs((now.grey[c] ?? 0) - (last.grey[c] ?? 0)) > CELL_CHANGE) changed++;
+    const a = last.grey[c] ?? 0;
+    const b = now.grey[c] ?? 0;
+    // A cell clipped at white in one frame can't follow the step: brighter is no change.
+    if (a >= CLIPPED && b / step >= a) continue;
+    if (b >= CLIPPED && a * step >= b) continue;
+    if (Math.abs(b / step - a) > CELL_CHANGE) changed++;
   }
   return changed / now.grey.length >= MOVING_SHARE;
+}
+
+/** What the desk does with a frame, from comparing it with those before (#233, #393). */
+export interface FrameStep {
+  /** Something is moving in view. */
+  readonly moving: boolean;
+  /**
+   * Leave this frame be (not read, not checked): it changed from a still picture, and the next
+   * frame says whether it was damaged on its way from the camera or something really moved.
+   */
+  readonly skip: boolean;
+  /** The frame before was damaged: it changed, and this one is as the one before it again. */
+  readonly damaged: boolean;
+}
+
+/**
+ * The desk's frames, one by one (#233, #393). A frame damaged on its way from the camera (a
+ * jiggled cable, a USB problem) shows a still card jumped sideways for one frame, then back: A,
+ * B, A. So a frame that changes a still picture is held back a frame: if the next is as the one
+ * before it, it was damaged and is skipped; if not, something really moved. Only a change from a
+ * still picture is held back, so a card settling after a hand leaves is read without waiting.
+ */
+export class FrameWatch {
+  #last: Thumb | null = null;
+  #still = false;
+  #held: Thumb | null = null;
+
+  push(now: Thumb): FrameStep {
+    if (this.#held) {
+      this.#held = null;
+      if (!frameMoved(this.#last, now)) {
+        // As it was before the held frame: that one was damaged.
+        this.#last = now;
+        this.#still = true;
+        return { moving: false, skip: false, damaged: true };
+      }
+      // Something really moved: said now, a frame late.
+      this.#last = now;
+      this.#still = false;
+      return { moving: true, skip: false, damaged: false };
+    }
+    const moving = frameMoved(this.#last, now);
+    if (moving && this.#still) {
+      this.#held = now;
+      return { moving: false, skip: true, damaged: false };
+    }
+    this.#still = !!this.#last && !moving;
+    this.#last = now;
+    return { moving, skip: false, damaged: false };
+  }
+}
+
+/** The camera's picture is breaking up when this many frames were damaged... */
+export const DAMAGED_FRAMES = 5;
+/** ...in this many frames (about ten seconds)... */
+export const DAMAGED_WINDOW = 40;
+
+/**
+ * Damaged frames counted (#393), for the log, and whether to tell the volunteer to check the
+ * camera's cable: several damaged in the last few seconds. Said until a window passes with none.
+ */
+export class DamagedFrames {
+  #recent: boolean[] = [];
+  #total = 0;
+  #frames = 0;
+  #warn = false;
+
+  /** The next frame: whether to warn, and `log` when the count reaches 1, 10, 100… or it warns. */
+  push(damaged: boolean): {
+    readonly warn: boolean;
+    readonly log: boolean;
+    readonly total: number;
+    readonly frames: number;
+  } {
+    this.#frames++;
+    this.#recent.push(damaged);
+    if (this.#recent.length > DAMAGED_WINDOW) this.#recent.shift();
+    if (damaged) this.#total++;
+    const lately = this.#recent.filter(Boolean).length;
+    const was = this.#warn;
+    if (lately >= DAMAGED_FRAMES) this.#warn = true;
+    else if (lately === 0) this.#warn = false;
+    const tens = damaged && /^10*$/.test(String(this.#total));
+    return {
+      warn: this.#warn,
+      log: (this.#warn && !was) || tens,
+      total: this.#total,
+      frames: this.#frames,
+    };
+  }
 }

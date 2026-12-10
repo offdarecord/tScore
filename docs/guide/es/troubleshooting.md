@@ -1,4 +1,4 @@
-<!-- translated-from: 579b4a48 -->
+<!-- translated-from: cf19dcf9 -->
 
 # Solución de problemas <a id="troubleshooting"></a>
 
@@ -48,6 +48,15 @@ consulta [Códigos de error](errors.md#importing-entries).
 Imprime al **100 % (tamaño real)** en Word, nunca "ajustar a la página". Luego ajusta la
 alineación de la impresora una vez (consulta
 [Etiquetas de tarjeta](before-the-event.md#card-labels)).
+
+### La imagen de la cámara se está cortando <a id="the-cameras-picture-is-breaking-up"></a>
+
+La mesa de escaneo lo dice cuando las imágenes siguen llegando dañadas desde la cámara: una
+tarjeta quieta salta de lado un momento, o una línea baja por la imagen. tScore se salta esas
+imágenes, pero las tarjetas se leen despacio mientras pasa. Casi siempre es la conexión: comprueba
+que el cable de la cámara está bien metido en los dos extremos, conéctala directamente al portátil
+en vez de a través de un hub o un alargador, y prueba otro puerto USB. Las imágenes dañadas se
+cuentan en el registro de tScore, que va en un informe de problemas.
 
 ### La memoria USB no está disponible <a id="the-usb-stick-isnt-available"></a>
 

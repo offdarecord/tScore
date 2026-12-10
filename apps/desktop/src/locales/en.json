@@ -663,6 +663,7 @@
     "noLabel": "No label: find the rider by number or name.",
     "printedAsk": "Is this card {{rider}}? The label's QR code didn't read, so the rider is from its printed number. Press Enter to save it, find the right rider below, or press Esc to read it again.",
     "offMat": "Put the card on the black mat.",
+    "breakingUp": "The camera's picture is breaking up: check its cable, and plug it straight into the laptop.",
     "offMatSide_one": "The {{sides}} of the picture isn't on the mat.",
     "offMatSide_other": "The {{sides}} of the picture aren't on the mat.",
     "side": {

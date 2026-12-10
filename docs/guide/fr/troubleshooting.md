@@ -1,4 +1,4 @@
-<!-- translated-from: 579b4a48 -->
+<!-- translated-from: cf19dcf9 -->
 
 # Dépannage <a id="troubleshooting"></a>
 
@@ -48,6 +48,16 @@ indique le problème ; voir [Codes d'erreur](errors.md#importing-entries).
 
 Imprimez à **100 % (taille réelle)** dans Word, jamais "ajuster à la page". Puis réglez une fois
 l'alignement de l'imprimante (voir [Étiquettes de carton](before-the-event.md#card-labels)).
+
+### L'image de la caméra se brouille <a id="the-cameras-picture-is-breaking-up"></a>
+
+Le poste de scan le dit quand les images continuent d'arriver abîmées depuis la caméra : un carton
+immobile saute de côté un instant, ou une ligne descend le long de l'image. tScore ignore ces
+images, mais les cartons sont lus lentement pendant ce temps. C'est presque toujours la
+connexion : vérifiez que le câble de la caméra est bien enfoncé aux deux bouts, branchez-la
+directement sur l'ordinateur plutôt que par un hub ou une rallonge, et essayez un autre port USB.
+Les images abîmées sont comptées dans le journal de tScore, qui fait partie d'un rapport de
+problème.
 
 ### La clé USB n'est pas disponible <a id="the-usb-stick-isnt-available"></a>
 

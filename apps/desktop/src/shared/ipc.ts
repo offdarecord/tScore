@@ -59,6 +59,7 @@ export const IPC = {
   cameraSetupEvent: 'camera:setup-event',
   cameraFound: 'camera:found',
   deskCutOffRun: 'scan:cut-off-run',
+  deskDamagedFrames: 'scan:damaged-frames',
   cameraLightAdjusted: 'camera:light-adjusted',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
@@ -521,6 +522,17 @@ export interface CameraFoundInfo {
 export interface DeskCutOffRunInfo {
   readonly frames: number;
   readonly measures: { readonly mat: number; readonly paper: number; readonly matShare: number };
+}
+
+/**
+ * Frames damaged on their way from the camera (#393), counted at the scan desk since it opened:
+ * logged at the first, the 10th, the 100th…, and each time the desk says the picture is
+ * breaking up, so a bad cable or port shows in the log and the problem report.
+ */
+export interface DeskDamagedFramesInfo {
+  readonly damaged: number;
+  readonly frames: number;
+  readonly breakingUp: boolean;
 }
 
 /** The scan desk adjusting the camera for the light (#326), for the log. */
@@ -1152,6 +1164,8 @@ export interface TscoreApi {
   cameraFound(info: CameraFoundInfo): Promise<void>;
   /** Log a long run of "card cut off" on an empty mat (#328). */
   deskCutOffRun(info: DeskCutOffRunInfo): Promise<void>;
+  /** Log frames damaged on their way from the camera (#393). */
+  deskDamagedFrames(info: DeskDamagedFramesInfo): Promise<void>;
   /** Logs the scan desk adjusting the camera for the light (#326), or asking for its button. */
   cameraLightAdjusted(info: CameraLightInfo): Promise<void>;
   /**

@@ -1,0 +1,161 @@
+<!-- translated-from: db3b6765 -->
+
+# Résultats <a id="results"></a>
+
+**Résultats** montre chaque catégorie dans son propre onglet, calculée à partir de tous les
+cartons rendus jusque-là. L'écran se met à jour à chaque carton enregistré : vous le voyez se
+remplir au fil de la journée.
+
+## Provisoires et définitifs <a id="provisional-and-final"></a>
+
+Tant qu'un carton manque ou qu'un score n'est pas tranché, les résultats sont **provisoires**.
+Le haut de l'écran dit ce qui manque (par exemple « Il manque encore 2 cartons. Les places
+peuvent changer. ») : choisissez **Voir ce qui manque** pour la liste. Les pilotes qui attendent
+un tour l'indiquent sur leur ligne.
+
+Quand tous les cartons sont là, l'écran affiche **Tous les cartons sont rendus**. Vérifiez les
+résultats, puis marquez-les définitifs.
+
+## Classement et ex aequo <a id="ranking-and-ties"></a>
+
+Dans chaque catégorie :
+
+1. Les pilotes **classés** passent en premier, puis les pilotes **Sans récompense** (NA),
+   classés entre eux, puis les pilotes **hors classement** (NC), listés avec leurs décomptes
+   seulement.
+2. Le plus petit total gagne (le plus grand, pour un trial à portes). Les pénalités sont
+   comprises dans le total.
+3. Les ex aequo sont départagés au plus grand nombre de zéros, puis de 1, 2 et 3, puis au plus
+   petit nombre de 5. La ligne sous chaque tableau donne la règle de cette épreuve.
+4. Les pilotes encore à égalité après tout cela partagent la place. L'enregistrement d'un
+   barrage viendra dans une version ultérieure.
+
+Tant que les résultats sont provisoires, les pilotes dont tous les cartons sont rendus passent
+en premier. Viennent ensuite les pilotes avec une partie de leurs cartons, classés par nombre de
+tours rendus (plus de tours devant), puis par total et avec les mêmes règles de départage. Les
+pilotes sans aucun carton rendu n'ont pas de place : ils sont listés par numéro après tous ceux
+qui ont un score, avec **Pas encore de carton**. Puis les pilotes DNF (abandon) et DNS (non
+partant).
+
+Un pilote engagé dans une deuxième catégorie apparaît dans les deux, avec « Aussi en ».
+
+## Enregistrer les résultats pour les partager <a id="saving-results-to-share"></a>
+
+Choisissez **Enregistrer le PDF…** pour imprimer, envoyer par e-mail ou afficher, ou
+**Enregistrer le CSV…** pour un tableur ou un site web. Les fichiers sont enregistrés dans le
+dossier `exports` de l'épreuve, sauf si vous choisissez un autre endroit ; **Ouvrir** ouvre celui
+qui vient d'être enregistré. Les résultats provisoires portent **PROVISOIRES** en haut, avec ce
+qui manque ; les définitifs indiquent **DÉFINITIFS**.
+
+Le PDF montre le score de chaque zone. Chaque pilote a un bloc, une ligne par tour (**T1**,
+**T2**…, ou **J1 T1**… pour une épreuve sur plusieurs jours), avec le total du tour en gras et le
+total du jour à côté des tours d'un pilote sur plusieurs jours. Un zéro (0) est en gris et un 5
+en gras. Une zone annulée pour la catégorie affiche « - », avec une note sous la catégorie, et un
+tour dont le carton n'est pas encore rendu indique **Pas encore de carton**. Le club et la moto
+du pilote sont imprimés sous son nom ; les numéros de course ne le sont pas. Le bloc d'un pilote
+n'est jamais coupé sur deux pages : comptez plus de pages qu'une feuille de totaux seuls.
+
+**Enregistrer le CSV…** enregistre deux fichiers : le résumé (une ligne par pilote, avec les
+totaux des tours) à l'endroit choisi, et à côté un « … sections.csv » avec une ligne par pilote
+et par tour et le score de chaque zone. Aucun des deux ne contient les numéros de course.
+
+Cochez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour imprimer
+« Riley M. » pour les pilotes des catégories jeunes. Cela ne change que les fichiers
+enregistrés : sur cet ordinateur, les résultats montrent toujours les noms complets.
+
+Le PDF se termine par un remerciement aux commissaires et officiels quand leurs noms sont saisis
+dans les Réglages de l'épreuve (voir
+[Zones et officiels](before-the-event.md#sections-and-officials)).
+
+## Remarques dans les résultats <a id="notes-on-the-results"></a>
+
+Chaque catégorie a une case **Remarque dans les résultats** au-dessus de ses résultats. Ce
+qu'elle contient est imprimé en gris sous le titre de la catégorie dans le PDF, et sur une ligne
+**Notes** dans le CSV. Laissez-la vide pour ne pas mettre de remarque. Elle n'apparaît pas sur le
+grand écran.
+
+Quand une catégorie a été [arrêtée plus tôt](event-day.md#calling-an-event-early), tScore remplit
+la remarque, par exemple « Jour 1 réduit de 4 tours à 3. L'épreuve a été arrêtée à la fin du tour
+3 (météo, dim. 29 nov., 13 h 42). Les résultats utilisent les tours 1 à 3 pour le jour 1. » Tant
+que vous ne la modifiez pas, elle se tient à jour d'elle-même. Une fois modifiée, tScore garde
+votre texte ; si les détails changent ensuite, il vous le signale, et **Utiliser le texte
+proposé** remet le texte de tScore.
+
+- Décochez **Afficher « (réduite de 4) » dans le titre** pour ne pas mettre la mention.
+- **Pas une épreuve raccourcie (erreur de réglage)** retire des résultats la mention, la
+  remarque et les détails « réduite ». **Marquer comme arrêtée plus tôt** les remet.
+
+Les remarques sont enregistrées avec l'épreuve et ses sauvegardes, et chaque modification est
+journalisée. Les résultats définitifs gardent la remarque telle qu'elle était au moment où ils
+ont été marqués définitifs ; rouvrez-les pour la changer.
+
+## Les résultats en direct sur un grand écran <a id="live-scores-on-a-big-screen"></a>
+
+Pour une télé ou un moniteur branché sur l'ordinateur du secrétariat (HDMI), afin que pilotes et
+spectateurs voient arriver les scores.
+
+1. Branchez la télé et allumez-la.
+2. Dans **Résultats**, choisissez **Afficher les résultats en direct**. L'affichage s'ouvre en
+   plein écran sur la télé ; le secrétariat continue de travailler sur l'écran de l'ordinateur.
+   Si tScore ne trouve pas la télé, il ouvre une fenêtre : faites-la glisser sur la télé et
+   appuyez sur **F11** pour le plein écran.
+3. Laissez-le tourner. Il se met à jour à chaque carton enregistré et passe de lui-même d'une
+   catégorie à l'autre, une page à la fois si une catégorie ne tient pas.
+
+Il montre, pour chaque catégorie, la place, le numéro, le nom, où en est chaque pilote (« Tour 2
+sur 4 ») et son total jusque-là, avec **PROVISOIRES** tant que les résultats ne sont pas
+définitifs. Il suit les mêmes règles que le PDF : noms des jeunes en initiale, et pilotes hors
+classement avec leurs décomptes seulement, jamais de total.
+
+Pour passer le grand écran du plein écran à une fenêtre, cliquez dessus et appuyez sur **F11**,
+ou double-cliquez dessus. Un rappel apparaît dans son coin à l'ouverture et chaque fois que la
+souris passe dessus, puis s'efface. **Fermer les résultats en direct** dans Résultats le ferme,
+ou le ✕ du grand écran quand il n'est pas en plein écran. **Échap** ne fait rien sur le grand
+écran : une touche pressée par erreur ne peut pas le fermer.
+
+## Marquer les résultats définitifs <a id="mark-results-final"></a>
+
+Une fois les résultats vérifiés, choisissez **Marquer les résultats définitifs…**, puis
+**Marquer définitifs**. Cela crée une révision numérotée (révision 1, puis 2 s'ils sont corrigés
+plus tard). Tant que les résultats sont définitifs, les cartons, pénalités, pilotes et réglages
+ne peuvent pas changer : rien ne peut modifier une place par accident. Enregistrez de nouveau le
+PDF ensuite : il indique maintenant DÉFINITIFS.
+
+## Rouvrir pour corriger quelque chose <a id="reopen-to-correct-something"></a>
+
+Si une erreur apparaît après que les résultats sont définitifs :
+
+1. Choisissez **Rouvrir…**, indiquez ce qu'il faut corriger, et choisissez **Rouvrir les
+   résultats**. La raison est journalisée et imprimée sur la révision suivante.
+2. Faites la correction (par exemple dans la [Saisie manuelle](event-day.md#correct-a-card)).
+   tScore montre quelles places ont changé depuis la dernière révision.
+3. Marquez de nouveau les résultats définitifs. Ils deviennent la révision suivante.
+
+## Importer un fichier de résultats <a id="import-a-results-file"></a>
+
+Les résultats d'une épreuve passée, enregistrés au format
+[Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (un fichier
+`.json` dont le protocole est `trials-result/0.1`), peuvent devenir une épreuve tScore, pour
+garder, vérifier et imprimer ses résultats à la manière de tScore. (Vous hésitez entre ouvrir,
+restaurer et importer ? Voir
+[Ouvrir, restaurer ou importer ?](getting-started.md#open-restore-or-import).)
+
+1. Sur l'écran d'accueil, choisissez **Importer un fichier de résultats…** et choisissez le
+   fichier.
+2. tScore en fait une nouvelle épreuve : ses jours, catégories, tours et zones, les pilotes, le
+   score de chaque zone et les éventuelles pénalités. Les cartons sont marqués comme importés.
+3. Si tous les scores sont là, les résultats sont marqués définitifs. tScore liste ensuite ce
+   qu'il a laissé de côté (par exemple les couleurs de parcours, les temps ou les points de
+   championnat) et tout pilote dont la place ou le total dans tScore diffère du fichier, par
+   exemple quand l'épreuve utilisait une règle de départage que tScore n'a pas.
+
+Un fichier qui ne contient que des totaux ou des places, des épreuves chronométrées, des équipes,
+ou un pilote arrivé avec une zone sans score ne peut pas être importé : tScore dit pourquoi, et
+rien n'est enregistré.
+
+## Clore l'épreuve <a id="closing-the-event"></a>
+
+Quand [Encore en piste](event-day.md#still-on-course) montre que tout le monde est rentré et que
+les résultats sont définitifs, l'épreuve est terminée. Revenez avec **← Toutes les épreuves** :
+si quelque chose a changé depuis la dernière sauvegarde, tScore en fait une de plus à la
+fermeture de l'épreuve. Emportez chez vous la clé USB avec la deuxième copie.

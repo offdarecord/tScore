@@ -618,29 +618,88 @@ export function errorAnchor(code: string): string {
   return code.toLowerCase();
 }
 
-/** `docs/guide/errors.md`, generated from the catalogue. */
-export function renderErrorCatalogue(): string {
+/**
+ * One language's wording for the error-code page (#310), kept in `docs/guide/<lang>/errors.json`
+ * and turned into `docs/guide/<lang>/errors.md` by `npm run gen:errors`. Codes and their order
+ * always come from the catalogue; an entry not translated yet shows in English.
+ */
+export interface ErrorPageText {
+  /** The page's heading, e.g. "Códigos de error". */
+  readonly title: string;
+  /** Paragraphs under the heading (Markdown), each one string. */
+  readonly intro: readonly string[];
+  /** "What to do", as the button on an error message says it. */
+  readonly whatToDo: string;
+  /** Each area's heading, by area (APP, DB…). */
+  readonly areas: Readonly<Partial<Record<string, string>>>;
+  /** Each code's wording, and the English it was translated from (`errorFingerprint`). */
+  readonly codes: Readonly<
+    Partial<Record<string, { title: string; meaning: string; fix: string; from: string }>>
+  >;
+}
+
+/**
+ * A short fingerprint of some English text (FNV-1a, 32 bits: enough to notice a change). A
+ * translation records the fingerprint of the English it was made from, so
+ * `check:translations` can list the ones whose English has changed since (#310). Line endings
+ * don't count.
+ */
+export function translationFingerprint(text: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of text.replace(/\r\n/g, '\n')) {
+    h ^= ch.codePointAt(0) ?? 0;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+/** The fingerprint of a code's English wording, which its translation records as `from`. */
+export function errorFingerprint(e: Pick<ErrorEntry, 'title' | 'meaning' | 'fix'>): string {
+  return translationFingerprint([e.title, e.meaning, e.fix].join('\n'));
+}
+
+/** A heading's id as GitHub makes it from English words ("Event files" → "event-files"). */
+const headingId = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s/g, '-');
+
+/**
+ * `docs/guide/errors.md`, generated from the catalogue; with `text`, the page in another
+ * language (`docs/guide/<lang>/errors.md`), keeping the English heading ids.
+ */
+export function renderErrorCatalogue(text?: ErrorPageText): string {
+  const id = (english: string) => (text ? ` <a id="${headingId(english)}"></a>` : '');
   const out = [
-    '<!-- Generated from packages/core/src/errors.ts by `npm run gen:errors`. Do not edit. -->',
+    text
+      ? '<!-- Generated from packages/core/src/errors.ts and errors.json beside it by `npm run gen:errors`. Do not edit: translate errors.json. -->'
+      : '<!-- Generated from packages/core/src/errors.ts by `npm run gen:errors`. Do not edit. -->',
     '',
-    '# Error codes',
+    `# ${text?.title ?? 'Error codes'}${id('Error codes')}`,
     '',
-    'When tScore shows a problem, the message ends with a code like **TS-DB-003**. Find the code',
-    'below to see what it means and what to do. In tScore, choose **What to do** on the message to',
-    'come straight here.',
-    '',
-    'If a problem keeps happening, see [Troubleshooting](troubleshooting.md).',
-    '',
+    ...(text
+      ? text.intro.flatMap((p) => [p, ''])
+      : [
+          'When tScore shows a problem, the message ends with a code like **TS-DB-003**. Find the code',
+          'below to see what it means and what to do. In tScore, choose **What to do** on the message to',
+          'come straight here.',
+          '',
+          'If a problem keeps happening, see [Troubleshooting](troubleshooting.md).',
+          '',
+        ]),
   ];
+  const whatToDo = text?.whatToDo ?? 'What to do';
   for (const { area, name } of ERROR_AREAS) {
-    out.push(`## ${name}`, '');
+    out.push(`## ${text?.areas[area] ?? name}${id(name)}`, '');
     for (const e of ERROR_CATALOGUE.filter((x) => x.code.split('-')[1] === area)) {
+      const w = text?.codes[e.code] ?? e;
       out.push(
         `### ${e.code}`,
         '',
-        `**${e.title}.** ${e.meaning}`,
+        `**${w.title}.** ${w.meaning}`,
         '',
-        `**What to do:** ${e.fix}`,
+        `**${whatToDo}:** ${w.fix}`,
         '',
       );
     }

@@ -1,0 +1,154 @@
+<!-- translated-from: db3b6765 -->
+
+# Resultados <a id="results"></a>
+
+**Resultados** muestra cada categoría en su propia pestaña, calculada a partir de todas las
+tarjetas recibidas hasta el momento. Se actualiza al guardar las tarjetas, así que puedes verla
+completarse durante el día.
+
+## Provisionales y definitivos <a id="provisional-and-final"></a>
+
+Mientras falte alguna tarjeta o haya alguna puntuación sin decidir, los resultados son
+**provisionales**. La parte superior de la pantalla dice lo que falta (por ejemplo "Faltan 2
+tarjetas. Las posiciones pueden cambiar."): elige **Ver lo que falta** para ver la lista. Los
+pilotos a los que les falta una vuelta lo indican en su fila.
+
+Cuando han llegado todas las tarjetas, dice **Todas las tarjetas han llegado**. Revisa los
+resultados y después márcalos como definitivos.
+
+## Clasificación y empates <a id="ranking-and-ties"></a>
+
+Dentro de cada categoría:
+
+1. Primero se clasifican los pilotos que **compiten**, después los pilotos **Sin premio** (NA),
+   clasificados entre ellos, y después los pilotos **no competitivos** (NC), que aparecen solo
+   con sus recuentos.
+2. Gana el total más bajo (el más alto, en un trial de puertas). Las penalizaciones están
+   incluidas en el total.
+3. Los empates se deshacen por más ceros (0), después por más 1, 2 y 3, y después por menos 5.
+   La línea bajo cada tabla indica la regla de esta prueba.
+4. Los pilotos que siguen empatados después de todo eso comparten el puesto. Registrar un
+   desempate en zona llegará en una versión posterior.
+
+Mientras los resultados son provisionales, primero van los pilotos con todas las tarjetas. Les
+siguen los pilotos con algunas tarjetas, ordenados por vueltas recibidas (más vueltas delante),
+después por total y por los mismos desempates. Los pilotos que aún no tienen ninguna tarjeta no
+ocupan puesto: aparecen por dorsal después de todos los que tienen puntuación, marcados **Aún sin
+tarjeta**. Después, los pilotos DNF (no terminó) y DNS (no salió).
+
+Un piloto inscrito en una segunda categoría aparece en las dos, marcado "También en".
+
+## Guardar los resultados para compartirlos <a id="saving-results-to-share"></a>
+
+Elige **Guardar PDF…** para imprimir, enviar por correo o colgar en el tablón, o **Guardar CSV…**
+para una hoja de cálculo o una web. Los archivos se guardan en la carpeta `exports` de la prueba
+salvo que elijas otro sitio; **Abrir** abre el que acabas de guardar. Los resultados
+provisionales llevan **PROVISIONALES** arriba con lo que falta; los definitivos dicen
+**DEFINITIVOS**.
+
+El PDF muestra la puntuación de cada zona. Cada piloto tiene un bloque, una línea por vuelta
+(**V1**, **V2**…, o **D1 V1**… en una prueba de varios días), con el total de la vuelta en
+negrita y el total del día junto a las vueltas de un piloto de varios días. Un cero (0) va en
+gris y un 5 en negrita. Una zona anulada para la categoría muestra "-", con una nota bajo la
+categoría, y una vuelta cuya tarjeta aún no ha llegado dice **Aún sin tarjeta**. El club y la
+moto del piloto se imprimen bajo su nombre; los dorsales no. El bloque de un piloto nunca se
+parte entre dos páginas, así que habrá más páginas que en una hoja solo con totales.
+
+**Guardar CSV…** guarda dos archivos: el resumen (una fila por piloto, con los totales de cada
+vuelta) donde elijas y, a su lado, un "… sections.csv" con una fila por piloto y vuelta y la
+puntuación de cada zona. Ninguno lleva dorsales.
+
+Marca **Mostrar el apellido de los pilotos juveniles como inicial («Riley M.»)** para imprimir
+"Riley M." en los pilotos de categorías juveniles. Solo cambia los archivos guardados: en este
+portátil los resultados siempre muestran el nombre completo.
+
+El PDF termina con un agradecimiento a los comisarios y oficiales cuando sus nombres están en
+Configuración (consulta [Zonas y oficiales](before-the-event.md#sections-and-officials)).
+
+## Notas en los resultados <a id="notes-on-the-results"></a>
+
+Cada categoría tiene un cuadro **Nota en los resultados** encima de sus resultados. Lo que
+diga se imprime en gris bajo el título de la categoría en el PDF, y en una línea **Notas** en el
+CSV. Déjalo vacío si no quieres nota. No se muestra en la pantalla grande.
+
+Cuando una categoría se [terminó antes](event-day.md#calling-an-event-early), tScore rellena la
+nota, por ejemplo "Día 1 acortado de 4 vueltas a 3. La prueba se dio por terminada al final de la
+vuelta 3 (tiempo, dom 29 nov, 13:42). Los resultados usan las vueltas 1–3 del día 1." Mientras no
+la edites, se mantiene al día sola. Una vez editada, tScore conserva tu texto; si los datos
+cambian después te lo dice, y **Usar el texto sugerido** recupera el texto de tScore.
+
+- Desmarca **Mostrar «(acortada de 4)» en el título** para no poner la marca.
+- **No es una prueba acortada (error de configuración)** quita de los resultados la marca, la
+  nota y los datos de "acortada". **Marcar como terminada antes** los vuelve a poner.
+
+Las notas se guardan con la prueba y sus copias de seguridad, y cada cambio queda registrado.
+Los resultados definitivos conservan la nota tal como estaba al marcarlos como definitivos;
+reábrelos para cambiarla.
+
+## Resultados en directo en una pantalla grande <a id="live-scores-on-a-big-screen"></a>
+
+Para una tele o un monitor conectado al portátil de la mesa (HDMI), para que pilotos y público
+vean llegar las puntuaciones.
+
+1. Conecta la tele y enciéndela.
+2. En **Resultados**, elige **Mostrar resultados en directo**. Se abre a pantalla completa en la
+   tele; la mesa sigue trabajando en la pantalla del portátil. Si tScore no encuentra la tele,
+   abre una ventana: arrástrala a la tele y pulsa **F11** para ponerla a pantalla completa.
+3. Déjala. Se actualiza al guardar las tarjetas y va pasando sola por las categorías, una página
+   cada vez si una categoría no cabe.
+
+Muestra de cada categoría el puesto, el dorsal, el nombre, hasta dónde ha llegado cada piloto
+("Vuelta 2 de 4") y su total hasta el momento, marcado **PROVISIONALES** hasta que los
+resultados sean definitivos. Sigue las mismas reglas que el PDF: apellidos de juveniles como
+inicial, y pilotos no competitivos solo con recuentos, nunca con total.
+
+Para pasar la pantalla grande de pantalla completa a ventana, haz clic en ella y pulsa **F11**,
+o haz doble clic. Un recordatorio aparece en su esquina al abrirse y cada vez que el ratón pasa
+por encima, y luego se desvanece. **Cerrar resultados en directo** en Resultados la cierra, o la
+✕ de la pantalla grande cuando no está a pantalla completa. **Esc** no hace nada en la pantalla
+grande, así que una tecla pulsada sin querer no la cierra.
+
+## Marcar los resultados como definitivos <a id="mark-results-final"></a>
+
+Cuando los resultados estén revisados, elige **Marcar los resultados como definitivos…** y
+después **Marcar como definitivos**. Así se crea una revisión numerada (revisión 1, y después 2
+si se corrigen más tarde). Mientras los resultados son definitivos, no pueden cambiar tarjetas,
+penalizaciones, pilotos ni configuración, así que nada puede mover un puesto por accidente.
+Vuelve a guardar el PDF después: ahora dice DEFINITIVOS.
+
+## Reabrir para corregir algo <a id="reopen-to-correct-something"></a>
+
+Si aparece un error después de que los resultados sean definitivos:
+
+1. Elige **Reabrir…**, di qué hay que corregir y elige **Reabrir los resultados**. El motivo
+   queda registrado y se imprime en la revisión siguiente.
+2. Haz la corrección (por ejemplo en [Entrada manual](event-day.md#correct-a-card)). tScore
+   muestra qué puestos han cambiado desde la última revisión.
+3. Vuelve a marcar los resultados como definitivos. Pasan a ser la revisión siguiente.
+
+## Importar un archivo de resultados <a id="import-a-results-file"></a>
+
+Los resultados de una prueba pasada, guardados en el
+[Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (un archivo
+`.json` cuyo protocolo es `trials-result/0.1`), pueden convertirse en una prueba de tScore, para
+guardar, revisar e imprimir sus resultados a la manera de tScore. (¿No sabes si abrir, restaurar o
+importar? Consulta [¿Abrir, restaurar o importar?](getting-started.md#open-restore-or-import).)
+
+1. En la pantalla de inicio, elige **Importar un archivo de resultados…** y elige el archivo.
+2. tScore crea con él una prueba nueva: sus días, categorías, vueltas y zonas, los pilotos, la
+   puntuación de cada zona y las penalizaciones. Las tarjetas quedan marcadas como importadas.
+3. Si están todas las puntuaciones, los resultados se marcan como definitivos. Después tScore
+   enumera lo que ha dejado fuera (por ejemplo colores de recorrido, tiempos o puntos de
+   campeonato) y cualquier piloto cuyo puesto o total en tScore difiera del archivo, como cuando
+   la prueba usó un desempate que tScore no tiene.
+
+No se puede importar un archivo que solo tenga totales o puestos, pruebas cronometradas,
+equipos, o un piloto que terminó con una zona sin puntuar: tScore dice por qué, y no se guarda
+nada.
+
+## Cerrar la prueba <a id="closing-the-event"></a>
+
+Cuando [Aún en el recorrido](event-day.md#still-on-course) muestra a todos localizados y los
+resultados son definitivos, la prueba ha terminado. Vuelve con **← Todas las pruebas**: si algo
+ha cambiado desde la última copia de seguridad, tScore hace una más al cerrarse la prueba.
+Llévate a casa la memoria USB con la segunda copia.

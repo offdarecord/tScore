@@ -1,3 +1,5 @@
+<!-- translated-from: 4be6a4f9 -->
+
 # Glossar <a id="glossary"></a>
 
 **Änderungsprotokoll.** Die Aufzeichnung von tScore über jede Änderung an einer Veranstaltung:
@@ -54,7 +56,7 @@ Platzierungen können sich noch ändern.
 
 **Wettbewerbsstatus.** Ob ein Fahrer in Wertung (platziert), ohne Auszeichnung (gewertet, nicht
 platziert) oder außer Konkurrenz (nur aufgeführt) ist. Siehe
-[Fahrer](../before-the-event.md#riders) (auf Englisch).
+[Fahrer](before-the-event.md#riders).
 
 **Zweite Klasse.** Eine Klasse, in der ein Fahrer zusätzlich startet, mit derselben Startnummer,
 sodass seine Wertungen in beiden zählen.

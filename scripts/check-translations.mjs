@@ -7,22 +7,65 @@
 //
 // A message a language doesn't have yet shows in English in the app, so a gap is listed (and in
 // the CI run's summary) rather than failing every pull request that adds English wording. Guide
-// pages (docs/guide/<lang>/) not translated yet are listed the same way.
+// pages (docs/guide/<lang>/) not translated yet are listed the same way, and so are translated
+// pages and error-code entries whose English has changed since they were translated: each
+// records the fingerprint of the English it was made from (`<!-- translated-from: … -->` on a
+// page, `from` in errors.json). `--strict` fails on those too.
 
 import { appendFileSync, existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createJiti } from 'jiti';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'apps/desktop/src/locales');
 const strict = process.argv.includes('--strict');
 const guideDir = join(root, 'docs/guide');
+const jiti = createJiti(import.meta.url);
+const { ERROR_CATALOGUE, errorFingerprint, translationFingerprint } = await jiti.import(
+  join(root, 'packages/core/src/errors.ts'),
+);
 
 /** Guide pages (`docs/guide/*.md`) a language has no translation of yet (#310). */
 export function untranslatedPages(english, translated) {
   const have = new Set(translated);
   return english.filter((f) => !have.has(f)).map((f) => f.replace(/.md$/, ''));
+}
+
+/** The fingerprint a translated page records of its English (`<!-- translated-from: … -->`). */
+export function translatedFrom(page) {
+  return /^<!-- translated-from: ([0-9a-f]{8}) -->/.exec(page)?.[1] ?? null;
+}
+
+/**
+ * Translated guide pages that don't say which English they were made from (a problem), and
+ * those whose English has changed since (listed). `english` and `translated` map page names to
+ * their text; the generated error-code page is checked through its errors.json instead.
+ */
+export function pagesBehind(english, translated) {
+  const unstamped = [];
+  const behind = [];
+  for (const [name, text] of translated) {
+    if (name === 'errors.md' || !english.has(name)) continue;
+    const from = translatedFrom(text);
+    if (from === null) unstamped.push(name.replace(/.md$/, ''));
+    else if (from !== translationFingerprint(english.get(name)))
+      behind.push(name.replace(/.md$/, ''));
+  }
+  return { unstamped, behind };
+}
+
+/** Error codes a language's errors.json hasn't translated, and those whose English changed. */
+export function errorsBehind(wording) {
+  const missing = [];
+  const behind = [];
+  for (const e of ERROR_CATALOGUE) {
+    const theirs = wording?.codes?.[e.code];
+    if (!theirs) missing.push(e.code);
+    else if (theirs.from !== errorFingerprint(e)) behind.push(e.code);
+  }
+  return { missing, behind };
 }
 
 /** i18next's plural endings: a language may need forms English doesn't (e.g. French "many"). */
@@ -136,9 +179,9 @@ async function main() {
   const summary = [
     '## Translations',
     '',
-    '| Language | Messages translated | Not yet (shows English) | Guide pages not yet translated |',
+    '| Language | Messages translated | Not yet (shows English) | Guide pages not yet translated | Guide pages behind English |',
   ];
-  summary.push('| --- | --- | --- | --- |');
+  summary.push('| --- | --- | --- | --- | --- |');
   const guidePages = (await readdir(guideDir)).filter((f) => f.endsWith('.md'));
   const total = flatten(english.json).length;
   const report = (lang, problems) => {
@@ -172,8 +215,47 @@ async function main() {
       : [];
     const pagesToDo = untranslatedPages(guidePages, translatedPages);
     if (pagesToDo.length > 0) console.log(`  guide pages in English only: ${pagesToDo.join(', ')}`);
+    const texts = async (folder, names) =>
+      new Map(
+        await Promise.all(names.map(async (f) => [f, await readFile(join(folder, f), 'utf8')])),
+      );
+    const { unstamped, behind } = pagesBehind(
+      await texts(guideDir, guidePages),
+      await texts(
+        join(guideDir, lang),
+        translatedPages.filter((f) => f.endsWith('.md')),
+      ),
+    );
+    report(
+      lang,
+      unstamped.map(
+        (p) => `docs/guide/${lang}/${p}.md: no "<!-- translated-from: … -->" first line`,
+      ),
+    );
+    const errorsJson = join(guideDir, lang, 'errors.json');
+    const codes = existsSync(errorsJson)
+      ? errorsBehind(JSON.parse(await readFile(errorsJson, 'utf8')))
+      : null;
+    const pagesBehindEnglish = [...behind, ...(codes?.behind.length ? ['errors'] : [])];
+    if (pagesBehindEnglish.length > 0) {
+      console.log(
+        `  guide pages whose English has changed since: ${pagesBehindEnglish.join(', ')}`,
+      );
+      for (const p of behind)
+        console.log(
+          `    ${p}: see \`git log -p docs/guide/${p}.md\`, then set translated-from to ${translationFingerprint(await readFile(join(guideDir, `${p}.md`), 'utf8'))}`,
+        );
+      if (codes?.behind.length)
+        console.log(`    errors.json, English changed: ${codes.behind.join(', ')}`);
+    }
+    if (codes?.missing.length)
+      console.log(`  error codes not translated yet: ${codes.missing.join(', ')}`);
+    if (strict && (pagesBehindEnglish.length > 0 || codes?.missing.length)) {
+      failed = true;
+      console.error(`${lang}: guide pages behind English (--strict)`);
+    }
     summary.push(
-      `| ${lang} | ${total - missing.length} of ${total} | ${missing.length} | ${pagesToDo.join(', ') || 'none'} |`,
+      `| ${lang} | ${total - missing.length} of ${total} | ${missing.length} | ${pagesToDo.join(', ') || 'none'} | ${pagesBehindEnglish.join(', ') || 'none'} |`,
     );
   }
   if (process.env.GITHUB_STEP_SUMMARY) {

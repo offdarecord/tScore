@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { compare, duplicateKeys, markers, untranslatedPages } from './check-translations.mjs';
+import {
+  ERROR_CATALOGUE,
+  errorFingerprint,
+  translationFingerprint,
+} from '../packages/core/src/errors';
+import {
+  compare,
+  duplicateKeys,
+  errorsBehind,
+  markers,
+  pagesBehind,
+  translatedFrom,
+  untranslatedPages,
+} from './check-translations.mjs';
 
 const en = {
   a: { open: 'Open {{name}}', save: '<strong>Save</strong> now', n_one: '{{count}} card' },
@@ -52,5 +65,44 @@ describe('guide pages not translated yet', () => {
       'errors',
       'glossary',
     ]);
+  });
+});
+
+describe('translated guide pages behind English', () => {
+  const english = new Map([
+    ['README.md', '# Guide'],
+    ['glossary.md', '# Glossary'],
+  ]);
+  const stamp = (text) => `<!-- translated-from: ${translationFingerprint(text)} -->`;
+
+  it('reads the English a page was translated from', () => {
+    expect(translatedFrom('<!-- translated-from: 0a1b2c3d -->\n# Guía')).toBe('0a1b2c3d');
+    expect(translatedFrom('# Guía')).toBeNull();
+  });
+
+  it('lists a page whose English changed, and one that does not say', () => {
+    const translated = new Map([
+      ['README.md', `${stamp('# Guide')}\n# Guía`],
+      ['glossary.md', `${stamp('# Glossary of old')}\n# Glosario`],
+      ['errors.md', '<!-- Generated -->'],
+    ]);
+    expect(pagesBehind(english, translated)).toEqual({ unstamped: [], behind: ['glossary'] });
+    expect(pagesBehind(english, new Map([['README.md', '# Guía']])).unstamped).toEqual(['README']);
+  });
+
+  it('ignores line endings', () => {
+    expect(translationFingerprint('a\r\nb')).toBe(translationFingerprint('a\nb'));
+  });
+
+  it('lists error codes not translated, and those whose English changed', () => {
+    const [first, second, ...rest] = ERROR_CATALOGUE;
+    const codes = {
+      [first.code]: { title: 't', meaning: 'm', fix: 'f', from: errorFingerprint(first) },
+      [second.code]: { title: 't', meaning: 'm', fix: 'f', from: '00000000' },
+    };
+    expect(errorsBehind({ codes })).toEqual({
+      missing: rest.map((e) => e.code),
+      behind: [second.code],
+    });
   });
 });

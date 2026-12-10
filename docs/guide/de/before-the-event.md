@@ -1,0 +1,284 @@
+<!-- translated-from: 0174e628 -->
+
+# Vor der Veranstaltung <a id="before-the-event"></a>
+
+Erledigen Sie das in der Woche vor der Veranstaltung zu Hause, in dieser Reihenfolge. Jeder
+Schritt ist eine Seite in der Liste **Vor der Veranstaltung** links.
+
+## Veranstaltung einrichten <a id="event-setup"></a>
+
+Alles andere (Etiketten, Karten, Ergebnisse) ergibt sich aus dieser Seite. Legen Sie mit **Neue
+Veranstaltung** auf der Startseite eine neue Veranstaltung an; ändern Sie sie später unter
+**Einrichtung**.
+
+Eine neue Veranstaltung beginnt auf eine von zwei Arten:
+
+- **Mit der Nennliste beginnen** (am besten, wenn es eine gibt). Füllen Sie den Teil
+  **Veranstaltung** aus, wählen Sie dann **Mit der Nennliste beginnen …** und den Export. Die
+  Importseite zeigt die Klassen und Fahrer darin (siehe
+  [Nennliste importieren](#import-the-entry-list)); wählen Sie **Importieren**, und die
+  Veranstaltung wird mit genau diesen Klassen angelegt, in der Reihenfolge der Ergebnisse. Danach
+  kommen Sie hierher zurück, um für jede Klasse **Sektionen pro Runde** und **Runden** festzulegen.
+- **Fahrer von Hand eintragen**, für eine Veranstaltung ohne Nennsystem: Fügen Sie unten die
+  **Klassen** hinzu und wählen Sie **Veranstaltung anlegen**. Fahrer kommen unter
+  [Fahrer](#riders) hinzu.
+
+So oder so hat die Veranstaltung nur die Klassen, in denen jemand fährt oder die jemand hinzufügt:
+keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
+
+**Veranstaltung**
+
+- **Name der Veranstaltung** und **Veranstaltungscode**: ein kurzer Code aus dem Namen. Er steht
+  im QR-Code jedes Kartenetiketts; legen Sie ihn also vor dem Drucken der Etiketten fest.
+- **Verein** und die Zahl der **Tage**.
+- **Kartentypen**: die Punktekarten, die Punktrichter bei dieser Veranstaltung benutzen dürfen.
+  Eine neue Veranstaltung nimmt jeden Kartentyp auf diesem Laptop an: in tScore eingebaut,
+  angelernt oder importiert (siehe [Kartentypen](card-types.md)). Nehmen Sie das Häkchen bei
+  allen weg, die Ihre Punktrichter nicht benutzen. Sind mehrere angekreuzt, wählen Sie den
+  **Standard-Kartentyp**: tScore nimmt ihn, wenn eine Karte gleich gut zu zwei Typen passt, und
+  die Manuelle Eingabe beginnt mit ihm. Jeder angekreuzte Typ braucht eine Zeile pro Sektion;
+  die Karte mit den wenigsten Zeilen begrenzt also die **Sektionen pro Runde**.
+- **Erste Startnummer**: wo die Nummerierung beim Import der Nennliste beginnt.
+- **Datum** jedes Tages und **Start Runde 1**. Fahrer mit eigener Startzeit behalten sie.
+- **Art des Trials**: ein normales Trial (niedrigste Summe gewinnt) oder ein Tor-Trial (höchste
+  Summe gewinnt).
+- **Überfällig nach (Minuten)**: wie lange ein Fahrer über der durchschnittlichen Rundenzeit
+  seiner Klasse liegen darf, bevor [Fortschritt](event-day.md#progress) ihn als überfällig zeigt.
+  Überfällig setzt nie jemanden auf DNF.
+- **Sprache der Ergebnisse**: die Sprache von Ergebnis-PDF und -CSV, vom großen Bildschirm mit
+  den Live-Ergebnissen und von den Kartenetiketten. **Wie die Bildschirme** folgt der
+  Sprachauswahl des Laptops. Stellen Sie sie ein, wenn die Auswertung in einer Sprache arbeitet
+  und die Veranstaltung in einer anderen veröffentlicht.
+
+**Klassen**
+
+Eine neue Veranstaltung beginnt ohne Klassen. Fügen Sie sie auf drei Arten hinzu:
+
+- **Übliche Klassen hinzufügen** fügt die Klassen hinzu, die die meisten Veranstaltungen fahren:
+  Trial 1, Trial 2, Trial 3, Trial 4 Plus, Trial 4, Trial 5, Masters, Veterans, Twinshock,
+  Classic, Juniors und Sub Junior. Entfernen Sie die, die Sie nicht fahren.
+- **Klasse aus der Liste hinzufügen** fügt eine Klasse nach der anderen hinzu: zuerst die
+  üblichen, dann die anderen (Post Classic, Sidecar, Women, **Minder** und mehr). Minder kommen
+  ohne Runden, werden also nicht gewertet.
+- **Klasse hinzufügen** fügt eine leere Zeile für eine Klasse mit dem eigenen Namen Ihres Clubs
+  hinzu.
+
+Jede Klasse aus der Liste kommt in die Reihenfolge der Ergebnisse, mit den Sektionen und Runden,
+die die meisten anderen Klassen haben.
+
+Eine Zeile pro Klasse: ihr Name, und ihre **Sektionen pro Runde** und **Runden** für jeden Tag.
+Kreuzen Sie **Jugendklasse** für Jugendklassen an: Die Ergebnisse, die Sie weitergeben, können
+die Nachnamen dieser Fahrer als Initiale zeigen (siehe
+[Ergebnisse zum Weitergeben speichern](results.md#saving-results-to-share)).
+
+- Setzen Sie **Runden** auf 0 für eine Klasse, die nicht gewertet wird, etwa Betreuer. Sie werden
+  trotzdem genannt, bekommen aber keine Etiketten und keine Wertungen.
+- **Klasse hinzufügen** fügt eine Zeile hinzu. Eine Klasse mit Fahrern kann nicht entfernt oder
+  umbenannt werden: Verschieben Sie zuerst ihre Fahrer.
+- Sobald Fahrer da sind, zeigt die Tabelle, wie viele Fahrer und Etiketten jede Klasse hat.
+
+Wählen Sie **Veranstaltung anlegen** (oder **Änderungen speichern**). Fehlt etwas, listet ein
+roter Kasten jedes Problem auf, und das betroffene Feld ist markiert.
+
+Änderungen bleiben nur erhalten, wenn Sie speichern. Solange es ungespeicherte Änderungen gibt,
+steht **Ungespeicherte Änderungen** neben dem Knopf. Wenn Sie die Seite verlassen (eine andere
+Seite im Seitenmenü, **← Alle Veranstaltungen**, oder tScore schließen), fragt tScore zuerst:
+**Speichern** speichert und geht weiter, **Nicht speichern** verwirft die Änderungen, und
+**Weiter bearbeiten** (oder Esc) bleibt mit allem, wie es eingegeben ist. Ist noch etwas nicht in
+Ordnung, bleibt **Speichern** auf der Seite und zeigt, was zu beheben ist.
+
+### Sektionen und Offizielle <a id="sections-and-officials"></a>
+
+Freiwillig. Geben Sie unter **Sektionen und Offizielle** jeder Sektion einen kurzen Namen oder
+Ort („Bachbett“) und den oder die Punktrichter, für jeden Tag, und fügen Sie weitere Offizielle
+wie den Fahrtleiter hinzu. Sobald Namen eingetragen sind, endet das Ergebnis-PDF mit **Danke an
+unsere Punktrichter und Offiziellen** und ihrer Liste. Nehmen Sie das Häkchen bei
+**Punktrichtern und Offiziellen am Ende des Ergebnis-PDFs danken** weg, um das wegzulassen. Die
+Namen bleiben in der Veranstaltungsdatei und werden nie ins Protokoll von tScore geschrieben.
+
+### Logos <a id="logos"></a>
+
+Unter **Logos** auf der Seite **Einrichtung** hat jedes Logo eine Kachel: **Vereinslogo**,
+**Veranstaltungslogo**, eine pro Sponsor (bis zu 8) und **+ Sponsor hinzufügen**. Klicken Sie auf
+eine Kachel, um ein Bild zu wählen, oder ziehen Sie ein Bild aus Ihren Dateien darauf. Das
+Veranstaltungslogo steht neben dem Namen der Veranstaltung im Ergebnis-PDF und auf dem großen
+Bildschirm; Sponsorenlogos stehen am Ende des PDFs unter „Unterstützt von“ und am unteren Rand
+des großen Bildschirms, in der Reihenfolge ihrer Kacheln.
+
+Um ein Logo zu ändern, zeigen Sie auf seine Kachel und wählen **Ersetzen …** oder **×**, oder
+klicken Sie auf die Kachel (oder gehen Sie mit Tab dorthin und drücken Sie Enter) für ihr Menü:
+**Ersetzen …**, **Entfernen** und bei Sponsoren **Nach links** und **Nach rechts**. Sie können
+die Kachel eines Sponsors auch auf den Platz eines anderen ziehen.
+
+Das Vereinslogo wird auf diesem Laptop für den unter **Veranstaltung** genannten Verein gemerkt
+(seine Kachel zeigt **↻ für** den Verein); die nächsten Veranstaltungen des Vereins bekommen es
+also automatisch.
+
+Logos müssen PNG- oder JPEG-Bilder sein, je höchstens 1 MB; ein Problem erscheint auf der Kachel,
+etwa „Über 1 MB“. Logos erscheinen auf Weiß, so wie sie gedruckt werden. Sie liegen in der
+Veranstaltungsdatei; Sicherungen und eine auf einen anderen Laptop gebrachte Kopie haben sie also
+auch.
+
+## Die Nennliste importieren <a id="import-the-entry-list"></a>
+
+Wählen Sie unter **Fahrer** **Aus Nennliste importieren …** und wählen Sie den Export aus Ihrem
+Nennsystem. tScore liest Exporte von **Entryplace** und **Ridernet** so, wie sie kommen;
+bearbeiten Sie sie vorher nicht in Excel. Für jede andere Quelle übertragen Sie die Fahrer
+zuerst in eine [tScore-Fahrerliste](#tscore-rider-list).
+
+Nichts wird gespeichert, bevor Sie **Importieren** wählen. Dann werden die Fahrer und alle
+Klassen, die sie mitbringen, zusammen gespeichert: Ein Import bleibt nie auf halbem Weg stehen.
+
+- **Klassen.** Jede Klasse in der Nennliste wird eine Klasse der Veranstaltung. Die Tabelle
+  **Klassen** zeigt jede davon: **Schon vorhanden** oder **Neu**. Eine neue Klasse kommt in der
+  Reihenfolge der Ergebnisse zwischen die anderen, mit denselben Sektionen und Runden. Verzierte
+  Namen werden bereinigt („Trial 4+ (C+ Grade)“ wird zu Trial 4 Plus), aber Namen, die Clubs
+  wählen, bleiben: „A Grade“, „Veterans 55 Plus“ und „Twinshock A“, „Twinshock B“ bleiben, wie
+  sie geschrieben sind. Stimmt eine Klasse nicht:
+  - tippen Sie einen neuen **Namen** ein;
+  - wählen Sie **Zusammenführen mit …** einer anderen Klasse, etwa Mini Trial Small Wheel mit
+    Juniors;
+  - oder wählen Sie **Diese Fahrer weglassen**.
+
+  Ein Name, der nur ein oder zwei Buchstaben von einer anderen Klasse abweicht („Twinshok“), wird
+  für Sie mit ihr zusammengeführt, mit einem Hinweis: Wählen Sie **Eigene Klasse**, um sie
+  getrennt zu halten. Eine Klasse mit nur 1 Fahrer wird markiert, falls sie zu einer anderen
+  gehört. Kreuzen Sie **Für künftige Veranstaltungen behalten** an, um eine Zusammenführung zu
+  merken.
+
+- **Mehrfach genannt.** Oft eine doppelte Nennung, die niemand bereinigt hat; manchmal fährt ein
+  Fahrer wirklich eine zweite Klasse. Wählen Sie **Nur** eine Klasse oder die Klasse **mit**
+  einer zweiten Klasse.
+- **Startnummern.** tScore nummeriert die Fahrer in der Reihenfolge der Klassen, dann nach
+  Nachnamen, ab der **Ersten Startnummer**. Hat die Datei eigene Nummern und sind alle brauchbar,
+  behält es sie.
+
+Die Seitenleiste zeigt, was aus der Datei kam, und was **Nicht importiert** wurde:
+Geburtsdaten, Adressen, Telefonnummern, medizinische Angaben und Notfallkontakte bleiben im
+Nennsystem.
+
+> [!TIP]
+> Wenn weitere Nennungen kommen, importieren Sie den neuen Export erneut. Fahrer, die schon in
+> der Veranstaltung sind, bleiben, wie sie sind, und nur die neuen kommen hinzu, mit neuen
+> Nummern. Eine Klasse, die vorher niemand genannt hatte, kommt ebenfalls hinzu, mit einem Hinweis
+> („Klasse Twinshock hinzugefügt, 5 Fahrer.“).
+
+### tScore-Fahrerliste <a id="tscore-rider-list"></a>
+
+Für ein Nennsystem, das tScore nicht liest, oder eine von Hand getippte Liste. Es ist eine
+Tabelle, gespeichert als **CSV UTF-8**, mit einem Fahrer pro Zeile und diesen Überschriften (auf
+Englisch) in der ersten Zeile, in beliebiger Reihenfolge:
+
+| Überschrift          | Nötig?  | Beispiel     | Hinweise                                                               |
+| -------------------- | ------- | ------------ | ---------------------------------------------------------------------- |
+| `Given name`         | Pflicht | Avery        | Vorname                                                                |
+| `Family name`        | Pflicht | Stone        | Nachname                                                               |
+| `Class`              | Pflicht | Trial 4 Plus | Der Klassenname der Veranstaltung                                      |
+| `Club`               | Frei    | Example MCC  | Verein                                                                 |
+| `Licence`            | Frei    | 123456       | Erkennt einen doppelt genannten Fahrer, auch bei einem späteren Import |
+| `Number`             | Frei    | 42           | Bleibt, wenn jeder Fahrer eine andere Nummer hat                       |
+| `Competition status` | Frei    | NC           | `NC` = außer Wertung, `NA` = Ohne Preis                                |
+| `Machine`            | Frei    | Beta Evo 300 | Marke und Modell                                                       |
+
+Zum Beispiel:
+
+```csv
+Given name,Family name,Class,Club,Licence,Number,Competition status,Machine
+Avery,Stone,Trial 1,Example MCC,100001,,,Beta Evo 300
+Drew,Field,Trial 2,Sample Trials Club,100004,,NC,Sherco ST 300
+```
+
+Am einfachsten: Wählen Sie unter **Fahrer** **Beispiel-Fahrerliste speichern …**. Das speichert
+eine Liste mit zehn erfundenen Fahrern in den Standardklassen, ohne Internet. Öffnen Sie sie in
+Excel, ersetzen Sie die Fahrer durch Ihre, dann **Datei → Speichern unter** und wählen Sie
+**CSV UTF-8 (durch Trennzeichen getrennt)**. Einfaches „CSV“ kann Namen mit Akzenten
+verstümmeln.
+
+Die [vollständige Beschreibung der Fahrerliste](https://github.com/offdarecord/tScore/blob/main/docs/interop/rider-list.md)
+auf GitHub (auf Englisch) hat die Einzelheiten.
+
+## Fahrer <a id="riders"></a>
+
+**Fahrer** listet alle Genannten. Tippen Sie in **Suchen**, um nach Nummer oder Name zu suchen.
+
+- **Ändern** Sie Name, Verein, Motorrad, Klasse, **Zweite Klasse**, **Wertungsstatus** oder
+  **Fahrstatus** (DNS oder DNF) eines Fahrers. Jede Änderung wird protokolliert.
+- **Nachnennung …** fügt einen Fahrer hinzu. Er bekommt die nächste freie Nummer; vergebene
+  Nummern ändern sich nie, und Nummern von Fahrern, die zurückziehen, werden nie wieder vergeben.
+- Fährt ein Fahrer eine zweite Klasse, nutzen Sie **Ändern** und setzen die **Zweite Klasse**: Er
+  behält eine Nummer. Fügen Sie ihn nicht noch einmal hinzu.
+
+**Wertungsstatus**
+
+| Status                 | In den Ergebnissen                                                          |
+| ---------------------- | --------------------------------------------------------------------------- |
+| **In Wertung**         | In seiner Klasse platziert.                                                 |
+| **Ohne Preis** (NA)    | Gewertet und untereinander nach der Klasse gereiht, nie platziert.          |
+| **Außer Wertung (NC)** | Nach der Klasse nur mit Zählungen aufgeführt; Wertungen werden nie gezeigt. |
+
+Nach einer Namensänderung oder Nachnennung sagt tScore, welche Etiketten zu drucken oder
+nachzudrucken sind.
+
+## Kartenetiketten <a id="card-labels"></a>
+
+Ein Klebeetikett pro Fahrer für jede Runde, die seine Klasse fährt. Es kommt auf den Kopf der
+Karte, über das Raster, damit die Auswertung sieht, wessen Karte es ist und welche Runde.
+
+1. Wählen Sie **Welche Etiketten**: **Alle Fahrer**, **Nur noch nicht gedruckte Etiketten**
+   (Nachnennungen und seit dem letzten Druck hinzugekommene Runden) oder **Ein Fahrer
+   (Nachdruck)**.
+2. Wählen Sie die **Anordnung**, und **Beginnen bei Etikett**, um einen angefangenen Bogen
+   aufzubrauchen.
+3. Lassen Sie **QR-Code auf jedem Etikett** angekreuzt: Der Scanplatz liest daraus Fahrer und
+   Runde.
+4. **Betreuer weglassen** ist angekreuzt: Betreuer werden nicht gewertet. Nehmen Sie das Häkchen
+   weg, um auch ihre Etiketten zu drucken.
+5. Wählen Sie **Word-Dokument speichern …**, dann **In Word öffnen**, und drucken Sie mit **100 %
+   (tatsächliche Größe)** auf die Etikettenbögen.
+
+Die Vorschau zeigt jeden Bogen. Gestrichelte Umrisse zeigen die Etikettenränder und werden nicht
+gedruckt; graue Etiketten werden übersprungen.
+
+**Druckerausrichtung (einmal pro Drucker).** Wählen Sie **Ausrichtungs-Testseite speichern …**,
+drucken Sie sie auf Normalpapier, halten Sie sie gegen das Licht an einen Etikettenbogen und
+messen Sie, wie weit die Umrisse daneben liegen. Tragen Sie das bei **Nach rechts verschieben
+(mm)** und **Nach unten verschieben (mm)** ein und wählen Sie **Verschiebung speichern**. Sie
+wird für diesen Laptop gespeichert.
+
+## Vorab-Prüfung <a id="pre-event-check"></a>
+
+Machen Sie die **Vorab-Prüfung**, wenn Sie am Veranstaltungsort ankommen, bevor die erste Karte
+kommt. Sie prüft:
+
+- **Veranstaltung einrichten** ist vollständig, mit Tagen, Klassen und Startzeit von Runde 1.
+- **Fahrer** sind genannt, alle in Klassen, die die Einrichtung hat.
+- **Kartenetiketten** sind alle gedruckt.
+- **Uhr**: Das Datum des Laptops ist ein Veranstaltungstag. Prüfen Sie auch die Uhrzeit:
+  Rundenzeiten und „überfällig“ hängen davon ab.
+- **Sicherungen**: Eine zweite Kopie ist gewählt, und der USB-Stick steckt.
+- **Nicht in einem synchronisierten Ordner**: Die Veranstaltung ist nicht in OneDrive, Dropbox,
+  Google Drive oder iCloud Drive gespeichert, die eine Veranstaltungsdatei während des Auswertens
+  beschädigen können (siehe
+  [Veranstaltungen und OneDrive](backups.md#events-and-onedrive-and-other-synced-folders)).
+
+Jeder Punkt ist abgehakt, oder mit **Ansehen** oder **Beheben** markiert, mit einem Knopf zur
+Seite, die es behebt. Wählen Sie nach dem Beheben **Erneut prüfen**.
+
+**Kamera und Unterlage**: Räumen Sie die Unterlage frei, wählen Sie die Dokumentenkamera und
+wählen Sie **Leere Unterlage ansehen**. Die dunkle Unterlage sollte das ganze Bild der Kamera
+füllen, denn tScore liest ein Loch als die Unterlage, die durchscheint. Sieht ein Teil des Bildes
+über die Unterlage hinaus, sagt tScore, auf welcher Seite: Nehmen Sie eine größere Unterlage
+oder setzen Sie die Kamera tiefer.
+
+Die Unterlage sollte auch gleichmäßig beleuchtet sein. tScore sieht über die eigene Struktur der
+Unterlage hinweg (eine Gitterunterlage zeigt ein Wabenmuster, wenn die Kamera nah ist) und warnt
+vor einer dunklen Stelle oder einem starken Verlauf: **auf der Unterlage liegt ein Schatten**. Es
+sagt, wo die Unterlage am dunkelsten ist, und zeigt das Bild mit diesem Teil umrandet.
+Beleuchten Sie sie gleichmäßig: die eigene Lampe der Kamera, oder eine Lampe niedrig auf einer
+Seite, nicht ein einzelnes Licht direkt darüber (das wirft den runden Schatten des Kamerakopfes
+auf die Unterlage, und auf jede Karte).
+
+Dieser Schritt sieht nur die Unterlage an. Für eine Kamera, die auf diesem Laptop noch nicht
+geprüft ist, machen Sie auch [**Kamera einrichten**](cameras.md#camera-setup) (der Schritt hat
+einen Knopf **Kamera einrichten**): Das prüft außerdem eine leere Karte und die Testkarte und
+stellt die Kamera ein.

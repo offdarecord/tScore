@@ -1,3 +1,5 @@
+<!-- translated-from: 25ecaaf5 -->
+
 # Lista de control del día <a id="event-day-checklist"></a>
 
 Imprime esta página (**Imprimir** arriba en el panel de ayuda) y llévala a la prueba.

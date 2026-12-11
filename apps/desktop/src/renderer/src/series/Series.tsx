@@ -108,6 +108,13 @@ export function Series({ onBack }: { onBack: () => void }) {
   );
 }
 
+/** A box that needs a look: rounds not counted, checks to make. */
+const WARN_BOX = {
+  background: 'var(--ts-warn-bg)',
+  color: 'var(--ts-warn-fg)',
+  border: '2px solid var(--ts-warn-border)',
+} as const;
+
 const STATE_WORDS = {
   final: 'series.final',
   provisional: 'series.provisional',
@@ -201,8 +208,8 @@ function SeriesDetail(props: {
                   py={2}
                   style={{
                     borderRadius: 999,
-                    background: r.state === 'final' ? '#e3f4e6' : '#fff0de',
-                    color: r.state === 'final' ? '#1f5f26' : '#7a3500',
+                    background: r.state === 'final' ? 'var(--ts-ok-bg)' : 'var(--ts-warn-bg)',
+                    color: r.state === 'final' ? 'var(--ts-ok-fg)' : 'var(--ts-warn-fg)',
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -347,12 +354,7 @@ function SeriesDetail(props: {
       )}
 
       {view.notCounted.length > 0 && (
-        <Paper
-          radius="md"
-          p="md"
-          role="status"
-          style={{ background: '#fff0de', color: '#6b2e00', border: '2px solid #b35c00' }}
-        >
+        <Paper radius="md" p="md" role="status" style={WARN_BOX}>
           <Text fw={800}>{i18next.t('series.notCounted')}</Text>
           <Stack gap={2}>
             {view.notCounted.map((n) => (
@@ -365,13 +367,7 @@ function SeriesDetail(props: {
       )}
 
       {view.tally.checks.length > 0 && (
-        <Paper
-          radius="md"
-          p="md"
-          component="section"
-          aria-labelledby="checks-h"
-          style={{ background: '#fff0de', color: '#6b2e00', border: '2px solid #b35c00' }}
-        >
+        <Paper radius="md" p="md" component="section" aria-labelledby="checks-h" style={WARN_BOX}>
           <Text fw={800} id="checks-h">
             {i18next.t('series.checks')}
           </Text>

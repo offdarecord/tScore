@@ -9,29 +9,34 @@ type Rider = CourseView['riders'][number];
 
 /** Traffic-light colours; white text on these meets WCAG AA. */
 const LOOK = {
-  out: { bg: '#b02525', fg: '#fff', tag: 'course.onCourseTag', words: 'course.onCourseWords' },
+  out: {
+    bg: 'var(--ts-error-solid)',
+    fg: 'white',
+    tag: 'course.onCourseTag',
+    words: 'course.onCourseWords',
+  },
   waiting: {
-    bg: 'light-dark(#e9ecef, #2e3236)',
-    fg: 'light-dark(#212529, #f1f3f5)',
+    bg: 'var(--ts-quiet-bg)',
+    fg: 'var(--ts-off-fg)',
     tag: 'course.startTag',
     words: 'course.startWords',
   },
-  in: { bg: '#237032', fg: '#fff', tag: 'course.inTag', words: 'course.inWords' },
+  in: { bg: 'var(--ts-ok-solid)', fg: 'white', tag: 'course.inTag', words: 'course.inWords' },
   dnf: {
-    bg: 'light-dark(#ced4da, #495057)',
-    fg: 'light-dark(#212529, #f1f3f5)',
+    bg: 'var(--ts-off-bg)',
+    fg: 'var(--ts-off-fg)',
     tag: 'course.dnfShort',
     words: 'course.dnfWords',
   },
   dns: {
-    bg: 'light-dark(#ced4da, #495057)',
-    fg: 'light-dark(#212529, #f1f3f5)',
+    bg: 'var(--ts-off-bg)',
+    fg: 'var(--ts-off-fg)',
     tag: 'course.dnsShort',
     words: 'course.dnsWords',
   },
   not_riding: {
-    bg: 'light-dark(#ced4da, #495057)',
-    fg: 'light-dark(#212529, #f1f3f5)',
+    bg: 'var(--ts-off-bg)',
+    fg: 'var(--ts-off-fg)',
     tag: null,
     words: 'course.notTodayWords',
   },
@@ -83,26 +88,26 @@ export function OnCourse({
         <Count
           label={i18next.t('course.stillOnCourse')}
           value={view.counts.out}
-          bg={view.counts.out ? LOOK.out.bg : 'light-dark(#e3f4e6, #1c3b22)'}
-          fg={view.counts.out ? LOOK.out.fg : 'light-dark(#1f5f26, #8ce99a)'}
+          bg={view.counts.out ? LOOK.out.bg : 'var(--ts-ok-bg)'}
+          fg={view.counts.out ? LOOK.out.fg : 'var(--ts-ok-fg)'}
         />
         <Count
           label={i18next.t('course.finalIn')}
           value={view.counts.in}
-          bg="light-dark(#e3f4e6, #1c3b22)"
-          fg="light-dark(#1f5f26, #8ce99a)"
+          bg="var(--ts-ok-bg)"
+          fg="var(--ts-ok-fg)"
         />
         <Count
           label={i18next.t('course.dnfShort')}
           value={view.counts.dnf}
-          bg="light-dark(#e9ecef, #2e3236)"
-          fg="light-dark(#212529, #f1f3f5)"
+          bg="var(--ts-quiet-bg)"
+          fg="var(--ts-off-fg)"
         />
         <Count
           label={i18next.t('course.dnsShort')}
           value={view.counts.dns}
-          bg="light-dark(#e9ecef, #2e3236)"
-          fg="light-dark(#212529, #f1f3f5)"
+          bg="var(--ts-quiet-bg)"
+          fg="var(--ts-off-fg)"
         />
       </Group>
 
@@ -121,7 +126,7 @@ export function OnCourse({
           </Text>
         ) : out.length === 0 ? (
           <Stack align="center" gap="sm" py="lg">
-            <Text fz={22} fw={700} ta="center" c="light-dark(#1f5f26, #8ce99a)">
+            <Text fz={22} fw={700} ta="center" c="var(--ts-ok-fg)">
               {view.riders.length === 0
                 ? i18next.t('course.noRidersYet')
                 : i18next.t('course.allAccounted')}
@@ -171,7 +176,7 @@ export function OnCourse({
                     <Table.Td>
                       {minutes(r.minutesOut ?? 0)}
                       {r.overdue && (
-                        <Text span fw={700} c="light-dark(#a51111, #ffa8a8)">
+                        <Text span fw={700} c="var(--ts-error-fg)">
                           {i18next.t('course.overdueTag')}
                         </Text>
                       )}

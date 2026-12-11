@@ -839,6 +839,7 @@ export function CameraSetup({
               width: VIEW_WIDTH,
               height: viewHeight,
               overflow: 'hidden',
+              // eslint-disable-next-line no-restricted-syntax -- the camera's black background
               background: '#000',
               flex: 'none',
             }}

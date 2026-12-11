@@ -233,6 +233,7 @@ function CardPicture(props: {
           height: props.large ? props.height : 'auto',
           maxHeight: props.height,
           objectFit: 'contain',
+          // eslint-disable-next-line no-restricted-syntax -- the camera's black background
           background: '#000',
           borderRadius: 8,
         }}
@@ -306,7 +307,7 @@ function UnreadCard(props: {
             {label}
           </Title>
           <RiderFoundLine item={item} />
-          <Text fw={700} c="light-dark(#a51111, #ffa8a8)">
+          <Text fw={700} c="var(--ts-error-fg)">
             {t('review.unread')}
           </Text>
           <Text>{t('review.unreadHelp')}</Text>

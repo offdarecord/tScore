@@ -1,0 +1,40 @@
+{
+  "schema": "tscore.card_profile/1",
+  "id": "cbr-v1",
+  "name": "ACT 10 sections",
+  "card": { "width_mm": 41, "height_mm": 124 },
+  "rows": 10,
+  "grid": {
+    "unit": "column-width",
+    "row_pitch": 0.7671,
+    "cell_radius": 0.1794,
+    "on_card": { "unit_mm": 8.917, "origin_x_mm": 18.01, "origin_y_mm": 9.36 }
+  },
+  "columns": [
+    { "score": 0, "across": -1.582 },
+    { "score": 1, "across": -0.921 },
+    { "score": 2, "across": 0.829 },
+    { "score": 3, "across": 1.49 },
+    { "score": 5, "across": 2.107 }
+  ],
+  "locator": "black-column",
+  "marking_style": "ink",
+  "correction_rules": "inverse-all-but-one",
+  "thresholds": {
+    "mark": 0.35,
+    "confidence_gap": 0.12,
+    "colour_channel": "luma",
+    "tuned_from": {
+      "source": "real",
+      "cards": 0,
+      "rows": 0,
+      "rows_read": 0,
+      "wrong_auto_accepts": 0,
+      "pictures": "camera",
+      "date": "2026-12-11"
+    }
+  },
+  "trust": "assisted",
+  "credit": { "club": "Trials Club of Canberra", "state": "ACT" },
+  "blank_image": "cbr-v1.blank.png"
+}

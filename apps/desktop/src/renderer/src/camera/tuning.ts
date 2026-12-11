@@ -4,6 +4,7 @@
  * the darkest column against the paper and the sharpest card. What is kept is applied again
  * each time the camera is chosen.
  */
+import { clearlyGood, compareForTuning, compareWhiteBalance, type CardStep } from '@tscore/vision';
 import type { Size } from './cameraLogic';
 import type { TunedSettings } from './setupStore';
 
@@ -229,11 +230,50 @@ export function sameSettings(a: TunedSettings, b: TunedSettings): boolean {
   return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
 }
 
+/** A fixed exposure time, if these settings set one (#397). */
+function exposureTime(settings: TunedSettings): number | null {
+  const t = settings['exposureTime'];
+  return settings['exposureMode'] === 'manual' && typeof t === 'number' ? t : null;
+}
+
+/**
+ * Whether both settings fix the exposure time (#397): between two such, a camera that reads the
+ * card clearly with both keeps the shorter, which freezes a camera swaying in the wind.
+ */
+export function bothFixedExposures(a: TunedSettings, b: TunedSettings): boolean {
+  return exposureTime(a) !== null && exposureTime(b) !== null;
+}
+
+/**
+ * Which of two blank-card pictures is better while tuning `control`, `a` first when < 0. White
+ * balance is judged by how neutral the paper is, not the column (#325). Two fixed exposure times
+ * that both read the card clearly are as good, so `preferSettings` keeps the shorter: it freezes
+ * a camera swaying in the wind (#397). Anything else: `compareForTuning`.
+ */
+export function compareTuned(
+  a: CardStep,
+  b: CardStep,
+  control: TunedControl,
+  settings: { readonly a: TunedSettings; readonly b: TunedSettings },
+): number {
+  if (control === 'whiteBalance') return compareWhiteBalance(a, b);
+  if (
+    control === 'exposure' &&
+    bothFixedExposures(settings.a, settings.b) &&
+    clearlyGood(a) &&
+    clearlyGood(b)
+  ) {
+    return 0;
+  }
+  return compareForTuning(a, b);
+}
+
 /**
  * Which of two settings to keep when their pictures are as good (#325), `a` first when < 0: the
  * camera's automatic exposure and white balance (they follow the light through the day), then
- * a value not at the very end of its control's range, then the larger picture (label QR codes
- * read better, #299).
+ * the shorter of two fixed exposure times (#397: it freezes a swaying camera), then a value not
+ * at the very end of its control's range, then the larger picture (label QR codes read better,
+ * #299).
  */
 export function preferSettings(caps: Capabilities): (a: TunedSettings, b: TunedSettings) => number {
   const score = (s: TunedSettings) => {
@@ -246,12 +286,13 @@ export function preferSettings(caps: Capabilities): (a: TunedSettings, b: TunedS
       if (typeof v === 'number' && r && (v <= (r.min ?? 0) || v >= (r.max ?? 0))) ends++;
     }
     const size = sizeOf(s);
-    return { auto, ends, area: size ? size.width * size.height : 0 };
+    return { auto, ends, area: size ? size.width * size.height : 0, time: exposureTime(s) };
   };
   return (a, b) => {
     const x = score(a);
     const y = score(b);
     if (x.auto !== y.auto) return y.auto - x.auto;
+    if (x.time !== null && y.time !== null && x.time !== y.time) return x.time - y.time;
     if (x.ends !== y.ends) return x.ends - y.ends;
     return y.area - x.area;
   };
@@ -294,15 +335,20 @@ export interface Tuned<T> {
  * camera as it is, or settings kept before), keeping an option only when `look` finds its picture
  * better (`better(a, b) < 0`: `a` is better; a tie keeps what was there). `look` applies the
  * settings and judges the picture, told which control changed (none: the start); null means it
- * gave no picture. `better` is told the control being tuned. When two pictures are as good,
- * `prefer` breaks the tie (#325: `preferSettings`). `trying` is told each option as it is tried;
- * `stopped` ends tuning early.
+ * gave no picture. `better` is told the control being tuned, and each picture's settings. When
+ * two pictures are as good, `prefer` breaks the tie (#325: `preferSettings`). `trying` is told
+ * each option as it is tried; `stopped` ends tuning early.
  */
 export async function tune<T>(
   plan: readonly ControlPlan[],
   start: TunedSettings,
   look: (settings: TunedSettings, changed?: ControlPlan) => Promise<T | null>,
-  better: (a: T, b: T, control: TunedControl) => number,
+  better: (
+    a: T,
+    b: T,
+    control: TunedControl,
+    settings: { readonly a: TunedSettings; readonly b: TunedSettings },
+  ) => number,
   hooks: {
     readonly trying?: (control: TunedControl, option: TunedSettings) => void;
     readonly stopped?: () => boolean;
@@ -320,7 +366,10 @@ export async function tune<T>(
       hooks.trying?.(p.control, option);
       const now = await look(candidate, p);
       tried++;
-      const verdict = now === null || seen === null ? 0 : better(now, seen, p.control);
+      const verdict =
+        now === null || seen === null
+          ? 0
+          : better(now, seen, p.control, { a: candidate, b: settings });
       const preferred = (hooks.prefer?.(candidate, settings) ?? 0) < 0;
       if (now !== null && (seen === null || verdict < 0 || (verdict === 0 && preferred))) {
         settings = candidate;

@@ -1,4 +1,4 @@
-<!-- translated-from: 656316c1 -->
+<!-- translated-from: 7765f2e6 -->
 
 # Kameras, Unterlage und Licht <a id="cameras-mat-and-light"></a>
 
@@ -35,7 +35,9 @@ Minute, in drei Schritten:
    wird danach beurteilt, wie neutral das Papier der Karte aussieht. Wenn Einstellungen die Karte
    gleich gut lesen, behält tScore automatische Belichtung und automatischen Weißabgleich (sie
    folgen dem Licht im Lauf des Tages), einen Wert abseits des äußersten Endes des
-   Reglerbereichs und die größte Bildgröße. Behält es eine feste Belichtung, sagt es
+   Reglerbereichs und die größte Bildgröße. Von zwei festen Belichtungen, die beide die Spalte
+   deutlich dunkel zeigen, behält es die kürzere: Eine kurze Belichtung friert eine Kamera ein,
+   die im Wind schwankt, statt das Bild zu verwischen. Behält es eine feste Belichtung, sagt es
    **Belichtung für dieses Licht festgelegt**: Prüfen Sie erneut, wenn sich das Licht ändert,
    zum Beispiel im Freien oder in einem anderen Raum. Eine Kamera, die selbst scharf stellt,
    behält ihren Autofokus. Nur bei einer ohne Autofokus wird die Fokusentfernung eingestellt,

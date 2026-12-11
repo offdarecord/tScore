@@ -23,6 +23,7 @@ export {
   checkBlankCard,
   checkMat,
   checkTestCard,
+  clearlyGood,
   compareForTuning,
   compareWhiteBalance,
   NEUTRAL_BY,

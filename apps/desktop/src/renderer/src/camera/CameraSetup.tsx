@@ -22,8 +22,8 @@ import {
   checkBlankCard,
   checkMat,
   checkTestCard,
+  clearlyGood,
   compareForTuning,
-  compareWhiteBalance,
   TEST_CARD_PATTERN,
   type CardStep,
   type Marked,
@@ -76,6 +76,8 @@ import {
 import {
   adviceFor,
   autoSettings,
+  bothFixedExposures,
+  compareTuned,
   exposureFixed,
   hasControls,
   preferSettings,
@@ -392,10 +394,7 @@ export function CameraSetup({
         if (!changed) startSeen = seen;
         return seen;
       };
-      // White balance is judged by how neutral the paper is, not the column (#325).
-      const better = (a: CardStep, b: CardStep, control: TunedControl) =>
-        control === 'whiteBalance' ? compareWhiteBalance(a, b) : compareForTuning(a, b);
-      const r = await tune(plan, start, apply, better, {
+      const r = await tune(plan, start, apply, compareTuned, {
         prefer: preferSettings(caps),
         trying: (control: TunedControl) =>
           setStatus(
@@ -416,9 +415,12 @@ export function CameraSetup({
       await putOn(r.settings);
       step = (await judge(true)) ?? r.seen ?? first;
       let kept = r.settings;
-      // Never leave a camera worse than it started (#296): its own settings back, if so.
+      // Never leave a camera worse than it started (#296): its own settings back, if so. A
+      // fixed exposure kept for a shorter one, both reading the card clearly, isn't worse (#397).
       const before: CardStep | null = startSeen;
-      if (before && compareForTuning(step, before) > 0) {
+      const asGood =
+        bothFixedExposures(r.settings, start) && clearlyGood(step) && clearlyGood(before ?? step);
+      if (before && !asGood && compareForTuning(step, before) > 0) {
         await putOn(start);
         kept = start;
         step = (await judge(true)) ?? before;

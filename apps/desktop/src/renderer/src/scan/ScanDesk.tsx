@@ -99,6 +99,7 @@ import {
   CutOffRun,
   saysNotFound,
   SteadyGate,
+  SwayLog,
   UNREAD_REASON,
   UnreadWatch,
   type Verdict,
@@ -398,6 +399,8 @@ export function ScanDesk({
   const frameWatch = useRef(new FrameWatch());
   // Damaged frames counted for the log, and whether the camera's picture is breaking up (#393).
   const damagedFrames = useRef(new DamagedFrames());
+  // The camera swaying in the wind, logged as each windy spell starts (#397).
+  const swayLog = useRef(new SwayLog());
   const [breakingUp, setBreakingUp] = useState(false);
   // Frames running with no card, while waiting for a card taken to be lifted off (#233).
   const liftRun = useRef(0);
@@ -940,6 +943,17 @@ export function ScanDesk({
           if (d.log) {
             void window.tscore
               ?.deskDamagedFrames?.({ damaged: d.total, frames: d.frames, breakingUp: d.warn })
+              .catch(() => undefined);
+          }
+          const w = swayLog.current.push(step.sway);
+          if (w.log) {
+            void window.tscore
+              ?.deskSway?.({
+                swayed: w.swayed,
+                frames: w.frames,
+                most: w.most,
+                blurred: gate.current.blurred,
+              })
               .catch(() => undefined);
           }
           if (step.skip) return;

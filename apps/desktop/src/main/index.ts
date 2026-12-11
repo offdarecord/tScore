@@ -285,6 +285,18 @@ function registerIpc(): void {
       breakingUp: i['breakingUp'] === true,
     });
   });
+  handle(IPC.deskSway, (_e, info: unknown) => {
+    // The camera swaying in the wind (#397): numbers only.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+    const most = num(i['most']);
+    log.info('scan desk: camera swaying', {
+      swayed: num(i['swayed']),
+      frames: num(i['frames']),
+      most: most === null ? null : Math.round(most * 1000) / 1000,
+      blurred: num(i['blurred']),
+    });
+  });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
   );

@@ -97,12 +97,27 @@ function combineRow(rows: readonly Row[], last: boolean): Row | null {
 }
 
 /**
+ * A frame whose sharpness is under this share of the sharpest of the recent frames is blurred
+ * (#397): taken mid-sway, or as the card was put down. Judged against the recent frames, not a
+ * fixed level, as cameras differ (architecture §5.6).
+ */
+const BLURRED = 0.7;
+/** The recent frames whose sharpness a frame is judged against. */
+const SHARP_FRAMES = 8;
+
+/**
  * Settles on the card, not the reading (#209): once the card has lain still for STEADY_FRAMES
  * frames, their readings are combined row by row. An edge punch that flickers between its score
- * and LOW_CONF from frame to frame no longer stops a still card being read.
+ * and LOW_CONF from frame to frame no longer stops a still card being read. A frame clearly less
+ * sharp than the recent ones (the camera swaying in the wind, #397) is left out, so the card is
+ * read from the sharp frames between gusts; never more than MOST_FRAMES running, so a card that
+ * stays blurred is read from what there is, and goes to a person if it must.
  */
 export class SteadyGate {
   #frames: CardReading[] = [];
+  #sharpness: number[] = [];
+  #blurredRun = 0;
+  #blurred = 0;
   /**
    * Add a frame's reading (null = no card in this frame). The combined reading once the card has
    * been still long enough and every row is settled, else null.
@@ -112,6 +127,7 @@ export class SteadyGate {
       this.#frames = [];
       return null;
     }
+    if (this.#isBlurred(card)) return null;
     const prev = this.#frames[this.#frames.length - 1];
     if (prev && !samePose(prev, card)) this.#frames = [];
     this.#frames.push(card);
@@ -129,8 +145,30 @@ export class SteadyGate {
     }
     return { ...card, rows };
   }
+  /** Whether to leave this frame out as blurred (#397), and remember its sharpness. */
+  #isBlurred(card: CardReading): boolean {
+    const sharpness = card.measured?.sharpness;
+    if (sharpness === undefined || sharpness === null) return false;
+    const sharpest = Math.max(0, ...this.#sharpness);
+    this.#sharpness.push(sharpness);
+    if (this.#sharpness.length > SHARP_FRAMES) this.#sharpness.shift();
+    if (sharpness >= BLURRED * sharpest) {
+      this.#blurredRun = 0;
+      return false;
+    }
+    // Blurred MOST_FRAMES running: read the blurred frames until a sharp one comes.
+    if (this.#blurredRun >= MOST_FRAMES) return false;
+    this.#blurredRun++;
+    this.#blurred++;
+    return true;
+  }
+  /** Frames left out as blurred since the desk opened (#397), for the log. */
+  get blurred(): number {
+    return this.#blurred;
+  }
   reset(): void {
     this.#frames = [];
+    this.#blurredRun = 0;
   }
 }
 
@@ -668,12 +706,83 @@ const GAIN_MAX = 2;
 /** A cell this bright may be clipped at white: it can't get brighter with the step. */
 const CLIPPED = 250;
 
-/** The overall brightness change from `last` to `now`: the middle of the cells' ratios. */
-function brightnessStep(last: Thumb, now: Thumb): number {
+/**
+ * A camera swaying on its arm in the wind (#397) shifts the whole picture: the shift is looked
+ * for this many cells each way (an eighth of the picture's width), and taken out before
+ * comparing.
+ */
+const SWAY_CELLS = 4;
+/** A cell's difference counts for at most this when finding the shift, so a hand doesn't steer it. */
+const SWAY_CAP = 2 * CELL_CHANGE;
+/** Each cell of shift costs this much, so a plain picture (an empty mat) is taken as not shifted. */
+const SWAY_COST = 0.05;
+/** With the picture shifted, a cell at an edge may change by this share of the edge's height. */
+const SWAY_EDGE = 0.5;
+
+/**
+ * A thumbnail's grey at a point between its cells (straight between the four around it). A point
+ * beyond its edge takes the edge's grey: what came into view as the camera swayed is taken to be
+ * more of what was at the edge (the mat), so a card or a hand coming in at the edge isn't sway.
+ */
+function greyAt(t: Thumb, x: number, y: number): number {
+  const cx = Math.min(t.width - 1, Math.max(0, x));
+  const cy = Math.min(t.height - 1, Math.max(0, y));
+  const x0 = Math.floor(cx);
+  const y0 = Math.floor(cy);
+  const fx = cx - x0;
+  const fy = cy - y0;
+  const at = (gx: number, gy: number) => t.grey[gy * t.width + gx] ?? 0;
+  const x1 = Math.min(t.width - 1, x0 + 1);
+  const y1 = Math.min(t.height - 1, y0 + 1);
+  const top = at(x0, y0) * (1 - fx) + at(x1, y0) * fx;
+  const bottom = at(x0, y1) * (1 - fx) + at(x1, y1) * fx;
+  return top * (1 - fy) + bottom * fy;
+}
+
+/**
+ * Each cell of `now` paired with where it was in `last`, the picture shifted by (dx, dy) cells,
+ * as [last's grey, now's grey, (x, y) in last].
+ */
+function pairs(
+  last: Thumb,
+  now: Thumb,
+  dx: number,
+  dy: number,
+): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [];
+  for (let y = 0; y < now.height; y++) {
+    for (let x = 0; x < now.width; x++) {
+      const lx = Math.min(last.width - 1, Math.max(0, x + dx));
+      const ly = Math.min(last.height - 1, Math.max(0, y + dy));
+      out.push([greyAt(last, lx, ly), now.grey[y * now.width + x] ?? 0, lx, ly]);
+    }
+  }
+  return out;
+}
+
+/**
+ * How far the grey ranges round a point of a thumbnail (the cells either side of it, and one
+ * more): large at an edge. A cell's mean, shifted by part of a cell, can be anything in it.
+ */
+function rangeAround(t: Thumb, x: number, y: number): number {
+  let low = Infinity;
+  let high = -Infinity;
+  const x1 = Math.min(t.width - 1, Math.ceil(x) + 1);
+  const y1 = Math.min(t.height - 1, Math.ceil(y) + 1);
+  for (let cy = Math.max(0, Math.floor(y) - 1); cy <= y1; cy++) {
+    for (let cx = Math.max(0, Math.floor(x) - 1); cx <= x1; cx++) {
+      const g = t.grey[cy * t.width + cx] ?? 0;
+      if (g < low) low = g;
+      if (g > high) high = g;
+    }
+  }
+  return high - low;
+}
+
+/** The middle of the cells' brightness ratios, now to last (#393). */
+function brightnessStep(cells: readonly (readonly [number, number, ...number[]])[]): number {
   const ratios: number[] = [];
-  for (let c = 0; c < now.grey.length; c++) {
-    const a = last.grey[c] ?? 0;
-    const b = now.grey[c] ?? 0;
+  for (const [a, b] of cells) {
     if (a >= GAIN_FLOOR && b >= GAIN_FLOOR && a < CLIPPED && b < CLIPPED) ratios.push(b / a);
   }
   if (ratios.length === 0) return 1;
@@ -682,26 +791,109 @@ function brightnessStep(last: Thumb, now: Thumb): number {
   return Math.min(GAIN_MAX, Math.max(1 / GAIN_MAX, middle));
 }
 
+/** How badly the picture lines up shifted by (dx, dy): the cells' capped mean difference. */
+function misfit(last: Thumb, now: Thumb, dx: number, dy: number, step: number): number {
+  let sum = 0;
+  for (let y = 0; y < now.height; y++) {
+    for (let x = 0; x < now.width; x++) {
+      const b = (now.grey[y * now.width + x] ?? 0) / step;
+      sum += Math.min(SWAY_CAP, Math.abs(b - greyAt(last, x + dx, y + dy)));
+    }
+  }
+  return sum / now.grey.length + SWAY_COST * Math.hypot(dx, dy);
+}
+
 /**
- * Whether a frame differs a lot from the last one: something is moving in view (#233). The
- * picture brightening or darkening all over (the camera's exposure, #393) isn't movement.
+ * The whole picture's shift from `last` to `now`, in cells (#397): where each of `now`'s cells
+ * was in `last`. Found to the nearest half cell (a shift of part of a cell blurs edges, so whole
+ * cells alone can miss it), then to an eighth of one.
  */
-export function frameMoved(last: Thumb | null, now: Thumb): boolean {
-  if (!last || last.width !== now.width || last.height !== now.height) return false;
-  const step = brightnessStep(last, now);
+function swayOf(last: Thumb, now: Thumb, step: number): { dx: number; dy: number } {
+  let best = { dx: 0, dy: 0 };
+  let least = misfit(last, now, 0, 0, step);
+  const search = (from: { dx: number; dy: number }, reach: number, by: number) => {
+    for (let i = -reach; i <= reach; i++) {
+      for (let j = -reach; j <= reach; j++) {
+        const dx = from.dx + j * by;
+        const dy = from.dy + i * by;
+        const m = misfit(last, now, dx, dy, step);
+        if (m < least) {
+          least = m;
+          best = { dx, dy };
+        }
+      }
+    }
+  };
+  search({ dx: 0, dy: 0 }, 2 * SWAY_CELLS, 0.5);
+  search(best, 2, 0.125);
+  return best;
+}
+
+/** How a frame differs from the last one (#233, #393, #397). */
+export interface FrameChange {
+  /** The share of the picture's cells that changed, once the sway and any brightness step are taken out. */
+  readonly changed: number;
+  /** The whole picture's shift (the camera swaying), as a share of the picture's width. */
+  readonly sway: number;
+  /** The shift across and down, as shares of the picture's width: where things in `now` were in `last`. */
+  readonly dx: number;
+  readonly dy: number;
+}
+
+const NO_CHANGE: FrameChange = { changed: 0, sway: 0, dx: 0, dy: 0 };
+
+/**
+ * How a frame differs from the last one. The whole picture shifting (the camera swaying in the
+ * wind, #397) and brightening or darkening (its exposure, #393) are taken out first: what's left
+ * is something moving in view.
+ */
+export function frameChange(last: Thumb | null, now: Thumb): FrameChange {
+  if (!last || last.width !== now.width || last.height !== now.height) return NO_CHANGE;
+  const { dx, dy } = swayOf(last, now, brightnessStep(pairs(last, now, 0, 0)));
+  const cells = pairs(last, now, dx, dy);
+  const step = brightnessStep(cells);
+  // Shifted by part of a cell (the shift found is only near the true one), a cell at an edge can
+  // take any grey between the edge's two sides: only a change beyond that is something moving.
   let changed = 0;
-  for (let c = 0; c < now.grey.length; c++) {
-    const a = last.grey[c] ?? 0;
-    const b = now.grey[c] ?? 0;
+  for (const [a, b, lx, ly] of cells) {
     // A cell clipped at white in one frame can't follow the step: brighter is no change.
     if (a >= CLIPPED && b / step >= a) continue;
     if (b >= CLIPPED && a * step >= b) continue;
-    if (Math.abs(b / step - a) > CELL_CHANGE) changed++;
+    const allow = CELL_CHANGE + SWAY_EDGE * rangeAround(last, lx, ly);
+    if (Math.abs(b / step - a) > allow) changed++;
   }
-  return changed / now.grey.length >= MOVING_SHARE;
+  return {
+    changed: changed / cells.length,
+    sway: Math.hypot(dx, dy) / now.width,
+    dx: dx / now.width,
+    dy: dy / now.width,
+  };
 }
 
-/** What the desk does with a frame, from comparing it with those before (#233, #393). */
+/**
+ * Whether a frame differs a lot from the last one: something is moving in view (#233). The
+ * picture brightening or darkening all over (the camera's exposure, #393), or shifting all
+ * over (the camera swaying, #397), isn't movement.
+ */
+export function frameMoved(last: Thumb | null, now: Thumb): boolean {
+  return frameChange(last, now).changed >= MOVING_SHARE;
+}
+
+/**
+ * The picture jumped when it shifted this much (a share of its width: half a thumbnail cell)
+ * from one frame to the next (#397).
+ */
+export const JUMP = 0.5 / THUMB_CELLS;
+/**
+ * A camera swaying on its arm moves to and fro about where it hangs; a card slid across a plain
+ * mat moves one way, and looks the same from one frame to the next. So the shifts are added up,
+ * the sum fading by this share each frame, and a sum beyond SWAY_MOST is something moving (#397).
+ */
+const SWAY_FADE = 0.1;
+/** The most the picture is taken to have swayed from where it hangs, a share of its width. */
+const SWAY_MOST = 0.125;
+
+/** What the desk does with a frame, from comparing it with those before (#233, #393, #397). */
 export interface FrameStep {
   /** Something is moving in view. */
   readonly moving: boolean;
@@ -712,42 +904,68 @@ export interface FrameStep {
   readonly skip: boolean;
   /** The frame before was damaged: it changed, and this one is as the one before it again. */
   readonly damaged: boolean;
+  /**
+   * How far the whole picture shifted from the last frame (the camera swaying), a share of its
+   * width.
+   */
+  readonly sway: number;
 }
 
 /**
- * The desk's frames, one by one (#233, #393). A frame damaged on its way from the camera (a
- * jiggled cable, a USB problem) shows a still card jumped sideways for one frame, then back: A,
- * B, A. So a frame that changes a still picture is held back a frame: if the next is as the one
- * before it, it was damaged and is skipped; if not, something really moved. Only a change from a
- * still picture is held back, so a card settling after a hand leaves is read without waiting.
+ * The desk's frames, one by one (#233, #393, #397). A frame damaged on its way from the camera
+ * (a jiggled cable, a USB problem) shows a still card jumped sideways for one frame, then back:
+ * A, B, A. So a frame that changes or jumps from a still picture is held back a frame: if the next
+ * is as the one before it, it was damaged and is skipped; if not, something really moved, or the
+ * camera is swaying. Only a change from a still picture is held back, so a card settling after
+ * a hand leaves, or a camera swaying in the wind, is read without waiting. The whole picture
+ * shifting to and fro (the camera swaying) is taken out, and isn't movement (#397).
  */
 export class FrameWatch {
   #last: Thumb | null = null;
   #still = false;
   #held: Thumb | null = null;
+  /** The picture's shift added up over the frames, fading (#397). */
+  #drift = { x: 0, y: 0 };
+
+  /** Something moving in view, or the picture shifting further than a camera sways. */
+  #moving(change: FrameChange): boolean {
+    if (change.changed >= MOVING_SHARE) {
+      // Something moving in view: the shift found is no measure of the camera's.
+      this.#drift = { x: 0, y: 0 };
+      return true;
+    }
+    const x = this.#drift.x * (1 - SWAY_FADE) + change.dx;
+    const y = this.#drift.y * (1 - SWAY_FADE) + change.dy;
+    this.#drift = { x, y };
+    return Math.hypot(x, y) > SWAY_MOST;
+  }
 
   push(now: Thumb): FrameStep {
     if (this.#held) {
       this.#held = null;
-      if (!frameMoved(this.#last, now)) {
+      const back = frameChange(this.#last, now);
+      if (back.changed < MOVING_SHARE && back.sway < JUMP) {
         // As it was before the held frame: that one was damaged.
         this.#last = now;
         this.#still = true;
-        return { moving: false, skip: false, damaged: true };
+        return { moving: false, skip: false, damaged: true, sway: back.sway };
       }
-      // Something really moved: said now, a frame late.
+      // Something really moved, said now, a frame late; or the camera is swaying.
+      const moving = this.#moving(back);
       this.#last = now;
       this.#still = false;
-      return { moving: true, skip: false, damaged: false };
+      return { moving, skip: false, damaged: false, sway: back.sway };
     }
-    const moving = frameMoved(this.#last, now);
-    if (moving && this.#still) {
+    const change = frameChange(this.#last, now);
+    const jumped = change.sway >= JUMP;
+    if ((change.changed >= MOVING_SHARE || jumped) && this.#still) {
       this.#held = now;
-      return { moving: false, skip: true, damaged: false };
+      return { moving: false, skip: true, damaged: false, sway: change.sway };
     }
-    this.#still = !!this.#last && !moving;
+    const moving = this.#moving(change);
+    this.#still = !!this.#last && !moving && !jumped;
     this.#last = now;
-    return { moving, skip: false, damaged: false };
+    return { moving, skip: false, damaged: false, sway: change.sway };
   }
 }
 
@@ -787,6 +1005,43 @@ export class DamagedFrames {
       log: (this.#warn && !was) || tens,
       total: this.#total,
       frames: this.#frames,
+    };
+  }
+}
+
+/** The camera is swaying when this many frames jumped (#397)... */
+export const SWAY_FRAMES = 5;
+/** ...in this many frames (about ten seconds). */
+export const SWAY_WINDOW = 40;
+
+/**
+ * The camera swaying in the wind (#397), for the log, so windy conditions show in the problem
+ * report: said once as each windy spell starts (several frames jumped in a few seconds), with
+ * the most it swayed and the frames left out as blurred so far. A spell ends when a whole window
+ * passes with no jump.
+ */
+export class SwayLog {
+  #recent: number[] = [];
+  #windy = false;
+
+  /** The next frame's sway (a share of the picture's width): whether to log, and what. */
+  push(sway: number): {
+    readonly log: boolean;
+    readonly swayed: number;
+    readonly frames: number;
+    readonly most: number;
+  } {
+    this.#recent.push(sway);
+    if (this.#recent.length > SWAY_WINDOW) this.#recent.shift();
+    const swayed = this.#recent.filter((s) => s >= JUMP).length;
+    const was = this.#windy;
+    if (swayed >= SWAY_FRAMES) this.#windy = true;
+    else if (swayed === 0) this.#windy = false;
+    return {
+      log: this.#windy && !was,
+      swayed,
+      frames: this.#recent.length,
+      most: Math.max(...this.#recent),
     };
   }
 }

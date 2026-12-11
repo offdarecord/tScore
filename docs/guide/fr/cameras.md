@@ -1,4 +1,4 @@
-<!-- translated-from: 656316c1 -->
+<!-- translated-from: 7765f2e6 -->
 
 # Caméras, tapis et lumière <a id="cameras-mat-and-light"></a>
 
@@ -35,10 +35,12 @@ maintenant**). Cela prend environ une minute, en trois étapes :
    La balance des blancs est jugée à la neutralité du papier du carton. Quand des réglages lisent
    le carton aussi bien, tScore garde l'exposition et la balance des blancs automatiques (elles
    suivent la lumière au fil de la journée), une valeur éloignée de l'extrémité de la plage de
-   chaque réglage, et la plus grande taille d'image. S'il garde une exposition fixe, il l'indique
-   avec **Exposition fixée pour cette lumière** : revérifiez si la lumière change, par exemple en
-   extérieur ou dans une autre salle. Une caméra qui fait sa propre mise au point garde son
-   autofocus. Seule une caméra sans autofocus voit sa distance de mise au point réglée,
+   chaque réglage, et la plus grande taille d'image. Entre deux expositions fixes qui montrent
+   toutes deux la colonne nettement sombre, il garde la plus courte : une exposition courte fige
+   une caméra qui oscille au vent au lieu de rendre l'image floue. S'il garde une exposition
+   fixe, il l'indique avec **Exposition fixée pour cette lumière** : revérifiez si la lumière
+   change, par exemple en extérieur ou dans une autre salle. Une caméra qui fait sa propre mise
+   au point garde son autofocus. Seule une caméra sans autofocus voit sa distance de mise au point réglée,
    lentement et finement. Une caméra sans réglage que tScore puisse modifier reçoit plutôt des
    conseils : quels réglages de caméra Windows changer (Paramètres, Bluetooth et appareils,
    Caméras), comme augmenter le Contraste. Quand le réglage laisse la luminosité tout au bout de

@@ -1,4 +1,4 @@
-<!-- translated-from: 656316c1 -->
+<!-- translated-from: 7765f2e6 -->
 
 # Cámaras, tapete y luz <a id="cameras-mat-and-light"></a>
 
@@ -34,8 +34,11 @@ Tarda alrededor de un minuto, en tres pasos:
    por lo neutro que se ve el papel de la tarjeta. Cuando varios ajustes leen la tarjeta igual
    de bien, tScore se queda con la exposición y el balance de blancos automáticos (siguen la
    luz a lo largo del día), un valor alejado del extremo del rango de cada control y el tamaño
-   de imagen más grande. Si se queda con una exposición fija, dice **Exposición fijada para esta
-   luz**: vuelve a comprobar si cambia la luz, por ejemplo al aire libre o en otra sala. Una
+   de imagen más grande. Entre dos exposiciones fijas que muestran la columna claramente oscura,
+   se queda con la más corta: una exposición corta congela una cámara que se balancea con el
+   viento en vez de emborronar la imagen. Si se queda con una exposición fija, dice
+   **Exposición fijada para esta luz**: vuelve a comprobar si cambia la luz, por ejemplo al
+   aire libre o en otra sala. Una
    cámara que enfoca sola conserva su enfoque automático. Solo a una sin enfoque automático se
    le ajusta la distancia de enfoque, despacio y con precisión. Una cámara sin ajustes que
    tScore pueda cambiar recibe consejos en su lugar: qué ajustes de cámara de Windows cambiar

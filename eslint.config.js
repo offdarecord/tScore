@@ -78,9 +78,10 @@ export default tseslint.config(
             exclude: [
               '^[\\s\\W\\d]*$',
               '^[a-z][a-z0-9_-]*$',
-              // Colours: '#c92a2a', 'light-dark(#e3eefa, #1a3049)'.
+              // Colours: '#c92a2a', 'light-dark(#e3eefa, #1a3049)', 'var(--ts-info-bg)'.
               '^#[0-9a-fA-F]{3,8}$',
               '^light-dark\\(.*\\)$',
+              '^var\\(--[a-z0-9-]+\\)$',
             ],
           },
         },

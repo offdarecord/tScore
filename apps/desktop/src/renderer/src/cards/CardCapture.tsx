@@ -133,6 +133,7 @@ export function CardCapture(props: {
         <Paper
           withBorder
           radius="md"
+          // eslint-disable-next-line no-restricted-syntax -- the camera's black background
           style={{ width: VIEW_WIDTH, height: viewHeight, overflow: 'hidden', background: '#000' }}
         >
           <CameraView ref={video} rotation={cam.rotation} label={t('scan.cameraView')} />

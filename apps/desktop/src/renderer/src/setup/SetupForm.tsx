@@ -610,7 +610,7 @@ export function SetupForm({
           </Text>
         )}
         {mode === 'edit' && !dirty && savedAt && tried && (
-          <Text c="light-dark(#2b8a3e, #8ce99a)" role="status">
+          <Text c="var(--ts-ok-fg)" role="status">
             {t('setup.saved')}
           </Text>
         )}

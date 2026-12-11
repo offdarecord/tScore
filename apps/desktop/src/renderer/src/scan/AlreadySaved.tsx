@@ -9,7 +9,7 @@ import type { Shown } from './ReadingBox';
 export const AMBER_BORDER =
   'light-dark(var(--mantine-color-yellow-8), var(--mantine-color-yellow-5))';
 export const AMBER_TINT = 'light-dark(var(--mantine-color-yellow-0), rgba(250, 176, 5, 0.12))';
-const CHANGED = 'light-dark(#a51111, #ffa8a8)';
+const CHANGED = 'var(--ts-error-fg)';
 
 /** A warning triangle, drawn so it needs no icon set. */
 export function WarningIcon() {

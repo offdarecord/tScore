@@ -63,6 +63,11 @@ These pictures are the bar. They're the screenshot tests' baselines
 - Colours come from Mantine's palette (`color="red"`, `c="dimmed"`) or a `theme.ts` CSS
   variable. No hex values in components (lint), apart from drawings of real objects (the card
   preview) and the camera's black background.
+- **Status colours** are pairs in `theme.ts` that change with Light and Dark: `--ts-ok-*` (done,
+  card in), `--ts-warn-*` (needs a look), `--ts-missed-*` (sections the desk may score as
+  missed), `--ts-error-*` (wrong, overdue), `--ts-info-*` (being edited), `--ts-quiet-*`
+  (DNF, DNS, nothing to say), `--ts-muted-*` (waiting) and `--ts-line` (between rows). Use
+  `bg="var(--ts-warn-bg)" c="var(--ts-warn-fg)"`; never a `light-dark(#…)` of your own.
 - Text meets WCAG 2.2 AA (4.5:1) in Light and Dark; the e2e axe check fails otherwise.
 - Body text ≥ 16 px; scan-desk rider number and result ≥ 48 px (`theme.other.scanDeskFontSize`).
 - Help text goes under the box, never between the label and the box.

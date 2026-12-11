@@ -21,33 +21,33 @@ type Filter = 'all' | 'missing' | 'overdue';
 
 const LAP_LOOK = {
   in: {
-    bg: 'light-dark(#e3f4e6, #1c3b22)',
-    fg: 'light-dark(#1f5f26, #8ce99a)',
+    bg: 'var(--ts-ok-bg)',
+    fg: 'var(--ts-ok-fg)',
     title: 'course.cardIn',
   },
   due: {
-    bg: 'light-dark(#f8f9fa, #25282c)',
-    fg: 'light-dark(#111418, #e9ecef)',
+    bg: 'var(--ts-muted-bg)',
+    fg: 'var(--ts-muted-fg)',
     title: 'course.notInYet',
   },
   overdue: {
-    bg: 'light-dark(#fdeaea, #431c1c)',
-    fg: 'light-dark(#a51111, #ffa8a8)',
+    bg: 'var(--ts-error-bg)',
+    fg: 'var(--ts-error-fg)',
     title: 'course.overdue',
   },
   dnf: {
-    bg: 'light-dark(#e9ecef, #2e3236)',
-    fg: 'light-dark(#343a40, #dee2e6)',
+    bg: 'var(--ts-quiet-bg)',
+    fg: 'var(--ts-quiet-fg)',
     title: 'course.dnf',
   },
   dns: {
-    bg: 'light-dark(#e9ecef, #2e3236)',
-    fg: 'light-dark(#343a40, #dee2e6)',
+    bg: 'var(--ts-quiet-bg)',
+    fg: 'var(--ts-quiet-fg)',
     title: 'course.dns',
   },
   not_ridden: {
-    bg: 'light-dark(#dee2e6, #3a3f44)',
-    fg: 'light-dark(#343a40, #dee2e6)',
+    bg: 'var(--ts-not-ridden-bg)',
+    fg: 'var(--ts-quiet-fg)',
     title: 'course.notRidden',
   },
 } as const satisfies Record<CourseLap['kind'], { bg: string; fg: string; title: string }>;
@@ -117,14 +117,14 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
         <Stat
           label={i18next.t('course.overdue')}
           value={String(view.counts.overdue)}
-          colour="light-dark(#a51111, #ffa8a8)"
+          colour="var(--ts-error-fg)"
         />
         <UnstyledButton
           onClick={props.onStillOnCourse}
           style={{
             ...TILE,
-            background: view.counts.out ? '#b02525' : 'light-dark(#e3f4e6, #1c3b22)',
-            color: view.counts.out ? '#fff' : 'light-dark(#1f5f26, #8ce99a)',
+            background: view.counts.out ? 'var(--ts-error-solid)' : 'var(--ts-ok-bg)',
+            color: view.counts.out ? 'white' : 'var(--ts-ok-fg)',
             borderRadius: 12,
             padding: '12px 18px',
           }}
@@ -149,8 +149,8 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
           radius="md"
           p="md"
           style={{
-            background: 'light-dark(#fdeaea, #431c1c)',
-            color: 'light-dark(#7a0d0d, #ffa8a8)',
+            background: 'var(--ts-error-bg)',
+            color: 'var(--ts-error-fg)',
           }}
         >
           <Text fw={700} mb={6}>
@@ -164,7 +164,7 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
                 wrap="wrap"
                 gap="sm"
                 py={8}
-                style={{ borderTop: '1px solid light-dark(#f3c4c4, #6b2a2a)' }}
+                style={{ borderTop: '1px solid var(--ts-error-line)' }}
               >
                 <Text>
                   <Trans

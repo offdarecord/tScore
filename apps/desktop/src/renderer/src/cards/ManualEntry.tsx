@@ -49,18 +49,18 @@ const HOW: Record<
 > = {
   scan: {
     label: 'manual.scanned',
-    bg: 'light-dark(#e9ecef, #2e3236)',
-    fg: 'light-dark(#343a40, #dee2e6)',
+    bg: 'var(--ts-quiet-bg)',
+    fg: 'var(--ts-quiet-fg)',
   },
   manual: {
     label: 'manual.typed',
-    bg: 'light-dark(#e3eefa, #1a3049)',
-    fg: 'light-dark(#0b4a8b, #a5d8ff)',
+    bg: 'var(--ts-info-bg)',
+    fg: 'var(--ts-info-fg)',
   },
   edited: {
     label: 'manual.edited',
-    bg: 'light-dark(#fff0de, #3f2a10)',
-    fg: 'light-dark(#8a3b00, #ffc078)',
+    bg: 'var(--ts-warn-bg)',
+    fg: 'var(--ts-warn-fg)',
   },
 };
 
@@ -324,7 +324,7 @@ export function ManualEntry({
             flex: '999 1 440px',
             minWidth: 0,
             borderWidth: 2,
-            borderColor: editing ? 'light-dark(#1864ab, #4dabf7)' : undefined,
+            borderColor: editing ? 'var(--ts-info-border)' : undefined,
           }}
         >
           <Stack gap="md">
@@ -341,6 +341,7 @@ export function ManualEntry({
                   maxWidth: 360,
                   maxHeight: 300,
                   objectFit: 'contain',
+                  // eslint-disable-next-line no-restricted-syntax -- the camera's black background
                   background: '#000',
                   borderRadius: 8,
                 }}
@@ -487,7 +488,7 @@ export function ManualEntry({
               styles={{
                 input: { fontFamily: 'Consolas, monospace', letterSpacing: '0.2em', fontSize: 26 },
                 // Mantine's default red is too light on white for WCAG AA at this size.
-                error: { color: 'light-dark(#a51111, #ffa8a8)', fontSize: 15, fontWeight: 600 },
+                error: { color: 'var(--ts-error-fg)', fontSize: 15, fontWeight: 600 },
               }}
             />
             {problem && stillTyping && (
@@ -584,8 +585,8 @@ export function ManualEntry({
                 wrap="nowrap"
                 style={{
                   borderRadius: 6,
-                  background: 'light-dark(#fff4e6, #3f2a10)',
-                  color: 'light-dark(#8a3b00, #ffc078)',
+                  background: 'var(--ts-warn-bg)',
+                  color: 'var(--ts-warn-fg)',
                 }}
               >
                 <Text span fw={700}>
@@ -660,7 +661,7 @@ export function ManualEntry({
                   return (
                     <Table.Tr
                       key={`${c.number}-${c.day}-${c.lap}`}
-                      {...(isEditing && { bg: 'light-dark(#e3eefa, #1a3049)' })}
+                      {...(isEditing && { bg: 'var(--ts-info-bg)' })}
                       {...(c.notCounted && { c: 'dimmed' })}
                     >
                       <Table.Td fw={700}>{c.number}</Table.Td>
@@ -764,7 +765,11 @@ function PenaltyForm(props: {
       radius="md"
       component="section"
       aria-label={t('manual.addPenaltyRegion')}
-      style={{ borderColor: '#f08c00', borderWidth: 2, background: 'light-dark(#fffaf2, #2f2413)' }}
+      style={{
+        borderColor: 'var(--mantine-color-yellow-8)',
+        borderWidth: 2,
+        background: 'var(--ts-warn-pane)',
+      }}
     >
       <Stack gap="sm">
         <Text fw={700} fz="lg">
@@ -854,8 +859,8 @@ function PenaltyList(props: {
           px="sm"
           py={6}
           style={{
-            background: 'light-dark(#fff0de, #3f2a10)',
-            color: 'light-dark(#6b2e00, #ffc078)',
+            background: 'var(--ts-warn-bg)',
+            color: 'var(--ts-warn-fg)',
             borderRadius: 8,
           }}
         >

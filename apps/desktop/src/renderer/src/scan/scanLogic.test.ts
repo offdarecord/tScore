@@ -16,7 +16,9 @@ import {
   DAMAGED_FRAMES,
   DAMAGED_WINDOW,
   FrameWatch,
+  frameChange,
   frameMoved,
+  JUMP,
   frameThumb,
   confirmed,
   fromLabel,
@@ -43,10 +45,13 @@ import {
   saysNotFound,
   STEADY_FRAMES,
   SteadyGate,
+  SwayLog,
+  SWAY_FRAMES,
+  SWAY_WINDOW,
+  MOST_FRAMES,
   UNREAD_FRAMES,
   UnreadWatch,
   verdict,
-  type Thumb,
   type Unread,
 } from './scanLogic';
 
@@ -286,16 +291,17 @@ describe('a card there but not read (#203, #272)', () => {
   function desk(frames: readonly RgbaImage[]) {
     const settle = new SettleWatch();
     const watch = new UnreadWatch();
-    let last: Thumb | null = null;
+    // As the desk does (#393, #397): a frame held back is left be.
+    const frameWatch = new FrameWatch();
     let kept = 0;
     const said: (string | null)[] = [];
     for (const f of frames) {
+      const step = frameWatch.push(frameThumb(f));
+      if (step.skip) continue;
+      const moving = step.moving;
       // The reader is slow: once for each picture.
       const r = read.get(f) ?? readCard(f);
       read.set(f, r);
-      const thumb = frameThumb(f);
-      const moving = frameMoved(last, thumb);
-      last = thumb;
       const view = r.ok ? null : lookOnMat(f);
       const state = matState(r.ok, view, settle.push(view?.card ?? null, moving));
       if (watch.push(state)) kept++;
@@ -509,6 +515,82 @@ describe('combining a still card’s frames row by row (#209)', () => {
   });
 });
 
+describe('leaving blurred frames out of the reading (#397)', () => {
+  const still = reading(ten(3));
+  /** The frame as sharp as this (the reader's measure, #275). */
+  const sharp = (card: CardReading, sharpness: number): CardReading => ({
+    ...card,
+    measured: { ...(card.measured as NonNullable<CardReading['measured']>), sharpness },
+  });
+  const crisp = sharp(still, 0.8);
+  // Taken mid-sway: smeared, so a row reads as another score.
+  const smeared = sharp(
+    { ...still, rows: still.rows.map((r, i) => (i === 6 ? { ...r, value: 5 } : r)) },
+    0.3,
+  );
+
+  it('skips a blurred frame among sharp ones, and reads the card from the sharp frames', () => {
+    const gate = new SteadyGate();
+    expect(gate.push(crisp)).toBeNull();
+    expect(gate.push(smeared)).toBeNull();
+    expect(gate.push(crisp)).toBeNull();
+    const got = gate.push(crisp);
+    expect(got?.rows.slice(0, 10).every((r) => r.value === 3 && !r.flag)).toBe(true);
+    expect(gate.blurred).toBe(1);
+  });
+
+  it('without the skip, the smeared frame would have sent the card to a person', () => {
+    const gate = new SteadyGate();
+    gate.push(sharp(still, 0.3));
+    gate.push(smeared);
+    expect(gate.push(sharp(still, 0.3))?.rows[6]).toMatchObject({ value: null, flag: 'LOW_CONF' });
+    expect(gate.blurred).toBe(0);
+  });
+
+  it('judges sharpness against the recent frames, not a fixed level', () => {
+    const gate = new SteadyGate();
+    const soft = sharp(still, 0.35);
+    for (let i = 0; i < 2; i++) expect(gate.push(soft)).toBeNull();
+    expect(gate.push(soft)).not.toBeNull();
+    expect(gate.blurred).toBe(0);
+  });
+
+  it('waits no longer than MOST_FRAMES for a sharp frame, then reads what there is', () => {
+    const gate = new SteadyGate();
+    gate.push(crisp);
+    const blurred = sharp(still, 0.3);
+    const got: (CardReading | null)[] = [];
+    for (let i = 0; i < MOST_FRAMES + 2; i++) got.push(gate.push(blurred));
+    expect(gate.blurred).toBe(MOST_FRAMES);
+    // The sharp frame and two blurred ones read, once MOST_FRAMES were left out.
+    expect(got.slice(0, MOST_FRAMES + 1)).toEqual(Array(MOST_FRAMES + 1).fill(null));
+    expect(got[MOST_FRAMES + 1]).not.toBeNull();
+  });
+});
+
+describe('the camera swaying, logged (#397)', () => {
+  it('logs once as a windy spell starts, with the most it swayed, until a calm window', () => {
+    const log = new SwayLog();
+    const said: number[] = [];
+    const push = (sway: number, i: number) => {
+      const r = log.push(sway);
+      if (r.log) said.push(i);
+      return r;
+    };
+    // Calm, then a gust every other frame.
+    for (let i = 0; i < 10; i++) push(0, i);
+    let r = push(0, 10);
+    for (let i = 11; i < 30; i++) r = push(i % 2 ? 0.06 : 0.01, i);
+    expect(said).toEqual([19]);
+    expect(r.most).toBeCloseTo(0.06);
+    expect(r.swayed).toBeGreaterThanOrEqual(SWAY_FRAMES);
+    // A whole calm window ends the spell; the next gusts are logged again.
+    for (let i = 30; i < 30 + SWAY_WINDOW; i++) push(0, i);
+    for (let i = 0; i < SWAY_FRAMES; i++) push(0.05, 100 + i);
+    expect(said).toEqual([19, 100 + SWAY_FRAMES - 1]);
+  });
+});
+
 describe('StatusHold (#233)', () => {
   const place = said('scan.place');
   const still = said('scan.settling');
@@ -640,8 +722,10 @@ describe('frames damaged on their way from the camera (#393)', () => {
   const hand = frameThumb(frame((x, y) => (x < 120 ? 150 : card(100)(x, y))));
   const handIn = frameThumb(frame((x, y) => (x < 200 ? 150 : card(100)(x, y))));
 
-  it('the damaged frame changes the picture', () => {
-    expect(frameMoved(still, damaged)).toBe(true);
+  it('the damaged frame jumps the picture', () => {
+    // A jump alone could be the camera swaying (#397), so it isn't movement by itself: FrameWatch
+    // tells damage from sway by the next frame.
+    expect(frameChange(still, damaged).sway).toBeGreaterThanOrEqual(JUMP);
   });
 
   it('skips one damaged frame between two still ones, and says nothing is moving', () => {
@@ -722,6 +806,89 @@ describe('frames damaged on their way from the camera (#393)', () => {
     expect(r.warn).toBe(true);
     for (let i = 0; i < 4; i++) r = count.push(false);
     expect(r.warn).toBe(false);
+  });
+});
+
+describe('a camera swaying in the wind (#397)', () => {
+  // The scene below the camera, larger than its view: a card on the mat, with the table's edge
+  // showing beyond the mat at the bottom. The camera sees a window of it, moved as it sways.
+  const SCENE = { width: 760, height: 560 } as const;
+  const VIEW = { width: 640, height: 480 } as const;
+  const scene = syntheticCard({
+    punches: ten(2),
+    width: SCENE.width,
+    height: SCENE.height,
+    columnWidth: 22,
+    at: { x: 0.5, y: 0.5 },
+    noise: 2,
+    background: (_x, y) => (y > SCENE.height - 90 ? [120, 100, 80] : [20, 20, 20]),
+  });
+  /** The camera's view, shifted (dx, dy) pixels from where it hangs. */
+  const view = (dx: number, dy: number, scene_: RgbaImage = scene): RgbaImage => {
+    const left = Math.round((SCENE.width - VIEW.width) / 2 + dx);
+    const top = Math.round((SCENE.height - VIEW.height) / 2 + dy);
+    const data = new Uint8ClampedArray(VIEW.width * VIEW.height * 4);
+    for (let y = 0; y < VIEW.height; y++) {
+      const from = ((top + y) * SCENE.width + left) * 4;
+      data.set(scene_.data.subarray(from, from + VIEW.width * 4), y * VIEW.width * 4);
+    }
+    return { ...VIEW, data };
+  };
+  const rest = frameThumb(view(0, 0));
+  // Up to about a tenth of the view's width, across, down and both, by parts of a thumbnail cell.
+  const shifts = [-64, -45, -27, -13, -5, 5, 13, 27, 45, 64].flatMap((dx) =>
+    [-37, -11, 0, 19, 40].map((dy) => [dx, dy] as const),
+  );
+
+  it('a still card with the whole picture shifted, up to a tenth of its width, is not moving', () => {
+    for (const [dx, dy] of shifts) {
+      const change = frameChange(rest, frameThumb(view(dx, dy)));
+      expect(change.changed, `shifted ${dx}, ${dy}`).toBeLessThan(0.03);
+      expect(frameMoved(rest, frameThumb(view(dx, dy)))).toBe(false);
+      // The sway is measured, for the log.
+      expect(change.sway).toBeCloseTo(Math.hypot(dx, dy) / VIEW.width, 1);
+    }
+  });
+
+  it('a hand coming in while the camera sways is still moving', () => {
+    for (const [dx, dy] of [[0, 0] as const, ...shifts]) {
+      for (const from of ['left', 'right', 'bottom'] as const) {
+        const hand = withHand(view(dx, dy), {
+          from,
+          at: from === 'bottom' ? 0.2 : 0.5,
+          reach: 0.4,
+        });
+        expect(frameMoved(rest, frameThumb(hand)), `${from} at ${dx}, ${dy}`).toBe(true);
+      }
+    }
+  });
+
+  it('the desk sees no movement and no damage while the camera sways to and fro', () => {
+    const watch = new FrameWatch();
+    // Gusts: the camera swings about where it hangs, a little more each time, then settles.
+    const path = [0, 0, 0, 20, 45, 25, -10, -40, -55, -30, 5, 40, 60, 35, 0, -20, -8, 0, 0, 0];
+    const steps = path.map((x, i) => watch.push(frameThumb(view(x, Math.round(x / 3) + (i % 2)))));
+    expect(steps.map((s) => s.moving)).not.toContain(true);
+    expect(steps.map((s) => s.damaged)).not.toContain(true);
+    // Only the first jump from a still picture waits a frame.
+    expect(steps.filter((s) => s.skip)).toHaveLength(1);
+    expect(Math.max(...steps.map((s) => s.sway))).toBeGreaterThan(0.05);
+  });
+
+  it('a card slid one way across a plain mat is moving, though each frame looks like sway', () => {
+    const watch = new FrameWatch();
+    const slid = [0, 0, 0, 30, 60, 90, 120, 150].map((x) => {
+      const s = syntheticCard({
+        punches: ten(2),
+        width: VIEW.width,
+        height: VIEW.height,
+        columnWidth: 22,
+        at: { x: 0.4 + x / VIEW.width, y: 0.5 },
+        noise: 2,
+      });
+      return watch.push(frameThumb(s)).moving;
+    });
+    expect(slid).toContain(true);
   });
 });
 

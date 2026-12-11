@@ -1,4 +1,4 @@
-<!-- translated-from: cf19dcf9 -->
+<!-- translated-from: f0f925da -->
 
 # Dépannage <a id="troubleshooting"></a>
 
@@ -57,6 +57,16 @@ images, mais les cartons sont lus lentement pendant ce temps. C'est presque touj
 connexion : vérifiez que le câble de la caméra est bien enfoncé aux deux bouts, branchez-la
 directement sur l'ordinateur plutôt que par un hub ou une rallonge, et essayez un autre port USB.
 Les images abîmées sont comptées dans le journal de tScore, qui fait partie d'un rapport de
+problème.
+
+### Les cartons sont lus lentement par vent fort <a id="cards-read-slowly-in-the-wind"></a>
+
+En extérieur, le vent peut faire osciller la caméra de documents sur son bras. tScore distingue
+l'oscillation de toute l'image d'une main au-dessus du carton, il ne répète donc pas « Attente
+que le carton soit immobile… », et il écarte de la lecture les images floues : il lit le carton
+dans les moments calmes entre les rafales. Par vent fort, cela peut prendre quelques secondes.
+Pour aider, serrez le bras de la caméra, abaissez-la plus près du tapis ou abritez le poste du
+vent. Les épisodes de vent sont notés dans le journal de tScore, qui fait partie d'un rapport de
 problème.
 
 ### La clé USB n'est pas disponible <a id="the-usb-stick-isnt-available"></a>

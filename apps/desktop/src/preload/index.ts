@@ -43,6 +43,7 @@ const api: TscoreApi = {
   cameraFound: call(IPC.cameraFound),
   deskCutOffRun: call(IPC.deskCutOffRun),
   deskDamagedFrames: call(IPC.deskDamagedFrames),
+  deskSway: call(IPC.deskSway),
   cameraLightAdjusted: call(IPC.cameraLightAdjusted),
   saveTestCard: call(IPC.saveTestCard),
   saveProblemReport: call(IPC.saveProblemReport),

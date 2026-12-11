@@ -53,6 +53,15 @@ is pushed fully in at both ends, plug it straight into the laptop rather than th
 extension, and try another USB port. Damaged pictures are counted in tScore's log, which goes in
 a problem report.
 
+### Cards read slowly in the wind
+
+Outdoors, wind can sway the document camera on its arm. tScore tells the whole picture swaying
+from a hand over the card, so it doesn't keep saying "Waiting for the card to settle…", and it
+leaves smeared pictures out of the reading: it reads the card in the still moments between
+gusts. In strong wind that can take a few seconds. To help, tighten the camera's arm, lower it
+closer to the mat, or shelter the desk from the wind. Windy spells are noted in tScore's log,
+which goes in a problem report.
+
 ### The USB stick isn't available
 
 Plug it back in. Scoring carries on regardless; the next backup goes to the stick again.

@@ -60,6 +60,7 @@ export const IPC = {
   cameraFound: 'camera:found',
   deskCutOffRun: 'scan:cut-off-run',
   deskDamagedFrames: 'scan:damaged-frames',
+  deskSway: 'scan:sway',
   cameraLightAdjusted: 'camera:light-adjusted',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
@@ -533,6 +534,20 @@ export interface DeskDamagedFramesInfo {
   readonly damaged: number;
   readonly frames: number;
   readonly breakingUp: boolean;
+}
+
+/**
+ * The camera swaying in the wind at the scan desk (#397), logged as each windy spell starts, so
+ * windy conditions show in the problem report.
+ */
+export interface DeskSwayInfo {
+  /** Frames that jumped, of the recent frames looked at. */
+  readonly swayed: number;
+  readonly frames: number;
+  /** The most the picture shifted from one frame to the next, a share of its width. */
+  readonly most: number;
+  /** Frames left out of readings as blurred since the desk opened. */
+  readonly blurred: number;
 }
 
 /** The scan desk adjusting the camera for the light (#326), for the log. */
@@ -1166,6 +1181,8 @@ export interface TscoreApi {
   deskCutOffRun(info: DeskCutOffRunInfo): Promise<void>;
   /** Log frames damaged on their way from the camera (#393). */
   deskDamagedFrames(info: DeskDamagedFramesInfo): Promise<void>;
+  /** Log the camera swaying in the wind (#397). */
+  deskSway(info: DeskSwayInfo): Promise<void>;
   /** Logs the scan desk adjusting the camera for the light (#326), or asking for its button. */
   cameraLightAdjusted(info: CameraLightInfo): Promise<void>;
   /**

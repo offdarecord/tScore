@@ -28,7 +28,9 @@ camera**, or **Not now**). It takes about a minute, in three steps:
    own; a camera is never left worse than it started. White balance is judged by how neutral the
    card's paper looks. When settings read the card equally well, tScore keeps automatic exposure
    and white balance (they follow the light through the day), a value away from the very end
-   of a control's range, and the largest picture size. If it does keep a fixed exposure, it
+   of a control's range, and the largest picture size. Between fixed exposures that both show
+   the column clearly dark, it keeps the shorter: a short exposure freezes a camera swaying in
+   the wind instead of smearing the picture. If it does keep a fixed exposure, it
    says **Exposure fixed for this light**: check again if the light changes, for example
    outdoors or in a different room. A camera that focuses itself keeps its
    autofocus. Only one without autofocus has its focus distance tuned, slowly and finely.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { compareForTuning, type CardStep } from '@tscore/vision';
 import {
   appliedSettings,
   deleteSetup,
@@ -19,6 +20,7 @@ import {
 import {
   adviceFor,
   autoSettings,
+  compareTuned,
   exposureFixed,
   preferSettings,
   lightAtEnd,
@@ -436,6 +438,84 @@ describe('tuning prefers what follows the light, and the larger picture (#325)',
       { prefer },
     );
     expect(r.settings).toEqual({ width: 2592, height: 1944 });
+  });
+});
+
+describe('tuning prefers a short exposure, to freeze a swaying camera (#397)', () => {
+  const caps = {
+    exposureMode: ['manual', 'continuous'],
+    exposureTime: { min: 1, max: 1250, step: 1 },
+  };
+  const plan = tuningPlan(caps).filter((p) => p.control === 'exposure');
+  /** The blank card as a pretend camera shows it: the column darker the longer the exposure. */
+  const blank = (column: number, clipped = false): CardStep => ({
+    ok: !clipped && column <= 0.65,
+    measures: {
+      mat: 10,
+      paper: 200,
+      matShare: 0.05,
+      columnShare: column,
+      card: null,
+      sharpness: 0.6,
+    },
+    card: null,
+    clipped: clipped ? 0.1 : 0,
+    column: {
+      value: column,
+      mark: 0.65,
+      most: true,
+      state: column > 0.65 ? 'fail' : column > 0.85 * 0.65 ? 'near' : 'good',
+    },
+    problems: [
+      ...(clipped ? [{ kind: 'clipped' as const, share: 0.1 }] : []),
+      ...(column > 0.65 ? [{ kind: 'columnGrey' as const, share: column, mark: 0.65 }] : []),
+    ],
+    notes: [],
+  });
+  const camera = (s: Record<string, number | string>) => {
+    if (s['exposureMode'] !== 'manual') return Promise.resolve(blank(0.6));
+    const t = Number(s['exposureTime']);
+    // Too short: the paper dark, the column grey against it. Too long: the paper clipped.
+    if (t < 100) return Promise.resolve(blank(0.9));
+    if (t > 1000) return Promise.resolve(blank(0.1, true));
+    return Promise.resolve(blank(0.4 - t / 4000));
+  };
+
+  it('keeps the shorter of two fixed exposures that both read the card clearly', async () => {
+    const r = await tune(plan, { exposureMode: 'continuous' }, camera, compareTuned, {
+      prefer: preferSettings(caps),
+    });
+    // 313, 626 and 938 all show a clearly dark column: the shortest is kept.
+    expect(r.settings).toEqual({ exposureMode: 'manual', exposureTime: 313 });
+    // Judged by the column alone, the longest that doesn't clip would have been kept.
+    const darkest = await tune(
+      plan,
+      { exposureMode: 'continuous' },
+      camera,
+      (a, b) => compareForTuning(a, b),
+      { prefer: preferSettings(caps) },
+    );
+    expect(darkest.settings).toEqual({ exposureMode: 'manual', exposureTime: 938 });
+  });
+
+  it('still keeps a longer exposure when the shorter one doesn’t read the card clearly', async () => {
+    // 313 shows the column only near its pass mark; 626 clearly dark; the rest grey.
+    const near = (s: Record<string, number | string>) => {
+      const t = Number(s['exposureTime'] ?? 0);
+      return Promise.resolve(t === 313 ? blank(0.6) : t === 626 ? blank(0.3) : blank(0.9));
+    };
+    const r = await tune(plan, { exposureMode: 'continuous' }, near, compareTuned, {
+      prefer: preferSettings(caps),
+    });
+    expect(r.settings).toEqual({ exposureMode: 'manual', exposureTime: 626 });
+  });
+
+  it('prefers the shorter fixed exposure when two are as good, after automatic exposure', () => {
+    const prefer = preferSettings(caps);
+    const fixed = (t: number) => ({ exposureMode: 'manual', exposureTime: t });
+    expect(prefer(fixed(313), fixed(625))).toBeLessThan(0);
+    expect(prefer(fixed(625), fixed(313))).toBeGreaterThan(0);
+    expect(prefer({ exposureMode: 'continuous' }, fixed(313))).toBeLessThan(0);
   });
 });
 

@@ -1,4 +1,4 @@
-<!-- translated-from: cf19dcf9 -->
+<!-- translated-from: f0f925da -->
 
 # Solución de problemas <a id="troubleshooting"></a>
 
@@ -57,6 +57,16 @@ imágenes, pero las tarjetas se leen despacio mientras pasa. Casi siempre es la 
 que el cable de la cámara está bien metido en los dos extremos, conéctala directamente al portátil
 en vez de a través de un hub o un alargador, y prueba otro puerto USB. Las imágenes dañadas se
 cuentan en el registro de tScore, que va en un informe de problemas.
+
+### Las tarjetas se leen despacio con viento <a id="cards-read-slowly-in-the-wind"></a>
+
+Al aire libre, el viento puede hacer que la cámara de documentos se balancee en su brazo. tScore
+distingue el balanceo de toda la imagen de una mano sobre la tarjeta, así que no repite "Esperando
+a que la tarjeta se quede quieta…", y deja fuera de la lectura las imágenes movidas: lee la
+tarjeta en los momentos de calma entre ráfagas. Con viento fuerte puede tardar unos segundos.
+Para ayudar, aprieta el brazo de la cámara, bájala más cerca de la alfombrilla o protege la mesa
+del viento. Los ratos de viento quedan anotados en el registro de tScore, que va en un informe de
+problemas.
 
 ### La memoria USB no está disponible <a id="the-usb-stick-isnt-available"></a>
 

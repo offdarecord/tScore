@@ -684,6 +684,27 @@ function poseOutline(pose: CardPose): Point[] {
  */
 export const SHARPER_BY = 1.1;
 
+/** The problems tuning won't keep a camera setting with, counted. */
+const TUNING_BLOCKS: ReadonlySet<CardProblem['kind']> = new Set([
+  'noCard',
+  'hand',
+  'clipped',
+  'glare',
+  'columnGlare',
+  'noColumn',
+  'matLight',
+]);
+const blocking = (s: CardStep) => s.problems.filter((p) => TUNING_BLOCKS.has(p.kind)).length;
+
+/**
+ * Whether a blank-card picture is good enough that a shorter exposure is worth more than a darker
+ * column (#397): nothing tuning avoids, and a column clearly dark against the paper (well inside
+ * its pass mark). A short exposure freezes a camera swaying in the wind instead of smearing it.
+ */
+export function clearlyGood(step: CardStep): boolean {
+  return blocking(step) === 0 && step.column?.state === 'good';
+}
+
 /**
  * Which of two blank-card pictures (taken with different camera settings) is better for
  * reading, for tuning the camera: one with a card and no glare, clipped white or other
@@ -710,12 +731,6 @@ export function compareWhiteBalance(a: CardStep, b: CardStep): number {
 }
 
 export function compareForTuning(a: CardStep, b: CardStep): number {
-  const blocking = (s: CardStep) =>
-    s.problems.filter((p) =>
-      ['noCard', 'hand', 'clipped', 'glare', 'columnGlare', 'noColumn', 'matLight'].includes(
-        p.kind,
-      ),
-    ).length;
   const ba = blocking(a);
   const bb = blocking(b);
   if (ba !== bb) return ba - bb;

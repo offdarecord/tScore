@@ -1,4 +1,4 @@
-<!-- translated-from: cf19dcf9 -->
+<!-- translated-from: f0f925da -->
 
 # Fehlerbehebung <a id="troubleshooting"></a>
 
@@ -59,6 +59,16 @@ ruhig liegende Karte springt kurz zur Seite, oder eine Linie läuft das Bild hin
 der Verbindung: Prüfen Sie, ob das Kabel der Kamera an beiden Enden ganz eingesteckt ist, stecken
 Sie die Kamera direkt am Laptop ein statt über einen Hub oder eine Verlängerung, und versuchen Sie
 einen anderen USB-Anschluss. Beschädigte Bilder werden im Protokoll von tScore gezählt, das in
+einem Problembericht enthalten ist.
+
+### Karten werden im Wind langsam gelesen <a id="cards-read-slowly-in-the-wind"></a>
+
+Im Freien kann der Wind die Dokumentenkamera an ihrem Arm schwanken lassen. tScore unterscheidet
+das Schwanken des ganzen Bildes von einer Hand über der Karte, sagt also nicht ständig "Warten,
+bis die Karte ruhig liegt …", und lässt verwischte Bilder beim Lesen weg: Es liest die Karte in
+den ruhigen Momenten zwischen den Böen. Bei starkem Wind kann das einige Sekunden dauern. Zur
+Hilfe ziehen Sie den Arm der Kamera fest, senken Sie die Kamera näher an die Matte, oder schützen
+Sie den Scanplatz vor dem Wind. Windige Phasen werden im Protokoll von tScore vermerkt, das in
 einem Problembericht enthalten ist.
 
 ### Der USB-Stick ist nicht verfügbar <a id="the-usb-stick-isnt-available"></a>

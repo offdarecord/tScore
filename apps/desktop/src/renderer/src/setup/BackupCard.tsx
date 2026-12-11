@@ -2,6 +2,7 @@ import {
   ActionIcon,
   Alert,
   Badge,
+  Box,
   Button,
   Checkbox,
   Group,
@@ -77,9 +78,39 @@ function useNotice(): [ReactNode, (n: ReactNode) => void] {
   return [notice, show];
 }
 
+/** Width of one icon slot: Mantine's default ActionIcon (size md). */
+const ICON_SLOT = 28;
+
+/**
+ * The right-hand end of a row: its buttons, then a fixed slot for the ⋯ menu and one for the ⚙
+ * settings. The slots are kept even when empty, so every row's buttons (and the cards' header
+ * buttons) end in the same column and the icons line up under each other.
+ */
+function RowEnd({
+  children,
+  menu,
+  settings,
+}: {
+  children?: ReactNode;
+  menu?: ReactNode;
+  settings?: ReactNode;
+}) {
+  return (
+    <Group gap={6} wrap="nowrap" justify="flex-end" style={{ flexShrink: 0 }}>
+      {children}
+      <Box w={ICON_SLOT} data-slot="menu">
+        {menu}
+      </Box>
+      <Box w={ICON_SLOT} data-slot="settings">
+        {settings}
+      </Box>
+    </Group>
+  );
+}
+
 /**
  * One line of the card: mark, name (its folder shown on hover), short status, actions on the
- * right. Every line has the same layout.
+ * right. Every line has the same layout, and its actions end in the same column (`RowEnd`).
  */
 function Line({
   tone,
@@ -89,6 +120,8 @@ function Line({
   status,
   detail,
   actions,
+  menu,
+  settings,
 }: {
   tone: Tone | null;
   name: string;
@@ -97,6 +130,8 @@ function Line({
   status: ReactNode;
   detail?: ReactNode;
   actions?: ReactNode;
+  menu?: ReactNode;
+  settings?: ReactNode;
 }) {
   const { t } = useTranslation();
   const label = (
@@ -138,11 +173,9 @@ function Line({
         )}
         {detail}
       </Stack>
-      {actions && (
-        <Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
-          {actions}
-        </Group>
-      )}
+      <RowEnd menu={menu} settings={settings}>
+        {actions}
+      </RowEnd>
     </Group>
   );
 }
@@ -258,6 +291,9 @@ export function BackupCard({ event }: { event: OpenEvent }) {
         ? t('backup.on.status', { count: status.backups, time: clock(status.lastAt) })
         : t('backup.on.statusNoTime', { count: status.backups });
 
+  const offWhat = (line: OffLaptopLine) =>
+    line.kind === 'cloud' ? t('backup.whatCloud') : t('backup.whatDrive');
+
   const offActions = (line: OffLaptopLine): ReactNode => {
     if (line.kind === 'none') {
       return (
@@ -266,7 +302,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
         </Button>
       );
     }
-    const what = line.kind === 'cloud' ? t('backup.whatCloud') : t('backup.whatDrive');
+    const what = offWhat(line);
     const which: BackupFolder = line.kind === 'cloud' ? 'documents' : 'second';
     const path = line.path ?? '';
     return (
@@ -286,29 +322,37 @@ export function BackupCard({ event }: { event: OpenEvent }) {
             {t('backup.openFolder')}
           </Button>
         )}
-        <Menu position="bottom-end" withinPortal>
-          <Menu.Target>
-            <ActionIcon variant="subtle" color="gray" aria-label={t('backup.more', { what })}>
-              ⋯
-            </ActionIcon>
-          </Menu.Target>
-          <Menu.Dropdown>
-            <Menu.Item onClick={() => void copyPath(path)}>{t('backup.copyPath')}</Menu.Item>
-            {line.kind === 'drive' && (
-              <>
-                <Menu.Item onClick={chooseDrive}>{t('backup.changeDrive')}</Menu.Item>
-                <Menu.Item
-                  onClick={() =>
-                    void run(window.tscore.clearBackupPlace(), t('backup.stopDriveDone'))
-                  }
-                >
-                  {t('backup.stopDrive')}
-                </Menu.Item>
-              </>
-            )}
-          </Menu.Dropdown>
-        </Menu>
       </>
+    );
+  };
+
+  const offMenu = (line: OffLaptopLine): ReactNode => {
+    if (line.kind === 'none') return null;
+    const what = offWhat(line);
+    const path = line.path ?? '';
+    return (
+      <Menu position="bottom-end" withinPortal>
+        <Menu.Target>
+          <ActionIcon variant="subtle" color="gray" aria-label={t('backup.more', { what })}>
+            ⋯
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item onClick={() => void copyPath(path)}>{t('backup.copyPath')}</Menu.Item>
+          {line.kind === 'drive' && (
+            <>
+              <Menu.Item onClick={chooseDrive}>{t('backup.changeDrive')}</Menu.Item>
+              <Menu.Item
+                onClick={() =>
+                  void run(window.tscore.clearBackupPlace(), t('backup.stopDriveDone'))
+                }
+              >
+                {t('backup.stopDrive')}
+              </Menu.Item>
+            </>
+          )}
+        </Menu.Dropdown>
+      </Menu>
     );
   };
 
@@ -349,9 +393,11 @@ export function BackupCard({ event }: { event: OpenEvent }) {
               </Title>
               <Verdict tone={view.verdict} />
             </Group>
-            <Button variant="default" onClick={backUpNow}>
-              {t('backup.backUpNow')}
-            </Button>
+            <RowEnd>
+              <Button variant="default" onClick={backUpNow}>
+                {t('backup.backUpNow')}
+              </Button>
+            </RowEnd>
           </Group>
           <Line
             tone="ok"
@@ -360,41 +406,41 @@ export function BackupCard({ event }: { event: OpenEvent }) {
             path={status.folder}
             status={onStatus}
             actions={
-              <>
-                <Button
-                  size="compact-sm"
-                  variant="default"
-                  aria-label={t('backup.openFolderOf', { what: t('backup.whatEvent') })}
-                  onClick={() =>
-                    void open(status.folder, () => window.tscore.showEventFolder(status.folder))
-                  }
-                >
-                  {t('backup.openFolder')}
-                </Button>
-                <Menu position="bottom-end" withinPortal>
-                  <Menu.Target>
-                    <ActionIcon
-                      variant="subtle"
-                      color="gray"
-                      aria-label={t('backup.more', { what: t('backup.on.name') })}
+              <Button
+                size="compact-sm"
+                variant="default"
+                aria-label={t('backup.openFolderOf', { what: t('backup.whatEvent') })}
+                onClick={() =>
+                  void open(status.folder, () => window.tscore.showEventFolder(status.folder))
+                }
+              >
+                {t('backup.openFolder')}
+              </Button>
+            }
+            menu={
+              <Menu position="bottom-end" withinPortal>
+                <Menu.Target>
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    aria-label={t('backup.more', { what: t('backup.on.name') })}
+                  >
+                    ⋯
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  {status.backups > 0 && (
+                    <Menu.Item
+                      onClick={() => void open(backupsFolder, () => openBackups('backups'))}
                     >
-                      ⋯
-                    </ActionIcon>
-                  </Menu.Target>
-                  <Menu.Dropdown>
-                    {status.backups > 0 && (
-                      <Menu.Item
-                        onClick={() => void open(backupsFolder, () => openBackups('backups'))}
-                      >
-                        {t('backup.openBackups')}
-                      </Menu.Item>
-                    )}
-                    <Menu.Item onClick={() => void copyPath(status.folder)}>
-                      {t('backup.copyPath')}
+                      {t('backup.openBackups')}
                     </Menu.Item>
-                  </Menu.Dropdown>
-                </Menu>
-              </>
+                  )}
+                  <Menu.Item onClick={() => void copyPath(status.folder)}>
+                    {t('backup.copyPath')}
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
             }
           />
           {view.off.map((line, i) => (
@@ -412,12 +458,9 @@ export function BackupCard({ event }: { event: OpenEvent }) {
                   </Text>
                 )
               }
-              actions={
-                <>
-                  {offActions(line)}
-                  {i === 0 && hasOff && settings}
-                </>
-              }
+              actions={offActions(line)}
+              menu={offMenu(line)}
+              settings={i === 0 && hasOff && settings}
             />
           ))}
           {view.addDrive === 'quiet' && (
@@ -456,9 +499,11 @@ export function BackupCard({ event }: { event: OpenEvent }) {
             <Title order={2} size="h3" id="share-heading">
               {t('backup.move')}
             </Title>
-            <Button variant="default" onClick={() => setSaving(true)}>
-              {t('backup.saveAsFile')}
-            </Button>
+            <RowEnd>
+              <Button variant="default" onClick={() => setSaving(true)}>
+                {t('backup.saveAsFile')}
+              </Button>
+            </RowEnd>
           </Group>
           <Text size="sm">{t('backup.moveShort')}</Text>
           {status.savedAsFileAt && (

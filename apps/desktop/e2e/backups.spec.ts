@@ -61,6 +61,17 @@ test('backups are made, copied to a second place, and restored as a new event', 
   await expect(card).toContainText(/USB stick or drive \(.+\) · last \d\d:\d\d/);
   expect(readdirSync(join(usb, 'tScore backups', '2027-02-06 ECT')).length).toBeGreaterThan(0);
 
+  // Every row's buttons end in one column, whatever icons follow them, and so do the cards'
+  // header buttons (0.9.5 testing: the two Open folder buttons sat at different places).
+  const rightEdge = async (name: string | RegExp, nth = 0) => {
+    const box = await window.getByRole('button', { name }).nth(nth).boundingBox();
+    return Math.round((box?.x ?? 0) + (box?.width ?? 0));
+  };
+  const column = await rightEdge('Back up now');
+  expect(await rightEdge(/^Open folder:/, 0)).toBe(column);
+  expect(await rightEdge(/^Open folder:/, 1)).toBe(column);
+  expect(await rightEdge('Save as one file…')).toBe(column);
+
   // The stick taken out: amber, and scoring carries on.
   rmSync(usb, { recursive: true, force: true });
   await card.getByRole('button', { name: 'Back up now' }).click();

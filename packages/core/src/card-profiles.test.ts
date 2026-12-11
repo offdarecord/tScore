@@ -15,6 +15,7 @@ import {
   checkCardProfile,
   DEFAULT_CARD_PROFILE,
   defaultCardType,
+  MARKING_STYLE_THRESHOLDS,
   type CardProfile,
 } from './card-profiles.js';
 import { CARD_PROFILE_ROWS } from './setup-validation.js';
@@ -100,13 +101,14 @@ describe('card profiles', () => {
       thresholds: { mark: 0.55, confidence_gap: 0.2, colour_channel: 'luma' },
       trust: 'trusted',
     });
-    expect(CARD_PROFILE_ROWS).toEqual({ 'regional-16': 16, 'tas-15': 15 });
+    expect(CARD_PROFILE_ROWS).toEqual({ 'regional-16': 16, 'tas-15': 15, 'cbr-v1': 10 });
   });
 
   it('ships VIC 16 sections and TAS 15 sections (#241), both trusted (#338)', () => {
     expect(CARD_PROFILES.map((p) => [p.id, p.name, p.trust])).toEqual([
       ['regional-16', 'VIC 16 sections', 'trusted'],
       ['tas-15', 'TAS 15 sections', 'trusted'],
+      ['cbr-v1', 'ACT 10 sections', 'assisted'],
     ]);
     const tas = cardProfile('tas-15') as CardProfile;
     expect(tas).toMatchObject({ rows: 15, locator: 'black-column', marking_style: 'punch' });
@@ -118,6 +120,22 @@ describe('card profiles', () => {
     expect([...png.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG');
     const ratio = png.readUInt32BE(20) / png.readUInt32BE(16);
     expect(ratio).toBeCloseTo(tas.card.height_mm / tas.card.width_mm, 2);
+  });
+
+  it('ships ACT 10 sections, the Canberra pen-marked card, assisted (#398)', () => {
+    const act = cardProfile('cbr-v1') as CardProfile;
+    expect(act).toMatchObject({
+      rows: 10,
+      locator: 'black-column',
+      marking_style: 'ink',
+      trust: 'assisted',
+      credit: { club: 'Trials Club of Canberra', state: 'ACT' },
+    });
+    expect(act.thresholds).toMatchObject(MARKING_STYLE_THRESHOLDS.ink);
+    const png = readFileSync(join(dir, act.blank_image as string));
+    expect([...png.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG');
+    const ratio = png.readUInt32BE(20) / png.readUInt32BE(16);
+    expect(ratio).toBeCloseTo(act.card.height_mm / act.card.width_mm, 2);
   });
 
   it("reads the Tasmanian card's old imported id as the built-in one (#241)", () => {

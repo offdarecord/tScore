@@ -2,6 +2,7 @@
  * Card profiles shipped with tScore (presets/card-profiles/, ADR 0008, issue #105): each
  * scorecard design as data, checked against its schema when loaded.
  */
+import cbrV1 from '../../../presets/card-profiles/cbr-v1.json';
 import regional16 from '../../../presets/card-profiles/regional-16.json';
 import tas15 from '../../../presets/card-profiles/tas-15.json';
 import type { CardProfile, Thresholds } from './generated/card-profile.js';
@@ -79,9 +80,12 @@ export const MARKING_STYLE_THRESHOLDS: Readonly<
 /**
  * Built-in profiles; the first is the default. VIC 16 sections (`regional-16`) and, from 0.9.0
  * (#241), TAS 15 sections (`tas-15`), trusted since 0.9.5 on its record of 123 real cards with
- * no wrong score (#338).
+ * no wrong score (#338). ACT 10 sections (`cbr-v1`), the Trials Club of Canberra's pen-marked
+ * card (#398), set up from its white blank card; assisted until it's tested on real cards.
  */
-export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15].map(checkCardProfile);
+export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15, cbrV1].map(
+  checkCardProfile,
+);
 
 export const DEFAULT_CARD_PROFILE = 'regional-16';
 

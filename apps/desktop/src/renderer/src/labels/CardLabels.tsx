@@ -376,7 +376,7 @@ function Alignment(props: {
           </Text>
         )}
         {problem && (
-          <Text size="sm" c="light-dark(#a51111, #ffa8a8)" role="alert">
+          <Text size="sm" c="var(--ts-error-fg)" role="alert">
             {problem}
           </Text>
         )}
@@ -387,6 +387,18 @@ function Alignment(props: {
 
 /** Millimetres to preview pixels. */
 const PX = 4;
+
+/**
+ * The printed sheet's own colours: a drawing of white labels in black ink, the same in Light and
+ * Dark, so not the theme's (like the card preview).
+ */
+const PRINT = {
+  paper: '#fff',
+  ink: '#000',
+  faint: '#404040',
+  edge: '1px dashed #adb5bd',
+  used: '#e9ecef',
+} as const;
 
 function Sheet({ view }: { view: LabelsView }) {
   const cols = view.template.columns;
@@ -426,8 +438,8 @@ function Sheet({ view }: { view: LabelsView }) {
                   width: 38.1 * PX,
                   height: 21.2 * PX,
                   boxSizing: 'border-box',
-                  border: '1px dashed #adb5bd',
-                  background: p === null && i < firstUsed ? '#e9ecef' : '#fff',
+                  border: PRINT.edge,
+                  background: p === null && i < firstUsed ? PRINT.used : PRINT.paper,
                 }}
               />
             ),
@@ -452,13 +464,13 @@ function Label({ label, days }: { label: LabelPreview; days: number }) {
         width: 38.1 * PX,
         height: 21.2 * PX,
         boxSizing: 'border-box',
-        border: '1px dashed #adb5bd',
+        border: PRINT.edge,
         display: 'flex',
         alignItems: 'center',
         overflow: 'hidden',
         fontFamily: 'Arial, sans-serif',
-        color: '#000',
-        background: '#fff',
+        color: PRINT.ink,
+        background: PRINT.paper,
       }}
     >
       {label.qr.length > 0 && <Qr rows={label.qr} />}
@@ -470,7 +482,7 @@ function Label({ label, days }: { label: LabelPreview; days: number }) {
         <div style={{ fontSize: pt(label.small ? 5.5 : 6.5), whiteSpace: 'nowrap' }}>
           {label.name}
         </div>
-        <div style={{ fontSize: pt(6), color: '#404040', whiteSpace: 'nowrap' }}>
+        <div style={{ fontSize: pt(6), color: PRINT.faint, whiteSpace: 'nowrap' }}>
           {label.classText}
         </div>
       </div>
@@ -492,8 +504,8 @@ function Qr({ rows }: { rows: readonly string[] }) {
         aria-hidden="true"
         shapeRendering="crispEdges"
       >
-        <rect x={-1} y={-1} width={n + 2} height={n + 2} fill="#fff" />
-        <path d={path} fill="#000" />
+        <rect x={-1} y={-1} width={n + 2} height={n + 2} fill={PRINT.paper} />
+        <path d={path} fill={PRINT.ink} />
       </svg>
     </div>
   );

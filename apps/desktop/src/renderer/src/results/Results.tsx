@@ -252,9 +252,9 @@ function Status(props: { gaps: readonly ResultsGapInfo[]; open: boolean; onToggl
       component="section"
       aria-label={i18next.t('results.provisionalRegion')}
       style={{
-        background: 'light-dark(#fff0de, #3f2a10)',
-        color: 'light-dark(#6b2e00, #ffc078)',
-        border: '2px solid light-dark(#b35c00, #ffa94d)',
+        background: 'var(--ts-warn-bg)',
+        color: 'var(--ts-warn-fg)',
+        border: '2px solid var(--ts-warn-border)',
       }}
     >
       <Group justify="space-between" wrap="wrap" gap="sm" align="flex-start">
@@ -352,7 +352,7 @@ function ClassTable(props: {
                 e.competition_status === 'no_award' ? i18next.t('results.naNote') : '',
               ].filter(Boolean);
               return (
-                <Table.Tr key={e.number} {...(muted && { bg: 'light-dark(#f8f9fa, #25282c)' })}>
+                <Table.Tr key={e.number} {...(muted && { bg: 'var(--ts-muted-bg)' })}>
                   <Table.Td fw={800} fz="lg">
                     {places[i]}
                   </Table.Td>
@@ -436,9 +436,9 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
         component="section"
         aria-label={i18next.t('results.finalRegion')}
         style={{
-          background: 'light-dark(#e3f4e6, #1c3b22)',
-          color: 'light-dark(#123b17, #b2f2bb)',
-          border: '2px solid light-dark(#1f5f26, #8ce99a)',
+          background: 'var(--ts-ok-bg)',
+          color: 'var(--ts-ok-fg)',
+          border: '2px solid var(--ts-ok-fg)',
         }}
       >
         <Group justify="space-between" wrap="wrap" gap="sm" align="flex-start">

@@ -102,7 +102,7 @@ export function LastCard({
           {last.kind === 'saved' && last.missed && last.missed.length > 0 && (
             <Group gap="xs" wrap="nowrap">
               <WarningIcon />
-              <Text fw={700} c="light-dark(#8a4b00, #ffd43b)">
+              <Text fw={700} c="var(--ts-missed-fg)">
                 {t('scan.missedSaved', {
                   sections: last.missed.map((n) => t('scan.sectionShort', { n })).join(', '),
                 })}
@@ -117,7 +117,7 @@ export function LastCard({
             </Text>
           )}
           {'shadow' in last && last.shadow && (
-            <Text fw={700} c="light-dark(#8a4b00, #ffd43b)">
+            <Text fw={700} c="var(--ts-missed-fg)">
               {t('scan.shadow')}
             </Text>
           )}

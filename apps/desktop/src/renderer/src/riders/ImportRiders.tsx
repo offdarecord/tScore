@@ -136,8 +136,8 @@ export function ImportRiders({
           px="md"
           py={6}
           style={{
-            background: 'light-dark(#e3f4e6, #1c3b22)',
-            color: 'light-dark(#1f5f26, #8ce99a)',
+            background: 'var(--ts-ok-bg)',
+            color: 'var(--ts-ok-fg)',
             borderRadius: 999,
           }}
         >
@@ -410,7 +410,7 @@ export function ImportRiders({
           <Paper
             radius="md"
             p="lg"
-            bg="light-dark(#e7f5ff, #1a3049)"
+            bg="var(--ts-info-bg)"
             component="section"
             aria-labelledby="priv-h"
           >

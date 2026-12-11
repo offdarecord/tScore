@@ -184,6 +184,7 @@ export function CardGuide(props: {
           maxHeight: MAX_HEIGHT,
           maxWidth: zoom === 1 ? 420 : 560,
           overflow: 'auto',
+          // eslint-disable-next-line no-restricted-syntax -- the camera's black background
           background: '#000',
         }}
       >
@@ -319,6 +320,7 @@ export function ReadCardView(props: {
       aria-label={props.label}
       width={(W * shown) / H}
       height={shown}
+      // eslint-disable-next-line no-restricted-syntax -- the camera's black background
       style={{ display: 'block', flex: 'none', background: '#000' }}
     >
       <image href={props.url} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
@@ -392,6 +394,7 @@ export function FoundLayoutView(props: {
       aria-label={props.label}
       width={(W * shown) / H}
       height={shown}
+      // eslint-disable-next-line no-restricted-syntax -- the camera's black background
       style={{ display: 'block', flex: 'none', background: '#000' }}
     >
       <image href={props.url} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />

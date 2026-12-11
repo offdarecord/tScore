@@ -259,9 +259,9 @@ function beep(ok: boolean | 'already') {
 
 /** The outline round the picture (#233): searching, the card steadying, read. */
 const PHASE_COLOUR = {
-  searching: '#868e96',
-  steadying: '#f59f00',
-  read: '#2f9e44',
+  searching: 'var(--mantine-color-gray-6)',
+  steadying: 'var(--mantine-color-yellow-7)',
+  read: 'var(--mantine-color-green-8)',
 } as const;
 /** Room kept for the reading, so the lines below it stay put (#233). */
 const RESULT_SPACE = 240;
@@ -1500,6 +1500,7 @@ export function ScanDesk({
             minWidth: CAMERA_MIN,
             aspectRatio: '3 / 4',
             overflow: 'hidden',
+            // eslint-disable-next-line no-restricted-syntax -- the camera's black background
             background: '#000',
             flex: '0 1 auto',
             display: still ? 'none' : undefined,

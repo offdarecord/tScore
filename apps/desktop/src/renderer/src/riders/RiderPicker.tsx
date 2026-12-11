@@ -121,7 +121,7 @@ function RiderPickerInner<R extends RiderInfo>(
           matches.length === 0 && {
             error: t('picker.noMatch', { query: query.trim() }),
           })}
-        styles={{ error: { color: 'light-dark(#a51111, #ffa8a8)', fontSize: 15 } }}
+        styles={{ error: { color: 'var(--ts-error-fg)', fontSize: 15 } }}
       />
       {open && (
         <Paper withBorder mt={4} id={listId} role="listbox" aria-label={t('picker.matches')}>
@@ -145,11 +145,11 @@ function RiderPickerInner<R extends RiderInfo>(
                   minHeight: 44,
                   alignItems: 'center',
                   cursor: 'pointer',
-                  borderTop: '1px solid light-dark(#e9ecef, #2e3236)',
+                  borderTop: '1px solid var(--ts-line)',
                   ...(on && {
-                    background: 'light-dark(#d0ebff, #1864ab)',
-                    color: 'light-dark(#000000, #ffffff)',
-                    outline: '2px solid light-dark(#1864ab, #a5d8ff)',
+                    background: 'var(--ts-selected-bg)',
+                    color: 'var(--ts-selected-fg)',
+                    outline: '2px solid var(--ts-selected-outline)',
                     outlineOffset: -2,
                   }),
                 }}

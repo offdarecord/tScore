@@ -164,6 +164,7 @@ export function CornerPicker({
       <Paper
         withBorder
         radius="md"
+        // eslint-disable-next-line no-restricted-syntax -- the camera's black background
         style={{ width: 480, height: 640, overflow: 'hidden', background: '#000' }}
       >
         <div

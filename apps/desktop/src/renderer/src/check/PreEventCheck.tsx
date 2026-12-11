@@ -8,26 +8,26 @@ import i18next, { dateLocaleNow } from '../i18n';
 const LOOK = {
   ok: {
     icon: '✓',
-    bg: 'light-dark(#e3f4e6, #1c3b22)',
-    fg: 'light-dark(#1f5f26, #8ce99a)',
+    bg: 'var(--ts-ok-bg)',
+    fg: 'var(--ts-ok-fg)',
     words: 'check.ok',
   },
   warning: {
     icon: '!',
-    bg: 'light-dark(#fff0de, #3f2a10)',
-    fg: 'light-dark(#7a3500, #ffc078)',
+    bg: 'var(--ts-warn-bg)',
+    fg: 'var(--ts-warn-fg)',
     words: 'check.warning',
   },
   problem: {
     icon: '✗',
-    bg: 'light-dark(#fdeaea, #431c1c)',
-    fg: 'light-dark(#a51111, #ffa8a8)',
+    bg: 'var(--ts-error-bg)',
+    fg: 'var(--ts-error-fg)',
     words: 'check.problem',
   },
   info: {
     icon: '–',
-    bg: 'light-dark(#e9ecef, #2e3236)',
-    fg: 'light-dark(#343a40, #dee2e6)',
+    bg: 'var(--ts-quiet-bg)',
+    fg: 'var(--ts-quiet-fg)',
     words: 'check.info',
   },
 } as const satisfies Record<
@@ -102,7 +102,7 @@ export function PreEventCheck(props: {
                   <li
                     key={item.id}
                     style={{
-                      borderTop: '1px solid light-dark(#e9ecef, #2e3236)',
+                      borderTop: '1px solid var(--ts-line)',
                       padding: '12px 0',
                     }}
                   >

@@ -116,9 +116,9 @@ line short; merge lines that say the same thing.
   not their own buttons with their own labels. (#340; lint: raw `<button>` banned, e2e)
 - **No raw HTML buttons or one-off styles.** Use Mantine's `Button`, `ActionIcon` etc., and
   Mantine size/colour props or `theme.ts` tokens instead of pixel or hex values in `style`.
-  (#340; lint `no-restricted-syntax` bans raw `<button>` and hex colours in the renderer. Older
-  cases are listed in `eslint-suppressions.json` until #342 removes them: never add to that
-  file, and run `npx eslint . --prune-suppressions` after fixing one.)
+  Status colours are `var(--ts-…)` from `theme.ts` (ok, warn, error, info…). (#340, #342; lint
+  `no-restricted-syntax` bans raw `<button>` and hex colours in the renderer; the only exceptions
+  are the camera's black background and drawings of real objects, each with its reason.)
 - **Look for an existing component before writing one.** Copies drift apart. (#340; CI `jscpd`
   duplicate check: lower its `threshold` in `.jscpd.json` when clones go, never raise it)
 - **Screens that change on purpose update their pictures on purpose.** A screenshot test

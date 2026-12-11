@@ -20,8 +20,8 @@ import type { DeskReader } from './deskCardTypes';
 import { missedSections, sectionList, type Identity, type Verdict } from './scanLogic';
 
 /** A section the desk may score as missed (#291): amber, "you decide", not red "can't tell". */
-const MISSED_RING = '#e67700';
-const MISSED_TEXT = 'light-dark(#8a4b00, #ffd43b)';
+const MISSED_RING = 'var(--ts-missed-ring)';
+const MISSED_TEXT = 'var(--ts-missed-fg)';
 
 /** A card read at the Scan desk, shown for a person to look at. */
 export interface Shown {
@@ -145,7 +145,7 @@ export function ReadingBox({
       </Text>
       {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
       {shown.shadow && (
-        <Text mt="xs" fw={700} c="light-dark(#8a4b00, #ffd43b)">
+        <Text mt="xs" fw={700} c={MISSED_TEXT}>
           {t('scan.shadow')}
         </Text>
       )}
@@ -232,7 +232,7 @@ export function ReadingBox({
                     : isProbable(r.section)
                       ? PROBABLE_COLOUR.ring
                       : r.flag
-                        ? '#c92a2a'
+                        ? 'var(--ts-error-ring)'
                         : 'var(--mantine-color-default-border)',
                   borderStyle: isProbable(r.section) ? 'dashed' : 'solid',
                   color: isMissed(r.section)
@@ -240,7 +240,7 @@ export function ReadingBox({
                     : isProbable(r.section)
                       ? PROBABLE_TEXT
                       : r.flag
-                        ? '#a51111'
+                        ? 'var(--ts-error-fg)'
                         : undefined,
                 }}
                 title={
@@ -317,7 +317,7 @@ export function ReadingBox({
         </Text>
       )}
       {shown.verdict.kind === 'review' && shown.verdict.extraRows.length > 0 && (
-        <Text mt="sm" c="light-dark(#a51111, #ffa8a8)">
+        <Text mt="sm" c="var(--ts-error-fg)">
           {t('scan.extraRows', { rows: shown.verdict.extraRows.join(', ') })}
         </Text>
       )}

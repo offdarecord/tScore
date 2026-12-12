@@ -102,7 +102,7 @@ describe("the rider's printed number (#299)", () => {
     expect(right).toBeGreaterThanOrEqual(13);
   }, 60_000);
 
-  describe('the lap printed after it (#406)', () => {
+  describe('the lap printed after it (#408)', () => {
     const card = (number: number, lap: string, extra: Partial<SyntheticCard> = {}) =>
       read(
         {

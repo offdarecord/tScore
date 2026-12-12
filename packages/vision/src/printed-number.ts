@@ -213,7 +213,7 @@ interface Glyph {
   readonly x1: number;
   readonly y1: number;
   readonly digit: number | null;
-  /** Smaller than a rider number's digits can be: only ever read as the lap (#406). */
+  /** Smaller than a rider number's digits can be: only ever read as the lap (#408). */
   readonly small?: boolean;
 }
 
@@ -225,7 +225,7 @@ export interface PrintedNumber {
   readonly others: readonly number[];
   /**
    * The lap printed after the number ("LAP 2"), when `number` is read and the lap's digits read
-   * clearly as the label's last word; otherwise null (#406).
+   * clearly as the label's last word; otherwise null (#408).
    */
   readonly lap: number | null;
 }
@@ -353,7 +353,7 @@ export function readPrintedNumber(
     if (h < Math.min(0.6 * LEAST_HEIGHT, LAP_LEAST_HEIGHT) * R || h > 1.5 * MOST_HEIGHT * R) {
       continue;
     }
-    // A shape smaller than a number's digit may be the lap's (#406): read, but only as the lap.
+    // A shape smaller than a number's digit may be the lap's (#408): read, but only as the lap.
     const small = h < LEAST_HEIGHT * R;
     if (h < LAP_LEAST_HEIGHT * R || h > MOST_HEIGHT * R || w > 0.9 * h || count < h) {
       glyphs.push({ x0, y0, x1, y1, digit: null, ...(small && { small }) });
@@ -479,7 +479,7 @@ export function readPrintedNumber(
 }
 
 /**
- * The lap printed after a rider's number (#406): the last word on the number's line, to its
+ * The lap printed after a rider's number (#408): the last word on the number's line, to its
  * right ("LAP 2" → 2, "D1·LAP 12" → 12), if it is one or two digits read clearly and some word
  * stands before it. Null otherwise: a lap not read is left to the desk.
  */

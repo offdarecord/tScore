@@ -80,7 +80,7 @@ export interface SyntheticCard {
     readonly v: number;
     readonly height: number;
     /**
-     * The lap printed after the number on the same line (#406), e.g. "LAP 2" or "D1·LAP 2", this
+     * The lap printed after the number on the same line (#408), e.g. "LAP 2" or "D1·LAP 2", this
      * share of the number's height: digits in the stand-in digits, a letter a solid block (a
      * stand-in for the label's words), "·" a small dot.
      */
@@ -537,7 +537,7 @@ function printedDigitAt(digits: string, x: number, y: number): boolean {
 }
 
 /**
- * Whether a point is on a line of label text (#406), from its left, as shares of its height:
+ * Whether a point is on a line of label text (#408), from its left, as shares of its height:
  * digits in the stand-in digits, a space 0.4 wide, "·" a small dot, any other letter a solid
  * block as wide as a digit.
  */

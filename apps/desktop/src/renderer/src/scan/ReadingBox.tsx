@@ -68,7 +68,7 @@ export function riderName(desk: CardDesk | null, number: number): string {
 }
 
 /**
- * The lap of a card whose lap didn't come from its QR code (#406), for the desk to change: one
+ * The lap of a card whose lap didn't come from its QR code (#408), for the desk to change: one
  * button per lap the rider rides that day; L steps to the next. Nothing for a QR's lap, or a
  * rider with one lap.
  */
@@ -129,7 +129,7 @@ export function ReadingBox({
   onReplace: (scores: number[]) => void;
   /** Open the card on Manual entry. */
   onManualEntry?: () => void;
-  /** Change the lap of a card whose lap didn't come from its QR code (#406). */
+  /** Change the lap of a card whose lap didn't come from its QR code (#408). */
   onLap?: (lap: number) => void;
   /** A clear card saving by itself (#314): seconds left of `total`; Esc or Stop ends it. */
   countdown?: { left: number; total: number; onStop: () => void };
@@ -182,7 +182,7 @@ export function ReadingBox({
         {shown.id.from === 'typed' ? t('scan.typed') : ''}
       </Text>
       {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
-      {/* The label's lap didn't read (#406): the lap is a guess, said so, for the desk to check. */}
+      {/* The label's lap didn't read (#408): the lap is a guess, said so, for the desk to check. */}
       {shown.id.from === 'printed' && shown.id.lapFrom === 'next' && (
         <Text mt="xs" fw={700} c={MISSED_TEXT}>
           {t('scan.lapNotRead', { lap: shown.id.lap })}

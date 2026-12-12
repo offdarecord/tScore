@@ -85,7 +85,7 @@ test('a label with only its printed number suggests the rider, and nothing is sa
   await expect(window.getByText(/printed number 2 \(100%, 1 changed\)/)).toBeVisible();
 });
 
-test('the lap of a card whose QR code did not read can be changed, and a lap already in is shown as saved (#406)', async () => {
+test('the lap of a card whose QR code did not read can be changed, and a lap already in is shown as saved (#408)', async () => {
   await deskWithTwoRiders();
   const status = window.getByRole('status').first();
   const lastCard = window.getByRole('log', { name: 'Last card' });

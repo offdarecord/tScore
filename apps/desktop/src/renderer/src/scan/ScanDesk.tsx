@@ -154,7 +154,7 @@ interface Still {
 
 /**
  * What the desk is asked about a reading waiting for it: for a rider suggested from the printed
- * number (#299), whose card it is and which lap (#406); otherwise what the reading needs.
+ * number (#299), whose card it is and which lap (#408); otherwise what the reading needs.
  */
 function askFor(id: Identity, v: Verdict, riders: readonly DeskRider[]): Said {
   const rider =
@@ -833,7 +833,7 @@ export function ScanDesk({
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
         // No QR: the label's printed number suggests a rider (#299), and its printed lap the
-        // lap (#406), confirmed before saving.
+        // lap (#408), confirmed before saving.
         const printed = rider
           ? null
           : readPrintedNumber(
@@ -1096,7 +1096,7 @@ export function ScanDesk({
   );
 
   /**
-   * The desk changes the lap of a card whose lap didn't come from its QR code (#406): the card is
+   * The desk changes the lap of a card whose lap didn't come from its QR code (#408): the card is
    * judged again for that lap (a lap already in shows as already saved).
    */
   const changeLap = useCallback(
@@ -1118,7 +1118,7 @@ export function ScanDesk({
     [say],
   );
 
-  // L steps the lap of a card whose lap didn't come from its QR code (#406), never while typing.
+  // L steps the lap of a card whose lap didn't come from its QR code (#408), never while typing.
   useEffect(() => {
     if (!shown || shown.id.from === 'label' || shown.verdict.kind === 'save') return;
     const laps = lapChoices(

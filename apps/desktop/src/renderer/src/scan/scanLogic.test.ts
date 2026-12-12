@@ -1019,7 +1019,7 @@ describe('a rider suggested from the printed number (#299)', () => {
   });
 });
 
-describe('the lap of a card whose QR code didn’t read (#406)', () => {
+describe('the lap of a card whose QR code didn’t read (#408)', () => {
   it('is the lap printed on the label, when the rider rides it', () => {
     expect(lapFor(rider, 1, [card(1), card(2)], 2)).toEqual({ lap: 2, lapFrom: 'printed' });
     expect(lapFor(rider, 1, [], 3)).toEqual({ lap: 3, lapFrom: 'printed' });

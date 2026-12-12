@@ -86,7 +86,7 @@ export function AlreadySaved({
   onReplace: (scores: number[]) => void;
   onReadAgain: () => void;
   onManualEntry?: () => void;
-  /** The lap, for the desk to change when it didn't come from the QR code (#406). */
+  /** The lap, for the desk to change when it didn't come from the QR code (#408). */
   lapChoice?: ReactNode;
 }) {
   const { t } = useTranslation();

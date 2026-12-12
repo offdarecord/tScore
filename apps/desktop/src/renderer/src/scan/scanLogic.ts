@@ -370,7 +370,7 @@ export interface Identity {
   /** For a printed number: the rider it suggested (the desk may have changed it). */
   readonly suggested?: number;
   /**
-   * Where the lap came from when not from the QR (#406): the label's printed "LAP n", the next
+   * Where the lap came from when not from the QR (#408): the label's printed "LAP n", the next
    * lap not in yet (a guess), or chosen by the desk.
    */
   readonly lapFrom?: 'printed' | 'next' | 'chosen';
@@ -386,7 +386,7 @@ export function nextLap(rider: DeskRider, day: number, cards: readonly CardRow[]
 }
 
 /**
- * The lap for a card whose QR code didn't read (#406): the lap printed on its label when that
+ * The lap for a card whose QR code didn't read (#408): the lap printed on its label when that
  * read and the rider rides it that day, otherwise the next lap not in yet. A printed lap that's
  * already in is kept, so the desk sees the card is in already rather than saving it as another lap.
  */
@@ -403,13 +403,13 @@ export function lapFor(
   return { lap: nextLap(rider, day, cards), lapFrom: 'next' };
 }
 
-/** The laps a rider rides on a day, for the desk to choose from (#406): 1 to the class's laps. */
+/** The laps a rider rides on a day, for the desk to choose from (#408): 1 to the class's laps. */
 export function lapChoices(rider: DeskRider | undefined, day: number): number[] {
   const laps = rider?.rides[day]?.laps ?? 0;
   return Array.from({ length: laps }, (_, i) => i + 1);
 }
 
-/** The lap after `lap`, back to 1 after the last: what L steps the lap to (#406). */
+/** The lap after `lap`, back to 1 after the last: what L steps the lap to (#408). */
 export function stepLap(lap: number, laps: number): number {
   return laps < 1 ? lap : (lap % laps) + 1;
 }

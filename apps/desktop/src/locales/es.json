@@ -51,6 +51,7 @@
     "downloadingPercent": "Descargando tScore {{version}}… {{percent}} %",
     "readyShort": "tScore {{version}} está listo: reinicia para actualizar, o se instalará al cerrar tScore.",
     "restart": "Reiniciar y actualizar",
+    "restartShort": "Reiniciar",
     "closeEventToRestart": "Cierra primero la prueba para reiniciar y actualizar ahora.",
     "offline": "No se pudo comprobar: no hay internet.",
     "eventOpen": "Cierra primero la prueba: tScore no se actualiza durante una prueba.",

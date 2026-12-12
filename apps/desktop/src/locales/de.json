@@ -51,6 +51,7 @@
     "downloadingPercent": "tScore {{version}} wird heruntergeladen … {{percent}} %",
     "readyShort": "tScore {{version}} ist bereit: neu starten zum Aktualisieren, oder es wird beim Schließen von tScore installiert.",
     "restart": "Neu starten und aktualisieren",
+    "restartShort": "Neu starten",
     "closeEventToRestart": "Schließen Sie zuerst die Veranstaltung, um jetzt neu zu starten und zu aktualisieren.",
     "offline": "Prüfung nicht möglich: kein Internet.",
     "eventOpen": "Schließen Sie zuerst die Veranstaltung: tScore aktualisiert sich nicht während einer Veranstaltung.",

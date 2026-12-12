@@ -67,8 +67,10 @@ test('a new version downloads at start, then Home and About offer Restart and up
   await expect(dialog.getByText(/^Last checked /)).toBeVisible();
   await expectNoAxeViolations();
 
+  // About's narrow column says just "Restart" (Home keeps "Restart and update").
   // Only by choice: pressing it is what restarts tScore onto the new version.
-  await dialog.getByRole('button', { name: 'Restart and update' }).click();
+  await expect(dialog.getByRole('button', { name: 'Restart and update' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Restart', exact: true }).click();
   await expect
     .poll(() => readFileSync(join(userData, 'logs', 'main.log'), 'utf8'), { timeout: 10_000 })
     .toMatch(
@@ -88,7 +90,7 @@ test('with an event open, Restart and update waits until the event is closed (#2
 
   const dialog = await about();
   await expect(dialog.getByText('Close the event first to restart and update now.')).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Restart and update' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Restart', exact: true })).toHaveCount(0);
   expect(readFileSync(join(userData, 'logs', 'main.log'), 'utf8')).not.toMatch(
     /restart to install chosen/,
   );

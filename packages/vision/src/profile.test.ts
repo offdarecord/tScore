@@ -26,6 +26,8 @@ describe('reading from a card profile', () => {
       inverseCorrections: true,
       // The card's edges, from its grid on the card (#317).
       sides: { left: expect.closeTo(2.1, 2), right: expect.closeTo(2.52, 2) },
+      // Punched: rings and strokes aren't looked for (#398).
+      penMarks: false,
     });
     expect([PUNCH_THRESHOLD, MIN_MARGIN]).toEqual([0.55, 0.2]);
   });

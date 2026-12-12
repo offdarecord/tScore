@@ -29,6 +29,16 @@ export interface SyntheticCard {
   readonly marking?: SyntheticMarking;
   /** The ink's colour, for ink marks (default: black). */
   readonly ink?: InkColour;
+  /**
+   * How ink marks are drawn (#398): scribbled over the number (default), one thin stroke across
+   * it, or a ring round it. A ring's radius is in column widths (default: 0.2).
+   */
+  readonly pen?: 'scribble' | 'stroke' | { readonly ring: number };
+  /**
+   * Whether a ring is printed round each score, as on the regional card (default), or only the
+   * number, as on the Canberra card (#398).
+   */
+  readonly printedRings?: boolean;
   readonly width?: number;
   readonly height?: number;
   /** Column width in pixels. */
@@ -400,8 +410,8 @@ function cardAt(
       // A torn hole: only a sliver is open.
       if (torn && r2 < 0.2 * 0.2 && dx > 0.06) return mat;
       if (punched && marking === 'pen-hole' && penHole(dx, dy, k * 7 + c)) return mat;
-      const printed = printedCell(dx, dy);
-      if (punched && marking === 'ink' && inked(dx, dy, k * 7 + c)) {
+      const printed = printedCell(dx, dy, card.printedRings ?? true);
+      if (punched && marking === 'ink' && penMark(card.pen ?? 'scribble', dx, dy, k * 7 + c)) {
         const [r, g, b] = INK_COLOURS[card.ink ?? 'black'];
         tint.value = [r / 255, g / 255, b / 255];
       }
@@ -571,6 +581,36 @@ function inked(dx: number, dy: number, cell: number): boolean {
   if (r > 0.18 + 0.02 * Math.sin(angle * 3 + cell)) return false;
   const stroke = (dx + dy * 0.6 + cell * 0.013) / 0.05;
   return stroke - Math.floor(stroke) < 0.75;
+}
+
+/** An ink mark drawn the given way (#398). */
+function penMark(pen: NonNullable<SyntheticCard['pen']>, dx: number, dy: number, cell: number) {
+  if (pen === 'scribble') return inked(dx, dy, cell);
+  if (pen === 'stroke') return stroke(dx, dy, cell);
+  return ring(dx, dy, cell, pen.ring);
+}
+
+/** One thin pen line across the number, slanting a different way in each cell. */
+function stroke(dx: number, dy: number, cell: number): boolean {
+  const angle = 0.6 + 0.5 * Math.sin(cell * 3.7);
+  const along = dx * Math.cos(angle) + dy * Math.sin(angle);
+  const across = -dx * Math.sin(angle) + dy * Math.cos(angle);
+  return Math.abs(along) < 0.2 && Math.abs(across) < 0.018;
+}
+
+/**
+ * A ring drawn round the number by hand: a little off round and off centre, its ends not quite
+ * meeting.
+ */
+function ring(dx: number, dy: number, cell: number, radius: number): boolean {
+  const x = dx - 0.015 * Math.sin(cell * 5.1);
+  const y = dy - 0.015 * Math.cos(cell * 2.3);
+  const a = Math.atan2(y, x);
+  const gapAt = cell * 1.9;
+  const fromGap = Math.abs(Math.atan2(Math.sin(a - gapAt), Math.cos(a - gapAt)));
+  if (fromGap < 0.35) return false;
+  const r = radius * (1 + 0.06 * Math.sin(a * 2 + cell));
+  return Math.abs(Math.hypot(x, y) - r) < 0.016;
 }
 
 /** A honeycomb pattern about 4 pixels across, from -1 to 1. */

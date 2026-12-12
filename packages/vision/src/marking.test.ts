@@ -190,3 +190,122 @@ describe('reading pen holes and ink', () => {
     expect(r.flagged).toBeLessThan(0.25);
   }, 120_000);
 });
+
+describe('reading rings and thin strokes on a pen-marked card (#398)', () => {
+  // A card shaped like the Canberra one: numbers printed with no ring round them.
+  const act = readerProfile(cardProfile('cbr-v1') as CardProfile);
+  const reference = drawnBlankReference(act, { rings: false });
+
+  /** Drawn Canberra-shaped cards, one score marked per row: rows read right, to a person, wrong. */
+  function penBench(card: Partial<SyntheticCard>, profile: ReaderProfile = act, cards = 8) {
+    let right = 0;
+    let flagged = 0;
+    let wrong = 0;
+    let quiet = 0;
+    for (let seed = 1; seed <= cards; seed++) {
+      let s = seed * 7919;
+      const next = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+      const truth = Array.from(
+        { length: act.rows },
+        () => act.values[Math.floor(next() * act.values.length)] ?? 0,
+      );
+      const result = readCard(
+        syntheticCard(
+          {
+            punches: truth.map((t) => [t]),
+            angle: (next() - 0.5) * 40,
+            columnWidth: 34 + next() * 40,
+            shade: next() * 0.5,
+            noise: next() * 20,
+            paper: 190 + next() * 60,
+            seed,
+            width: 900,
+            height: 1300,
+            marking: 'ink',
+            printedRings: false,
+            ...card,
+          },
+          profile,
+        ),
+        profile,
+        reference,
+      );
+      if (!result.ok) continue;
+      result.card.rows.forEach((r, i) => {
+        const at = act.values.indexOf(truth[i] ?? 0);
+        quiet = Math.max(quiet, ...r.darkness.filter((_, j) => j !== at));
+        if (r.value === null) flagged++;
+        else if (r.value === truth[i]) right++;
+        else wrong++;
+      });
+    }
+    const rows = Math.max(1, right + flagged + wrong);
+    return { right: right / rows, flagged: flagged / rows, wrong, quiet };
+  }
+
+  it('looks for them on pen-marked cards only', () => {
+    expect(act.penMarks).toBe(true);
+    expect(REGIONAL_16.penMarks).toBe(false);
+  });
+
+  it('never reads a blank card as marked', () => {
+    const blank = penBench({ punches: [] });
+    expect(blank.wrong).toBe(0);
+    expect(blank.right).toBe(0);
+    expect(blank.quiet).toBeLessThan(0.15);
+  }, 120_000);
+
+  it.each([0.22, 0.25])(
+    'reads a ring of radius %s drawn round the score',
+    (radius) => {
+      const r = penBench({ pen: { ring: radius } });
+      expect(r.wrong).toBe(0);
+      expect(r.right).toBeGreaterThan(0.95);
+      expect(r.quiet).toBeLessThan(0.15);
+      // Before rings were read, every row went to a person.
+      expect(penBench({ pen: { ring: radius } }, { ...act, penMarks: false }).right).toBe(0);
+    },
+    120_000,
+  );
+
+  it('reads rings in blue ink too', () => {
+    const r = penBench({ pen: { ring: 0.24 }, ink: 'blue' });
+    expect(r.wrong).toBe(0);
+    expect(r.right).toBeGreaterThan(0.95);
+  }, 120_000);
+
+  it.each(['black', 'blue', 'red'] as const)(
+    'reads most thin %s strokes across a number, sending the rest to a person',
+    (ink) => {
+      const r = penBench({ pen: 'stroke', ink });
+      expect(r.wrong).toBe(0);
+      expect(r.right).toBeGreaterThan(0.7);
+      expect(penBench({ pen: 'stroke', ink }, { ...act, penMarks: false }).right).toBe(0);
+    },
+    120_000,
+  );
+
+  it('never gives a wrong score for a ring too big for its cell', () => {
+    // A ring this big runs through the next score's band on one side.
+    const r = penBench({ pen: { ring: 0.36 } });
+    expect(r.wrong).toBe(0);
+  }, 120_000);
+
+  it('still reads ink scribbled over the number', () => {
+    const r = penBench({});
+    expect(r.wrong).toBe(0);
+    expect(r.right).toBeGreaterThan(0.95);
+  }, 120_000);
+
+  it('looks for neither against plain paper, where the printed number would look like ink', () => {
+    const frame = syntheticCard(
+      { punches: [], marking: 'ink', printedRings: false, width: 900, height: 1300 },
+      act,
+    );
+    const plain = readCard(frame, act, paperReference(act));
+    const before = readCard(frame, { ...act, penMarks: false }, paperReference(act));
+    expect(plain.ok && plain.card.rows.map((r) => r.darkness)).toEqual(
+      before.ok && before.card.rows.map((r) => r.darkness),
+    );
+  });
+});

@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join } from 'node:path';
-import { app, BrowserWindow, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, shell, type IpcMainInvokeEvent } from 'electron';
 import log from 'electron-log/main';
 import {
   IPC,
@@ -19,10 +19,11 @@ import {
   type LanguageChoice,
 } from '../shared/ipc';
 import { startBackups } from './backups';
+import { contextMenuTemplate } from './context-menu';
 import { closeEvents, currentStore, eventHandlers, eventsDir } from './events';
 import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen } from './live';
 import { chooseLanguage, chosenLanguage, isChoosable, uiLanguage } from './locale';
-import { resultsLanguage, screenLanguage } from './i18n';
+import { resultsLanguage, screenLanguage, t } from './i18n';
 import { startLogging } from './logging';
 import { places } from './places';
 import { placeList } from './where';
@@ -544,6 +545,17 @@ if (!app.requestSingleInstanceLock()) {
       if (win.isMinimized()) win.restore();
       win.focus();
     }
+  });
+
+  // Right-click in any window: spelling suggestions, Add to dictionary, Cut / Copy / Paste.
+  app.on('web-contents-created', (_event, contents) => {
+    contents.on('context-menu', (_e, params) => {
+      const template = contextMenuTemplate(params, t, {
+        replaceMisspelling: (word) => contents.replaceMisspelling(word),
+        addToDictionary: (word) => contents.session.addWordToSpellCheckerDictionary(word),
+      });
+      if (template.length > 0) Menu.buildFromTemplate(template).popup();
+    });
   });
 
   void app.whenReady().then(() => {

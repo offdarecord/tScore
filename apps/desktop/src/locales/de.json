@@ -51,6 +51,7 @@
     "downloadingPercent": "tScore {{version}} wird heruntergeladen … {{percent}} %",
     "readyShort": "tScore {{version}} ist bereit: neu starten zum Aktualisieren, oder es wird beim Schließen von tScore installiert.",
     "restart": "Neu starten und aktualisieren",
+    "restartShort": "Neu starten",
     "closeEventToRestart": "Schließen Sie zuerst die Veranstaltung, um jetzt neu zu starten und zu aktualisieren.",
     "offline": "Prüfung nicht möglich: kein Internet.",
     "eventOpen": "Schließen Sie zuerst die Veranstaltung: tScore aktualisiert sich nicht während einer Veranstaltung.",
@@ -1892,6 +1893,14 @@
     "produced": "Erstellt mit tScore {{version}} am {{when}}.",
     "markedFinal": " Als endgültig markiert am {{when}}.",
     "testCard": "Testkarte speichern"
+  },
+  "contextMenu": {
+    "addToDictionary": "Zum Wörterbuch hinzufügen",
+    "noSuggestions": "Keine Rechtschreibvorschläge",
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "selectAll": "Alles auswählen"
   },
   "errors": {
     "STORE_ENTRY_FILE_TYPE": "Wählen Sie eine Excel-Arbeitsmappe (.xlsx oder .xls) oder eine CSV-Datei.",

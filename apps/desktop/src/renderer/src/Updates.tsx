@@ -20,12 +20,20 @@ function useUpdateStatus() {
  * Restart and update (#250): closes tScore, installs the ready version and opens tScore again.
  * Only shown when no event is open; tScore never restarts without it being pressed.
  */
-function RestartButton({ size }: { readonly size: 'sm' | 'xs' }) {
+function RestartButton({
+  size,
+  short = false,
+}: {
+  readonly size: 'sm' | 'xs';
+  /** About's narrow column says just "Restart"; Home has room for "Restart and update". */
+  readonly short?: boolean;
+}) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   return (
     <Button
       size={size}
+      style={{ flexShrink: 0 }}
       loading={busy}
       onClick={() => {
         setBusy(true);
@@ -34,7 +42,7 @@ function RestartButton({ size }: { readonly size: 'sm' | 'xs' }) {
         });
       }}
     >
-      {t('updates.restart')}
+      {t(short ? 'updates.restartShort' : 'updates.restart')}
     </Button>
   );
 }
@@ -145,7 +153,7 @@ export function UpdateAbout() {
         </Text>
       </Stack>
       {state.kind === 'ready' && status.canRestart ? (
-        <RestartButton size="sm" />
+        <RestartButton size="sm" short />
       ) : (
         <Button
           variant="default"

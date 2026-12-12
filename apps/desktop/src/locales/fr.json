@@ -51,6 +51,7 @@
     "downloadingPercent": "Téléchargement de tScore {{version}}… {{percent}} %",
     "readyShort": "tScore {{version}} est prêt : redémarrez pour mettre à jour, ou il s'installera à la fermeture de tScore.",
     "restart": "Redémarrer et mettre à jour",
+    "restartShort": "Redémarrer",
     "closeEventToRestart": "Fermez d'abord l'épreuve pour redémarrer et mettre à jour maintenant.",
     "offline": "Vérification impossible : pas d'internet.",
     "eventOpen": "Fermez d'abord l'épreuve : tScore ne se met pas à jour pendant une épreuve.",
@@ -1955,6 +1956,14 @@
     "produced": "Produit par tScore {{version}} le {{when}}.",
     "markedFinal": " Marqué définitif le {{when}}.",
     "testCard": "Enregistrer le carton de test"
+  },
+  "contextMenu": {
+    "addToDictionary": "Ajouter au dictionnaire",
+    "noSuggestions": "Aucune suggestion orthographique",
+    "cut": "Couper",
+    "copy": "Copier",
+    "paste": "Coller",
+    "selectAll": "Tout sélectionner"
   },
   "errors": {
     "STORE_ENTRY_FILE_TYPE": "Choisissez un classeur Excel (.xlsx ou .xls) ou un fichier CSV.",

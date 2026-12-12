@@ -51,6 +51,7 @@
     "downloadingPercent": "Downloading tScore {{version}}… {{percent}}%",
     "readyShort": "tScore {{version}} is ready: restart to update, or it installs when you close tScore.",
     "restart": "Restart and update",
+    "restartShort": "Restart",
     "closeEventToRestart": "Close the event first to restart and update now.",
     "offline": "Couldn't check: no internet.",
     "eventOpen": "Close the event first: tScore doesn't update during an event.",
@@ -1892,6 +1893,14 @@
     "produced": "Produced by tScore {{version}} on {{when}}.",
     "markedFinal": " Marked final {{when}}.",
     "testCard": "Save the test card"
+  },
+  "contextMenu": {
+    "addToDictionary": "Add to dictionary",
+    "noSuggestions": "No spelling suggestions",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select all"
   },
   "errors": {
     "STORE_ENTRY_FILE_TYPE": "Choose an Excel workbook (.xlsx or .xls) or a CSV file.",

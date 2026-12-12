@@ -34,12 +34,18 @@ brightness button. See [Cameras, mat and light](cameras.md#when-the-light-change
    QR code. For a card with no label, find the rider first: type their number or part of their
    name, as on the Riders screen, and pick them from the list. The lap is the next one not in yet.
    **When the QR code doesn't read** (glare, a crease, a smudge), tScore reads the large number
-   printed beside it and asks: **Is this card 26 · Alex Marsh?** It never saves such a card by
-   itself, however clear its punches. Press **Enter** to save it for that rider, or find the right
-   rider in the box below and the card is read again for them. It only suggests a number that is a
-   rider's in this event, and only when every digit is clear: otherwise it says **No label** and
-   you find the rider as for a card with no label. The digits are matched against this laptop's
-   own Arial, the font the labels are printed in.
+   printed beside it, and the lap printed after it (**LAP 2**), and asks: **Is this card 26 · Alex
+   Marsh, lap 2?** It never saves such a card by itself, however clear its punches. Press
+   **Enter** to save it for that rider, or find the right rider in the box below and the card is
+   read again for them. It only suggests a number that is a rider's in this event, and only when
+   every digit is clear: otherwise it says **No label** and you find the rider as for a card with
+   no label. The digits are matched against this laptop's own Arial, the font the labels are
+   printed in.
+   The lap is smaller print and doesn't always read. When it doesn't, tScore takes the next lap
+   not in yet and says so in amber: **The label's lap didn't read: check it.** Check the lap on
+   the label, and change it under **Lap** or with **L**, which steps to the next lap. If the lap
+   is already in, tScore shows the amber **Already saved** box instead of saving the card as
+   another lap: the card was probably scanned before.
 4. **A clear card shows what tScore read**: check it against the card and press **Save this
    reading** (Enter), or **Esc** to read it again. It saves with a high beep, and the grey box
    under the camera view and the reading says **Last card saved: 31 · Alex Marsh · Lap 1** (with the day, on an

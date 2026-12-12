@@ -1957,6 +1957,14 @@
     "markedFinal": " Marqué définitif le {{when}}.",
     "testCard": "Enregistrer le carton de test"
   },
+  "contextMenu": {
+    "addToDictionary": "Ajouter au dictionnaire",
+    "noSuggestions": "Aucune suggestion orthographique",
+    "cut": "Couper",
+    "copy": "Copier",
+    "paste": "Coller",
+    "selectAll": "Tout sélectionner"
+  },
   "errors": {
     "STORE_ENTRY_FILE_TYPE": "Choisissez un classeur Excel (.xlsx ou .xls) ou un fichier CSV.",
     "STORE_ENTRY_FILE_MISSING": "Ce fichier est introuvable.",

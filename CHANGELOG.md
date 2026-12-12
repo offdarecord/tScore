@@ -2,27 +2,19 @@
 
 ## [0.9.6](https://github.com/offdarecord/tScore/compare/v0.9.5...v0.9.6) (2026-12-12)
 
-
 ### Added
 
-* build in the Trials Club of Canberra card (ACT 10 sections) ([#400](https://github.com/offdarecord/tScore/issues/400)) ([ad0bc6a](https://github.com/offdarecord/tScore/commit/ad0bc6a6b1e4fcc469dc785d8512c8bce20c9922))
-* read rings drawn round a score and thin strokes across it on pen-marked cards ([#404](https://github.com/offdarecord/tScore/issues/404)) ([bc72656](https://github.com/offdarecord/tScore/commit/bc7265641b3ad1e43c962a5cab0a7bee3728621f))
-* steady card reading when wind sways the camera ([#402](https://github.com/offdarecord/tScore/issues/402)) ([7c0ad11](https://github.com/offdarecord/tScore/commit/7c0ad11860517f4f31a519d1ba22c35d5b3b160d))
-
-
-### Fixed
-
-* line up the buttons in Copies of this event ([#401](https://github.com/offdarecord/tScore/issues/401)) ([fa84d17](https://github.com/offdarecord/tScore/commit/fa84d17beb6a89e2b3deb64270821c3ab4b1e778))
-
+* **ACT 10 sections card.** The Trials Club of Canberra's pen-marked card is built in. Choose it in Card types. It is set up from a white card, so coloured cards may need more checks by hand for now ([#400](https://github.com/offdarecord/tScore/issues/400))
+* Pen-marked cards: a ring drawn round a score, or a thin stroke across it, is now read as a mark instead of "No mark" ([#404](https://github.com/offdarecord/tScore/issues/404))
+* **Scanning outdoors in the wind.** When wind sways the camera, tScore reads cards from the steady moments between gusts instead of waiting for the card to settle. Camera setup now prefers a shorter exposure, which blurs less. The guide has a new section, "Cards read slowly in the wind" ([#402](https://github.com/offdarecord/tScore/issues/402))
 
 ### Changed
 
-* update Electron to 45.7.0 and take status colours from theme tokens ([#399](https://github.com/offdarecord/tScore/issues/399)) ([73ea077](https://github.com/offdarecord/tScore/commit/73ea0775f591d0215a38066d1d6478d3b18ceb06))
+* Updated Electron, the part of tScore that runs its window, to 45.7.0. Some status colours are a little clearer, and Series notices and flagged sections in the Review queue now follow dark mode ([#399](https://github.com/offdarecord/tScore/issues/399))
 
+### Fixed
 
-### Documentation
-
-* retake the tour's pictures for the 0.9.6 release ([#405](https://github.com/offdarecord/tScore/issues/405)) ([1a3365e](https://github.com/offdarecord/tScore/commit/1a3365e00156447eb4aca0550555aa1f68260a2f))
+* In Copies of this event, the Open folder buttons and the other buttons line up ([#401](https://github.com/offdarecord/tScore/issues/401))
 
 ## [0.9.5](https://github.com/offdarecord/tScore/compare/v0.9.4...v0.9.5) (2026-12-10)
 

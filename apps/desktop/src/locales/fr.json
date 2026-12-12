@@ -51,6 +51,7 @@
     "downloadingPercent": "Téléchargement de tScore {{version}}… {{percent}} %",
     "readyShort": "tScore {{version}} est prêt : redémarrez pour mettre à jour, ou il s'installera à la fermeture de tScore.",
     "restart": "Redémarrer et mettre à jour",
+    "restartShort": "Redémarrer",
     "closeEventToRestart": "Fermez d'abord l'épreuve pour redémarrer et mettre à jour maintenant.",
     "offline": "Vérification impossible : pas d'internet.",
     "eventOpen": "Fermez d'abord l'épreuve : tScore ne se met pas à jour pendant une épreuve.",

@@ -1951,6 +1951,14 @@
     "markedFinal": " Marcado como definitivo el {{when}}.",
     "testCard": "Guardar la tarjeta de prueba"
   },
+  "contextMenu": {
+    "addToDictionary": "Añadir al diccionario",
+    "noSuggestions": "No hay sugerencias ortográficas",
+    "cut": "Cortar",
+    "copy": "Copiar",
+    "paste": "Pegar",
+    "selectAll": "Seleccionar todo"
+  },
   "errors": {
     "STORE_ENTRY_FILE_TYPE": "Elige un libro de Excel (.xlsx o .xls) o un archivo CSV.",
     "STORE_ENTRY_FILE_MISSING": "No se encontró ese archivo.",

@@ -31,7 +31,13 @@ import {
 } from '@tscore/vision';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppError, AutoSavingSetting, CardDesk, OpenEvent } from '../../../shared/ipc';
+import type {
+  AppError,
+  AutoSavingSetting,
+  CardDesk,
+  DeskRider,
+  OpenEvent,
+} from '../../../shared/ipc';
 import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
 import {
@@ -92,6 +98,9 @@ import {
   missedSections,
   scoredMissed,
   nextLap,
+  lapFor,
+  lapChoices,
+  stepLap,
   CUT_OFF_LOG_FRAMES,
   notReadSays,
   riderFound,
@@ -142,6 +151,24 @@ interface Still {
   readonly frame: RgbaImage;
   readonly canvas: HTMLCanvasElement;
   readonly image: string;
+}
+
+/**
+ * What the desk is asked about a reading waiting for it: for a rider suggested from the printed
+ * number (#299), whose card it is and which lap (#408); otherwise what the reading needs.
+ */
+function askFor(id: Identity, v: Verdict, riders: readonly DeskRider[]): Said {
+  const rider =
+    id.from === 'printed' && id.suggested === id.number && v.kind === 'review'
+      ? riders.find((x) => x.number === id.number)
+      : undefined;
+  if (!rider) return readingAsk(v);
+  const values = { rider: `${rider.number} · ${nameOf(rider)}`, lap: id.lap };
+  // One lap that day: nothing to choose, so L isn't offered.
+  if (lapChoices(rider, id.day).length < 2) return said('scan.printedAsk', values);
+  if (id.lapFrom === 'printed') return said('scan.printedAskLap', values);
+  if (id.lapFrom === 'next') return said('scan.printedAskNext', values);
+  return said('scan.printedAskChosen', values);
 }
 
 /** A card the desk couldn't read and whose label didn't read: offered to the Review queue (#207). */
@@ -794,7 +821,8 @@ export function ScanDesk({
         const day = current.days.length > 1 ? todayDay(current) : 1;
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
-        // No QR: the label's printed number suggests a rider (#299), confirmed before saving.
+        // No QR: the label's printed number suggests a rider (#299), and its printed lap the
+        // lap (#408), confirmed before saving.
         const printed = rider
           ? null
           : readPrintedNumber(
@@ -803,14 +831,15 @@ export function ScanDesk({
               labelDigits(),
               new Set(current.riders.map((r) => r.number)),
               got.full,
-            ).number;
-        const suggested = current.riders.find((x) => x.number === printed);
+            );
+        const suggested = current.riders.find((x) => x.number === printed?.number);
         if (rider) {
           const was = suggestedRef.current;
           id = {
             number: n,
             day,
             lap: nextLap(rider, day, current.cards),
+            lapFrom: 'next',
             ...(was !== null && was !== n
               ? { from: 'printed' as const, suggested: was }
               : { from: 'typed' as const }),
@@ -820,7 +849,7 @@ export function ScanDesk({
           id = {
             number: suggested.number,
             day,
-            lap: nextLap(suggested, day, current.cards),
+            ...lapFor(suggested, day, current.cards, printed?.lap ?? null),
             from: 'printed',
             suggested: suggested.number,
           };
@@ -882,12 +911,7 @@ export function ScanDesk({
             }
           } else {
             setShown(withImage);
-            const rider = asSuggested && current.riders.find((x) => x.number === id.number);
-            say(
-              rider
-                ? said('scan.printedAsk', { rider: `${rider.number} · ${nameOf(rider)}` })
-                : readingAsk(v),
-            );
+            say(askFor(id, v, current.riders));
           }
         },
         'image/jpeg',
@@ -1059,6 +1083,48 @@ export function ScanDesk({
     },
     [say],
   );
+
+  /**
+   * The desk changes the lap of a card whose lap didn't come from its QR code (#408): the card is
+   * judged again for that lap (a lap already in shows as already saved).
+   */
+  const changeLap = useCallback(
+    (s: Shown, lap: number) => {
+      const current = deskRef.current;
+      if (!current || s.id.from === 'label' || lap === s.id.lap) return;
+      const id: Identity = { ...s.id, lap, lapFrom: 'chosen' };
+      const read = verdict(s.card, id, current.riders, current.cards, s.type.profile, false);
+      const v = id.from === 'printed' && id.suggested === id.number ? confirmed(read) : read;
+      // A lap already in waits for the card to be lifted, as when it's first read, so the card
+      // still on the mat isn't read again over the desk's choice.
+      if (v.kind === 'problem') {
+        waitingForLift.current = true;
+        liftRun.current = 0;
+      }
+      setShown({ ...s, id, verdict: v });
+      say(v.kind === 'problem' ? v.said : askFor(id, v, current.riders));
+    },
+    [say],
+  );
+
+  // L steps the lap of a card whose lap didn't come from its QR code (#408), never while typing.
+  useEffect(() => {
+    if (!shown || shown.id.from === 'label' || shown.verdict.kind === 'save') return;
+    const laps = lapChoices(
+      deskRef.current?.riders.find((r) => r.number === shown.id.number),
+      shown.id.day,
+    ).length;
+    if (laps < 2) return;
+    const keys = (e: KeyboardEvent) => {
+      if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (typingIn(e.target)) return;
+        e.preventDefault();
+        changeLap(shown, stepLap(shown.id.lap, laps));
+      }
+    };
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  }, [shown, changeLap]);
 
   // Enter sends a card that needs a look to review; Esc reads it again. A card already saved
   // can be read again with Esc, but Enter never replaces it (#235).
@@ -1271,7 +1337,7 @@ export function ScanDesk({
       // 17 pt digits are 0.44 of the column's width high: Arial's digits are 0.716 of its size.
       const size = (0.44 * W) / 0.716;
       const after = line(`${rider.number}`, top + 1.62, -0.35, size, true);
-      line('LAP 1', top + 1.62, after + 0.25, size / 2, true);
+      line(`LAP ${lap}`, top + 1.62, after + 0.25, size / 2, true);
       line('Practice Rider', top + 1.0, -0.35, size * 0.4, false);
     }
     const frame: RgbaImage = ctx
@@ -1606,6 +1672,7 @@ export function ScanDesk({
               onScoreMissed={(missed) => void save(shown, missed)}
               onReadAgain={() => readAgain(shown)}
               onReplace={(scores) => void replaceSaved(shown, scores)}
+              onLap={(lap) => changeLap(shown, lap)}
               {...(shown.verdict.kind === 'save' &&
                 countdown !== null && {
                   countdown: {

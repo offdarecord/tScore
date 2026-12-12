@@ -79,6 +79,12 @@ export interface SyntheticCard {
     readonly u: number;
     readonly v: number;
     readonly height: number;
+    /**
+     * The lap printed after the number on the same line (#408), e.g. "LAP 2" or "D1·LAP 2", this
+     * share of the number's height: digits in the stand-in digits, a letter a solid block (a
+     * stand-in for the label's words), "·" a small dot.
+     */
+    readonly lap?: { readonly text: string; readonly share: number };
   };
   /**
    * How much of the column's width the white section numbers fill (0–1). Unset: the regional
@@ -361,6 +367,13 @@ function cardAt(
     if (printedDigitAt(String(number), (v - left) / height, (u - gridTop - base) / height)) {
       return INK;
     }
+    const lap = card.printed.lap;
+    if (lap) {
+      const lh = height * lap.share;
+      const from =
+        left + String(number).length * (STAND_IN.width + STAND_IN.gap) * height + 0.8 * lh;
+      if (printedTextAt(lap.text, (v - from) / lh, (u - gridTop - base) / lh)) return INK;
+    }
   }
   for (const cut of card.edgeCuts ?? []) {
     const at = edgeCutAt(cut, u, v, e, paper);
@@ -521,6 +534,27 @@ function printedDigitAt(digits: string, x: number, y: number): boolean {
   const i = Math.floor(x / step);
   if (i < 0 || i >= digits.length) return false;
   return standInDigit(Number(digits[i]), x - i * step, y);
+}
+
+/**
+ * Whether a point is on a line of label text (#408), from its left, as shares of its height:
+ * digits in the stand-in digits, a space 0.4 wide, "·" a small dot, any other letter a solid
+ * block as wide as a digit.
+ */
+function printedTextAt(text: string, x: number, y: number): boolean {
+  let at = 0;
+  for (const ch of text) {
+    const w = ch === ' ' ? 0.4 : ch === '·' ? 0.2 : STAND_IN.width;
+    const dx = x - at;
+    if (dx >= 0 && dx <= w) {
+      if (/[0-9]/.test(ch)) return standInDigit(Number(ch), dx, y);
+      if (ch === '·') return Math.abs(dx - 0.1) < 0.07 && Math.abs(y - 0.5) < 0.07;
+      if (ch === ' ') return false;
+      return y >= 0 && y <= 1;
+    }
+    at += w + (ch === ' ' ? 0 : STAND_IN.gap);
+  }
+  return false;
 }
 
 /**

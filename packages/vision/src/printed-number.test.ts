@@ -10,10 +10,16 @@ import { standInDigitPictures, syntheticCard, type SyntheticCard } from './synth
 const templates = digitTemplates(standInDigitPictures());
 
 /** A printed label in its true proportions: a 13 mm QR, the number 17 pt beside it. */
-const labelled = (number: number, qr = false): Partial<SyntheticCard> => ({
+const labelled = (number: number, qr = false, lap?: string): Partial<SyntheticCard> => ({
   ...(qr && { label: qrMatrix(qrPayload('WR1', number, 1, 1)) }),
   labelPlace: { v: -1.85, top: 1.9, size: 1.33 },
-  printed: { number, u: 1.4, v: -0.35, height: 0.44 },
+  printed: {
+    number,
+    u: 1.4,
+    v: -0.35,
+    height: 0.44,
+    ...(lap && { lap: { text: lap, share: 0.5 } }),
+  },
 });
 
 function read(card: SyntheticCard, riders: readonly number[]) {
@@ -67,7 +73,7 @@ describe("the rider's printed number (#299)", () => {
 
   it('finds nothing on a card with no label', () => {
     const r = read({ punches: [], columnWidth: 44, width: 900, height: 1200 }, [1, 2, 3]);
-    expect(r).toEqual({ number: null, others: [] });
+    expect(r).toEqual({ number: null, others: [], lap: null });
   });
 
   it('never suggests the wrong rider, through noise, shade, lean and small cards', () => {
@@ -95,6 +101,100 @@ describe("the rider's printed number (#299)", () => {
     expect(wrong).toBe(0);
     expect(right).toBeGreaterThanOrEqual(13);
   }, 60_000);
+
+  describe('the lap printed after it (#408)', () => {
+    const card = (number: number, lap: string, extra: Partial<SyntheticCard> = {}) =>
+      read(
+        {
+          punches: [],
+          columnWidth: 64,
+          width: 1000,
+          height: 1400,
+          angle: 4,
+          noise: 3,
+          ...labelled(number, false, lap),
+          ...extra,
+        },
+        number === 88 ? [2] : [number, 5, 66],
+      );
+
+    it.each([
+      [39, 'LAP 2', 2],
+      [7, 'LAP 1', 1],
+      [140, 'LAP 4', 4],
+      [26, 'D2·LAP 3', 3],
+      [12, 'LAP 5', 5],
+    ])('reads rider %i, "%s", as lap %i', (number, text, lap) => {
+      const r = card(number, text);
+      expect(r.number).toBe(number);
+      expect(r.lap).toBe(lap);
+    });
+
+    it('reads it on a card at an angle', () => {
+      expect(card(39, 'LAP 2', { angle: -12 }).lap).toBe(2);
+    });
+
+    it('reads it at the smallest size a label prints it (6 pt)', () => {
+      const r = read(
+        {
+          punches: [],
+          columnWidth: 72,
+          width: 1100,
+          height: 1500,
+          ...labelled(31, false),
+          printed: {
+            number: 31,
+            u: 1.4,
+            v: -0.35,
+            height: 0.44,
+            lap: { text: 'LAP 3', share: 0.36 },
+          },
+        },
+        [31],
+      );
+      expect(r.lap).toBe(3);
+    });
+
+    it('reads no lap when there is no lap word, or the last word is not digits', () => {
+      expect(card(39, '2').lap).toBeNull();
+      expect(card(39, 'LAP').lap).toBeNull();
+      expect(card(39, 'LAP 2X').lap).toBeNull();
+    });
+
+    it('reads no lap when its digits are too few pixels high to trust', () => {
+      const r = read(
+        { punches: [], columnWidth: 44, width: 900, height: 1200, ...labelled(26, false, 'LAP 2') },
+        [26],
+      );
+      expect(r.number).toBe(26);
+      expect(r.lap).toBeNull();
+    });
+
+    it('never suggests the lap as the rider', () => {
+      // Rider 2 is entered; the number printed (88) isn't a rider's, so nobody is suggested.
+      const r = card(88, 'LAP 2');
+      expect(r.number).toBeNull();
+      expect(r.lap).toBeNull();
+    });
+
+    it('never reads the wrong lap, through noise, shade and angle', () => {
+      let right = 0;
+      let wrong = 0;
+      for (let i = 0; i < 12; i++) {
+        const lap = 1 + (i % 4);
+        const r = card(10 + i * 7, `LAP ${lap}`, {
+          seed: i + 1,
+          angle: ((i * 7) % 24) - 12,
+          noise: i % 3 === 0 ? 8 : 3,
+          shade: (i % 4) * 0.1,
+        });
+        if (r.lap === lap) right++;
+        else if (r.lap !== null) wrong++;
+      }
+      expect(wrong).toBe(0);
+      expect(right).toBeGreaterThanOrEqual(9);
+    }, 60_000);
+  });
 
   it("reads small digits from the camera's full-size picture", () => {
     const card: SyntheticCard = {

@@ -1,5 +1,5 @@
 import { Button, Group, Modal, Paper, Stack, Text } from '@mantine/core';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CardDesk, CardRow } from '../../../shared/ipc';
 import { changedSections, clearScores, readingScores } from './savedAgain';
@@ -12,9 +12,9 @@ export const AMBER_TINT = 'light-dark(var(--mantine-color-yellow-0), rgba(250, 1
 const CHANGED = 'var(--ts-error-fg)';
 
 /** A warning triangle, drawn so it needs no icon set. */
-export function WarningIcon() {
+export function WarningIcon({ size = 28 }: { readonly size?: number }) {
   return (
-    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
       <path d="M12 2 1 21h22L12 2z" fill="var(--mantine-color-yellow-5)" stroke="#5c3c00" />
       <path d="M12 9v5" stroke="#000" strokeWidth="2.2" strokeLinecap="round" />
       <circle cx="12" cy="17.5" r="1.3" fill="#000" />
@@ -76,6 +76,7 @@ export function AlreadySaved({
   onReplace,
   onReadAgain,
   onManualEntry,
+  lapChoice,
 }: {
   shown: Shown;
   saved: CardRow;
@@ -85,6 +86,8 @@ export function AlreadySaved({
   onReplace: (scores: number[]) => void;
   onReadAgain: () => void;
   onManualEntry?: () => void;
+  /** The lap, for the desk to change when it didn't come from the QR code (#408). */
+  lapChoice?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
@@ -117,6 +120,7 @@ export function AlreadySaved({
       <Text fz="lg" mt={4}>
         {name}
       </Text>
+      {lapChoice}
       {changed.length === 0 ? (
         <Text fz="lg" fw={600} mt="sm">
           {t('scan.alreadyMatches')}

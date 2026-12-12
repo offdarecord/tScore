@@ -1,4 +1,4 @@
-<!-- translated-from: f356eb4b -->
+<!-- translated-from: 7e4ba839 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -58,9 +58,10 @@ pulses el botón de brillo de la propia cámara. Consulta
    suena con un pitido grave. Pulsa **Intro** para enviarla a la Cola de revisión con su foto, o
    **Esc** para volver a leerla (por ejemplo después de enderezarla).
    **Una tarjeta con un agujero descentrado** (sobre el borde de su círculo, o medio roto) puede
-   mostrar la puntuación probable de esa zona **en azul, con un recuadro discontinuo**, y decir
-   **Comprueba la zona 2 con la tarjeta: su puntuación es probable, no clara**. La tarjeta
-   dibujada muestra la misma zona en azul. Mira la tarjeta: si la puntuación es correcta, pulsa
+   mostrar la puntuación probable de esa zona **en ámbar, con un recuadro discontinuo**, y decir
+   **Comprueba la zona 2 con la tarjeta: su puntuación es probable, no clara**, junto a un
+   triángulo de aviso. La tarjeta dibujada muestra la misma zona en ámbar, con un recuadro
+   discontinuo y un triángulo. Mira la tarjeta: si la puntuación es correcta, pulsa
    **Intro** para guardarla; si no, pulsa **Esc** para volver a leerla, o guárdala y cámbiala en
    Entrada manual. tScore solo ofrece una puntuación probable cuando una casilla destaca con
    claridad y el resto de la fila está en blanco; dos marcas, o un agujero entre dos casillas,

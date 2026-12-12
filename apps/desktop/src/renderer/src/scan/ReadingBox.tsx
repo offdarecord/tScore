@@ -12,12 +12,12 @@ import {
 import type { CardReading } from '@tscore/vision';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CardPreview, PROBABLE_COLOUR, PROBABLE_TEXT } from '../cards/CardPreview';
+import { CardPreview, PROBABLE } from '../cards/CardPreview';
 import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
 import { AlreadySaved, WarningIcon } from './AlreadySaved';
 import { savedCard } from './savedAgain';
 import type { DeskReader } from './deskCardTypes';
-import { missedSections, sectionList, type Identity, type Verdict } from './scanLogic';
+import { lapChoices, missedSections, sectionList, type Identity, type Verdict } from './scanLogic';
 
 /** A section the desk may score as missed (#291): amber, "you decide", not red "can't tell". */
 const MISSED_RING = 'var(--ts-missed-ring)';
@@ -68,6 +68,40 @@ export function riderName(desk: CardDesk | null, number: number): string {
 }
 
 /**
+ * The lap of a card whose lap didn't come from its QR code (#408), for the desk to change: one
+ * button per lap the rider rides that day; L steps to the next. Nothing for a QR's lap, or a
+ * rider with one lap.
+ */
+export function LapChoice({
+  shown,
+  desk,
+  onLap,
+}: {
+  shown: Shown;
+  desk: CardDesk | null;
+  onLap?: ((lap: number) => void) | undefined;
+}) {
+  const { t } = useTranslation();
+  const rider = desk?.riders.find((r) => r.number === shown.id.number);
+  const laps = lapChoices(rider, shown.id.day);
+  if (!onLap || shown.id.from === 'label' || laps.length < 2) return null;
+  return (
+    <Group gap="xs" mt="xs" align="center">
+      <Text fw={600} id="scan-lap-label">
+        {t('scan.lapChoice')}
+      </Text>
+      <SegmentedControl
+        aria-labelledby="scan-lap-label"
+        aria-keyshortcuts="L"
+        value={String(shown.id.lap)}
+        onChange={(v) => onLap(Number(v))}
+        data={laps.map((l) => ({ value: String(l), label: String(l) }))}
+      />
+    </Group>
+  );
+}
+
+/**
  * The reading box: the card just read, who it's for, its score per section, and (when a person
  * needs to look) the buttons to save it or read it again.
  */
@@ -80,6 +114,7 @@ export function ReadingBox({
   onReadAgain,
   onReplace,
   onManualEntry,
+  onLap,
   countdown,
 }: {
   shown: Shown;
@@ -94,6 +129,8 @@ export function ReadingBox({
   onReplace: (scores: number[]) => void;
   /** Open the card on Manual entry. */
   onManualEntry?: () => void;
+  /** Change the lap of a card whose lap didn't come from its QR code (#408). */
+  onLap?: (lap: number) => void;
   /** A clear card saving by itself (#314): seconds left of `total`; Esc or Stop ends it. */
   countdown?: { left: number; total: number; onStop: () => void };
 }) {
@@ -114,6 +151,7 @@ export function ReadingBox({
         onReplace={onReplace}
         onReadAgain={onReadAgain}
         {...(onManualEntry && { onManualEntry })}
+        lapChoice={<LapChoice shown={shown} desk={desk} onLap={onLap} />}
       />
     );
   }
@@ -123,7 +161,7 @@ export function ReadingBox({
   // Every unread row is empty: the desk may score them as missed (#291).
   const missed = onScoreMissed ? missedSections(shown.verdict) : [];
   const isMissed = (section: number) => missed.includes(section);
-  // Read as probable (#315): the likely score, in blue, for a person to check against the card.
+  // Read as probable (#315): the likely score, in amber, for a person to check against the card.
   const probable = shown.verdict.kind === 'review' ? shown.verdict.probable : [];
   const isProbable = (section: number) => probable.includes(section);
   // Of those, read from a half-moon punched over the card's edge (#317).
@@ -144,6 +182,13 @@ export function ReadingBox({
         {shown.id.from === 'typed' ? t('scan.typed') : ''}
       </Text>
       {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
+      {/* The label's lap didn't read (#408): the lap is a guess, said so, for the desk to check. */}
+      {shown.id.from === 'printed' && shown.id.lapFrom === 'next' && (
+        <Text mt="xs" fw={700} c={MISSED_TEXT}>
+          {t('scan.lapNotRead', { lap: shown.id.lap })}
+        </Text>
+      )}
+      {shown.verdict.kind !== 'save' && <LapChoice shown={shown} desk={desk} onLap={onLap} />}
       {shown.shadow && (
         <Text mt="xs" fw={700} c={MISSED_TEXT}>
           {t('scan.shadow')}
@@ -230,15 +275,16 @@ export function ReadingBox({
                   borderColor: isMissed(r.section)
                     ? MISSED_RING
                     : isProbable(r.section)
-                      ? PROBABLE_COLOUR.ring
+                      ? PROBABLE.ring
                       : r.flag
                         ? 'var(--ts-error-ring)'
                         : 'var(--mantine-color-default-border)',
                   borderStyle: isProbable(r.section) ? 'dashed' : 'solid',
+                  background: isProbable(r.section) ? PROBABLE.bg : undefined,
                   color: isMissed(r.section)
                     ? MISSED_TEXT
                     : isProbable(r.section)
-                      ? PROBABLE_TEXT
+                      ? PROBABLE.text
                       : r.flag
                         ? 'var(--ts-error-fg)'
                         : undefined,
@@ -307,12 +353,23 @@ export function ReadingBox({
         )}
       </Group>
       {probable.length > 0 && (
-        <Text mt="sm" fw={700} c={PROBABLE_TEXT}>
-          {t('scan.probableLine', { count: probable.length, sections: sectionList(probable) })}
-        </Text>
+        <Group
+          mt="sm"
+          gap="xs"
+          wrap="nowrap"
+          px="sm"
+          py={6}
+          bg={PROBABLE.bg}
+          style={{ borderRadius: 6, borderLeft: `4px solid ${PROBABLE.ring}` }}
+        >
+          <WarningIcon size={22} />
+          <Text fw={700} c={PROBABLE.text}>
+            {t('scan.probableLine', { count: probable.length, sections: sectionList(probable) })}
+          </Text>
+        </Group>
       )}
       {fromEdge.length > 0 && (
-        <Text c={PROBABLE_TEXT}>
+        <Text c={PROBABLE.text}>
           {t('scan.edgeNotchLine', { count: fromEdge.length, sections: sectionList(fromEdge) })}
         </Text>
       )}

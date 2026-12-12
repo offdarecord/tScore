@@ -1,4 +1,4 @@
-<!-- translated-from: f356eb4b -->
+<!-- translated-from: 7e4ba839 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -63,9 +63,10 @@ der Kamera selbst zu drücken. Siehe
    Foto nach Zu prüfen zu schicken, oder **Esc**, um sie erneut zu lesen (zum Beispiel nachdem Sie
    sie gerade gelegt haben).
    **Eine Karte mit einem außermittig gelochten Loch** (über den Rand seines Kreises oder halb
-   eingerissen) kann die wahrscheinliche Wertung dieser Sektion **in Blau, mit gestricheltem
+   eingerissen) kann die wahrscheinliche Wertung dieser Sektion **in Bernstein, mit gestricheltem
    Rahmen** zeigen und sagen **Prüfen Sie Sektion 2 an der Karte: die Wertung ist wahrscheinlich,
-   nicht eindeutig**. Die gezeichnete Karte zeigt dieselbe Sektion in Blau. Sehen Sie sich die
+   nicht eindeutig**, neben einem Warndreieck. Die gezeichnete Karte zeigt dieselbe Sektion in
+   Bernstein, mit gestricheltem Wertungsfeld und Dreieck. Sehen Sie sich die
    Karte an: Stimmt die Wertung, drücken Sie **Eingabe**, um sie zu speichern; wenn nicht, drücken
    Sie **Esc**, um sie erneut zu lesen, oder speichern Sie sie und ändern Sie sie unter Manuelle
    Eingabe. tScore bietet eine wahrscheinliche Wertung nur an, wenn ein Feld deutlich hervortritt

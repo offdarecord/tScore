@@ -1,4 +1,4 @@
-<!-- translated-from: f356eb4b -->
+<!-- translated-from: 7e4ba839 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -58,9 +58,10 @@ demande d'appuyer sur le bouton de luminosité de la caméra elle-même. Voir
    déchiré) fait un bip grave. Appuyez sur **Entrée** pour l'envoyer dans À vérifier avec sa
    photo, ou sur **Échap** pour le relire (par exemple après l'avoir redressé).
    **Un carton avec un trou décentré** (sur le bord de son cercle, ou à moitié déchiré) peut
-   montrer le score probable de cette zone **en bleu, dans un cadre en pointillé**, et dire
-   **Vérifiez la zone 2 sur le carton : son score est probable, pas net**. Le carton dessiné
-   montre la même zone en bleu. Regardez le carton : si le score est juste, appuyez sur **Entrée**
+   montrer le score probable de cette zone **en ambre, dans un cadre en pointillé**, et dire
+   **Vérifiez la zone 2 sur le carton : son score est probable, pas net**, à côté d'un triangle
+   d'avertissement. Le carton dessiné montre la même zone en ambre, avec une case de score en
+   pointillé et un triangle. Regardez le carton : si le score est juste, appuyez sur **Entrée**
    pour l'enregistrer ; sinon, appuyez sur **Échap** pour le relire, ou enregistrez-le et
    modifiez-le dans la Saisie manuelle. tScore ne propose un score probable que quand une case
    ressort nettement et que le reste de la ligne est vide ; deux marques, ou un trou entre deux

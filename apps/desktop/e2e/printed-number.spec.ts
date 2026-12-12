@@ -110,7 +110,7 @@ test('the lap of a card whose QR code did not read can be changed, and a lap alr
   await window.keyboard.press('l');
   await window.keyboard.press('l');
   await expect(
-    window.getByRole('region', { name: 'Rider 26 lap 1 is already saved.' }),
+    window.getByRole('region', { name: 'Already saved: rider 26, lap 1' }),
   ).toBeVisible();
   // Enter never saves over it; choosing lap 2 again does.
   await window.keyboard.press('Enter');

@@ -1898,6 +1898,14 @@
     "markedFinal": " Marked final {{when}}.",
     "testCard": "Save the test card"
   },
+  "contextMenu": {
+    "addToDictionary": "Add to dictionary",
+    "noSuggestions": "No spelling suggestions",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select all"
+  },
   "errors": {
     "STORE_ENTRY_FILE_TYPE": "Choose an Excel workbook (.xlsx or .xls) or a CSV file.",
     "STORE_ENTRY_FILE_MISSING": "That file couldn't be found.",

@@ -1898,6 +1898,14 @@
     "markedFinal": " Als endgültig markiert am {{when}}.",
     "testCard": "Testkarte speichern"
   },
+  "contextMenu": {
+    "addToDictionary": "Zum Wörterbuch hinzufügen",
+    "noSuggestions": "Keine Rechtschreibvorschläge",
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "selectAll": "Alles auswählen"
+  },
   "errors": {
     "STORE_ENTRY_FILE_TYPE": "Wählen Sie eine Excel-Arbeitsmappe (.xlsx oder .xls) oder eine CSV-Datei.",
     "STORE_ENTRY_FILE_MISSING": "Diese Datei wurde nicht gefunden.",

@@ -60,6 +60,7 @@ import {
 } from '../camera/savedCamera';
 import './cameraFlash.css';
 import { LightAdjustControls, useLightAdjust } from './LightAdjust';
+import { DeskPace, LightLog, lightSettings, meanLevel } from './lightLog';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { riderName as nameOf } from '../riders/Riders';
@@ -540,14 +541,23 @@ export function ScanDesk({
     failed: () => say(said('scan.noCamera')),
   });
   // The camera kept right for the light between cards (#326); a ref for the frame loop.
-  const light = useLightAdjust(
-    source?.kind === 'camera' ? cam : null,
+  const cameraName =
     source?.kind === 'camera'
       ? (cameras.find((c) => c.deviceId === source.deviceId)?.label ?? '')
-      : '',
-  );
+      : '';
+  const light = useLightAdjust(source?.kind === 'camera' ? cam : null, cameraName);
   const lightRef = useRef(light);
   lightRef.current = light;
+  // The camera's exposure settings and how bright its picture is, logged now and then, so
+  // flicker or exposure hunting shows in the problem report; started again for another camera.
+  const lightLog = useRef(new LightLog());
+  // How fast the desk goes (#413): each frame's time and each card's save, logged with the light.
+  const pace = useRef(new DeskPace());
+  const camNow = useRef({ cam, name: cameraName });
+  camNow.current = { cam, name: cameraName };
+  useEffect(() => {
+    lightLog.current = new LightLog();
+  }, [cam.key]);
 
   /**
    * The current frame, scaled to READ_WIDTH, and (from a camera with more pixels) a way to cut
@@ -585,6 +595,7 @@ export function ScanDesk({
       let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
       try {
         const image = s.image ? new Uint8Array(await s.image.arrayBuffer()) : new Uint8Array();
+        const saveStart = performance.now();
         r = await window.tscore.saveScan({
           number: s.id.number,
           day: s.id.day,
@@ -598,6 +609,7 @@ export function ScanDesk({
           ...(s.shadow && { shadow: true }),
           rider: riderFound(s.id),
         });
+        if (r.ok) pace.current.saved(performance.now() - saveStart);
       } finally {
         saving.current = false;
       }
@@ -927,6 +939,7 @@ export function ScanDesk({
     const timer = setInterval(() => {
       if (busy.current) return;
       busy.current = true;
+      const started = performance.now();
       try {
         const got = grab();
         const current = deskRef.current;
@@ -949,7 +962,29 @@ export function ScanDesk({
         // A frame damaged on its way from the camera (a jiggled cable, a USB problem) is skipped,
         // not read or taken for movement; counted for the log, and said when it keeps happening
         // (#393).
-        const step = got ? frameWatch.current.push(frameThumb(got.frame)) : null;
+        const thumb = got ? frameThumb(got.frame) : null;
+        const step = thumb ? frameWatch.current.push(thumb) : null;
+        if (thumb && step && !step.damaged && source.kind === 'camera') {
+          const track = camNow.current.cam.track();
+          const reading = track
+            ? lightLog.current.push(
+                meanLevel(thumb.grey),
+                step.moving,
+                Date.now(),
+                lightSettings((track.getSettings?.() ?? {}) as Record<string, unknown>),
+              )
+            : null;
+          if (reading) {
+            void window.tscore
+              ?.deskLight?.({
+                camera: camNow.current.name,
+                adjusting: lightRef.current.on,
+                ...reading,
+                pace: pace.current.take(),
+              })
+              .catch(() => undefined);
+          }
+        }
         if (step) {
           const d = damagedFrames.current.push(step.damaged);
           setBreakingUp(d.warn);
@@ -1067,6 +1102,7 @@ export function ScanDesk({
         if (got) take({ ...r.reading, card: steady }, got);
       } finally {
         busy.current = false;
+        pace.current.frame(performance.now() - started);
       }
     }, EVERY_MS);
     return () => clearInterval(timer);
@@ -1455,10 +1491,6 @@ export function ScanDesk({
     if (!r.ok) setError(r.error);
   }
 
-  const cameraName =
-    source?.kind === 'camera'
-      ? (cameras.find((c) => c.deviceId === source.deviceId)?.label ?? '')
-      : '';
   /** What the camera needs, said at the top of the desk; null: nothing (#305). */
   const attention: CameraAttention | null =
     source?.kind === 'practice'

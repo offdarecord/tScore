@@ -20,6 +20,9 @@ import {
   type LanguageChoice,
 } from '../shared/ipc';
 import { startBackups } from './backups';
+import { deskLightLine } from './desk-light';
+import { rendererErrorLine } from './diagnostics';
+import { startDiagnostics, watchWindow } from './watch';
 import { contextMenuTemplate } from './context-menu';
 import { closeEvents, currentStore, eventHandlers, eventsDir } from './events';
 import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen } from './live';
@@ -54,6 +57,9 @@ process.on('unhandledRejection', (reason) => log.error('unhandledRejection', rea
 
 const RENDERER_DEV_URL = process.env['ELECTRON_RENDERER_URL'];
 
+/** A call taking this long is logged with its time (saving a card, opening an event…). */
+const SLOW_CALL_MS = 1000;
+
 function isTrustedSender(event: IpcMainInvokeEvent): boolean {
   const url = event.senderFrame?.url ?? '';
   if (RENDERER_DEV_URL && !app.isPackaged) return url.startsWith(RENDERER_DEV_URL);
@@ -87,9 +93,30 @@ function handle<A extends unknown[], R>(
   fn: (event: IpcMainInvokeEvent, ...args: A) => R,
 ): void {
   ipcMain.handle(channel, (event, ...args) => {
-    if (!isTrustedSender(event)) throw new Error('Untrusted IPC sender');
-    const result = fn(event, ...(args as A));
-    void Promise.resolve(result).then(tellReviewCount, tellReviewCount);
+    if (!isTrustedSender(event)) {
+      log.warn('call refused: not from a tScore window', { channel });
+      throw new Error('Untrusted IPC sender');
+    }
+    // A call that throws, or takes long, is logged: the screen may not say so (#413).
+    const started = performance.now();
+    let result: R;
+    try {
+      result = fn(event, ...(args as A));
+    } catch (err) {
+      log.error('call failed', { channel }, err);
+      throw err;
+    }
+    void Promise.resolve(result).then(
+      () => {
+        const ms = Math.round(performance.now() - started);
+        if (ms >= SLOW_CALL_MS) log.info('call slow', { channel, ms });
+        tellReviewCount();
+      },
+      (err: unknown) => {
+        log.error('call failed', { channel }, err);
+        tellReviewCount();
+      },
+    );
     return result;
   });
 }
@@ -299,6 +326,25 @@ function registerIpc(): void {
       blurred: num(i['blurred']),
     });
   });
+  handle(IPC.cameraTrackEvent, (_e, info: unknown) => {
+    // The camera's picture ending or pausing (#413): the camera's name and a word from a list.
+    const i = (info ?? {}) as Record<string, unknown>;
+    const what = i['what'];
+    if (what !== 'ended' && what !== 'muted' && what !== 'unmuted') return;
+    const camera = typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '';
+    if (what === 'ended') log.warn('camera: picture ended (unplugged or taken)', { camera });
+    else log.info(`camera: picture ${what === 'muted' ? 'paused' : 'back'}`, { camera });
+  });
+  handle(IPC.rendererError, (_e, info: unknown) => {
+    // An error on a screen (#413): its kind, name, message without quoted text, and where.
+    const line = rendererErrorLine(info);
+    if (line) log.error('screen error', line);
+  });
+  handle(IPC.deskLight, (_e, info: unknown) => {
+    // The camera's exposure settings and how bright its picture was: checked, numbers and modes.
+    const line = deskLightLine(info);
+    if (line) log.info('scan desk: camera light', line);
+  });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
   );
@@ -493,6 +539,7 @@ function createWindow(): void {
   );
 
   desk = win;
+  watchWindow(win, 'desk');
   win.once('ready-to-show', () => showWindow(win));
   // The big screen goes when the desk does, so closing the desk still quits tScore.
   // Unsaved changes: the desk asks Save / Don't save / Keep editing, then closes (or not).
@@ -562,6 +609,7 @@ if (!app.requestSingleInstanceLock()) {
 
   void app.whenReady().then(() => {
     registerIpc();
+    startDiagnostics(eventsDir);
     startBackups(currentStore);
     createWindow();
     startUpdates((status) => desk?.webContents.send(IPC.updateStatusChanged, status));

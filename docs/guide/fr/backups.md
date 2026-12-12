@@ -1,4 +1,4 @@
-<!-- translated-from: 3b041b1e -->
+<!-- translated-from: 1a593c62 -->
 
 # Sauvegardes et restauration <a id="backups-and-restore"></a>
 
@@ -108,8 +108,10 @@ utilisateur Windows nommé Sam.
 - **Réglages de cet ordinateur** : langue, caméra, clé USB, types de carton appris et photos
   de réglage des cartons. Sous Windows, c'est `C:\Users\Sam\AppData\Roaming\tScore`, un
   dossier caché ; sur Mac, `Library/Application Support/tScore` dans votre dossier personnel.
-- **Journal** : ce que tScore a fait, pour comprendre un problème, dans `logs\main.log` dans le
-  dossier des réglages. Il ne contient que des numéros, jamais le nom des pilotes.
+- **Journal** : ce que tScore a fait et ce qui lui est arrivé (la caméra, la mise en veille, les
+  erreurs), pour comprendre un problème, dans `logs\main.log` dans le dossier des réglages. Les
+  jours précédents sont gardés à côté, de `main.1.log` à `main.3.log`. Il ne contient que des
+  numéros, jamais le nom des pilotes.
 
 Les mises à jour téléchargées vont dans un dossier à part (`AppData\Local\tscore-updater` sous
 Windows). tScore s'en occupe et vous n'avez jamais besoin de l'ouvrir, donc il n'est pas listé.

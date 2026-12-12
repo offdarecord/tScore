@@ -28,6 +28,9 @@ import {
   matState,
   missedSections,
   nextLap,
+  lapFor,
+  lapChoices,
+  stepLap,
   NO_ROW,
   notReadSays,
   readingKey,
@@ -1013,6 +1016,35 @@ describe('a rider suggested from the printed number (#299)', () => {
     });
     const problem = { kind: 'problem', said: said('scan.dns', { number: 1 }) } as const;
     expect(confirmed(problem)).toBe(problem);
+  });
+});
+
+describe('the lap of a card whose QR code didn’t read (#408)', () => {
+  it('is the lap printed on the label, when the rider rides it', () => {
+    expect(lapFor(rider, 1, [card(1), card(2)], 2)).toEqual({ lap: 2, lapFrom: 'printed' });
+    expect(lapFor(rider, 1, [], 3)).toEqual({ lap: 3, lapFrom: 'printed' });
+  });
+
+  it('is the next lap not in yet when the printed lap didn’t read or isn’t one they ride', () => {
+    expect(lapFor(rider, 1, [card(1)], null)).toEqual({ lap: 2, lapFrom: 'next' });
+    expect(lapFor(rider, 1, [card(1)], 4)).toEqual({ lap: 2, lapFrom: 'next' });
+    expect(lapFor(rider, 1, [card(1)], 0)).toEqual({ lap: 2, lapFrom: 'next' });
+  });
+
+  it('flags a printed lap that’s already in, instead of saving the card as another lap', () => {
+    const id = { number: 12, day: 1, from: 'printed', suggested: 12 } as const;
+    const lap = lapFor(rider, 1, [card(1), card(2)], 2);
+    expect(identityProblem({ ...id, ...lap }, [rider], [card(1), card(2)])).toEqual(
+      said('scan.alreadyIn', { number: 12, lap: 2 }),
+    );
+  });
+
+  it('offers the laps the rider rides that day, and L steps round them', () => {
+    expect(lapChoices(rider, 1)).toEqual([1, 2, 3]);
+    expect(lapChoices(rider, 2)).toEqual([]);
+    expect(lapChoices(undefined, 1)).toEqual([]);
+    expect([1, 2, 3].map((l) => stepLap(l, 3))).toEqual([2, 3, 1]);
+    expect(stepLap(1, 1)).toBe(1);
   });
 });
 

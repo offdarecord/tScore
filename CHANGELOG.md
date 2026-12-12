@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.6](https://github.com/offdarecord/tScore/compare/v0.9.5...v0.9.6) (2026-12-12)
+
+### Added
+
+* **ACT 10 sections card.** The Trials Club of Canberra's pen-marked card is built in. Choose it in Card types. It is set up from a white card, so coloured cards may need more checks by hand for now ([#400](https://github.com/offdarecord/tScore/issues/400))
+* Pen-marked cards: a ring drawn round a score, or a thin stroke across it, is now read as a mark instead of "No mark" ([#404](https://github.com/offdarecord/tScore/issues/404))
+* **Scanning outdoors in the wind.** When wind sways the camera, tScore reads cards from the steady moments between gusts instead of waiting for the card to settle. Camera setup now prefers a shorter exposure, which blurs less. The guide has a new section, "Cards read slowly in the wind" ([#402](https://github.com/offdarecord/tScore/issues/402))
+
+### Changed
+
+* Updated Electron, the part of tScore that runs its window, to 45.7.0. Some status colours are a little clearer, and Series notices and flagged sections in the Review queue now follow dark mode ([#399](https://github.com/offdarecord/tScore/issues/399))
+
+### Fixed
+
+* In Copies of this event, the Open folder buttons and the other buttons line up ([#401](https://github.com/offdarecord/tScore/issues/401))
+
 ## [0.9.5](https://github.com/offdarecord/tScore/compare/v0.9.4...v0.9.5) (2026-12-10)
 
 ### Added

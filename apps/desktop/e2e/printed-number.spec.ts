@@ -115,7 +115,7 @@ test('the lap of a card whose QR code did not read can be changed, and a lap alr
   // Enter never saves over it; choosing lap 2 again does.
   await window.keyboard.press('Enter');
   await expect(lastCard).toContainText(/Last card saved: 26 · .+ · Lap 1/);
-  await window.getByRole('radio', { name: '2' }).check({ force: true });
+  await lap.getByText('2', { exact: true }).click();
   await expect(status).toContainText('Is this card 26 · Avery Stone, lap 2?');
   await window.getByRole('button', { name: 'Save this reading (Enter)' }).click();
   await expect(lastCard).toContainText(/Last card saved: 26 · .+ · Lap 2/);

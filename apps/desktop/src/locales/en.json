@@ -888,7 +888,11 @@
     "discardCancel": "Keep the card",
     "discardClose": "Close",
     "discardConfirm": "Discard it",
-    "discarded": "Card removed. Scan rider {{number}}'s day {{day}} lap {{lap}} card again on the Scan desk."
+    "discarded": "Card removed. Scan rider {{number}}'s day {{day}} lap {{lap}} card again on the Scan desk.",
+    "undo_decided": "Undo: {{who}} saved {{time}} (Ctrl+Z)",
+    "undo_missed": "Undo: {{who}} missed sections scored 5 {{time}} (Ctrl+Z)",
+    "undo_discarded": "Undo: {{who}} discarded {{time}} (Ctrl+Z)",
+    "undone": "Rider {{number}} lap {{lap}} is back in the queue: choose again."
   },
   "course": {
     "cardIn": "Card in",
@@ -1944,6 +1948,7 @@
     "STORE_NO_CARD": "There's no card yet for rider {{number}}, day {{day}} lap {{lap}}.",
     "STORE_NOT_IN_REVIEW": "The card for rider {{number}}, day {{day}} lap {{lap}} isn't waiting in the Review queue, so it can't be discarded. Change it on Manual entry.",
     "STORE_NOT_AS_SCANNED": "The card for rider {{number}}, day {{day}} lap {{lap}} was changed after the scan desk saved it, so it can't be undone. Change it on Manual entry.",
+    "STORE_NOT_AS_REVIEWED": "The card for rider {{number}}, day {{day}} lap {{lap}} was changed after the Review queue saved it, so it can't be undone. Change it on Manual entry.",
     "STORE_BAD_TIME": "\"{{value}}\" isn't a time.",
     "STORE_NO_EVENT_2": "No event is open.",
     "STORE_CONFIRM_CODE": "Type the event's code, {{code}}, to delete it.",

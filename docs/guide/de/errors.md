@@ -354,6 +354,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Öffnen Sie die Karte unter **Manuelle Eingabe** und ändern Sie sie dort.
 
+### TS-CARD-017
+
+**Diese Karte wurde geändert, seit sie unter Zu prüfen gespeichert wurde.** **Rückgängig** unter **Zu prüfen** nimmt eine Karte nur so zurück, wie sie dort gelassen wurde. Diese Karte wurde seitdem geändert, unter **Manuelle Eingabe**, durch eine Korrektur oder durch erneutes Scannen; daher wurde sie nicht rückgängig gemacht.
+
+**Was tun:** Öffnen Sie die Karte unter **Manuelle Eingabe** und ändern Sie sie dort.
+
 ### TS-CARD-016
 
 **Automatisches Speichern ließ sich nicht ändern.** Automatisches Speichern am Scanplatz ist an oder aus, mit einer Wartezeit von 0 bis 10 ganzen Sekunden. Die gewünschte Einstellung lag außerhalb davon; daher blieb sie, wie sie war.

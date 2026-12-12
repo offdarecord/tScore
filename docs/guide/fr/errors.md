@@ -354,6 +354,12 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Ouvrez le carton dans la **Saisie manuelle** et modifiez-le là.
 
+### TS-CARD-017
+
+**Ce carton a changé depuis son enregistrement dans À vérifier.** **Annuler** dans **À vérifier** ne reprend un carton que tel que l'écran l'a laissé. Ce carton a été modifié depuis, dans la **Saisie manuelle**, par une correction ou en le scannant à nouveau : il n'a pas été annulé.
+
+**Que faire:** Ouvrez le carton dans la **Saisie manuelle** et modifiez-le là.
+
 ### TS-CARD-016
 
 **L'enregistrement automatique n'a pas pu être modifié.** L'enregistrement automatique au poste de scan est activé ou désactivé, avec un délai de 0 à 10 secondes entières. Le réglage demandé sortait de ces limites : il est resté tel quel.

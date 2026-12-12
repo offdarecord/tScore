@@ -356,6 +356,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Open the card on **Manual entry** and change it there.
 
+### TS-CARD-017
+
+**That card was changed since the Review queue saved it.** The Review queue's **Undo** only takes back a card as the queue left it. This card has been changed since, on **Manual entry**, by a correction or by scanning it again, so it wasn't undone.
+
+**What to do:** Open the card on **Manual entry** and change it there.
+
 ### TS-CARD-016
 
 **Automatic saving couldn't be changed.** Automatic saving at the scan desk is either on or off, with a delay of 0 to 10 whole seconds. The setting asked for was outside that, so it was left as it was.

@@ -914,7 +914,11 @@
     "discardCancel": "Mantener la tarjeta",
     "discardClose": "Cerrar",
     "discardConfirm": "Descartarla",
-    "discarded": "Tarjeta quitada. Escanea otra vez la tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}, en la Mesa de escaneo."
+    "discarded": "Tarjeta quitada. Escanea otra vez la tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}, en la Mesa de escaneo.",
+    "undo_decided": "Deshacer: {{who}} guardada {{time}} (Ctrl+Z)",
+    "undo_missed": "Deshacer: {{who}} zonas no hechas puntuadas con 5 {{time}} (Ctrl+Z)",
+    "undo_discarded": "Deshacer: {{who}} descartada {{time}} (Ctrl+Z)",
+    "undone": "La vuelta {{lap}} del piloto {{number}} vuelve a la cola: elige otra vez."
   },
   "course": {
     "cardIn": "Tarjeta entregada",
@@ -2007,6 +2011,7 @@
     "STORE_NO_CARD": "Aún no hay tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}.",
     "STORE_NOT_IN_REVIEW": "La tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}, no está esperando en la Cola de revisión, así que no se puede descartar. Cámbiala en Entrada manual.",
     "STORE_NOT_AS_SCANNED": "La tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}, se cambió después de que la mesa de escaneo la guardara, así que no se puede deshacer. Cámbiala en Entrada manual.",
+    "STORE_NOT_AS_REVIEWED": "La tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}, se cambió después de que la Cola de revisión la guardara, así que no se puede deshacer. Cámbiala en Entrada manual.",
     "STORE_BAD_TIME": "\"{{value}}\" no es una hora.",
     "STORE_NO_EVENT_2": "No hay ninguna prueba abierta.",
     "STORE_CONFIRM_CODE": "Escribe el código de la prueba, {{code}}, para borrarla.",

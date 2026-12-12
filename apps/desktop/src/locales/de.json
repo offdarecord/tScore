@@ -888,7 +888,11 @@
     "discardCancel": "Karte behalten",
     "discardClose": "Schließen",
     "discardConfirm": "Verwerfen",
-    "discarded": "Karte entfernt. Scannen Sie die Karte von Fahrer {{number}}, Tag {{day}} Runde {{lap}} am Scanplatz erneut."
+    "discarded": "Karte entfernt. Scannen Sie die Karte von Fahrer {{number}}, Tag {{day}} Runde {{lap}} am Scanplatz erneut.",
+    "undo_decided": "Rückgängig: {{who}} gespeichert {{time}} (Strg+Z)",
+    "undo_missed": "Rückgängig: {{who}} ausgelassene Sektionen mit 5 gewertet {{time}} (Strg+Z)",
+    "undo_discarded": "Rückgängig: {{who}} verworfen {{time}} (Strg+Z)",
+    "undone": "Fahrer {{number}} Runde {{lap}} ist wieder zu prüfen: neu wählen."
   },
   "course": {
     "cardIn": "Karte abgegeben",
@@ -1944,6 +1948,7 @@
     "STORE_NO_CARD": "Noch keine Karte für Fahrer {{number}}, Tag {{day}} Runde {{lap}}.",
     "STORE_NOT_IN_REVIEW": "Die Karte von Fahrer {{number}}, Tag {{day}} Runde {{lap}}, wartet nicht unter Zu prüfen und kann daher nicht verworfen werden. Ändern Sie sie unter Manuelle Eingabe.",
     "STORE_NOT_AS_SCANNED": "Die Karte von Fahrer {{number}}, Tag {{day}} Runde {{lap}}, wurde geändert, nachdem der Scanplatz sie gespeichert hat, und kann daher nicht rückgängig gemacht werden. Ändern Sie sie unter Manuelle Eingabe.",
+    "STORE_NOT_AS_REVIEWED": "Die Karte von Fahrer {{number}}, Tag {{day}} Runde {{lap}}, wurde geändert, nachdem sie unter Zu prüfen gespeichert wurde, und kann daher nicht rückgängig gemacht werden. Ändern Sie sie unter Manuelle Eingabe.",
     "STORE_BAD_TIME": "\"{{value}}\" ist keine Uhrzeit.",
     "STORE_NO_EVENT_2": "Keine Veranstaltung ist offen.",
     "STORE_CONFIRM_CODE": "Geben Sie den Code der Veranstaltung, {{code}}, ein, um sie zu löschen.",

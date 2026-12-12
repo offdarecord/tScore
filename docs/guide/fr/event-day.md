@@ -1,4 +1,4 @@
-<!-- translated-from: fc21860d -->
+<!-- translated-from: 7e4ba839 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -195,7 +195,9 @@ présente dans un tableau.
 
 tScore compare chaque case avec l'aspect du carton vierge : le chiffre imprimé n'est donc jamais
 pris pour une marque. Cela lui permet de lire des cartons marqués d'un stylo enfoncé à travers le
-chiffre, ou d'encre par-dessus, aussi bien que des cartons poinçonnés. Les cartons marqués au stylo
+chiffre, ou d'encre par-dessus, aussi bien que des cartons poinçonnés. Sur un type de carton
+marqué à l'encre, tScore lit aussi un cercle tracé autour d'un chiffre et un trait fin qui le
+barre. Un cercle peu net, ou qui entoure deux chiffres, va à une personne. Les cartons marqués au stylo
 ou à l'encre restent lus avec aide jusqu'à ce qu'ils aient été essayés sur de vrais cartons.
 
 ### Épreuves avec plusieurs types de carton <a id="events-with-more-than-one-card-type"></a>
@@ -299,6 +301,15 @@ est mis de côté (gardé dans l'historique du carton, et le journal d'audit ins
 carton quitte la liste, et sa photo est gardée. Rescannez-le ensuite au Poste de scan, qui le
 prend comme un nouveau carton. Seuls les cartons encore dans la liste peuvent être écartés ; un
 carton réglé se modifie dans la Saisie manuelle.
+
+**Annuler (Ctrl+Z)**, à côté du dernier message, reprend le dernier enregistrement, la dernière
+note « oubliée » ou le dernier carton écarté, et dit exactement ce qu'il annulera, par exemple
+**Annuler : pilote 19, tour 3 enregistré 14:32**. Le carton revient à vérifier tel qu'il a été
+lu, pour décider à nouveau ; appuyez encore pour le précédent (jusqu'à 10, des 10 dernières
+minutes). L'historique du carton et le journal d'audit gardent le choix et l'annulation.
+Annuler s'arrête à un carton modifié depuis sur un autre écran (Saisie manuelle, une correction
+ou un nouveau scan) : modifiez-le en Saisie manuelle. Ctrl+Z dans une case où vous écrivez
+annule la saisie, comme d'habitude.
 
 ## Saisie manuelle <a id="manual-entry"></a>
 

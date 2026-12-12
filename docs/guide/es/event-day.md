@@ -1,4 +1,4 @@
-<!-- translated-from: fc21860d -->
+<!-- translated-from: 7e4ba839 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -191,8 +191,10 @@ resume en una tabla.
 
 tScore compara cada casilla con cómo se ve la tarjeta en blanco, así que el número impreso nunca
 se toma por una marca. Eso le permite leer tarjetas marcadas con un bolígrafo clavado a través
-del número, o con tinta encima, además de las perforadas. Las tarjetas marcadas con bolígrafo o
-tinta siguen con ayuda hasta que se hayan probado con tarjetas reales.
+del número, o con tinta encima, además de las perforadas. En un tipo de tarjeta marcada con
+tinta, tScore también lee un círculo dibujado alrededor de un número y un trazo fino que lo
+cruza. Un círculo que no está claro, o que rodea dos números, pasa a una persona. Las tarjetas
+marcadas con bolígrafo o tinta siguen con ayuda hasta que se hayan probado con tarjetas reales.
 
 ### Pruebas con más de un tipo de tarjeta <a id="events-with-more-than-one-card-type"></a>
 
@@ -296,6 +298,15 @@ registro de auditoría anota el descarte), la tarjeta sale de la cola y su foto 
 Después escanéala otra vez en la Mesa de escaneo, que la toma como una tarjeta nueva. Solo se
 pueden descartar las tarjetas que siguen en la cola; una tarjeta cerrada se cambia en Entrada
 manual.
+
+**Deshacer (Ctrl+Z)**, junto al último mensaje, retira lo último que se guardó, se puntuó como
+no hecho o se descartó en la cola, y dice exactamente qué deshará, por ejemplo **Deshacer:
+piloto 19, vuelta 3 guardada 14:32**. La tarjeta vuelve a la cola tal como se leyó, para decidir
+otra vez; púlsalo de nuevo para la anterior (hasta 10, de los últimos 10 minutos). El historial
+de la tarjeta y el registro de auditoría conservan la elección y el deshacer. Deshacer se
+detiene en una tarjeta cambiada después en otra pantalla (Entrada manual, una corrección o un
+nuevo escaneo): cámbiala en Entrada manual. Ctrl+Z en una casilla en la que escribes deshace lo
+escrito, como siempre.
 
 ## Entrada manual <a id="manual-entry"></a>
 

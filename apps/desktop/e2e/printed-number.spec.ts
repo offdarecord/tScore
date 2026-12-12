@@ -20,7 +20,8 @@ test.afterEach(async () => {
 
 const nav = () => window.getByRole('navigation', { name: 'Event' });
 
-test('a label with only its printed number suggests the rider, and nothing is saved until Enter', async () => {
+/** A new event with two riders, open on the Scan desk with stats shown. */
+async function deskWithTwoRiders() {
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
@@ -46,11 +47,15 @@ test('a label with only its printed number suggests the rider, and nothing is sa
 
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByRole('switch', { name: 'Show stats' }).check();
+}
+
+test('a label with only its printed number suggests the rider, and nothing is saved until Enter', async () => {
+  await deskWithTwoRiders();
   await window.getByRole('button', { name: 'Practice card with only a printed number' }).click();
 
   // The rider is suggested from the printed number, and the reading waits.
   const status = window.getByRole('status').first();
-  await expect(status).toContainText('Is this card 26 · Avery Stone?', { timeout: 10_000 });
+  await expect(status).toContainText('Is this card 26 · Avery Stone, lap 1?', { timeout: 10_000 });
   await expect(window.getByRole('region', { name: 'Card read' })).toContainText('26');
   const lastCard = window.getByRole('log', { name: 'Last card' });
   await window.waitForTimeout(1_500);
@@ -78,4 +83,40 @@ test('a label with only its printed number suggests the rider, and nothing is sa
     timeout: 10_000,
   });
   await expect(window.getByText(/printed number 2 \(100%, 1 changed\)/)).toBeVisible();
+});
+
+test('the lap of a card whose QR code did not read can be changed, and a lap already in is shown as saved (#406)', async () => {
+  await deskWithTwoRiders();
+  const status = window.getByRole('status').first();
+  const lastCard = window.getByRole('log', { name: 'Last card' });
+  const practice = window.getByRole('button', { name: 'Practice card with only a printed number' });
+  await practice.click();
+  await expect(status).toContainText('Is this card 26 · Avery Stone, lap 1?', { timeout: 10_000 });
+  await window.keyboard.press('Enter');
+  await expect(lastCard).toContainText(/Last card saved: 26 · .+ · Lap 1/);
+  await window.getByRole('button', { name: 'Lift the card off' }).click();
+  await expect(status).toHaveText('Place the next card on the mat.', { timeout: 5_000 });
+
+  // Rider 26's next card: lap 2, from its label or as the next lap not in yet.
+  await practice.click();
+  await expect(status).toContainText('Is this card 26 · Avery Stone, lap 2?', { timeout: 10_000 });
+  const reading = window.getByRole('region', { name: 'Card read' });
+  const lap = window.getByRole('radiogroup', { name: 'Lap (L)' });
+  await expect(lap.getByRole('radio', { name: '2' })).toBeChecked();
+
+  // L steps the lap; round past the last lap back to lap 1, which is already in.
+  await window.keyboard.press('l');
+  await expect(reading).toContainText('lap 3');
+  await window.keyboard.press('l');
+  await window.keyboard.press('l');
+  await expect(
+    window.getByRole('region', { name: 'Rider 26 lap 1 is already saved.' }),
+  ).toBeVisible();
+  // Enter never saves over it; choosing lap 2 again does.
+  await window.keyboard.press('Enter');
+  await expect(lastCard).toContainText(/Last card saved: 26 · .+ · Lap 1/);
+  await window.getByRole('radio', { name: '2' }).check({ force: true });
+  await expect(status).toContainText('Is this card 26 · Avery Stone, lap 2?');
+  await window.getByRole('button', { name: 'Save this reading (Enter)' }).click();
+  await expect(lastCard).toContainText(/Last card saved: 26 · .+ · Lap 2/);
 });

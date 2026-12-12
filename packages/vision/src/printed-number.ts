@@ -66,6 +66,18 @@ const SAME_HEIGHT = 0.2;
 const MOST_GAP = 1;
 /** The number's digits are the tallest text: rows of digits shorter than this share are other text. */
 const TALLEST_SHARE = 0.8;
+/**
+ * The lap printed after the number ("LAP 2", "D1·LAP 2"), on the same line, in 6 to 8.5 pt
+ * (`LAP_PT`): its digits about 0.35–0.5 of the number's height. Looked for up to this many of
+ * the number's heights to its right, its glyphs' bottoms within this share of the number's
+ * height of the number's bottom; a gap wider than this share of its height starts a new word.
+ */
+const LAP_HEIGHT = { least: 0.25, most: 0.8 } as const;
+const LAP_REACH = 6;
+const LAP_LINE = 0.25;
+const WORD_GAP = 0.3;
+/** The lap's digits are read down to this height, in column widths (6 pt is about 0.15). */
+const LAP_LEAST_HEIGHT = 0.12;
 
 /** A picture of ink (0–1) cut to its ink's box and drawn into the template's box, centred. */
 function toCells(
@@ -201,6 +213,8 @@ interface Glyph {
   readonly x1: number;
   readonly y1: number;
   readonly digit: number | null;
+  /** Smaller than a rider number's digits can be: only ever read as the lap (#406). */
+  readonly small?: boolean;
 }
 
 /** What the look for a printed number found (#299). */
@@ -209,6 +223,11 @@ export interface PrintedNumber {
   readonly number: number | null;
   /** Numbers read clearly that aren't a rider's, or more than one that is (for the log). */
   readonly others: readonly number[];
+  /**
+   * The lap printed after the number ("LAP 2"), when `number` is read and the lap's digits read
+   * clearly as the label's last word; otherwise null (#406).
+   */
+  readonly lap: number | null;
 }
 
 /**
@@ -224,7 +243,7 @@ export function readPrintedNumber(
   riders: ReadonlySet<number>,
   fullResolution?: (box: FrameBox) => RgbaImage | null,
 ): PrintedNumber {
-  const none: PrintedNumber = { number: null, others: [] };
+  const none: PrintedNumber = { number: null, others: [], lap: null };
   if (templates.length < 10) return none;
   const toFrame = poseAt(pose);
   const span = poseSpan(pose);
@@ -331,9 +350,13 @@ export function readPrintedNumber(
     if (x0 === 0 || y0 === 0 || x1 === W - 1 || y1 === H - 1) continue;
     // Shapes near a digit's size that aren't one are kept, unread: one beside a number means
     // part of it may be lost (a digit broken by noise or a shadow), and it isn't read.
-    if (h < 0.6 * LEAST_HEIGHT * R || h > 1.5 * MOST_HEIGHT * R) continue;
-    if (h < LEAST_HEIGHT * R || h > MOST_HEIGHT * R || w > 0.9 * h || count < h) {
-      glyphs.push({ x0, y0, x1, y1, digit: null });
+    if (h < Math.min(0.6 * LEAST_HEIGHT, LAP_LEAST_HEIGHT) * R || h > 1.5 * MOST_HEIGHT * R) {
+      continue;
+    }
+    // A shape smaller than a number's digit may be the lap's (#406): read, but only as the lap.
+    const small = h < LEAST_HEIGHT * R;
+    if (h < LAP_LEAST_HEIGHT * R || h > MOST_HEIGHT * R || w > 0.9 * h || count < h) {
+      glyphs.push({ x0, y0, x1, y1, digit: null, ...(small && { small }) });
       continue;
     }
     // Its ink, from the paper about it to the darkest of it, and only its own.
@@ -372,7 +395,7 @@ export function readPrintedNumber(
       m &&
       ((m.match >= LEAST_MATCH && m.margin >= LEAST_MARGIN) ||
         (m.match >= LEAST_MATCH_ALONE && m.margin >= ALONE_MARGIN));
-    glyphs.push({ x0, y0, x1, y1, digit: clear ? m.digit : null });
+    glyphs.push({ x0, y0, x1, y1, digit: clear ? m.digit : null, ...(small && { small }) });
   }
   // Glyphs in rows: about the same height, side by side, close together.
   glyphs.sort((a, b) => a.x0 - b.x0);
@@ -437,14 +460,60 @@ export function readPrintedNumber(
   };
   const height = (group: Glyph[]) => group.reduce((a, g) => a + g.y1 - g.y0 + 1, 0) / group.length;
   const digits = groups.filter(
-    (group) => group.length <= 5 && group.every((g) => g.digit !== null) && whole(group),
+    (group) =>
+      group.length <= 5 && group.every((g) => g.digit !== null && !g.small) && whole(group),
   );
   const tallest = Math.max(0, ...digits.map(height));
-  const numbers = digits
+  const read = digits
     .filter((group) => height(group) >= TALLEST_SHARE * tallest)
-    .map((group) => Number(group.map((g) => g.digit).join('')));
+    .map((group) => ({ group, number: Number(group.map((g) => g.digit).join('')) }));
+  const numbers = read.map((r) => r.number);
   const riders_ = [...new Set(numbers.filter((n) => riders.has(n)))];
   const others = [...new Set(numbers.filter((n) => !riders.has(n)))];
-  if (riders_.length === 1) return { number: riders_[0] ?? null, others };
-  return { number: null, others: [...riders_, ...others] };
+  if (riders_.length !== 1) return { number: null, others: [...riders_, ...others], lap: null };
+  const number = riders_[0] ?? null;
+  const groupsOf = read.filter((r) => r.number === number).map((r) => r.group);
+  // The lap only when the rider's number stands once on the header, so it's beside that one.
+  const lap = groupsOf.length === 1 && groupsOf[0] ? lapAfter(groupsOf[0], glyphs) : null;
+  return { number, others, lap };
+}
+
+/**
+ * The lap printed after a rider's number (#406): the last word on the number's line, to its
+ * right ("LAP 2" → 2, "D1·LAP 12" → 12), if it is one or two digits read clearly and some word
+ * stands before it. Null otherwise: a lap not read is left to the desk.
+ */
+function lapAfter(number: readonly Glyph[], glyphs: readonly Glyph[]): number | null {
+  const first = number[0];
+  const last = number[number.length - 1];
+  if (!first || !last) return null;
+  const h = number.reduce((a, g) => a + g.y1 - g.y0 + 1, 0) / number.length;
+  const line = glyphs
+    .filter((g) => {
+      const gh = g.y1 - g.y0 + 1;
+      return (
+        !number.includes(g) &&
+        g.x0 > last.x1 &&
+        g.x0 <= last.x1 + LAP_REACH * h &&
+        gh >= LAP_HEIGHT.least * h &&
+        gh <= LAP_HEIGHT.most * h &&
+        Math.abs(g.y1 - last.y1) <= LAP_LINE * h
+      );
+    })
+    .sort((a, b) => a.x0 - b.x0);
+  // Words: glyphs split where the gap is wider than a letter's.
+  const words: Glyph[][] = [];
+  for (const g of line) {
+    const word = words[words.length - 1];
+    const prev = word?.[word.length - 1];
+    if (word && prev && g.x0 - prev.x1 <= WORD_GAP * (g.y1 - g.y0 + 1)) word.push(g);
+    else words.push([g]);
+  }
+  const lap = words[words.length - 1];
+  if (words.length < 2 || !lap || lap.length > 2) return null;
+  if (!lap.every((g) => g.digit !== null)) return null;
+  const lh = lap.map((g) => g.y1 - g.y0 + 1);
+  if (Math.max(...lh) - Math.min(...lh) > SAME_HEIGHT * Math.max(...lh)) return null;
+  const n = Number(lap.map((g) => g.digit).join(''));
+  return n >= 1 ? n : null;
 }

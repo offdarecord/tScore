@@ -1,5 +1,5 @@
 import { Button, Group, Modal, Paper, Stack, Text } from '@mantine/core';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CardDesk, CardRow } from '../../../shared/ipc';
 import { changedSections, clearScores, readingScores } from './savedAgain';
@@ -76,6 +76,7 @@ export function AlreadySaved({
   onReplace,
   onReadAgain,
   onManualEntry,
+  lapChoice,
 }: {
   shown: Shown;
   saved: CardRow;
@@ -85,6 +86,8 @@ export function AlreadySaved({
   onReplace: (scores: number[]) => void;
   onReadAgain: () => void;
   onManualEntry?: () => void;
+  /** The lap, for the desk to change when it didn't come from the QR code (#406). */
+  lapChoice?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
@@ -117,6 +120,7 @@ export function AlreadySaved({
       <Text fz="lg" mt={4}>
         {name}
       </Text>
+      {lapChoice}
       {changed.length === 0 ? (
         <Text fz="lg" fw={600} mt="sm">
           {t('scan.alreadyMatches')}

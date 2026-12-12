@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.9.7](https://github.com/offdarecord/tScore/compare/v0.9.6...v0.9.7) (2026-12-12)
+
+
+### Added
+
+* fill the diagnostic log's gaps: screen errors, the laptop, sleep and power, camera, pace and memory ([#413](https://github.com/offdarecord/tScore/issues/413)) ([fd6a12b](https://github.com/offdarecord/tScore/commit/fd6a12b353a110c8e8ce8c2351c21310dd30ce32))
+* read the lap from the label's printed text when its QR code doesn't read ([#408](https://github.com/offdarecord/tScore/issues/408)) ([abba902](https://github.com/offdarecord/tScore/commit/abba902b8d0cc0d8e42fcff9567c9524dc20cf6f))
+* right-click menu with spelling suggestions and cut, copy, paste ([#409](https://github.com/offdarecord/tScore/issues/409)) ([c14c8cf](https://github.com/offdarecord/tScore/commit/c14c8cfb08e9bf4424dc5c45a40e054e4d687a10))
+* undo in the Review queue, with Ctrl+Z ([#410](https://github.com/offdarecord/tScore/issues/410)) ([366d1c0](https://github.com/offdarecord/tScore/commit/366d1c01ef21d4c17f2659fa697c964ae37b9067))
+
+
+### Fixed
+
+* find Canberra cards, whose section column has no header cell ([#412](https://github.com/offdarecord/tScore/issues/412)) ([1f5e7ed](https://github.com/offdarecord/tScore/commit/1f5e7ed3c0f90d4ffa494b66b2d69194fb171824))
+* make probable readings stand out in amber with a warning triangle ([#407](https://github.com/offdarecord/tScore/issues/407)) ([b78fd7d](https://github.com/offdarecord/tScore/commit/b78fd7dbda71112eee74157ac1411f1a03bf3be0))
+* say just "Restart" on the About screen's update button ([#406](https://github.com/offdarecord/tScore/issues/406)) ([2826d99](https://github.com/offdarecord/tScore/commit/2826d990a9d2bf7d53e5d4604cf895ca1b618bb9))
+
 ## [0.9.6](https://github.com/offdarecord/tScore/compare/v0.9.5...v0.9.6) (2026-12-12)
 
 ### Added

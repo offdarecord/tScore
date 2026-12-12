@@ -274,6 +274,14 @@ set aside (kept in the card's history, and the audit log records the discard), t
 the queue, and its photo is kept. Then scan it again on the Scan desk, which takes it as a new
 card. Only cards still in the queue can be discarded; a settled card is changed on Manual entry.
 
+**Undo (Ctrl+Z)**, beside the last message, takes back the queue's last save, missed score or
+discard, and says exactly what it will undo, for example **Undo: rider 19, lap 3 saved 14:32**.
+The card comes back to the queue as it was read, to decide again; press it again for the one
+before (up to 10, from the last 10 minutes). The card's history and the audit log keep the
+choice and the undo. Undo stops at a card changed since on another screen (Manual entry, a
+correction, or scanned again): change that one on Manual entry. Ctrl+Z in a box you're typing
+in undoes the typing, as usual.
+
 ## Manual entry
 
 Type a card in by hand. It's quick with the keyboard alone:

@@ -99,6 +99,7 @@ export const IPC = {
   decideScores: 'scan:decide',
   discardCard: 'scan:discard',
   undoScan: 'scan:undo',
+  undoReview: 'scan:undo-review',
   setAutoSaving: 'scan:auto-saving',
   addPenalty: 'penalties:add',
   removePenalty: 'penalties:remove',
@@ -1063,6 +1064,14 @@ export interface DecideScores {
   }[];
 }
 
+/**
+ * Undo the Review queue's last action on a card: the sections it decided (saved, or scored as
+ * missed) go back to undecided, or a discarded card comes back as it was.
+ */
+export type UndoReview =
+  | (CardKey & { readonly action: 'decided'; readonly sections: readonly number[] })
+  | (CardKey & { readonly action: 'discarded' });
+
 /** What a missed section scores (MoMS 15.12.3): chosen by a person, never filled in (#291). */
 export const MISSED_SCORE = 5;
 
@@ -1279,6 +1288,8 @@ export interface TscoreApi {
   discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
   /** Undo a card the scan desk saved, still as it saved it (#292). */
   undoScan(card: CardKey): Promise<Outcome<CardDesk>>;
+  /** Undo the Review queue's last action on a card, if nothing has changed it since. The queue. */
+  undoReview(undo: UndoReview): Promise<Outcome<ReviewItem[]>>;
   /** Switch automatic saving on or off for the open event, or change its delay (#314); audited. */
   setAutoSaving(setting: AutoSavingSetting): Promise<Outcome<CardDesk>>;
   removePenalty(id: string): Promise<Outcome<CardDesk>>;

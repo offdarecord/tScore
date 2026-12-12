@@ -11,7 +11,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { acceptedCardTypes } from '@tscore/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { riderFoundWords } from './riderFound';
 import type {
@@ -25,9 +25,28 @@ import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
 import { MISSED_SCORE } from '../../../shared/ipc';
 import { WarningIcon } from './AlreadySaved';
+import { undoWords } from './LastCard';
+import {
+  dropNewestReview,
+  noteReviewAction,
+  reviewUndoOffer,
+  undoRequest,
+  type ReviewAction,
+} from './reviewUndo';
+import { useUndoKey } from './undoKey';
 import { straightenPhoto } from './reviewPhoto';
 import { sectionList } from './scanLogic';
 import './reviewPhoto.css';
+
+/** What a card did in the queue, for Undo: the sections it decided (none for a discard). */
+interface Done {
+  readonly action: ReviewAction;
+  readonly sections: readonly number[];
+}
+
+/** A card's Paper in the queue, found again to scroll to it after an undo. */
+const cardId = (c: { number: number; day: number; lap: number }) =>
+  `review-${c.number}-${c.day}-${c.lap}`;
 
 const REASONS: Record<
   string,
@@ -42,7 +61,8 @@ const REASONS: Record<
 /**
  * Review queue: scanned cards with sections the reader couldn't decide. Look at the photo (or
  * the card itself), pick each score, and save. Results stay provisional until the queue is empty.
- * Each card offers the scores its card type can hold (#150).
+ * Each card offers the scores its card type can hold (#150). Undo (Ctrl+Z) takes back the queue's
+ * last save, missed score or discard, then the one before, and the card is back to decide again.
  */
 export function ReviewQueue({
   event,
@@ -61,10 +81,71 @@ export function ReviewQueue({
   const [items, setItems] = useState<ReviewItem[] | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  // The queue's recent actions change outside React (reviewUndo): count them to show Undo afresh.
+  const [, setActions] = useState(0);
+  const undoing = useRef(false);
+  /** The card an undo just brought back, to scroll to. */
+  const back = useRef<string | null>(null);
 
   useEffect(() => {
     void window.tscore.reviewQueue().then((r) => (r.ok ? setItems(r.value) : setError(r.error)));
   }, [event]);
+
+  useEffect(() => {
+    if (!back.current) return;
+    document
+      .getElementById(back.current)
+      ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    back.current = null;
+  }, [items]);
+
+  /** A card saved, scored as missed or discarded: the queue as it is now, noted for Undo. */
+  function done(
+    item: { number: number; day: number; lap: number },
+    next: ReviewItem[],
+    words: string,
+    what: Done,
+  ) {
+    setItems(next);
+    setSaved(words);
+    noteReviewAction(event.folder, {
+      number: item.number,
+      day: item.day,
+      lap: item.lap,
+      ...what,
+    });
+    setActions((n) => n + 1);
+  }
+
+  /** What Undo offers now: the queue's newest action. */
+  const undo = reviewUndoOffer(event.folder);
+
+  /** Undo the queue's newest action: the card is back in the queue, to decide again. */
+  async function undoLast() {
+    const offer = reviewUndoOffer(event.folder);
+    if (!offer || undoing.current) return;
+    undoing.current = true;
+    let r: Awaited<ReturnType<typeof window.tscore.undoReview>>;
+    try {
+      r = await window.tscore.undoReview(undoRequest(offer));
+    } finally {
+      undoing.current = false;
+    }
+    // Undone, or changed elsewhere since and so can't be: either way, not offered again.
+    dropNewestReview(event.folder);
+    setActions((n) => n + 1);
+    if (!r.ok) {
+      setError(r.error);
+      return;
+    }
+    setError(null);
+    setItems(r.value);
+    setSaved(t('review.undone', { number: offer.number, lap: offer.lap }));
+    back.current = cardId(offer);
+  }
+
+  // Ctrl+Z undoes the queue's newest action, unless typing in a box (its own undo).
+  useUndoKey(() => void undoLast());
 
   if (!items) return error ? <ErrorAlert error={error} /> : null;
 
@@ -75,10 +156,17 @@ export function ReviewQueue({
         <Text c="dimmed">{t('review.intro')}</Text>
       </div>
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
-      {saved && (
-        <Text role="status" fw={700}>
-          {saved}
-        </Text>
+      {(saved || undo) && (
+        <Group gap="md">
+          <Text role="status" fw={700}>
+            {saved}
+          </Text>
+          {undo && (
+            <Button variant="default" onClick={() => void undoLast()} aria-keyshortcuts="Control+Z">
+              {undoWords(`review.undo_${undo.action}`, undo, event.setup.days.length <= 1)}
+            </Button>
+          )}
+        </Group>
       )}
       {items.length === 0 ? (
         <Text fz="lg">{t('review.nothing')}</Text>
@@ -89,10 +177,9 @@ export function ReviewQueue({
               key={`${item.number}-${item.day}-${item.lap}`}
               item={item}
               {...(onManualEntry && { onEnter: onManualEntry })}
-              onDiscarded={(next, words) => {
-                setItems(next);
-                setSaved(words);
-              }}
+              onDiscarded={(next, words) =>
+                done(item, next, words, { action: 'discarded', sections: [] })
+              }
               onError={setError}
             />
           ) : (
@@ -101,10 +188,7 @@ export function ReviewQueue({
               item={item}
               values={scoreValues ?? item.scoreValues}
               showType={acceptedCardTypes(event.setup.event).length > 1}
-              onSaved={(next, words) => {
-                setItems(next);
-                setSaved(words);
-              }}
+              onSaved={(next, words, what) => done(item, next, words, what)}
               onError={setError}
             />
           ),
@@ -299,7 +383,7 @@ function UnreadCard(props: {
     lap: item.lap,
   });
   return (
-    <Paper withBorder radius="md" p="lg" component="section" aria-label={label}>
+    <Paper withBorder radius="md" p="lg" component="section" aria-label={label} id={cardId(item)}>
       <Group align="flex-start" gap="lg" wrap="nowrap">
         <Photo item={item} />
         <Stack gap="sm" style={{ flex: 1 }}>
@@ -339,7 +423,7 @@ function ReviewCard(props: {
   values: readonly number[];
   /** Say which card type it was read as (the event accepts more than one). */
   showType: boolean;
-  onSaved: (items: ReviewItem[], words: string) => void;
+  onSaved: (items: ReviewItem[], words: string, what: Done) => void;
   onError: (e: AppError) => void;
 }) {
   const { t } = useTranslation();
@@ -356,7 +440,10 @@ function ReviewCard(props: {
       .decideScores({ number: item.number, day: item.day, lap: item.lap, scores })
       .then((r) =>
         r.ok
-          ? props.onSaved(r.value, t('review.saved', { number: item.number, lap: item.lap }))
+          ? props.onSaved(r.value, t('review.saved', { number: item.number, lap: item.lap }), {
+              action: scores.some((s) => s.missed) ? 'missed' : 'decided',
+              sections: scores.map((s) => s.section),
+            })
           : props.onError(r.error),
       );
   const label = t('review.label', {
@@ -368,7 +455,7 @@ function ReviewCard(props: {
   });
 
   return (
-    <Paper withBorder radius="md" p="lg" component="section" aria-label={label}>
+    <Paper withBorder radius="md" p="lg" component="section" aria-label={label} id={cardId(item)}>
       <Group align="flex-start" gap="lg" wrap="nowrap">
         <Photo item={item} />
         <Stack gap="sm" style={{ flex: 1 }}>
@@ -435,7 +522,13 @@ function ReviewCard(props: {
                 {t('review.scoreMissed', { count: missed.length, sections: sectionList(missed) })}
               </Button>
             )}
-            <DiscardButton item={item} onDiscarded={props.onSaved} onError={props.onError} />
+            <DiscardButton
+              item={item}
+              onDiscarded={(next, words) =>
+                props.onSaved(next, words, { action: 'discarded', sections: [] })
+              }
+              onError={props.onError}
+            />
           </Group>
         </Stack>
       </Group>

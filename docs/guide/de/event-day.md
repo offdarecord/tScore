@@ -1,4 +1,4 @@
-<!-- translated-from: fc21860d -->
+<!-- translated-from: 7e4ba839 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -201,7 +201,9 @@ das in einer Tabelle.
 
 tScore vergleicht jedes Feld damit, wie die Karte leer aussieht; die gedruckte Zahl wird also nie
 für eine Markierung gehalten. So kann es Karten lesen, die mit einem durch die Zahl gestochenen
-Stift oder mit Tinte darüber markiert sind, ebenso wie gelochte. Mit Stift oder Tinte markierte
+Stift oder mit Tinte darüber markiert sind, ebenso wie gelochte. Bei einem mit Tinte markierten
+Kartentyp liest tScore auch einen um eine Zahl gezogenen Kreis und einen dünnen Strich quer
+darüber. Ein unklarer Kreis, oder einer um zwei Zahlen, geht an eine Person. Mit Stift oder Tinte markierte
 Karten bleiben unterstützt gelesen, bis sie an echten Karten getestet sind.
 
 ### Veranstaltungen mit mehr als einem Kartentyp <a id="events-with-more-than-one-card-type"></a>
@@ -305,6 +307,16 @@ gelesen) ist oft am schnellsten neu gescannt: Wählen Sie **Verwerfen und neu sc
 Prüfprotokoll vermerkt das Verwerfen), die Karte verlässt die Liste, und ihr Foto bleibt erhalten.
 Scannen Sie sie dann am Scanplatz erneut, der sie als neue Karte nimmt. Nur Karten, die noch in der
 Liste sind, lassen sich verwerfen; eine erledigte Karte wird unter Manuelle Eingabe geändert.
+
+**Rückgängig (Strg+Z)**, neben der letzten Meldung, nimmt das letzte Speichern, die letzte
+Wertung als ausgelassen oder das letzte Verwerfen zurück und sagt genau, was es zurücknimmt, zum
+Beispiel **Rückgängig: Fahrer 19, Runde 3 gespeichert 14:32**. Die Karte kommt so, wie sie
+gelesen wurde, zurück zu Zu prüfen, um neu zu entscheiden; erneut drücken für die davor (bis zu
+10, aus den letzten 10 Minuten). Der Verlauf der Karte und das Prüfprotokoll behalten die Wahl
+und das Rückgängigmachen. Rückgängig hält bei einer Karte an, die seitdem auf einem anderen
+Bildschirm geändert wurde (Manuelle Eingabe, eine Korrektur oder erneutes Scannen): diese unter
+Manuelle Eingabe ändern. Strg+Z in einem Feld, in das Sie tippen, nimmt wie gewohnt das Getippte
+zurück.
 
 ## Manuelle Eingabe <a id="manual-entry"></a>
 

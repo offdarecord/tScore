@@ -359,6 +359,12 @@
       "fix": "Elige una espera de 0 a 10 segundos en **Guardado automático**, en la Mesa de escaneo.",
       "from": "907b0b18"
     },
+    "TS-CARD-017": {
+      "title": "Esa tarjeta cambió después de guardarse en la Cola de revisión",
+      "meaning": "**Deshacer** en la Cola de revisión solo retira una tarjeta tal como la dejó la cola. Esta tarjeta se ha cambiado desde entonces, en **Entrada manual**, con una corrección o al escanearla otra vez, así que no se deshizo.",
+      "fix": "Abre la tarjeta en **Entrada manual** y cámbiala allí.",
+      "from": "7c45bd6e"
+    },
     "TS-RES-001": {
       "title": "Los resultados son definitivos",
       "meaning": "Los resultados se han marcado como definitivos, así que no se puede guardar nada que los cambie.",

@@ -359,6 +359,12 @@
       "fix": "Choisissez un délai de 0 à 10 secondes sous **Enregistrement automatique**, au Poste de scan.",
       "from": "907b0b18"
     },
+    "TS-CARD-017": {
+      "title": "Ce carton a changé depuis son enregistrement dans À vérifier",
+      "meaning": "**Annuler** dans **À vérifier** ne reprend un carton que tel que l'écran l'a laissé. Ce carton a été modifié depuis, dans la **Saisie manuelle**, par une correction ou en le scannant à nouveau : il n'a pas été annulé.",
+      "fix": "Ouvrez le carton dans la **Saisie manuelle** et modifiez-le là.",
+      "from": "7c45bd6e"
+    },
     "TS-RES-001": {
       "title": "Les résultats sont définitifs",
       "meaning": "Les résultats ont été marqués définitifs : rien de ce qui les modifierait ne peut être enregistré.",

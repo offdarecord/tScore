@@ -62,6 +62,7 @@ import type {
   ScanStats,
   DeskCardType,
   CardKey,
+  UndoReview,
   DecideScores,
   ReviewItem,
   SaveScan,
@@ -1318,6 +1319,36 @@ export const eventHandlers = {
         number: c.number,
         day: c.day,
         lap: c.lap,
+      });
+      return reviewItems(store);
+    });
+  },
+
+  /** Undo the Review queue's last action on a card, if nothing has changed it since. */
+  undoReview(u: UndoReview): Outcome<ReviewItem[]> {
+    return attempt('undoing in the Review queue', () => {
+      const store = openStore();
+      if (
+        !isWhole(u?.number) ||
+        !isWhole(u.day) ||
+        !isWhole(u.lap) ||
+        (u.action !== 'discarded' &&
+          (u.action !== 'decided' ||
+            !Array.isArray(u.sections) ||
+            !u.sections.every((s) => isWhole(s))))
+      ) {
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to undo.', {
+          key: 'errors.APP_BAD_REQUEST_UNDO',
+        });
+      }
+      if (u.action === 'decided') store.undoDecision(u.number, u.day, u.lap, u.sections);
+      else store.undoDiscard(u.number, u.day, u.lap);
+      log.info('review undone', {
+        eventId: store.eventId,
+        number: u.number,
+        day: u.day,
+        lap: u.lap,
+        action: u.action,
       });
       return reviewItems(store);
     });

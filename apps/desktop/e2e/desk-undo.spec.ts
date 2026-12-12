@@ -135,3 +135,64 @@ test('Undo takes back the desk’s last card, then the one before (#292)', async
   await expect(lastCard).toContainText(/Last card sent to review: 7 · .+ · Lap 2/);
   await expect(undo).toHaveText(/^Undo: rider 7, lap 2 sent to review/);
 });
+
+test('the Review queue’s Undo takes back a save, a missed score and a discard', async () => {
+  await eventWithRider();
+  const status = window.getByRole('status').first();
+  const reviewLink = () => nav().getByRole('button', { name: /^Review queue/ });
+
+  // Lap 1 (an unclear row) and lap 2 (empty rows) sent to the Review queue.
+  await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
+  await expect(status).toContainText('Needs a look', { timeout: 10_000 });
+  await window.keyboard.press('Enter');
+  await liftOff();
+  await window.getByRole('button', { name: 'Practice card with empty rows' }).click();
+  await expect(status).toContainText('Sections 6 and 7 have no punch', { timeout: 10_000 });
+  await window.keyboard.press('Enter');
+  await expect(reviewLink()).toHaveAccessibleName('Review queue, 2 waiting');
+
+  await reviewLink().click();
+  const lap1 = window.getByRole('region', { name: /Rider 7 .*day 1 lap 1/ });
+  const lap2 = window.getByRole('region', { name: /Rider 7 .*day 1 lap 2/ });
+  const undo = window.getByRole('button', { name: /^Undo: / });
+  await expect(undo).toHaveCount(0);
+
+  // Lap 1 saved, lap 2 scored as missed: Undo offers the newest.
+  await lap1.getByText('1', { exact: true }).last().click();
+  await lap1.getByRole('button', { name: 'Save scores' }).click();
+  await expect(window.getByText('Saved rider 7 lap 1.')).toBeVisible();
+  await expect(undo).toHaveText(/^Undo: rider 7, lap 1 saved \d\d:\d\d \(Ctrl\+Z\)$/);
+  await lap2.getByRole('button', { name: 'Score sections 6 and 7 as missed: 5' }).click();
+  await expect(undo).toHaveText(/^Undo: rider 7, lap 2 missed sections scored 5/);
+  await expect(window.getByText('Nothing to review.')).toBeVisible();
+  await expect(reviewLink()).toHaveAccessibleName('Review queue');
+  await accessible('Review queue with Undo');
+
+  // Ctrl+Z: lap 2 is back, to decide again; Undo now offers lap 1.
+  await window.keyboard.press('Control+z');
+  await expect(window.getByText('Rider 7 lap 2 is back in the queue: choose again.')).toBeVisible();
+  await expect(lap2).toContainText('Section 6: No hole found');
+  await expect(undo).toHaveText(/^Undo: rider 7, lap 1 saved/);
+  await expect(reviewLink()).toHaveAccessibleName('Review queue, 1 waiting');
+
+  // The button: lap 1 is back too, and nothing is left to undo.
+  await undo.click();
+  await expect(lap1).toBeVisible();
+  await expect(reviewLink()).toHaveAccessibleName('Review queue, 2 waiting');
+  await expect(undo).toHaveCount(0);
+  await window.keyboard.press('Control+z');
+  await expect(window.getByRole('alert')).toHaveCount(0);
+
+  // A discard comes back as it was, photo and all.
+  await lap1.getByRole('button', { name: 'Discard and re-scan' }).click();
+  await window
+    .getByRole('dialog', { name: "Discard rider 7's card?" })
+    .getByRole('button', { name: 'Discard it' })
+    .click();
+  await expect(lap1).toHaveCount(0);
+  await expect(undo).toHaveText(/^Undo: rider 7, lap 1 discarded/);
+  await undo.click();
+  await expect(lap1.getByRole('img', { name: "Photo of rider 7's card" })).toBeVisible();
+  await expect(reviewLink()).toHaveAccessibleName('Review queue, 2 waiting');
+  await expect(undo).toHaveCount(0);
+});

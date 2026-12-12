@@ -1559,6 +1559,110 @@ export class EventStore {
   }
 
   /**
+   * Undo the Review queue's choice for a card: the sections it decided (saved, or scored as
+   * missed) go back to undecided, as they were read, and the card is back in the queue. Each gets
+   * a new version, so the history keeps the choice and the undo, and the audit log records
+   * `review.undo`. Throws unless each section is still as the Review queue decided it.
+   */
+  undoDecision(number: number, day: number, lap: number, sections: readonly number[]): void {
+    this.#assertOpen();
+    const cardId = this.#liveCardId(number, day, lap);
+    const rows = this.#beforeReview(cardId).filter((r) => sections.includes(r.section));
+    if (
+      sections.length === 0 ||
+      rows.length !== new Set(sections).size ||
+      !rows.every((r) => r.value !== null && r.before.value === null)
+    ) {
+      this.#notAsReviewed(number, day, lap);
+    }
+    this.#tx(() => {
+      for (const r of rows) {
+        this.#supersede(cardId, r.section, r.id, null, 'review', r.before.reason ?? undefined);
+      }
+      this.#audit('review.undo', `rider ${number} day ${day} lap ${lap}`, {
+        action: 'decided',
+        sections: rows.map((r) => ({ section: r.section, from: r.value })),
+      });
+    });
+  }
+
+  /**
+   * Undo a card discarded from the Review queue (#228): it's back in the queue as it was
+   * before, every section a new version (the discard stays in its history), and the audit log
+   * records `review.undo`. Throws unless the card is still discarded and not scanned or typed
+   * again since.
+   */
+  undoDiscard(number: number, day: number, lap: number): void {
+    this.#assertOpen();
+    const cardId = this.#cardId(number, day, lap);
+    const rows = this.#beforeReview(cardId);
+    if (
+      !this.isDiscardedCard(number, day, lap) ||
+      rows.length === 0 ||
+      !rows.every((r) => r.reason === DISCARDED_REASON)
+    ) {
+      this.#notAsReviewed(number, day, lap);
+    }
+    this.#tx(() => {
+      for (const r of rows) {
+        this.#supersede(
+          cardId,
+          r.section,
+          r.id,
+          r.before.value,
+          'review',
+          r.before.reason ?? undefined,
+        );
+      }
+      this.#audit('review.undo', `rider ${number} day ${day} lap ${lap}`, {
+        action: 'discarded',
+        scores: rows.map((r) => r.before.value),
+      });
+    });
+  }
+
+  /**
+   * A card's current versions that the Review queue made, each with the version it replaced.
+   * Any other current version (from the scan desk, Manual entry, a correction) isn't listed.
+   */
+  #beforeReview(cardId: string) {
+    return this.#db
+      .prepare(
+        `SELECT s.id, s.section, s.value, s.reason, b.value AS before_value,
+                b.reason AS before_reason
+           FROM score_version s JOIN score_version b ON b.superseded_by = s.id
+          WHERE s.card_id = ? AND s.superseded_by IS NULL AND s.source = 'review'
+          ORDER BY s.section`,
+      )
+      .all(cardId)
+      .map((row) => {
+        const r = row as {
+          id: string;
+          section: number;
+          value: number | null;
+          reason: string | null;
+          before_value: number | null;
+          before_reason: string | null;
+        };
+        return {
+          id: r.id,
+          section: r.section,
+          value: r.value,
+          reason: r.reason,
+          before: { value: r.before_value, reason: r.before_reason },
+        };
+      });
+  }
+
+  #notAsReviewed(number: number, day: number, lap: number): never {
+    throw new StoreError(
+      'STORE_NOT_AS_REVIEWED',
+      `The card for rider ${number}, day ${day} lap ${lap} was changed after the Review queue saved it, so it can't be undone. Change it on Manual entry.`,
+      { key: 'errors.STORE_NOT_AS_REVIEWED', values: { number, day, lap } },
+    );
+  }
+
+  /**
    * A card the scan desk couldn't read, scanned again and read this time (#207): the reading
    * replaces it, every section a new version (the old ones are kept), with the new photo and card
    * type. Throws unless the card is in as unread with no score entered yet.

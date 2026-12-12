@@ -176,6 +176,15 @@ export function blankReferenceFrom(
       fill(ring, ringLevels, ringClear);
     }
   }
+  if (profile.penMarks && profile.rows >= 4) {
+    for (const [n, into, clear] of [
+      [points.length, levels, null],
+      [fine.length, fineLevels, fineClear],
+      [ring.length, ringLevels, ringClear],
+    ] as const) {
+      sameDownColumns(into, clear, profile.rows, columns, n);
+    }
+  }
   return {
     profile: profile.id,
     points,
@@ -183,6 +192,42 @@ export function blankReferenceFrom(
     pen: { fine, fineLevels, fineClear, ring, ringLevels, ringClear },
   };
 }
+
+/**
+ * Every row of a pen-marked card prints the same numbers, but a blank card's picture can show some
+ * rows' print fainter than others (worn print, glare): a real card's bold number in such a row
+ * would read as ink (#398). So each point takes the print of the darker rows at that point down
+ * its column, and counts as clear paper only where it is in most rows.
+ */
+function sameDownColumns(
+  into: Float32Array,
+  clear: Uint8Array | null,
+  rows: number,
+  columns: number,
+  n: number,
+): void {
+  const darker = Math.floor(rows * DARKER_ROWS);
+  const clearIn = Math.ceil(rows * CLEAR_IN_ROWS);
+  for (let c = 0; c < columns; c++) {
+    for (let k = 0; k < n; k++) {
+      const at = (row: number) => (row * columns + c) * n + k;
+      const level = Array.from({ length: rows }, (_, row) => into[at(row)] ?? 1).sort(
+        (a, b) => a - b,
+      )[darker];
+      let clearRows = 0;
+      for (let row = 0; row < rows; row++) clearRows += clear?.[at(row)] ?? 0;
+      for (let row = 0; row < rows; row++) {
+        into[at(row)] = level ?? 1;
+        if (clear) clear[at(row)] = clearRows >= clearIn ? 1 : 0;
+      }
+    }
+  }
+}
+
+/** The share of a column's rows darker than the level each point takes ({@link sameDownColumns}). */
+const DARKER_ROWS = 0.25;
+/** The share of a column's rows a point must be clear paper in to count as clear. */
+const CLEAR_IN_ROWS = 0.75;
 
 /** Plain paper everywhere: reading against it measures darkness, as the reader always did. */
 export function paperReference(profile: ReaderProfile): BlankReference {
@@ -210,7 +255,14 @@ export function printedCell(dv: number, du: number, rings = true): number | null
  */
 export function drawnBlankReference(
   profile: ReaderProfile,
-  { rings = true }: { readonly rings?: boolean } = {},
+  {
+    rings = true,
+    faint = () => 1,
+  }: {
+    readonly rings?: boolean;
+    /** How strongly each row's print shows (1 = as printed), by section: a worn or glared blank. */
+    readonly faint?: (section: number) => number;
+  } = {},
 ): BlankReference {
   const span = PRINT.paper - PRINT.ink;
   const grey = (u: number, v: number): number => {
@@ -220,7 +272,7 @@ export function drawnBlankReference(
       const du = u - (row + 0.5) * profile.pitch;
       if (Math.abs(dv) > 0.3 || Math.abs(du) > 0.3) continue;
       const g = printedCell(dv, du, rings);
-      if (g !== null) return g;
+      if (g !== null) return PRINT.paper - (PRINT.paper - g) * faint(profile.rows - row);
     }
     if (Math.abs(v) <= 0.5) return PRINT.ink;
     const j = Math.round(u / profile.pitch);

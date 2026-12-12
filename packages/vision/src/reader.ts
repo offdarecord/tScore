@@ -89,6 +89,11 @@ export interface ReaderProfile {
    * mark as well as ink over it. Unset or false: a cell is its disc's average change only.
    */
   readonly penMarks?: boolean;
+  /**
+   * How much of the column sits above the top row line, in rows: 1, a header cell (the regional
+   * card); 0, a column whose colour starts at the first row (the Canberra card). Unset: 1.
+   */
+  readonly headerRows?: number;
 }
 
 /** A punched hole's radius, from the cell's measured area (#317). */
@@ -130,6 +135,7 @@ export function readerProfile(profile: CardProfile): ReaderProfile {
     inverseCorrections: profile.correction_rules === 'inverse-all-but-one',
     sides: sidesOf(profile),
     penMarks: profile.marking_style === 'ink',
+    headerRows: profile.grid.header_rows ?? 1,
   };
 }
 
@@ -968,7 +974,7 @@ function otherCountFits(
   for (const n of [profile.rows - 2, profile.rows - 1, profile.rows + 1, profile.rows + 2]) {
     if (n < 1) continue;
     const p = findPitch(grey, base, { ...profile, rows: n });
-    if (Math.abs(base.length / base.width / p - (n + 1)) > 0.45) continue;
+    if (Math.abs(base.length / base.width / p - (n + headerOf(profile))) > 0.45) continue;
     if (lineContrast(grey, base, n, p) > own) return true;
   }
   return false;
@@ -995,6 +1001,26 @@ const ROW_LINES = {
  * would read as nothing).
  */
 const READ_HEADER = [0.15, 1.2] as const;
+
+/**
+ * The header's height (in rows) for a column with no header cell, whose colour starts at the
+ * first row (the Canberra card, #398): its top end is the top row line, give or take a little
+ * of the line's own thickness.
+ */
+const NO_HEADER = [-0.2, 0.2] as const;
+
+/** How much of the profile's column sits above its top row line, in rows. */
+function headerOf(profile: ReaderProfile): number {
+  return profile.headerRows ?? 1;
+}
+
+/** The header heights (in rows) the printed row lines may leave when reading this profile. */
+function readHeader(profile: ReaderProfile): readonly [number, number] {
+  const h = headerOf(profile);
+  if (h >= 1) return READ_HEADER;
+  if (h <= 0) return NO_HEADER;
+  return [Math.max(NO_HEADER[0], h - 0.3), h + 0.3];
+}
 
 /**
  * How far a card's row height (in its column's widths) may be from its profile's, as a share:
@@ -1093,7 +1119,9 @@ function rowLines(
   for (const start of candidates) {
     if (start.u < -pitch || start.u > 0.6 * pitch) continue;
     // The column ends at the grid's bottom: paper below it, the column's black just above it.
-    if (Math.min(...across.map((v) => at(start.u - 0.3, v))) <= midLevel) continue;
+    // Below, one speck of dirt or ink on the paper mustn't hide it: at most one place is dark.
+    const below = [0.25, 0.3, 0.35].flatMap((d) => across.map((v) => at(start.u - d, v)));
+    if (below.filter((g) => g <= midLevel).length > 1) continue;
     if (Math.min(...[-0.45, ...across, 0.45].map((v) => at(start.u + 0.04, v))) > midLevel) {
       continue;
     }
@@ -1212,9 +1240,11 @@ function solve3(m: readonly (readonly number[])[], r: readonly number[]) {
 /**
  * Whether the column ends where it was measured: beyond each end, its edges turn to paper. A
  * column measured short (a piece of it, split by section numbers that reach its edges) goes on
- * being black there (#194).
+ * being black there (#194). A column with no header cell (`header` under 1, #398) has the
+ * header's printed word just above it and the rider's total often written just below it, so
+ * there most of the places looked at must be paper, close to its ends.
  */
-function endsWhereMeasured(grey: GreyImage, base: Omit<CardPose, 'pitch'>): boolean {
+function endsWhereMeasured(grey: GreyImage, base: Omit<CardPose, 'pitch'>, header = 1): boolean {
   const { bottom, up, right, width } = base;
   const span = base.length / width;
   const at = (u: number, v: number) =>
@@ -1229,7 +1259,10 @@ function endsWhereMeasured(grey: GreyImage, base: Omit<CardPose, 'pitch'>): bool
   const inColumn = median(places.map(edges));
   const beside = median(places.flatMap((u) => [at(u, -0.6), at(u, 0.6)]));
   const half = (inColumn + beside) / 2;
-  return edges(-0.25) > half && edges(span + 0.25) > half;
+  if (header >= 1) return edges(-0.25) > half && edges(span + 0.25) > half;
+  const paper = (from: number, sign: number) =>
+    [0, 1, 2, 3, 4].filter((k) => edges(from + sign * (0.08 + 0.04 * k)) > half).length >= 3;
+  return paper(0, -1) && paper(span, 1);
 }
 
 /**
@@ -1608,20 +1641,20 @@ function readPosed(
   light: PaperLight,
 ): ReadResult {
   const span = base.length / base.width;
-  if (!endsWhereMeasured(grey, base)) return { ok: false, reason: 'UNSURE' };
+  if (!endsWhereMeasured(grey, base, headerOf(profile))) return { ok: false, reason: 'UNSURE' };
   // Rows placed from the printed row lines must have about the profile's row height.
   const lined = (rows: number, guess: number) => {
-    const lines = rowLines(grey, base, rows, guess, READ_HEADER);
+    const lines = rowLines(grey, base, rows, guess, readHeader(profile));
     return lines && Math.abs(lines.pose.pitch / profile.pitch - 1) <= ROW_STRETCH ? lines : null;
   };
   // Only the profile's own row count: a card that doesn't fit it is refused, never read as
   // another count (#210). Counting a card's rows is for setting up a card type from a blank
   // card (findRows, #186).
   const pitch0 = findPitch(grey, base, profile);
-  // Self-check: the column spans the header row and every score row, so its length must be
-  // rows + 1 pitches. If not, the grid would be shifted: then the rows are placed from the
-  // printed row lines (#194), or refused rather than misread.
-  const spans = Math.abs(span / pitch0 - (profile.rows + 1)) <= 0.45;
+  // Self-check: the column spans the header row (if it has one) and every score row, so its
+  // length must be rows + 1 pitches (or rows, #398). If not, the grid would be shifted: then the
+  // rows are placed from the printed row lines (#194), or refused rather than misread.
+  const spans = Math.abs(span / pitch0 - (profile.rows + headerOf(profile))) <= 0.45;
   // A card with a row or two more or fewer can pass that check with a row height stretched
   // to fit (#186). Its printed row lines then fit its own count better: refuse rather than
   // misread every row.

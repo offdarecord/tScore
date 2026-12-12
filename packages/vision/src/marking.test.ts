@@ -197,7 +197,13 @@ describe('reading rings and thin strokes on a pen-marked card (#398)', () => {
   const reference = drawnBlankReference(act, { rings: false });
 
   /** Drawn Canberra-shaped cards, one score marked per row: rows read right, to a person, wrong. */
-  function penBench(card: Partial<SyntheticCard>, profile: ReaderProfile = act, cards = 8) {
+  function penBench(
+    card: Partial<SyntheticCard>,
+    profile: ReaderProfile = act,
+    cards = 8,
+    blank: BlankReference = reference,
+  ) {
+    let found = 0;
     let right = 0;
     let flagged = 0;
     let wrong = 0;
@@ -223,14 +229,17 @@ describe('reading rings and thin strokes on a pen-marked card (#398)', () => {
             height: 1300,
             marking: 'ink',
             printedRings: false,
+            // The Canberra column has no header cell: its grey starts at the first row.
+            header: 0,
             ...card,
           },
           profile,
         ),
         profile,
-        reference,
+        blank,
       );
       if (!result.ok) continue;
+      found++;
       result.card.rows.forEach((r, i) => {
         const at = act.values.indexOf(truth[i] ?? 0);
         quiet = Math.max(quiet, ...r.darkness.filter((_, j) => j !== at));
@@ -240,7 +249,7 @@ describe('reading rings and thin strokes on a pen-marked card (#398)', () => {
       });
     }
     const rows = Math.max(1, right + flagged + wrong);
-    return { right: right / rows, flagged: flagged / rows, wrong, quiet };
+    return { found: found / cards, right: right / rows, flagged: flagged / rows, wrong, quiet };
   }
 
   it('looks for them on pen-marked cards only', () => {
@@ -297,13 +306,40 @@ describe('reading rings and thin strokes on a pen-marked card (#398)', () => {
     expect(r.right).toBeGreaterThan(0.95);
   }, 120_000);
 
+  it('finds a column with no header cell, only with a card type that says so', () => {
+    expect(act.headerRows).toBe(0);
+    expect(REGIONAL_16.headerRows).toBe(1);
+    expect(penBench({}).found).toBe(1);
+    // Read as a column with a header cell, its rows would be a row out: never read.
+    const asHeader = penBench({}, { ...act, headerRows: 1 });
+    expect(asHeader.found).toBe(0);
+    expect(asHeader.wrong).toBe(0);
+  }, 120_000);
+
+  it('reads against a blank card whose top rows are printed faintly', () => {
+    // The Canberra blank's picture shows the top rows' numbers faint (#398); a real card's bold
+    // numbers there would read as ink, unless each row takes its column's print.
+    const faint = drawnBlankReference(act, {
+      rings: false,
+      faint: (section) => (section <= 4 ? 0.1 : 1),
+    });
+    const blank = penBench({ punches: [] }, act, 8, faint);
+    expect(blank.wrong).toBe(0);
+    expect(blank.right).toBe(0);
+    expect(blank.quiet).toBeLessThan(0.15);
+    const marked = penBench({}, act, 8, faint);
+    expect(marked.wrong).toBe(0);
+    expect(marked.right).toBeGreaterThan(0.95);
+  }, 120_000);
+
   it('looks for neither against plain paper, where the printed number would look like ink', () => {
     const frame = syntheticCard(
-      { punches: [], marking: 'ink', printedRings: false, width: 900, height: 1300 },
+      { punches: [], marking: 'ink', printedRings: false, header: 0, width: 900, height: 1300 },
       act,
     );
     const plain = readCard(frame, act, paperReference(act));
     const before = readCard(frame, { ...act, penMarks: false }, paperReference(act));
+    expect(plain.ok).toBe(true);
     expect(plain.ok && plain.card.rows.map((r) => r.darkness)).toEqual(
       before.ok && before.card.rows.map((r) => r.darkness),
     );

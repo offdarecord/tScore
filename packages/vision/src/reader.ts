@@ -32,7 +32,7 @@ import {
   type GreyImage,
   type RgbaImage,
 } from './image.js';
-import { blankReferenceFor, type BlankReference } from './blank-reference.js';
+import { blankReferenceFor, RING_SECTORS, type BlankReference } from './blank-reference.js';
 import {
   evenLight,
   matLevelAround,
@@ -84,6 +84,11 @@ export interface ReaderProfile {
    * punched over them are read. Unset: the edges aren't traced.
    */
   readonly sides?: CardSides | null;
+  /**
+   * Pen-marked cards (#398): a thin stroke across a number, or a ring drawn round it, counts as a
+   * mark as well as ink over it. Unset or false: a cell is its disc's average change only.
+   */
+  readonly penMarks?: boolean;
 }
 
 /** A punched hole's radius, from the cell's measured area (#317). */
@@ -124,6 +129,7 @@ export function readerProfile(profile: CardProfile): ReaderProfile {
     channel: profile.thresholds.colour_channel,
     inverseCorrections: profile.correction_rules === 'inverse-all-but-one',
     sides: sidesOf(profile),
+    penMarks: profile.marking_style === 'ink',
   };
 }
 
@@ -1714,6 +1720,7 @@ export function readCells(
   black: number,
 ): RowReading[] {
   const points = reference.points;
+  const pen = profile.penMarks && !reference.plain ? penMarkReader(profile, reference) : null;
   const cells: number[][] = [];
   for (let k = 0; k < profile.rows; k++) {
     const section = k + 1;
@@ -1721,7 +1728,8 @@ export function readCells(
     // Each cell's change from its blank self, normalised against this card's paper and black:
     // 0 = as the blank card, 1 = black right across the cell (a punched hole).
     const darkness = profile.cellOffsets.map((v, c) => {
-      const base = (k * profile.cellOffsets.length + c) * points.length;
+      const cell = k * profile.cellOffsets.length + c;
+      const base = cell * points.length;
       let change = 0;
       let room = 0;
       points.forEach((p, i) => {
@@ -1729,11 +1737,137 @@ export function readCells(
         change += blank - at(u + p.du, v + p.dv);
         room += blank - black;
       });
-      return Math.min(1, Math.max(0, change / Math.max(room, 1e-9)));
+      const average = Math.min(1, Math.max(0, change / Math.max(room, 1e-9)));
+      if (!pen) return average;
+      const marks = pen(cell, (du, dv) => at(u + du, v + dv), paper, black);
+      return Math.max(average, marks.stroke, marks.ring);
     });
     cells.push(darkness);
   }
   return decideCard(cells, profile);
+}
+
+/** How much a single point must darken, from its blank self towards black, to be ink (#398). */
+export const PEN_INK = 0.35;
+/** The share of a cell's clear paper that a stroke across its number covers, to read fully marked. */
+export const STROKE_FULL = 0.12;
+/** How far, in column widths, a cell's printed number is looked for round where it should be. */
+export const MAX_SHIFT = 0.09;
+const SHIFT_STEPS = 3;
+/** The share of the band's sectors with ink at which a ring starts to count, and fully counts. */
+export const RING_FROM = 0.5;
+export const RING_FULL = 0.9;
+
+type PointAt = (du: number, dv: number) => number;
+
+/**
+ * Reading a pen-marked cell (#398) beyond its average change, both from 0 (nothing) to 1:
+ *
+ * - `stroke`: how much of the cell's clear paper has turned to ink, on a fine grid so a thin
+ *   line isn't missed between points. Only points that are paper on the blank card, with paper
+ *   all round them, count, so a picture a little off the printed number never reads its edge as
+ *   ink.
+ * - `ring`: how far round the band outside the number ink goes. A ring drawn round a number goes
+ *   most of the way round; a stroke from the next cell, or a printed line, only touches one side,
+ *   and scores 0.
+ *
+ * Ink is measured against the paper right round the cell, not the card's paper as a whole, so a
+ * shadow or uneven light over part of the card is never read as ink.
+ */
+function penMarkReader(profile: ReaderProfile, reference: BlankReference) {
+  const pen = reference.pen;
+  if (!pen) return null;
+  const { fine, fineLevels, fineClear, ring, ringLevels, ringClear } = pen;
+  const disc = reference.points;
+  const cells = profile.rows * profile.cellOffsets.length;
+  const clearIn = (n: number, flags: Uint8Array) => {
+    const out: number[][] = [];
+    for (let cell = 0; cell < cells; cell++) {
+      const mine: number[] = [];
+      for (let k = 0; k < n; k++) if (flags[cell * n + k]) mine.push(k);
+      out.push(mine);
+    }
+    return out;
+  };
+  // For each cell, the fine points and band points that are clear paper on the blank card.
+  const clear = clearIn(fine.length, fineClear);
+  const paperRing = clearIn(ring.length, ringClear);
+  // The paper's brightness round a cell as this picture shows it: most of the band is clear.
+  const localPaper = (cell: number, at: PointAt, paper: number): number => {
+    const seen = (paperRing[cell] ?? []).map((k) => {
+      const p = ring[k];
+      return p ? at(p.du, p.dv) : paper;
+    });
+    if (seen.length < 8) return paper;
+    seen.sort((a, b) => a - b);
+    return seen[Math.floor(seen.length * 0.8)] ?? paper;
+  };
+  const inkAt = (level: number, seen: number, paper: number, black: number) => {
+    const blank = black + level * (paper - black);
+    return (blank - seen) / Math.max(blank - black, 1e-9);
+  };
+  // Where the printed number really is in this picture: a row's place can be a little off,
+  // most at the far end of a long card, and the number's edge must never read as a stroke.
+  const shifts: { du: number; dv: number }[] = [];
+  for (let i = -SHIFT_STEPS; i <= SHIFT_STEPS; i++) {
+    for (let j = -SHIFT_STEPS; j <= SHIFT_STEPS; j++) {
+      shifts.push({ du: (i * MAX_SHIFT) / SHIFT_STEPS, dv: (j * MAX_SHIFT) / SHIFT_STEPS });
+    }
+  }
+  const aligned = (cell: number, at: PointAt, paper: number, black: number): PointAt => {
+    const base = cell * disc.length;
+    let best = { du: 0, dv: 0 };
+    let bestMiss = Infinity;
+    for (const s of shifts) {
+      let miss = 0;
+      disc.forEach((p, i) => {
+        const blank = black + (reference.levels[base + i] ?? 1) * (paper - black);
+        miss += Math.abs(blank - at(p.du + s.du, p.dv + s.dv));
+      });
+      // Prefer no shift when it fits as well.
+      miss += Math.hypot(s.du, s.dv) * 1e-6;
+      if (miss < bestMiss) {
+        bestMiss = miss;
+        best = s;
+      }
+    }
+    return (du, dv) => at(du + best.du, dv + best.dv);
+  };
+  return (cell: number, seenAt: PointAt, cardPaper: number, black: number) => {
+    const roughPaper = Math.min(cardPaper, localPaper(cell, seenAt, cardPaper));
+    const at = aligned(cell, seenAt, roughPaper, black);
+    const paper = Math.min(cardPaper, localPaper(cell, at, cardPaper));
+    let stroke = 0;
+    const mine = clear[cell] ?? [];
+    if (mine.length >= 12) {
+      let inked = 0;
+      for (const k of mine) {
+        const p = fine[k];
+        if (
+          p &&
+          inkAt(fineLevels[cell * fine.length + k] ?? 1, at(p.du, p.dv), paper, black) >= PEN_INK
+        ) {
+          inked++;
+        }
+      }
+      stroke = Math.min(1, inked / mine.length / STROKE_FULL);
+    }
+    // Sectors with clear paper to look at, and those with ink there.
+    const seen = new Set<number>();
+    const sectors = new Set<number>();
+    for (const k of paperRing[cell] ?? []) {
+      const p = ring[k];
+      if (!p) continue;
+      seen.add(p.sector);
+      if (sectors.has(p.sector)) continue;
+      if (inkAt(ringLevels[cell * ring.length + k] ?? 1, at(p.du, p.dv), paper, black) >= PEN_INK) {
+        sectors.add(p.sector);
+      }
+    }
+    const share = seen.size >= RING_SECTORS * 0.75 ? sectors.size / seen.size : 0;
+    const round = Math.min(1, Math.max(0, (share - RING_FROM) / (RING_FULL - RING_FROM)));
+    return { stroke, ring: round };
+  };
 }
 
 /**

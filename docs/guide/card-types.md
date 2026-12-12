@@ -163,6 +163,8 @@ goes to an earlier one at any time.
    number**, where the punch lands, not in the gap between two numbers: the step shows a drawn
    example of what good looks like, and the mistake to avoid.
 5. **Marking.** How observers mark a score: a punched hole, a hole made with a pen, or ink.
+   Choose ink when observers scribble over the number, strike through it or draw a ring round
+   it: tScore reads all three.
 6. **Corrections.** How observers correct a mistake: by marking every score but the right one,
    not at all, or by crossing out the wrong mark.
 7. **Marked cards.** Show tScore at least 3 marked cards, one at a time; 5 to 10 is better, with

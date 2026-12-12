@@ -34,19 +34,96 @@ export interface BlankReference {
    * index `(row * columns + column) * points.length + point`, row 0 = section 1.
    */
   readonly levels: Float32Array;
+  /**
+   * For pen-marked cards (#398): a finer grid over each cell's disc, where a thin stroke across
+   * the number is looked for, and the band round each cell, where a ring drawn round it lies, with
+   * the blank card's brightness at each point, indexed as `levels`. Unset: neither is read.
+   */
+  readonly pen?: {
+    readonly fine: readonly CellPoint[];
+    readonly fineLevels: Float32Array;
+    /** 1 where a fine point is clear paper on the blank card, with no print near it. */
+    readonly fineClear: Uint8Array;
+    readonly ring: readonly RingPoint[];
+    readonly ringLevels: Float32Array;
+    /** 1 where a band point is clear paper on the blank card, with no print near it. */
+    readonly ringClear: Uint8Array;
+  };
+  /** Plain paper, not a blank card: the printed digit isn't in it ({@link paperReference}). */
+  readonly plain?: boolean;
 }
 
-/** The points measured in a cell: a disc of the profile's cell radius, on a 7 × 7 grid. */
-export function cellPoints(radius: number): CellPoint[] {
-  const points: CellPoint[] = [];
-  for (let du = -radius; du <= radius + 1e-9; du += radius / 3) {
-    for (let dv = -radius; dv <= radius + 1e-9; dv += radius / 3) {
-      if (du * du + dv * dv > radius * radius + 1e-9) continue;
-      points.push({ du, dv });
+/** A point in the band round a cell: its place, as a {@link CellPoint}, and which sector it's in. */
+export interface RingPoint extends CellPoint {
+  /** Which of {@link RING_SECTORS} equal slices of the band, going round from the right. */
+  readonly sector: number;
+}
+
+/** How many slices the band round a cell is cut into: a ring shows in most, a stray stroke in few. */
+export const RING_SECTORS = 12;
+
+/**
+ * The band round a cell where a ring drawn round its number lies (#398), in column widths from
+ * the cell's centre: from just outside the measured disc to a little short of halfway to the
+ * nearest cell, across or up and down, so a ring is never measured in its neighbour's band all
+ * round.
+ */
+export function ringBand(profile: Pick<ReaderProfile, 'cellOffsets' | 'cellRadius' | 'pitch'>): {
+  inner: number;
+  outer: number;
+} {
+  const offsets = [...profile.cellOffsets].sort((a, b) => a - b);
+  let gap = profile.pitch;
+  for (let i = 1; i < offsets.length; i++) {
+    gap = Math.min(gap, (offsets[i] ?? 0) - (offsets[i - 1] ?? 0));
+  }
+  const inner = profile.cellRadius * 1.15;
+  return { inner, outer: Math.max(inner + 0.02, gap * 0.45) };
+}
+
+/** The points measured in the band round a cell: three circles, four points to each sector. */
+export function ringPoints(
+  profile: Pick<ReaderProfile, 'cellOffsets' | 'cellRadius' | 'pitch'>,
+): RingPoint[] {
+  const { inner, outer } = ringBand(profile);
+  const steps = RING_SECTORS * 4;
+  const points: RingPoint[] = [];
+  for (const r of [inner, (inner + outer) / 2, outer]) {
+    for (let k = 0; k < steps; k++) {
+      const a = ((k + 0.5) / steps) * 2 * Math.PI;
+      points.push({ du: r * Math.sin(a), dv: r * Math.cos(a), sector: Math.floor(k / 4) });
     }
   }
   return points;
 }
+
+/**
+ * The points measured in a cell: a disc of the profile's cell radius, on a 7 × 7 grid, or a finer
+ * one with more `steps` either side of the centre.
+ */
+export function cellPoints(radius: number, steps = 3): CellPoint[] {
+  const points: CellPoint[] = [];
+  for (let i = -steps; i <= steps; i++) {
+    for (let j = -steps; j <= steps; j++) {
+      if (i * i + j * j > steps * steps) continue;
+      points.push({ du: (i * radius) / steps, dv: (j * radius) / steps });
+    }
+  }
+  return points;
+}
+
+/** Steps either side of a cell's centre on the fine grid a thin stroke is looked for on (#398). */
+export const FINE_STEPS = 7;
+
+/**
+ * How far from any print, in column widths, a point must be to count as clear paper for pen
+ * marks (#398): a picture a little off, or more blurred than the blank card's, never shows the
+ * edge of a printed number or line as ink.
+ */
+export const CLEAR_OF_PRINT = 0.06;
+
+/** Blank brightness at or above which a point is paper. */
+const PAPER = 0.85;
 
 /** The centre of a cell, in column widths up from the grid's bottom and across from its column. */
 export function cellCentre(
@@ -67,23 +144,49 @@ export function blankReferenceFrom(
   blankAt: (u: number, v: number) => number,
 ): BlankReference {
   const points = cellPoints(profile.cellRadius);
+  const fine = cellPoints(profile.cellRadius, FINE_STEPS);
+  const ring = ringPoints(profile);
   const columns = profile.cellOffsets.length;
-  const levels = new Float32Array(profile.rows * columns * points.length);
+  const cells = profile.rows * columns;
+  const levels = new Float32Array(cells * points.length);
+  const fineLevels = new Float32Array(cells * fine.length);
+  const ringLevels = new Float32Array(cells * ring.length);
+  const fineClear = new Uint8Array(cells * fine.length);
+  const ringClear = new Uint8Array(cells * ring.length);
+  const around: CellPoint[] = [{ du: 0, dv: 0 }];
+  for (const r of [CLEAR_OF_PRINT / 2, CLEAR_OF_PRINT]) {
+    for (let k = 0; k < 8; k++) {
+      around.push({ du: r * Math.sin((k * Math.PI) / 4), dv: r * Math.cos((k * Math.PI) / 4) });
+    }
+  }
   for (let row = 0; row < profile.rows; row++) {
     for (let c = 0; c < columns; c++) {
       const { u, v } = cellCentre(profile, profile.pitch, row + 1, c);
-      points.forEach((p, k) => {
-        const level = blankAt(u + p.du, v + p.dv);
-        levels[(row * columns + c) * points.length + k] = Math.min(1, Math.max(0, level));
-      });
+      const cell = row * columns + c;
+      const fill = (at: readonly CellPoint[], into: Float32Array, clear?: Uint8Array) =>
+        at.forEach((p, k) => {
+          into[cell * at.length + k] = Math.min(1, Math.max(0, blankAt(u + p.du, v + p.dv)));
+          if (clear) {
+            const paper = around.every((q) => blankAt(u + p.du + q.du, v + p.dv + q.dv) >= PAPER);
+            clear[cell * at.length + k] = paper ? 1 : 0;
+          }
+        });
+      fill(points, levels);
+      fill(fine, fineLevels, fineClear);
+      fill(ring, ringLevels, ringClear);
     }
   }
-  return { profile: profile.id, points, levels };
+  return {
+    profile: profile.id,
+    points,
+    levels,
+    pen: { fine, fineLevels, fineClear, ring, ringLevels, ringClear },
+  };
 }
 
 /** Plain paper everywhere: reading against it measures darkness, as the reader always did. */
 export function paperReference(profile: ReaderProfile): BlankReference {
-  return blankReferenceFrom(profile, () => 1);
+  return { ...blankReferenceFrom(profile, () => 1), plain: true };
 }
 
 /** Grey levels of the regional card's printing, as drawn on test and practice cards. */
@@ -94,9 +197,9 @@ export const PRINT = { mat: 22, ink: 18, line: 90, ring: 105, glyph: 70, paper: 
  * brightness, or null where it's plain paper: a ring round the hole and the printed digit.
  * `dv`, `du` are column widths from the cell's centre.
  */
-export function printedCell(dv: number, du: number): number | null {
+export function printedCell(dv: number, du: number, rings = true): number | null {
   const r = Math.sqrt(dv * dv + du * du);
-  if (Math.abs(r - 0.27) < 0.025) return PRINT.ring;
+  if (rings && Math.abs(r - 0.27) < 0.025) return PRINT.ring;
   if (Math.abs(dv) < 0.035 && Math.abs(du) < 0.12) return PRINT.glyph;
   return null;
 }
@@ -105,7 +208,10 @@ export function printedCell(dv: number, du: number): number | null {
  * The regional card blank, drawn from its profile's geometry: each cell's ring and digit, the
  * row lines, and the section column. Smoothed over about a pixel, as a camera sees print.
  */
-export function drawnBlankReference(profile: ReaderProfile): BlankReference {
+export function drawnBlankReference(
+  profile: ReaderProfile,
+  { rings = true }: { readonly rings?: boolean } = {},
+): BlankReference {
   const span = PRINT.paper - PRINT.ink;
   const grey = (u: number, v: number): number => {
     for (let c = 0; c < profile.cellOffsets.length; c++) {
@@ -113,7 +219,7 @@ export function drawnBlankReference(profile: ReaderProfile): BlankReference {
       const row = Math.round(u / profile.pitch - 0.5);
       const du = u - (row + 0.5) * profile.pitch;
       if (Math.abs(dv) > 0.3 || Math.abs(du) > 0.3) continue;
-      const g = printedCell(dv, du);
+      const g = printedCell(dv, du, rings);
       if (g !== null) return g;
     }
     if (Math.abs(v) <= 0.5) return PRINT.ink;

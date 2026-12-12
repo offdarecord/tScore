@@ -24,6 +24,10 @@ test('every start writes its own line to the log, and About lists where tScore k
   const text = readFileSync(mainLog, 'utf8');
   expect(text).toContain(`[start] tScore ${pkg.version} starting (pid `);
   expect(text).toContain(`logging to ${mainLog}`);
+  // Which local time the log's times are in, and the laptop it runs on (#413).
+  expect(text).toMatch(/times UTC[+-]\d\d:\d\d/);
+  await expect.poll(() => readFileSync(mainLog, 'utf8')).toMatch(/\[info\] +laptop /);
+  await expect.poll(() => readFileSync(mainLog, 'utf8')).toMatch(/\[info\] +memory /);
   // electron-log's own first message arrived too, so no file of its own.
   expect(text).toMatch(/\[info\] +tScore starting/);
   expect(readdirSync(join(userData, 'logs'))).toEqual(['main.log']);

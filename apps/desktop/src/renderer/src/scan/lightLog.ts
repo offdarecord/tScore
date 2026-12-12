@@ -117,3 +117,51 @@ export function meanLevel(grey: ArrayLike<number>): number {
   for (let i = 0; i < grey.length; i++) sum += grey[i] ?? 0;
   return grey.length > 0 ? sum / grey.length : 0;
 }
+
+/** A pass of the reading loop slower than this held up the next frame. */
+export const SLOW_FRAME_MS = 250;
+
+/** How fast the desk is going since the last line: frames, cards saved, and their times. */
+export interface DeskPaceReading {
+  readonly frames: number;
+  /** The reading loop's time for one frame, in ms. */
+  readonly loopMs: { readonly mean: number; readonly max: number } | null;
+  readonly slowFrames: number;
+  readonly cards: number;
+  /** Saving a card, from the desk asking to its answer, in ms. */
+  readonly saveMs: { readonly mean: number; readonly max: number } | null;
+}
+
+/** The scan desk's pace (#413), counted between the light's lines and taken with each. */
+export class DeskPace {
+  #loop: number[] = [];
+  #save: number[] = [];
+
+  frame(ms: number): void {
+    this.#loop.push(ms);
+  }
+
+  saved(ms: number): void {
+    this.#save.push(ms);
+  }
+
+  take(): DeskPaceReading {
+    const stats = (xs: number[]) =>
+      xs.length
+        ? {
+            mean: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length),
+            max: Math.round(Math.max(...xs)),
+          }
+        : null;
+    const r: DeskPaceReading = {
+      frames: this.#loop.length,
+      loopMs: stats(this.#loop),
+      slowFrames: this.#loop.filter((ms) => ms > SLOW_FRAME_MS).length,
+      cards: this.#save.length,
+      saveMs: stats(this.#save),
+    };
+    this.#loop = [];
+    this.#save = [];
+    return r;
+  }
+}

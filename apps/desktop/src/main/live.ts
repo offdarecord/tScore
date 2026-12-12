@@ -13,6 +13,7 @@ import { app, BrowserWindow, screen, shell } from 'electron';
 import { t } from './i18n';
 import type { LiveWindowState } from '../shared/ipc';
 import { hiddenForTests, showWindow, testWindowOptions } from './test-windows';
+import { watchWindow } from './watch';
 
 let live: BrowserWindow | null = null;
 let onSecondScreen = false;
@@ -59,6 +60,7 @@ export function showLiveWindow(
       },
     }),
   );
+  watchWindow(live, 'big screen');
   live.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) void shell.openExternal(url);
     return { action: 'deny' };

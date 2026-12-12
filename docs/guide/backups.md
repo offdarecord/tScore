@@ -87,8 +87,9 @@ So tScore keeps live events out of synced folders:
 - **This laptop's settings**: the language, camera, USB stick, taught card types and card setup
   photos. On Windows this is `C:\Users\Sam\AppData\Roaming\tScore`, which is hidden; on a Mac,
   `Library/Application Support/tScore` in your home folder.
-- **Log**: what tScore did, for working out a problem, in `logs\main.log` in the settings
-  folder. It has numbers only, never riders' names.
+- **Log**: what tScore did, and what happened to it (the camera, sleep, errors), for working out
+  a problem, in `logs\main.log` in the settings folder. Older days are kept beside it as
+  `main.1.log` to `main.3.log`. It has numbers only, never riders' names.
 
 Downloaded updates go in a folder of their own (`AppData\Local\tscore-updater` on Windows).
 tScore manages it and you never need to open it, so it isn't listed.

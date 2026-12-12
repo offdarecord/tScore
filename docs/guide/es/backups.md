@@ -1,4 +1,4 @@
-<!-- translated-from: 3b041b1e -->
+<!-- translated-from: 1a593c62 -->
 
 # Copias de seguridad y restauración <a id="backups-and-restore"></a>
 
@@ -104,8 +104,10 @@ llamado Sam.
 - **Ajustes de este portátil**: idioma, cámara, memoria USB, tipos de tarjeta enseñados y fotos
   de ajuste de tarjetas. En Windows es `C:\Users\Sam\AppData\Roaming\tScore`, una carpeta
   oculta; en un Mac, `Library/Application Support/tScore` dentro de tu carpeta de inicio.
-- **Registro**: lo que hizo tScore, para entender un problema, en `logs\main.log` dentro de la
-  carpeta de ajustes. Solo tiene números, nunca nombres de pilotos.
+- **Registro**: lo que hizo tScore y lo que le pasó (la cámara, la suspensión, los errores), para
+  entender un problema, en `logs\main.log` dentro de la carpeta de ajustes. Los días anteriores
+  se guardan al lado como `main.1.log` a `main.3.log`. Solo tiene números, nunca nombres de
+  pilotos.
 
 Las actualizaciones descargadas van a una carpeta propia (`AppData\Local\tscore-updater` en
 Windows). tScore se ocupa de ella y nunca necesitas abrirla, así que no aparece.

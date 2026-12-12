@@ -331,6 +331,17 @@ export function useCamera(
         }
       }
       if (size) setDelivered(size);
+      // The camera unplugged, or its picture stopping and starting again (#413), for the log.
+      const live = trackRef.current;
+      if (live) {
+        const said = (what: 'ended' | 'muted' | 'unmuted') => () => {
+          if (stop && what !== 'ended') return;
+          void window.tscore?.cameraTrackEvent?.({ camera: name, what }).catch(() => undefined);
+        };
+        live.addEventListener('ended', said('ended'));
+        live.addEventListener('mute', said('muted'));
+        live.addEventListener('unmute', said('unmuted'));
+      }
       const shapeNow = size ? pictureShape(size, settled.size) : 'ok';
       // A smaller size can be a different shape from the whole frame: judge the picture by the
       // size kept, and not at all when the camera chose (#273).

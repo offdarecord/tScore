@@ -62,6 +62,8 @@ export const IPC = {
   deskDamagedFrames: 'scan:damaged-frames',
   deskSway: 'scan:sway',
   deskLight: 'scan:light',
+  rendererError: 'app:screen-error',
+  cameraTrackEvent: 'camera:track-event',
   cameraLightAdjusted: 'camera:light-adjusted',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
@@ -552,6 +554,26 @@ export interface DeskSwayInfo {
   readonly blurred: number;
 }
 
+/**
+ * The camera's picture ending (the camera unplugged, or taken by another app) or stopping and
+ * starting again (`muted` / `unmuted`: no frames for a while), for the log (#413).
+ */
+export interface CameraTrackEventInfo {
+  readonly camera: string;
+  readonly what: 'ended' | 'muted' | 'unmuted';
+}
+
+/** An error on a screen (#413), for the log. Main keeps its name, message and where it was. */
+export interface RendererErrorInfo {
+  /** `error`: thrown and not caught; `rejection`: a promise failed unhandled; `react`: a screen. */
+  readonly kind: 'error' | 'rejection' | 'react';
+  /** Which window: the desk or the big screen. */
+  readonly screen: string;
+  readonly name: string;
+  readonly message: string;
+  readonly stack: string;
+}
+
 /** The camera settings the scan desk logs with its light: exposure, brightness, white balance. */
 export const DESK_LIGHT_SETTINGS = [
   'exposureMode',
@@ -583,6 +605,14 @@ export interface DeskLightInfo {
   readonly flickers: number;
   readonly biggestStep: number;
   readonly seconds: number;
+  /** How fast the desk went over the same time: frames, cards saved and their times (ms). */
+  readonly pace?: {
+    readonly frames: number;
+    readonly loopMs: { readonly mean: number; readonly max: number } | null;
+    readonly slowFrames: number;
+    readonly cards: number;
+    readonly saveMs: { readonly mean: number; readonly max: number } | null;
+  };
 }
 
 /** The scan desk adjusting the camera for the light (#326), for the log. */
@@ -1227,6 +1257,10 @@ export interface TscoreApi {
   /** Log the camera swaying in the wind (#397). */
   deskSway(info: DeskSwayInfo): Promise<void>;
   deskLight(info: DeskLightInfo): Promise<void>;
+  /** An error on a screen, for the log: its kind, name, message and stack (checked in main). */
+  rendererError(info: RendererErrorInfo): Promise<void>;
+  /** The camera's picture ending (unplugged) or stopping and starting again, for the log. */
+  cameraTrackEvent(info: CameraTrackEventInfo): Promise<void>;
   /** Logs the scan desk adjusting the camera for the light (#326), or asking for its button. */
   cameraLightAdjusted(info: CameraLightInfo): Promise<void>;
   /**

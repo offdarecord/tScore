@@ -1,4 +1,4 @@
-<!-- translated-from: 3b041b1e -->
+<!-- translated-from: 1a593c62 -->
 
 # Sicherungen und Wiederherstellung <a id="backups-and-restore"></a>
 
@@ -108,8 +108,10 @@ Windows-Benutzer namens Sam.
   Fotos der Karteneinrichtung. Unter Windows ist das `C:\Users\Sam\AppData\Roaming\tScore`,
   ein versteckter Ordner; auf einem Mac `Library/Application Support/tScore` in Ihrem
   Benutzerordner.
-- **Protokoll**: was tScore getan hat, um ein Problem zu finden, in `logs\main.log` im
-  Einstellungsordner. Es enthält nur Nummern, nie Namen von Fahrern.
+- **Protokoll**: was tScore getan hat und was ihm passiert ist (die Kamera, der Ruhezustand,
+  Fehler), um ein Problem zu finden, in `logs\main.log` im Einstellungsordner. Ältere Tage
+  bleiben daneben als `main.1.log` bis `main.3.log`. Es enthält nur Nummern, nie Namen von
+  Fahrern.
 
 Heruntergeladene Updates liegen in einem eigenen Ordner (`AppData\Local\tscore-updater` unter
 Windows). tScore verwaltet ihn, und Sie müssen ihn nie öffnen, daher wird er nicht aufgeführt.

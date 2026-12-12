@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DeskPace,
   FLICKER_STEP,
   LIGHT_LOG_GAP_MS,
   LIGHT_LOG_MS,
@@ -75,5 +76,28 @@ describe("the camera's light, logged", () => {
   it("measures a picture's level as the mean of its cells", () => {
     expect(meanLevel(new Float32Array([100, 200]))).toBe(150);
     expect(meanLevel([])).toBe(0);
+  });
+});
+
+describe("the scan desk's pace, logged with the light (#413)", () => {
+  it('says the frames, slow frames, cards and save times since it was last taken', () => {
+    const pace = new DeskPace();
+    for (const ms of [20, 30, 400, 30]) pace.frame(ms);
+    pace.saved(80);
+    pace.saved(120);
+    expect(pace.take()).toEqual({
+      frames: 4,
+      loopMs: { mean: 120, max: 400 },
+      slowFrames: 1,
+      cards: 2,
+      saveMs: { mean: 100, max: 120 },
+    });
+    expect(pace.take()).toEqual({
+      frames: 0,
+      loopMs: null,
+      slowFrames: 0,
+      cards: 0,
+      saveMs: null,
+    });
   });
 });

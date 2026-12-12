@@ -16,6 +16,7 @@ import { appendFileSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { app } from 'electron';
 import log from 'electron-log/main';
+import { LOG_MAX_BYTES, rotateLog, utcOffset } from './diagnostics';
 
 const ATTEMPTS = 10;
 const WAIT_MS = 100;
@@ -98,11 +99,22 @@ export function startLogging(): LogStart {
   const usual = join(app.getPath('userData'), 'logs', file.fileName);
   const own = join(dirname(usual), `main-${process.pid}.log`);
   file.resolvePathFn = () => usual;
+  // A bigger file, and older ones kept, so a busy event day doesn't push out the days before it.
+  file.maxSize = LOG_MAX_BYTES;
+  file.archiveLogFn = (old) => {
+    const why = rotateLog(old.path);
+    // Couldn't set it aside (open in another program): keep the newest part, as electron-log does.
+    if (!why) return;
+    const crop = (old as { crop?: (bytes: number) => void }).crop;
+    if (crop) crop.call(old, Math.round(LOG_MAX_BYTES / 4));
+    else old.clear();
+  };
 
   // Who started this copy, and how, for runs that end without a trace otherwise.
   const startLine = (path: string) =>
     `tScore ${app.getVersion()} starting (pid ${process.pid}, parent ${process.ppid}, ` +
-    `${process.platform} ${process.arch}, args ${JSON.stringify(process.argv.slice(1))}), ` +
+    `${process.platform} ${process.arch}, times ${utcOffset(new Date())}, ` +
+    `args ${JSON.stringify(process.argv.slice(1))}), ` +
     `logging to ${path}`;
 
   let problem: string | null = null;

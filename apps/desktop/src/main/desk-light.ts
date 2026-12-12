@@ -23,6 +23,22 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
   const min = num(l?.['min']);
   const mean = num(l?.['mean']);
   const max = num(l?.['max']);
+  const p = i['pace'] as Record<string, unknown> | null | undefined;
+  const span = (x: unknown) => {
+    const o = x as Record<string, unknown> | null | undefined;
+    const mean = num(o?.['mean']);
+    const max = num(o?.['max']);
+    return mean !== null && max !== null ? { mean, max } : null;
+  };
+  const pace = p
+    ? {
+        frames: num(p['frames']) ?? 0,
+        loopMs: span(p['loopMs']),
+        slowFrames: num(p['slowFrames']) ?? 0,
+        cards: num(p['cards']) ?? 0,
+        saveMs: span(p['saveMs']),
+      }
+    : null;
   return {
     camera: typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '',
     why,
@@ -33,5 +49,6 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
     flickers: num(i['flickers']) ?? 0,
     biggestStep: num(i['biggestStep']) ?? 0,
     seconds: num(i['seconds']) ?? 0,
+    ...(pace && { pace }),
   };
 }

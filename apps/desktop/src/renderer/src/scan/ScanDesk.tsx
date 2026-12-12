@@ -60,7 +60,7 @@ import {
 } from '../camera/savedCamera';
 import './cameraFlash.css';
 import { LightAdjustControls, useLightAdjust } from './LightAdjust';
-import { LightLog, lightSettings, meanLevel } from './lightLog';
+import { DeskPace, LightLog, lightSettings, meanLevel } from './lightLog';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { riderName as nameOf } from '../riders/Riders';
@@ -551,6 +551,8 @@ export function ScanDesk({
   // The camera's exposure settings and how bright its picture is, logged now and then, so
   // flicker or exposure hunting shows in the problem report; started again for another camera.
   const lightLog = useRef(new LightLog());
+  // How fast the desk goes (#413): each frame's time and each card's save, logged with the light.
+  const pace = useRef(new DeskPace());
   const camNow = useRef({ cam, name: cameraName });
   camNow.current = { cam, name: cameraName };
   useEffect(() => {
@@ -593,6 +595,7 @@ export function ScanDesk({
       let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
       try {
         const image = s.image ? new Uint8Array(await s.image.arrayBuffer()) : new Uint8Array();
+        const saveStart = performance.now();
         r = await window.tscore.saveScan({
           number: s.id.number,
           day: s.id.day,
@@ -606,6 +609,7 @@ export function ScanDesk({
           ...(s.shadow && { shadow: true }),
           rider: riderFound(s.id),
         });
+        if (r.ok) pace.current.saved(performance.now() - saveStart);
       } finally {
         saving.current = false;
       }
@@ -935,6 +939,7 @@ export function ScanDesk({
     const timer = setInterval(() => {
       if (busy.current) return;
       busy.current = true;
+      const started = performance.now();
       try {
         const got = grab();
         const current = deskRef.current;
@@ -975,6 +980,7 @@ export function ScanDesk({
                 camera: camNow.current.name,
                 adjusting: lightRef.current.on,
                 ...reading,
+                pace: pace.current.take(),
               })
               .catch(() => undefined);
           }
@@ -1096,6 +1102,7 @@ export function ScanDesk({
         if (got) take({ ...r.reading, card: steady }, got);
       } finally {
         busy.current = false;
+        pace.current.frame(performance.now() - started);
       }
     }, EVERY_MS);
     return () => clearInterval(timer);

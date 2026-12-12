@@ -14,6 +14,13 @@ describe("the scan desk's camera light line, for the log", () => {
         flickers: 7,
         biggestStep: 21.3,
         seconds: 30,
+        pace: {
+          frames: 120,
+          loopMs: { mean: 40, max: 300 },
+          slowFrames: 1,
+          cards: 3,
+          saveMs: null,
+        },
       }),
     ).toEqual({
       camera: 'Doc cam',
@@ -25,6 +32,7 @@ describe("the scan desk's camera light line, for the log", () => {
       flickers: 7,
       biggestStep: 21.3,
       seconds: 30,
+      pace: { frames: 120, loopMs: { mean: 40, max: 300 }, slowFrames: 1, cards: 3, saveMs: null },
     });
   });
 

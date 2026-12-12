@@ -8,6 +8,7 @@
     "unit": "column-width",
     "row_pitch": 0.7671,
     "cell_radius": 0.1794,
+    "header_rows": 0,
     "on_card": { "unit_mm": 8.917, "origin_x_mm": 18.01, "origin_y_mm": 9.36 }
   },
   "columns": [

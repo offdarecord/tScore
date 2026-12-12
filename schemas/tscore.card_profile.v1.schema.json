@@ -83,6 +83,12 @@
             "origin_x_mm": { "type": "number", "minimum": -300, "maximum": 300 },
             "origin_y_mm": { "type": "number", "minimum": -400, "maximum": 400 }
           }
+        },
+        "header_rows": {
+          "description": "How much of the section column sits above the top row line, in rows: 1 when the column has a header cell (regional-16), 0 when its colour starts at the first row (cbr-v1). Unset: 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
         }
       }
     },

@@ -51,6 +51,10 @@ export interface CardProfile {
       origin_x_mm: number;
       origin_y_mm: number;
     };
+    /**
+     * How much of the section column sits above the top row line, in rows: 1 when the column has a header cell (regional-16), 0 when its colour starts at the first row (cbr-v1). Unset: 1.
+     */
+    header_rows?: number;
   };
   /**
    * The value columns, left to right, each with the score it stands for. Any order; a card without a 5 simply has no 5 column. At least three, so a correction can be told from a mark.

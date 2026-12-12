@@ -61,6 +61,7 @@ export const IPC = {
   deskCutOffRun: 'scan:cut-off-run',
   deskDamagedFrames: 'scan:damaged-frames',
   deskSway: 'scan:sway',
+  deskLight: 'scan:light',
   cameraLightAdjusted: 'camera:light-adjusted',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
@@ -549,6 +550,39 @@ export interface DeskSwayInfo {
   readonly most: number;
   /** Frames left out of readings as blurred since the desk opened. */
   readonly blurred: number;
+}
+
+/** The camera settings the scan desk logs with its light: exposure, brightness, white balance. */
+export const DESK_LIGHT_SETTINGS = [
+  'exposureMode',
+  'exposureTime',
+  'exposureCompensation',
+  'brightness',
+  'contrast',
+  'whiteBalanceMode',
+  'colorTemperature',
+  'frameRate',
+] as const;
+
+/**
+ * The camera's light at the scan desk, for the log: its exposure settings and how bright its
+ * picture was since the last line, so flicker or exposure hunting shows in the problem report.
+ * Logged when the desk starts, every two minutes, and when the settings change.
+ */
+export interface DeskLightInfo {
+  readonly camera: string;
+  readonly why: 'start' | 'every' | 'changed';
+  /** "Adjust the camera for the light" is on. */
+  readonly adjusting: boolean;
+  /** From the camera's track: exposure, brightness, white balance, frame rate. */
+  readonly settings: Readonly<Record<string, number | string>>;
+  readonly frames: number;
+  /** The whole picture's mean grey level (0–255) since the last line. */
+  readonly level: { readonly min: number; readonly mean: number; readonly max: number } | null;
+  /** Still frames whose level jumped from the frame before, and the biggest jump. */
+  readonly flickers: number;
+  readonly biggestStep: number;
+  readonly seconds: number;
 }
 
 /** The scan desk adjusting the camera for the light (#326), for the log. */
@@ -1192,6 +1226,7 @@ export interface TscoreApi {
   deskDamagedFrames(info: DeskDamagedFramesInfo): Promise<void>;
   /** Log the camera swaying in the wind (#397). */
   deskSway(info: DeskSwayInfo): Promise<void>;
+  deskLight(info: DeskLightInfo): Promise<void>;
   /** Logs the scan desk adjusting the camera for the light (#326), or asking for its button. */
   cameraLightAdjusted(info: CameraLightInfo): Promise<void>;
   /**

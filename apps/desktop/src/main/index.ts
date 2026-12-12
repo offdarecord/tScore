@@ -20,6 +20,7 @@ import {
   type LanguageChoice,
 } from '../shared/ipc';
 import { startBackups } from './backups';
+import { deskLightLine } from './desk-light';
 import { contextMenuTemplate } from './context-menu';
 import { closeEvents, currentStore, eventHandlers, eventsDir } from './events';
 import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen } from './live';
@@ -298,6 +299,11 @@ function registerIpc(): void {
       most: most === null ? null : Math.round(most * 1000) / 1000,
       blurred: num(i['blurred']),
     });
+  });
+  handle(IPC.deskLight, (_e, info: unknown) => {
+    // The camera's exposure settings and how bright its picture was: checked, numbers and modes.
+    const line = deskLightLine(info);
+    if (line) log.info('scan desk: camera light', line);
   });
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),

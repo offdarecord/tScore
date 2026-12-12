@@ -1,6 +1,8 @@
 import { Text } from '@mantine/core';
 import type { CSSProperties } from 'react';
 import i18next from '../i18n';
+import { WarningIcon } from '../scan/AlreadySaved';
+import { STATUS } from '../theme';
 
 interface Props {
   /** Rows on the scorecard (16 on the regional card). */
@@ -23,8 +25,8 @@ interface Props {
    */
   readonly undecided?: readonly boolean[];
   /**
-   * Rows read as probable (#315): the likely score drawn in, in blue, to be checked against the
-   * card before it's saved.
+   * Rows read as probable (#315): the likely score drawn in, in amber with a warning triangle, to
+   * be checked against the card before it's saved.
    */
   readonly probable?: readonly boolean[];
 }
@@ -32,10 +34,19 @@ interface Props {
 /** An undecided row on a saved card (#238): amber, the same family as "already in". */
 const WAITING = { ring: '#e67700', bg: '#fff4e6' } as const;
 
-/** A probable row (#315): blue, so it stands out from clear (grey) and unclear (red) rows. */
-export const PROBABLE_COLOUR = { ring: '#1971c2', bg: '#e7f5ff' } as const;
-/** Text about probable rows, readable on the desk's panels in Light and Dark. */
-export const PROBABLE_TEXT = 'light-dark(#1864ab, #74c0fc)';
+/**
+ * A probable row (#315): amber, "check this against the card", like every other warning, so it
+ * stands out from clear (grey) and unclear (red) rows. The card is paper, white in Dark too, so
+ * the drawing keeps Light's warning ring, on a stronger tint than a panel's so the row is seen
+ * at a glance. Never colour alone: the score box is dashed and carries a warning triangle.
+ */
+const PROBABLE_COLOUR = { ring: STATUS.light['--ts-warn-border'], bg: '#ffe8cc' } as const;
+/** Probable rows and text about them on the desk's own panels, in Light and Dark (#399). */
+export const PROBABLE = {
+  ring: 'var(--ts-warn-border)',
+  bg: 'var(--ts-warn-bg)',
+  text: 'var(--ts-warn-fg)',
+} as const;
 
 const INK = '#111418';
 const ROW_H = 30;
@@ -295,7 +306,7 @@ export function CardPreview(props: Props) {
                 style={{
                   height: '100%',
                   boxSizing: 'border-box',
-                  border: `2px solid ${border}`,
+                  border: `2px ${likely ? 'dashed' : 'solid'} ${border}`,
                   borderRadius: 6,
                   background: !ridden
                     ? '#f1f3f5'
@@ -316,6 +327,7 @@ export function CardPreview(props: Props) {
                 <Text span size="xs" c="dimmed" fw={600}>
                   {i18next.t('preview.section', { n: i + 1 })}
                 </Text>
+                {likely && <WarningIcon size={14} />}
                 <span style={{ fontSize: 18 }}>{ridden ? (token ?? '') : '–'}</span>
               </div>
             </div>

@@ -12,9 +12,9 @@ export const AMBER_TINT = 'light-dark(var(--mantine-color-yellow-0), rgba(250, 1
 const CHANGED = 'var(--ts-error-fg)';
 
 /** A warning triangle, drawn so it needs no icon set. */
-export function WarningIcon() {
+export function WarningIcon({ size = 28 }: { readonly size?: number }) {
   return (
-    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
       <path d="M12 2 1 21h22L12 2z" fill="var(--mantine-color-yellow-5)" stroke="#5c3c00" />
       <path d="M12 9v5" stroke="#000" strokeWidth="2.2" strokeLinecap="round" />
       <circle cx="12" cy="17.5" r="1.3" fill="#000" />

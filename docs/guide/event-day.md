@@ -50,8 +50,9 @@ brightness button. See [Cameras, mat and light](cameras.md#when-the-light-change
    beep. Press **Enter** to send it to the Review queue with its photo, or **Esc** to read it
    again (for example after straightening it).
    **A card with a hole punched off-centre** (over the edge of its circle, or half torn) may show
-   that section's likely score in **blue, with a dashed box**, and say **Check section 2 against
-   the card: its score is probable, not clear**. The drawn card shows the same section in blue.
+   that section's likely score in **amber, with a dashed box**, and say **Check section 2 against
+   the card: its score is probable, not clear**, beside a warning triangle. The drawn card shows
+   the same section in amber, with a dashed score box and a triangle.
    Look at the card: if the score is right, press **Enter** to save it; if not, press **Esc** to
    read it again, or save and change it in Manual entry. tScore only offers a probable score when
    one cell stands out clearly and the rest of the row is blank; two marks, or a hole between two

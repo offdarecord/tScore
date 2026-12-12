@@ -2,7 +2,7 @@ import { Button, Group, Paper, Text } from '@mantine/core';
 import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type { OpenEvent } from '../../../shared/ipc';
-import { PROBABLE_TEXT } from '../cards/CardPreview';
+import { PROBABLE } from '../cards/CardPreview';
 import { AMBER_BORDER, WarningIcon } from './AlreadySaved';
 import type { UndoEntry, UndoOffer } from './deskUndo';
 import { ReviewCountBadge, useReviewCount } from './ReviewCount';
@@ -110,11 +110,14 @@ export function LastCard({
             </Group>
           )}
           {last.kind === 'saved' && last.probable && last.probable.length > 0 && (
-            <Text fw={700} c={PROBABLE_TEXT}>
-              {t('scan.probableSaved', {
-                sections: last.probable.map((n) => t('scan.sectionShort', { n })).join(', '),
-              })}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              <WarningIcon />
+              <Text fw={700} c={PROBABLE.text}>
+                {t('scan.probableSaved', {
+                  sections: last.probable.map((n) => t('scan.sectionShort', { n })).join(', '),
+                })}
+              </Text>
+            </Group>
           )}
           {'shadow' in last && last.shadow && (
             <Text fw={700} c="var(--ts-missed-fg)">

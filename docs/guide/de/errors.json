@@ -359,6 +359,12 @@
       "fix": "Wählen Sie am Scanplatz unter **Automatisches Speichern** eine Wartezeit von 0 bis 10 Sekunden.",
       "from": "907b0b18"
     },
+    "TS-CARD-017": {
+      "title": "Diese Karte wurde geändert, seit sie unter Zu prüfen gespeichert wurde",
+      "meaning": "**Rückgängig** unter **Zu prüfen** nimmt eine Karte nur so zurück, wie sie dort gelassen wurde. Diese Karte wurde seitdem geändert, unter **Manuelle Eingabe**, durch eine Korrektur oder durch erneutes Scannen; daher wurde sie nicht rückgängig gemacht.",
+      "fix": "Öffnen Sie die Karte unter **Manuelle Eingabe** und ändern Sie sie dort.",
+      "from": "7c45bd6e"
+    },
     "TS-RES-001": {
       "title": "Die Ergebnisse sind endgültig",
       "meaning": "Die Ergebnisse wurden als endgültig markiert; daher kann nichts gespeichert werden, was sie ändert.",

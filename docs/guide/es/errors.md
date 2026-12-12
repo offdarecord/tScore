@@ -354,6 +354,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Abre la tarjeta en **Entrada manual** y cámbiala allí.
 
+### TS-CARD-017
+
+**Esa tarjeta cambió después de guardarse en la Cola de revisión.** **Deshacer** en la Cola de revisión solo retira una tarjeta tal como la dejó la cola. Esta tarjeta se ha cambiado desde entonces, en **Entrada manual**, con una corrección o al escanearla otra vez, así que no se deshizo.
+
+**Qué hacer:** Abre la tarjeta en **Entrada manual** y cámbiala allí.
+
 ### TS-CARD-016
 
 **No se pudo cambiar el guardado automático.** El guardado automático en la mesa de escaneo está activado o desactivado, con una espera de 0 a 10 segundos enteros. El ajuste pedido estaba fuera de eso, así que se dejó como estaba.

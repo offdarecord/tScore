@@ -60,6 +60,7 @@ import { riderName as nameOf } from '../riders/Riders';
 import { labelDigits } from './labelDigits';
 import { CornerPicker } from './CornerPicker';
 import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
+import { typingIn, useUndoKey } from './undoKey';
 import { LastCard, type Last } from './LastCard';
 import { AutoSaving } from './AutoSaving';
 import { ReadingBox, riderName, type Shown } from './ReadingBox';
@@ -141,18 +142,6 @@ interface Still {
   readonly frame: RgbaImage;
   readonly canvas: HTMLCanvasElement;
   readonly image: string;
-}
-
-/** Whether a key goes into a box being typed in (a switch or a radio button isn't one). */
-function typingIn(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
-    return true;
-  }
-  return (
-    target instanceof HTMLInputElement &&
-    !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color'].includes(target.type)
-  );
 }
 
 /** A card the desk couldn't read and whose label didn't read: offered to the Review queue (#207). */
@@ -1349,21 +1338,8 @@ export function ScanDesk({
       setLast({ kind: 'note', text: t('scan.undone', { number, lap }) });
     }
   }
-  const undoRef = useRef(undoLast);
-  undoRef.current = undoLast;
-
   // Ctrl+Z undoes the desk's newest action (#292), unless typing in a box (its own undo).
-  useEffect(() => {
-    const keys = (e: KeyboardEvent) => {
-      if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey && !e.altKey && !e.shiftKey) {
-        if (typingIn(e.target)) return;
-        e.preventDefault();
-        void undoRef.current();
-      }
-    };
-    window.addEventListener('keydown', keys);
-    return () => window.removeEventListener('keydown', keys);
-  }, []);
+  useUndoKey(() => void undoLast());
 
   /** Read a card shown again: the person didn't take the reading as it was. */
   function readAgain(s: Shown) {

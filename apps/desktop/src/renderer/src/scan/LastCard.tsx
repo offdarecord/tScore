@@ -1,10 +1,11 @@
 import { Button, Group, Paper, Text } from '@mantine/core';
 import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
-import type { OpenEvent } from '../../../shared/ipc';
+import type { CardKey, OpenEvent } from '../../../shared/ipc';
 import { PROBABLE_TEXT } from '../cards/CardPreview';
 import { AMBER_BORDER, WarningIcon } from './AlreadySaved';
-import type { UndoEntry, UndoOffer } from './deskUndo';
+import type { DeskAction, UndoEntry, UndoOffer } from './deskUndo';
+import type { ReviewAction } from './reviewUndo';
 import { ReviewCountBadge, useReviewCount } from './ReviewCount';
 
 /** Whose card it was: number, name, the day (only on a multi-day event) and the lap. */
@@ -146,7 +147,7 @@ export function LastCard({
 }
 
 /** "rider 12, lap 1", with the day on an event of more than one day. No name (#292). */
-function undoWho(e: UndoEntry, oneDay: boolean): string {
+function undoWho(e: CardKey, oneDay: boolean): string {
   return oneDay
     ? i18next.t('scan.undoWho', { number: e.number, lap: e.lap })
     : i18next.t('scan.undoWhoDay', { number: e.number, day: e.day, lap: e.lap });
@@ -154,10 +155,21 @@ function undoWho(e: UndoEntry, oneDay: boolean): string {
 
 /** "Undo: rider 12, lap 1 saved 14:32": exactly what Undo will take back. */
 export function undoLabel(e: UndoEntry, oneDay: boolean): string {
-  // 24-hour, as Manual entry's time in.
+  return undoWords(`scan.undo_${e.action}`, e, oneDay);
+}
+
+/**
+ * An Undo button's words (the scan desk's or the Review queue's): who, and when, 24-hour as
+ * Manual entry's time in.
+ */
+export function undoWords(
+  key: `scan.undo_${DeskAction}` | `review.undo_${ReviewAction}`,
+  e: CardKey & { readonly at: number },
+  oneDay: boolean,
+): string {
   const at = new Date(e.at);
   const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-  return i18next.t(`scan.undo_${e.action}`, { who: undoWho(e, oneDay), time });
+  return i18next.t(key, { who: undoWho(e, oneDay), time });
 }
 
 /** "31 · Alex Marsh · Lap 1", with the day on a multi-day event. */

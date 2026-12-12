@@ -908,7 +908,11 @@
     "discardCancel": "Garder le carton",
     "discardClose": "Fermer",
     "discardConfirm": "L'écarter",
-    "discarded": "Carton retiré. Scannez à nouveau au Poste de scan le carton du pilote {{number}}, jour {{day}} tour {{lap}}."
+    "discarded": "Carton retiré. Scannez à nouveau au Poste de scan le carton du pilote {{number}}, jour {{day}} tour {{lap}}.",
+    "undo_decided": "Annuler : {{who}} enregistré {{time}} (Ctrl+Z)",
+    "undo_missed": "Annuler : {{who}} zones oubliées notées 5 {{time}} (Ctrl+Z)",
+    "undo_discarded": "Annuler : {{who}} écarté {{time}} (Ctrl+Z)",
+    "undone": "Pilote {{number}} tour {{lap}} de retour à vérifier : choisissez à nouveau."
   },
   "course": {
     "cardIn": "Carton rendu",
@@ -1993,6 +1997,7 @@
     "STORE_NO_CARD": "Pas encore de carton pour le pilote {{number}}, jour {{day}} tour {{lap}}.",
     "STORE_NOT_IN_REVIEW": "Le carton du pilote {{number}}, jour {{day}} tour {{lap}}, n'attend pas dans À vérifier, il ne peut donc pas être écarté. Modifiez-le dans Saisie manuelle.",
     "STORE_NOT_AS_SCANNED": "Le carton du pilote {{number}}, jour {{day}} tour {{lap}}, a été modifié après son enregistrement par le poste de scan, il ne peut donc pas être annulé. Modifiez-le dans Saisie manuelle.",
+    "STORE_NOT_AS_REVIEWED": "Le carton du pilote {{number}}, jour {{day}} tour {{lap}}, a été modifié après son enregistrement dans À vérifier, il ne peut donc pas être annulé. Modifiez-le dans Saisie manuelle.",
     "STORE_BAD_TIME": "\"{{value}}\" n'est pas une heure.",
     "STORE_NO_EVENT_2": "Aucune épreuve n'est ouverte.",
     "STORE_CONFIRM_CODE": "Tapez le code de l'épreuve, {{code}}, pour la supprimer.",

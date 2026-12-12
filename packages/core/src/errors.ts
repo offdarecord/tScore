@@ -484,6 +484,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     internal: ['STORE_NOT_AS_SCANNED'],
   },
   {
+    code: 'TS-CARD-017',
+    title: 'That card was changed since the Review queue saved it',
+    meaning:
+      "The Review queue's **Undo** only takes back a card as the queue left it. This card has been changed since, on **Manual entry**, by a correction or by scanning it again, so it wasn't undone.",
+    fix: 'Open the card on **Manual entry** and change it there.',
+    internal: ['STORE_NOT_AS_REVIEWED'],
+  },
+  {
     code: 'TS-CARD-016',
     title: "Automatic saving couldn't be changed",
     meaning:

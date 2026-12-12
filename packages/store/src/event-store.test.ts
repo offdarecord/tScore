@@ -1106,6 +1106,111 @@ describe('a review-queue card discarded to be scanned again (#228)', () => {
   });
 });
 
+describe('undo in the Review queue', () => {
+  const partial = {
+    number: 1,
+    day: 1,
+    lap: 1,
+    scores: [0, null, 1, null],
+    source: 'scan' as const,
+    confidence: [0.9, 0.1, 0.8, 0.1],
+    reasons: [null, 'MULTI_PUNCH', null, 'NO_PUNCH'],
+    imagePath: 'cards/1-1-1-a.jpg',
+  };
+  const decide = (store: EventStore, section: number, value: number) =>
+    store.correctScore({ number: 1, day: 1, lap: 1, section, value, source: 'review' });
+
+  it('puts decided sections back in the queue as they were read, keeping the history', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(partial);
+    decide(store, 2, 3);
+    decide(store, 4, 5);
+    expect(store.reviewCards()).toEqual([]);
+    store.undoDecision(1, 1, 1, [2, 4]);
+    expect(store.reviewCards()).toMatchObject([
+      {
+        number: 1,
+        sections: [
+          { section: 2, reason: 'MULTI_PUNCH' },
+          { section: 4, reason: 'NO_PUNCH' },
+        ],
+      },
+    ]);
+    expect(store.cardLog()[0]?.scores).toEqual([0, null, 1, null]);
+    expect(store.scoreHistory(1, 1, 1, 2).map((v) => v.value)).toEqual([null, 3, null]);
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'review.undo',
+      subject: 'rider 1 day 1 lap 1',
+      detail: {
+        action: 'decided',
+        sections: [
+          { section: 2, from: 3 },
+          { section: 4, from: 5 },
+        ],
+      },
+    });
+    // It can be decided again.
+    decide(store, 2, 2);
+    decide(store, 4, 0);
+    expect(store.cardLog()[0]?.scores).toEqual([0, 2, 1, 0]);
+  });
+
+  it('not once the card was changed elsewhere, or for sections it never decided', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(partial);
+    decide(store, 2, 3);
+    decide(store, 4, 5);
+    // Section 1 was read, not decided.
+    expect(code(() => store.undoDecision(1, 1, 1, [1, 2]))).toBe('STORE_NOT_AS_REVIEWED');
+    expect(code(() => store.undoDecision(1, 1, 1, []))).toBe('STORE_NOT_AS_REVIEWED');
+    // Changed on Manual entry since.
+    store.amendCard({ number: 1, day: 1, lap: 1, scores: [0, 2, 1, 5], source: 'manual' });
+    expect(code(() => store.undoDecision(1, 1, 1, [2, 4]))).toBe('STORE_NOT_AS_REVIEWED');
+    expect(store.cardLog()[0]?.scores).toEqual([0, 2, 1, 5]);
+  });
+
+  it('brings a discarded card back to the queue as it was', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(partial);
+    store.discardCard(1, 1, 1);
+    store.undoDiscard(1, 1, 1);
+    expect(store.isDiscardedCard(1, 1, 1)).toBe(false);
+    expect(store.cardLog()[0]?.scores).toEqual([0, null, 1, null]);
+    expect(store.reviewCards()).toMatchObject([
+      {
+        number: 1,
+        imagePath: 'cards/1-1-1-a.jpg',
+        sections: [
+          { section: 2, reason: 'MULTI_PUNCH' },
+          { section: 4, reason: 'NO_PUNCH' },
+        ],
+      },
+    ]);
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'review.undo',
+      detail: { action: 'discarded', scores: [0, null, 1, null] },
+    });
+    // Only once: it's no longer discarded.
+    expect(code(() => store.undoDiscard(1, 1, 1))).toBe('STORE_NOT_AS_REVIEWED');
+  });
+
+  it('not for a discarded card scanned again since, or one the scan desk undid', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(partial);
+    store.discardCard(1, 1, 1);
+    store.recordCard({ ...partial, scores: [0, 2, 1, 3], imagePath: 'cards/1-1-1-b.jpg' });
+    expect(code(() => store.undoDiscard(1, 1, 1))).toBe('STORE_NOT_AS_REVIEWED');
+    store.addEntry(rider(2));
+    store.recordCard({ ...partial, number: 2 });
+    store.undoScan(2, 1, 1);
+    expect(code(() => store.undoDiscard(2, 1, 1))).toBe('STORE_NOT_AS_REVIEWED');
+  });
+});
+
 describe('card types (#150)', () => {
   it('keeps the card type a scanned card was read as, for the desk and the review queue', () => {
     const store = newEvent();

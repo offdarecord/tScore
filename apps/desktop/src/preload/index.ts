@@ -82,6 +82,7 @@ const api: TscoreApi = {
   decideScores: call(IPC.decideScores),
   discardCard: call(IPC.discardCard),
   undoScan: call(IPC.undoScan),
+  undoReview: call(IPC.undoReview),
   setAutoSaving: call(IPC.setAutoSaving),
   addPenalty: call(IPC.addPenalty),
   removePenalty: call(IPC.removePenalty),

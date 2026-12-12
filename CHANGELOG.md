@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.9.6](https://github.com/offdarecord/tScore/compare/v0.9.5...v0.9.6) (2026-12-12)
+
+
+### Added
+
+* build in the Trials Club of Canberra card (ACT 10 sections) ([#400](https://github.com/offdarecord/tScore/issues/400)) ([ad0bc6a](https://github.com/offdarecord/tScore/commit/ad0bc6a6b1e4fcc469dc785d8512c8bce20c9922))
+* read rings drawn round a score and thin strokes across it on pen-marked cards ([#404](https://github.com/offdarecord/tScore/issues/404)) ([bc72656](https://github.com/offdarecord/tScore/commit/bc7265641b3ad1e43c962a5cab0a7bee3728621f))
+* steady card reading when wind sways the camera ([#402](https://github.com/offdarecord/tScore/issues/402)) ([7c0ad11](https://github.com/offdarecord/tScore/commit/7c0ad11860517f4f31a519d1ba22c35d5b3b160d))
+
+
+### Fixed
+
+* line up the buttons in Copies of this event ([#401](https://github.com/offdarecord/tScore/issues/401)) ([fa84d17](https://github.com/offdarecord/tScore/commit/fa84d17beb6a89e2b3deb64270821c3ab4b1e778))
+
+
+### Changed
+
+* update Electron to 45.7.0 and take status colours from theme tokens ([#399](https://github.com/offdarecord/tScore/issues/399)) ([73ea077](https://github.com/offdarecord/tScore/commit/73ea0775f591d0215a38066d1d6478d3b18ceb06))
+
+
+### Documentation
+
+* retake the tour's pictures for the 0.9.6 release ([#405](https://github.com/offdarecord/tScore/issues/405)) ([1a3365e](https://github.com/offdarecord/tScore/commit/1a3365e00156447eb4aca0550555aa1f68260a2f))
+
 ## [0.9.5](https://github.com/offdarecord/tScore/compare/v0.9.4...v0.9.5) (2026-12-10)
 
 ### Added

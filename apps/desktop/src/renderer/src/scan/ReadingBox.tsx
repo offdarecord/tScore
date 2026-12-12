@@ -12,7 +12,7 @@ import {
 import type { CardReading } from '@tscore/vision';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CardPreview, PROBABLE_COLOUR, PROBABLE_TEXT } from '../cards/CardPreview';
+import { CardPreview, PROBABLE } from '../cards/CardPreview';
 import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
 import { AlreadySaved, WarningIcon } from './AlreadySaved';
 import { savedCard } from './savedAgain';
@@ -161,7 +161,7 @@ export function ReadingBox({
   // Every unread row is empty: the desk may score them as missed (#291).
   const missed = onScoreMissed ? missedSections(shown.verdict) : [];
   const isMissed = (section: number) => missed.includes(section);
-  // Read as probable (#315): the likely score, in blue, for a person to check against the card.
+  // Read as probable (#315): the likely score, in amber, for a person to check against the card.
   const probable = shown.verdict.kind === 'review' ? shown.verdict.probable : [];
   const isProbable = (section: number) => probable.includes(section);
   // Of those, read from a half-moon punched over the card's edge (#317).
@@ -275,15 +275,16 @@ export function ReadingBox({
                   borderColor: isMissed(r.section)
                     ? MISSED_RING
                     : isProbable(r.section)
-                      ? PROBABLE_COLOUR.ring
+                      ? PROBABLE.ring
                       : r.flag
                         ? 'var(--ts-error-ring)'
                         : 'var(--mantine-color-default-border)',
                   borderStyle: isProbable(r.section) ? 'dashed' : 'solid',
+                  background: isProbable(r.section) ? PROBABLE.bg : undefined,
                   color: isMissed(r.section)
                     ? MISSED_TEXT
                     : isProbable(r.section)
-                      ? PROBABLE_TEXT
+                      ? PROBABLE.text
                       : r.flag
                         ? 'var(--ts-error-fg)'
                         : undefined,
@@ -352,12 +353,23 @@ export function ReadingBox({
         )}
       </Group>
       {probable.length > 0 && (
-        <Text mt="sm" fw={700} c={PROBABLE_TEXT}>
-          {t('scan.probableLine', { count: probable.length, sections: sectionList(probable) })}
-        </Text>
+        <Group
+          mt="sm"
+          gap="xs"
+          wrap="nowrap"
+          px="sm"
+          py={6}
+          bg={PROBABLE.bg}
+          style={{ borderRadius: 6, borderLeft: `4px solid ${PROBABLE.ring}` }}
+        >
+          <WarningIcon size={22} />
+          <Text fw={700} c={PROBABLE.text}>
+            {t('scan.probableLine', { count: probable.length, sections: sectionList(probable) })}
+          </Text>
+        </Group>
       )}
       {fromEdge.length > 0 && (
-        <Text c={PROBABLE_TEXT}>
+        <Text c={PROBABLE.text}>
           {t('scan.edgeNotchLine', { count: fromEdge.length, sections: sectionList(fromEdge) })}
         </Text>
       )}

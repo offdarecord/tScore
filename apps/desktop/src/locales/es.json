@@ -281,7 +281,23 @@
     "byHand": "¿Sin lista de inscritos? Añade los pilotos a mano: define las categorías abajo y elige Crear la prueba.",
     "save": "Guardar cambios",
     "cancel": "Cancelar",
-    "saved": "Guardado"
+    "saved": "Guardado",
+    "line": "Línea",
+    "lineFor": "Color de línea de {{label}}",
+    "lineNone": "Ninguna",
+    "linesOnResults": "Mostrar el color de línea de cada categoría en los resultados",
+    "linesOnResultsHelp": "Un pequeño cuadrado del color de la línea que corre la categoría, con su nombre, junto al nombre de la categoría en el PDF de resultados y en la pantalla grande. Los colores habituales vienen de la lista de categorías; cambie la línea de cualquier categoría arriba. Desmárquelo si las categorías no corren líneas de colores.",
+    "lineName": {
+      "green": "Verde",
+      "red": "Roja",
+      "yellow": "Amarilla",
+      "blue": "Azul",
+      "blue_plus": "Azul +",
+      "white": "Blanca",
+      "black": "Negra",
+      "red_white": "Roja y blanca",
+      "orange": "Naranja"
+    }
   },
   "backup": {
     "title": "Copias de esta prueba",
@@ -1895,7 +1911,18 @@
     "cbLevel": "{{ahead}} y {{behind}} empataron a {{total}}: {{reason}}.",
     "cbMore": "{{ahead}} tuvo más {{value}} ({{a}} a {{b}})",
     "cbFewer": "{{ahead}} tuvo menos {{value}} ({{a}} a {{b}})",
-    "cbRideOff": "{{ahead}} quedó por delante en el desempate en zona"
+    "cbRideOff": "{{ahead}} quedó por delante en el desempate en zona",
+    "line": {
+      "green": "Línea verde",
+      "red": "Línea roja",
+      "yellow": "Línea amarilla",
+      "blue": "Línea azul",
+      "blue_plus": "Línea azul plus",
+      "white": "Línea blanca",
+      "black": "Línea negra",
+      "red_white": "Línea roja y blanca",
+      "orange": "Línea naranja"
+    }
   },
   "checkItem": {
     "setup": "Configuración de la prueba",

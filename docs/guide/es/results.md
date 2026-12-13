@@ -1,4 +1,4 @@
-<!-- translated-from: 86278290 -->
+<!-- translated-from: ac77a988 -->
 
 # Resultados <a id="results"></a>
 
@@ -79,6 +79,12 @@ numerada en el archivo, así que una web reemplaza la anterior.
 Marca **Mostrar el apellido de los pilotos juveniles como inicial («Riley M.»)** para imprimir
 "Riley M." en los pilotos de categorías juveniles. Solo cambia los archivos guardados: en este
 portátil los resultados siempre muestran el nombre completo.
+
+El encabezado de cada categoría empieza con un cuadrado pequeño del color de su línea, y la
+nombra («Trial 1 · Línea verde · …»), así que el color se entiende también en una impresora en
+blanco y negro. Cambia la línea de una categoría, o quita los colores, en la configuración de la
+prueba (consulta [Configuración de la prueba](before-the-event.md#event-setup)). La pantalla
+grande muestra el mismo cuadrado.
 
 El PDF termina con un agradecimiento a los comisarios y oficiales cuando sus nombres están en
 Configuración (consulta [Zonas y oficiales](before-the-event.md#sections-and-officials)).

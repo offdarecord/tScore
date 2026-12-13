@@ -151,6 +151,17 @@ export function classDefaults(
   };
 }
 
+/**
+ * The usual line colour for a class with this name, from the catalogue class it is or is a kind
+ * of ("Veterans 55 Plus" rides the Veterans line). Undefined when the catalogue gives none.
+ */
+export function catalogueLineOf(
+  name: string,
+  catalogue: ClassCatalogue = CLASS_CATALOGUE,
+): CatalogueClass['line'] {
+  return kindOf(name, catalogue)?.c.line;
+}
+
 /** The classes most events run (`common`), in results order. */
 export function commonClasses(catalogue: ClassCatalogue = CLASS_CATALOGUE): CatalogueClass[] {
   return catalogue.classes.filter((c) => c.common).sort((a, b) => a.order - b.order);

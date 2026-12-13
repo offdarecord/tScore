@@ -1,4 +1,4 @@
-<!-- translated-from: 722a7666 -->
+<!-- translated-from: 05f1607c -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -74,6 +74,12 @@ apellido de esos pilotos como inicial (consulta
 - **Añadir categoría** añade una fila. Una categoría con pilotos no se puede quitar ni renombrar:
   mueve antes a sus pilotos.
 - Cuando ya hay pilotos, la tabla muestra cuántos pilotos y etiquetas tiene cada categoría.
+- **Línea** es el color de la línea (flechas y placas) que corre la categoría, impreso como un
+  cuadrado pequeño con su nombre junto al nombre de la categoría en los resultados. Cada
+  categoría empieza con su línea habitual (Trial 1 verde, Trial 2 roja, Trial 3 amarilla, Trial 4
+  azul (Trial 4 Plus azul con un más blanco), Trial 5 blanca, sub juniors negra); elige otra si tu prueba la corre en otra línea, o
+  **Ninguna**. Si tus categorías no corren líneas de colores, desmarca **Mostrar el color de
+  línea de cada categoría en los resultados** debajo de la tabla.
 
 Elige **Crear la prueba** (o **Guardar cambios**). Si falta algo, un cuadro rojo enumera cada
 problema, y se marca el campo afectado.

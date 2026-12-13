@@ -6,6 +6,7 @@
  * pure function from this input to a `tscore.results/1` payload.
  */
 import type { Penalty } from '../generated/results.js';
+import type { Line } from './lines.js';
 
 export type CompetitionStatus = 'competitive' | 'no_award' | 'non_competitive';
 export type Direction = 'low_wins' | 'high_wins';
@@ -43,6 +44,8 @@ export interface ClassInput {
   readonly scored: boolean;
   /** Only days this class rides (laps > 0). */
   readonly days: readonly ClassDayInput[];
+  /** The line colour printed beside the class name, when the event shows line colours. */
+  readonly line?: Line;
   /** The note printed under the class heading (#165); `fromTscore` for tScore's own wording. */
   readonly note?: { readonly text: string; readonly fromTscore: boolean };
   /** Days called early (#164): laps planned and counted, and cards not counted. */

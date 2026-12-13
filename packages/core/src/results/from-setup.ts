@@ -1,5 +1,6 @@
 import type { EventSetup } from '../generated/event-setup.js';
 import { DEFAULT_SCORING, type ClassInput, type ScoringRules } from './model.js';
+import { classLine } from './lines.js';
 
 /**
  * Whether a class name looks like a junior class: it contains the word "junior(s)", "youth(s)",
@@ -34,6 +35,7 @@ export function scoringFromSetup(setup: EventSetup): ScoringRules {
  */
 export function classesFromSetup(setup: EventSetup): ClassInput[] {
   const skipped = setup.skipped_sections ?? [];
+  const showLines = setup.line_colours_on_results !== false;
   return setup.classes.map((c) => {
     const appliesTo = (s: (typeof skipped)[number]) =>
       s.classes === undefined ||
@@ -53,6 +55,13 @@ export function classesFromSetup(setup: EventSetup): ClassInput[] {
           ...(skips.length > 0 ? { skipped: skips } : {}),
         };
       });
-    return { name: c.name, order: c.order ?? 9000, scored: c.scored ?? true, days };
+    const line = showLines ? classLine(c) : undefined;
+    return {
+      name: c.name,
+      order: c.order ?? 9000,
+      scored: c.scored ?? true,
+      days,
+      ...(line && { line }),
+    };
   });
 }

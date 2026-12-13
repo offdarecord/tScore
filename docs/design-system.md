@@ -63,6 +63,9 @@ These pictures are the bar. They're the screenshot tests' baselines
 - Colours come from Mantine's palette (`color="red"`, `c="dimmed"`) or a `theme.ts` CSS
   variable. No hex values in components (lint), apart from drawings of real objects (the card
   preview) and the camera's black background.
+- **Class line colours** (the colour of the arrows a class rides) are drawn with `LineSwatch`,
+  from core's `LINE_COLOURS`, so the screen, the big screen and the results PDF match. A swatch
+  is always beside words that name the colour ("Green line"), never colour alone.
 - **Status colours** are pairs in `theme.ts` that change with Light and Dark: `--ts-ok-*` (done,
   card in), `--ts-warn-*` (needs a look), `--ts-missed-*` (sections the desk may score as
   missed), `--ts-error-*` (wrong, overdue), `--ts-info-*` (being edited), `--ts-quiet-*`

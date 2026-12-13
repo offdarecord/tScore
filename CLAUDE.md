@@ -52,6 +52,7 @@ If nothing fits, make it shared (renderer root, documented here and in
 | Help button or link to a guide page                    | `HelpButton` / `HelpLink` (`help/Help.tsx`)      |
 | Event screen frame and sidebar                         | `EventNav` / `EventMain` (`EventShell.tsx`)      |
 | Show a date                                            | `formatDate` (`format.ts`)                       |
+| Show a class's line colour (green line, white line…)   | `LineSwatch`, beside words naming the colour     |
 | Words on screen                                        | `t('…')` with a key in `locales/en.json`         |
 | Sizes, colours, radius, fonts                          | Mantine props and tokens in `theme.ts`           |
 

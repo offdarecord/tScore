@@ -197,6 +197,7 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
           ? { skipped: d.skipped.map((s) => ({ section: s.section, from_lap: s.fromLap })) }
           : {}),
       })),
+      ...(cls.line && { line: cls.line }),
       ...(cls.note && { note: cls.note.text, note_from_tscore: cls.note.fromTscore }),
       ...(cls.shortened &&
         cls.shortened.length > 0 && {

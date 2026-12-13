@@ -1,4 +1,4 @@
-<!-- translated-from: 86278290 -->
+<!-- translated-from: ac77a988 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -80,6 +80,12 @@ der Datei nummeriert, sodass eine Website die frühere ersetzt.
 Setzen Sie ein Häkchen bei **Nachnamen von Jugendfahrern als Initiale zeigen („Riley M.“)**, um
 für Fahrer in Jugendklassen „Riley M.“ zu drucken. Das ändert nur gespeicherte Dateien: Auf
 diesem Laptop zeigen die Ergebnisse immer volle Namen.
+
+Die Überschrift jeder Klasse beginnt mit einem kleinen Quadrat in der Farbe ihrer Linie und
+nennt sie („Trial 1 · Grüne Linie · …“), damit die Farbe auch auf einem Schwarzweißdrucker lesbar
+bleibt. Die Linie einer Klasse ändern oder die Farben abschalten: in der Veranstaltungseinrichtung
+(siehe [Veranstaltung einrichten](before-the-event.md#event-setup)). Der große Bildschirm zeigt
+dasselbe Quadrat.
 
 Das PDF endet mit einem Dank an die Punktrichter und Offiziellen, wenn ihre Namen unter
 Einrichtung eingetragen sind (siehe

@@ -1,11 +1,12 @@
 {
   "schema": "tscore.classes/1",
   "region": "AU",
-  "source": "Class names in 23 published results on trials.au, 2015–2026 (VIC 11, NSW 4, QLD 3, ACT 2, national titles 3), issue #377. Order starts from the Victorian list in docs/regions/README.md (D1).",
+  "source": "Class names in 23 published results on trials.au, 2015–2026, issue #377; order from the Victorian list in docs/regions/README.md. Lines: MA 2026 Aus Champs supp regs s9, and the maintainer.",
   "classes": [
     {
       "name": "Trial 1",
       "order": 10,
+      "line": "green",
       "common": true,
       "also_called": [
         "T1",
@@ -22,6 +23,7 @@
     {
       "name": "Trial 2",
       "order": 20,
+      "line": "red",
       "common": true,
       "also_called": ["T2", "Trial 2 (A Grade)", "T2 (A Grade)"],
       "regional_names": ["A Grade"]
@@ -29,6 +31,7 @@
     {
       "name": "Trial 3",
       "order": 30,
+      "line": "yellow",
       "common": true,
       "also_called": [
         "T3",
@@ -42,6 +45,7 @@
     {
       "name": "Trial 4 Plus",
       "order": 40,
+      "line": "blue_plus",
       "common": true,
       "also_called": [
         "T4+",
@@ -56,6 +60,7 @@
     {
       "name": "Trial 4",
       "order": 50,
+      "line": "blue",
       "common": true,
       "also_called": [
         "T4",
@@ -69,6 +74,7 @@
     {
       "name": "Trial 5",
       "order": 60,
+      "line": "white",
       "common": true,
       "also_called": [
         "T5",
@@ -82,57 +88,68 @@
     {
       "name": "Masters",
       "order": 70,
+      "line": "yellow",
       "common": true
     },
     {
       "name": "Youth",
       "order": 80,
+      "line": "yellow",
       "junior": true
     },
     {
       "name": "Veterans",
       "order": 90,
+      "line": "blue",
       "common": true,
       "also_called": ["Veteran", "Vets"]
     },
     {
       "name": "Trial 6",
       "order": 100,
+      "line": "orange",
       "also_called": ["T6"]
     },
     {
       "name": "Women",
-      "order": 110
+      "order": 110,
+      "line": "blue"
     },
     {
       "name": "Trial 5 Women",
       "order": 112,
+      "line": "white",
       "also_called": ["T5 Women"]
     },
     {
       "name": "Masters Women 35 Plus",
       "order": 114,
+      "line": "blue",
       "also_called": ["Masters Women 35+"]
     },
     {
       "name": "Junior Women",
       "order": 120,
+      "line": "white",
       "junior": true
     },
     {
       "name": "Twinshock",
       "order": 130,
+      "line": "blue",
       "also_called": ["Twin Shock", "Twin-Shock"],
       "common": true
     },
     {
       "name": "Air Cooled Mono",
       "order": 135,
+      "line": "blue",
       "also_called": ["Air-Cooled Mono"]
     },
     {
       "name": "Classic",
       "order": 140,
+      "line": "white",
       "common": true
     },
     {
@@ -143,6 +160,7 @@
     {
       "name": "Juniors",
       "order": 150,
+      "line": "blue",
       "common": true,
       "junior": true,
       "also_called": ["Junior"],
@@ -151,6 +169,7 @@
     {
       "name": "Sub Junior",
       "order": 160,
+      "line": "black",
       "common": true,
       "junior": true,
       "also_called": ["Sub-Junior", "Sub Juniors", "Sub-Juniors"],
@@ -159,17 +178,20 @@
     {
       "name": "Mini",
       "order": 165,
+      "line": "black",
       "junior": true,
       "regional_names": ["Mini Trial", "Mini Bike"]
     },
     {
       "name": "Beginners",
       "order": 170,
+      "line": "black",
       "also_called": ["Beginner"]
     },
     {
       "name": "Sidecar",
       "order": 180,
+      "line": "red_white",
       "sidecar": true,
       "also_called": ["Sidecars"]
     },

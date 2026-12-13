@@ -1,4 +1,4 @@
-<!-- translated-from: 7e4ba839 -->
+<!-- translated-from: 5711fa40 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -375,6 +375,15 @@ Wählen Sie unter **Fahrer** **Ändern** und stellen Sie **Fahrstatus** auf **Au
 oder **Nicht gestartet** (DNS). Sie können einen Fahrer auch unter **Fortschritt** oder **Noch auf
 der Strecke** als DNF markieren, mit **Rückgängig** gleich danach. Jede Änderung wird
 protokolliert.
+
+Bei einer Veranstaltung über mehr als einen Tag gilt ein DNF für einen Tag: Ein Fahrer, der an Tag 1
+aufgibt, kann an Tag 2 noch fahren. Kreuzen Sie unter **Fahrstatus** jeden Tag an, an dem er
+ausgefallen ist (**Als DNF markieren** unter Fortschritt oder Noch auf der Strecke markiert den
+angezeigten Tag). Seine Wertungen aller Tage zählen weiter und stehen in den Ergebnissen, und jeder
+Tag, an dem er ausgefallen ist, zeigt **DNF** statt der Tagessumme. In der Gesamtwertung wird er
+nicht platziert: Er steht bei den DNF-Fahrern, hinter allen, die jeden Tag beendet haben. An einem
+Tag, an dem er noch fährt, werden seine Karten wie gewohnt erwartet und Noch auf der Strecke achtet
+darauf.
 
 DNF- und DNS-Fahrer fallen überall auf, wo Fahrer aufgelistet sind (Fahrer, Fortschritt und Noch
 auf der Strecke): Die Zeile ist eingefärbt, mit einem Balken am linken Rand und dem Status in einem

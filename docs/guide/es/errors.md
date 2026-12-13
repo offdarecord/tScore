@@ -194,6 +194,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Elige una categoría, o dos como máximo.
 
+### TS-RID-006
+
+**Elige los días que no terminó.** En un evento de más de un día, un piloto marcado como No terminó necesita al menos uno de los días del evento que no terminó.
+
+**Qué hacer:** En **Pilotos**, elige **Cambiar**, marca cada día que no terminó bajo **Estado en carrera** y guarda.
+
 ## Importar inscripciones <a id="importing-entries"></a>
 
 ### TS-IMP-001

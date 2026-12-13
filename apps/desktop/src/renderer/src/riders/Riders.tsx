@@ -2,6 +2,7 @@ import {
   Alert,
   Badge,
   Button,
+  Checkbox,
   Group,
   Modal,
   NativeSelect,
@@ -31,6 +32,7 @@ import type {
   RiderInfo,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { dayToday, formatDate } from '../format';
 import { StatusBadge, statusBar, statusRow } from './RiderStatus';
 
 export const COMPETITION_STATUS_LABEL = {
@@ -248,7 +250,10 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
                       <Table.Td>{r.club ?? ''}</Table.Td>
                       <Table.Td>{r.machine ?? ''}</Table.Td>
                       <Table.Td>
-                        <StatusBadge status={r.status} />
+                        <StatusBadge
+                          status={r.status}
+                          {...(event.setup.days.length > 1 && r.dnfDays && { days: r.dnfDays })}
+                        />
                       </Table.Td>
                       <Table.Td ta="right">
                         <Button
@@ -289,6 +294,7 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
         <RiderDialog
           rider={editing}
           classes={event.setup.classes.map((c) => c.name)}
+          days={event.setup.days}
           onClose={() => setEditing(null)}
           onSaved={(list, renamed) => {
             setRiders(list);
@@ -304,6 +310,8 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
 function RiderDialog(props: {
   rider: RiderInfo;
   classes: readonly string[];
+  /** The event's days: on a multi-day event a DNF is for the days chosen (#416). */
+  days: readonly { readonly day: number; readonly date?: string }[];
   onClose: () => void;
   /** `renamed`: a name was corrected, so printed labels may need reprinting. */
   onSaved: (riders: RiderInfo[], renamed: boolean) => void;
@@ -319,6 +327,21 @@ function RiderDialog(props: {
     rider.competitionStatus,
   );
   const [status, setStatus] = useState<EntryStatus>(rider.status);
+  const multiDay = props.days.length > 1;
+  // Ticked to start with: the days already marked (every day for a rider marked before #416),
+  // or today's day for a rider not yet DNF.
+  const [dnfDays, setDnfDays] = useState<string[]>(() =>
+    (rider.status === 'dnf'
+      ? (rider.dnfDays ?? props.days.map((d) => d.day))
+      : [dayToday(props.days)]
+    ).map(String),
+  );
+  const chosenDays = props.days.map((d) => d.day).filter((d) => dnfDays.includes(String(d)));
+  const daysChanged =
+    multiDay &&
+    status === 'dnf' &&
+    chosenDays.join(',') !== (rider.status === 'dnf' ? (rider.dnfDays ?? []).join(',') : '');
+  const noDays = multiDay && status === 'dnf' && chosenDays.length === 0;
   const [error, setError] = useState<AppError | null>(null);
 
   const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -338,7 +361,9 @@ function RiderDialog(props: {
     ...(tidy(machine) !== (rider.machine ?? '') ? { machine: tidy(machine) || null } : {}),
     ...(classes.join('\n') !== rider.classes.join('\n') ? { classes } : {}),
     ...(competitionStatus !== rider.competitionStatus ? { competitionStatus } : {}),
-    ...(status !== rider.status ? { status } : {}),
+    ...(status !== rider.status || daysChanged
+      ? { status, ...(multiDay && status === 'dnf' && { dnfDays: chosenDays }) }
+      : {}),
   };
   const changed = Object.keys(change).length > 0;
 
@@ -442,12 +467,35 @@ function RiderDialog(props: {
             label: t(STATUS_LABEL[s]),
           }))}
         />
+        {multiDay && status === 'dnf' && (
+          <Checkbox.Group
+            label={t('riders.dnfDays')}
+            description={t('riders.dnfDaysHelp')}
+            value={dnfDays}
+            onChange={setDnfDays}
+            error={noDays ? t('riders.dnfDaysNone') : undefined}
+          >
+            <Group gap="lg" mt={6}>
+              {props.days.map((d) => (
+                <Checkbox
+                  key={d.day}
+                  value={String(d.day)}
+                  label={
+                    d.date
+                      ? t('riders.dnfDayDate', { day: d.day, date: formatDate(d.date) })
+                      : t('riders.dnfDay', { day: d.day })
+                  }
+                />
+              ))}
+            </Group>
+          </Checkbox.Group>
+        )}
         {error && <ErrorAlert error={error} withHelp={false} />}
         <Group justify="flex-end">
           <Button variant="default" onClick={props.onClose}>
             {t('riders.cancel')}
           </Button>
-          <Button disabled={!changed || nameless} onClick={() => void save()}>
+          <Button disabled={!changed || nameless || noDays} onClick={() => void save()}>
             {t('riders.save')}
           </Button>
         </Group>

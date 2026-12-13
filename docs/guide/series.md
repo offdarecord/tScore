@@ -28,7 +28,8 @@ one laptop for the tally.
 - **Equal totals**: share the place (1, 2, 2, 4), or split them by most round wins, then the
   better result in the latest round.
 
-DNF and No award riders score 0 for the round. A round a rider didn't ride is left blank.
+DNF and No award riders score 0 for the round (a rider who didn't finish one day of a
+multi-day round is DNF for that round). A round a rider didn't ride is left blank.
 Non-competitive riders take no series points and aren't listed.
 
 Each class has its own tally, matched by class name (see [Classes](#classes) for a class

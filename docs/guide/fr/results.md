@@ -1,4 +1,4 @@
-<!-- translated-from: 08aebe05 -->
+<!-- translated-from: e8087159 -->
 
 # Résultats <a id="results"></a>
 
@@ -36,12 +36,14 @@ tableau de chaque catégorie, le PDF explique comment chaque égalité a été d
 « 2e et 3e étaient à égalité à 14 : 2e avait plus de 0 (9 contre 7). » Les pilotes qui partagent
 une place gardent le **=** et n'ont pas d'astérisque.
 
-Tant que les résultats sont provisoires, les pilotes dont tous les cartons sont rendus passent
-en premier. Viennent ensuite les pilotes avec une partie de leurs cartons, classés par nombre de
-tours rendus (plus de tours devant), puis par total et avec les mêmes règles de départage. Les
-pilotes sans aucun carton rendu n'ont pas de place : ils sont listés par numéro après tous ceux
-qui ont un score, avec **Pas encore de carton**. Puis les pilotes DNF (abandon) et DNS (non
-partant).
+Tant que les résultats sont provisoires, les pilotes dont tous les cartons sont rendus passent en
+premier. Viennent ensuite les pilotes avec une partie de leurs cartons, classés par nombre de tours
+rendus (plus de tours devant), puis par total et avec les mêmes règles de départage. Les pilotes
+sans aucun carton rendu n'ont pas de place : ils sont listés par numéro après tous ceux qui ont un
+score, avec **Pas encore de carton**. Puis les pilotes DNF (abandon) et DNS (non partant). Sur une
+épreuve de plusieurs jours, un pilote qui a abandonné un jour est listé avec les pilotes DNF et
+n'est pas classé au général, mais ses scores de tous les jours restent affichés (voir [DNF et
+DNS](event-day.md#dnf-and-dns)) ; le tableau indique quels jours, par ex. « DNF jour 1 ».
 
 Un pilote engagé dans une deuxième catégorie apparaît dans les deux, avec « Aussi en ».
 
@@ -53,17 +55,19 @@ dossier `exports` de l'épreuve, sauf si vous choisissez un autre endroit ; **Ou
 qui vient d'être enregistré. Les résultats provisoires portent **PROVISOIRES** en haut, avec ce
 qui manque ; les définitifs indiquent **DÉFINITIFS**.
 
-Le PDF montre le score de chaque zone. Chaque pilote a un bloc, une ligne par tour (**T1**,
-**T2**…, ou **J1 T1**… pour une épreuve sur plusieurs jours), avec le total du tour en gras et le
-total du jour à côté des tours d'un pilote sur plusieurs jours. Un zéro (0) est en gris et un 5
-en gras. Une zone annulée pour la catégorie affiche « - », avec une note sous la catégorie, et un
-tour dont le carton n'est pas encore rendu indique **Pas encore de carton**. Le club et la moto
-du pilote sont imprimés sous son nom ; les numéros de course ne le sont pas. Le bloc d'un pilote
-n'est jamais coupé sur deux pages : comptez plus de pages qu'une feuille de totaux seuls.
+Le PDF montre le score de chaque zone. Chaque pilote a un bloc, une ligne par tour (**T1**, **T2**…,
+ou **J1 T1**… pour une épreuve sur plusieurs jours), avec le total du tour en gras et le total du
+jour à côté des tours d'un pilote sur plusieurs jours (**DNF** un jour d'abandon). Un zéro (0) est
+en gris et un 5 en gras. Une zone annulée pour la catégorie affiche « - », avec une note sous la
+catégorie, et un tour dont le carton n'est pas encore rendu indique **Pas encore de carton**. Le
+club et la moto du pilote sont imprimés sous son nom ; les numéros de course ne le sont pas. Le bloc
+d'un pilote n'est jamais coupé sur deux pages : comptez plus de pages qu'une feuille de totaux
+seuls.
 
-**Enregistrer le CSV…** enregistre deux fichiers : le résumé (une ligne par pilote, avec les
-totaux des tours) à l'endroit choisi, et à côté un « … sections.csv » avec une ligne par pilote
-et par tour et le score de chaque zone. Aucun des deux ne contient les numéros de course.
+**Enregistrer le CSV…** enregistre deux fichiers : le résumé (une ligne par pilote, avec les totaux
+des tours et, sur une épreuve de plusieurs jours, les jours d'abandon d'un pilote DNF, par ex. « DNF
+jour 1 ») à l'endroit choisi, et à côté un « … sections.csv » avec une ligne par pilote et par tour
+et le score de chaque zone. Aucun des deux ne contient les numéros de course.
 
 Cochez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour imprimer
 « Riley M. » pour les pilotes des catégories jeunes. Cela ne change que les fichiers

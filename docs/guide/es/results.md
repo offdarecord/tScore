@@ -1,4 +1,4 @@
-<!-- translated-from: 08aebe05 -->
+<!-- translated-from: e8087159 -->
 
 # Resultados <a id="results"></a>
 
@@ -40,7 +40,10 @@ Mientras los resultados son provisionales, primero van los pilotos con todas las
 siguen los pilotos con algunas tarjetas, ordenados por vueltas recibidas (más vueltas delante),
 después por total y por los mismos desempates. Los pilotos que aún no tienen ninguna tarjeta no
 ocupan puesto: aparecen por dorsal después de todos los que tienen puntuación, marcados **Aún sin
-tarjeta**. Después, los pilotos DNF (no terminó) y DNS (no salió).
+tarjeta**. Después, los pilotos DNF (no terminó) y DNS (no salió). En una prueba de varios días, un
+piloto que no terminó algún día aparece con los pilotos DNF y no tiene puesto en la general, pero
+sus puntuaciones de todos los días se siguen mostrando (ver [DNF y DNS](event-day.md#dnf-and-dns));
+la tabla indica qué días, p. ej. "DNF día 1".
 
 Un piloto inscrito en una segunda categoría aparece en las dos, marcado "También en".
 
@@ -53,16 +56,17 @@ provisionales llevan **PROVISIONALES** arriba con lo que falta; los definitivos 
 **DEFINITIVOS**.
 
 El PDF muestra la puntuación de cada zona. Cada piloto tiene un bloque, una línea por vuelta
-(**V1**, **V2**…, o **D1 V1**… en una prueba de varios días), con el total de la vuelta en
-negrita y el total del día junto a las vueltas de un piloto de varios días. Un cero (0) va en
-gris y un 5 en negrita. Una zona anulada para la categoría muestra "-", con una nota bajo la
-categoría, y una vuelta cuya tarjeta aún no ha llegado dice **Aún sin tarjeta**. El club y la
-moto del piloto se imprimen bajo su nombre; los dorsales no. El bloque de un piloto nunca se
+(**V1**, **V2**…, o **D1 V1**… en una prueba de varios días), con el total de la vuelta en negrita y
+el total del día junto a las vueltas de un piloto de varios días (**DNF** un día que no terminó). Un
+cero (0) va en gris y un 5 en negrita. Una zona anulada para la categoría muestra "-", con una nota
+bajo la categoría, y una vuelta cuya tarjeta aún no ha llegado dice **Aún sin tarjeta**. El club y
+la moto del piloto se imprimen bajo su nombre; los dorsales no. El bloque de un piloto nunca se
 parte entre dos páginas, así que habrá más páginas que en una hoja solo con totales.
 
 **Guardar CSV…** guarda dos archivos: el resumen (una fila por piloto, con los totales de cada
-vuelta) donde elijas y, a su lado, un "… sections.csv" con una fila por piloto y vuelta y la
-puntuación de cada zona. Ninguno lleva dorsales.
+vuelta y, en una prueba de varios días, los días que un piloto DNF no terminó, p. ej. "DNF día 1")
+donde elijas y, a su lado, un "… sections.csv" con una fila por piloto y vuelta y la puntuación de
+cada zona. Ninguno lleva dorsales.
 
 Marca **Mostrar el apellido de los pilotos juveniles como inicial («Riley M.»)** para imprimir
 "Riley M." en los pilotos de categorías juveniles. Solo cambia los archivos guardados: en este

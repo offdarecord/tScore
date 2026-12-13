@@ -68,6 +68,14 @@ export interface PersonInput {
 
 export type EntryStatus = 'riding' | 'dnf' | 'dns';
 
+/**
+ * Is the rider out on this day (DNF that day)? A DNF without days (files from before #416) counts
+ * as every day, as it always did. Riding and DNS riders are never DNF.
+ */
+export function isDnfOn(entry: Pick<EntryInput, 'status' | 'dnfDays'>, day: number): boolean {
+  return entry.status === 'dnf' && (entry.dnfDays === undefined || entry.dnfDays.includes(day));
+}
+
 export interface PenaltyInput extends Penalty {
   /** Classes the penalty applies to (second-class riders). Omit for all of the rider's classes. */
   readonly classes?: readonly string[];
@@ -83,6 +91,13 @@ export interface EntryInput {
   readonly machine?: string;
   readonly competitionStatus: CompetitionStatus;
   readonly status: EntryStatus;
+  /**
+   * For a DNF rider, the days they didn't finish (#416). On a multi-day event a rider who
+   * retires on day 1 can still ride day 2: their other days' scores show as normal, and they're
+   * unplaced overall. Left out by event files from before #416 and by imports, which only say
+   * "DNF": see {@link isDnfOn} and the results' own rule for those.
+   */
+  readonly dnfDays?: readonly number[];
   /** One class, or two for a rider whose scores count in a second class. */
   readonly classes: readonly string[];
   readonly penalties?: readonly PenaltyInput[];

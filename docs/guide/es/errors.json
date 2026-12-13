@@ -197,6 +197,12 @@
       "fix": "Elige una categoría, o dos como máximo.",
       "from": "75e9483d"
     },
+    "TS-RID-006": {
+      "title": "Elige los días que no terminó",
+      "meaning": "En un evento de más de un día, un piloto marcado como No terminó necesita al menos uno de los días del evento que no terminó.",
+      "fix": "En **Pilotos**, elige **Cambiar**, marca cada día que no terminó bajo **Estado en carrera** y guarda.",
+      "from": "a0979bce"
+    },
     "TS-IMP-001": {
       "title": "No es una hoja de cálculo",
       "meaning": "Una lista de inscritos debe ser un libro de Excel (.xlsx o .xls) o un archivo CSV.",

@@ -182,9 +182,59 @@ describe('riders', () => {
     expect(log.map((a) => [a.kind, a.detail])).toEqual([
       ['entry.add', expect.objectContaining({ number: 7 })],
       ['entry.classes', { from: ['Trial 4 Plus'], to: ['Trial 4'] }],
-      ['entry.status', { from: 'riding', to: 'dnf' }],
+      ['entry.status', { from: 'riding', to: 'dnf', days: [1] }],
     ]);
     expect(log.every((a) => a.operator === 'Desk 1')).toBe(true);
+  });
+
+  it('keeps the days a DNF rider did not finish on a multi-day event, and logs them (#416)', () => {
+    const store = track(
+      EventStore.create(
+        tempFolder(),
+        {
+          ...SETUP,
+          days: [
+            { day: 1, date: '2027-02-06' },
+            { day: 2, date: '2027-02-07' },
+          ],
+          classes: [
+            {
+              name: 'Trial 4',
+              order: 40,
+              days: { '1': { sections: 4, laps: 2 }, '2': { sections: 4, laps: 2 } },
+            },
+          ],
+        },
+        testContext(),
+      ),
+    );
+    store.addEntry(rider(7, { classes: ['Trial 4'] }));
+    store.setStatus(7, 'dnf', [1]);
+    expect(store.entry(7)).toMatchObject({ status: 'dnf', dnfDays: [1] });
+    store.setStatus(7, 'dnf', [2, 1, 2]);
+    expect(store.entry(7).dnfDays).toEqual([1, 2]);
+    // Left out: every day of the event.
+    store.setStatus(7, 'riding');
+    expect(store.entry(7).dnfDays).toBeUndefined();
+    store.setStatus(7, 'dnf');
+    expect(store.entry(7).dnfDays).toEqual([1, 2]);
+    expect(code(() => store.setStatus(7, 'dnf', []))).toBe('STORE_BAD_DNF_DAYS');
+    expect(code(() => store.setStatus(7, 'dnf', [3]))).toBe('STORE_BAD_DNF_DAYS');
+    // Another status clears the days.
+    store.setStatus(7, 'dns', [1]);
+    expect(store.entry(7)).toMatchObject({ status: 'dns' });
+    expect(store.entry(7).dnfDays).toBeUndefined();
+    const log = store.auditLog().filter((a) => a.kind === 'entry.status');
+    expect(log.map((a) => a.detail)).toEqual([
+      { from: 'riding', to: 'dnf', days: [1] },
+      { from: 'dnf', to: 'dnf', fromDays: [1], days: [1, 2] },
+      { from: 'dnf', to: 'riding', fromDays: [1, 2] },
+      { from: 'riding', to: 'dnf', days: [1, 2] },
+      { from: 'dnf', to: 'dns', fromDays: [1, 2] },
+    ]);
+    // A rider entered with their DNF days (an imported event) keeps them.
+    store.addEntry(rider(8, { classes: ['Trial 4'], status: 'dnf', dnfDays: [2] }));
+    expect(store.entry(8).dnfDays).toEqual([2]);
   });
 
   it('corrects a name, club and machine, keeping the number, licence and cards', () => {
@@ -681,7 +731,7 @@ describe('cards and scores', () => {
     first.close();
     const db = new DatabaseSync(join(folder, EVENT_FILE));
     db.exec(
-      'DROP TABLE class_shortening; DROP TABLE class_note; DROP TABLE logo; DROP TABLE results_final; ALTER TABLE entry DROP COLUMN machine; ALTER TABLE entry RENAME COLUMN competition_status TO tier; DROP TABLE label_print; ALTER TABLE card DROP COLUMN received_at; ALTER TABLE card DROP COLUMN card_profile; PRAGMA user_version = 1',
+      'ALTER TABLE entry DROP COLUMN dnf_days_json; DROP TABLE class_shortening; DROP TABLE class_note; DROP TABLE logo; DROP TABLE results_final; ALTER TABLE entry DROP COLUMN machine; ALTER TABLE entry RENAME COLUMN competition_status TO tier; DROP TABLE label_print; ALTER TABLE card DROP COLUMN received_at; ALTER TABLE card DROP COLUMN card_profile; PRAGMA user_version = 1',
     );
     db.close();
     const store = track(EventStore.open(folder, testContext()));

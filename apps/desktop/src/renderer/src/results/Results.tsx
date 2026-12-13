@@ -14,6 +14,8 @@ import {
 } from '@mantine/core';
 import {
   classSummary,
+  dnfDays,
+  dnfWords,
   entryName,
   gapWords,
   isTestTrialEvent,
@@ -348,6 +350,8 @@ function ClassTable(props: {
                 waiting.get(e.number)?.length
                   ? i18next.t('results.waiting', { laps: waiting.get(e.number)?.join(', ') ?? '' })
                   : '',
+                // Which days they didn't finish, on a multi-day class (#416).
+                cls.days.length > 1 && dnfDays(e).length > 0 ? dnfWords(cls, e, coreT) : '',
                 e.competition_status === 'non_competitive' ? i18next.t('results.ncNote') : '',
                 e.competition_status === 'no_award' ? i18next.t('results.naNote') : '',
               ].filter(Boolean);

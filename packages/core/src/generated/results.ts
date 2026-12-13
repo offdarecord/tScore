@@ -147,7 +147,7 @@ export interface Entry {
    */
   competition_status: 'competitive' | 'no_award' | 'non_competitive';
   /**
-   * finished, dnf (did not finish) or dns (did not start).
+   * finished, dnf (did not finish; on a multi-day event, any one day: see days[].dnf) or dns (did not start).
    */
   status: 'finished' | 'dnf' | 'dns';
   /**
@@ -210,6 +210,10 @@ export interface Person {
  */
 export interface EntryDay {
   day: number;
+  /**
+   * true when the rider did not finish this day. Their other days' scores still count and show; a rider who did not finish any day is unplaced overall (status dnf).
+   */
+  dnf?: boolean;
   total: number;
   laps: Lap[];
 }

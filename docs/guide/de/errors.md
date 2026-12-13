@@ -194,6 +194,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Wählen Sie eine Klasse, höchstens zwei.
 
+### TS-RID-006
+
+**Wählen Sie die Tage, an denen der Fahrer ausgefallen ist.** Bei einer Veranstaltung über mehrere Tage braucht ein als Ausgefallen markierter Fahrer mindestens einen Veranstaltungstag, an dem er ausgefallen ist.
+
+**Was tun:** Wählen Sie unter **Fahrer** **Ändern**, kreuzen Sie unter **Fahrstatus** jeden Tag an, an dem er ausgefallen ist, und speichern Sie.
+
 ## Nennungen importieren <a id="importing-entries"></a>
 
 ### TS-IMP-001

@@ -70,6 +70,7 @@ import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
 import { typingIn, useUndoKey } from './undoKey';
 import { LastCard, type Last } from './LastCard';
 import { AutoSaving } from './AutoSaving';
+import { dayToday } from '../format';
 import { ReadingBox, riderName, type Shown } from './ReadingBox';
 import { DeskStats } from './DeskStats';
 import { photoView } from './reviewPhoto';
@@ -716,7 +717,7 @@ export function ScanDesk({
     const n = Number(typedRef.current);
     const rider = current?.riders.find((x) => x.number === n);
     if (!current || !rider) return onManualEntry();
-    const day = current.days.length > 1 ? todayDay(current) : 1;
+    const day = current.days.length > 1 ? dayToday(current.days) : 1;
     onManualEntry({ number: n, day, lap: nextLap(rider, day, current.cards), imagePath: null });
   }
 
@@ -726,7 +727,7 @@ export function ScanDesk({
     const n = Number(typedRef.current);
     const rider = current?.riders.find((x) => x.number === n);
     if (!current || !rider || !unreadable) return;
-    const day = current.days.length > 1 ? todayDay(current) : 1;
+    const day = current.days.length > 1 ? dayToday(current.days) : 1;
     void sendUnread(
       { number: n, day, lap: nextLap(rider, day, current.cards), from: 'typed' },
       unreadable.jpeg,
@@ -830,7 +831,7 @@ export function ScanDesk({
         suggestedRef.current = null;
       }
       if (!id) {
-        const day = current.days.length > 1 ? todayDay(current) : 1;
+        const day = current.days.length > 1 ? dayToday(current.days) : 1;
         const n = Number(typedRef.current);
         const rider = current.riders.find((x) => x.number === n);
         // No QR: the label's printed number suggests a rider (#299), and its printed lap the
@@ -1882,14 +1883,6 @@ function lastWho(desk: CardDesk, id: Identity) {
     day: desk.days.length > 1 ? id.day : null,
     lap: id.lap,
   };
-}
-
-/** On a multi-day event, today's day if it's one of them, else day 1. */
-function todayDay(desk: CardDesk): number {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, '0');
-  const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  return desk.days.find((x) => x.date === today)?.day ?? 1;
 }
 
 /**

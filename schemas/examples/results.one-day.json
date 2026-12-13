@@ -194,6 +194,7 @@
           "days": [
             {
               "day": 1,
+              "dnf": true,
               "total": 16,
               "laps": [
                 {

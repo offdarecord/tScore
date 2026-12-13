@@ -1,4 +1,4 @@
-<!-- translated-from: 08aebe05 -->
+<!-- translated-from: e8087159 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -38,9 +38,12 @@ einen Platz teilen, behalten das **=** und bekommen kein Sternchen.
 
 Solange die Ergebnisse vorläufig sind, stehen Fahrer mit allen Karten vorn. Es folgen Fahrer mit
 einem Teil ihrer Karten, gereiht nach abgegebenen Runden (mehr Runden vorn), dann nach Summe und
-denselben Trennregeln. Fahrer, von denen noch keine Karte da ist, bekommen keinen Platz: Sie
-stehen nach Startnummer hinter allen mit Wertung, mit **Noch keine Karte**. Danach Fahrer mit
-DNF (nicht beendet) und DNS (nicht gestartet).
+denselben Trennregeln. Fahrer, von denen noch keine Karte da ist, bekommen keinen Platz: Sie stehen
+nach Startnummer hinter allen mit Wertung, mit **Noch keine Karte**. Danach Fahrer mit DNF (nicht
+beendet) und DNS (nicht gestartet). Bei einer mehrtägigen Veranstaltung steht ein Fahrer, der an
+einem Tag ausgefallen ist, bei den DNF-Fahrern und wird in der Gesamtwertung nicht platziert, aber
+seine Wertungen aller Tage bleiben sichtbar (siehe [DNF und DNS](event-day.md#dnf-and-dns)); die
+Tabelle nennt die Tage, z. B. „DNF Tag 1“.
 
 Ein Fahrer in einer zweiten Klasse erscheint in beiden, mit „Auch in“.
 
@@ -54,15 +57,17 @@ tragen **ENDGÜLTIG**.
 
 Das PDF zeigt die Wertung jeder Sektion. Jeder Fahrer bekommt einen Block, eine Zeile pro Runde
 (**R1**, **R2** …, oder **T1 R1** … bei einer mehrtägigen Veranstaltung), mit der Rundensumme in
-Fett und der Tagessumme neben den Runden eines mehrtägigen Fahrers. Ein Nuller (0) ist grau und
-ein Fünfer fett. Eine für die Klasse gestrichene Sektion zeigt „-“, mit einem Hinweis unter der
-Klasse, und eine Runde, deren Karte noch nicht da ist, zeigt **Noch keine Karte**. Club und
-Motorrad des Fahrers stehen unter seinem Namen; Startnummern nicht. Der Block eines Fahrers wird
-nie auf zwei Seiten geteilt; rechnen Sie also mit mehr Seiten als bei einer reinen Summenliste.
+Fett und der Tagessumme neben den Runden eines mehrtägigen Fahrers (**DNF** an einem Tag, an dem er
+ausgefallen ist). Ein Nuller (0) ist grau und ein Fünfer fett. Eine für die Klasse gestrichene
+Sektion zeigt „-“, mit einem Hinweis unter der Klasse, und eine Runde, deren Karte noch nicht da
+ist, zeigt **Noch keine Karte**. Club und Motorrad des Fahrers stehen unter seinem Namen;
+Startnummern nicht. Der Block eines Fahrers wird nie auf zwei Seiten geteilt; rechnen Sie also mit
+mehr Seiten als bei einer reinen Summenliste.
 
 **CSV speichern …** speichert zwei Dateien: die Übersicht (eine Zeile pro Fahrer, mit den
-Rundensummen) am gewählten Ort, und daneben eine „… sections.csv“ mit einer Zeile pro Fahrer und
-Runde und der Wertung jeder Sektion. Keine von beiden enthält Startnummern.
+Rundensummen und, bei einer mehrtägigen Veranstaltung, den Tagen, an denen ein DNF-Fahrer
+ausgefallen ist, z. B. „DNF Tag 1“) am gewählten Ort, und daneben eine „… sections.csv“ mit einer
+Zeile pro Fahrer und Runde und der Wertung jeder Sektion. Keine von beiden enthält Startnummern.
 
 Setzen Sie ein Häkchen bei **Nachnamen von Jugendfahrern als Initiale zeigen („Riley M.“)**, um
 für Fahrer in Jugendklassen „Riley M.“ zu drucken. Das ändert nur gespeicherte Dateien: Auf

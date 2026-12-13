@@ -334,6 +334,13 @@ On **Riders**, choose **Change** and set **Riding status** to **Did not finish**
 not start** (DNS). You can also mark a rider DNF from **Progress** or **Still on course**, with
 **Undo** straight after. Every change is logged.
 
+On an event of more than one day, a DNF is for a day: a rider who retires on day 1 can still ride
+day 2. Under **Riding status**, tick each day they didn't finish (**Mark DNF** on Progress or
+Still on course marks the day shown). Their scores for every day still count and show in the
+results, and each day they didn't finish says **DNF** where that day's total goes. They aren't
+placed overall: they're listed with the DNF riders, after everyone who finished every day. On a
+day they're still riding, their cards are due as normal and Still on course watches for them.
+
 DNF and DNS riders stand out wherever riders are listed (Riders, Progress and Still on course):
 the row is tinted, with a bar down its left edge and the status in a badge. **Amber** is Did not
 finish; **slate** is Did not start. Above the rider list, Riders counts them, e.g. "2 did not

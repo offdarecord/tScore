@@ -1,4 +1,4 @@
-<!-- translated-from: 2fae0d04 -->
+<!-- translated-from: afbdd9d6 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -307,7 +307,9 @@ Escribe una tarjeta a mano. Es rápido solo con el teclado:
 
 1. Escribe el **dorsal** del piloto (o parte de su nombre) y pulsa **Intro**. Se muestran su
    nombre, su categoría y su vuelta, con la siguiente vuelta que aún no ha entregado.
-2. Comprueba el **Día** y la **Vuelta**. **Tarjeta entregada a las** es la hora del portátil:
+2. Comprueba el **Día** y la **Vuelta**. Si las tarjetas de un piloto llegan desordenadas, pulsa
+   **L** para pasar a la vuelta siguiente (tras la última vuelve a la 1); el cursor sigue en las
+   puntuaciones y la letra no se escribe. **Tarjeta entregada a las** es la hora del portátil:
    cámbiala solo para una tarjeta que llegó antes.
 3. Escribe las **puntuaciones**, de la zona 1 en adelante. Con puntuaciones de una cifra, escribe
    una cifra por zona (`0010352000`); los espacios se ignoran. El total de la vuelta y la **Vista

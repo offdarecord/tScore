@@ -124,7 +124,13 @@ export function CardLabels({ event }: { readonly event: OpenEvent }) {
 
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
       {saved && (
-        <Alert color="green" role="status" withCloseButton onClose={() => setSaved(null)}>
+        <Alert
+          color="green"
+          role="status"
+          withCloseButton
+          closeButtonLabel={i18next.t('errorAlert.close')}
+          onClose={() => setSaved(null)}
+        >
           <Group justify="space-between" wrap="wrap" gap="sm">
             <span>{saved}</span>
             <Button variant="default" size="xs" onClick={() => void open()}>

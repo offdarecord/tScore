@@ -4,6 +4,7 @@ import {
   Checkbox,
   Modal,
   Group,
+  Kbd,
   Paper,
   Stack,
   Table,
@@ -26,6 +27,7 @@ import {
   tieBreakWords,
   type ResultsTypes,
 } from '@tscore/core';
+import { useHotkeys } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
 import type {
   AppError,
@@ -38,6 +40,7 @@ import { ErrorAlert } from '../ErrorAlert';
 import { LiveScreenButton } from '../live/LiveScreenButton';
 import i18next, { coreT, dateLocaleNow } from '../i18n';
 import { ClassNoteBox } from './ClassNoteBox';
+import { RiderSheets } from './RiderSheets';
 import { TestTrialCheckButton } from './TestTrialCheck';
 
 type ClassResults = ResultsTypes.ClassResults;
@@ -55,6 +58,10 @@ export function Results({ event }: { readonly event: OpenEvent }) {
   const [initials, setInitials] = useState(true);
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState<ResultsExportKind | null>(null);
+  // Riders' score sheets: closed, open, or open on one rider chosen from their row.
+  const [sheets, setSheets] = useState<{ number: number | null } | null>(null);
+  const canSheet = (view?.results.classes.some((c) => c.entries.length > 0) ?? false) && !sheets;
+  useHotkeys([['s', () => canSheet && setSheets({ number: null })]]);
 
   useEffect(() => {
     void window.tscore.results().then((r) => {
@@ -119,12 +126,37 @@ export function Results({ event }: { readonly event: OpenEvent }) {
           >
             {i18next.t('results.saveResultsFile')}
           </Button>
+          {/* Only once there are results: before then there's no one to print a sheet for. */}
+          {classes.length > 0 && (
+            <Button
+              variant="default"
+              onClick={() => setSheets({ number: null })}
+              rightSection={<Kbd>S</Kbd>}
+            >
+              {i18next.t('results.riderSheets')}
+            </Button>
+          )}
         </Group>
       </Group>
 
+      {sheets && (
+        <RiderSheets
+          number={sheets.number}
+          classes={classes.map((c) => c.name)}
+          juniorInitials={initials && hasJuniors}
+          onClose={() => setSheets(null)}
+          onSaved={setSaved}
+        />
+      )}
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
       {saved && (
-        <Alert color="green" role="status" withCloseButton onClose={() => setSaved(null)}>
+        <Alert
+          color="green"
+          role="status"
+          withCloseButton
+          closeButtonLabel={i18next.t('errorAlert.close')}
+          onClose={() => setSaved(null)}
+        >
           <Group justify="space-between" wrap="wrap" gap="sm">
             <span>{i18next.t('results.saved', { file: saved })}</span>
             <Button variant="default" size="xs" onClick={() => void open()}>
@@ -181,6 +213,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
                     cls={c}
                     scoreValues={view.results.event.scoring.score_values}
                     gaps={gaps}
+                    onSheet={(number) => setSheets({ number })}
                   />
                 </Tabs.Panel>
               ))}
@@ -296,6 +329,8 @@ function ClassTable(props: {
   cls: ClassResults;
   scoreValues: readonly number[];
   gaps: readonly ResultsGapInfo[];
+  /** Open the rider's score sheet. */
+  onSheet: (number: number) => void;
 }) {
   const { cls, scoreValues } = props;
   const cols = lapColumns(cls, coreT);
@@ -345,6 +380,9 @@ function ClassTable(props: {
                   {i18next.t('results.count', { value: v })}
                 </Table.Th>
               ))}
+              {/* No visible heading: each row's button says what it does. (A visually hidden
+                  heading here sits outside the table's scrolling box and widens the page.) */}
+              <Table.Th aria-label={i18next.t('results.sheetColumn')} />
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -388,6 +426,16 @@ function ClassTable(props: {
                       {e.status === 'dns' ? '' : (e.counts?.[String(v)] ?? 0)}
                     </Table.Td>
                   ))}
+                  <Table.Td ta="right">
+                    <Button
+                      size="compact-sm"
+                      variant="default"
+                      onClick={() => props.onSheet(e.number)}
+                      aria-label={i18next.t('results.sheetFor', { number: e.number })}
+                    >
+                      {i18next.t('results.sheet')}
+                    </Button>
+                  </Table.Td>
                 </Table.Tr>
               );
             })}

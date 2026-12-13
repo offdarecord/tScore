@@ -1,4 +1,4 @@
-<!-- translated-from: ac77a988 -->
+<!-- translated-from: 1441d8e5 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -90,6 +90,40 @@ dasselbe Quadrat.
 Das PDF endet mit einem Dank an die Punktrichter und Offiziellen, wenn ihre Namen unter
 Einrichtung eingetragen sind (siehe
 [Sektionen und Offizielle](before-the-event.md#sections-and-officials)).
+
+## Fahrerblätter <a id="rider-score-sheets"></a>
+
+Ein Fahrer, der seine eigenen Wertungen verfolgen möchte, kann ein **Fahrerblatt** bekommen: eine
+A4-Seite mit seinen Wertungen oben und dem Foto jeder seiner Karten vom Scanplatz darunter.
+
+- **Ein Fahrer:** Wählen Sie **Blatt** in der Zeile des Fahrers, oder **Fahrerblätter… (S)** und
+  geben Sie die Startnummer ein. Der Dialog zeigt, wer es ist, seinen Platz und wie viele Karten
+  da sind. **PDF speichern …** (Eingabe) speichert es, dann **Öffnen**, um es zu drucken.
+- **Alle Fahrer:** Wählen Sie **Fahrerblätter…**, dann **Alle Fahrer**. Wählen Sie alle Klassen
+  oder eine, und die Reihenfolge nach Startnummer oder Klasse. Fahrer ohne abgegebene Karte
+  fehlen. Es wird ein PDF gespeichert, jeder Fahrer beginnt auf einer neuen Seite, und vorher
+  steht da, wie viele Seiten es werden.
+
+Das Blatt zeigt die Sektionswertungen jeder Runde mit Tagessummen, den Platz des Fahrers in
+seiner Klasse (und wie viele Fahrer platziert sind), die Gesamtwertung und die Nuller. Darunter
+folgen die Kartenfotos, gerade gerichtet und nie größer als in Wirklichkeit. Ein oder zwei Tage
+passen auf eine Seite: bis 3 Runden pro Tag stehen die Tage nebeneinander, ab 4 Runden hat jeder
+Tag eine eigene Reihe. Eine dreitägige Veranstaltung braucht zwei Seiten.
+
+- Eine Wertung, die nach der Entscheidung am Platz geändert wurde, ist umrandet, mit dem Grund
+  darunter, damit Foto und Blatt nie scheinbar widersprechen.
+- Eine Runde, die bei der manuellen Eingabe von Hand eingegeben wurde, hat kein Foto; an ihrer
+  Stelle steht ein gestrichelter Rahmen.
+- Das Blatt eines Fahrers außer Wertung zeigt nur seine Anzahlen, ohne Wertungen oder Fotos, wie
+  im Ergebnis.
+- Der Nachname eines Jugendfahrers steht als Initiale („Riley M.“), wenn **Nachnamen von
+  Jugendfahrern als Initiale zeigen** angehakt ist, wie im gespeicherten Ergebnis.
+- Vor dem Klassennamen steht das Quadrat in der Farbe ihrer Linie, dahinter z. B. „Grüne Linie“,
+  wie im Ergebnis-PDF, außer die Linienfarben sind in der Einrichtung abgeschaltet.
+
+> [!TIP]
+> Drucken Sie die Blätter nach dem Endergebnis, sonst kann ein Platz von der Aushangliste
+> abweichen.
 
 ## Hinweise in den Ergebnissen <a id="notes-on-the-results"></a>
 

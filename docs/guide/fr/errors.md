@@ -470,6 +470,12 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Raccourcissez la remarque, puis enregistrez-la de nouveau.
 
+### TS-RES-010
+
+**Aucune fiche pilote à imprimer.** Avec ces choix, il n'y a aucun pilote pour qui imprimer une fiche : aucun pilote de la catégorie n'a encore rendu de carton, ou le pilote n'est dans aucune catégorie classée.
+
+**Que faire:** Vérifiez la catégorie ou le numéro, et que ses cartons sont reçus (voir [Résultats](results.md#rider-score-sheets)).
+
 ## Étiquettes de carton <a id="card-labels"></a>
 
 ### TS-LBL-001

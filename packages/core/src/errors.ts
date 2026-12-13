@@ -629,6 +629,15 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Shorten the note, then save it again.',
     internal: ['STORE_NOTE_TOO_LONG'],
   },
+  {
+    code: 'TS-RES-010',
+    title: 'No rider score sheets to print',
+    meaning:
+      "With the choices made, there's no rider to print a score sheet for: no rider in the class " +
+      'has a card in yet, or the rider is in no scored class.',
+    fix: 'Check the class or the rider number, and that their cards are in (see [Results](results.md#rider-score-sheets)).',
+    internal: ['APP_NO_SHEETS'],
+  },
 
   // Card labels
   {

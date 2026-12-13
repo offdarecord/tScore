@@ -53,6 +53,17 @@ export {
   type Shortening,
 } from './notes.js';
 export {
+  riderSheetsHtml,
+  sheetPages,
+  sheetPlan,
+  SIDE_BY_SIDE_LAPS,
+  type RiderSheet,
+  type SheetCard,
+  type SheetChange,
+  type SheetOptions,
+  type SheetPlan,
+} from './rider-sheet.js';
+export {
   LINES,
   LINE_BORDER,
   LINE_COLOURS,

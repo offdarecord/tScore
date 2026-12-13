@@ -75,6 +75,36 @@ big screen shows the same square.
 The PDF ends with a thank-you to the observers and officials when their names are entered in
 Event setup (see [Sections and officials](before-the-event.md#sections-and-officials)).
 
+## Rider score sheets
+
+A rider who wants to keep track of their own riding can have a **score sheet**: an A4 page with
+their scores at the top and the scan desk's photo of each of their cards below.
+
+- **One rider:** choose **Sheet** on the rider's row, or **Rider sheets… (S)** and type their
+  number. The dialog shows who it is, their place and how many cards are in. **Save PDF…**
+  (Enter) saves it, then **Open** to print it.
+- **Every rider:** choose **Rider sheets…**, then **Every rider**. Pick all classes or one, and
+  number order or class order. Riders with no card in are left out. It saves one PDF, with each
+  rider starting on a new page, and says how many pages first.
+
+The sheet shows every lap's section scores with day totals, the rider's place in their class
+(and how many riders were placed), total and cleans. The card photos follow, straightened, and
+never printed bigger than life size. One or two days fit on one page: up to 3 laps a day the
+days sit side by side, from 4 laps each day has its own row. A three-day event takes two pages.
+
+- A score changed at the desk after it was decided is outlined, with the reason underneath, so
+  the photo and the sheet never seem to disagree.
+- A lap entered by hand on Manual entry has no photo, so its place is a dashed box.
+- A non-competitive rider's sheet has their counts only, with no scores or photos, as on the
+  results.
+- A junior's surname is an initial ("Riley M.") when **Show junior riders' surnames as an
+  initial** is ticked, the same as on the saved results.
+- The class name has its line colour square and "Green line", as on the results PDF, unless
+  line colours are turned off in Event setup.
+
+> [!TIP]
+> Print sheets after you mark results final, or a rider's place may differ from the board.
+
 ## Notes on the results
 
 Each class has a **Note on the results** box above its results. Whatever it says is printed in

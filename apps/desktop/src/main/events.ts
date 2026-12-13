@@ -59,6 +59,7 @@ import { t } from './i18n';
 import type {
   AppError,
   AutoSavingSetting,
+  RiderSheetsPlan,
   CardDesk,
   ScanStats,
   DeskCardType,
@@ -127,6 +128,7 @@ import {
   updateSeries,
 } from './series';
 import { exportResults, liveScores, markFinal, openLastExport, resultsView } from './results';
+import { riderSheetsPlan, saveRiderSheets, sheetsRequestOf } from './rider-sheets';
 
 /** The largest results file read (#146): far more than any real event's. */
 const RESULTS_FILE_MAX_BYTES = 20_000_000;
@@ -1637,6 +1639,18 @@ export const eventHandlers = {
       if (path) log.info('results saved', { eventId: store.eventId, kind, juniorInitials });
       return path;
     });
+  },
+
+  riderSheetsPlan(request: unknown): Outcome<RiderSheetsPlan> {
+    return attempt('planning rider score sheets', () =>
+      riderSheetsPlan(openStore(), sheetsRequestOf(request)),
+    );
+  },
+
+  saveRiderSheets(request: unknown, win: BrowserWindow | null): Promise<Outcome<string | null>> {
+    return attemptAsync('saving rider score sheets', () =>
+      saveRiderSheets(openStore(), sheetsRequestOf(request), win),
+    );
   },
 
   course(day?: number): Outcome<CourseView> {

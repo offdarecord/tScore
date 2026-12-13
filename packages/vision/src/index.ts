@@ -136,6 +136,7 @@ export {
   type MatOptions,
   type ViewSide,
 } from './mat.js';
+export { straightenColour, straightScale } from './straighten.js';
 export { lookOnMat, type CardShape, type MatView } from './presence.js';
 export {
   digitTemplates,

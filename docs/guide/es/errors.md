@@ -470,6 +470,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Acorta la nota y vuelve a guardarla.
 
+### TS-RES-010
+
+**No hay hojas de piloto que imprimir.** Con las opciones elegidas no hay ningún piloto para el que imprimir una hoja: ningún piloto de la clase ha entregado aún una tarjeta, o el piloto no está en ninguna clase puntuada.
+
+**Qué hacer:** Revisa la clase o el dorsal, y que sus tarjetas estén entregadas (consulta [Resultados](results.md#rider-score-sheets)).
+
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
 ### TS-LBL-001

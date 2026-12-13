@@ -1,4 +1,4 @@
-<!-- translated-from: ac77a988 -->
+<!-- translated-from: 1441d8e5 -->
 
 # Résultats <a id="results"></a>
 
@@ -91,6 +91,41 @@ montre le même carré.
 Le PDF se termine par un remerciement aux commissaires et officiels quand leurs noms sont saisis
 dans les Réglages de l'épreuve (voir
 [Zones et officiels](before-the-event.md#sections-and-officials)).
+
+## Fiches pilote <a id="rider-score-sheets"></a>
+
+Un pilote qui veut suivre ses propres résultats peut avoir une **fiche pilote** : une page A4
+avec ses points en haut et, en dessous, la photo de chacun de ses cartons prise au poste de scan.
+
+- **Un pilote :** choisissez **Fiche** sur la ligne du pilote, ou **Fiches pilote… (S)** et tapez
+  son numéro. La fenêtre indique de qui il s'agit, sa place et combien de cartons sont reçus.
+  **Enregistrer le PDF…** (Entrée) l'enregistre, puis **Ouvrir** pour l'imprimer.
+- **Tous les pilotes :** choisissez **Fiches pilote…**, puis **Tous les pilotes**. Choisissez
+  toutes les catégories ou une seule, et l'ordre par numéro ou par catégorie. Les pilotes sans
+  carton reçu sont omis. Un seul PDF est enregistré, chaque pilote commençant sur une nouvelle
+  page, et le nombre de pages est indiqué avant.
+
+La fiche montre les points de chaque zone à chaque tour avec les totaux du jour, la place du
+pilote dans sa catégorie (et combien de pilotes sont classés), son total et ses zéros. Viennent
+ensuite les photos des cartons, redressées et jamais plus grandes que nature. Un ou deux jours
+tiennent sur une page : jusqu'à 3 tours par jour, les jours sont côte à côte ; à partir de 4
+tours, chaque jour a sa propre rangée. Une épreuve de trois jours prend deux pages.
+
+- Un point changé au poste après avoir été décidé est encadré, avec le motif dessous, pour que la
+  photo et la fiche ne semblent jamais se contredire.
+- Un tour saisi à la main en saisie manuelle n'a pas de photo : sa place est un cadre en
+  pointillés.
+- La fiche d'un pilote hors compétition n'a que ses totaux par note, sans points ni photos, comme
+  dans les résultats.
+- Le nom d'un jeune pilote est en initiale (« Riley M. ») si **Afficher le nom des jeunes
+  pilotes en initiale** est coché, comme dans les résultats enregistrés.
+- Le nom de la catégorie porte le carré de la couleur de sa ligne et, par exemple, « Ligne verte »,
+  comme sur le PDF des résultats, sauf si les couleurs de ligne sont désactivées dans la
+  configuration.
+
+> [!TIP]
+> Imprimez les fiches après avoir déclaré les résultats définitifs, sinon la place d'un pilote
+> peut différer du tableau.
 
 ## Remarques dans les résultats <a id="notes-on-the-results"></a>
 

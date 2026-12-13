@@ -458,6 +458,10 @@ function registerIpc(): void {
   handle(IPC.exportResults, (e, kind: ResultsExportKind, juniorInitials: boolean) =>
     eventHandlers.exportResults(kind, juniorInitials, BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.riderSheetsPlan, (_e, request: unknown) => eventHandlers.riderSheetsPlan(request));
+  handle(IPC.saveRiderSheets, (e, request: unknown) =>
+    eventHandlers.saveRiderSheets(request, BrowserWindow.fromWebContents(e.sender)),
+  );
   handle(IPC.openExport, () => eventHandlers.openExport());
   handle(IPC.backupStatus, () => eventHandlers.backupStatus());
   handle(IPC.openBackupFolder, (_e, which: BackupFolder) => eventHandlers.openBackupFolder(which));

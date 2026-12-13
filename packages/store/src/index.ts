@@ -22,6 +22,7 @@ export {
   type PenaltyRecord,
   type RecordCard,
   type ReviewCard,
+  type RiderCard,
   type ScanStats,
   type RiderFound,
   type RiderSource,

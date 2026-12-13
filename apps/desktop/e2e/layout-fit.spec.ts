@@ -128,6 +128,16 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await go('nav.results');
     await expect(window.getByRole('heading', { name: w('results.title') }).first()).toBeVisible();
     await report.check('Results');
+    await window.getByRole('button', { name: w('results.riderSheets') }).click();
+    const sheets = window.getByRole('dialog', { name: w('sheets.title') });
+    await sheets.getByLabel(w('sheets.number')).fill('1');
+    await expect(sheets.getByRole('status').first()).toBeVisible();
+    await report.check('Rider score sheets (one rider)');
+    await sheets.getByText(w('sheets.every'), { exact: true }).click();
+    await expect(sheets.getByLabel(w('sheets.allClasses'))).toBeVisible();
+    await report.check('Rider score sheets (every rider)');
+    await window.keyboard.press('Escape');
+    await expect(sheets).toBeHidden();
     await bigScreen(window, report, w);
 
     await window.keyboard.press('F1');

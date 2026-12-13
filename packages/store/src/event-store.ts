@@ -322,6 +322,23 @@ export interface ReviewCard {
   readonly rider?: RiderFound;
 }
 
+/** One of a rider's cards, for their score sheet. */
+export interface RiderCard {
+  readonly day: number;
+  readonly lap: number;
+  /** The card photo, relative to the event folder; null when the card was typed in. */
+  readonly imagePath: string | null;
+  /** First entered by hand (Manual entry or an import), not scanned. */
+  readonly byHand: boolean;
+  /** Sections whose decided score was later changed, with the last change's reason. */
+  readonly changes: readonly {
+    readonly section: number;
+    readonly from: number;
+    readonly to: number | null;
+    readonly reason: string | null;
+  }[];
+}
+
 /** A revision of the results marked final. */
 export interface FinalState {
   readonly revision: number;
@@ -1807,6 +1824,68 @@ export class EventStore {
       last.scores[r.section - 1] = r.value;
     }
     return out;
+  }
+
+  /**
+   * One rider's cards, day and lap order: each card's photo, whether it was typed in, and
+   * which decided scores were changed afterwards (for the rider's score sheet). A card
+   * discarded to be scanned again isn't in.
+   */
+  riderCards(number: number): RiderCard[] {
+    const rows = this.#db
+      .prepare(
+        `SELECT c.day, c.lap, c.image_path, s.section, s.value, s.source, s.reason,
+                s.superseded_by
+           FROM card c JOIN score_version s ON s.card_id = c.id
+          WHERE c.number = ?
+          ORDER BY c.day, c.lap, s.section, s.rowid`,
+      )
+      .all(number) as {
+      day: number;
+      lap: number;
+      image_path: string | null;
+      section: number;
+      value: number | null;
+      source: ScoreSource;
+      reason: string | null;
+      superseded_by: string | null;
+    }[];
+    const cards = new Map<
+      string,
+      {
+        card: { day: number; lap: number; imagePath: string | null; byHand: boolean };
+        firstDecided: Map<number, number>;
+        current: Map<number, { value: number | null; reason: string | null }>;
+      }
+    >();
+    for (const r of rows) {
+      const key = `${r.day}:${r.lap}`;
+      let c = cards.get(key);
+      if (!c) {
+        // Rows come oldest first within a section, so the first row says how it came in.
+        const byHand = r.source === 'manual' || r.source === 'import';
+        c = {
+          card: { day: r.day, lap: r.lap, imagePath: r.image_path, byHand },
+          firstDecided: new Map(),
+          current: new Map(),
+        };
+        cards.set(key, c);
+      }
+      if (r.value !== null && !c.firstDecided.has(r.section))
+        c.firstDecided.set(r.section, r.value);
+      if (r.superseded_by === null) c.current.set(r.section, { value: r.value, reason: r.reason });
+    }
+    return [...cards.values()]
+      .filter((c) => ![...c.current.values()].every((v) => v.reason === DISCARDED_REASON))
+      .map(({ card, firstDecided, current }) => ({
+        ...card,
+        changes: [...firstDecided].flatMap(([section, from]) => {
+          const now = current.get(section);
+          return now && now.value !== from
+            ? [{ section, from, to: now.value, reason: now.reason }]
+            : [];
+        }),
+      }));
   }
 
   /** Every version of one section's score, oldest first. */

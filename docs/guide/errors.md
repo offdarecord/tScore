@@ -472,6 +472,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Shorten the note, then save it again.
 
+### TS-RES-010
+
+**No rider score sheets to print.** With the choices made, there's no rider to print a score sheet for: no rider in the class has a card in yet, or the rider is in no scored class.
+
+**What to do:** Check the class or the rider number, and that their cards are in (see [Results](results.md#rider-score-sheets)).
+
 ## Card labels
 
 ### TS-LBL-001

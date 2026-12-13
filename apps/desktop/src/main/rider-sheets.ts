@@ -2,9 +2,6 @@
  * Riders' own score sheets: an A4 page for a rider who asks, with their scores and the scan
  * desk's photo of each of their cards. One rider (from their row on Results) or every rider, as
  * one PDF to print at the desk.
- *
- * The photos show the rider's name, so a sheet is for that rider only: saved to the event's
- * exports folder, never published, and never sent anywhere by tScore.
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,8 +35,11 @@ const isWhole = (n: unknown): n is number => typeof n === 'number' && Number.isI
 /** The request as sent by the window, checked; anything else is refused. */
 export function sheetsRequestOf(r: unknown): RiderSheetsRequest {
   const x = (typeof r === 'object' && r !== null ? r : {}) as Record<string, unknown>;
+  const okInitials = x.juniorInitials === undefined || typeof x.juniorInitials === 'boolean';
+  const juniorInitials = x.juniorInitials === true;
+  if (!okInitials) throw badSheetsRequest();
   if ('number' in x) {
-    if (isWhole(x.number)) return { number: x.number };
+    if (isWhole(x.number)) return { number: x.number, juniorInitials };
   } else if (
     (x.className === undefined || typeof x.className === 'string') &&
     (x.order === 'number' || x.order === 'class')
@@ -47,12 +47,16 @@ export function sheetsRequestOf(r: unknown): RiderSheetsRequest {
     return {
       order: x.order,
       ...(typeof x.className === 'string' && { className: x.className }),
+      juniorInitials,
     };
   }
-  throw new StoreError('APP_BAD_REQUEST', 'Choose a rider, or every rider.', {
+  throw badSheetsRequest();
+}
+
+const badSheetsRequest = () =>
+  new StoreError('APP_BAD_REQUEST', 'Choose a rider, or every rider.', {
     key: 'errors.APP_BAD_REQUEST_SHEETS',
   });
-}
 
 /** A rider in a class, as the results have them, with their place. */
 interface Placed {
@@ -62,9 +66,15 @@ interface Placed {
   readonly placed: number;
 }
 
-/** Each rider once, in the first class the results list them in (a second class is "also in"). */
-function placedRiders(store: EventStore): { riders: Placed[]; provisional: boolean } {
-  const { results, gaps } = report(store, false);
+/**
+ * Each rider once, in the first class the results list them in (a second class is "also in").
+ * Junior surnames are shortened to an initial when the desk chose that for the results.
+ */
+function placedRiders(
+  store: EventStore,
+  juniorInitials: boolean,
+): { riders: Placed[]; provisional: boolean } {
+  const { results, gaps } = report(store, juniorInitials);
   const words = resultsWords(store.setup).coreT;
   const seen = new Set<number>();
   const riders: Placed[] = [];
@@ -82,7 +92,7 @@ function placedRiders(store: EventStore): { riders: Placed[]; provisional: boole
 
 /** The riders a request covers, in the order asked. Riders with no card in are left out of a batch. */
 function chosen(store: EventStore, request: RiderSheetsRequest) {
-  const { riders, provisional } = placedRiders(store);
+  const { riders, provisional } = placedRiders(store, request.juniorInitials === true);
   if ('number' in request) {
     store.entry(request.number); // "There's no rider number …" for a number not entered
     const one = riders.filter((r) => r.entry.number === request.number);
@@ -230,7 +240,7 @@ export async function saveRiderSheets(
     return { ...r, cards, ...(machine && { machine }) };
   });
   const words = resultsWords(store.setup);
-  const { results } = report(store, false);
+  const { results } = report(store, request.juniorInitials === true);
   const html = riderSheetsHtml(sheets, {
     results,
     provisional,

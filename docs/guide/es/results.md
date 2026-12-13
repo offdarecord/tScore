@@ -1,4 +1,4 @@
-<!-- translated-from: 854aa38e -->
+<!-- translated-from: 107c23f1 -->
 
 # Resultados <a id="results"></a>
 
@@ -101,12 +101,12 @@ cada día tiene su propia fila. Una prueba de tres días ocupa dos páginas.
   recuadro discontinuo.
 - La hoja de un piloto no competitivo solo tiene sus recuentos, sin puntuaciones ni fotos, como
   en los resultados.
+- El apellido de un piloto juvenil aparece como inicial («Riley M.») si está marcada **Mostrar el
+  apellido de los pilotos juveniles como inicial**, igual que en los resultados guardados.
 
 > [!TIP]
-> Las fotos muestran el nombre del piloto en la etiqueta de la tarjeta, así que una hoja es solo
-> para ese piloto. Entrégasela; no publiques ni compartas nunca el archivo. Imprime las hojas
-> después de marcar los resultados como definitivos, o el puesto de un piloto puede no coincidir
-> con el tablón.
+> Imprime las hojas después de marcar los resultados como definitivos, o el puesto de un piloto
+> puede no coincidir con el tablón.
 
 ## Notas en los resultados <a id="notes-on-the-results"></a>
 

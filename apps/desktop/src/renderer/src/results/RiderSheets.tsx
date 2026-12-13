@@ -20,13 +20,14 @@ type Mode = 'one' | 'every';
 
 /**
  * Riders' score sheets: their scores and the scan desk's photo of each card, as a PDF to print
- * for a rider who asks (one rider), or for every rider at once. The photos show the rider's
- * name, so the sheets are for handing out, never for publishing.
+ * for a rider who asks (one rider), or for every rider at once.
  */
 export function RiderSheets(props: {
   /** A rider chosen from their row on Results: the dialog opens on them. */
   readonly number: number | null;
   readonly classes: readonly string[];
+  /** Junior surnames as an initial, as the desk chose for saved results. */
+  readonly juniorInitials: boolean;
   readonly onClose: () => void;
   readonly onSaved: (path: string) => void;
 }) {
@@ -43,16 +44,17 @@ export function RiderSheets(props: {
   const [error, setError] = useState<AppError | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const juniorInitials = props.juniorInitials;
   const request: RiderSheetsRequest | null =
     mode === 'one'
       ? typeof number === 'number'
-        ? { number }
+        ? { number, juniorInitials }
         : null
       : scope === 'class'
         ? className
-          ? { className, order }
+          ? { className, order, juniorInitials }
           : null
-        : { order };
+        : { order, juniorInitials };
 
   // What the choice would print, as it changes.
   const key = JSON.stringify(request);
@@ -219,10 +221,7 @@ export function RiderSheets(props: {
           )}
           {error && <ErrorAlert error={error} withHelp={false} onClose={() => setError(null)} />}
 
-          <Group justify="space-between" wrap="wrap" gap="sm">
-            <Text size="sm" c="dimmed">
-              {t('sheets.private')}
-            </Text>
+          <Group justify="flex-end" wrap="wrap" gap="sm">
             <Group gap="sm">
               <Button variant="default" onClick={props.onClose} rightSection={<Kbd>Esc</Kbd>}>
                 {t('sheets.cancel')}

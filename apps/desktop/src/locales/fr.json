@@ -1902,7 +1902,6 @@
     "sheet": {
       "titleOne": "{{number}} {{name}} : fiche de points",
       "title": "{{event}} : fiches pilote",
-      "private": "Pour {{name}} seulement : les photos de carton montrent le nom du pilote. À ne pas publier.",
       "page": "page {{page}} sur {{pages}}",
       "provisional": "PROVISOIRE : peut changer jusqu’aux résultats définitifs",
       "placeIn": "Place en {{class}}",
@@ -2458,7 +2457,6 @@
     "photos_many": "{{count}} photos de carton",
     "provisionalOne": "Les résultats sont provisoires. La fiche l’indiquera.",
     "provisionalEvery": "Les résultats sont provisoires, et chaque fiche l’indiquera. Imprimez-les après avoir déclaré les résultats définitifs, sinon la place d’un pilote peut différer du tableau.",
-    "private": "Seulement à remettre aux pilotes : les photos de carton montrent leur nom. Ne publiez jamais ce fichier.",
     "cancel": "Annuler",
     "save": "Enregistrer le PDF…",
     "fileOne": "{{code}} pilote {{number}} fiche de points",

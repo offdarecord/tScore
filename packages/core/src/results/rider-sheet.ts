@@ -2,10 +2,9 @@
  * A rider's own score sheet: an A4 page to hand to a rider who asks, with their scores at the
  * top and the scan desk's photo of each of their cards below.
  *
- * Built from the same results payload as the results PDF, so the two always agree. The photos
- * show the rider's name on the card label, so a sheet is only ever for that rider: never
- * published. A non-competitive rider's scores are never shown (governing-body rule), so their
- * sheet has their counts only, and no photos.
+ * Built from the same results payload as the results PDF, so the two always agree. A
+ * non-competitive rider's scores are never shown (governing-body rule), so their sheet has their
+ * counts only, and no photos.
  *
  * Layout: one or two days fit on one page (side by side up to 3 laps a day, then a row per day);
  * three or more days take a page for the table and day 1, then two days a page. The card photos
@@ -183,12 +182,11 @@ const PENALTY_WORDS: Record<PenaltyReason, readonly [string, string]> = {
 
 function sheetHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string {
   const { cls, entry } = sheet;
-  const name = entryName(entry);
   const scored = entry.days !== undefined;
   const plan = sheetPlan(cls.days);
   const pages = scored ? plan.pages : [[]];
   const footer = (page: number) =>
-    `<footer><span>${esc(t('core.sheet.private', 'For {{name}} only: the card photos show the rider’s name. Not for publishing.', { name }))}</span><span>${esc(opts.footer)} · ${esc(t('core.sheet.page', 'page {{page}} of {{pages}}', { page, pages: pages.length }))}</span></footer>`;
+    `<footer><span></span><span>${esc(opts.footer)} · ${esc(t('core.sheet.page', 'page {{page}} of {{pages}}', { page, pages: pages.length }))}</span></footer>`;
   const out = pages.map((days, i) => {
     const head =
       i === 0

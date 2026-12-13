@@ -348,9 +348,13 @@ export interface MovedEventsInfo {
 
 export type ExportKind = 'pdf' | 'csv';
 
-/** Whose score sheets to save: one rider, or every rider with a card in (all or one class). */
-export type RiderSheetsRequest =
-  { readonly number: number } | { readonly className?: string; readonly order: 'number' | 'class' };
+/**
+ * Whose score sheets to save: one rider, or every rider with a card in (all or one class).
+ * `juniorInitials` shortens junior surnames to an initial, as on the saved results.
+ */
+export type RiderSheetsRequest = (
+  { readonly number: number } | { readonly className?: string; readonly order: 'number' | 'class' }
+) & { readonly juniorInitials?: boolean };
 
 /** What a request for score sheets would print, shown before saving. */
 export interface RiderSheetsPlan {

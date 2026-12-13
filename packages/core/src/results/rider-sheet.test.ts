@@ -158,7 +158,7 @@ describe("a rider's score sheet", () => {
     // Never bigger than life: a VIC 16 card is 147 mm tall.
     expect(html).toContain('147mm)');
     expect(html).toContain('<div class="cards side">');
-    expect(html).toContain('For Jordan Example &lt;b&gt; only');
+    expect(html).toContain('tScore 0.9.8 · page 1 of 1');
   });
 
   it("never shows a non-competitive rider's scores", () => {

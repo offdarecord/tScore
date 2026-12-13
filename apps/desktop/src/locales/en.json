@@ -1843,7 +1843,6 @@
     "sheet": {
       "titleOne": "{{number}} {{name}}: score sheet",
       "title": "{{event}}: rider score sheets",
-      "private": "For {{name}} only: the card photos show the rider’s name. Not for publishing.",
       "page": "page {{page}} of {{pages}}",
       "provisional": "PROVISIONAL: may change until results are final",
       "placeIn": "Place in {{class}}",
@@ -2386,7 +2385,6 @@
     "photos_other": "{{count}} card photos",
     "provisionalOne": "Results are provisional. The sheet will say so.",
     "provisionalEvery": "Results are provisional, and every sheet will say so. Print them after you mark results final, or a rider’s place may differ from the board.",
-    "private": "For handing out only: the card photos show riders’ names. Never publish this file.",
     "cancel": "Cancel",
     "save": "Save PDF…",
     "fileOne": "{{code}} rider {{number}} score sheet",

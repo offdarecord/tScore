@@ -1902,7 +1902,6 @@
     "sheet": {
       "titleOne": "{{number}} {{name}}: hoja de puntuación",
       "title": "{{event}}: hojas de piloto",
-      "private": "Solo para {{name}}: las fotos de las tarjetas muestran el nombre del piloto. No se publica.",
       "page": "página {{page}} de {{pages}}",
       "provisional": "PROVISIONAL: puede cambiar hasta que los resultados sean definitivos",
       "placeIn": "Puesto en {{class}}",
@@ -2458,7 +2457,6 @@
     "photos_many": "{{count}} fotos de tarjeta",
     "provisionalOne": "Los resultados son provisionales. La hoja lo indicará.",
     "provisionalEvery": "Los resultados son provisionales y cada hoja lo indicará. Imprímelas después de marcar los resultados como definitivos, o el puesto de un piloto puede no coincidir con el tablón.",
-    "private": "Solo para entregar: las fotos de las tarjetas muestran el nombre de los pilotos. No publiques nunca este archivo.",
     "cancel": "Cancelar",
     "save": "Guardar PDF…",
     "fileOne": "{{code}} piloto {{number}} hoja de puntuación",

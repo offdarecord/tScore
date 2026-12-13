@@ -206,6 +206,16 @@ test("a rider's score sheet, and every rider's, are saved as one PDF", async () 
   // A non-competitive rider's sheet has counts only.
   await window.getByRole('button', { name: 'Sheet for rider 3' }).click();
   await expect(dialog).toContainText('Non-competitive: their scores are never shown');
+
+  // A junior's surname follows the results' choice: an initial, or in full when unticked.
+  await dialog.getByLabel('Rider number').fill('4');
+  await expect(dialog).toContainText('4 · Riley M.');
+  await window.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await window.getByLabel(/Show junior riders' surnames as an initial/).uncheck();
+  await window.getByRole('button', { name: /^Rider sheets…/ }).click();
+  await dialog.getByLabel('Rider number').fill('4');
+  await expect(dialog).toContainText('4 · Riley Moss');
 });
 
 async function expectAccessible() {

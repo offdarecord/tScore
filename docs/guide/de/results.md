@@ -1,4 +1,4 @@
-<!-- translated-from: 854aa38e -->
+<!-- translated-from: 107c23f1 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -102,11 +102,12 @@ Tag eine eigene Reihe. Eine dreitägige Veranstaltung braucht zwei Seiten.
   Stelle steht ein gestrichelter Rahmen.
 - Das Blatt eines Fahrers außer Wertung zeigt nur seine Anzahlen, ohne Wertungen oder Fotos, wie
   im Ergebnis.
+- Der Nachname eines Jugendfahrers steht als Initiale („Riley M.“), wenn **Nachnamen von
+  Jugendfahrern als Initiale zeigen** angehakt ist, wie im gespeicherten Ergebnis.
 
 > [!TIP]
-> Die Fotos zeigen den Namen des Fahrers auf dem Kartenetikett, deshalb ist ein Blatt nur für
-> diesen Fahrer. Geben Sie es ihm; veröffentlichen oder teilen Sie die Datei nie. Drucken Sie die
-> Blätter nach dem Endergebnis, sonst kann ein Platz von der Aushangliste abweichen.
+> Drucken Sie die Blätter nach dem Endergebnis, sonst kann ein Platz von der Aushangliste
+> abweichen.
 
 ## Hinweise in den Ergebnissen <a id="notes-on-the-results"></a>
 

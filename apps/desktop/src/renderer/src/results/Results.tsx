@@ -135,6 +135,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
         <RiderSheets
           number={sheets.number}
           classes={classes.map((c) => c.name)}
+          juniorInitials={initials && hasJuniors}
           onClose={() => setSheets(null)}
           onSaved={setSaved}
         />

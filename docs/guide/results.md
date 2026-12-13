@@ -84,11 +84,11 @@ days sit side by side, from 4 laps each day has its own row. A three-day event t
 - A lap entered by hand on Manual entry has no photo, so its place is a dashed box.
 - A non-competitive rider's sheet has their counts only, with no scores or photos, as on the
   results.
+- A junior's surname is an initial ("Riley M.") when **Show junior riders' surnames as an
+  initial** is ticked, the same as on the saved results.
 
 > [!TIP]
-> The photos show the rider's name on the card label, so a sheet is only for that rider. Hand it
-> over; never publish or share the file. Print sheets after you mark results final, or a rider's
-> place may differ from the board.
+> Print sheets after you mark results final, or a rider's place may differ from the board.
 
 ## Notes on the results
 

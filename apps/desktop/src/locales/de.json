@@ -1843,7 +1843,6 @@
     "sheet": {
       "titleOne": "{{number}} {{name}}: Wertungsblatt",
       "title": "{{event}}: Fahrerblätter",
-      "private": "Nur für {{name}}: Die Kartenfotos zeigen den Namen des Fahrers. Nicht zur Veröffentlichung.",
       "page": "Seite {{page}} von {{pages}}",
       "provisional": "VORLÄUFIG: kann sich bis zum Endergebnis ändern",
       "placeIn": "Platz in {{class}}",
@@ -2386,7 +2385,6 @@
     "photos_other": "{{count}} Kartenfotos",
     "provisionalOne": "Das Ergebnis ist vorläufig. Das Blatt sagt es.",
     "provisionalEvery": "Das Ergebnis ist vorläufig, und jedes Blatt sagt es. Drucken Sie die Blätter nach dem Endergebnis, sonst kann ein Platz von der Aushangliste abweichen.",
-    "private": "Nur zum Aushändigen: Die Kartenfotos zeigen die Namen der Fahrer. Diese Datei nie veröffentlichen.",
     "cancel": "Abbrechen",
     "save": "PDF speichern …",
     "fileOne": "{{code}} Fahrer {{number}} Wertungsblatt",

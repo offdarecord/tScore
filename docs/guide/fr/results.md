@@ -1,4 +1,4 @@
-<!-- translated-from: 854aa38e -->
+<!-- translated-from: 107c23f1 -->
 
 # Résultats <a id="results"></a>
 
@@ -102,12 +102,12 @@ tours, chaque jour a sa propre rangée. Une épreuve de trois jours prend deux p
   pointillés.
 - La fiche d'un pilote hors compétition n'a que ses totaux par note, sans points ni photos, comme
   dans les résultats.
+- Le nom d'un jeune pilote est en initiale (« Riley M. ») si **Afficher le nom des jeunes
+  pilotes en initiale** est coché, comme dans les résultats enregistrés.
 
 > [!TIP]
-> Les photos montrent le nom du pilote sur l'étiquette du carton : une fiche est donc pour ce
-> pilote seulement. Remettez-la-lui ; ne publiez ni ne partagez jamais le fichier. Imprimez les
-> fiches après avoir déclaré les résultats définitifs, sinon la place d'un pilote peut différer
-> du tableau.
+> Imprimez les fiches après avoir déclaré les résultats définitifs, sinon la place d'un pilote
+> peut différer du tableau.
 
 ## Remarques dans les résultats <a id="notes-on-the-results"></a>
 

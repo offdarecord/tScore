@@ -71,7 +71,7 @@ const SCENES = {
     }
     return m;
   },
-  // The column shown so grey the reader can't find it, and dark once the contrast is raised.
+  // The column shown grey, too grey to pass, and dark once the contrast is raised.
   greyCard: () => blank({ columnShare: 0.92 }),
   darkCard: () => blank({ columnShare: 0.15 }),
   testCard: () =>
@@ -336,19 +336,19 @@ test('Camera setup says plainly why a step fails', async () => {
     'This mat is too light for holes to show clearly. Use a darker, matte mat.',
   );
 
-  // A camera with no controls showing the column too grey to find: what to change in Windows.
+  // A camera with no controls showing the column too grey: found, but too grey to pass, and what
+  // to change in Windows.
   await window.getByRole('button', { name: 'Next step' }).click();
   await show('greyCard');
   await step.getByRole('button', { name: 'Check and tune' }).click();
   const alert = step.getByRole('alert');
-  await expect(alert).toContainText(
-    "tScore can't find the black column on this card. The camera may be showing it too grey",
-    { timeout: 20_000 },
-  );
+  await expect(alert).toContainText('The camera shows the black column as grey (column ÷ paper', {
+    timeout: 20_000,
+  });
   await expect(alert).toContainText(
     'In Windows Settings, Bluetooth & devices, Cameras, choose this camera, then:',
   );
-  await expect(alert.getByRole('listitem')).toHaveText(['raise Contrast']);
+  await expect(alert.getByRole('listitem')).toHaveText(['raise Contrast', 'lower Brightness']);
   await expect(
     step.getByText("This camera has no picture settings tScore can change, so it wasn't tuned."),
   ).toBeVisible();

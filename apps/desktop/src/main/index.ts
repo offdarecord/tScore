@@ -24,7 +24,8 @@ import { deskLightLine } from './desk-light';
 import { rendererErrorLine } from './diagnostics';
 import { startDiagnostics, watchWindow } from './watch';
 import { contextMenuTemplate } from './context-menu';
-import { closeEvents, currentStore, eventHandlers, eventsDir } from './events';
+import { attemptAsync, closeEvents, currentStore, eventHandlers, eventsDir } from './events';
+import { cancelSignIn, entryPlaceEvents, entryPlaceState, signIn, signOut } from './entry-place';
 import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen } from './live';
 import { chooseLanguage, chosenLanguage, isChoosable, uiLanguage } from './locale';
 import { resultsLanguage, screenLanguage, t } from './i18n';
@@ -185,11 +186,6 @@ function registerIpc(): void {
   handle(IPC.saveTaughtCard, (_e, profile: unknown, blank: unknown) =>
     cardProfileHandlers.teach(profile, blank),
   );
-  handle(IPC.cardTypeRead, (_e, id: unknown, clean: unknown) =>
-    cardProfileHandlers.cardRead(id, clean),
-  );
-  handle(IPC.trustCardType, (_e, id: unknown) => cardProfileHandlers.trust(id));
-  handle(IPC.notNowTrust, (_e, id: unknown) => cardProfileHandlers.notNow(id));
   handle(IPC.renameCardType, (_e, id: unknown, name: unknown) =>
     cardProfileHandlers.rename(id, name),
   );
@@ -417,6 +413,19 @@ function registerIpc(): void {
   );
   handle(IPC.chooseEntryList, (e, forNewEvent?: unknown) =>
     eventHandlers.chooseEntryList(BrowserWindow.fromWebContents(e.sender), forNewEvent === true),
+  );
+  handle(IPC.entryPlaceState, () => entryPlaceState());
+  handle(IPC.entryPlaceSignIn, () => attemptAsync('signing in to Entry Place', signIn));
+  handle(IPC.entryPlaceCancelSignIn, () => cancelSignIn());
+  handle(IPC.entryPlaceSignOut, () =>
+    attemptAsync('signing out of Entry Place', async () => {
+      await signOut();
+      return null;
+    }),
+  );
+  handle(IPC.entryPlaceEvents, () => attemptAsync('listing Entry Place events', entryPlaceEvents));
+  handle(IPC.entryPlaceEntrants, (_e, eventId: unknown) =>
+    eventHandlers.entryPlaceEntrants(eventId),
   );
   handle(IPC.saveSampleRiderList, (e) =>
     saveSampleRiderList(BrowserWindow.fromWebContents(e.sender)),

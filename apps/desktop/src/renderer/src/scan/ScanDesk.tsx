@@ -9,7 +9,7 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { clearForTrust, qrMatrix, qrPayload, TRUST_RUN } from '@tscore/core';
+import { qrMatrix, qrPayload } from '@tscore/core';
 import {
   cardLight,
   checkFrame,
@@ -191,28 +191,6 @@ function readingAsk(v: Verdict): Said {
     return said('scan.probableAsk', { count: v.probable.length, sections: v.probable });
   }
   return said(v.confirm ? 'scan.confirm' : 'scan.needsLook');
-}
-
-/**
- * A card of a type added on this laptop was saved: count its trust run (#186). It grows when a
- * person confirmed the reading as it was and every row read with a clear margin, and starts over
- * otherwise. After a full run, the desk is offered to trust the type; it is never trusted by
- * itself.
- */
-function countTrustRun(s: Shown, offer: (type: DeskReader) => void) {
-  const { type, verdict: v } = s;
-  if (type.builtIn || type.profile.trust === 'trusted' || v.kind === 'problem') return;
-  const margins = (v.confidence as readonly (number | null)[]).filter(
-    (m): m is number => m !== null,
-  );
-  const clean =
-    v.kind === 'review' &&
-    v.confirm &&
-    margins.length === v.confidence.length &&
-    clearForTrust(margins, type.profile);
-  void window.tscore.cardTypeRead(type.profile.id, clean).then((r) => {
-    if (r.ok && r.value.offer) offer(type);
-  });
 }
 
 /** The desk's sound switch (#231), remembered per laptop. On unless turned off. */
@@ -453,8 +431,6 @@ export function ScanDesk({
   // Frames running that showed a card no accepted type matches, and the offer to set it up.
   const unknownRun = useRef(0);
   const [unknownCard, setUnknownCard] = useState(false);
-  // A card type added on this laptop whose run of confirmed cards earned the offer to trust it.
-  const [trustOffer, setTrustOffer] = useState<DeskReader | null>(null);
   /** Cards keep reading small in the picture: suggest moving the camera closer (#206). */
   const [smallCard, setSmallCard] = useState(false);
   const smallRun = useRef(0);
@@ -620,7 +596,6 @@ export function ScanDesk({
         return;
       }
       setDesk(r.value);
-      countTrustRun(s, setTrustOffer);
       const undecided = v.scores.filter((x) => x === null).length;
       const who = lastWho(r.value, s.id);
       // With more than one card type, say which this card was read as.
@@ -875,9 +850,8 @@ export function ScanDesk({
           return;
         }
       }
-      // A taught or imported card type's readings are always confirmed by a person, and so is a
-      // rider suggested from the printed number (#299). Saved by itself only with automatic
-      // saving on, and a trusted card type (#314).
+      // Saved by itself only with automatic saving on (#314), the desk's choice for every card
+      // type. A rider suggested from the printed number (#299) is always confirmed by a person.
       const read = verdict(
         card,
         id,
@@ -1168,7 +1142,7 @@ export function ScanDesk({
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if (shown?.verdict.kind === 'problem' && e.key === 'Escape') {
-        if (savedCard(deskRef.current?.cards ?? [], shown.id)) readAgain(shown);
+        if (savedCard(deskRef.current?.cards ?? [], shown.id)) readAgain();
         return;
       }
       // Counting down to save by itself (#314): Enter saves now, Esc stops it for a person.
@@ -1188,7 +1162,7 @@ export function ScanDesk({
         e.preventDefault();
         void save(shown);
       } else if (e.key === 'Escape') {
-        readAgain(shown);
+        readAgain();
       } else if (
         // "5" scores the empty sections as missed (#291), never while typing a rider.
         e.key === '5' &&
@@ -1236,7 +1210,7 @@ export function ScanDesk({
   // for them, and kept as the suggestion changed.
   useEffect(() => {
     if (shown?.id.from !== 'printed' || typed === '' || Number(typed) === shown.id.number) return;
-    readAgain(shown);
+    readAgain();
   }, [typed, shown]);
 
   const changeAutoSaving = useCallback(async (next: AutoSavingSetting) => {
@@ -1445,10 +1419,7 @@ export function ScanDesk({
   useUndoKey(() => void undoLast());
 
   /** Read a card shown again: the person didn't take the reading as it was. */
-  function readAgain(s: Shown) {
-    if (!s.type.builtIn && s.type.profile.trust !== 'trusted') {
-      void window.tscore.cardTypeRead(s.type.profile.id, false);
-    }
+  function readAgain() {
     setShown(null);
     gate.current.reset();
     waitingForLift.current = false;
@@ -1475,21 +1446,6 @@ export function ScanDesk({
     beep(true);
     setShown(null);
     if (waitingForLift.current) setStatus(said('scan.lift'));
-  }
-
-  async function trustIt(type: DeskReader) {
-    const r = await window.tscore.trustCardType(type.profile.id);
-    setTrustOffer(null);
-    if (!r.ok) return setError(r.error);
-    setLast({ kind: 'note', text: t('scan.trusted', { name: type.profile.name }) });
-    if (accepted !== undefined)
-      setTypes(await loadDeskReaders(accepted ? accepted.split(',') : []));
-  }
-
-  async function notNow(type: DeskReader) {
-    setTrustOffer(null);
-    const r = await window.tscore.notNowTrust(type.profile.id);
-    if (!r.ok) setError(r.error);
   }
 
   /** What the camera needs, said at the top of the desk; null: nothing (#305). */
@@ -1703,7 +1659,7 @@ export function ScanDesk({
               manyTypes={manyTypes}
               onSave={() => void save(shown)}
               onScoreMissed={(missed) => void save(shown, missed)}
-              onReadAgain={() => readAgain(shown)}
+              onReadAgain={() => readAgain()}
               onReplace={(scores) => void replaceSaved(shown, scores)}
               onLap={(lap) => changeLap(shown, lap)}
               {...(shown.verdict.kind === 'save' &&
@@ -1759,21 +1715,6 @@ export function ScanDesk({
               <Text size="sm">{t('scan.smallBody')}</Text>
             </Alert>
           )}
-          {trustOffer && (
-            <Alert color="green" title={t('scan.trustTitle', { name: trustOffer.profile.name })}>
-              <Stack gap="xs" align="flex-start">
-                <Text size="sm">{t('scan.trustBody', { count: TRUST_RUN })}</Text>
-                <Group gap="xs">
-                  <Button size="xs" onClick={() => void trustIt(trustOffer)}>
-                    {t('scan.trustIt')}
-                  </Button>
-                  <Button size="xs" variant="default" onClick={() => void notNow(trustOffer)}>
-                    {t('scan.notNow')}
-                  </Button>
-                </Group>
-              </Stack>
-            </Alert>
-          )}
         </Stack>
       </Group>
       {/* Useful now and then, so under the picture and the reading, full width (#316). */}
@@ -1791,7 +1732,6 @@ export function ScanDesk({
         <AutoSaving
           key={desk.autoSaving.delaySeconds}
           setting={desk.autoSaving}
-          types={types}
           onChange={(next) => void changeAutoSaving(next)}
         />
       )}

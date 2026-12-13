@@ -1,4 +1,4 @@
-<!-- translated-from: 8945e410 -->
+<!-- translated-from: d542055c -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -163,6 +163,19 @@ d'engagement.
 > l'épreuve restent tels quels, et seuls les nouveaux sont ajoutés, avec de nouveaux numéros. Une
 > catégorie que personne n'avait encore engagée est ajoutée aussi, avec une note (« Catégorie
 > Twinshock ajoutée, 5 pilotes. »).
+
+### Importer depuis Entry Place <a id="import-from-entry-place"></a>
+
+Si votre club prend les engagements sur Entry Place, tScore peut récupérer les pilotes lui-même, sans fichier à télécharger. Il faut internet : faites-le avant l'épreuve.
+
+1. Dans **Pilotes**, choisissez **Importer depuis Entry Place…**.
+2. La première fois, choisissez **Se connecter à Entry Place**. Votre navigateur s'ouvre : connectez-vous en tant que personne qui gère les épreuves du club, puis revenez à tScore. tScore ne voit jamais votre mot de passe, et reste connecté sur cet ordinateur jusqu'à ce que vous choisissiez **Se déconnecter d'Entry Place**.
+3. Choisissez l'épreuve, puis **Importer les pilotes**.
+
+Les pilotes passent ensuite par les mêmes vérifications qu'un fichier d'export : catégories, doubles engagements et numéros, comme ci-dessus. tScore ne prend de chaque pilote que le nom, la catégorie, le club, la moto, le statut de compétition et le numéro de licence.
+
+> [!TIP]
+> Pas d'internet, ou Entry Place ne répond pas ? Téléchargez l'export des pilotes depuis Entry Place sur n'importe quel appareil et choisissez plutôt **Importer la liste des engagés…**. Rien le jour de l'épreuve n'a besoin d'Entry Place.
 
 ### Liste de pilotes tScore <a id="tscore-rider-list"></a>
 

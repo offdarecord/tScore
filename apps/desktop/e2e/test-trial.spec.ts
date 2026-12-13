@@ -93,7 +93,7 @@ test('a rehearsal with the kit is checked against its answer key', async () => {
     const rider = window.getByLabel(/^Rider: number or name/);
     await rider.fill(c.familyName);
     await rider.press('Enter');
-    await window.getByLabel('Lap', { exact: true }).selectOption(String(c.lap));
+    await window.getByLabel('Lap (L)').selectOption(String(c.lap));
     const box = window.getByLabel(/^Scores, section 1 onwards/);
     await box.fill(scores.join(''));
     await box.press('Enter');

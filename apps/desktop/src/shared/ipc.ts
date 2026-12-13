@@ -9,6 +9,7 @@ import type {
   ClassNote,
   CardProfile,
   EntryList,
+  EntryPlaceEvent,
   EntryStatus,
   EventSetup,
   ImportChoices,
@@ -45,9 +46,6 @@ export const IPC = {
   cardProfileImage: 'card-profiles:image',
   importCardProfile: 'card-profiles:import',
   saveTaughtCard: 'card-profiles:teach-save',
-  cardTypeRead: 'card-profiles:card-read',
-  trustCardType: 'card-profiles:trust',
-  notNowTrust: 'card-profiles:not-now',
   renameCardType: 'card-profiles:rename',
   saveCardShare: 'card-profiles:share-save',
   emailCardShare: 'card-profiles:share-email',
@@ -91,6 +89,12 @@ export const IPC = {
   addLateEntry: 'event:add-late-entry',
   saveSampleRiderList: 'riders:save-sample',
   chooseEntryList: 'import:choose-file',
+  entryPlaceState: 'entry-place:state',
+  entryPlaceSignIn: 'entry-place:sign-in',
+  entryPlaceCancelSignIn: 'entry-place:cancel-sign-in',
+  entryPlaceSignOut: 'entry-place:sign-out',
+  entryPlaceEvents: 'entry-place:events',
+  entryPlaceEntrants: 'entry-place:entrants',
   importRiders: 'import:riders',
   cardDesk: 'cards:desk',
   scanStats: 'cards:scan-stats',
@@ -455,18 +459,8 @@ export interface SeriesChange {
 /** A card profile this laptop knows (issue #108). */
 export interface CardProfileInfo {
   readonly profile: CardProfile;
-  /** Shipped with tScore; otherwise imported on this laptop (and assisted until trusted here). */
+  /** Shipped with tScore; otherwise imported or taught on this laptop. */
   readonly builtIn: boolean;
-  /** Added on this laptop and trusted here after a run of confirmed cards (#186). */
-  readonly trustedHere?: boolean;
-}
-
-/** Where a card type added on this laptop stands on being trusted (#186). */
-export interface TrustRun {
-  /** Cards in a row confirmed at the desk with no change, every row clear. */
-  readonly run: number;
-  /** Long enough: offer to trust it (never done by itself). */
-  readonly offer: boolean;
 }
 
 /** A blank card's picture, ready to show. */
@@ -903,6 +897,15 @@ export interface EntryListFile {
   readonly list: EntryList;
 }
 
+/** Whether this copy of tScore can reach Entry Place, and whether someone is signed in (ADR 0017). */
+export interface EntryPlaceState {
+  /** False in a build without Entry Place's client ID (running from source, a fork). */
+  readonly available: boolean;
+  readonly signedIn: boolean;
+}
+
+export type { EntryPlaceEvent };
+
 /** A rider as Manual entry needs them: who, and how many sections and laps they ride each day. */
 export interface DeskRider extends RiderInfo {
   /** By day number. Their first class decides (a second class shares the same cards). */
@@ -1012,7 +1015,7 @@ export interface CardDesk {
   readonly autoSaving: AutoSavingSetting;
 }
 
-/** Automatic saving at the scan desk (#314): clear cards of a trusted type save after a delay. */
+/** Automatic saving at the scan desk (#314): clear cards of every card type save after a delay. */
 export interface AutoSavingSetting {
   readonly on: boolean;
   /** 0 to 10 seconds. */
@@ -1225,15 +1228,6 @@ export interface TscoreApi {
     profile: CardProfile,
     blank: Uint8Array,
   ): Promise<Outcome<{ readonly profile: CardProfile; readonly replaced: boolean }>>;
-  /**
-   * A card of a type added on this laptop was saved at the scan desk (#186): `clean` when a
-   * person confirmed the reading with no change and every row was clear. Counts the trust run.
-   */
-  cardTypeRead(id: string, clean: boolean): Promise<Outcome<TrustRun>>;
-  /** Trust a card type added on this laptop, after the run, as the desk chose. */
-  trustCardType(id: string): Promise<Outcome<CardProfileInfo>>;
-  /** Not now: the trust run starts over. */
-  notNowTrust(id: string): Promise<Outcome<void>>;
   /** Rename a card type added on this laptop (#153): its name only. */
   renameCardType(id: string, name: string): Promise<Outcome<CardProfile>>;
   /** Shows the save dialog, then saves the profile as a `.tscore-card` file. */
@@ -1330,6 +1324,17 @@ export interface TscoreApi {
    * an event not made yet (#379), imported with `createEventFromList`.
    */
   chooseEntryList(forNewEvent?: boolean): Promise<Outcome<EntryListFile | null>>;
+  /** Whether Entry Place can be used here, and whether someone is signed in. */
+  entryPlaceState(): Promise<EntryPlaceState>;
+  /** Sign in to Entry Place in the browser. False if cancelled. */
+  entryPlaceSignIn(): Promise<Outcome<boolean>>;
+  /** Stop a sign-in waiting for the browser. */
+  entryPlaceCancelSignIn(): Promise<void>;
+  entryPlaceSignOut(): Promise<Outcome<null>>;
+  /** The signed-in person's coming events, to pick one. */
+  entryPlaceEvents(): Promise<Outcome<EntryPlaceEvent[]>>;
+  /** One event's riders, ready for Import riders (as if an entry list file had been chosen). */
+  entryPlaceEntrants(eventId: string): Promise<Outcome<EntryListFile>>;
   /** Shows the save dialog, then saves the sample tScore rider list. `null` if cancelled. */
   saveSampleRiderList(): Promise<Outcome<string | null>>;
   /** Import the chosen list's riders, with the desk's choices. */

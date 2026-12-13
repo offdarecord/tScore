@@ -8,10 +8,7 @@ Spalte für welche Wertung steht und wie tScore sie liest. Öffnen Sie **Kartent
 Startseite, um die Typen zu sehen, die dieser Laptop kennt.
 
 - **In tScore enthalten**: Kartentypen, die mit tScore kommen: **VIC 16 sections** (die Karte
-  aus Victoria) und **TAS 15 sections** (die 15-zeilige Karte aus Tasmanien). VIC 16 sections
-  wurde an genug echten Karten getestet, um eindeutige Karten selbst zu speichern, wenn der
-  Scanplatz das [automatische Speichern](event-day.md#automatic-saving) einschaltet. TAS 15 sections ist neu; daher bestätigt eine Person jede damit gelesene Karte, bis er an genug
-  echten Karten getestet ist. Hat ein früheres tScore die Karte aus Tasmanien auf diesem Laptop
+  aus Victoria) und **TAS 15 sections** (die 15-zeilige Karte aus Tasmanien). Hat ein früheres tScore die Karte aus Tasmanien auf diesem Laptop
   importiert, tritt die enthaltene an ihre Stelle, und Veranstaltungen, die mit der importierten
   Kopie eingerichtet wurden, öffnen und lesen wie bisher.
 - **Kartentyp aus einem Foto hinzufügen** und **Karte anlernen**: Richten Sie die eigene Karte
@@ -19,11 +16,9 @@ Startseite, um die Typen zu sehen, die dieser Laptop kennt.
   [Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo) und
   [tScore Ihre Karte anlernen](#teach-tscore-your-card)).
 - **Auf diesem Laptop importiert**: Kartentypen, die auf diesem Laptop oder aus einer
-  `.tscore-card`-Datei eingerichtet wurden. tScore schlägt die Wertungen jeder Karte vor, und eine
-  Person bestätigt jede Karte, auch bei eingeschaltetem automatischem Speichern, egal was eine
-  Datei sagt. Nach einer Reihe ohne Änderung bestätigter Karten bietet tScore an, einem auf
-  diesem Laptop zu vertrauen (siehe [Einem Kartentyp vertrauen](#trusting-a-card-type)); von
-  selbst tut es das nie.
+  `.tscore-card`-Datei eingerichtet wurden.
+
+Jeder Kartentyp, ob in tScore enthalten oder auf diesem Laptop hinzugefügt, wird am Scanplatz gleich gespeichert: Eine Person bestätigt jede Karte, außer der Scanplatz schaltet das [automatische Speichern](event-day.md#automatic-saving) ein. Das entscheidet der Scanplatz, nicht der Kartentyp.
 
 ## Einen Kartentyp bei einer Veranstaltung verwenden <a id="use-a-card-type-at-an-event"></a>
 
@@ -34,8 +29,7 @@ für eine Veranstaltung an, die ihn nutzt. Eine Veranstaltung kann mehr als eine
 Scanplatz liest jede Karte als den Typ, zu dem sie passt (siehe
 [Veranstaltungen mit mehr als einem Kartentyp](event-day.md#events-with-more-than-one-card-type)).
 
-Ein angelernter oder importierter Kartentyp wird gegen seine eigene leere Karte gelesen, und eine
-Person bestätigt jede damit gelesene Karte, bis ihm auf diesem Laptop vertraut wird.
+Ein angelernter oder importierter Kartentyp wird gegen seine eigene leere Karte gelesen.
 
 Der Scanplatz findet Karten an ihrer schwarzen Spalte. Ein auf andere Weise eingerichteter
 Kartentyp (zum Beispiel durch Markieren seiner Ecken, wie bei manchen angelernten Kartentypen)
@@ -55,9 +49,9 @@ Manuelle Eingabe eingetippt (siehe
 Die Kamera liest jede Karte, egal welchen Kartentyps. Unterschiedlich ist, was danach passiert:
 Standardmäßig bestätigt eine Person jede Karte, und das
 [automatische Speichern](event-day.md#automatic-saving), am Scanplatz eingeschaltet, lässt
-eindeutige Karten eines getesteten Kartentyps sich selbst speichern.
+eindeutige Karten jedes Kartentyps sich selbst speichern.
 
-| Die Karte …                                                                                                                                                              | Automatisches Speichern an und ein getesteter Kartentyp                                                          | Automatisches Speichern aus oder ein noch nicht getesteter Kartentyp                                                                     |
+| Die Karte …                                                                                                                                                              | Automatisches Speichern an                                                                                       | Automatisches Speichern aus                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | ist eindeutig: jede Sektion, die der Fahrer fährt, ist gelesen, und dahinter ist nichts gelocht                                                                          | **Nach der Wartezeit gespeichert.** Sie zählt herunter; Eingabe speichert sofort, Esc hält an.                   | **Mit dem Gelesenen angezeigt.** Prüfen Sie sie und drücken Sie **Diese Lesung speichern** (Eingabe). Bis dahin wird nichts gespeichert. |
 | hat eine Sektion, die tScore nicht sicher lesen kann (kein Loch, zwei Löcher, ein schwaches oder eingerissenes Loch), oder Löcher hinter der letzten Sektion des Fahrers | **Am Scanplatz angezeigt.** Drücken Sie **Zu „Zu prüfen“ schicken** (Eingabe).                                   | Ebenso.                                                                                                                                  |
@@ -77,14 +71,10 @@ oder zur Kontrolle. Unter Manuelle Eingabe eingetippte Karten haben kein Foto.
 **Esc** am Scanplatz verwirft die aktuelle Lesung, ohne etwas zu speichern, damit Sie die Karte
 erneut lesen können.
 
-**Welche Kartentypen können sich selbst speichern?** Keiner, solange der Scanplatz das
-[automatische Speichern](event-day.md#automatic-saving) nicht einschaltet, und dann nur in tScore
-enthaltene Kartentypen, die an genug echten Karten getestet wurden, ohne je eine falsche Wertung
-zu speichern: Die Karte aus Victoria wurde an 464 Sektionszeilen ohne falsche Wertung getestet.
-Ein Kartentyp, den Sie einrichten oder importieren, verlangt anfangs, dass Sie jede Karte
-bestätigen. Nach einer Reihe bestätigter Karten, die keine Änderung brauchten, **bietet** tScore
-an, ihm auf diesem Laptop zu vertrauen; bis Sie annehmen, fragt es weiter. Eine still
-gespeicherte falsche Wertung ist der teuerste Fehler, den der Scanner machen kann.
+**Welche Kartentypen können sich selbst speichern?** Jeder Kartentyp, sobald der Scanplatz das [automatische Speichern](event-day.md#automatic-saving) einschaltet: Das entscheidet der Scanplatz, nicht der Kartentyp. Bei jeder neuen Veranstaltung ist es aus, also bestätigt eine Person jede Karte, bis der Scanplatz es einschaltet. Auch dann warten eine Karte mit einer unsicheren Sektion, eine Karte, die mit einer anderen Zeilenzahl gelesen wurde, als ihr Kartentyp hat, und ein aus der gedruckten Nummer des Etiketts vorgeschlagener Fahrer immer auf eine Person. Eine still gespeicherte falsche Wertung ist der teuerste Fehler, den der Scanner machen kann.
+
+[Sonderfälle bei Karten](card-exceptions.md) zeigt Fall für Fall, was tScore mit einer Korrektur,
+einer ausgelassenen Sektion, einem ausgerissenen Loch, einem unlesbaren Etikett und mehr macht.
 
 ## Einen Kartentyp aus einem Foto hinzufügen <a id="add-a-card-type-from-one-photo"></a>
 
@@ -257,20 +247,6 @@ mitgelieferten Namen.
 Eine geteilte Datei trägt den Namen des Kartentyps zum Zeitpunkt des Teilens. Eine neuere Datei
 für einen Kartentyp zu importieren, den Sie schon haben, behält den Namen, den Sie ihm hier
 gegeben haben.
-
-## Einem Kartentyp vertrauen <a id="trusting-a-card-type"></a>
-
-Ein auf diesem Laptop eingerichteter oder importierter Kartentyp beginnt damit, dass eine Person
-jede Karte bestätigt. Am Scanplatz zählt tScore die Karten dieses Typs, die hintereinander ohne
-Änderung bestätigt wurden, jede mit allen Zeilen eindeutig gelesen. Nach 20 fragt es **… vertrauen?**:
-Wählen Sie **Vertrauen**, damit seine eindeutig gelesenen Karten sich auf diesem Laptop selbst
-speichern, wenn das [automatische Speichern](event-day.md#automatic-saving) eingeschaltet ist,
-wie es VIC 16 sections kann, oder **Jetzt nicht**, um die Zählung neu zu beginnen. Eine Karte,
-die einen Blick braucht oder die Sie erneut lesen, beginnt die Zählung ebenfalls neu.
-
-tScore vertraut einem Kartentyp nie von selbst. Mit Stift oder Tinte markierte Kartentypen
-bleiben von einer Person bestätigt, bis sie an echten Karten abgestimmt sind. Den Kartentyp erneut
-zu speichern (neu angelernt oder eine neuere Datei) lässt ihn von vorn beginnen.
 
 ## Den Kartentyp Ihres Vereins teilen <a id="share-your-clubs-card-type"></a>
 

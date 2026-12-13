@@ -4,11 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   acceptedCardTypes,
   AWAITING_REAL_RUN,
-  notTrustedReason,
   REAL_CARDS_TO_TRUST,
   trustFromRecord,
   CARD_PROFILES,
-  canAutoAccept,
   canonicalCardType,
   cardProfile,
   cardTypeNameProblem,
@@ -70,6 +68,14 @@ function changed(base: object, change: Record<string, unknown>): Record<string, 
   return Object.fromEntries(Object.entries(copy).filter(([, v]) => v !== undefined));
 }
 
+/** A card type's shipped blank card: a PNG the shape of the card. */
+function expectBlankPicture(profile: CardProfile): void {
+  const png = readFileSync(join(dir, profile.blank_image as string));
+  expect([...png.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG');
+  const ratio = png.readUInt32BE(20) / png.readUInt32BE(16);
+  expect(ratio).toBeCloseTo(profile.card.height_mm / profile.card.width_mm, 2);
+}
+
 describe('card profiles', () => {
   it('ships every file in presets/card-profiles/, each valid', () => {
     const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
@@ -82,12 +88,13 @@ describe('card profiles', () => {
     }
   });
 
-  it('describes the regional card exactly as the reader always read it', () => {
+  it('describes the regional card as measured on a real blank VIC card', () => {
     expect(DEFAULT_CARD_PROFILE).toBe('regional-16');
     expect(cardProfile(undefined)).toBe(regional);
     expect(regional).toMatchObject({
       rows: 16,
-      grid: { unit: 'column-width', row_pitch: 0.675, cell_radius: 0.15 },
+      // The row height measured on the real card: 3% taller than the drawn one it started from.
+      grid: { unit: 'column-width', row_pitch: 0.694, cell_radius: 0.15 },
       columns: [
         { score: 0, across: -1.53 },
         { score: 1, across: -1.01 },
@@ -102,6 +109,9 @@ describe('card profiles', () => {
       trust: 'trusted',
     });
     expect(CARD_PROFILE_ROWS).toEqual({ 'regional-16': 16, 'tas-15': 15, 'cbr-v1': 10 });
+    // The real card is 147 mm long, and its blank card is shipped beside it.
+    expect(regional.card).toEqual({ width_mm: 43, height_mm: 147 });
+    expectBlankPicture(regional);
   });
 
   it('ships VIC 16 sections and TAS 15 sections (#241), both trusted (#338)', () => {
@@ -116,10 +126,7 @@ describe('card profiles', () => {
     expect(tas.card.height_mm).toBe(150);
     expect(tas.grid.on_card?.unit_mm).toBeCloseTo(7.32, 2);
     // Its blank card is shipped beside it, a PNG the shape of the card.
-    const png = readFileSync(join(dir, tas.blank_image as string));
-    expect([...png.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG');
-    const ratio = png.readUInt32BE(20) / png.readUInt32BE(16);
-    expect(ratio).toBeCloseTo(tas.card.height_mm / tas.card.width_mm, 2);
+    expectBlankPicture(tas);
   });
 
   it('ships ACT 10 sections, the Canberra pen-marked card, assisted (#398)', () => {
@@ -132,10 +139,7 @@ describe('card profiles', () => {
       credit: { club: 'Trials Club of Canberra', state: 'ACT' },
     });
     expect(act.thresholds).toMatchObject(MARKING_STYLE_THRESHOLDS.ink);
-    const png = readFileSync(join(dir, act.blank_image as string));
-    expect([...png.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG');
-    const ratio = png.readUInt32BE(20) / png.readUInt32BE(16);
-    expect(ratio).toBeCloseTo(act.card.height_mm / act.card.width_mm, 2);
+    expectBlankPicture(act);
   });
 
   it("reads the Tasmanian card's old imported id as the built-in one (#241)", () => {
@@ -334,29 +338,6 @@ describe('card profiles', () => {
     expect(trustFromRecord({ ...real, cards: REAL_CARDS_TO_TRUST - 1 })).toBe('assisted');
     expect(trustFromRecord({ ...real, wrong_auto_accepts: 1 })).toBe('assisted');
     expect(trustFromRecord({ ...real, source: 'synthetic' })).toBe('assisted');
-  });
-
-  it('gives the true reason a card type is not trusted (#338)', () => {
-    const tuned = EVERY_FIELD.thresholds.tuned_from;
-    const as = (t: Partial<typeof tuned>, trust: 'trusted' | 'assisted' = 'assisted') => ({
-      trust,
-      thresholds: { ...EVERY_FIELD.thresholds, tuned_from: { ...tuned, ...t } },
-    });
-    expect(notTrustedReason(as({}, 'trusted'), true)).toBeNull();
-    expect(notTrustedReason(as({ wrong_auto_accepts: 2 }), true)).toBe('wrong-read');
-    expect(notTrustedReason(as({ wrong_auto_accepts: 2 }), false)).toBe('wrong-read');
-    expect(notTrustedReason(as({ wrong_auto_accepts: 0 }), false)).toBe('added-here');
-    expect(notTrustedReason(as({ wrong_auto_accepts: 0, source: 'synthetic' }), true)).toBe(
-      'drawn-only',
-    );
-    expect(notTrustedReason(as({ wrong_auto_accepts: 0, source: 'real', cards: 12 }), true)).toBe(
-      'few-real',
-    );
-  });
-
-  it('auto-accepts only for a trusted profile', () => {
-    expect(canAutoAccept(regional)).toBe(true);
-    expect(canAutoAccept(EVERY_FIELD)).toBe(false);
   });
 
   it('checks a new card type name (#153): non-empty, short enough, not taken', () => {

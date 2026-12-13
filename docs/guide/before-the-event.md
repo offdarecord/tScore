@@ -139,6 +139,25 @@ addresses, phone numbers, medical and emergency details stay in the entry system
 > they are, and only the new ones are added, with new numbers. A class nobody had entered
 > before is added too, with a note ("Added class Twinshock, 5 riders.").
 
+### Import from Entry Place
+
+If your club takes entries on Entry Place, tScore can fetch the riders itself, with no file to
+download. It needs the internet, so do it before the event.
+
+1. On **Riders**, choose **Import from Entry Place…**.
+2. The first time, choose **Sign in to Entry Place**. Your web browser opens: sign in as
+   someone who runs the club's events, then come back to tScore. tScore never sees your
+   password, and stays signed in on this laptop until you choose **Sign out of Entry Place**.
+3. Choose the event, then **Import riders**.
+
+The riders then go through the same checks as an export file: classes, double entries and
+numbers, as above. tScore takes only each rider's name, class, club, machine, competition
+status and licence number.
+
+> [!TIP]
+> No internet, or Entry Place is down? Download the riders export from Entry Place on any
+> device and choose **Import from entry list…** instead. Nothing on the day needs Entry Place.
+
 ### tScore rider list
 
 For an entry system tScore doesn't read, or a list typed up by hand. It's a spreadsheet saved

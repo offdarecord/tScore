@@ -269,6 +269,48 @@
       "fix": "No se guardó nada. Si el archivo se puede corregir, corrígelo e impórtalo otra vez. Consulta [Importar un archivo de resultados](results.md#import-a-results-file).",
       "from": "fc424bf3"
     },
+    "TS-IMP-012": {
+      "title": "Esta copia de tScore no puede conectarse a Entry Place",
+      "meaning": "Importar desde Entry Place necesita una copia de tScore descargada de su página de versiones. Las copias compiladas desde el código fuente y las hechas por otras personas no lo incluyen.",
+      "fix": "Instala tScore desde su [página de versiones](https://github.com/offdarecord/tScore/releases), o descarga la exportación de pilotos de Entry Place y elige **Importar de la lista de inscritos…**.",
+      "from": "7a504d8a"
+    },
+    "TS-IMP-013": {
+      "title": "El inicio de sesión en Entry Place no terminó",
+      "meaning": "El navegador no volvió a tScore con una sesión: se cerró, se rechazó el inicio de sesión o tardó más de 5 minutos.",
+      "fix": "Vuelve a elegir **Iniciar sesión en Entry Place** y termina de iniciar sesión en el navegador. Si otro programa usa la misma conexión, ciérralo e inténtalo de nuevo.",
+      "from": "8e25c82a"
+    },
+    "TS-IMP-014": {
+      "title": "Vuelve a iniciar sesión en Entry Place",
+      "meaning": "Entry Place ya no acepta la sesión de este portátil, por ejemplo tras mucho tiempo sin usarla o tras cerrar sesión en otro sitio.",
+      "fix": "Elige **Iniciar sesión en Entry Place** y vuelve a iniciar sesión. Nada de la prueba ha cambiado.",
+      "from": "861cd2b6"
+    },
+    "TS-IMP-015": {
+      "title": "No se puede conectar con Entry Place",
+      "meaning": "tScore no pudo conectarse a Entry Place. Puede que este portátil no tenga internet.",
+      "fix": "Conéctate a internet e inténtalo de nuevo. Sin internet, descarga la exportación de pilotos de Entry Place en otro dispositivo y elige **Importar de la lista de inscritos…**.",
+      "from": "ed49e118"
+    },
+    "TS-IMP-016": {
+      "title": "Entry Place no responde",
+      "meaning": "Entry Place está ocupado o caído por el momento.",
+      "fix": "Inténtalo de nuevo en unos minutos, o descarga la exportación de pilotos y elige **Importar de la lista de inscritos…**.",
+      "from": "58d26932"
+    },
+    "TS-IMP-017": {
+      "title": "Con esta sesión no se ve esa prueba",
+      "meaning": "La persona con sesión en Entry Place no organiza las pruebas de ese club, o Entry Place ya no tiene la prueba.",
+      "fix": "Cierra sesión e inicia sesión como alguien que organiza las pruebas del club en Entry Place. O pídele la exportación de pilotos.",
+      "from": "fe593d63"
+    },
+    "TS-IMP-018": {
+      "title": "Entry Place envió algo que tScore no entiende",
+      "meaning": "La respuesta de Entry Place no tenía la forma que tScore espera, así que no se importó nada.",
+      "fix": "Por ahora usa la exportación de pilotos e **Importar de la lista de inscritos…**, y avisa a los mantenedores en <https://github.com/offdarecord/tScore/issues> con el código.",
+      "from": "3e31b11f"
+    },
     "TS-CARD-001": {
       "title": "Esa tarjeta ya está",
       "meaning": "Ya se introdujo una tarjeta de este piloto, día y vuelta.",

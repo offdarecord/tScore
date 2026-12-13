@@ -167,12 +167,9 @@ this event:
 The setting is kept with the event, and each change is in its audit log. A card with an unclear
 section always goes to the Review queue, whatever the setting.
 
-Only a trusted card type can save by itself: VIC 16 sections, TAS 15 sections (tested on 123
-real cards with no wrong score), or a card type you've
-[trusted on this laptop](card-types.md#trusting-a-card-type). For any other, the desk says why
-under the switch: for example, that it was added on this laptop and tScore offers to trust it
-after 20 cards in a row confirmed with no change. Its cards always wait for Enter. With only
-such types in the event, the switch is off and can't be switched on.
+Once the switch is on, every card type can save by itself: the desk decides, not the card type.
+Even then, a card read with a different number of rows than its card type has, and a rider
+suggested from the label's printed number, always wait for Enter.
 [What happens when a card is read](card-types.md#what-happens-when-a-card-is-read) sets it out in
 a table.
 
@@ -180,8 +177,7 @@ tScore compares each box with how the card looks blank, so the printed number is
 for a mark. That lets it read cards marked with a pen poked through the number, or ink over
 it, as well as punched ones. On a card type marked in ink, tScore also reads a ring drawn round
 a number and a thin stroke across it. A ring that isn't clear, or that runs round two numbers,
-goes to a person. Cards marked by pen or ink stay assisted until they have been tested on real
-cards.
+goes to a person.
 
 ### Events with more than one card type
 
@@ -192,9 +188,8 @@ are, and its size) and shows **Read as** with the card type's name, on the card 
 **Last card**. If a card fits two types equally, the event's default card type is used. If it
 fits none, it isn't read: type it in on **Manual entry**.
 
-Each card is still saved by itself only if its own type is trusted. A card of a taught or
-imported type is always confirmed by a person, even at an event that also accepts the regional
-card.
+Each card saves by itself or waits for Enter by the desk's automatic saving setting, whatever
+type it was read as.
 
 A card type you taught or imported is read against the blank card kept with it, just as in the
 Teach a card wizard.
@@ -259,6 +254,7 @@ last message, so you can see them piling up without leaving the desk. For each,
 check the photo (or the card itself), pick the score for each section listed, and choose
 **Save scores**. Only the scores the card's type can hold are offered; at an event with more
 than one card type, each card says which type it was read as. Results stay provisional until the queue is empty.
+[Card exceptions](card-exceptions.md) lists each kind of card that comes here, and why.
 The photo shows the card itself, straightened, with the sections to decide ringed in amber
 and numbered. Click it to see it large; **Show the whole photo** there shows the camera's whole
 picture. (Cards scanned before tScore 0.9.0 show the whole photo.)
@@ -288,7 +284,9 @@ Type a card in by hand. It's quick with the keyboard alone:
 
 1. Type the rider's **number** (or part of their name) and press **Enter**. Their name, class
    and lap show, with the next lap they haven't handed in.
-2. Check the **Day** and **Lap**. **Card in at** is the laptop's time: change it only for a card
+2. Check the **Day** and **Lap**. If a rider's cards come in out of order, press **L** to step
+   to the next lap (after the last lap it goes back to lap 1); the cursor stays in the scores box,
+   and the letter isn't typed. **Card in at** is the laptop's time: change it only for a card
    that came in earlier.
 3. Type the **scores**, section 1 onwards. With single-digit scores, type one digit per section
    (`0010352000`); spaces are ignored. The lap total and the **Card preview** fill in as you

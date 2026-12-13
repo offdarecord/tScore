@@ -270,6 +270,48 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Nothing was saved. If the file can be corrected, correct it and import it again. See [Import a results file](results.md#import-a-results-file).
 
+### TS-IMP-012
+
+**This copy of tScore can't connect to Entry Place.** Importing from Entry Place needs a copy of tScore downloaded from its releases page. Copies built from the source code, and copies made by other people, leave it out.
+
+**What to do:** Install tScore from its [releases page](https://github.com/offdarecord/tScore/releases), or download the riders export from Entry Place and choose **Import from entry list…**.
+
+### TS-IMP-013
+
+**Signing in to Entry Place didn't finish.** The browser didn't come back to tScore with a sign-in: it was closed, the sign-in was refused, or it took longer than 5 minutes.
+
+**What to do:** Choose **Sign in to Entry Place** again and finish signing in in the browser. If another program is using the same connection, close it and try again.
+
+### TS-IMP-014
+
+**Sign in to Entry Place again.** Entry Place no longer accepts this laptop's sign-in, for example after a long time unused or a sign-out elsewhere.
+
+**What to do:** Choose **Sign in to Entry Place** and sign in again. Nothing in the event has changed.
+
+### TS-IMP-015
+
+**Can't reach Entry Place.** tScore couldn't connect to Entry Place. This laptop may have no internet.
+
+**What to do:** Connect to the internet and try again. Without one, download the riders export from Entry Place on another device and choose **Import from entry list…**.
+
+### TS-IMP-016
+
+**Entry Place isn't answering.** Entry Place is busy or down for the moment.
+
+**What to do:** Try again in a few minutes, or download the riders export and choose **Import from entry list…**.
+
+### TS-IMP-017
+
+**This sign-in can't see that event.** The person signed in to Entry Place doesn't run that club's events, or Entry Place no longer has the event.
+
+**What to do:** Sign out, then sign in as someone who runs the club's events in Entry Place. Or ask them for the riders export.
+
+### TS-IMP-018
+
+**Entry Place sent something tScore doesn't understand.** Entry Place's answer wasn't in the form tScore expects, so nothing was imported.
+
+**What to do:** Use the riders export and **Import from entry list…** for now, and tell the maintainers at <https://github.com/offdarecord/tScore/issues> with the code.
+
 ## Cards and scores
 
 ### TS-CARD-001

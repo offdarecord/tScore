@@ -6,21 +6,17 @@ how tScore reads it. Open **Card types** on the home screen to see the ones this
 
 - **Built into tScore**: card types that come with tScore: **VIC 16 sections** (the Victorian
   card), **TAS 15 sections** (the Tasmanian 15-row card) and **ACT 10 sections** (the Trials
-  Club of Canberra's 10-row card, marked with a pen). VIC 16 sections has been tested on
-  enough real cards to save clear cards by itself when the desk switches on
-  [automatic saving](event-day.md#automatic-saving). TAS 15 sections is new, so a person
-  confirms every card read with it until it has been tested on enough real cards. ACT 10
-  sections is newer still, so a person confirms every card read with it too. If an earlier tScore imported the Tasmanian card
+  Club of Canberra's 10-row card, marked with a pen). If an earlier tScore imported the Tasmanian card
   on this laptop, the built-in one takes its place, and events set up with the imported copy open
   and read as before.
 - **Add a card type from one photo** and **Teach a card**: set up your club's own card (see
   [Add a card type from one photo](#add-a-card-type-from-one-photo) and
   [Teach tScore your card](#teach-tscore-your-card)).
 - **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
-  tScore suggests each card's scores and a person confirms every card, even with automatic
-  saving on, whatever a file says. After a run of cards confirmed with no change, tScore offers to
-  trust one on this laptop (see [Trusting a card type](#trusting-a-card-type)); it never does so
-  by itself.
+
+Every card type, built in or added on this laptop, is saved the same way at the Scan desk: a
+person confirms each card unless the desk switches on
+[automatic saving](event-day.md#automatic-saving). The desk decides, not the card type.
 
 ## Use a card type at an event
 
@@ -31,8 +27,7 @@ event that uses it. An event can accept more
 than one: the Scan desk reads each card as the type it fits (see
 [Events with more than one card type](event-day.md#events-with-more-than-one-card-type)).
 
-A taught or imported card type is read against its own blank card, and a person confirms every
-card read with it until it's trusted on this laptop.
+A taught or imported card type is read against its own blank card.
 
 The Scan desk finds cards by their black column. A card type set up another way (for example
 by marking its corners, as some taught card types were) is never tried by the
@@ -49,9 +44,9 @@ is missing and its cards are typed in on Manual entry (see
 
 The camera reads every card, whatever its card type. What differs is what happens next: by
 default a person confirms every card, and [automatic saving](event-day.md#automatic-saving),
-switched on at the Scan desk, lets a tested card type's clear cards save themselves.
+switched on at the Scan desk, lets clear cards of every card type save themselves.
 
-| The card…                                                                                                                        | Automatic saving on, and a tested card type                                          | Automatic saving off, or a card type not tested yet                                                               |
+| The card…                                                                                                                        | Automatic saving on                                                                  | Automatic saving off                                                                                              |
 | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | is clear: every section the rider rides is read, and nothing is punched past them                                                | **Saved after the delay.** It counts down; Enter saves now, Esc stops it.            | **Shown with what tScore read.** Check it and press **Save this reading** (Enter). Nothing is saved until you do. |
 | has a section tScore can't read for sure (no punch, two punches, a faint or torn hole), or punches past the rider's last section | **Shown on the Scan desk.** Press **Send to Review queue** (Enter).                  | The same.                                                                                                         |
@@ -70,13 +65,15 @@ photo.
 **Esc** on the Scan desk throws away the current reading without saving anything, so you can read
 the card again.
 
-**Which card types can save by themselves?** None does unless the desk switches on
-[automatic saving](event-day.md#automatic-saving), and then only card types built into tScore that have been tested on
-enough real cards without ever saving a wrong score: the Victorian card was tested on 464 section
-rows with no wrong scores. A card type you set up or import starts by needing you to confirm every
-card. After a run of confirmed cards that needed no change, tScore **offers** to trust it on this
-laptop; until you accept, it keeps asking. A wrong score saved silently is the costliest mistake
-the scanner can make.
+**Which card types can save by themselves?** Every card type, once the desk switches on
+[automatic saving](event-day.md#automatic-saving): the desk decides, not the card type. It's off
+for every new event, so a person confirms every card until the desk turns it on. Even with it on,
+a card with an unclear section, a card read with a different number of rows than its card type
+has, and a rider suggested from the label's printed number always wait for a person. A wrong score
+saved silently is the costliest mistake the scanner can make.
+
+[Card exceptions](card-exceptions.md) sets out, case by case, what tScore does with a correction,
+a missed section, a torn hole, a label that won't read and more.
 
 ## Add a card type from one photo
 
@@ -232,19 +229,6 @@ tScore keep the names they come with.
 
 A shared file carries the card type's name as it is when you share it. Importing a newer file for
 a card type you already have keeps the name you gave it here.
-
-## Trusting a card type
-
-A card type set up on this laptop, or imported, starts with a person confirming every card. At
-the Scan desk, tScore counts the cards of that type confirmed in a row with no change, each with
-every row read clearly. After 20, it asks **Trust …?**: choose **Trust it** to let its clearly
-read cards save by themselves on this laptop when [automatic saving](event-day.md#automatic-saving)
-is switched on, as VIC 16 sections can, or **Not now** to start
-the count again. A card that needs a look, or that you read again, also starts the count again.
-
-tScore never trusts a card type by itself. Card types marked with a pen or ink stay confirmed by
-a person until they are tuned on real cards. Saving the card type again (taught again, or a newer
-file) starts it over.
 
 ## Share your club's card type
 

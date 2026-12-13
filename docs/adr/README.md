@@ -24,3 +24,4 @@ Template: [`0000-template.md`](0000-template.md).
 | [0014](0014-reading-entry-list-spreadsheets.md)            | Reading entry lists: SheetJS CE pinned from its CDN                  | Accepted |
 | [0015](0015-card-labels-as-word-documents.md)              | Card labels as a hand-built Word document (fflate, qrcode-generator) | Accepted |
 | [0016](0016-user-guide-built-into-the-app.md)              | User guide built into the app, from the same Markdown as GitHub      | Accepted |
+| [0017](0017-connect-to-entry-place-api.md)                 | Connect to Entry Place over its API (OAuth, offline first)           | Accepted |

@@ -1,4 +1,4 @@
-<!-- translated-from: 7765f2e6 -->
+<!-- translated-from: f94c2cdc -->
 
 # Caméras, tapis et lumière <a id="cameras-mat-and-light"></a>
 
@@ -158,7 +158,9 @@ lisent ; la KB-700 lit avec tScore 0.9.3.
   lumière d'un bout à l'autre du carton ne pose pas de problème. **Rien de brillant** : un tapis
   brillant, des cartons plastifiés ou glacés et un bureau brillant renvoient la lumière en
   reflets. Un léger reflet ne pose pas de problème ; un reflet plus fort sur les trous envoie
-  des lignes en vérification.
+  des lignes en vérification. La colonne noire du carton VIC est elle-même brillante : sous la
+  lumière de la caméra, une bande grise de reflet la traverse souvent. C'est normal, et tScore
+  trouve et lit quand même le carton.
 
 ## Ce qu'il faut regarder à l'achat <a id="what-to-look-for-when-buying"></a>
 

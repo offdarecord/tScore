@@ -231,7 +231,7 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   // Saving draws the blank card's picture and writes it to disk: wait for its outcome, saved or
   // refused, so a refusal fails here with its own words.
   await expect(status().or(window.getByRole('alert')).first()).toHaveText(
-    'Saved Example club card. tScore suggests each reading and a person confirms every card.',
+    "Saved Example club card. It's ready to use at the scan desk.",
     { timeout: 15_000 },
   );
   const dir = join(run.userData, 'card-profiles');

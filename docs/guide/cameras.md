@@ -137,7 +137,9 @@ the KB-700 reads with tScore 0.9.3.
   shadow across the card sends about half its rows to review, however soft or sharp its edge; a
   gentle fall-off of light across the card is fine. **Nothing glossy**: a shiny mat, laminated
   or glossy cards and a shiny desk reflect the light as glare. A faint glare spot is fine;
-  brighter glare over the holes sends rows to review.
+  brighter glare over the holes sends rows to review. The VIC card's black column is itself
+  glossy, so under the camera's light a grey band of glare often shows across it: that's
+  expected, and tScore still finds and reads the card.
 
 ## What to look for when buying
 

@@ -84,9 +84,7 @@ Place's basic export. Results go up as a Trials Result document
 - Everything is fetched before the event and copied into the event file, with an audit entry
   naming Entry Place as the source. Nothing at the venue needs Entry Place.
 - Importing the export file stays as the fallback, and works without signing in.
-- **Update from Entry Place** shows what changed since the last fetch. The desk chooses what
-  to apply. Nothing the desk has edited is overwritten silently, and every applied change is
-  an audit entry.
+- Late entries are added at the desk (**Late entry…**), not fetched again from Entry Place.
 - Rider numbers never move once issued, and a withdrawn rider's number is never reused,
   whatever Entry Place sends.
 - Results upload, when built, queues while there's no signal and never blocks the desk.
@@ -112,7 +110,7 @@ Place's basic export. Results go up as a Trials Result document
 ## Alternatives considered
 
 - **Keep the file import only.** Rejected: it's a download, a file pick and a chance of an
-  old file for every event, and it can't pick up late entries cleanly.
+  old file for every event.
 - **Commit the client ID.** For a desktop app it can't be truly hidden, but Entry Place asked
   us not to publish it, so it's a build secret instead.
 - **Dynamic client registration** (each install registers itself). Not offered by Entry Place.

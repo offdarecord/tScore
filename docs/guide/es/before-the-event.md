@@ -1,4 +1,6 @@
-<!-- translated-from: 05f1607c -->
+<!-- translated-from: 4941b956 -->
+
+<!-- translated-from: x -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -239,9 +241,10 @@ tarjeta, encima de la cuadrícula, para que la mesa vea de quién es la tarjeta 
    (reimprimir)**.
 2. Elige la **Disposición**, y **Empezar en la etiqueta** para aprovechar una hoja ya empezada.
 3. Deja marcado **Código QR en cada etiqueta**: la mesa de escaneo leerá de él el piloto y la
-   vuelta. Sin el código QR, el número, el nombre y la categoría quedan centrados en cada etiqueta
-   con margen libre alrededor, así que una hoja que entra un poco desplazada o torcida se
-   imprime igualmente sobre la etiqueta.
+   vuelta. El código queda a unos 2,5 mm del borde izquierdo de la etiqueta, así que una hoja
+   que entra un poco torcida lo imprime entero sobre la etiqueta. Sin el código QR, el número,
+   el nombre y la categoría quedan centrados en cada etiqueta con margen libre alrededor, así que
+   una hoja que entra un poco desplazada o torcida se imprime igualmente sobre la etiqueta.
 4. **Dejar fuera a los acompañantes** está marcado: los acompañantes no puntúan. Desmárcalo para
    imprimir también sus etiquetas.
 5. Elige **Guardar documento de Word…**, después **Abrir en Word**, e imprime al **100 % (tamaño

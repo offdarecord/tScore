@@ -1,4 +1,6 @@
-<!-- translated-from: 05f1607c -->
+<!-- translated-from: 4941b956 -->
+
+<!-- translated-from: x -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -254,6 +256,8 @@ de quel tour il s'agit.
 2. Choisissez la **Disposition**, et **Commencer à l'étiquette** pour finir une planche déjà
    entamée.
 3. Laissez **Code QR sur chaque étiquette** coché : le poste de scan y lira le pilote et le tour.
+   Le code est placé à environ 2,5 mm du bord gauche de l'étiquette : une feuille engagée un peu
+   de travers l'imprime quand même en entier sur l'étiquette.
    Sans code QR, le numéro, le nom et la catégorie sont centrés sur chaque étiquette avec une
    marge libre tout autour : une feuille engagée un peu décalée ou de travers s'imprime quand
    même sur l'étiquette.

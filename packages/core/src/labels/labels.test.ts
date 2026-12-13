@@ -5,6 +5,10 @@ import type { EntryInput } from '../results/model.js';
 import { alignmentTestDocx, labelsDocx } from './docx.js';
 import {
   PLAIN_PAD_MM,
+  QR_COLUMN_MM,
+  QR_PAD_LEFT_MM,
+  QR_PAD_RIGHT_MM,
+  QR_SIZE_MM,
   planLabels,
   qrPayload,
   textPadding,
@@ -226,6 +230,32 @@ describe('labelsDocx', () => {
     );
     expect(doc).toContain('<w:jc w:val="left"/>');
     expect(textPadding(true)).toEqual({ left: 0.8, right: 0.6 });
+  });
+
+  it('keeps the QR code well in from the label edge, at full size', () => {
+    // A sheet fed at a slight angle drifts sideways down the page. Before 0.9.8 the code's dark
+    // squares started 1.7 mm in from the left edge, and the bottom rows printed off the label.
+    const room = QR_COLUMN_MM - QR_PAD_LEFT_MM - QR_PAD_RIGHT_MM;
+    expect(room).toBeGreaterThan(QR_SIZE_MM); // the image fits its cell, with no rounding risk
+    const imageLeft = QR_PAD_LEFT_MM + (room - QR_SIZE_MM) / 2;
+    const modules = qrMatrix(qrPayload('DEMO1', 123, 2, 4)).length + 2; // one light module each side
+    const darkLeft = imageLeft + QR_SIZE_MM / modules;
+    expect(darkLeft).toBeGreaterThanOrEqual(1.5 * 1.73);
+    // Same size code as before, so the scan desk reads it as well as ever.
+    expect(QR_SIZE_MM).toBe(13);
+    // At least 2 light modules between the code and the text beside it.
+    const darkRight = imageLeft + QR_SIZE_MM - QR_SIZE_MM / modules;
+    expect(QR_COLUMN_MM + textPadding(true).left - darkRight).toBeGreaterThan(
+      (2 * QR_SIZE_MM) / modules,
+    );
+    // The Word file uses the inset: the QR cell's padding, and the table indent that follows it.
+    const doc = strFromU8(
+      unzipSync(labelsDocx(plan.slots, L7651, { code: 'DEMO1' }))['word/document.xml'] ??
+        new Uint8Array(),
+    );
+    expect(doc).toContain(`<w:tblInd w:w="${twips(QR_PAD_LEFT_MM)}" w:type="dxa"/>`);
+    expect(doc).toContain(`<w:left w:w="${twips(QR_PAD_LEFT_MM)}" w:type="dxa"/>`);
+    expect(doc).toContain(`<w:gridCol w:w="${twips(QR_COLUMN_MM)}"/>`);
   });
 
   it('is the same file every time', () => {

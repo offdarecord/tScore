@@ -1157,7 +1157,8 @@
     "close": "Fermer les résultats en direct",
     "secondScreen": "Affichage plein écran sur le deuxième écran. Cliquez dessus et appuyez sur F11 (ou double-cliquez) pour passer du plein écran à une fenêtre.",
     "noSecond": "Pas de deuxième écran trouvé : faites glisser la fenêtre sur la télé, puis appuyez sur F11 pour le plein écran. Appuyez à nouveau sur F11 pour retrouver la fenêtre.",
-    "hint": "F11 ou double-clic : plein écran oui/non"
+    "hint": "F11 ou double-clic : plein écran oui/non",
+    "countBack": " · {{mark}} place départagée"
   },
   "series": {
     "title": "Points du championnat",
@@ -1868,7 +1869,12 @@
     "csvCount": "Nb de {{value}}",
     "csvNotes": "Notes",
     "csvNoCard": "Pas encore de carton",
-    "csvBest": "{{best}} meilleures"
+    "csvBest": "{{best}} meilleures",
+    "cbNote": "{{mark}} Place départagée à égalité de points. {{notes}}",
+    "cbLevel": "{{ahead}} et {{behind}} étaient à égalité à {{total}} : {{reason}}.",
+    "cbMore": "{{ahead}} avait plus de {{value}} ({{a}} contre {{b}})",
+    "cbFewer": "{{ahead}} avait moins de {{value}} ({{a}} contre {{b}})",
+    "cbRideOff": "{{ahead}} a été mieux classé au barrage"
   },
   "checkItem": {
     "setup": "Réglages de l'épreuve",

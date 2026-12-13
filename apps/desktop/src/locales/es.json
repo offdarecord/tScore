@@ -1157,7 +1157,8 @@
     "close": "Cerrar resultados en directo",
     "secondScreen": "Se muestran a pantalla completa en la segunda pantalla. Haz clic en ella y pulsa F11 (o doble clic) para pasar de pantalla completa a ventana.",
     "noSecond": "No se encontró una segunda pantalla: arrastra la ventana a la tele y pulsa F11 para pantalla completa. Pulsa F11 otra vez para recuperar la ventana.",
-    "hint": "F11 o doble clic: pantalla completa sí/no"
+    "hint": "F11 o doble clic: pantalla completa sí/no",
+    "countBack": " · {{mark}} puesto decidido por desempate"
   },
   "series": {
     "title": "Puntos del campeonato",
@@ -1868,7 +1869,12 @@
     "csvCount": "N.º de {{value}}",
     "csvNotes": "Notas",
     "csvNoCard": "Aún sin tarjeta",
-    "csvBest": "Mejores {{best}}"
+    "csvBest": "Mejores {{best}}",
+    "cbNote": "{{mark}} Puesto decidido por desempate. {{notes}}",
+    "cbLevel": "{{ahead}} y {{behind}} empataron a {{total}}: {{reason}}.",
+    "cbMore": "{{ahead}} tuvo más {{value}} ({{a}} a {{b}})",
+    "cbFewer": "{{ahead}} tuvo menos {{value}} ({{a}} a {{b}})",
+    "cbRideOff": "{{ahead}} quedó por delante en el desempate en zona"
   },
   "checkItem": {
     "setup": "Configuración de la prueba",

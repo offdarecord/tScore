@@ -1,4 +1,4 @@
-<!-- translated-from: e8087159 -->
+<!-- translated-from: da1c337c -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -113,10 +113,15 @@ Wertungen eintreffen sehen.
 3. Lassen Sie es laufen. Es aktualisiert sich, sobald Karten gespeichert werden, und wechselt von
    selbst durch die Klassen, seitenweise, wenn eine Klasse nicht auf eine Seite passt.
 
-Es zeigt für jede Klasse Platz, Startnummer, Name, wie weit jeder Fahrer ist („Runde 2 von 4“)
-und seine bisherige Summe, mit **VORLÄUFIG**, bis die Ergebnisse endgültig sind. Es folgt
-denselben Regeln wie das PDF: Nachnamen von Jugendlichen als Initiale, und Fahrer außer Wertung
-nur mit Zählungen, nie mit Summe.
+Es zeigt für jede Klasse Platz, Startnummer und Name, eine Summe für jede Runde (**R1**, **R2**…
+so viele Runden, wie die Klasse fährt) und die bisherige Summe, mit **VORLÄUFIG**, bis die
+Ergebnisse endgültig sind. Eine Runde, deren Karte noch fehlt, bleibt leer. Am 2. oder 3. Tag
+einer mehrtägigen Veranstaltung erscheint jeder frühere Tag als eine Summe (**T1**, **T2**), dann
+eine Linie, dann die Runden des Tages. Es folgt denselben Regeln wie das PDF: Nachnamen von
+Jugendlichen als Initiale, und Fahrer außer Wertung nur mit Zählungen, nie mit Rundensumme oder
+Summe. Fahrer ohne Preis und außer Wertung zeigen **(Ohne Preis)** oder **(Außer Wertung)** neben
+dem Namen, und wer nicht ins Ziel kam, DNF statt eines Platzes. Bei einer mehrtägigen
+Veranstaltung steht in der Spalte eines früheren, nicht beendeten Tages DNF.
 Sind die Ergebnisse endgültig, bekommt ein nach Gleichstand entschiedener Platz ein Sternchen
 (**1\***), und die Klassenüberschrift sagt „\* Platz nach Gleichstand entschieden“.
 

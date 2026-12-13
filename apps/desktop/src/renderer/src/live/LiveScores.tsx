@@ -2,7 +2,6 @@ import {
   COUNT_BACK_MARK,
   countBackRiders,
   creditWords,
-  dnfWords,
   qrMatrix,
   RESULTS_CREDIT_LOGO,
   RESULTS_CREDIT_NAME,
@@ -25,8 +24,11 @@ import {
   nextSpot,
   pageIndex,
   Rotation,
+  columnScore,
+  liveColumns,
   rowsThatFit,
   stepClass,
+  type LiveColumn,
   type Spot,
 } from './liveLogic';
 import './live.css';
@@ -44,7 +46,6 @@ interface Page {
   readonly pages: number;
 }
 
-/** "Lap 2 of 4", "Finished", "DNF" or "DNS", from the laps in the payload. */
 function lapsDone(e: Entry): number {
   return (e.days ?? []).reduce((n, d) => n + d.laps.filter((l) => l.total !== null).length, 0);
 }
@@ -53,27 +54,26 @@ function lapsDone(e: Entry): number {
 const notStarted = (e: Entry) =>
   e.status === 'finished' && e.competition_status !== 'non_competitive' && lapsDone(e) === 0;
 
-export function progressWords(cls: ClassResults, e: Entry): string {
-  if (e.status === 'dns') return i18next.t('live.dns');
-  // On a multi-day class, the days they didn't finish: their other days still show (#416).
-  if (e.status === 'dnf') {
-    return cls.days.length > 1 ? dnfWords(cls, e, coreT) : i18next.t('live.dnf');
-  }
-  const laps = cls.days.reduce((n, d) => n + d.laps, 0);
-  const done = lapsDone(e);
-  if (e.competition_status === 'non_competitive') return '';
-  if (done === 0) return i18next.t('live.noCard');
-  return done >= laps ? i18next.t('live.finished') : i18next.t('live.lapOf', { done, laps });
-}
-
+/** A placing, or DNF. No Award and non-competitive riders say so beside their name instead. */
 const place = (e: Entry) =>
-  e.position !== null
-    ? String(e.position)
+  e.status === 'dnf' ? i18next.t('live.dnf') : e.position !== null ? String(e.position) : '';
+
+/** "(Non Comp.)" or "(No Award)" beside the name (#415). */
+const tag = (e: Entry) =>
+  e.competition_status === 'non_competitive'
+    ? i18next.t('live.ncTag')
     : e.competition_status === 'no_award'
-      ? i18next.t('live.na')
-      : e.competition_status === 'non_competitive'
-        ? i18next.t('live.nc')
-        : '';
+      ? i18next.t('live.naTag')
+      : '';
+
+/** An earlier day this rider didn't finish (#416): its column says DNF, not a total. */
+const dnfOn = (e: Entry, c: LiveColumn) =>
+  c.lap === null && e.days?.some((d) => d.day === c.day && d.dnf === true) === true;
+
+const columnName = (c: LiveColumn) =>
+  c.lap === null
+    ? i18next.t('live.dayCol', { day: c.day })
+    : i18next.t('live.lapCol', { lap: c.lap });
 
 const names = (e: Entry) => e.riders.map((r) => r.name).join(' / ');
 
@@ -221,6 +221,8 @@ export function LiveScores() {
 
   const { results, missingCards, logos } = data;
   const current = pages[pageIndex(pages, spot)];
+  const columns = current ? liveColumns(current.cls) : [];
+  const ruled = (c: LiveColumn, base: string) => (c.rule ? `${base} live-rule` : base);
   const final = results.status === 'final';
   // Count-backs (#417): marked only once results are final, when every rider in the tie is in.
   const countBack = final && current ? countBackRiders(current.cls) : new Set<number>();
@@ -265,7 +267,11 @@ export function LiveScores() {
                 <th scope="col">{i18next.t('live.pos')}</th>
                 <th scope="col">{i18next.t('live.number')}</th>
                 <th scope="col">{i18next.t('live.rider')}</th>
-                <th scope="col">{i18next.t('live.progress')}</th>
+                {columns.map((c) => (
+                  <th key={`${c.day}:${c.lap ?? 'day'}`} scope="col" className={ruled(c, 'num')}>
+                    {columnName(c)}
+                  </th>
+                ))}
                 <th scope="col" className="num">
                   {i18next.t('live.total')}
                 </th>
@@ -274,16 +280,31 @@ export function LiveScores() {
             <tbody>
               {current.rows.map((e) => {
                 const nc = e.competition_status === 'non_competitive';
+                const blank = notStarted(e);
                 return (
                   <tr key={e.number}>
                     <td className="num">
-                      {notStarted(e) ? '' : place(e)}
+                      {blank ? '' : place(e)}
                       {countBack.has(e.number) && COUNT_BACK_MARK}
                     </td>
                     <td className="num">{e.number}</td>
-                    <td className="live-name">{names(e)}</td>
-                    <td>{nc ? countWords(e) : progressWords(current.cls, e)}</td>
-                    <td className="num live-total">{nc || notStarted(e) ? '' : (e.total ?? '')}</td>
+                    <td className="live-name">
+                      <div className="live-name-line">
+                        <span className="live-name-text">{names(e)}</span>
+                        {tag(e) && <span className="live-tag">{tag(e)}</span>}
+                      </div>
+                    </td>
+                    {nc ? (
+                      // NC: counts only, never lap scores or a total (governing-body rule).
+                      <td colSpan={Math.max(1, columns.length)}>{countWords(e)}</td>
+                    ) : (
+                      columns.map((c) => (
+                        <td key={`${c.day}:${c.lap ?? 'day'}`} className={ruled(c, 'num')}>
+                          {dnfOn(e, c) ? i18next.t('live.dnf') : (columnScore(e, c) ?? '')}
+                        </td>
+                      ))
+                    )}
+                    <td className="num live-total">{nc || blank ? '' : (e.total ?? '')}</td>
                   </tr>
                 );
               })}

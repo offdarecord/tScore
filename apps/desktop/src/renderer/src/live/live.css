@@ -119,6 +119,31 @@
   text-overflow: ellipsis;
 }
 
+/* The name shrinks (ending in "…") so a "(Non Comp.)" or "(No Award)" tag stays in view (#415). */
+.live-name-line {
+  display: flex;
+  gap: 0.4em;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.live-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-tag {
+  flex: none;
+  font-weight: 600;
+  font-size: 0.8em;
+}
+
+/* From day 2: a line between the earlier days' totals and today's laps (#415). */
+.live-table .live-rule {
+  border-left: 3px solid currentColor;
+}
+
 .live-total {
   font-weight: 800;
   font-size: 1.18em;

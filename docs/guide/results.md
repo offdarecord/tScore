@@ -93,9 +93,14 @@ scores come in.
 3. Leave it. It updates as cards are saved and moves through the classes by itself, a page at a
    time if a class doesn't fit.
 
-It shows each class's place, number, name, how far each rider has got ("Lap 2 of 4") and their
-total so far, marked **PROVISIONAL** until results are final. It follows the same rules as the
-PDF: junior surnames as an initial, and non-competitive riders with counts only, never a total.
+It shows each class's place, number and name, a total for each lap (**L1**, **L2**… up to as
+many laps as the class rides), and the total so far, marked **PROVISIONAL** until results are
+final. A lap whose card isn't in yet is blank. On day 2 or 3 of a multi-day event, each earlier
+day shows as one total (**D1**, **D2**), then a line, then the day's laps. It follows the same
+rules as the PDF: junior surnames as an initial, and non-competitive riders with counts only,
+never a lap total or a total. No Award and non-competitive riders show **(No Award)** or
+**(Non Comp.)** beside their name, and DNF in place of a placing for a rider who didn't finish. On a multi-day event, an earlier
+day a rider didn't finish says DNF in its column.
 Once results are final, a place decided on count-back gets an asterisk (**1\***), and the class
 heading says "\* placed on count-back".
 

@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  columnScore,
+  currentDay,
   firstPageOf,
+  liveColumns,
   nextSpot,
   pageIndex,
   Rotation,
   rowsThatFit,
   stepClass,
+  type ClassLike,
   type PageLike,
+  type RiderLike,
   type Spot,
 } from './liveLogic';
 
@@ -131,5 +136,58 @@ describe('rows that fit', () => {
     expect(rowsThatFit({ room: 20, row: 80 })).toBe(1);
     expect(rowsThatFit({ room: 800, row: 0 })).toBe(1);
     expect(rowsThatFit({ room: Number.NaN, row: 80 })).toBe(1);
+  });
+});
+
+describe('lap columns (#415)', () => {
+  /** A rider with these lap totals per day (null: no card in yet). */
+  const rider = (...days: (number | null)[][]): RiderLike => ({
+    days: days.map((laps, i) => ({
+      day: i + 1,
+      total: laps.reduce<number>((a, l) => a + (l ?? 0), 0),
+      laps: laps.map((total, j) => ({ lap: j + 1, total })),
+    })),
+  });
+  const cls = (laps: number[], entries: RiderLike[]): ClassLike => ({
+    days: laps.map((n, i) => ({ day: i + 1, laps: n })),
+    entries,
+  });
+  const names = (c: ClassLike) =>
+    liveColumns(c).map(
+      (col) => `${col.rule ? '|' : ''}${col.lap === null ? 'D' : 'L'}${col.lap ?? col.day}`,
+    );
+
+  it('shows a column for each lap the class rides, one to five', () => {
+    for (const laps of [1, 2, 3, 4, 5]) {
+      expect(liveColumns(cls([laps], []))).toHaveLength(laps);
+    }
+    expect(names(cls([4], [rider([3, 1, null, null])]))).toEqual(['L1', 'L2', 'L3', 'L4']);
+  });
+
+  it('shows day 1 laps on a multi-day event until a day 2 card is in', () => {
+    const c = cls([4, 4], [rider([3, 1, 0, 2], [null, null, null, null])]);
+    expect(currentDay(c)).toBe(1);
+    expect(names(c)).toEqual(['L1', 'L2', 'L3', 'L4']);
+  });
+
+  it("from day 2, shows earlier days as one total each, a line, then the day's laps", () => {
+    const day2 = cls([4, 4], [rider([3, 1, 0, 2], [5, null, null, null]), rider([0, 0, 0, 0])]);
+    expect(currentDay(day2)).toBe(2);
+    expect(names(day2)).toEqual(['D1', '|L1', 'L2', 'L3', 'L4']);
+    const day3 = cls([4, 4, 3], [rider([1, 1, 1, 1], [2, 2, 2, 2], [0, null, null])]);
+    expect(names(day3)).toEqual(['D1', 'D2', '|L1', 'L2', 'L3']);
+  });
+
+  it('gives each column the lap or day total, and blank for a card not in', () => {
+    const r = rider([3, 1, 0, 2], [5, null, null, null]);
+    const [d1, l1, l2] = liveColumns(cls([4, 4], [r]));
+    if (!d1 || !l1 || !l2) throw new Error('columns missing');
+    expect(columnScore(r, d1)).toBe(6);
+    expect(columnScore(r, l1)).toBe(5);
+    expect(columnScore(r, l2)).toBeNull();
+    // A rider who missed day 1 shows no day 1 total, not a 0.
+    expect(columnScore(rider([null, null, null, null], [1, null, null, null]), d1)).toBeNull();
+    // A rider with no laps listed at all (e.g. non-competitive) shows nothing.
+    expect(columnScore({}, l1)).toBeNull();
   });
 });

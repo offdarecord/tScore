@@ -1,4 +1,4 @@
-import { checkCardProfile } from '@tscore/core';
+import { cardProfile, checkCardProfile } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import {
   COLUMN_MM,
@@ -15,6 +15,8 @@ import { blankReferenceFromStraight } from './teach.js';
 // A new card type from one photo of a blank card (#186). Drawn cards only, never photos.
 
 const FIFTEEN: ReaderProfile = { ...REGIONAL_16, rows: 15 };
+/** The VIC card's size, measured on a real blank one: the drawn card measures the same. */
+const VIC_CARD = cardProfile('regional-16')!.card;
 
 /** The edges of a card `height_mm` tall, of the regional design with `rows` rows. */
 function tall(height_mm: number, rows: number) {
@@ -41,7 +43,7 @@ describe('a card type from one photo of a blank card', () => {
   it('reads the 16-row regional card: rows, size, cells and the regional scores', () => {
     const l = layoutOf({ punches: [] });
     expect(l.rows).toBe(16);
-    expect(l.card).toEqual({ width_mm: 43, height_mm: 145 });
+    expect(l.card).toEqual(VIC_CARD);
     expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
     expect(l.pattern).toBe(true);
     expectNear(across(l), REGIONAL_16.cellOffsets);
@@ -145,7 +147,7 @@ describe('a card type from one photo of a blank card', () => {
       expect(l.rows).toBe(16);
       expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
       expectNear(across(l), REGIONAL_16.cellOffsets);
-      expect(Math.abs(l.card.height_mm - 145)).toBeLessThanOrEqual(1);
+      expect(Math.abs(l.card.height_mm - VIC_CARD.height_mm)).toBeLessThanOrEqual(1);
     }
   }, 60_000);
 
@@ -197,7 +199,7 @@ describe('a card type from one photo of a blank card', () => {
     );
     expect(bare).toMatchObject({ ok: false, problem: 'NO_SCORES', found: { rows: 16 } });
     if (!bare.ok) {
-      expect(bare.found.card).toEqual({ width_mm: 43, height_mm: 145 });
+      expect(bare.found.card).toEqual(VIC_CARD);
       expect(bare.found.corners).toBeDefined();
       expect(retakePhoto(bare.problem)).toBe(false);
     }

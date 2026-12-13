@@ -1,4 +1,4 @@
-import { qrMatrix, qrPayload } from '@tscore/core';
+import { cardProfile, qrMatrix, qrPayload } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import type { RgbaImage } from './image.js';
 import { scaledBy } from './label.js';
@@ -9,15 +9,21 @@ import { standInDigitPictures, syntheticCard, type SyntheticCard } from './synth
 // Invented numbers only. tScore's own stand-in digits play the label's font.
 const templates = digitTemplates(standInDigitPictures());
 
+/**
+ * The label's sizes below were set in widths of the column as first drawn, 9.307 mm; the real
+ * VIC card's column, measured on a blank one, is 9.207 mm, so the same label is a little larger.
+ */
+const LABEL_SCALE = 9.307 / (cardProfile('regional-16')?.grid.on_card?.unit_mm ?? 9.307);
+
 /** A printed label in its true proportions: a 13 mm QR, the number 17 pt beside it. */
 const labelled = (number: number, qr = false, lap?: string): Partial<SyntheticCard> => ({
   ...(qr && { label: qrMatrix(qrPayload('WR1', number, 1, 1)) }),
-  labelPlace: { v: -1.85, top: 1.9, size: 1.33 },
+  labelPlace: { v: -1.85 * LABEL_SCALE, top: 1.9 * LABEL_SCALE, size: 1.33 * LABEL_SCALE },
   printed: {
     number,
-    u: 1.4,
-    v: -0.35,
-    height: 0.44,
+    u: 1.4 * LABEL_SCALE,
+    v: -0.35 * LABEL_SCALE,
+    height: 0.44 * LABEL_SCALE,
     ...(lap && { lap: { text: lap, share: 0.5 } }),
   },
 });

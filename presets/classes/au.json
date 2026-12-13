@@ -1,7 +1,7 @@
 {
   "schema": "tscore.classes/1",
   "region": "AU",
-  "source": "Class names in 23 published results on trials.au, 2015–2026, issue #377; order from the Victorian list in docs/regions/README.md. Lines: MA 2026 Australian Trial Championships supp regs, section 9.",
+  "source": "Class names in 23 published results on trials.au, 2015–2026, issue #377; order from the Victorian list in docs/regions/README.md. Lines: MA 2026 Aus Champs supp regs s9, and the maintainer.",
   "classes": [
     {
       "name": "Trial 1",
@@ -45,6 +45,7 @@
     {
       "name": "Trial 4 Plus",
       "order": 40,
+      "line": "blue_plus",
       "common": true,
       "also_called": [
         "T4+",
@@ -106,6 +107,7 @@
     {
       "name": "Trial 6",
       "order": 100,
+      "line": "orange",
       "also_called": ["T6"]
     },
     {
@@ -122,6 +124,7 @@
     {
       "name": "Masters Women 35 Plus",
       "order": 114,
+      "line": "blue",
       "also_called": ["Masters Women 35+"]
     },
     {
@@ -140,6 +143,7 @@
     {
       "name": "Air Cooled Mono",
       "order": 135,
+      "line": "blue",
       "also_called": ["Air-Cooled Mono"]
     },
     {
@@ -181,6 +185,7 @@
     {
       "name": "Beginners",
       "order": 170,
+      "line": "black",
       "also_called": ["Beginner"]
     },
     {

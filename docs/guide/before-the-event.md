@@ -67,7 +67,7 @@ show those riders' surnames as an initial (see
 - Once riders are in, the table shows how many riders and labels each class has.
 - **Line** is the colour of the line (arrows and number plates) the class rides, printed as a
   small square and its name beside the class name on the results. Each class starts on its usual
-  line (Trial 1 green, Trial 2 red, Trial 3 yellow, Trial 4 blue, Trial 5 white, sub juniors
+  line (Trial 1 green, Trial 2 red, Trial 3 yellow, Trial 4 blue (Trial 4 Plus blue with a white plus), Trial 5 white, sub juniors
   black); pick another if your event runs it on a different line, or **None**. If your
   classes don't ride coloured lines, untick **Show each class's line colour on the results**
   under the table.

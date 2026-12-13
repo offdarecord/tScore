@@ -30,10 +30,9 @@ test('each class shows its usual line colour, the desk can change it, and turn c
   await expect(line('Trial 1')).toHaveValue('Green');
   await expect(line('Trial 2')).toHaveValue('Red');
   await expect(line('Trial 5')).toHaveValue('White');
-  // A class the catalogue gives no line has none until the desk picks one.
-  await expect(line('Trial 4 Plus')).toHaveValue('None');
+  await expect(line('Trial 4 Plus')).toHaveValue('Blue +');
 
-  // This event runs Trial 4 Plus on the blue line.
+  // This event runs Trial 4 Plus on the plain blue line.
   await line('Trial 4 Plus').click();
   await window.getByRole('option', { name: 'Blue', exact: true }).click();
   await expect(line('Trial 4 Plus')).toHaveValue('Blue');

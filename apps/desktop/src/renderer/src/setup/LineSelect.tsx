@@ -36,7 +36,7 @@ export function LineSelect({
       w={112}
       leftSectionWidth={30}
       rightSectionWidth={26}
-      comboboxProps={{ withinPortal: true }}
+      comboboxProps={{ withinPortal: true, width: 'max-content' }}
     />
   );
 }

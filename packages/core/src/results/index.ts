@@ -56,6 +56,7 @@ export {
   LINES,
   LINE_BORDER,
   LINE_COLOURS,
+  LINE_PLUS,
   classLine,
   isLine,
   lineBackground,

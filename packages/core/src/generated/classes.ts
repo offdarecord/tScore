@@ -53,7 +53,8 @@ export interface CatalogueClass {
   /**
    * The colour of the line (arrows and number plates) this class usually rides, from the governing body's rules, e.g. green for Trial 1 in Australia. Printed beside the class name on results. Absent when the class has no usual line.
    */
-  line?: 'green' | 'red' | 'yellow' | 'blue' | 'white' | 'black' | 'red_white' | 'orange';
+  line?:
+    'green' | 'red' | 'yellow' | 'blue' | 'blue_plus' | 'white' | 'black' | 'red_white' | 'orange';
   /**
    * true when each entry is a driver and a passenger.
    */

@@ -13,6 +13,7 @@ export const LINES = [
   'red',
   'yellow',
   'blue',
+  'blue_plus',
   'white',
   'black',
   'red_white',
@@ -30,6 +31,7 @@ export const LINE_COLOURS: Readonly<Record<Line, readonly [string] | readonly [s
   red: ['#d0312d'],
   yellow: ['#f5c400'],
   blue: ['#1f5fbf'],
+  blue_plus: ['#1f5fbf'],
   white: ['#ffffff'],
   black: ['#111111'],
   red_white: ['#d0312d', '#ffffff'],
@@ -39,9 +41,19 @@ export const LINE_COLOURS: Readonly<Record<Line, readonly [string] | readonly [s
 /** The border every line square gets, so a white or yellow square still shows. */
 export const LINE_BORDER = '#333333';
 
-/** A CSS background for a line's square: a solid colour, or two halves split corner to corner. */
+/** Lines marked with a white plus on their colour (Trial 4 Plus rides blue, marked +). */
+export const LINE_PLUS: ReadonlySet<Line> = new Set<Line>(['blue_plus']);
+
+/**
+ * A CSS background for a line's square: a solid colour, two halves split corner to corner, or a
+ * colour with a white plus drawn on it.
+ */
 export function lineBackground(line: Line): string {
   const [a, b] = LINE_COLOURS[line];
+  if (LINE_PLUS.has(line)) {
+    const bar = 'linear-gradient(#ffffff, #ffffff) center / ';
+    return `${bar}64% 20% no-repeat, ${bar}20% 64% no-repeat, ${a}`;
+  }
   return b ? `linear-gradient(135deg, ${a} 50%, ${b} 50%)` : a;
 }
 
@@ -93,6 +105,7 @@ export function lineWords(line: Line, t: Translate): string {
     red: 'Red line',
     yellow: 'Yellow line',
     blue: 'Blue line',
+    blue_plus: 'Blue plus line',
     white: 'White line',
     black: 'Black line',
     red_white: 'Red and white line',

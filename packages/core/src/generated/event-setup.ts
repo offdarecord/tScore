@@ -185,7 +185,17 @@ export interface Class {
   /**
    * The colour of the line this class rides at this event, printed beside the class name on results when line_colours_on_results is on. "none" prints no colour. If omitted, the class takes the usual line for its name from the class catalogue (e.g. green for Trial 1), if any.
    */
-  line?: 'green' | 'red' | 'yellow' | 'blue' | 'white' | 'black' | 'red_white' | 'orange' | 'none';
+  line?:
+    | 'green'
+    | 'red'
+    | 'yellow'
+    | 'blue'
+    | 'blue_plus'
+    | 'white'
+    | 'black'
+    | 'red_white'
+    | 'orange'
+    | 'none';
   /**
    * Display colour, as #RRGGBB.
    */

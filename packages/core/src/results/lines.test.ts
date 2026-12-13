@@ -24,11 +24,11 @@ describe('class line colours', () => {
     // A regional name rides the line of the class it stands for; a kind of a class, its line.
     expect(classLine({ name: 'A Grade' })).toBe('red');
     expect(classLine({ name: 'Veterans 55 Plus' })).toBe('blue');
+    expect(classLine({ name: 'Trial 4 Plus' })).toBe('blue_plus');
     // No usual line: none.
-    expect(classLine({ name: 'Trial 4 Plus' })).toBeUndefined();
     expect(classLine({ name: 'Club Fun Class' })).toBeUndefined();
     // The desk's choice wins, and "none" prints no colour.
-    expect(classLine({ name: 'Trial 4 Plus', line: 'blue' })).toBe('blue');
+    expect(classLine({ name: 'Club Fun Class', line: 'blue' })).toBe('blue');
     expect(classLine({ name: 'Trial 1', line: 'none' })).toBeUndefined();
   });
 
@@ -39,6 +39,8 @@ describe('class line colours', () => {
       expect(lineWords(line, english)).toMatch(/ line$/);
     }
     expect(lineBackground('red_white')).toBe('linear-gradient(135deg, #d0312d 50%, #ffffff 50%)');
+    // Trial 4 Plus: blue with a white plus.
+    expect(lineBackground('blue_plus')).toMatch(/^linear-gradient\(#ffffff.*, #1f5fbf$/);
   });
 
   it('reach the results only when the event shows them', () => {

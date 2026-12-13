@@ -1,3 +1,5 @@
+<!-- translated-from: 4941b956 -->
+
 <!-- translated-from: x -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>

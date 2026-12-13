@@ -8,11 +8,7 @@ colonne qui correspond à chaque score, et la façon dont tScore le lit. Ouvrez 
 sur l'écran d'accueil pour voir ceux que connaît cet ordinateur.
 
 - **Intégrés à tScore** : les types de carton fournis avec tScore : **VIC 16 sections** (le carton
-  du Victoria) et **TAS 15 sections** (le carton à 15 lignes de Tasmanie). VIC 16 sections a été essayé
-  sur assez de vrais cartons pour enregistrer seul les cartons nets quand le poste active
-  l'[enregistrement automatique](event-day.md#automatic-saving). TAS 15 sections est nouveau : une
-  personne confirme donc chaque carton lu avec lui, jusqu'à ce qu'il ait été essayé sur assez de
-  vrais cartons. Si une version antérieure de tScore a importé le carton de Tasmanie sur cet
+  du Victoria) et **TAS 15 sections** (le carton à 15 lignes de Tasmanie). Si une version antérieure de tScore a importé le carton de Tasmanie sur cet
   ordinateur, le carton intégré prend sa place, et les épreuves réglées avec la copie importée
   s'ouvrent et se lisent comme avant.
 - **Ajouter un type de carton à partir d'une photo** et **Apprendre un carton** : réglez le carton
@@ -20,11 +16,9 @@ sur l'écran d'accueil pour voir ceux que connaît cet ordinateur.
   [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo) et
   [Apprendre votre carton à tScore](#teach-tscore-your-card)).
 - **Importés sur cet ordinateur** : les types de carton réglés sur cet ordinateur ou venant d'un
-  fichier `.tscore-card`. tScore propose les scores de chaque carton et une personne confirme
-  chaque carton, même avec l'enregistrement automatique activé, quoi que dise un fichier. Après
-  une série de cartons confirmés sans changement, tScore propose de lui faire confiance sur cet
-  ordinateur (voir [Faire confiance à un type de carton](#trusting-a-card-type)) ; il ne le fait
-  jamais de lui-même.
+  fichier `.tscore-card`.
+
+Tous les types de carton, intégrés à tScore ou ajoutés sur cet ordinateur, s'enregistrent de la même façon au Poste de scan : une personne confirme chaque carton, sauf si le poste active l'[enregistrement automatique](event-day.md#automatic-saving). C'est le poste qui décide, pas le type de carton.
 
 ## Utiliser un type de carton pour une épreuve <a id="use-a-card-type-at-an-event"></a>
 
@@ -35,8 +29,7 @@ ordinateur ; cochez **TAS 15 sections** pour une épreuve qui l'utilise. Une ép
 plusieurs : le Poste de scan lit chaque carton comme le type auquel il correspond (voir
 [Épreuves avec plusieurs types de carton](event-day.md#events-with-more-than-one-card-type)).
 
-Un type de carton appris ou importé est lu par rapport à son propre carton vierge, et une personne
-confirme chaque carton lu avec lui jusqu'à ce qu'on lui fasse confiance sur cet ordinateur.
+Un type de carton appris ou importé est lu par rapport à son propre carton vierge.
 
 Le Poste de scan trouve les cartons par leur colonne noire. Un type de carton réglé autrement (par
 exemple en marquant ses coins, comme certains types appris l'ont été) n'est jamais essayé par le
@@ -55,9 +48,9 @@ attendant, tScore dit lequel manque, et ses cartons sont saisis dans la Saisie m
 La caméra lit tous les cartons, quel que soit leur type. Ce qui change, c'est la suite : par
 défaut une personne confirme chaque carton, et
 l'[enregistrement automatique](event-day.md#automatic-saving), activé au Poste de scan, laisse
-les cartons nets d'un type essayé s'enregistrer seuls.
+les cartons nets de tous les types s'enregistrer seuls.
 
-| Le carton…                                                                                                                                              | Enregistrement automatique activé, et un type de carton essayé                                                  | Enregistrement automatique désactivé, ou un type de carton pas encore essayé                                                         |
+| Le carton…                                                                                                                                              | Enregistrement automatique activé                                                                               | Enregistrement automatique désactivé                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | est net : chaque zone que roule le pilote est lue, et rien n'est poinçonné au-delà                                                                      | **Enregistré après le délai.** Un compte à rebours s'affiche ; Entrée enregistre tout de suite, Échap l'arrête. | **Affiché avec ce que tScore a lu.** Vérifiez-le et appuyez sur **Enregistrer cette lecture** (Entrée). Rien n'est enregistré avant. |
 | a une zone que tScore ne peut pas lire avec certitude (pas de trou, deux trous, un trou pâle ou déchiré), ou des trous après la dernière zone du pilote | **Affiché au Poste de scan.** Appuyez sur **Envoyer dans À vérifier** (Entrée).                                 | Pareil.                                                                                                                              |
@@ -77,14 +70,7 @@ réclamation ou une vérification. Les cartons saisis dans la Saisie manuelle n'
 **Échap** au Poste de scan jette la lecture en cours sans rien enregistrer, pour que vous
 puissiez relire le carton.
 
-**Quels types de carton peuvent s'enregistrer seuls ?** Aucun, sauf si le poste active
-l'[enregistrement automatique](event-day.md#automatic-saving), et alors seulement les types
-intégrés à tScore qui ont été essayés sur assez de vrais cartons sans jamais enregistrer un score
-faux : le carton du Victoria a été essayé sur 464 lignes de zone sans aucun score faux. Un type
-de carton que vous réglez ou importez commence par vous demander de confirmer chaque carton. Après
-une série de cartons confirmés qui n'ont demandé aucun changement, tScore **propose** de lui faire
-confiance sur cet ordinateur ; tant que vous n'acceptez pas, il continue à demander. Un score faux
-enregistré sans rien dire est l'erreur la plus coûteuse que le scanner puisse faire.
+**Quels types de carton peuvent s'enregistrer seuls ?** Tous, dès que le poste active l'[enregistrement automatique](event-day.md#automatic-saving) : c'est le poste qui décide, pas le type de carton. Il est désactivé pour chaque nouvelle épreuve, donc une personne confirme chaque carton jusqu'à ce que le poste l'active. Même activé, un carton avec une zone incertaine, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette attendent toujours une personne. Un score faux enregistré sans rien dire est l'erreur la plus coûteuse que le scanner puisse faire.
 
 [Cas particuliers des cartons](card-exceptions.md) explique, cas par cas, ce que fait tScore d'une
 correction, d'une zone oubliée, d'un trou déchiré, d'une étiquette illisible, et plus.
@@ -261,21 +247,6 @@ noms d'origine.
 
 Un fichier partagé porte le nom qu'a le type de carton au moment du partage. Importer un fichier
 plus récent pour un type de carton que vous avez déjà garde le nom que vous lui avez donné ici.
-
-## Faire confiance à un type de carton <a id="trusting-a-card-type"></a>
-
-Un type de carton réglé sur cet ordinateur, ou importé, commence avec une personne qui confirme
-chaque carton. Au Poste de scan, tScore compte les cartons de ce type confirmés à la suite sans
-changement, chacun avec toutes ses lignes lues nettement. Au bout de 20, il demande **Faire
-confiance à … ?** : choisissez **Faire confiance** pour que ses cartons lus nettement
-s'enregistrent seuls sur cet ordinateur quand
-l'[enregistrement automatique](event-day.md#automatic-saving) est activé, comme le peut VIC 16 sections, ou **Pas maintenant** pour reprendre le compte à zéro. Un carton qui demande un coup d'œil,
-ou que vous relisez, remet aussi le compte à zéro.
-
-tScore ne fait jamais confiance à un type de carton de lui-même. Les types de carton marqués au
-stylo ou à l'encre restent confirmés par une personne jusqu'à ce qu'ils soient ajustés sur de
-vrais cartons. Enregistrer de nouveau le type de carton (appris à nouveau, ou un fichier plus
-récent) le fait repartir de zéro.
 
 ## Partager le type de carton de votre club <a id="share-your-clubs-card-type"></a>
 

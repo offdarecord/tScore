@@ -4,11 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   acceptedCardTypes,
   AWAITING_REAL_RUN,
-  notTrustedReason,
   REAL_CARDS_TO_TRUST,
   trustFromRecord,
   CARD_PROFILES,
-  canAutoAccept,
   canonicalCardType,
   cardProfile,
   cardTypeNameProblem,
@@ -340,29 +338,6 @@ describe('card profiles', () => {
     expect(trustFromRecord({ ...real, cards: REAL_CARDS_TO_TRUST - 1 })).toBe('assisted');
     expect(trustFromRecord({ ...real, wrong_auto_accepts: 1 })).toBe('assisted');
     expect(trustFromRecord({ ...real, source: 'synthetic' })).toBe('assisted');
-  });
-
-  it('gives the true reason a card type is not trusted (#338)', () => {
-    const tuned = EVERY_FIELD.thresholds.tuned_from;
-    const as = (t: Partial<typeof tuned>, trust: 'trusted' | 'assisted' = 'assisted') => ({
-      trust,
-      thresholds: { ...EVERY_FIELD.thresholds, tuned_from: { ...tuned, ...t } },
-    });
-    expect(notTrustedReason(as({}, 'trusted'), true)).toBeNull();
-    expect(notTrustedReason(as({ wrong_auto_accepts: 2 }), true)).toBe('wrong-read');
-    expect(notTrustedReason(as({ wrong_auto_accepts: 2 }), false)).toBe('wrong-read');
-    expect(notTrustedReason(as({ wrong_auto_accepts: 0 }), false)).toBe('added-here');
-    expect(notTrustedReason(as({ wrong_auto_accepts: 0, source: 'synthetic' }), true)).toBe(
-      'drawn-only',
-    );
-    expect(notTrustedReason(as({ wrong_auto_accepts: 0, source: 'real', cards: 12 }), true)).toBe(
-      'few-real',
-    );
-  });
-
-  it('auto-accepts only for a trusted profile', () => {
-    expect(canAutoAccept(regional)).toBe(true);
-    expect(canAutoAccept(EVERY_FIELD)).toBe(false);
   });
 
   it('checks a new card type name (#153): non-empty, short enough, not taken', () => {

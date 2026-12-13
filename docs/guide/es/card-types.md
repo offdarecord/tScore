@@ -8,11 +8,7 @@ corresponde a cada puntuación y cómo la lee tScore. Abre **Tipos de tarjeta** 
 inicio para ver los que conoce este portátil.
 
 - **Incluidos en tScore**: los tipos de tarjeta que trae tScore: **VIC 16 sections** (la tarjeta de
-  Victoria) y **TAS 15 sections** (la tarjeta de 15 filas de Tasmania). VIC 16 sections se ha probado
-  con suficientes tarjetas reales como para guardar sola las tarjetas claras cuando la mesa
-  activa el [guardado automático](event-day.md#automatic-saving). TAS 15 sections es nueva, así que
-  una persona confirma cada tarjeta leída con ella hasta que se haya probado con suficientes
-  tarjetas reales. Si un tScore anterior importó la tarjeta de Tasmania en este portátil, la
+  Victoria) y **TAS 15 sections** (la tarjeta de 15 filas de Tasmania). Si un tScore anterior importó la tarjeta de Tasmania en este portátil, la
   incluida ocupa su lugar, y las pruebas configuradas con la copia importada se abren y se leen
   como antes.
 - **Añadir un tipo de tarjeta con una foto** y **Enseñar una tarjeta**: configura la tarjeta
@@ -20,10 +16,9 @@ inicio para ver los que conoce este portátil.
   [Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo) y
   [Enseñar tu tarjeta a tScore](#teach-tscore-your-card)).
 - **Importados en este portátil**: tipos de tarjeta configurados en este portátil o desde un
-  archivo `.tscore-card`. tScore propone las puntuaciones de cada tarjeta y una persona confirma
-  cada tarjeta, incluso con el guardado automático activado, diga lo que diga un archivo. Después
-  de una serie de tarjetas confirmadas sin cambios, tScore ofrece confiar en uno en este portátil
-  (consulta [Confiar en un tipo de tarjeta](#trusting-a-card-type)); nunca lo hace solo.
+  archivo `.tscore-card`.
+
+Todos los tipos de tarjeta, incluidos en tScore o añadidos en este portátil, se guardan igual en la Mesa de escaneo: una persona confirma cada tarjeta, salvo que la mesa active el [guardado automático](event-day.md#automatic-saving). Lo decide la mesa, no el tipo de tarjeta.
 
 ## Usar un tipo de tarjeta en una prueba <a id="use-a-card-type-at-an-event"></a>
 
@@ -34,8 +29,7 @@ portátil; marca **TAS 15 sections** para una prueba que la use. Una prueba pued
 la Mesa de escaneo lee cada tarjeta como el tipo al que corresponde (consulta
 [Pruebas con más de un tipo de tarjeta](event-day.md#events-with-more-than-one-card-type)).
 
-Un tipo de tarjeta enseñado o importado se lee frente a su propia tarjeta en blanco, y una
-persona confirma cada tarjeta leída con él hasta que se confíe en él en este portátil.
+Un tipo de tarjeta enseñado o importado se lee frente a su propia tarjeta en blanco.
 
 La Mesa de escaneo encuentra las tarjetas por su columna negra. Un tipo de tarjeta configurado de
 otra forma (por ejemplo marcando sus esquinas, como se hizo con algunos tipos enseñados) nunca lo
@@ -54,9 +48,9 @@ hagas, tScore dice cuál falta y sus tarjetas se escriben en Entrada manual (con
 La cámara lee todas las tarjetas, sea cual sea su tipo. Lo que cambia es lo que pasa después: por
 defecto una persona confirma cada tarjeta, y el
 [guardado automático](event-day.md#automatic-saving), activado en la Mesa de escaneo, deja que
-las tarjetas claras de un tipo probado se guarden solas.
+las tarjetas claras de todos los tipos se guarden solas.
 
-| La tarjeta…                                                                                                                                                            | Guardado automático activado y un tipo de tarjeta probado                                                  | Guardado automático desactivado, o un tipo de tarjeta aún no probado                                                            |
+| La tarjeta…                                                                                                                                                            | Guardado automático activado                                                                               | Guardado automático desactivado                                                                                                 |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | es clara: se lee cada zona que corre el piloto, y no hay nada perforado después                                                                                        | **Se guarda tras la espera.** Hace una cuenta atrás; Intro la guarda ya, Esc la detiene.                   | **Se muestra con lo que leyó tScore.** Revísala y pulsa **Guardar esta lectura** (Intro). No se guarda nada hasta que lo hagas. |
 | tiene una zona que tScore no puede leer con seguridad (sin perforar, dos perforaciones, un agujero tenue o roto), o perforaciones después de la última zona del piloto | **Se muestra en la Mesa de escaneo.** Pulsa **Enviar a la Cola de revisión** (Intro).                      | Lo mismo.                                                                                                                       |
@@ -76,14 +70,7 @@ reclamaciones o comprobaciones. Las tarjetas escritas en Entrada manual no tiene
 **Esc** en la Mesa de escaneo descarta la lectura actual sin guardar nada, para que puedas volver
 a leer la tarjeta.
 
-**¿Qué tipos de tarjeta pueden guardarse solos?** Ninguno, salvo que la mesa active el
-[guardado automático](event-day.md#automatic-saving), y aun así solo los tipos incluidos en
-tScore que se han probado con suficientes tarjetas reales sin guardar nunca una puntuación
-errónea: la tarjeta de Victoria se probó con 464 filas de zona sin ninguna puntuación errónea. Un
-tipo de tarjeta que configuras o importas empieza pidiéndote que confirmes cada tarjeta. Después
-de una serie de tarjetas confirmadas que no necesitaron cambios, tScore **ofrece** confiar en él
-en este portátil; hasta que aceptes, sigue preguntando. Una puntuación errónea guardada sin avisar
-es el error más caro que puede cometer el escáner.
+**¿Qué tipos de tarjeta pueden guardarse solos?** Todos, en cuanto la mesa activa el [guardado automático](event-day.md#automatic-saving): lo decide la mesa, no el tipo de tarjeta. Está desactivado en cada prueba nueva, así que una persona confirma cada tarjeta hasta que la mesa lo activa. Aun activado, una tarjeta con una zona dudosa, una tarjeta leída con un número de filas distinto del de su tipo y un piloto sugerido a partir del número impreso en la etiqueta siempre esperan a una persona. Una puntuación errónea guardada sin avisar es el error más caro que puede cometer el escáner.
 
 [Excepciones de tarjeta](card-exceptions.md) explica, caso por caso, qué hace tScore con una
 corrección, una zona no hecha, una perforación rota, una etiqueta que no se lee y más.
@@ -254,21 +241,6 @@ vienen.
 
 Un archivo compartido lleva el nombre que tiene el tipo de tarjeta cuando lo compartes. Importar
 un archivo más nuevo de un tipo de tarjeta que ya tienes conserva el nombre que le diste aquí.
-
-## Confiar en un tipo de tarjeta <a id="trusting-a-card-type"></a>
-
-Un tipo de tarjeta configurado en este portátil, o importado, empieza con una persona confirmando
-cada tarjeta. En la Mesa de escaneo, tScore cuenta las tarjetas de ese tipo confirmadas seguidas
-sin ningún cambio, cada una con todas sus filas leídas con claridad. Al llegar a 20, pregunta
-**¿Confiar en …?**: elige **Confiar** para que sus tarjetas leídas con claridad se guarden solas
-en este portátil cuando el [guardado automático](event-day.md#automatic-saving) esté activado,
-como puede VIC 16 sections, o **Ahora no** para empezar la cuenta de nuevo. Una tarjeta que necesita
-revisión, o que vuelves a leer, también empieza la cuenta de nuevo.
-
-tScore nunca confía en un tipo de tarjeta por su cuenta. Los tipos de tarjeta marcados con
-bolígrafo o tinta siguen confirmados por una persona hasta que se ajusten con tarjetas reales.
-Volver a guardar el tipo de tarjeta (enseñado otra vez, o un archivo más nuevo) lo hace empezar de
-nuevo.
 
 ## Compartir el tipo de tarjeta de tu club <a id="share-your-clubs-card-type"></a>
 

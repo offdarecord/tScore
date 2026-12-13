@@ -188,7 +188,7 @@ describe('the scan desk', () => {
     ).toBe('problem');
   });
 
-  it('never saves an assisted profile’s card by itself: a person confirms every one', () => {
+  it('saves a clear card by itself only with automatic saving on, whatever its card type', () => {
     const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
     const v = verdict(reading(ten(2)), id, [rider], [], ASSISTED);
     expect(v).toMatchObject({
@@ -198,8 +198,8 @@ describe('the scan desk', () => {
       reasons: Array(10).fill(null),
       extraRows: [],
     });
-    // Even with automatic saving on (#314); the trusted regional card's is saved by itself.
-    expect(verdict(reading(ten(2)), id, [rider], [], ASSISTED, true).kind).toBe('review');
+    // With automatic saving on (#314), the desk decides, not the card type: both save by themselves.
+    expect(verdict(reading(ten(2)), id, [rider], [], ASSISTED, true).kind).toBe('save');
     expect(verdict(reading(ten(2)), id, [rider], [], REGIONAL, true).kind).toBe('save');
   });
 
@@ -217,11 +217,13 @@ describe('the scan desk', () => {
     if (v.kind === 'review') expect(v.reasons[3]).toBe('MULTI_PUNCH');
   });
 
-  it('never auto-accepts any reading of an assisted card', () => {
+  it('never auto-accepts any reading of any card type with automatic saving off', () => {
     const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
-    for (const value of [0, 1, 2, 3, 5]) {
-      const r = reading(ten(value));
-      expect(verdict(r, id, [rider], [], ASSISTED).kind).toBe('review');
+    for (const profile of [ASSISTED, REGIONAL]) {
+      for (const value of [0, 1, 2, 3, 5]) {
+        const r = reading(ten(value));
+        expect(verdict(r, id, [rider], [], profile).kind).toBe('review');
+      }
     }
   });
 

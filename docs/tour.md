@@ -18,13 +18,14 @@ saved as they're made, with automatic backups.
 Export the entry list from Ridernet or Entryplace and import it. tScore recognises the file,
 shows what it found and asks only about anything unclear. It keeps only what scoring needs.
 
-![Import review: thirteen riders found in four classes, with an Import button](media/import-review.png)
+![Import review: thirteen riders found in four classes, each class matched to an event class with a choice to merge it into another](media/import-review.png)
 
 ### Riders
 
 Everyone entered, by class and number, with late entries and name or machine changes at the desk.
+Import from an entry list file, or straight from Entry Place.
 
-![The rider list for the demo event, by class, with numbers and clubs](media/riders.png)
+![The rider list for the demo event, by class, with numbers and clubs, and buttons to import from an entry list or from Entry Place](media/riders.png)
 
 ### Card labels
 
@@ -52,9 +53,10 @@ and reads the punched holes. Check the reading against the card and press Enter 
 ### Manual entry
 
 Type a card in with the keyboard alone: number, Enter, the scores as one string of digits,
-Enter. The card drawing fills in as you type, to hold against the card in your hand.
+Enter. Press L to change the lap. The card drawing fills in as you type, to hold against the card
+in your hand.
 
-![Manual entry: rider 3 with five scores typed and a drawing of the card filling in beside it](media/manual-entry.png)
+![Manual entry: rider 3 on lap 2, with five scores typed, the lap box marked L for its key, and a drawing of the card filling in beside it](media/manual-entry.png)
 
 ### Review queue
 

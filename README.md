@@ -44,7 +44,7 @@ tScore → Uninstall.
 ## See it work
 
 <p>
-  <img src="docs/media/manual-entry.png" width="49%" alt="Manual entry: a rider's scores typed as one string of digits, with a drawing of the card filling in beside it">
+  <img src="docs/media/manual-entry.png" width="49%" alt="Manual entry: a rider's scores typed as one string of digits, the lap changed with L, and a drawing of the card filling in beside it">
   <img src="docs/media/results.png" width="49%" alt="Results: a class ranked with lap totals, totals and counts of 0s to 5s, marked provisional while cards are missing">
 </p>
 <p>

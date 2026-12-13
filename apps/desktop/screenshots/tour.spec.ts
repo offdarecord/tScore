@@ -174,7 +174,7 @@ test('screens for the README and the feature tour', async () => {
   for (const [number, lap, scores, time] of CARDS) {
     await rider.fill(String(number));
     await rider.press('Enter');
-    await window.getByLabel('Lap', { exact: true }).selectOption(String(lap));
+    await window.getByLabel('Lap (L)').selectOption(String(lap));
     await window.getByLabel('Card in at').fill(time);
     await box.fill(scores);
     await box.press('Enter');

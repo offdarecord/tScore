@@ -1,0 +1,197 @@
+import { createHash } from 'node:crypto';
+import { createServer, type IncomingMessage, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { launchApp, type Launched } from './app';
+
+// A stand-in for Entry Place's scoring API (ADR 0017): sign-in with PKCE, the event list and one
+// event's basic entry list. Every name and value is invented. Never use real entrants here.
+
+const EVENTS = [
+  {
+    id: '4821',
+    name: '2027 Example Trial Round 1',
+    start_date: '2027-02-14',
+    end_date: '2027-02-14',
+    timezone: 'Australia/Melbourne',
+    organisation: { id: 'o1', slug: 'example-mcc', name: 'Example MCC' },
+  },
+  {
+    id: '4822',
+    name: '2027 Example Two Day',
+    start_date: '2027-03-06',
+    end_date: '2027-03-07',
+    timezone: 'Australia/Melbourne',
+    organisation: { id: 'o1', slug: 'example-mcc', name: 'Example MCC' },
+  },
+];
+
+const entrant = (first: string, last: string, klass: string, licence: string, group = 'Rider') => ({
+  'Entry Group': group,
+  Class: klass,
+  Competitive: 'Y',
+  'First Name': first,
+  'Last Name': last,
+  Club: 'Example MCC',
+  Machine: 'Example 250',
+  'Licence Number': licence,
+  'Licence Expiry': '2027-06-30',
+  'Licence Notes': 'licence note never kept',
+  // Fields Entry Place must never send. If it ever did, tScore drops them.
+  Email: 'nobody@example.invalid',
+});
+
+const ENTRANTS = [
+  entrant('Avery', 'Stone', 'Trial 4', '100001'),
+  entrant('Blake', 'River', 'Trial 3 (B Grade)', '100002'),
+  entrant('Casey', 'Hill', 'Trial 5 (Clubperson)', '100003'),
+  entrant('Obi', 'Server', 'Observer', '', 'Observer'),
+];
+
+interface StandIn {
+  readonly url: string;
+  readonly scopes: string[];
+  readonly revoked: string[];
+  readonly server: Server;
+}
+
+const body = (req: IncomingMessage) =>
+  new Promise<string>((resolve) => {
+    let text = '';
+    req.on('data', (c: Buffer) => (text += c.toString()));
+    req.on('end', () => resolve(text));
+  });
+
+async function startEntryPlace(): Promise<StandIn> {
+  const challenges = new Map<string, string>();
+  const scopes: string[] = [];
+  const revoked: string[] = [];
+  const server = createServer((req, res) => {
+    void (async () => {
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+      const json = (status: number, value: unknown) =>
+        res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(value));
+      if (url.pathname === '/authorize') {
+        const p = url.searchParams;
+        scopes.push(p.get('scope') ?? '');
+        if (p.get('code_challenge_method') !== 'S256') return json(400, { error: 'pkce' });
+        challenges.set('code-1', p.get('code_challenge') ?? '');
+        const back = new URL(p.get('redirect_uri') ?? '');
+        back.searchParams.set('code', 'code-1');
+        back.searchParams.set('state', p.get('state') ?? '');
+        return res.writeHead(302, { Location: back.toString() }).end();
+      }
+      if (url.pathname === '/oauth/token' && req.method === 'POST') {
+        const form = new URLSearchParams(await body(req));
+        if (form.get('grant_type') === 'authorization_code') {
+          const verifier = form.get('code_verifier') ?? '';
+          const expected = challenges.get(form.get('code') ?? '');
+          const actual = createHash('sha256').update(verifier).digest('base64url');
+          if (!expected || expected !== actual) return json(400, { error: 'invalid_grant' });
+        }
+        return json(200, { access_token: 'token-1', refresh_token: 'refresh-1', expires_in: 3600 });
+      }
+      if (url.pathname === '/oauth/revoke' && req.method === 'POST') {
+        revoked.push((JSON.parse(await body(req)) as { token: string }).token);
+        return json(200, {});
+      }
+      if (req.headers.authorization !== 'Bearer token-1') return json(401, { error: 'Sign in' });
+      if (url.pathname === '/api/v1/me/events-upcoming') return json(200, { events: EVENTS });
+      if (url.pathname === '/api/v1/events/4821/entrants-basic') {
+        return json(200, { entrants: ENTRANTS });
+      }
+      return json(404, { error: 'Not found' });
+    })();
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  return { url: `http://127.0.0.1:${port}`, scopes, revoked, server };
+}
+
+let run: Launched;
+let window: Page;
+let entryPlace: StandIn | null = null;
+
+test.afterEach(async () => {
+  await run?.app.close();
+  entryPlace?.server.close();
+  entryPlace = null;
+});
+
+async function accessible(name: string) {
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map(
+      (v) => `${name}: ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+    ),
+  ).toEqual([]);
+}
+
+async function newEventAtRiders() {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-14');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  await window
+    .getByRole('navigation', { name: 'Event' })
+    .getByRole('button', { name: 'Riders' })
+    .click();
+  await expect(window.getByRole('heading', { name: 'Riders', level: 2 })).toBeVisible();
+}
+
+test('riders come from Entry Place after signing in, with only the scoring details', async () => {
+  entryPlace = await startEntryPlace();
+  run = await launchApp(undefined, { TSCORE_TEST_ENTRY_PLACE: entryPlace.url });
+  ({ window } = run);
+  await newEventAtRiders();
+
+  await window.getByRole('button', { name: 'Import from Entry Place…' }).click();
+  const dialog = window.getByRole('dialog', { name: 'Import from Entry Place' });
+  await expect(dialog.getByText(/tScore never sees your password/)).toBeVisible();
+  await accessible('signed out');
+
+  await dialog.getByRole('button', { name: 'Sign in to Entry Place' }).click();
+  await expect(dialog.getByRole('radiogroup', { name: 'Choose the event' })).toBeVisible();
+  // Only what the riders import needs: never the person's email or profile.
+  expect(entryPlace.scopes).toEqual(['openid offline_access read:events read:entrants-basic']);
+  await expect(dialog.getByRole('radio', { name: '2027 Example Trial Round 1' })).toBeChecked();
+  await expect(dialog.getByText(/Example MCC/).first()).toBeVisible();
+  await accessible('events');
+
+  await dialog.getByRole('button', { name: 'Import riders' }).click();
+  await expect(window.getByRole('heading', { name: 'Import riders' })).toBeVisible();
+  await expect(window.getByText('✓ Recognised: Entry Place')).toBeVisible();
+  const preview = window.getByRole('table', { name: 'New riders' });
+  await expect(preview).toContainText('Avery');
+  await expect(preview).not.toContainText('Obi');
+  await window.getByRole('button', { name: 'Import 3 riders' }).click();
+  await expect(window.getByRole('status')).toHaveText('3 riders imported.');
+  await expect(window.locator('body')).not.toContainText('nobody@example.invalid');
+  await expect(window.locator('body')).not.toContainText('licence note never kept');
+
+  // Still signed in: the events come straight up, and signing out forgets the sign-in.
+  await window.getByRole('button', { name: 'Import from Entry Place…' }).click();
+  await expect(dialog.getByRole('radiogroup', { name: 'Choose the event' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Sign out of Entry Place' }).click();
+  await expect(dialog.getByRole('button', { name: 'Sign in to Entry Place' })).toBeVisible();
+  expect(entryPlace.revoked).toEqual(['refresh-1']);
+});
+
+test('a copy of tScore without Entry Place says so, and points to the export file', async () => {
+  run = await launchApp();
+  ({ window } = run);
+  await newEventAtRiders();
+  await window.getByRole('button', { name: 'Import from Entry Place…' }).click();
+  const dialog = window.getByRole('dialog', { name: 'Import from Entry Place' });
+  await expect(dialog.getByText('Not in this copy of tScore')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Sign in to Entry Place' })).toHaveCount(0);
+  await accessible('unavailable');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toHaveCount(0);
+});

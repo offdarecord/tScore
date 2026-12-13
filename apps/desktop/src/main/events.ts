@@ -19,6 +19,7 @@ import {
   CardShareError,
   planImport,
   readEntryList,
+  ENTRY_PLACE_SOURCE,
   withNewClasses,
   scoringFromSetup,
   type EntryInput,
@@ -110,6 +111,7 @@ import {
   setSecondPlace,
 } from './backups';
 import { preEventCheck } from './check';
+import { entryPlaceEntrants, isEventId } from './entry-place';
 import { testTrialPassed } from './welcome';
 import { folderSyncedBy, movedNotNow, places, rememberNotNow } from './places';
 import { courseView } from './course';
@@ -1030,6 +1032,22 @@ export const eventHandlers = {
       pending = { eventId, list };
       log.info('entry list read', { source: list.presetId, rows: list.rows.length });
       return { fileName: basename(file), list };
+    });
+  },
+
+  /** One Entry Place event's riders, for Import riders as if its list file had been chosen (#58). */
+  async entryPlaceEntrants(eventId: unknown): Promise<Outcome<EntryListFile>> {
+    return attemptAsync('reading riders from Entry Place', async () => {
+      if (!isEventId(eventId)) {
+        throw new StoreError('APP_BAD_REQUEST', 'Choose the event again.', {
+          key: 'errors.APP_BAD_REQUEST_28',
+        });
+      }
+      const forEvent = openStore().eventId;
+      // Only the preset's columns survive this call; the rest of the answer is dropped there.
+      const { list } = await entryPlaceEntrants(eventId);
+      pending = { eventId: forEvent, list };
+      return { fileName: ENTRY_PLACE_SOURCE, list };
     });
   },
 

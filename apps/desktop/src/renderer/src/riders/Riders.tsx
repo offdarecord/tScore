@@ -32,6 +32,7 @@ import type {
   RiderInfo,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { EntryPlaceDialog } from './EntryPlaceDialog';
 import { dayToday, formatDate } from '../format';
 import { StatusBadge, statusBar, statusRow } from './RiderStatus';
 
@@ -84,6 +85,8 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
   /** A rider renamed after their labels were printed: remind the desk to reprint them. */
   const [reprint, setReprint] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
+  /** Import riders from Entry Place (#58). */
+  const [fromEntryPlace, setFromEntryPlace] = useState(false);
   /** The rider just added on the day: their labels still need printing. */
   const [added, setAdded] = useState<{ number: number; name: string } | null>(null);
 
@@ -123,6 +126,9 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
         <Group gap="sm">
           <Button variant={count ? 'default' : 'filled'} onClick={() => void choose()}>
             {t('riders.import')}
+          </Button>
+          <Button variant="default" onClick={() => setFromEntryPlace(true)}>
+            {t('riders.importEntryPlace')}
           </Button>
           <Button variant="default" onClick={() => void saveSample()}>
             {t('riders.saveSample')}
@@ -275,6 +281,15 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
         )}
       </Paper>
 
+      {fromEntryPlace && (
+        <EntryPlaceDialog
+          onClose={() => setFromEntryPlace(false)}
+          onImport={(file) => {
+            setFromEntryPlace(false);
+            onImport(file);
+          }}
+        />
+      )}
       {adding && (
         <LateEntryDialog
           event={event}

@@ -1,4 +1,4 @@
-<!-- translated-from: 0cb43cea -->
+<!-- translated-from: 722a7666 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -162,6 +162,19 @@ Nennsystem.
 > der Veranstaltung sind, bleiben, wie sie sind, und nur die neuen kommen hinzu, mit neuen
 > Nummern. Eine Klasse, die vorher niemand genannt hatte, kommt ebenfalls hinzu, mit einem Hinweis
 > („Klasse Twinshock hinzugefügt, 5 Fahrer.“).
+
+### Aus Entry Place importieren <a id="import-from-entry-place"></a>
+
+Nimmt Ihr Club die Nennungen über Entry Place an, kann tScore die Fahrer selbst abrufen, ohne Datei zum Herunterladen. Dafür braucht es Internet, also erledigen Sie es vor der Veranstaltung.
+
+1. Wählen Sie unter **Fahrer** **Aus Entry Place importieren …**.
+2. Beim ersten Mal wählen Sie **Bei Entry Place anmelden**. Ihr Webbrowser öffnet sich: Melden Sie sich als jemand an, der die Veranstaltungen des Clubs betreut, und kehren Sie dann zu tScore zurück. tScore sieht Ihr Passwort nie und bleibt auf diesem Laptop angemeldet, bis Sie **Von Entry Place abmelden** wählen.
+3. Wählen Sie die Veranstaltung und dann **Fahrer importieren**.
+
+Die Fahrer durchlaufen dann dieselben Prüfungen wie eine Exportdatei: Klassen, Doppelnennungen und Nummern, wie oben. tScore übernimmt von jedem Fahrer nur Name, Klasse, Club, Motorrad, Wertungsstatus und Lizenznummer.
+
+> [!TIP]
+> Kein Internet, oder Entry Place ist nicht erreichbar? Laden Sie den Fahrer-Export auf einem beliebigen Gerät aus Entry Place herunter und wählen Sie stattdessen **Aus Nennliste importieren …**. Am Veranstaltungstag braucht nichts Entry Place.
 
 ### tScore-Fahrerliste <a id="tscore-rider-list"></a>
 

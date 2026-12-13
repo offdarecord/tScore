@@ -34,9 +34,9 @@ Place's basic export. Results go up as a Trials Result document
 - The redirect is a one-off listener on `127.0.0.1`, on one of the ports registered for
   tScore's client ID. It accepts one callback with the right `state`, then closes. It also
   closes after a timeout or a cancel.
-- tScore asks only for the scopes it uses: reading events, reading the basic entry list,
-  `offline_access`, and, once results upload is built, writing results. It doesn't ask for the
-  person's email or profile.
+- tScore asks only for the scopes it uses: `openid`, `offline_access`, reading events, reading
+  the basic entry list, and, once results upload is built, writing results. It doesn't ask for
+  the person's email or profile.
 
 **Credentials**
 
@@ -58,8 +58,8 @@ Place's basic export. Results go up as a Trials Result document
   downloaded by main, accepted only as PNG or JPEG under a size cap, re-encoded and stored in
   the event file. The window never loads a remote address.
 - New IPC goes through `src/shared/ipc.ts`, with the sender checked as for every other call.
-- Every response is checked against a JSON Schema in `schemas/` before use. A response that
-  doesn't match is refused with an error code, not partly used.
+- Every response is checked for the shape tScore expects before use (`@tscore/core`, unit
+  tested). A response that doesn't match is refused with an error code, not partly used.
 
 **Privacy**
 
@@ -93,9 +93,10 @@ Place's basic export. Results go up as a Trials Result document
 
 **Errors**
 
-- Each failure a person can hit gets a `TS-EP-NNN` code ([ADR 0012](0012-logging-and-error-codes.md)):
-  no signal, Entry Place unavailable, sign-in expired, not an organiser of this club, event not
-  found, and a response tScore can't read.
+- Each failure a person can hit gets a code under Importing entries (`TS-IMP-NNN`,
+  [ADR 0012](0012-logging-and-error-codes.md)): no signal, Entry Place unavailable, sign-in
+  expired or not finished, not an organiser of this club or event not found, a response tScore
+  can't read, and a copy of tScore built without the client ID.
 
 ## Consequences
 

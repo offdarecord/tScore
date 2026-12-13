@@ -268,6 +268,48 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Rien n'a été enregistré. Si le fichier peut être corrigé, corrigez-le et importez-le de nouveau. Voir [Importer un fichier de résultats](results.md#import-a-results-file).
 
+### TS-IMP-012
+
+**Cette copie de tScore ne peut pas se connecter à Entry Place.** L'import depuis Entry Place nécessite une copie de tScore téléchargée depuis sa page des versions. Les copies compilées depuis le code source, et celles faites par d'autres personnes, ne l'ont pas.
+
+**Que faire:** Installez tScore depuis sa [page des versions](https://github.com/offdarecord/tScore/releases), ou téléchargez l'export des pilotes depuis Entry Place et choisissez **Importer la liste des engagés…**.
+
+### TS-IMP-013
+
+**La connexion à Entry Place n'a pas abouti.** Le navigateur n'est pas revenu à tScore avec une connexion : il a été fermé, la connexion a été refusée, ou elle a pris plus de 5 minutes.
+
+**Que faire:** Choisissez de nouveau **Se connecter à Entry Place** et terminez la connexion dans le navigateur. Si un autre programme utilise la même connexion, fermez-le et réessayez.
+
+### TS-IMP-014
+
+**Reconnectez-vous à Entry Place.** Entry Place n'accepte plus la connexion de cet ordinateur, par exemple après une longue période sans utilisation ou une déconnexion ailleurs.
+
+**Que faire:** Choisissez **Se connecter à Entry Place** et reconnectez-vous. Rien n'a changé dans l'épreuve.
+
+### TS-IMP-015
+
+**Impossible de joindre Entry Place.** tScore n'a pas pu se connecter à Entry Place. Cet ordinateur n'a peut-être pas internet.
+
+**Que faire:** Connectez-vous à internet et réessayez. Sans internet, téléchargez l'export des pilotes depuis Entry Place sur un autre appareil et choisissez **Importer la liste des engagés…**.
+
+### TS-IMP-016
+
+**Entry Place ne répond pas.** Entry Place est occupé ou indisponible pour le moment.
+
+**Que faire:** Réessayez dans quelques minutes, ou téléchargez l'export des pilotes et choisissez **Importer la liste des engagés…**.
+
+### TS-IMP-017
+
+**Cette connexion ne voit pas cette épreuve.** La personne connectée à Entry Place ne gère pas les épreuves de ce club, ou Entry Place n'a plus l'épreuve.
+
+**Que faire:** Déconnectez-vous, puis connectez-vous en tant que personne qui gère les épreuves du club dans Entry Place. Ou demandez-lui l'export des pilotes.
+
+### TS-IMP-018
+
+**Entry Place a envoyé quelque chose que tScore ne comprend pas.** La réponse d'Entry Place n'avait pas la forme attendue par tScore, donc rien n'a été importé.
+
+**Que faire:** Utilisez pour l'instant l'export des pilotes et **Importer la liste des engagés…**, et signalez-le aux mainteneurs sur <https://github.com/offdarecord/tScore/issues> avec le code.
+
 ## Cartons et scores <a id="cards-and-scores"></a>
 
 ### TS-CARD-001

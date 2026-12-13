@@ -64,7 +64,7 @@ export function OnCourse({
   onCloseEvent?: () => void;
 }) {
   const { view, error, setError, reload, setDay } = useCourse(event);
-  const { mark, flash } = useDnf(reload, setError);
+  const { mark, flash } = useDnf(reload, setError, view?.day);
 
   if (!view) return error ? <ErrorAlert error={error} /> : null;
   const out = view.riders.filter((r) => r.state === 'out');

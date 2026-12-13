@@ -21,3 +21,11 @@ export function today(): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+/** On a multi-day event, today's day if it's one of them, else day 1. */
+export function dayToday(
+  days: readonly { readonly day: number; readonly date?: string }[],
+): number {
+  const now = today();
+  return days.find((d) => d.date === now)?.day ?? 1;
+}

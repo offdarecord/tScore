@@ -1,4 +1,4 @@
-<!-- translated-from: 7e4ba839 -->
+<!-- translated-from: 5711fa40 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -362,6 +362,14 @@ Añade a un piloto que se presenta el mismo día con **Inscripción tardía…**
 En **Pilotos**, elige **Cambiar** y pon **Estado en carrera** en **No terminó** (DNF) o **No tomó
 la salida** (DNS). También puedes marcar a un piloto como DNF desde **Progreso** o **Aún en el
 recorrido**, con **Deshacer** justo después. Cada cambio queda registrado.
+
+En una prueba de más de un día, un DNF es para un día: un piloto que se retira el día 1 puede correr
+el día 2. Bajo **Estado en carrera**, marca cada día que no terminó (**Marcar DNF** en Progreso o
+Aún en el recorrido marca el día que se muestra). Sus puntuaciones de todos los días siguen contando
+y se muestran en los resultados, y cada día que no terminó dice **DNF** donde va el total de ese
+día. No tiene puesto en la general: aparece con los pilotos DNF, después de todos los que terminaron
+todos los días. Un día que sigue corriendo, sus tarjetas se esperan como siempre y Aún en el
+recorrido está pendiente de ellas.
 
 Los pilotos DNF y DNS destacan allí donde se listan pilotos (Pilotos, Progreso y Aún en el
 recorrido): la fila va tintada, con una barra en su borde izquierdo y el estado en una etiqueta.

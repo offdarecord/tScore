@@ -19,7 +19,8 @@ or non-competitive (listed only). See [Riders](before-the-event.md#riders).
 
 **Dab.** Putting a foot down. One dab scores 1, two score 2, three or more score 3.
 
-**DNF.** Did not finish: the rider started but retired.
+**DNF.** Did not finish: the rider started but retired. On a multi-day event it's for the day
+they retired: they can still ride the other days, but aren't placed overall.
 
 **DNS.** Did not start: the rider entered but didn't ride.
 

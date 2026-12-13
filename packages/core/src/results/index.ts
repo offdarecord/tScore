@@ -9,6 +9,8 @@ export { makeComparator, rank, parseTieBreak, type RankKey, type Placed } from '
 export {
   classNoteHtml,
   classSummary,
+  dnfDays,
+  dnfWords,
   entryName,
   gapWords,
   lapColumns,

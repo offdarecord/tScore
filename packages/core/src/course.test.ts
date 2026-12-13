@@ -171,3 +171,39 @@ describe('cards in any order (#213)', () => {
     expect(find(r, 3)?.overdue?.lap).toBe(3);
   });
 });
+
+describe('a rider who did not finish one day of a multi-day event (#416)', () => {
+  const twoDays: EventSetup = {
+    ...setup,
+    days: [
+      { day: 1, date: '2027-02-06', start_time: '10:00' },
+      { day: 2, date: '2027-02-07', start_time: '10:00' },
+    ],
+    classes: [
+      {
+        name: 'Trial 2',
+        days: { '1': { sections: 10, laps: 3 }, '2': { sections: 10, laps: 3 } },
+      },
+    ],
+  };
+  const DAY2 = Date.parse('2027-02-07T10:00:00');
+  const onDay = (day: number, entries: EntryInput[]) =>
+    courseReport(twoDays, entries, [], {
+      day,
+      now: (day === 1 ? START : DAY2) + 30 * 60_000,
+      start: day === 1 ? START : DAY2,
+    });
+
+  it('is DNF on the day they retired and back on course the next day', () => {
+    const entries = [rider(1, 'Trial 2', { status: 'dnf', dnfDays: [1] })];
+    expect(onDay(1, entries).riders[0]?.state).toBe('dnf');
+    expect(onDay(2, entries).riders[0]?.state).toBe('out');
+    expect(onDay(2, entries).counts).toMatchObject({ dnf: 0, out: 1 });
+  });
+
+  it('is DNF on every day when marked before #416, as it always was', () => {
+    const entries = [rider(1, 'Trial 2', { status: 'dnf' })];
+    expect(onDay(1, entries).riders[0]?.state).toBe('dnf');
+    expect(onDay(2, entries).riders[0]?.state).toBe('dnf');
+  });
+});

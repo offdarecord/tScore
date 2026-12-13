@@ -1,4 +1,4 @@
-<!-- translated-from: 92c615de -->
+<!-- translated-from: dc1dc25d -->
 
 # Points du championnat <a id="series-points"></a>
 
@@ -35,7 +35,8 @@ manches sur un seul ordinateur pour le classement.
 - **Ex aequo** : partager la place (1, 2, 2, 4), ou départager au plus grand nombre de victoires
   de manche, puis au meilleur résultat de la dernière manche.
 
-Les pilotes DNF (abandon) et **Sans récompense** marquent 0 pour la manche. Une manche que le
+Les pilotes DNF (abandon) et **Sans récompense** marquent 0 pour la manche (un pilote qui a
+abandonné un jour d'une manche sur plusieurs jours est DNF pour cette manche). Une manche que le
 pilote n'a pas courue reste vide. Les pilotes hors compétition ne marquent pas de points de
 championnat et n'apparaissent pas.
 

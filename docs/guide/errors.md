@@ -196,6 +196,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Choose one class, or two at most.
 
+### TS-RID-006
+
+**Choose the days they didn't finish.** On an event of more than one day, a rider marked Did not finish needs at least one of the event's days they didn't finish.
+
+**What to do:** On **Riders**, choose **Change**, tick each day they didn't finish under **Riding status**, then save.
+
 ## Importing entries
 
 ### TS-IMP-001

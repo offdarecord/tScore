@@ -8,14 +8,15 @@
  * - A rider is **on course** from the day's start until every lap's card for the day is in.
  *   Cards can arrive in any order, so a rider whose last lap is in but who has an earlier lap
  *   missing is still out (#213).
- * - They're **accounted for** when every card is in, or they're marked DNF or DNS.
+ * - They're **accounted for** when every card is in, or they're marked DNF (that day) or DNS. A
+ *   rider who didn't finish day 1 is back on course on day 2 (#416).
  * - They're **overdue** when it's been longer than their class's average lap, plus a margin,
  *   since their last card (or the start). Two cards handed in together mean the rider is
  *   carrying laps, so the next card isn't due for two laps' time. Overdue never marks anyone
  *   DNF by itself.
  */
 import type { EventSetup } from './generated/event-setup.js';
-import type { EntryInput } from './results/model.js';
+import { isDnfOn, type EntryInput } from './results/model.js';
 
 export const DEFAULT_OVERDUE_MARGIN_MINUTES = 30;
 
@@ -173,7 +174,7 @@ export function courseReport(
     if (laps === 0) state = 'not_riding';
     else if (entry.status === 'dns') state = 'dns';
     else if (allIn) state = 'in';
-    else if (entry.status === 'dnf') state = 'dnf';
+    else if (isDnfOn(entry, day)) state = 'dnf';
     else if (list.length > 0 || (start !== undefined && now >= start)) state = 'out';
     else state = 'waiting';
 

@@ -204,6 +204,12 @@ export const MIGRATIONS: readonly string[] = [
     updated_at TEXT NOT NULL
   ) STRICT;
   `,
+  // 11: the days a DNF rider didn't finish (#416), as a JSON list of day numbers. On a
+  // multi-day event a rider who retires on day 1 can still ride day 2. NULL for riders who
+  // aren't DNF, and for DNF riders saved before this migration (the results then go by the cards).
+  `
+  ALTER TABLE entry ADD COLUMN dnf_days_json TEXT;
+  `,
 ];
 
 /** The schema version a fresh event file gets, and the newest this build can open. */

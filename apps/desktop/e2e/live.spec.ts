@@ -177,6 +177,25 @@ test("on day 2, earlier days show as one total, then a line, then the day's laps
   // The line sits before day 2's first lap.
   await expect(screen.getByRole('columnheader', { name: 'L1' })).toHaveClass(/live-rule/);
   await expect(screen.getByRole('columnheader', { name: 'D1' })).not.toHaveClass(/live-rule/);
+
+  // A rider who didn't finish day 1 (#416): DNF for a placing and in the day 1 column.
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  await window.getByRole('button', { name: 'Change rider 2' }).click();
+  const dialog = window.getByRole('dialog');
+  await dialog.getByLabel('Riding status').selectOption('Did not finish');
+  const days = dialog.getByRole('group', { name: "Days they didn't finish" });
+  await days.getByRole('checkbox', { name: /^Day 1/ }).check();
+  await days.getByRole('checkbox', { name: /^Day 2/ }).uncheck();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(cells(/Blake River/)).toHaveText(
+    ['DNF', '2', 'Blake River', 'DNF', '', '', '', '0'],
+    {
+      timeout: 10_000,
+    },
+  );
 });
 
 test('final results mark a place decided on count-back (#417)', async () => {

@@ -68,7 +68,7 @@ function lapText(l: CourseLap): string {
 export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void }) {
   const { view, error, setError, reload, setDay } = useCourse(props.event);
   const [filter, setFilter] = useState<Filter>('all');
-  const { mark, flash } = useDnf(reload, setError);
+  const { mark, flash } = useDnf(reload, setError, view?.day);
 
   if (!view) return error ? <ErrorAlert error={error} /> : null;
   const overdue = view.riders.filter((r) => r.overdue);

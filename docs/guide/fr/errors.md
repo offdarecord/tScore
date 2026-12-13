@@ -194,6 +194,12 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Choisissez une catégorie, ou deux au plus.
 
+### TS-RID-006
+
+**Choisissez les jours d'abandon.** Sur une épreuve de plusieurs jours, un pilote marqué Abandon doit avoir au moins un des jours de l'épreuve où il a abandonné.
+
+**Que faire:** Dans **Pilotes**, choisissez **Modifier**, cochez chaque jour d'abandon sous **État en course**, puis enregistrez.
+
 ## Import des engagés <a id="importing-entries"></a>
 
 ### TS-IMP-001

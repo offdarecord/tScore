@@ -281,6 +281,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Choose one class, or two at most.',
     internal: ['STORE_CLASS_COUNT'],
   },
+  {
+    code: 'TS-RID-006',
+    title: "Choose the days they didn't finish",
+    meaning:
+      "On an event of more than one day, a rider marked Did not finish needs at least one of the event's days they didn't finish.",
+    fix: "On **Riders**, choose **Change**, tick each day they didn't finish under **Riding status**, then save.",
+    internal: ['STORE_BAD_DNF_DAYS'],
+  },
 
   // Importing entries
   {

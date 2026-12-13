@@ -31,7 +31,10 @@ table the PDF says how each count-back was decided, for example "2nd and 3rd wer
 While results are provisional, riders with every card in come first. Riders with some cards in
 follow, ranked by laps in (more laps ahead), then by total and the same tie-breaks. Riders with
 no card in yet take no place: they're listed by number after everyone with scores, marked
-**No card in yet**. Then DNF and DNS riders.
+**No card in yet**. Then DNF and DNS riders. On a multi-day event, a rider who didn't finish any
+one day is listed with the DNF riders and isn't placed overall, but their scores for every day
+still show (see [DNF and DNS](event-day.md#dnf-and-dns)); the table notes which days, e.g. "DNF
+day 1".
 
 A rider in a second class appears in both, marked "Also in".
 
@@ -44,13 +47,13 @@ final ones say **FINAL**.
 
 The PDF shows every section's score. Each rider gets a block, one line per lap (**L1**, **L2**…,
 or **D1 L1**… for a multi-day event), with the lap total in bold and the day's total beside a
-multi-day rider's laps. A clean (0) is grey and a 5 is bold. A section cancelled for the class
+multi-day rider's laps (**DNF** on a day they didn't finish). A clean (0) is grey and a 5 is bold. A section cancelled for the class
 shows "-", with a note under the class, and a lap whose card isn't in yet says **No card in
 yet**. The rider's club and machine are printed under their name; rider numbers aren't. A
 rider's block is never split across two pages, so expect more pages than a totals-only sheet.
 
-**Save CSV…** saves two files: the summary (one row per rider, with lap totals) where you
-choose, and beside it a "… sections.csv" with one row per rider per lap and every section's
+**Save CSV…** saves two files: the summary (one row per rider, with lap totals, and on a
+multi-day event the days a DNF rider didn't finish, e.g. "DNF day 1") where you choose, and beside it a "… sections.csv" with one row per rider per lap and every section's
 score. Neither has rider numbers.
 
 Tick **Show junior riders' surnames as an initial** to print "Riley M." for riders in junior
@@ -96,7 +99,8 @@ final. A lap whose card isn't in yet is blank. On day 2 or 3 of a multi-day even
 day shows as one total (**D1**, **D2**), then a line, then the day's laps. It follows the same
 rules as the PDF: junior surnames as an initial, and non-competitive riders with counts only,
 never a lap total or a total. No Award and non-competitive riders show **(No Award)** or
-**(Non Comp.)** beside their name, and DNF in place of a placing for a rider who didn't finish.
+**(Non Comp.)** beside their name, and DNF in place of a placing for a rider who didn't finish. On a multi-day event, an earlier
+day a rider didn't finish says DNF in its column.
 Once results are final, a place decided on count-back gets an asterisk (**1\***), and the class
 heading says "\* placed on count-back".
 

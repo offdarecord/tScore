@@ -1,4 +1,4 @@
-<!-- translated-from: 92c615de -->
+<!-- translated-from: dc1dc25d -->
 
 # Puntos del campeonato <a id="series-points"></a>
 
@@ -36,9 +36,9 @@ pruebas en un mismo portátil y calcular la tabla.
 - **Empates**: compartir el puesto (1, 2, 2, 4), o desempatar por más victorias en pruebas y,
   después, por el mejor resultado en la prueba más reciente.
 
-Los pilotos DNF (no terminó) y **Sin premio** suman 0 en esa prueba. Una prueba que el piloto
-no corrió queda en blanco. Los pilotos fuera de competición no suman puntos del campeonato y no
-aparecen en la tabla.
+Los pilotos DNF (no terminó) y **Sin premio** suman 0 en esa prueba (un piloto que no terminó un día
+de una prueba de varios días es DNF en esa prueba). Una prueba que el piloto no corrió queda en
+blanco. Los pilotos fuera de competición no suman puntos del campeonato y no aparecen en la tabla.
 
 Cada categoría tiene su propia tabla, emparejada por el nombre de la categoría (consulta [Categorías](#classes) para una categoría con otro nombre en una prueba). Los pilotos se
 emparejan por **número de licencia**, o por nombre cuando no lo hay, así que un dorsal nuevo en

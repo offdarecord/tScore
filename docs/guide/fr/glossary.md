@@ -1,4 +1,4 @@
-<!-- translated-from: 4be6a4f9 -->
+<!-- translated-from: 314d9739 -->
 
 # Glossaire <a id="glossary"></a>
 
@@ -22,7 +22,9 @@ niveau ou une catégorie jeunes.
 **Deuxième catégorie.** Une catégorie où un pilote s'engage aussi, avec le même numéro, pour que
 ses scores comptent dans les deux.
 
-**DNF.** N'a pas fini : le pilote a pris le départ mais a abandonné.
+**DNF.** N'a pas fini : le pilote a pris le départ mais a abandonné. Sur une épreuve de plusieurs
+jours, c'est pour le jour de l'abandon : il peut encore rouler les autres jours, mais n'est pas
+classé au général.
 
 **DNS.** N'a pas pris le départ : le pilote était engagé mais n'a pas roulé.
 

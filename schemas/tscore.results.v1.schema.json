@@ -198,7 +198,7 @@
           "enum": ["competitive", "no_award", "non_competitive"]
         },
         "status": {
-          "description": "finished, dnf (did not finish) or dns (did not start).",
+          "description": "finished, dnf (did not finish; on a multi-day event, any one day: see days[].dnf) or dns (did not start).",
           "type": "string",
           "enum": ["finished", "dnf", "dns"]
         },
@@ -271,6 +271,10 @@
       "additionalProperties": false,
       "properties": {
         "day": { "type": "integer", "minimum": 1 },
+        "dnf": {
+          "description": "true when the rider did not finish this day. Their other days' scores still count and show; a rider who did not finish any day is unplaced overall (status dnf).",
+          "type": "boolean"
+        },
         "total": { "type": "integer" },
         "laps": {
           "type": "array",

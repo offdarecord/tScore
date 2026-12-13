@@ -1,4 +1,4 @@
-<!-- translated-from: 4be6a4f9 -->
+<!-- translated-from: 314d9739 -->
 
 # Glossar <a id="glossary"></a>
 
@@ -8,7 +8,9 @@ was, wann und warum. Alte Wertungen bleiben dort erhalten, wenn eine Karte bearb
 **Betreuer.** Eine Person, die einen Jugendfahrer begleitet. Genannt, aber nicht gewertet und
 ohne Etiketten.
 
-**DNF.** Nicht ins Ziel gekommen: der Fahrer ist gestartet, hat aber aufgegeben.
+**DNF.** Nicht ins Ziel gekommen: der Fahrer ist gestartet, hat aber aufgegeben. Bei einer
+mehrtägigen Veranstaltung gilt es für den Tag, an dem er aufgegeben hat: Er kann die anderen Tage
+noch fahren, wird aber in der Gesamtwertung nicht platziert.
 
 **DNS.** Nicht gestartet: der Fahrer war genannt, ist aber nicht gefahren.
 

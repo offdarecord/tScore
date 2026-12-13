@@ -1,4 +1,4 @@
-<!-- translated-from: 7e4ba839 -->
+<!-- translated-from: 5711fa40 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -366,6 +366,14 @@ carton**, choisissez **Seulement les étiquettes pas encore imprimées**.
 Dans **Pilotes**, choisissez **Modifier** et réglez **État en course** sur **Abandon** (DNF) ou
 **Non partant** (DNS). Vous pouvez aussi marquer un pilote DNF depuis **Avancement** ou **Encore
 en piste**, avec **Annuler** juste après. Chaque changement est inscrit au journal.
+
+Sur une épreuve de plus d'un jour, un abandon vaut pour un jour : un pilote qui abandonne le jour 1
+peut encore rouler le jour 2. Sous **État en course**, cochez chaque jour d'abandon (**Marquer DNF**
+dans Avancement ou Encore en piste marque le jour affiché). Ses scores de tous les jours comptent
+toujours et figurent dans les résultats, et chaque jour d'abandon indique **DNF** à la place du
+total de ce jour. Il n'est pas classé au général : il est listé avec les pilotes DNF, après tous
+ceux qui ont fini chaque jour. Un jour où il roule encore, ses cartons sont attendus comme
+d'habitude et Encore en piste les surveille.
 
 Les pilotes DNF et DNS ressortent partout où les pilotes sont listés (Pilotes, Avancement et
 Encore en piste) : la ligne est teintée, avec une barre sur son bord gauche et l'état dans un

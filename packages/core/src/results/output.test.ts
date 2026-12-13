@@ -405,10 +405,12 @@ describe("every section's score (#163)", () => {
     expect(twoDay.results.classes[0]?.days[0]?.skipped).toEqual([{ section: 2, from_lap: 2 }]);
   });
 
-  it("leaves a DNF rider's day total empty for a day not ridden", () => {
+  it('shows DNF as the day total on each day a DNF rider didn’t finish (#416)', () => {
+    // Marked DNF before #416 (no days): the days with a card missing, here both days.
     const block = riderBlock(two, 'Chris Dummy');
+    expect(block).toContain('<td class="n daytotal" rowspan="2">DNF</td>');
     expect(block).toContain(
-      '<tr class="newday"><td class="lap">D2 L1</td><td class="s nocard" colspan="4"></td><td class="n laptotal"></td><td class="n daytotal"></td></tr>',
+      '<tr class="newday"><td class="lap">D2 L1</td><td class="s nocard" colspan="4"></td><td class="n laptotal"></td><td class="n daytotal">DNF</td></tr>',
     );
   });
 

@@ -66,6 +66,10 @@ const tag = (e: Entry) =>
       ? i18next.t('live.naTag')
       : '';
 
+/** An earlier day this rider didn't finish (#416): its column says DNF, not a total. */
+const dnfOn = (e: Entry, c: LiveColumn) =>
+  c.lap === null && e.days?.some((d) => d.day === c.day && d.dnf === true) === true;
+
 const columnName = (c: LiveColumn) =>
   c.lap === null
     ? i18next.t('live.dayCol', { day: c.day })
@@ -296,7 +300,7 @@ export function LiveScores() {
                     ) : (
                       columns.map((c) => (
                         <td key={`${c.day}:${c.lap ?? 'day'}`} className={ruled(c, 'num')}>
-                          {columnScore(e, c) ?? ''}
+                          {dnfOn(e, c) ? i18next.t('live.dnf') : (columnScore(e, c) ?? '')}
                         </td>
                       ))
                     )}

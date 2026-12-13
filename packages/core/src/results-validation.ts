@@ -109,6 +109,8 @@ function checkScores(
     const dayPath = `${path}.days[${di}]`;
     const config = classDays.get(day.day);
     if (!config) add(`${dayPath}.day`, `the class doesn't ride day ${day.day}`);
+    if (day.dnf && entry.status !== 'dnf')
+      add(`${dayPath}.dnf`, 'only a DNF entry has a day it did not finish');
     const lapTotals: number[] = [];
     day.laps.forEach((lap, li) => {
       const lapPath = `${dayPath}.laps[${li}]`;

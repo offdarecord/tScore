@@ -1,4 +1,4 @@
-<!-- translated-from: 7765f2e6 -->
+<!-- translated-from: f94c2cdc -->
 
 # Cámaras, tapete y luz <a id="cameras-mat-and-light"></a>
 
@@ -156,7 +156,9 @@ cámaras que la muestran gris leen: la KB-700 lee con tScore 0.9.3.
   sea su borde suave o nítido; una caída suave de luz a lo largo de la tarjeta no es problema.
   **Nada brillante**: un tapete brillante, tarjetas plastificadas o satinadas y una mesa
   brillante reflejan la luz. Un reflejo tenue no es problema; un reflejo más fuerte sobre los
-  agujeros manda filas a revisión.
+  agujeros manda filas a revisión. La columna negra de la tarjeta VIC es brillante de por sí, así
+  que bajo la luz de la cámara suele verse una franja gris de reflejo sobre ella: es normal, y
+  tScore encuentra y lee la tarjeta igualmente.
 
 ## Qué buscar al comprar <a id="what-to-look-for-when-buying"></a>
 

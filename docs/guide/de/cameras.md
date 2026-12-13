@@ -1,4 +1,4 @@
-<!-- translated-from: 7765f2e6 -->
+<!-- translated-from: f94c2cdc -->
 
 # Kameras, Unterlage und Licht <a id="cameras-mat-and-light"></a>
 
@@ -159,7 +159,9 @@ die sie grau zeigen, lesen also: Die KB-700 liest mit tScore 0.9.3.
   Helligkeitsverlauf über die Karte ist in Ordnung. **Nichts Glänzendes**: Eine glänzende
   Unterlage, laminierte oder glänzende Karten und ein glänzender Tisch spiegeln das Licht. Ein
   schwacher Glanzpunkt ist in Ordnung; stärkere Spiegelung über den Löchern schickt Zeilen zur
-  Prüfung.
+  Prüfung. Die schwarze Spalte der VIC-Karte glänzt selbst, daher zeigt sich unter dem Licht der
+  Kamera oft ein grauer Glanzstreifen quer darüber: Das ist normal, und tScore findet und liest
+  die Karte trotzdem.
 
 ## Worauf Sie beim Kauf achten sollten <a id="what-to-look-for-when-buying"></a>
 

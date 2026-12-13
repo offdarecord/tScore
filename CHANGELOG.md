@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.9.7](https://github.com/offdarecord/tScore/compare/v0.9.6...v0.9.7) (2026-12-13)
+
+
+### Added
+
+* a rider who DNFs one day of a multi-day event can ride the other days, unplaced overall ([#420](https://github.com/offdarecord/tScore/issues/420)) ([b056204](https://github.com/offdarecord/tScore/commit/b0562043a1a1811ebbdd11e0a24704898d83d778)), closes [#416](https://github.com/offdarecord/tScore/issues/416)
+* automatic saving is the desk's choice for every card type ([#423](https://github.com/offdarecord/tScore/issues/423)) ([8de3d0f](https://github.com/offdarecord/tScore/commit/8de3d0f1451dc1b3df281e44f9160682cd9c86c3))
+* centre card labels when printed without a QR code ([#414](https://github.com/offdarecord/tScore/issues/414)) ([8663c28](https://github.com/offdarecord/tScore/commit/8663c285e8cebf6df12e7fe28d4a9bfb275f2f36))
+* change the lap with L on Manual entry ([#424](https://github.com/offdarecord/tScore/issues/424)) ([6be6940](https://github.com/offdarecord/tScore/commit/6be69403431d3d71017ce20961d4ed27fb28dff8))
+* fill the diagnostic log's gaps: screen errors, the laptop, sleep and power, camera, pace and memory ([#413](https://github.com/offdarecord/tScore/issues/413)) ([fd6a12b](https://github.com/offdarecord/tScore/commit/fd6a12b353a110c8e8ce8c2351c21310dd30ce32))
+* import riders from Entry Place, with ADR 0017 ([#425](https://github.com/offdarecord/tScore/issues/425)) ([4a67655](https://github.com/offdarecord/tScore/commit/4a6765550eec5f0532c303efdde85766518fc5fa))
+* live scores show a total for each lap as well as the grand total ([#419](https://github.com/offdarecord/tScore/issues/419)) ([0a31c81](https://github.com/offdarecord/tScore/commit/0a31c8170adbfd76aa7a0b2b53ef248d7cd9a39e)), closes [#415](https://github.com/offdarecord/tScore/issues/415)
+* mark count-back placings on the final live scores and explain them in the results PDF ([#418](https://github.com/offdarecord/tScore/issues/418)) ([d693235](https://github.com/offdarecord/tScore/commit/d6932358fc0cfdda12d5f5e1fbb6a4931c9599ab)), closes [#417](https://github.com/offdarecord/tScore/issues/417)
+* read the lap from the label's printed text when its QR code doesn't read ([#408](https://github.com/offdarecord/tScore/issues/408)) ([abba902](https://github.com/offdarecord/tScore/commit/abba902b8d0cc0d8e42fcff9567c9524dc20cf6f))
+* right-click menu with spelling suggestions and cut, copy, paste ([#409](https://github.com/offdarecord/tScore/issues/409)) ([c14c8cf](https://github.com/offdarecord/tScore/commit/c14c8cfb08e9bf4424dc5c45a40e054e4d687a10))
+* undo in the Review queue, with Ctrl+Z ([#410](https://github.com/offdarecord/tScore/issues/410)) ([366d1c0](https://github.com/offdarecord/tScore/commit/366d1c01ef21d4c17f2659fa697c964ae37b9067))
+
+
+### Fixed
+
+* find Canberra cards, whose section column has no header cell ([#412](https://github.com/offdarecord/tScore/issues/412)) ([1f5e7ed](https://github.com/offdarecord/tScore/commit/1f5e7ed3c0f90d4ffa494b66b2d69194fb171824))
+* make probable readings stand out in amber with a warning triangle ([#407](https://github.com/offdarecord/tScore/issues/407)) ([b78fd7d](https://github.com/offdarecord/tScore/commit/b78fd7dbda71112eee74157ac1411f1a03bf3be0))
+* read faint marks as not clear, and add a card exceptions guide page ([#421](https://github.com/offdarecord/tScore/issues/421)) ([e3fcc72](https://github.com/offdarecord/tScore/commit/e3fcc725869ce3ba6b5c6b65ba8f6a4bb5187675))
+* read VIC 16 cards with glare on the column, measured on a real card ([#422](https://github.com/offdarecord/tScore/issues/422)) ([2d8dd43](https://github.com/offdarecord/tScore/commit/2d8dd43eaf135cbf7fbfa9cd6b632b090e93d8eb))
+* say just "Restart" on the About screen's update button ([#406](https://github.com/offdarecord/tScore/issues/406)) ([2826d99](https://github.com/offdarecord/tScore/commit/2826d990a9d2bf7d53e5d4604cf895ca1b618bb9))
+
+
+### Documentation
+
+* trim update from Entry Place from ADR 0017 ([#428](https://github.com/offdarecord/tScore/issues/428)) ([89f153e](https://github.com/offdarecord/tScore/commit/89f153e43386b70140d302f244f3001ad97c70fd))
+
 ## [0.9.6](https://github.com/offdarecord/tScore/compare/v0.9.5...v0.9.6) (2026-12-12)
 
 ### Added

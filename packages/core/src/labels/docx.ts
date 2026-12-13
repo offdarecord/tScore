@@ -18,6 +18,7 @@ import {
   QR_SIZE_MM,
   TEXT_PAD_LEFT_MM,
   TEXT_PAD_RIGHT_MM,
+  textPadding,
   type LabelSlot,
 } from './plan.js';
 import { qrPng } from './qr.js';
@@ -65,10 +66,21 @@ function run(text: string, pt: number, opts: { bold?: boolean; colour?: string }
   );
 }
 
-function para(runs: string, align: 'left' | 'center' = 'left'): string {
+/** How a label's lines sit in their cell: aligned, and indented from the cell's padding (mm). */
+interface Layout {
+  readonly align: 'left' | 'center';
+  readonly indent?: { readonly left: number; readonly right: number };
+}
+
+const LEFT: Layout = { align: 'left' };
+
+function para(runs: string, layout: Layout = LEFT): string {
+  const ind = layout.indent
+    ? `<w:ind w:left="${twips(layout.indent.left)}" w:right="${twips(layout.indent.right)}"/>`
+    : '';
   return (
     '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>' +
-    `<w:jc w:val="${align}"/></w:pPr>${runs}</w:p>`
+    `${ind}<w:jc w:val="${layout.align}"/></w:pPr>${runs}</w:p>`
   );
 }
 
@@ -144,6 +156,16 @@ export function labelsDocx(
   const gap = t.pitch.across_mm - t.label.width_mm;
   const textW = t.label.width_mm - (qr ? QR_COLUMN_MM : 0);
   const perLabel = qr ? 2 : 1;
+  // Beside a QR code the text sits on the left. On its own it's centred, with clear space each
+  // side (`textPadding`) made by indenting the lines, not by padding the cell: the cells keep
+  // the geometry measured in Word, whose table indent follows the first cell's padding.
+  const pad = textPadding(qr);
+  const align: Layout = qr
+    ? LEFT
+    : {
+        align: 'center',
+        indent: { left: pad.left - TEXT_PAD_LEFT_MM, right: pad.right - TEXT_PAD_RIGHT_MM },
+      };
 
   const widths: number[] = [];
   for (let c = 0; c < t.columns; c++) {
@@ -174,7 +196,7 @@ export function labelsDocx(
         let qrContent = '';
         let text = '';
         if (slot && 'position' in slot) {
-          text = para(run(String(slot.position), 9, { colour: '808080' }));
+          text = para(run(String(slot.position), 9, { colour: '808080' }), align);
         } else if (slot) {
           if (qr) {
             imageId += 1;
@@ -183,16 +205,17 @@ export function labelsDocx(
             rels.push(
               `<Relationship Id="${rid}" Type="${REL}/image" Target="media/qr${imageId}.png"/>`,
             );
-            qrContent = para(image(rid, imageId), 'center');
+            qrContent = para(image(rid, imageId), { align: 'center' });
           }
           text =
             para(
               run(String(slot.number), NUMBER_PT, { bold: true }) +
                 run('  ', slot.lapText.pt, { bold: true }) +
                 fitted(slot.lapText, { bold: true }),
+              align,
             ) +
-            para(fitted(slot.name)) +
-            para(run(slot.classText.text, CLASS_PT, { colour: '404040' }));
+            para(fitted(slot.name), align) +
+            para(run(slot.classText.text, CLASS_PT, { colour: '404040' }), align);
         }
         if (qr) {
           cells += cell(

@@ -12,6 +12,7 @@ import {
   Title,
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
+import { textPadding } from '@tscore/core';
 import i18next from '../i18n';
 import type {
   AppError,
@@ -456,6 +457,9 @@ function Label({ label, days }: { label: LabelPreview; days: number }) {
       ? i18next.t('labels.describeDay', { number: label.number, day: label.day, lap: label.lap })
       : i18next.t('labels.describe', { number: label.number, lap: label.lap });
   const pt = (n: number) => `${(n * 25.4 * PX) / 72}px`;
+  const qr = label.qr.length > 0;
+  // The same clear space and alignment as the Word document: centred when there's no QR code.
+  const pad = textPadding(qr);
   return (
     <div
       role="img"
@@ -473,8 +477,18 @@ function Label({ label, days }: { label: LabelPreview; days: number }) {
         background: PRINT.paper,
       }}
     >
-      {label.qr.length > 0 && <Qr rows={label.qr} />}
-      <div style={{ paddingLeft: 0.8 * PX, minWidth: 0, lineHeight: 1.15 }}>
+      {qr && <Qr rows={label.qr} />}
+      <div
+        data-align={qr ? 'left' : 'center'}
+        style={{
+          paddingLeft: pad.left * PX,
+          paddingRight: pad.right * PX,
+          flex: qr ? undefined : '1 1 auto',
+          textAlign: qr ? 'left' : 'center',
+          minWidth: 0,
+          lineHeight: 1.15,
+        }}
+      >
         <div style={{ whiteSpace: 'nowrap' }}>
           <span style={{ fontSize: pt(17), fontWeight: 700 }}>{label.number}</span>
           <span style={{ fontSize: pt(8.5), fontWeight: 700 }}> {label.lapText}</span>

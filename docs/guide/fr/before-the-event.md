@@ -1,4 +1,4 @@
-<!-- translated-from: 0174e628 -->
+<!-- translated-from: 0cb43cea -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -234,6 +234,9 @@ de quel tour il s'agit.
 2. Choisissez la **Disposition**, et **Commencer à l'étiquette** pour finir une planche déjà
    entamée.
 3. Laissez **Code QR sur chaque étiquette** coché : le poste de scan y lira le pilote et le tour.
+   Sans code QR, le numéro, le nom et la catégorie sont centrés sur chaque étiquette avec une
+   marge libre tout autour : une feuille engagée un peu décalée ou de travers s'imprime quand
+   même sur l'étiquette.
 4. **Laisser de côté les accompagnateurs** est coché : les accompagnateurs ne sont pas pointés.
    Décochez-le pour imprimer aussi leurs étiquettes.
 5. Choisissez **Enregistrer le document Word…**, puis **Ouvrir dans Word**, et imprimez à

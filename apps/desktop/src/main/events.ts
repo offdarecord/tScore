@@ -1633,6 +1633,9 @@ export const eventHandlers = {
           eventId: store.eventId,
           labels: saved.labels,
           which: typeof request.which === 'object' ? 'rider' : request.which,
+          // With or without QR codes: the two print differently (centred without).
+          qr: request.qr,
+          layout: request.layout,
         });
       }
       return saved;

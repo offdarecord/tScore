@@ -73,6 +73,17 @@ async function eventWithRiders() {
   await expect(window.getByRole('heading', { name: 'Card labels', level: 2 })).toBeVisible();
 }
 
+/** WCAG 2.2 AA problems on the screen as it is now. */
+async function axeViolations(): Promise<string[]> {
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  return results.violations.map(
+    (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
+  );
+}
+
 const documentXml = (path: string) =>
   strFromU8(unzipSync(readFileSync(path))['word/document.xml'] ?? new Uint8Array());
 
@@ -158,19 +169,45 @@ test('the alignment test page and printer offset', async () => {
   expect(xml).toContain(`w:top="${Math.round(10.2 * 56.6929)}"`);
 });
 
+test('without QR codes, labels are centred in the preview and in Word, and pass axe', async () => {
+  await eventWithRiders();
+  await window.getByLabel('QR code on each label').uncheck();
+  const preview = window.getByRole('region', { name: 'Label preview, scrolls sideways' });
+  const label = preview.getByRole('img', { name: 'Rider 1, lap 1' });
+  await expect(label.locator('svg')).toHaveCount(0);
+  // The words sit in the middle of the label, with clear space each side.
+  const text = label.locator('[data-align]');
+  await expect(text).toHaveAttribute('data-align', 'center');
+  await expect(text).toHaveCSS('text-align', 'center');
+  const outer = await label.boundingBox();
+  const inner = await label.getByText('Avery Stone').boundingBox();
+  expect(outer && inner).toBeTruthy();
+  if (outer && inner) {
+    const middle = (b: { x: number; width: number }) => b.x + b.width / 2;
+    expect(Math.abs(middle(inner) - middle(outer))).toBeLessThan(2);
+    // 3 mm clear space at 4 px per mm.
+    expect(inner.x - outer.x).toBeGreaterThanOrEqual(12);
+  }
+
+  const docx = join(run.userData, 'plain.docx');
+  await stubDialog('showSaveDialog', docx);
+  await window.getByRole('button', { name: 'Save Word document…' }).click();
+  await expect(window.getByRole('status').filter({ hasText: '12 labels saved' })).toBeVisible();
+  const files = unzipSync(readFileSync(docx));
+  expect(Object.keys(files).some((f) => f.startsWith('word/media/'))).toBe(false);
+  const xml = documentXml(docx);
+  expect(xml).toContain('<w:jc w:val="center"/>');
+  expect(xml).not.toContain('<w:jc w:val="left"/>');
+
+  await window.mouse.move(700, 20);
+  expect(await axeViolations()).toEqual([]);
+});
+
 test('the Card labels screen meets WCAG 2.2 AA (automated check)', async () => {
   await eventWithRiders();
   // Move the mouse off the nav button just clicked, so its hover colour isn't what's checked.
   await window.mouse.move(700, 20);
   // The smallest window tScore allows, so the preview has to scroll sideways (as on CI).
   await window.setViewportSize({ width: 1024, height: 700 });
-  const results = await new AxeBuilder({ page: window })
-    .setLegacyMode(true)
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    results.violations.map(
-      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
+  expect(await axeViolations()).toEqual([]);
 });

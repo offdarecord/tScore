@@ -4,6 +4,8 @@ export {
   lapsFor,
   qrPayload,
   textWidth,
+  textPadding,
+  PLAIN_PAD_MM,
   type CardLabel,
   type LabelLayout,
   type LabelLayoutChoice,

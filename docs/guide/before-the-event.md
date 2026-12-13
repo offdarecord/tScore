@@ -201,6 +201,8 @@ the grid, so the desk can see whose card it is and which lap.
    laps added since the last print), or **One rider (reprint)**.
 2. Choose the **Layout**, and **Start at label** to use up a sheet that's already started.
 3. Keep **QR code on each label** ticked: the scan desk will read the rider and lap from it.
+   Without the QR code, the number, name and class are centred on each label with clear space
+   all round, so a sheet that feeds slightly off-line or at an angle still prints on the label.
 4. **Leave out minders** is ticked: minders aren't scored. Untick it to print their labels too.
 5. Choose **Save Word document…**, then **Open in Word**, and print at **100% (actual size)** on
    the label sheets.

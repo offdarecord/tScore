@@ -1,4 +1,4 @@
-<!-- translated-from: 2fae0d04 -->
+<!-- translated-from: afbdd9d6 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -318,7 +318,9 @@ Tippen Sie eine Karte von Hand ein. Mit der Tastatur allein geht das schnell:
 1. Tippen Sie die **Startnummer** des Fahrers (oder einen Teil seines Namens) und drücken Sie
    **Eingabe**. Name, Klasse und Runde erscheinen, mit der nächsten Runde, die er noch nicht
    abgegeben hat.
-2. Prüfen Sie **Tag** und **Runde**. **Karte abgegeben um** ist die Uhrzeit des Laptops: Ändern Sie
+2. Prüfen Sie **Tag** und **Runde**. Kommen die Karten eines Fahrers nicht der Reihe nach, drücken
+   Sie **L** für die nächste Runde (nach der letzten Runde wieder Runde 1); der Cursor bleibt im
+   Feld für die Wertungen, und der Buchstabe wird nicht eingetippt. **Karte abgegeben um** ist die Uhrzeit des Laptops: Ändern Sie
    sie nur für eine Karte, die früher abgegeben wurde.
 3. Tippen Sie die **Wertungen**, ab Sektion 1. Bei einstelligen Wertungen tippen Sie eine Ziffer
    pro Sektion (`0010352000`); Leerzeichen werden ignoriert. Rundensumme und **Kartenvorschau**

@@ -29,6 +29,8 @@ import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { riderName } from '../riders/Riders';
 import { CardPreview } from './CardPreview';
 import { riderFoundWords } from '../scan/riderFound';
+import { stepLap } from '../scan/scanLogic';
+import { typingIn } from '../scan/undoKey';
 import { ErrorAlert } from '../ErrorAlert';
 import { coreT } from '../i18n';
 
@@ -128,6 +130,9 @@ export function ManualEntry({
   const [cardTypeId, setCardTypeId] = useState<string | null>(null);
   const riderRef = useRef<HTMLInputElement>(null);
   const scoresRef = useRef<HTMLInputElement>(null);
+  const lapRef = useRef<HTMLSelectElement>(null);
+  // Said to a screen reader when L changes the lap.
+  const [lapSaid, setLapSaid] = useState('');
   // The photo of the card opened from the Review queue (#207), while it's being typed in.
   const [photo, setPhoto] = useState<{ where: Where; url: string } | null>(null);
 
@@ -153,6 +158,26 @@ export function ManualEntry({
       ? desk?.cards.find((c) => c.number === rider.number && c.day === day && c.lap === lap)
       : undefined;
   const multiDay = (desk?.days.length ?? 1) > 1;
+  const laps = rides?.laps ?? 1;
+
+  // L steps the lap, as on the Scan desk (#408), for cards handed in out of order. It works from
+  // the scores box too, since a letter is never a score, but not while typing a rider's name.
+  useEffect(() => {
+    if (!rider || editing || laps < 2) return;
+    const keys = (e: globalThis.KeyboardEvent) => {
+      if ((e.key !== 'l' && e.key !== 'L') || e.ctrlKey || e.altKey || e.metaKey) return;
+      const own = e.target === scoresRef.current || e.target === lapRef.current;
+      if (!own && typingIn(e.target)) return;
+      e.preventDefault();
+      const next = stepLap(lap, laps);
+      setLap(next);
+      setLapSaid(t('manual.lapNow', { lap: next, laps }));
+      // Back to the scores, unless that lap is already in (then the box is shut).
+      setTimeout(() => scoresRef.current?.focus(), 0);
+    };
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  }, [rider, editing, lap, laps, t]);
   // The lap chosen is already in: the preview shows that card as saved, read-only (#238).
   const savedType = existing && desk?.cardTypes.find((c) => c.id === existing.cardType);
   const saved = existing
@@ -180,6 +205,7 @@ export function ManualEntry({
     setEditing(null);
     setPenaltyOpen(false);
     setError(null);
+    setLapSaid('');
     setFlash(message);
     setInAt(nowHHMM());
     riderRef.current?.focus();
@@ -201,6 +227,7 @@ export function ManualEntry({
     setDay(d);
     setLap(next);
     setText('');
+    setLapSaid('');
     setFlash('');
     setError(null);
     setTimeout(() => scoresRef.current?.focus(), 0);
@@ -398,7 +425,9 @@ export function ManualEntry({
                 />
               )}
               <NativeSelect
-                label={t('manual.lap')}
+                ref={lapRef}
+                label={t('manual.lapKey')}
+                aria-keyshortcuts="L"
                 size="md"
                 w={110}
                 value={String(lap)}
@@ -621,6 +650,7 @@ export function ManualEntry({
             <VisuallyHidden role="status">
               {rider && text.trim() ? t('manual.lapTotal', { total: typed.total }) : ''}
             </VisuallyHidden>
+            <VisuallyHidden role="status">{lapSaid}</VisuallyHidden>
           </Stack>
         </Paper>
       </Group>

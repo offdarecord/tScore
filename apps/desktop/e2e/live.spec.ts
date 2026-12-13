@@ -32,7 +32,7 @@ async function typeCard(number: number, lap: number, scores: string, day?: numbe
   await rider.fill(String(number));
   await rider.press('Enter');
   if (day) await window.getByLabel('Day', { exact: true }).selectOption(String(day));
-  await window.getByLabel('Lap', { exact: true }).selectOption(String(lap));
+  await window.getByLabel('Lap (L)').selectOption(String(lap));
   await window.getByLabel('Card in at').fill('00:10');
   const box = window.getByLabel('Scores, section 1 onwards');
   await box.fill(scores);

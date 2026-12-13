@@ -101,6 +101,8 @@ days sit side by side, from 4 laps each day has its own row. A three-day event t
   initial** is ticked, the same as on the saved results.
 - The class name has its line colour square and "Green line", as on the results PDF, unless
   line colours are turned off in Event setup.
+- The club and event logos sit above the event's name, and the sponsors' logos along the foot of
+  the rider's last page, with tScore's credit, as on the results PDF.
 
 > [!TIP]
 > Print sheets after you mark results final, or a rider's place may differ from the board.

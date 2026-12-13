@@ -1,4 +1,4 @@
-<!-- translated-from: 1441d8e5 -->
+<!-- translated-from: 3adee47d -->
 
 # Resultados <a id="results"></a>
 
@@ -120,6 +120,9 @@ cada día tiene su propia fila. Una prueba de tres días ocupa dos páginas.
 - El nombre de la clase lleva el cuadrado del color de su línea y, por ejemplo, «Línea verde»,
   como en el PDF de resultados, salvo que los colores de línea estén desactivados en la
   configuración.
+- Los logotipos del club y de la prueba van sobre el nombre de la prueba, y los de los
+  patrocinadores al pie de la última página del piloto, con el crédito de tScore, como en el PDF
+  de resultados.
 
 > [!TIP]
 > Imprime las hojas después de marcar los resultados como definitivos, o el puesto de un piloto

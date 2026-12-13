@@ -129,6 +129,10 @@ const TWO_DAYS: EventInput = {
   ),
 };
 
+/** A plain 80 × 40 blue picture, standing in for a club, event or sponsor logo. */
+const LOGO =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAoCAIAAADmAupWAAAARElEQVR42u3PQQ0AAAgEoEtiNaNazRZ+ZKMAqZ5XIiwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsfGsBZ1xu4lgbx6EAAAAASUVORK5CYII=';
+
 test("a rider's score sheet fits its page in every shipped language", async () => {
   run = await launchApp();
   const { window } = run;
@@ -158,7 +162,15 @@ test("a rider's score sheet fits its page in every shipped language", async () =
             })),
           },
         ],
-        { results, provisional: true, t, lang, dates: '6.2.2027 – 7.2.2027', footer: 'tScore' },
+        {
+          results,
+          provisional: true,
+          t,
+          lang,
+          dates: '6.2.2027 – 7.2.2027',
+          footer: 'tScore 0.9.8, 07.02.2027, 16:12',
+          logos: { club: LOGO, event: LOGO, sponsors: Array.from({ length: 6 }, () => LOGO) },
+        },
       ),
     );
     const fit = new FitReport(lang, window);

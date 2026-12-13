@@ -21,7 +21,7 @@ import log from 'electron-log/main';
 import type { CardPhotoView, RiderSheetsPlan, RiderSheetsRequest } from '../shared/ipc';
 import { t } from './i18n';
 import { photoViewFor } from './photo-view';
-import { eventDates, pdfOf, rememberExport, report } from './results';
+import { eventDates, logoUris, pdfOf, rememberExport, report } from './results';
 import { resultsWords } from './i18n';
 
 type Entry = ResultsTypes.Entry;
@@ -252,6 +252,7 @@ export async function saveRiderSheets(
       when: new Date().toLocaleString(words.locale, { dateStyle: 'medium', timeStyle: 'short' }),
     }),
     ...(cardSize && { cardSize }),
+    logos: logoUris(store),
     t: words.coreT,
     lang: words.lang,
   });

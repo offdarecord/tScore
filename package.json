@@ -1,6 +1,6 @@
 {
   "name": "tscore-monorepo",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "private": true,
   "description": "tScore: open-source scoring for motorcycle trials, with punched-card scanning.",
   "license": "Apache-2.0",

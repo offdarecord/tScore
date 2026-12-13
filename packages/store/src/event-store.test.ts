@@ -839,6 +839,8 @@ describe('results', () => {
           c.days.map((d) => [String(d.day), { sections: d.sections, laps: d.laps }]),
         ),
       })),
+      // Line colours come from setup, not the cards: left off so the two inputs compare exactly.
+      line_colours_on_results: false,
     };
     const store = track(EventStore.create(tempFolder(), setup, testContext()));
     for (const e of ev.entries) store.addEntry(e);

@@ -9,6 +9,7 @@ import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { textWidthMm } from '../labels/text.js';
 import type { ClassResults, Entry, EntryDay, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
+import { LINE_MARK_CSS, lineMarkHtml, lineWords } from './lines.js';
 import type { ResultsGap } from './compute.js';
 import { COUNT_BACK_MARK, countBackRiders, countBacks } from './countback.js';
 
@@ -697,7 +698,7 @@ function classHtml(
   );
   return `
 <section>
-  <h2>${esc(cls.name)}<span> · ${esc(classSummary(cls, t))} · ${esc(entries)}</span></h2>${classNoteHtml(cls)}
+  <h2>${lineMarkHtml(cls.line)}${esc(cls.name)}<span> · ${[...(cls.line ? [lineWords(cls.line, t)] : []), classSummary(cls, t), entries].map(esc).join(' · ')}</span></h2>${classNoteHtml(cls)}
   <table class="scores${w.size}">
     <colgroup>${col(w.place)}<col>${col(w.lap)}${Array.from({ length: n }, () => col(w.section)).join('')}${col(w.lapTotal)}${multiDay ? col(w.day) : ''}${col(w.pen)}${col(w.total)}${values.map(() => col(w.count)).join('')}</colgroup>
     <thead><tr>${head(t('core.headPlace', 'Place'))}${head(t('core.headRider', 'Rider'))}${head(t('core.headLap', 'Lap'))}${Array.from(
@@ -750,6 +751,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   section { margin-top: 12px; }
   h2 { font-size: 12pt; margin: 0 0 4px; break-after: avoid; }
   h2 span { font-size: 9pt; font-weight: 400; color: #444; }
+  ${LINE_MARK_CSS}
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th { text-align: left; font-size: 8.5pt; color: #333; border-bottom: 1.5px solid #333; padding: 3px 4px; }
   td { padding: 2px 4px; vertical-align: top; }

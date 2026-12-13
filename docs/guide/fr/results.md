@@ -1,4 +1,4 @@
-<!-- translated-from: 86278290 -->
+<!-- translated-from: ac77a988 -->
 
 # Résultats <a id="results"></a>
 
@@ -81,6 +81,12 @@ numérotée dans le fichier, pour qu'un site remplace la précédente.
 Cochez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour imprimer
 « Riley M. » pour les pilotes des catégories jeunes. Cela ne change que les fichiers
 enregistrés : sur cet ordinateur, les résultats montrent toujours les noms complets.
+
+L'en-tête de chaque catégorie commence par un petit carré de la couleur de sa ligne, et la
+nomme (« Trial 1 · Ligne verte · … »), pour que la couleur se lise aussi sur une imprimante noir
+et blanc. Changez la ligne d'une catégorie, ou retirez les couleurs, dans les réglages de
+l'épreuve (voir [Réglages de l'épreuve](before-the-event.md#event-setup)). Le grand écran
+montre le même carré.
 
 Le PDF se termine par un remerciement aux commissaires et officiels quand leurs noms sont saisis
 dans les Réglages de l'épreuve (voir

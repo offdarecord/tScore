@@ -165,3 +165,33 @@ describe('classes from the catalogue in Event setup (#380)', () => {
     expect(toSetup(draft, empty).classes.at(-1)?.scored).toBeUndefined();
   });
 });
+
+describe('class line colours in Event setup (0.9.8)', () => {
+  it('follow the class name until chosen, and keep the choice', () => {
+    const draft = toDraft(base);
+    expect(draft.lines).toBe(true);
+    expect(draft.classes.every((c) => c.line === undefined)).toBe(true);
+    const saved = toSetup(draft, base);
+    expect(saved).not.toHaveProperty('line_colours_on_results');
+    expect(saved.classes.some((c) => 'line' in c)).toBe(false);
+
+    const chosen = toSetup(
+      {
+        ...draft,
+        classes: draft.classes.map((c, i) => (i === 0 ? { ...c, line: 'none' as const } : c)),
+      },
+      base,
+    );
+    expect(chosen.classes[0]?.line).toBe('none');
+    expect(toDraft(chosen).classes[0]?.line).toBe('none');
+  });
+
+  it('can be turned off for the results', () => {
+    const off = toSetup({ ...toDraft(base), lines: false }, base);
+    expect(off.line_colours_on_results).toBe(false);
+    expect(toDraft(off).lines).toBe(false);
+    expect(toSetup({ ...toDraft(off), lines: true }, off)).not.toHaveProperty(
+      'line_colours_on_results',
+    );
+  });
+});

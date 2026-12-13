@@ -86,6 +86,9 @@ bestätigen. Nach einer Reihe bestätigter Karten, die keine Änderung brauchten
 an, ihm auf diesem Laptop zu vertrauen; bis Sie annehmen, fragt es weiter. Eine still
 gespeicherte falsche Wertung ist der teuerste Fehler, den der Scanner machen kann.
 
+[Sonderfälle bei Karten](card-exceptions.md) zeigt Fall für Fall, was tScore mit einer Korrektur,
+einer ausgelassenen Sektion, einem ausgerissenen Loch, einem unlesbaren Etikett und mehr macht.
+
 ## Einen Kartentyp aus einem Foto hinzufügen <a id="add-a-card-type-from-one-photo"></a>
 
 Ist die Karte Ihres Vereins nicht in tScore enthalten und hat Ihnen kein anderer Verein eine

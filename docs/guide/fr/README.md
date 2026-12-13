@@ -1,4 +1,4 @@
-<!-- translated-from: 779e2c8a -->
+<!-- translated-from: 4eda05ac -->
 
 # Guide d'utilisation de tScore <a id="tscore-user-guide"></a>
 
@@ -36,3 +36,5 @@ page de cet écran.
     et comment importer ou partager celui de votre club.
 13. [Caméras, tapis et lumière](cameras.md) : les caméras essayées avec tScore,
     le matériel conseillé, et quoi regarder à l'achat.
+14. [Cas particuliers des cartons](card-exceptions.md) : ce que fait tScore d'un carton qui
+    n'est pas simple : corrections, zones oubliées, trous déchirés, étiquettes illisibles.

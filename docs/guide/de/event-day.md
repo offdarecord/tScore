@@ -1,4 +1,4 @@
-<!-- translated-from: 5711fa40 -->
+<!-- translated-from: 6e93cc0f -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -292,7 +292,9 @@ verlassen. Prüfen Sie bei jeder das Foto (oder die Karte selbst), wählen Sie d
 aufgeführten Sektion und wählen Sie **Wertungen speichern**. Angeboten werden nur die Wertungen,
 die der Typ der Karte haben kann; bei einer Veranstaltung mit mehr als einem Kartentyp sagt jede
 Karte, als welcher Typ sie gelesen wurde. Die Ergebnisse bleiben vorläufig, bis die Liste leer
-ist. Das Foto zeigt die Karte selbst, gerade gerückt, mit den zu entscheidenden Sektionen gelb
+ist.
+[Sonderfälle bei Karten](card-exceptions.md) zeigt jede Art von Karte, die hier landet, und warum.
+Das Foto zeigt die Karte selbst, gerade gerückt, mit den zu entscheidenden Sektionen gelb
 umkreist und nummeriert. Klicken Sie darauf, um es groß zu sehen; **Ganzes Foto zeigen** zeigt
 dort das ganze Kamerabild. (Vor tScore 0.9.0 gescannte Karten zeigen das ganze Foto.) Eine Karte,
 die sich gar nicht lesen lässt, ist schneller eingetippt: **Zur Manuellen Eingabe** unten in der

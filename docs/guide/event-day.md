@@ -259,6 +259,7 @@ last message, so you can see them piling up without leaving the desk. For each,
 check the photo (or the card itself), pick the score for each section listed, and choose
 **Save scores**. Only the scores the card's type can hold are offered; at an event with more
 than one card type, each card says which type it was read as. Results stay provisional until the queue is empty.
+[Card exceptions](card-exceptions.md) lists each kind of card that comes here, and why.
 The photo shows the card itself, straightened, with the sections to decide ringed in amber
 and numbered. Click it to see it large; **Show the whole photo** there shows the camera's whole
 picture. (Cards scanned before tScore 0.9.0 show the whole photo.)

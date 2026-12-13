@@ -85,6 +85,9 @@ de una serie de tarjetas confirmadas que no necesitaron cambios, tScore **ofrece
 en este portátil; hasta que aceptes, sigue preguntando. Una puntuación errónea guardada sin avisar
 es el error más caro que puede cometer el escáner.
 
+[Excepciones de tarjeta](card-exceptions.md) explica, caso por caso, qué hace tScore con una
+corrección, una zona no hecha, una perforación rota, una etiqueta que no se lee y más.
+
 ## Añadir un tipo de tarjeta con una foto <a id="add-a-card-type-from-one-photo"></a>
 
 Si la tarjeta de tu club no viene incluida en tScore y ningún otro club te ha enviado un archivo

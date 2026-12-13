@@ -2039,13 +2039,16 @@ export function decideRow(
   if (decision.kind === 'flag') {
     const likely = probable();
     if (likely) return likely;
+    // "No mark" only when every cell looks blank: a faint or part-made mark, or a hole between
+    // two cells, is unclear (LOW_CONF), so the desk never offers to score it as missed.
+    const blank = darkness.every((d) => d <= threshold * PARTIAL);
     return {
       section,
       darkness,
       punched,
       value: null,
       inverse: false,
-      flag: decision.flag,
+      flag: decision.flag === 'NO_PUNCH' && !blank ? 'LOW_CONF' : decision.flag,
       margin,
       threshold: set,
     };

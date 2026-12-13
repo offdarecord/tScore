@@ -86,6 +86,9 @@ une série de cartons confirmés qui n'ont demandé aucun changement, tScore **p
 confiance sur cet ordinateur ; tant que vous n'acceptez pas, il continue à demander. Un score faux
 enregistré sans rien dire est l'erreur la plus coûteuse que le scanner puisse faire.
 
+[Cas particuliers des cartons](card-exceptions.md) explique, cas par cas, ce que fait tScore d'une
+correction, d'une zone oubliée, d'un trou déchiré, d'une étiquette illisible, et plus.
+
 ## Ajouter un type de carton à partir d'une photo <a id="add-a-card-type-from-one-photo"></a>
 
 Si le carton de votre club n'est pas intégré à tScore et qu'aucun autre club ne vous a envoyé de

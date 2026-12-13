@@ -1,4 +1,4 @@
-<!-- translated-from: f09dadd9 -->
+<!-- translated-from: 330f8acb -->
 
 # Cas particuliers des cartons <a id="card-exceptions"></a>
 
@@ -20,12 +20,12 @@ Un carton ne s'enregistre seul que si tout ceci est vrai :
 
 - le poste a activé l'[enregistrement automatique](event-day.md#automatic-saving) pour l'épreuve
   (il est désactivé pour chaque nouvelle épreuve) ;
-- le type du carton est de confiance : VIC 16 sections, TAS 15 sections, ou un type de carton
-  auquel vous [faites confiance sur cet ordinateur](card-types.md#trusting-a-card-type) ;
 - chaque zone que fait le pilote est lue nettement, sans rien de poinçonné après la dernière ;
+- le carton a autant de lignes que son type de carton ;
 - le pilote a été trouvé par le code QR de l'étiquette, ou saisi.
 
-Tout le reste attend une personne, quel que soit le réglage.
+C'est pareil pour tous les types de carton : intégrés, appris ou importés, poinçonnés ou marqués
+au stylo. Tout le reste attend une personne, quel que soit le réglage.
 
 ## Lire une ligne <a id="reading-a-row"></a>
 
@@ -54,7 +54,7 @@ tScore en tire :
 | H   | Un trou, et à côté une marque légère ou à moitié faite                                                               | **Pas net** : une personne décide. Une tache très légère est ignorée, car chaque case est comparée au carton vierge.                                                                                                                                                        |
 | I   | Une demi-lune poinçonnée au bord du carton (0 à gauche, 5 à droite), sans autre marque sur la ligne                  | **Probable** : une personne le confirme. Le poste dit aussi **Lu sur une demi-lune au bord du carton**.                                                                                                                                                                     |
 | J   | Le bord du carton déchiré, mâchonné ou plié à côté d'une ligne                                                       | **Bord du carton abîmé** : une personne décide. Un dommage n'est jamais lu comme un score.                                                                                                                                                                                  |
-| K   | Un carton marqué au stylo : de l'encre sur un score, un cercle autour, un trait en travers, ou un trou fait au stylo | Lu comme un carton poinçonné. Les types de carton marqués au stylo sont assistés tant qu'ils n'ont pas été testés sur de vrais cartons : chaque carton attend Entrée, même net. Un cercle pas net, ou qui entoure deux scores, va à une personne.                           |
+| K   | Un carton marqué au stylo : de l'encre sur un score, un cercle autour, un trait en travers, ou un trou fait au stylo | Lu comme un carton poinçonné. Un cercle pas net, ou qui entoure deux scores, va à une personne.                                                                                                                                                                             |
 
 La caméra prend plusieurs images de chaque carton pendant qu'il est immobile. Si elles ne
 s'accordent pas sur une zone (le carton a bougé, ou la lumière a vacillé), cette zone va à une

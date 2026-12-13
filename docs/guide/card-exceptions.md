@@ -17,11 +17,11 @@ A card saves itself only when all of these are true:
 
 - the desk has switched on [automatic saving](event-day.md#automatic-saving) for the event (it's
   off for every new event);
-- the card's type is trusted: VIC 16 sections, TAS 15 sections, or a card type you've
-  [trusted on this laptop](card-types.md#trusting-a-card-type);
 - every section the rider rides is read clearly, with nothing punched past the last one;
+- the card has as many rows as its card type;
 - the rider was found from the label's QR code, or typed in.
 
+This is the same for every card type: built in, taught or imported, punched or pen-marked.
 Anything else waits for a person, whatever the setting.
 
 ## Reading a row
@@ -49,7 +49,7 @@ Each row of the card is read on its own. The picture shows synthetic rows of a V
 | H   | A hole, and a faint or part-made mark beside it                                                        | **Not clear**: a person decides. A very light smudge is ignored, because each box is compared with how the card looks blank.                                                                                                                |
 | I   | A half-moon punched over the card's edge (0 on the left, 5 on the right), and no other mark in the row | **Probable**: a person confirms it. The desk also says **Read from a half-moon on the card's edge**.                                                                                                                                        |
 | J   | The card's edge torn, chewed or folded beside a row                                                    | **Card edge damaged**: a person decides. Damage is never read as a score.                                                                                                                                                                   |
-| K   | A pen-marked card: ink over a score, a ring round it, a stroke across it, or a pen poked through it    | Read the same way as a punched card. Card types marked with a pen are assisted until tested on real cards, so every card waits for Enter, even a clear one. A ring that isn't clear, or that runs round two scores, goes to a person.       |
+| K   | A pen-marked card: ink over a score, a ring round it, a stroke across it, or a pen poked through it    | Read the same way as a punched card. A ring that isn't clear, or that runs round two scores, goes to a person.                                                                                                                              |
 
 The camera takes several pictures of each card as it lies still. If they disagree about a
 section (the card moved, or the light flickered), that section goes to a person.

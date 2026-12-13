@@ -1,4 +1,4 @@
-<!-- translated-from: f09dadd9 -->
+<!-- translated-from: 330f8acb -->
 
 # Sonderfälle bei Karten <a id="card-exceptions"></a>
 
@@ -20,13 +20,13 @@ Eine Karte speichert sich nur selbst, wenn all das zutrifft:
 
 - der Scanplatz hat [automatisches Speichern](event-day.md#automatic-saving) für die
   Veranstaltung eingeschaltet (bei jeder neuen Veranstaltung ist es aus);
-- der Kartentyp ist vertrauenswürdig: VIC 16 sections, TAS 15 sections oder ein Kartentyp, dem
-  Sie [auf diesem Laptop vertrauen](card-types.md#trusting-a-card-type);
 - jede Sektion, die der Fahrer fährt, ist eindeutig gelesen, und nach der letzten ist nichts
   gelocht;
+- die Karte hat so viele Zeilen wie ihr Kartentyp;
 - der Fahrer kam aus dem QR-Code des Etiketts oder wurde eingetippt.
 
-Alles andere wartet auf einen Menschen, egal wie es eingestellt ist.
+Das gilt für jeden Kartentyp: enthalten, angelernt oder importiert, gelocht oder mit Stift
+markiert. Alles andere wartet auf einen Menschen, egal wie es eingestellt ist.
 
 ## Eine Zeile lesen <a id="reading-a-row"></a>
 
@@ -55,7 +55,7 @@ macht:
 | H   | Ein Loch und daneben eine schwache oder halbe Markierung                                                                               | **Unklar**: ein Mensch entscheidet. Ein ganz leichter Fleck wird übergangen, weil jedes Feld mit der leeren Karte verglichen wird.                                                                                                                                                                        |
 | I   | Ein Halbmond am Kartenrand gelocht (0 links, 5 rechts), sonst keine Markierung in der Zeile                                            | **Wahrscheinlich**: ein Mensch bestätigt sie. Der Scanplatz sagt außerdem **Aus einem Halbmond am Kartenrand gelesen**.                                                                                                                                                                                   |
 | J   | Der Kartenrand neben einer Zeile eingerissen, angekaut oder geknickt                                                                   | **Kartenrand beschädigt**: ein Mensch entscheidet. Ein Schaden wird nie als Wertung gelesen.                                                                                                                                                                                                              |
-| K   | Eine mit Stift markierte Karte: Tinte über einer Wertung, ein Kreis darum, ein Strich hindurch oder ein mit dem Stift gestochenes Loch | Wird wie eine gelochte Karte gelesen. Mit Stift markierte Kartentypen sind assistiert, bis sie an echten Karten getestet sind: jede Karte wartet auf Eingabe, auch eine eindeutige. Ein unklarer Kreis oder einer um zwei Wertungen geht an einen Menschen.                                               |
+| K   | Eine mit Stift markierte Karte: Tinte über einer Wertung, ein Kreis darum, ein Strich hindurch oder ein mit dem Stift gestochenes Loch | Wird wie eine gelochte Karte gelesen. Ein unklarer Kreis oder einer um zwei Wertungen geht an einen Menschen.                                                                                                                                                                                             |
 
 Die Kamera macht mehrere Bilder jeder Karte, während sie still liegt. Sind sie sich bei einer
 Sektion nicht einig (die Karte hat sich bewegt oder das Licht geflackert), geht diese Sektion an

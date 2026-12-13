@@ -4,8 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { launchApp, type Launched } from './app';
 
-// A card type from one photo of a blank card (#186), on the card tScore draws, and trusting it
-// after a run of confirmed cards at the scan desk. Invented riders only.
+// A card type from one photo of a blank card (#186), on the card tScore draws, read at the scan
+// desk like any card type. Invented riders only.
 
 let run: Launched;
 let window: Page;
@@ -126,7 +126,7 @@ test('Not quite opens Teach a card with what was found, and nothing is saved', a
   await window.getByRole('button', { name: 'Previous step', exact: true }).click();
   await expect(window.getByLabel('Card type name')).toHaveValue('Example club card');
   await expect(window.getByLabel('Section rows')).toHaveValue('16');
-  await expect(window.getByLabel('Height (mm)')).toHaveValue('145');
+  await expect(window.getByLabel('Height (mm)')).toHaveValue('147');
 
   // Nothing was saved.
   await window
@@ -171,8 +171,14 @@ async function eventWithPhotoCard() {
   await expect(window.getByText('11 riders imported.')).toBeVisible();
 }
 
-/** Read the next practice card at the scan desk and confirm it with Enter. */
-async function confirmNextCard() {
+test('a card type from a photo is confirmed with Enter, and saves by itself once the desk turns automatic saving on', async () => {
+  test.setTimeout(120_000);
+  await saveFromPhoto('Example photo card');
+  await eventWithPhotoCard();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await expect(window.getByRole('heading', { name: 'Scan desk', level: 2 })).toBeVisible();
+
+  // Off by default: a person confirms the card with Enter.
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   await expect(status()).toHaveText(
     'Check the reading against the card. Press Enter to save it, or Esc to read it again.',
@@ -182,40 +188,21 @@ async function confirmNextCard() {
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText('Last card saved:');
   await window.getByRole('button', { name: 'Lift the card off' }).click();
   await expect(status()).toHaveText('Place the next card on the mat.', { timeout: 5_000 });
-}
 
-test('after 20 cards confirmed with no change, the desk is offered to trust the card type', async () => {
-  test.setTimeout(240_000);
-  await saveFromPhoto('Example photo card');
-  await eventWithPhotoCard();
-  await nav().getByRole('button', { name: 'Scan desk' }).click();
-  await expect(window.getByRole('heading', { name: 'Scan desk', level: 2 })).toBeVisible();
-
-  const offer = window.getByRole('alert', { name: 'Trust Example photo card?' });
-  for (let n = 1; n < 20; n++) await confirmNextCard();
-  // Never before the run is complete.
-  await expect(offer).toHaveCount(0);
-  await confirmNextCard();
-  await expect(offer).toBeVisible();
-  await expect(offer).toContainText('The last 20 cards of this type');
-  await accessible('Offer to trust a card type');
-  await offer.getByRole('button', { name: 'Trust it' }).click();
-  await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
-    'Example photo card is now trusted on this laptop',
-  );
-
-  // Now it may save by itself: with automatic saving switched on at the desk (#314), no delay.
+  // The desk decides, not the card type: a card type added on this laptop saves by itself too.
   const autoSave = window.getByRole('switch', { name: 'Save clear cards automatically' });
   await expect(autoSave).toBeEnabled();
   await autoSave.click({ force: true });
   await expect(autoSave).toBeChecked();
+  await accessible('Automatic saving on for a card type added on this laptop');
   const delay = window.getByLabel('After a delay of (seconds)');
   await delay.fill('0');
   await delay.blur();
   await expect(delay).toHaveValue('0');
+  const lastCard = window.getByRole('log', { name: 'Last card' });
+  const before = await lastCard.innerText();
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
-  await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
-    /Last card saved: 11 · .+ · Lap 1/,
-    { timeout: 10_000 },
-  );
+  // Saved with no Enter: the last card changes to the new one.
+  await expect(lastCard).not.toHaveText(before, { timeout: 10_000 });
+  await expect(lastCard).toContainText(/Last card saved: \d+ · .+ · Lap \d+/);
 });

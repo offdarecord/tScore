@@ -1,4 +1,4 @@
-<!-- translated-from: 5711fa40 -->
+<!-- translated-from: 2fae0d04 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -180,21 +180,14 @@ de escaneo, cambia eso para esta prueba:
 El ajuste se guarda con la prueba, y cada cambio queda en su registro de auditoría. Una tarjeta
 con una zona dudosa siempre va a la Cola de revisión, sea cual sea el ajuste.
 
-Solo un tipo de tarjeta de confianza puede guardarse solo: VIC 16 sections, TAS 15 sections
-(probado con 123 tarjetas reales sin ninguna puntuación errónea), o un tipo de tarjeta en el que
-hayas [confiado en este portátil](card-types.md#trusting-a-card-type). Para cualquier otro, la
-mesa dice el motivo bajo el interruptor: por ejemplo, que se añadió en este portátil y que tScore
-ofrece confiar en él tras 20 tarjetas seguidas confirmadas sin cambios. Sus tarjetas siempre
-esperan a Intro. Si en la prueba solo hay tipos así, el interruptor está desactivado y no se puede
-activar. [Qué pasa cuando se lee una tarjeta](card-types.md#what-happens-when-a-card-is-read) lo
+Con el interruptor activado, todos los tipos de tarjeta pueden guardarse solos: lo decide la mesa, no el tipo de tarjeta. Aun así, una tarjeta leída con un número de filas distinto del de su tipo y un piloto sugerido a partir del número impreso en la etiqueta siempre esperan a Intro. [Qué pasa cuando se lee una tarjeta](card-types.md#what-happens-when-a-card-is-read) lo
 resume en una tabla.
 
 tScore compara cada casilla con cómo se ve la tarjeta en blanco, así que el número impreso nunca
 se toma por una marca. Eso le permite leer tarjetas marcadas con un bolígrafo clavado a través
 del número, o con tinta encima, además de las perforadas. En un tipo de tarjeta marcada con
 tinta, tScore también lee un círculo dibujado alrededor de un número y un trazo fino que lo
-cruza. Un círculo que no está claro, o que rodea dos números, pasa a una persona. Las tarjetas
-marcadas con bolígrafo o tinta siguen con ayuda hasta que se hayan probado con tarjetas reales.
+cruza. Un círculo que no está claro, o que rodea dos números, pasa a una persona.
 
 ### Pruebas con más de un tipo de tarjeta <a id="events-with-more-than-one-card-type"></a>
 
@@ -207,9 +200,7 @@ y en **Última tarjeta**. Si una tarjeta corresponde por igual a dos tipos, se u
 tarjeta por defecto de la prueba. Si no corresponde a ninguno, no se lee: escríbela en **Entrada
 manual**.
 
-Cada tarjeta se sigue guardando sola solo si su propio tipo es de confianza. Una tarjeta de un
-tipo enseñado o importado siempre la confirma una persona, incluso en una prueba que también
-acepta la tarjeta regional.
+Cada tarjeta se guarda sola o espera a Intro según el ajuste de guardado automático de la mesa, sea cual sea el tipo como el que se leyó.
 
 Un tipo de tarjeta que enseñaste o importaste se lee frente a la tarjeta en blanco guardada con
 él, igual que en el asistente Enseñar una tarjeta.
@@ -281,7 +272,9 @@ menú lateral y junto al último mensaje de la mesa de escaneo, para que veas c�
 salir de la mesa. Para cada una, mira la foto (o la propia tarjeta), elige la puntuación de cada
 zona indicada y elige **Guardar puntuaciones**. Solo se ofrecen las puntuaciones que admite el
 tipo de la tarjeta; en una prueba con más de un tipo de tarjeta, cada tarjeta dice como qué tipo
-se leyó. Los resultados siguen siendo provisionales hasta que la cola esté vacía. La foto muestra
+se leyó. Los resultados siguen siendo provisionales hasta que la cola esté vacía.
+[Excepciones de tarjeta](card-exceptions.md) recoge cada tipo de tarjeta que llega aquí, y por qué.
+La foto muestra
 la propia tarjeta, enderezada, con las zonas por decidir rodeadas en ámbar y numeradas. Haz clic
 en ella para verla en grande; **Mostrar la foto entera** muestra allí la imagen completa de la
 cámara. (Las tarjetas escaneadas antes de tScore 0.9.0 muestran la foto entera.) Una tarjeta que

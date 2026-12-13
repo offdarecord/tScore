@@ -407,6 +407,117 @@ interface Axis {
   readonly width: number;
 }
 
+/** A run across a shape at one place along it: where it starts and ends across. */
+interface Run {
+  readonly along: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/** The middle value of some numbers (the upper middle of an even count). */
+function middleOf(xs: readonly number[]): number {
+  return [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
+}
+
+/**
+ * Pixels this far apart across a shape still belong to one run: a pixel apart along a slanted
+ * line can be up to √2 apart across it.
+ */
+const RUN_GAP = 2;
+
+/** A run wider than this share of the column's own width has a hole against it. */
+const HOLED_RUN = 1.25;
+
+/**
+ * The column alone in a shape that may have holes joined to its sides (the VIC card's 1 and 2
+ * cells sit half a column from its edges, and a hole punched a little off its cell touches it).
+ * Across the shape at each place along it, the run through its middle; the column is as wide as
+ * most runs, and its centre line is the straight line through the middles of the runs no hole
+ * has widened. Null when too few runs are found to tell.
+ *
+ * A shape's main axis alone (`axisOf`) is pulled by such holes: widened to twice the column's
+ * width it isn't long and thin enough to be the column, and tilted by holes towards one end on
+ * one side and the other end on the other, its row lines are looked for inside the column.
+ */
+function columnCore(blob: Blob, w: number, axis: Axis): { axis: Axis; area: number } | null {
+  const { up } = axis;
+  const right = { x: -up.y, y: up.x };
+  const places = new Map<number, number[]>();
+  const all: number[] = [];
+  for (const p of blob.pixels) {
+    const dx = (p % w) - axis.cx;
+    const dy = Math.floor(p / w) - axis.cy;
+    const along = Math.round(dx * up.x + dy * up.y);
+    const across = dx * right.x + dy * right.y;
+    all.push(across);
+    let at = places.get(along);
+    if (!at) places.set(along, (at = []));
+    at.push(across);
+  }
+  // Most of the shape is the column: its middle across is inside the column.
+  const middle = middleOf(all);
+  const runs: Run[] = [];
+  for (const [along, xs] of places) {
+    xs.sort((a, b) => a - b);
+    let k = 0;
+    for (let i = 1; i < xs.length; i++) {
+      if (Math.abs((xs[i] ?? 0) - middle) < Math.abs((xs[k] ?? 0) - middle)) k = i;
+    }
+    if (Math.abs((xs[k] ?? 0) - middle) > RUN_GAP) continue;
+    let lo = k;
+    let hi = k;
+    while (lo > 0 && (xs[lo] ?? 0) - (xs[lo - 1] ?? 0) <= RUN_GAP) lo--;
+    while (hi < xs.length - 1 && (xs[hi + 1] ?? 0) - (xs[hi] ?? 0) <= RUN_GAP) hi++;
+    runs.push({ along, from: xs[lo] ?? 0, to: xs[hi] ?? 0 });
+  }
+  const MIN_RUNS = 10;
+  if (runs.length < MIN_RUNS) return null;
+  const runWidth = (r: Run) => r.to - r.from + 1;
+  const width = middleOf(runs.map(runWidth));
+  // Its length: where the runs are at least half the column's width, less the odd stray one.
+  const kept = runs
+    .filter((r) => runWidth(r) >= width / 2)
+    .map((r) => r.along)
+    .sort((a, b) => a - b);
+  if (kept.length < MIN_RUNS) return null;
+  const first = kept[Math.floor(kept.length * 0.005)] ?? 0;
+  const last = kept[Math.min(kept.length - 1, Math.floor(kept.length * 0.995))] ?? 0;
+  const inside = runs.filter((r) => r.along >= first && r.along <= last);
+  // The centre line: least squares through the middles of the runs no hole has widened.
+  const clean = inside.filter((r) => runWidth(r) <= width * HOLED_RUN);
+  if (clean.length < MIN_RUNS) return null;
+  let sa = 0;
+  let sc = 0;
+  let saa = 0;
+  let sac = 0;
+  for (const r of clean) {
+    const c = (r.from + r.to) / 2;
+    sa += r.along;
+    sc += c;
+    saa += r.along * r.along;
+    sac += r.along * c;
+  }
+  const n = clean.length;
+  const slope = (n * sac - sa * sc) / Math.max(1e-9, n * saa - sa * sa);
+  const offset = (sc - slope * sa) / n;
+  const mid = (first + last) / 2;
+  const across = offset + slope * mid;
+  const tilted = { x: up.x + slope * right.x, y: up.y + slope * right.y };
+  const norm = Math.hypot(tilted.x, tilted.y);
+  // Its area for the fill check: each run counted no wider than a hole could leave it.
+  const area = inside.reduce((sum, r) => sum + Math.min(runWidth(r), width * 1.5), 0);
+  return {
+    axis: {
+      cx: axis.cx + up.x * mid + right.x * across,
+      cy: axis.cy + up.y * mid + right.y * across,
+      up: { x: tilted.x / norm, y: tilted.y / norm },
+      length: last - first + 1,
+      width,
+    },
+    area,
+  };
+}
+
 /** A blob's main axis (PCA), with its length and width along and across it. */
 function axisOf(blob: Blob, w: number): Axis {
   let sx = 0;
@@ -460,7 +571,11 @@ function axisOf(blob: Blob, w: number): Axis {
  */
 interface Look {
   /** `relative`: the picture relative to its paper, dark where a patch is wholly grey. */
-  readonly shrink: 'mean' | 'dark' | 'relative';
+  /**
+   * `shaded`: the picture relative to its paper, dark where a patch is wholly darker than
+   * {@link SHADED_BAND}'s top: a column black in parts and lifted to grey by glare in others.
+   */
+  readonly shrink: 'mean' | 'dark' | 'relative' | 'shaded';
   readonly share: number;
 }
 
@@ -481,6 +596,10 @@ const LOOKS: readonly Look[] = [
   { shrink: 'dark', share: 0.8 },
   { shrink: 'mean', share: 0.8 },
   { shrink: 'mean', share: 0.95 },
+  // Last, so every card that read before reads exactly as it did: a glossy column with a band
+  // of glare across part of it (the VIC card under the document camera's light), black at its
+  // ends and grey in the band, which no single cut-off takes in whole.
+  { shrink: 'shaded', share: 0.5 },
 ];
 
 /**
@@ -491,17 +610,33 @@ const LOOKS: readonly Look[] = [
 const LIFTED_BAND = [0.33, 0.9] as const;
 
 /**
+ * A column part black and part lifted by glare lets through up to this share of the paper's
+ * light: the VIC card's glare band reaches about 0.4 of it. Printed digits and row lines leave a
+ * lighter point in every patch they cross, so they aren't taken in.
+ */
+const SHADED_BAND = [0, 0.6] as const;
+
+/** Whether a look is made relative to the card's paper: the lifted and the shaded looks. */
+function relativeLook(look: Look): boolean {
+  return look.shrink === 'relative' || look.shrink === 'shaded';
+}
+
+/**
  * A smaller copy of a picture relative to its paper: dark (0) where a patch is wholly as grey as
  * a lifted column, light (255) elsewhere. The column then stands out whole, while the printing,
  * the holes and their edges, each with a darker or a paper-white point in every patch, are left
  * out.
  */
-function lifted(relative: GreyImage, factor: number): GreyImage {
+function lifted(
+  relative: GreyImage,
+  factor: number,
+  band: readonly [number, number] = LIFTED_BAND,
+): GreyImage {
   const f = Math.max(1, Math.floor(factor));
   const w = Math.floor(relative.width / f);
   const h = Math.floor(relative.height / f);
-  const lo = 255 * LIFTED_BAND[0];
-  const hi = 255 * LIFTED_BAND[1];
+  const lo = 255 * band[0];
+  const hi = 255 * band[1];
   const d = relative.data;
   const out = new Uint8Array(w * h).fill(255);
   for (let y = 0; y < h; y++) {
@@ -565,7 +700,7 @@ function columnFinder(
     { small: GreyImage; black: number; light: number; bright: number }
   >();
   const found = new Map<string, FoundColumn>();
-  let despeckledSmall: GreyImage | undefined;
+  const despeckledSmalls = new Map<Look['shrink'], GreyImage>();
   return (radius, look) => {
     const key = `${radius} ${look.shrink} ${look.share}`;
     const known = found.get(key);
@@ -575,9 +710,11 @@ function columnFinder(
       const small =
         look.shrink === 'relative'
           ? lifted(relative?.() ?? grey, scale)
-          : look.shrink === 'mean'
-            ? shrink(grey, scale)
-            : shrinkDark(grey, scale);
+          : look.shrink === 'shaded'
+            ? lifted(relative?.() ?? grey, scale, SHADED_BAND)
+            : look.shrink === 'mean'
+              ? shrink(grey, scale)
+              : shrinkDark(grey, scale);
       // Near-black only: the column and the mat are black, printed rings and lines mid-grey.
       const sorted = Uint8Array.from(small.data).sort();
       shrunk = {
@@ -591,20 +728,23 @@ function columnFinder(
     const { black, light, bright } = shrunk;
     // The widest closing of a lifted column, without the lone grey patches it would take in.
     let small = shrunk.small;
-    if (look.shrink === 'relative' && radius >= 3) {
-      despeckledSmall ??= despeckled(small);
-      small = despeckledSmall;
+    if (relativeLook(look) && radius >= 3) {
+      let clean = despeckledSmalls.get(look.shrink);
+      if (!clean) despeckledSmalls.set(look.shrink, (clean = despeckled(small)));
+      small = clean;
     }
     // Looking again is only worth it when there is paper in the picture: not on the bare mat.
     // Relative to the card's own paper (#275): the paper reads 255, the mat round it too, so the
     // column is the darkest long stripe in it, however light the camera shows it.
-    if (look.shrink === 'relative') {
+    if (relativeLook(look)) {
       if (!relative) return { reason: 'NO_CARD' };
     } else if (look !== LOOKS[0] && bright - black < 40) return { reason: 'NO_CARD' };
-    const threshold =
-      look.shrink === 'relative' ? 255 * look.share : black + (light - black) * look.share;
+    const threshold = relativeLook(look) ? 255 * look.share : black + (light - black) * look.share;
     const minArea = (small.width * small.height) / 2000;
-    const at = columnAt(small, threshold, radius, minArea, look.shrink !== 'relative');
+    const at = columnAt(small, threshold, radius, minArea, {
+      paperCheck: !relativeLook(look),
+      core: look.shrink === 'shaded',
+    });
     const result: FoundColumn =
       'axis' in at
         ? {
@@ -616,7 +756,7 @@ function columnFinder(
               width: at.axis.width * scale,
             },
             scale,
-            lifted: look.shrink === 'relative',
+            lifted: relativeLook(look),
           }
         : { reason: at.cutOff ? 'CARD_CUT_OFF' : 'NO_CARD' };
     found.set(key, result);
@@ -679,12 +819,23 @@ function paperBeside(small: GreyImage, axis: Axis): boolean {
   return middle(beside) - mat >= PAPER_OVER_MAT;
 }
 
+/**
+ * How {@link columnAt} looks. `paperCheck`: a stripe at the view's edge is a card cut off only
+ * with paper beside it (#328). `core`: each shape is measured by its column alone, without the
+ * holes punched against its sides ({@link columnCore}); shapes at the view's edge are passed
+ * over, never reported as a card cut off.
+ */
+interface ColumnSearch {
+  readonly paperCheck: boolean;
+  readonly core: boolean;
+}
+
 function columnAt(
   small: GreyImage,
   threshold: number,
   radius: number,
   minArea: number,
-  paperCheck = true,
+  { paperCheck, core }: ColumnSearch = { paperCheck: true, core: false },
 ): { axis: Axis } | { cutOff: boolean } {
   // Opening (erode then dilate the dark areas) removes thin printed lines, which would
   // otherwise join the column to the card's edge and the mat.
@@ -698,14 +849,18 @@ function columnAt(
     // Nor is it shorter than 6 times its least width of 3 (holes, digits, lines): the box it
     // fits in is then at least 18 / √2 pixels on its longer side.
     if (blob.pixels.length > maxArea || blob.extent < 12) continue;
-    const axis = axisOf(blob, small.width);
+    const whole = axisOf(blob, small.width);
+    const cored = core ? columnCore(blob, small.width, whole) : null;
+    if (core && !cored) continue;
+    const axis = cored?.axis ?? whole;
     const aspect = axis.length / Math.max(1, axis.width);
     // The column is about 11 times as long as it is wide; holes, digits and lines are not.
     if (aspect < 6 || aspect > 25 || axis.width < 3) continue;
     // Solid: most of the box it spans is dark (white section numbers take some out).
-    const fill = blob.pixels.length / (axis.length * axis.width);
+    const fill = (cored?.area ?? blob.pixels.length) / (axis.length * axis.width);
     if (fill < 0.55) continue;
     if (blob.touchesEdge) {
+      if (core) continue;
       // A card cut off at the view's edge only when there's paper beside the stripe: a dark
       // strip at the edge of a light mat isn't one (#328).
       if (!paperCheck || paperBeside(small, axis)) cutOff = true;
@@ -732,14 +887,15 @@ function refine(
   axis: Axis,
   measure: Measure,
   lifted = false,
-): { centre: Point; width: number; top: number; bottom: number } {
-  const { up } = axis;
-  const right = { x: -up.y, y: up.x };
+): { centre: Point; up: Point; width: number; top: number; bottom: number } {
+  const found = axis.up;
+  const across = { x: -found.y, y: found.x };
   const at = (u: number, v: number) =>
-    sample(grey, axis.cx + up.x * u + right.x * v, axis.cy + up.y * u + right.y * v);
+    sample(grey, axis.cx + found.x * u + across.x * v, axis.cy + found.y * u + across.y * v);
   // Edges: across the column at points along it.
   const lefts: number[] = [];
   const rights: number[] = [];
+  const alongs: number[] = [];
   const reach = axis.width * 1.2;
   for (let k = 1; k < 20; k++) {
     const u = (k / 20 - 0.5) * axis.length * 0.9;
@@ -782,14 +938,17 @@ function refine(
     if (l > 0 && r > 0 && r < profile.length - 1) {
       lefts.push(-reach + l * step);
       rights.push(-reach + r * step);
+      alongs.push(u);
     }
   }
+  const up = trueUp(found, alongs, lefts, rights, axis.width, axis.length);
+  const right = { x: -up.y, y: up.x };
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
   const left = lefts.length ? median(lefts) : -axis.width / 2;
   const rightEdge = rights.length ? median(rights) : axis.width / 2;
   const width = rightEdge - left;
   const offset = (left + rightEdge) / 2;
-  const centre = { x: axis.cx + right.x * offset, y: axis.cy + right.y * offset };
+  const centre = { x: axis.cx + across.x * offset, y: axis.cy + across.y * offset };
   // Ends: along the column near its edges (clear of the section numbers), where it turns light.
   // Large numbers can reach the edges, so then the column goes on while any point across it is
   // dark: no section number fills the whole width at once (#194).
@@ -839,7 +998,64 @@ function refine(
   };
   const top = end(1);
   const bottom = end(-1);
-  return { centre, width, top, bottom };
+  return { centre, up, width, top, bottom };
+}
+
+/**
+ * A found column turned by more than this share of its width from end to end is turned back to
+ * its own edges (see {@link trueUp}).
+ */
+const TURNED_BY = 0.1;
+
+/**
+ * The column's direction from its own edges, measured across it at points along it. On the
+ * shrunk picture a hole punched just beside the column can join it, and holes joined near one
+ * end on one side and near the other end on the other side turn the found shape a degree or
+ * two; at full size the paper between shows, and the edges' middles lie along the column.
+ * Straight through them (least squares, the one point furthest off left out), and kept only
+ * when it turns the column by more than {@link TURNED_BY} of its width over its length: a
+ * column found square stays exactly as found.
+ */
+function trueUp(
+  up: Point,
+  alongs: readonly number[],
+  lefts: readonly number[],
+  rights: readonly number[],
+  width: number,
+  length: number,
+): Point {
+  if (alongs.length < 8) return up;
+  const fit = (keep: (i: number) => boolean) => {
+    let n = 0;
+    let sa = 0;
+    let sc = 0;
+    let saa = 0;
+    let sac = 0;
+    alongs.forEach((a, i) => {
+      if (!keep(i)) return;
+      const c = ((lefts[i] ?? 0) + (rights[i] ?? 0)) / 2;
+      n++;
+      sa += a;
+      sc += c;
+      saa += a * a;
+      sac += a * c;
+    });
+    const slope = (n * sac - sa * sc) / Math.max(1e-9, n * saa - sa * sa);
+    return { slope, offset: (sc - slope * sa) / n };
+  };
+  const first = fit(() => true);
+  let worst = 0;
+  alongs.forEach((a, i) => {
+    const off = (c: number) => Math.abs(c - first.offset - first.slope * a);
+    const mid = ((lefts[i] ?? 0) + (rights[i] ?? 0)) / 2;
+    if (off(mid) > off(((lefts[worst] ?? 0) + (rights[worst] ?? 0)) / 2)) worst = i;
+  });
+  const { slope } = fit((i) => i !== worst);
+  if (Math.abs(slope) * length <= TURNED_BY * width) return up;
+  const right = { x: -up.y, y: up.x };
+  const turned = { x: up.x + slope * right.x, y: up.y + slope * right.y };
+  const norm = Math.hypot(turned.x, turned.y);
+  return { x: turned.x / norm, y: turned.y / norm };
 }
 
 /** Row height from the printed row lines in the gaps beside the column. */
@@ -1330,7 +1546,7 @@ function rowsWith(grey: GreyImage, found: FoundColumn, measure: Measure): FoundR
   if (Math.abs(axis.up.x) > Math.SQRT1_2) return { ok: false, reason: 'TILTED' };
   if (axis.width < 12) return { ok: false, reason: 'TOO_SMALL' };
   const r = refine(grey, axis, measure, found.lifted);
-  const up = axis.up;
+  const up = r.up;
   const right = { x: -up.y, y: up.x };
   const bottom = { x: r.centre.x + up.x * r.bottom, y: r.centre.y + up.y * r.bottom };
   const width = r.width;
@@ -1604,7 +1820,7 @@ function readWith(
   if (axis.width < 12) return { ok: false, reason: 'TOO_SMALL' };
 
   const r = refine(grey, axis, measure, found.lifted);
-  const up = axis.up;
+  const up = r.up;
   const right = { x: -up.y, y: up.x };
   const bottom = { x: r.centre.x + up.x * r.bottom, y: r.centre.y + up.y * r.bottom };
   return readPosed(
@@ -2039,13 +2255,16 @@ export function decideRow(
   if (decision.kind === 'flag') {
     const likely = probable();
     if (likely) return likely;
+    // "No mark" only when every cell looks blank: a faint or part-made mark, or a hole between
+    // two cells, is unclear (LOW_CONF), so the desk never offers to score it as missed.
+    const blank = darkness.every((d) => d <= threshold * PARTIAL);
     return {
       section,
       darkness,
       punched,
       value: null,
       inverse: false,
-      flag: decision.flag,
+      flag: decision.flag === 'NO_PUNCH' && !blank ? 'LOW_CONF' : decision.flag,
       margin,
       threshold: set,
     };

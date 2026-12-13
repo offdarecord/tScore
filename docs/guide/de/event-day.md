@@ -1,4 +1,4 @@
-<!-- translated-from: 5711fa40 -->
+<!-- translated-from: 2fae0d04 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -189,13 +189,7 @@ Die Einstellung wird mit der Veranstaltung gespeichert, und jede Änderung steht
 Prüfprotokoll. Eine Karte mit einer unsicheren Sektion geht immer nach Zu prüfen, egal wie die
 Einstellung ist.
 
-Nur ein vertrauenswürdiger Kartentyp kann sich selbst speichern: VIC 16 sections, TAS 15 sections
-(an 123 echten Karten ohne falsche Wertung getestet) oder ein Kartentyp, dem Sie
-[auf diesem Laptop vertraut haben](card-types.md#trusting-a-card-type). Bei jedem anderen sagt der
-Scanplatz unter dem Schalter, warum: zum Beispiel, dass er auf diesem Laptop hinzugefügt wurde und
-tScore anbietet, ihm nach 20 hintereinander ohne Änderung bestätigten Karten zu vertrauen. Seine
-Karten warten immer auf Eingabe. Gibt es in der Veranstaltung nur solche Typen, ist der Schalter
-aus und lässt sich nicht einschalten.
+Ist der Schalter an, kann sich jeder Kartentyp selbst speichern: Das entscheidet der Scanplatz, nicht der Kartentyp. Auch dann warten eine Karte, die mit einer anderen Zeilenzahl gelesen wurde, als ihr Kartentyp hat, und ein aus der gedruckten Nummer des Etiketts vorgeschlagener Fahrer immer auf Eingabe.
 [Was passiert, wenn eine Karte gelesen wird](card-types.md#what-happens-when-a-card-is-read) zeigt
 das in einer Tabelle.
 
@@ -203,8 +197,7 @@ tScore vergleicht jedes Feld damit, wie die Karte leer aussieht; die gedruckte Z
 für eine Markierung gehalten. So kann es Karten lesen, die mit einem durch die Zahl gestochenen
 Stift oder mit Tinte darüber markiert sind, ebenso wie gelochte. Bei einem mit Tinte markierten
 Kartentyp liest tScore auch einen um eine Zahl gezogenen Kreis und einen dünnen Strich quer
-darüber. Ein unklarer Kreis, oder einer um zwei Zahlen, geht an eine Person. Mit Stift oder Tinte markierte
-Karten bleiben unterstützt gelesen, bis sie an echten Karten getestet sind.
+darüber. Ein unklarer Kreis, oder einer um zwei Zahlen, geht an eine Person.
 
 ### Veranstaltungen mit mehr als einem Kartentyp <a id="events-with-more-than-one-card-type"></a>
 
@@ -217,9 +210,7 @@ und ihre Größe), und zeigt **Gelesen als** mit dem Namen des Kartentyps, auf d
 Standard-Kartentyp der Veranstaltung genommen. Passt sie zu keinem, wird sie nicht gelesen: Tippen
 Sie sie unter **Manuelle Eingabe** ein.
 
-Jede Karte speichert sich weiterhin nur dann selbst, wenn ihrem eigenen Typ vertraut wird. Eine
-Karte eines angelernten oder importierten Typs wird immer von einer Person bestätigt, auch bei
-einer Veranstaltung, die auch die regionale Karte annimmt.
+Jede Karte speichert sich selbst oder wartet auf Eingabe, je nach der Einstellung für automatisches Speichern am Scanplatz, egal als welcher Typ sie gelesen wurde.
 
 Ein Kartentyp, den Sie angelernt oder importiert haben, wird gegen die mit ihm aufbewahrte leere
 Karte gelesen, genauso wie im Assistenten Karte anlernen.
@@ -292,7 +283,9 @@ verlassen. Prüfen Sie bei jeder das Foto (oder die Karte selbst), wählen Sie d
 aufgeführten Sektion und wählen Sie **Wertungen speichern**. Angeboten werden nur die Wertungen,
 die der Typ der Karte haben kann; bei einer Veranstaltung mit mehr als einem Kartentyp sagt jede
 Karte, als welcher Typ sie gelesen wurde. Die Ergebnisse bleiben vorläufig, bis die Liste leer
-ist. Das Foto zeigt die Karte selbst, gerade gerückt, mit den zu entscheidenden Sektionen gelb
+ist.
+[Sonderfälle bei Karten](card-exceptions.md) zeigt jede Art von Karte, die hier landet, und warum.
+Das Foto zeigt die Karte selbst, gerade gerückt, mit den zu entscheidenden Sektionen gelb
 umkreist und nummeriert. Klicken Sie darauf, um es groß zu sehen; **Ganzes Foto zeigen** zeigt
 dort das ganze Kamerabild. (Vor tScore 0.9.0 gescannte Karten zeigen das ganze Foto.) Eine Karte,
 die sich gar nicht lesen lässt, ist schneller eingetippt: **Zur Manuellen Eingabe** unten in der

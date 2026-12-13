@@ -10,13 +10,14 @@ import { syntheticCard } from './synthetic.js';
 const regional = cardProfile('regional-16') as CardProfile;
 
 describe('reading from a card profile', () => {
-  it('reads the regional card with the geometry and thresholds it always used', () => {
+  it('reads the regional card with its measured geometry and the thresholds it always used', () => {
     expect(REGIONAL_16).toEqual({
       id: 'regional-16',
       rows: 16,
       values: [0, 1, 2, 3, 5],
       cellOffsets: [-1.53, -1.01, 0.99, 1.52, 2.02],
-      pitch: 0.675,
+      // Measured on a real blank VIC card.
+      pitch: 0.694,
       cellRadius: 0.15,
       markThreshold: 0.55,
       minMargin: 0.2,
@@ -25,7 +26,7 @@ describe('reading from a card profile', () => {
       channel: 'luma',
       inverseCorrections: true,
       // The card's edges, from its grid on the card (#317).
-      sides: { left: expect.closeTo(2.1, 2), right: expect.closeTo(2.52, 2) },
+      sides: { left: expect.closeTo(2.12, 2), right: expect.closeTo(2.55, 2) },
       // Punched: rings and strokes aren't looked for (#398).
       penMarks: false,
       // A header cell above the rows (#398).

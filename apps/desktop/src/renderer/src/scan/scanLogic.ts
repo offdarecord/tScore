@@ -5,7 +5,7 @@
  */
 import i18next from '../i18n';
 import type { ParseKeys } from 'i18next';
-import { canAutoAccept, type CardProfile } from '@tscore/core';
+import type { CardProfile } from '@tscore/core';
 import type {
   CardReading,
   CardShape,
@@ -431,7 +431,7 @@ export function riderFound(id: Identity): ScanRider {
 
 /**
  * A reading for a rider suggested from the printed number (#299) is never saved by itself: one
- * the desk would have saved waits for Enter, as an assisted card type's readings do.
+ * the desk would have saved waits for Enter.
  */
 export function confirmed(v: Verdict): Verdict {
   if (v.kind !== 'save') return v;
@@ -551,16 +551,16 @@ export const NO_ROW = 'NO_ROW';
  * What to do with a steady reading for a rider. By default a person confirms every card (#314):
  * a clear one waits for Enter. It is saved by itself ('save', after the desk's delay) only when
  * the desk has switched automatic saving on, every section the class rides is read clearly,
- * nothing is punched past them (architecture §5.4), and the card's profile is trusted (#105): an
- * assisted profile's cards are always confirmed by a person, and so is a card read with another
- * number of rows than its profile has (#186).
+ * nothing is punched past them (architecture §5.4). Automatic saving is the desk's choice, the
+ * same for every card type: a card type never saves by itself, or stops one saving. A card read
+ * with another number of rows than its profile has is always confirmed by a person (#186).
  */
 export function verdict(
   card: CardReading,
   id: Identity,
   riders: readonly DeskRider[],
   cards: readonly CardRow[],
-  profile: Pick<CardProfile, 'trust'> & Partial<Pick<CardProfile, 'rows'>>,
+  profile: Partial<Pick<CardProfile, 'rows'>>,
   autoSaving = false,
 ): Verdict {
   const problem = identityProblem(id, riders, cards);
@@ -595,7 +595,7 @@ export function verdict(
       : (r.flag ?? null);
   // A card read with another row count than its profile's (#186) is always confirmed.
   const sameRows = profile.rows === undefined || card.rows.length === profile.rows;
-  if (autoSaving && clear && extraRows.length === 0 && sameRows && canAutoAccept(profile)) {
+  if (autoSaving && clear && extraRows.length === 0 && sameRows) {
     return {
       kind: 'save',
       scores: active.map((r) => r.value ?? 0),

@@ -5,6 +5,7 @@
  *
  * Invented data only: no real card or rider is ever drawn.
  */
+import { cardProfile, type CardProfile } from '@tscore/core';
 import { PRINT, printedCell } from './blank-reference.js';
 import type { RgbaImage } from './image.js';
 import { REGIONAL_16, type ReaderProfile } from './reader.js';
@@ -151,6 +152,18 @@ export interface SyntheticCard {
    * blacks shows the column about 0.6 of the paper. Overrides `columnInk`.
    */
   readonly columnShare?: number;
+  /**
+   * A band of glare across the section column, as a glossy column shows under the document
+   * camera's light (the VIC card): between `from` and `to` (in column widths up from the grid's
+   * bottom) the column is lifted to `share` of the paper's grey, fading to its own black over
+   * `fade` column widths at each end. Unset: none.
+   */
+  readonly columnGlare?: {
+    readonly from: number;
+    readonly to: number;
+    readonly share: number;
+    readonly fade: number;
+  };
   /**
    * A fine honeycomb texture over the whole picture, as a camera's sharpening adds (#275), this
    * many grey levels either way. Unset: none.
@@ -323,11 +336,25 @@ export function lightAt(
   return light;
 }
 
+/** A card's edges around its grid, in column widths, from where its profile puts the grid. */
+function edgesOf(profile: CardProfile): CardEdges {
+  const g = profile.grid.on_card;
+  if (!g) throw new Error(`Card profile ${profile.id} doesn't say where its grid sits.`);
+  const u = g.unit_mm;
+  const gridTop = (profile.rows + (profile.grid.header_rows ?? 1)) * profile.grid.row_pitch;
+  return {
+    left: g.origin_x_mm / u,
+    right: (profile.card.width_mm - g.origin_x_mm) / u,
+    below: g.origin_y_mm / u,
+    above: (profile.card.height_mm - g.origin_y_mm) / u - gridTop,
+  };
+}
+
 /**
- * The VIC 16 card's edges around its grid, in column widths: 43 × 145 mm with a 9.307 mm column,
- * measured from photos of real cards.
+ * The VIC 16 card's edges around its grid, in column widths, from its profile: measured on a
+ * real blank card, 43 × 147 mm with a 9.207 mm column.
  */
-export const REGIONAL_EDGES: CardEdges = { left: 2.1, right: 2.52, below: 1.32, above: 2.79 };
+export const REGIONAL_EDGES: CardEdges = edgesOf(cardProfile('regional-16') as CardProfile);
 
 const { mat: MAT, ink: INK, line: LINE } = PRINT;
 
@@ -442,7 +469,13 @@ function cardAt(
     ) {
       return paper;
     }
-    return card.columnShare !== undefined ? card.columnShare * paper : (card.columnInk ?? INK);
+    const ink = card.columnShare !== undefined ? card.columnShare * paper : (card.columnInk ?? INK);
+    const glare = card.columnGlare;
+    if (!glare) return ink;
+    const into = Math.min(u - glare.from, glare.to - u);
+    if (into <= -glare.fade) return ink;
+    const t = Math.min(1, (into + glare.fade) / (2 * glare.fade));
+    return ink + (glare.share * paper - ink) * t;
   }
   // Printed row lines across the card.
   if (u >= -0.02 && u <= gridTop + 0.02) {

@@ -185,11 +185,6 @@ function registerIpc(): void {
   handle(IPC.saveTaughtCard, (_e, profile: unknown, blank: unknown) =>
     cardProfileHandlers.teach(profile, blank),
   );
-  handle(IPC.cardTypeRead, (_e, id: unknown, clean: unknown) =>
-    cardProfileHandlers.cardRead(id, clean),
-  );
-  handle(IPC.trustCardType, (_e, id: unknown) => cardProfileHandlers.trust(id));
-  handle(IPC.notNowTrust, (_e, id: unknown) => cardProfileHandlers.notNow(id));
   handle(IPC.renameCardType, (_e, id: unknown, name: unknown) =>
     cardProfileHandlers.rename(id, name),
   );

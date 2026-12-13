@@ -11,7 +11,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
-import { TRUST_RUN, type CardProfile, type MarkingStyle } from '@tscore/core';
+import type { CardProfile, MarkingStyle } from '@tscore/core';
 import {
   CELL_MM,
   matAround,
@@ -218,9 +218,8 @@ export function CardFromPhoto(props: {
       }
       setSaved({ info: { profile: r.value.profile, builtIn: false }, replaced: r.value.replaced });
       setStatus(
-        t(r.value.replaced ? 'photo.savedReplaced' : 'photo.saved', {
+        t(r.value.replaced ? 'teach.savedReplaced' : 'teach.saved', {
           name: r.value.profile.name,
-          count: TRUST_RUN,
         }),
       );
     } finally {
@@ -348,7 +347,7 @@ export function CardFromPhoto(props: {
               {clash === 'replaces' && !saved && (
                 <Alert color="yellow">{t('teach.clashReplaces')}</Alert>
               )}
-              <Text size="sm">{t('photo.assisted')}</Text>
+              <Text size="sm">{t('teach.saveDesk')}</Text>
               {!saved ? (
                 <Group>
                   <Button onClick={() => void yes()} loading={busy} disabled={clash === 'built-in'}>

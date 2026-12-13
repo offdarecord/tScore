@@ -95,7 +95,7 @@ describe('card types at the scan desk', () => {
     expect(r15.reading.card.rows.map((r) => r.value)).toEqual(punches(15).map((p) => p[0]));
   });
 
-  it('saves a clear regional card by itself, but a person confirms an assisted stock', () => {
+  it('saves a clear card of every accepted card type by itself with automatic saving on', () => {
     const types = [deskReader(REGIONAL, true, null), deskReader(FIFTEEN, false, null)].filter(
       (t) => t !== null,
     );
@@ -110,7 +110,11 @@ describe('card types at the scan desk', () => {
     expect(verdict(a.reading.card, id, [rider], [], a.reading.type.profile, true).kind).toBe(
       'save',
     );
-    expect(verdict(b.reading.card, id, [rider], [], b.reading.type.profile, true)).toMatchObject({
+    // A card type added on this laptop too: the desk decides, not the card type.
+    expect(verdict(b.reading.card, id, [rider], [], b.reading.type.profile, true).kind).toBe(
+      'save',
+    );
+    expect(verdict(b.reading.card, id, [rider], [], b.reading.type.profile)).toMatchObject({
       kind: 'review',
       confirm: true,
     });
@@ -150,12 +154,11 @@ describe('card types at the scan desk', () => {
     });
   });
 
-  it('reads a taught card against its blank card, and a person confirms every card', () => {
+  it('reads a taught card against its blank card, and saves it by itself only when the desk says so', () => {
     const { profile, blank } = taught();
-    // Even a file that says it's trusted is assisted at the desk when it wasn't built in.
-    const type = deskReader({ ...profile, trust: 'trusted' }, false, blank);
+    // A taught card type is "assisted" in its file: that no longer decides how its cards save.
+    const type = deskReader({ ...profile, trust: 'assisted' }, false, blank);
     if (!type) throw new Error('no reader');
-    expect(type.profile.trust).toBe('assisted');
     const marked = practiceCard(1, 'punch', false);
     const r = readAsAccepted(marked.frame, [type]);
     if (!r.ok) throw new Error(r.reason);
@@ -164,14 +167,11 @@ describe('card types at the scan desk', () => {
     expect(r.reading.card.rows.slice(0, sections).map((x) => x.value)).toEqual(
       marked.answers.slice(0, sections),
     );
-    const v = verdict(
-      r.reading.card,
-      id,
-      [{ ...rider, rides: { 1: { sections, laps: 3 } } }],
-      [],
-      r.reading.type.profile,
-    );
+    const riders = [{ ...rider, rides: { 1: { sections, laps: 3 } } }];
+    const v = verdict(r.reading.card, id, riders, [], r.reading.type.profile);
     expect(v).toMatchObject({ kind: 'review', confirm: true });
+    const auto = verdict(r.reading.card, id, riders, [], r.reading.type.profile, true);
+    expect(auto).toMatchObject({ kind: 'save' });
   });
 
   it('reads a card from its corners as the type whose layout fits', () => {

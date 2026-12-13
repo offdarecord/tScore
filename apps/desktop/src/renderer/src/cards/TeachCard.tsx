@@ -1102,7 +1102,7 @@ export function TeachCard({ onBack, start }: { onBack: () => void; start?: Teach
         {clash === 'built-in' && !saved && <Alert color="red">{t('teach.clashBuiltIn')}</Alert>}
         {clash === 'replaces' && !saved && <Alert color="yellow">{t('teach.clashReplaces')}</Alert>}
         <List size="sm">
-          <List.Item>{t('teach.saveAssisted')}</List.Item>
+          <List.Item>{t('teach.saveDesk')}</List.Item>
           <List.Item>{t('teach.savePrivate')}</List.Item>
         </List>
         {!saved ? (

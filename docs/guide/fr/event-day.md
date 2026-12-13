@@ -1,4 +1,4 @@
-<!-- translated-from: 5711fa40 -->
+<!-- translated-from: 45d1cba7 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -183,13 +183,7 @@ vue de la caméra au Poste de scan, change cela pour cette épreuve :
 Le réglage est gardé avec l'épreuve, et chaque changement figure dans son journal d'audit. Un
 carton avec une zone douteuse va toujours dans À vérifier, quel que soit le réglage.
 
-Seul un type de carton de confiance peut s'enregistrer seul : VIC 16 sections, TAS 15 sections
-(essayé sur 123 vrais cartons sans aucun score faux), ou un type de carton auquel vous avez
-[fait confiance sur cet ordinateur](card-types.md#trusting-a-card-type). Pour tout autre, le poste
-dit pourquoi sous l'interrupteur : par exemple, qu'il a été ajouté sur cet ordinateur et que
-tScore propose de lui faire confiance après 20 cartons d'affilée confirmés sans changement. Ses
-cartons attendent toujours Entrée. Avec seulement de tels types dans l'épreuve, l'interrupteur est
-désactivé et ne peut pas être activé.
+Une fois l'interrupteur activé, tous les types de carton peuvent s'enregistrer seuls : c'est le poste qui décide, pas le type de carton. Même alors, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette, attendent toujours Entrée.
 [Ce qui se passe quand un carton est lu](card-types.md#what-happens-when-a-card-is-read) le
 présente dans un tableau.
 
@@ -197,8 +191,7 @@ tScore compare chaque case avec l'aspect du carton vierge : le chiffre imprimé 
 pris pour une marque. Cela lui permet de lire des cartons marqués d'un stylo enfoncé à travers le
 chiffre, ou d'encre par-dessus, aussi bien que des cartons poinçonnés. Sur un type de carton
 marqué à l'encre, tScore lit aussi un cercle tracé autour d'un chiffre et un trait fin qui le
-barre. Un cercle peu net, ou qui entoure deux chiffres, va à une personne. Les cartons marqués au stylo
-ou à l'encre restent lus avec aide jusqu'à ce qu'ils aient été essayés sur de vrais cartons.
+barre. Un cercle peu net, ou qui entoure deux chiffres, va à une personne.
 
 ### Épreuves avec plusieurs types de carton <a id="events-with-more-than-one-card-type"></a>
 
@@ -211,9 +204,7 @@ sous **Dernier carton**. Si un carton correspond autant à deux types, le type d
 de l'épreuve est utilisé. S'il ne correspond à aucun, il n'est pas lu : saisissez-le dans la
 **Saisie manuelle**.
 
-Chaque carton ne s'enregistre encore seul que si son propre type est de confiance. Un carton d'un
-type appris ou importé est toujours confirmé par une personne, même sur une épreuve qui accepte
-aussi le carton régional.
+Chaque carton s'enregistre seul ou attend Entrée selon le réglage d'enregistrement automatique du poste, quel que soit le type sous lequel il a été lu.
 
 Un type de carton que vous avez appris ou importé est lu par rapport au carton vierge gardé avec
 lui, comme dans l'assistant Apprendre un carton.

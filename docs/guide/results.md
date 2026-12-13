@@ -67,6 +67,11 @@ counts. Each final revision is numbered in the file, so a website replaces the e
 Tick **Show junior riders' surnames as an initial** to print "Riley M." for riders in junior
 classes. It only changes saved files: results on this laptop always show full names.
 
+Each class's heading starts with a small square in the colour of its line, and names it ("Trial 1
+· Green line · …"), so the colour still reads on a black-and-white printer. Change a class's line,
+or turn colours off, in Event setup (see [Event setup](before-the-event.md#event-setup)). The
+big screen shows the same square.
+
 The PDF ends with a thank-you to the observers and officials when their names are entered in
 Event setup (see [Sections and officials](before-the-event.md#sections-and-officials)).
 
@@ -94,6 +99,8 @@ days sit side by side, from 4 laps each day has its own row. A three-day event t
   results.
 - A junior's surname is an initial ("Riley M.") when **Show junior riders' surnames as an
   initial** is ticked, the same as on the saved results.
+- The class name has its line colour square and "Green line", as on the results PDF, unless
+  line colours are turned off in Event setup.
 
 > [!TIP]
 > Print sheets after you mark results final, or a rider's place may differ from the board.

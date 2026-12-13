@@ -171,6 +171,15 @@ describe("a rider's score sheet", () => {
     expect(nc).not.toContain('<img');
   });
 
+  it("shows the class's line colour when the event prints them, and nothing when it doesn't", () => {
+    const coloured = riderSheetsHtml([sheet(14, { line: 'green' })], options);
+    expect(coloured).toContain(
+      '<i class="line" style="background: #2e8540"></i>Clubman · Green line',
+    );
+    expect(coloured).toContain('.line {');
+    expect(riderSheetsHtml([sheet(14)], options)).not.toContain('<i class="line"');
+  });
+
   it('starts each rider on a new sheet of paper', () => {
     const two = riderSheetsHtml([sheet(14), sheet(15)], { ...options, provisional: false });
     expect(two.match(/<div class="rider">/g)).toHaveLength(2);

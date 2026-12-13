@@ -275,7 +275,23 @@
     "byHand": "No entry list? Add riders by hand: set the classes below, then choose Create event.",
     "save": "Save changes",
     "cancel": "Cancel",
-    "saved": "Saved"
+    "saved": "Saved",
+    "line": "Line",
+    "lineFor": "Line colour for {{label}}",
+    "lineNone": "None",
+    "linesOnResults": "Show each class’s line colour on the results",
+    "linesOnResultsHelp": "A small square in the colour of the line the class rides, and its name, beside the class name on the results PDF and the big screen. The usual colours come from the class list; change any class’s line above. Untick where classes don’t ride coloured lines.",
+    "lineName": {
+      "green": "Green",
+      "red": "Red",
+      "yellow": "Yellow",
+      "blue": "Blue",
+      "blue_plus": "Blue +",
+      "white": "White",
+      "black": "Black",
+      "red_white": "Red and white",
+      "orange": "Orange"
+    }
   },
   "backup": {
     "title": "Copies of this event",
@@ -1869,6 +1885,17 @@
       "points_other": "{{count}} points",
       "cards": "Cards",
       "fromDesk": "photos taken at the scan desk"
+    },
+    "line": {
+      "green": "Green line",
+      "red": "Red line",
+      "yellow": "Yellow line",
+      "blue": "Blue line",
+      "blue_plus": "Blue plus line",
+      "white": "White line",
+      "black": "Black line",
+      "red_white": "Red and white line",
+      "orange": "Orange line"
     }
   },
   "checkItem": {

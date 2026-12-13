@@ -1,4 +1,4 @@
-<!-- translated-from: 12770225 -->
+<!-- translated-from: 1441d8e5 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -81,6 +81,12 @@ Setzen Sie ein Häkchen bei **Nachnamen von Jugendfahrern als Initiale zeigen (�
 für Fahrer in Jugendklassen „Riley M.“ zu drucken. Das ändert nur gespeicherte Dateien: Auf
 diesem Laptop zeigen die Ergebnisse immer volle Namen.
 
+Die Überschrift jeder Klasse beginnt mit einem kleinen Quadrat in der Farbe ihrer Linie und
+nennt sie („Trial 1 · Grüne Linie · …“), damit die Farbe auch auf einem Schwarzweißdrucker lesbar
+bleibt. Die Linie einer Klasse ändern oder die Farben abschalten: in der Veranstaltungseinrichtung
+(siehe [Veranstaltung einrichten](before-the-event.md#event-setup)). Der große Bildschirm zeigt
+dasselbe Quadrat.
+
 Das PDF endet mit einem Dank an die Punktrichter und Offiziellen, wenn ihre Namen unter
 Einrichtung eingetragen sind (siehe
 [Sektionen und Offizielle](before-the-event.md#sections-and-officials)).
@@ -112,6 +118,8 @@ Tag eine eigene Reihe. Eine dreitägige Veranstaltung braucht zwei Seiten.
   im Ergebnis.
 - Der Nachname eines Jugendfahrers steht als Initiale („Riley M.“), wenn **Nachnamen von
   Jugendfahrern als Initiale zeigen** angehakt ist, wie im gespeicherten Ergebnis.
+- Vor dem Klassennamen steht das Quadrat in der Farbe ihrer Linie, dahinter z. B. „Grüne Linie“,
+  wie im Ergebnis-PDF, außer die Linienfarben sind in der Einrichtung abgeschaltet.
 
 > [!TIP]
 > Drucken Sie die Blätter nach dem Endergebnis, sonst kann ein Platz von der Aushangliste

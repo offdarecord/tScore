@@ -24,6 +24,8 @@ import i18next from '../i18n';
 
 type Class = EventSetupTypes.Class;
 type Session = 'full' | 'am' | 'pm';
+/** A class's line colour as the desk chose it: a line, or "none" for no colour. */
+export type ClassLineChoice = NonNullable<Class['line']>;
 
 export interface DraftClassDay {
   sections: string;
@@ -37,6 +39,8 @@ export interface DraftClass {
   name: string;
   /** Explicitly ticked or unticked; `undefined` follows the class name. */
   junior: boolean | undefined;
+  /** The desk's choice of line colour ("none" for no colour); `undefined` follows the class name. */
+  line: ClassLineChoice | undefined;
   /** One per event day. */
   days: DraftClassDay[];
   /** The class as loaded, so fields the form doesn't show are kept. */
@@ -77,6 +81,8 @@ export interface Draft {
   officials: DraftOfficial[];
   /** Print the thank-you block on the results PDF. */
   thanks: boolean;
+  /** Print each class's line colour beside its name on results. */
+  lines: boolean;
   /** The card types the event accepts (#150): profile ids, in the order shown. */
   cardTypes: string[];
   /** The default card type: it wins when a card matches two types equally. */
@@ -111,6 +117,7 @@ export function toDraft(setup: EventSetup): Draft {
       key: newKey(),
       name: c.name,
       junior: c.junior,
+      line: c.line,
       days: days.map((_, i) => {
         const cd = c.days[String(i + 1)];
         return {
@@ -123,6 +130,7 @@ export function toDraft(setup: EventSetup): Draft {
     })),
     officials: (setup.officials ?? []).map((o) => ({ key: newKey(), role: o.role, name: o.name })),
     thanks: setup.thanks_on_results ?? true,
+    lines: setup.line_colours_on_results ?? true,
     cardTypes: acceptedCardTypes(setup.event),
     defaultCardType: defaultCardType(setup.event),
     resultsLanguage: setup.event.results_language ?? '',
@@ -148,6 +156,7 @@ export function newClass(dayCount: number): DraftClass {
     key: newKey(),
     name: '',
     junior: undefined,
+    line: undefined,
     days: Array.from({ length: dayCount }, () => ({ sections: '10', laps: '4', session: 'full' })),
   };
 }
@@ -186,6 +195,7 @@ export function withCatalogueClasses(draft: Draft, names: readonly string[]): Dr
       key: newKey(),
       name,
       junior: defaults.junior ? true : undefined,
+      line: undefined,
       days: usual.map((u) => (unscored ? { sections: '0', laps: '0', session: 'full' } : { ...u })),
       ...(unscored && { unscored: true }),
     };
@@ -299,6 +309,8 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
       else delete cls.scored;
       if (c.junior === undefined) delete cls.junior;
       else cls.junior = c.junior;
+      if (c.line === undefined) delete cls.line;
+      else cls.line = c.line;
       return cls;
     }),
   };
@@ -308,6 +320,8 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
     .filter((o) => o.role || o.name);
   if (officials.length) setup.officials = officials;
   else delete setup.officials;
+  if (draft.lines) delete setup.line_colours_on_results;
+  else setup.line_colours_on_results = false;
   if (draft.thanks) delete setup.thanks_on_results;
   else setup.thanks_on_results = false;
   return setup;

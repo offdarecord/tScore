@@ -78,6 +78,17 @@
   text-overflow: ellipsis;
 }
 
+/* The class's line colour, as on the results PDF (its name follows the class name). */
+.live-line {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.35em;
+  border: 0.06em solid currentColor;
+  border-radius: 0.1em;
+  vertical-align: 0.02em;
+}
+
 .live-page {
   font-size: 0.68em;
   font-weight: 600;

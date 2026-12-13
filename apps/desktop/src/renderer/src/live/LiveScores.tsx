@@ -2,6 +2,8 @@ import {
   COUNT_BACK_MARK,
   countBackRiders,
   creditWords,
+  lineBackground,
+  lineWords,
   qrMatrix,
   RESULTS_CREDIT_LOGO,
   RESULTS_CREDIT_NAME,
@@ -249,7 +251,17 @@ export function LiveScores() {
       {current && (
         <section className="live-body" ref={setBody} aria-label={current.cls.name}>
           <h2 className="live-class">
+            {current.cls.line && (
+              <span
+                className="live-line"
+                aria-hidden="true"
+                style={{ background: lineBackground(current.cls.line) }}
+              />
+            )}
             {current.cls.name}
+            {current.cls.line && (
+              <span className="live-page"> · {lineWords(current.cls.line, coreT)}</span>
+            )}
             {current.pages > 1 && (
               <span className="live-page">
                 {i18next.t('live.page', { page: current.page, pages: current.pages })}

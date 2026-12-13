@@ -156,6 +156,20 @@
           "description": "True when the note is tScore's suggested wording (its first sentence is printed in bold), false or absent when the desk wrote it.",
           "type": "boolean"
         },
+        "line": {
+          "description": "The colour of the line this class rode, e.g. \"green\". Absent when the event doesn't show line colours or the class has none.",
+          "enum": [
+            "green",
+            "red",
+            "yellow",
+            "blue",
+            "blue_plus",
+            "white",
+            "black",
+            "red_white",
+            "orange"
+          ]
+        },
         "shortened": {
           "description": "Days this class was called early: the laps planned, the laps counted, and how many cards handed in for the cancelled laps are not counted. Absent when the class wasn't shortened, or the desk marked it a setup mistake.",
           "type": "array",

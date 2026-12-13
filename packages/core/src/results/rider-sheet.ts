@@ -12,6 +12,7 @@
  */
 import type { ClassResults, Entry, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
+import { LINE_MARK_CSS, lineMarkHtml, lineWords, type Line } from './lines.js';
 import { entryName, esc } from './output.js';
 
 /** A change to a score after it was decided, from the event's score history. */
@@ -43,10 +44,11 @@ export interface RiderSheet {
   readonly placed: number;
   readonly machine?: string;
   readonly cards: readonly SheetCard[];
-  /** Printed before the class name (e.g. the class's line colour), already HTML. */
-  readonly classMark?: string;
-  /** Printed after the class name, e.g. "Green line". */
-  readonly classWords?: string;
+  /**
+   * The class's line colour, as on the results (`lineOnResults`): a square before the class name
+   * and "Green line" after it. None when the event has line colours off.
+   */
+  readonly line?: Line;
 }
 
 export interface SheetOptions {
@@ -63,8 +65,6 @@ export interface SheetOptions {
    * where a photo would be has the card's shape. A VIC 16 card (43 × 147 mm) when left out.
    */
   readonly cardSize?: { readonly width_mm: number; readonly height_mm: number };
-  /** More style rules (e.g. for `classMark`). */
-  readonly css?: string;
   readonly t?: Translate;
   /** The page's language, e.g. "en-AU". */
   readonly lang?: string;
@@ -114,7 +114,7 @@ export function riderSheetsHtml(sheets: readonly RiderSheet[], opts: SheetOption
         });
   return `<!doctype html>
 <html lang="${esc(opts.lang ?? 'en-AU')}"><head><meta charset="utf-8"><title>${esc(title)}</title>
-<style>${SHEET_CSS}${opts.css ?? ''}</style></head><body>
+<style>${SHEET_CSS}${LINE_MARK_CSS}</style></head><body>
 ${sheets.map((s) => sheetHtml(s, opts, t)).join('\n')}
 </body></html>`;
 }
@@ -200,14 +200,15 @@ function sheetHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string 
   return `<div class="rider">${out.join('')}</div>`;
 }
 
-function classHtml(sheet: RiderSheet): string {
-  return `${sheet.classMark ?? ''}${esc(sheet.cls.name)}${sheet.classWords ? ` · ${esc(sheet.classWords)}` : ''}`;
+function classHtml(sheet: RiderSheet, t: Translate): string {
+  const { line } = sheet;
+  return `${lineMarkHtml(line)}${esc(sheet.cls.name)}${line ? ` · ${esc(lineWords(line, t))}` : ''}`;
 }
 
 function headerHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string {
   const { entry, cls } = sheet;
   const ev = opts.results.event;
-  const sub = [classHtml(sheet), entry.club, sheet.machine]
+  const sub = [classHtml(sheet, t), entry.club, sheet.machine]
     .filter((x): x is string => Boolean(x))
     .map((x, i) => (i === 0 ? x : esc(x)))
     .join(' · ');
@@ -247,7 +248,7 @@ function headerHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string
 
 function miniHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string {
   const { entry } = sheet;
-  return `<div class="mini"><span><b>${esc(entry.number)}</b>&nbsp; ${esc(entryName(entry))} · ${classHtml(sheet)}</span><span>${esc(opts.results.event.name)}${
+  return `<div class="mini"><span><b>${esc(entry.number)}</b>&nbsp; ${esc(entryName(entry))} · ${classHtml(sheet, t)}</span><span>${esc(opts.results.event.name)}${
     entry.total !== null
       ? ` · ${esc(t('core.sheet.total', 'total {{total}}', { total: entry.total }))}`
       : ''

@@ -1,4 +1,4 @@
-<!-- translated-from: 12770225 -->
+<!-- translated-from: 1441d8e5 -->
 
 # Résultats <a id="results"></a>
 
@@ -82,6 +82,12 @@ Cochez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour 
 « Riley M. » pour les pilotes des catégories jeunes. Cela ne change que les fichiers
 enregistrés : sur cet ordinateur, les résultats montrent toujours les noms complets.
 
+L'en-tête de chaque catégorie commence par un petit carré de la couleur de sa ligne, et la
+nomme (« Trial 1 · Ligne verte · … »), pour que la couleur se lise aussi sur une imprimante noir
+et blanc. Changez la ligne d'une catégorie, ou retirez les couleurs, dans les réglages de
+l'épreuve (voir [Réglages de l'épreuve](before-the-event.md#event-setup)). Le grand écran
+montre le même carré.
+
 Le PDF se termine par un remerciement aux commissaires et officiels quand leurs noms sont saisis
 dans les Réglages de l'épreuve (voir
 [Zones et officiels](before-the-event.md#sections-and-officials)).
@@ -113,6 +119,9 @@ tours, chaque jour a sa propre rangée. Une épreuve de trois jours prend deux p
   dans les résultats.
 - Le nom d'un jeune pilote est en initiale (« Riley M. ») si **Afficher le nom des jeunes
   pilotes en initiale** est coché, comme dans les résultats enregistrés.
+- Le nom de la catégorie porte le carré de la couleur de sa ligne et, par exemple, « Ligne verte »,
+  comme sur le PDF des résultats, sauf si les couleurs de ligne sont désactivées dans la
+  configuration.
 
 > [!TIP]
 > Imprimez les fiches après avoir déclaré les résultats définitifs, sinon la place d'un pilote

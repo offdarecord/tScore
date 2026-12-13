@@ -6,6 +6,7 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  lineOnResults,
   placeLabels,
   riderSheetsHtml,
   sheetPages,
@@ -237,7 +238,8 @@ export async function saveRiderSheets(
           };
         });
     const machine = store.entry(r.entry.number).machine;
-    return { ...r, cards, ...(machine && { machine }) };
+    const line = lineOnResults(store.setup, r.cls.name);
+    return { ...r, cards, ...(machine && { machine }), ...(line && { line }) };
   });
   const words = resultsWords(store.setup);
   const { results } = report(store, request.juniorInitials === true);

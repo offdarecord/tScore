@@ -63,4 +63,18 @@ export {
   type SheetOptions,
   type SheetPlan,
 } from './rider-sheet.js';
+export {
+  LINES,
+  LINE_BORDER,
+  LINE_COLOURS,
+  LINE_PLUS,
+  classLine,
+  isLine,
+  lineBackground,
+  LINE_MARK_CSS,
+  lineMarkHtml,
+  lineOnResults,
+  lineWords,
+  type Line,
+} from './lines.js';
 export { COUNT_BACK_MARK, countBackRiders, countBacks, type CountBack } from './countback.js';

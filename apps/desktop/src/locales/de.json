@@ -275,7 +275,23 @@
     "byHand": "Keine Nennliste? Fahrer von Hand eintragen: Legen Sie unten die Klassen fest und wählen Sie dann Veranstaltung anlegen.",
     "save": "Änderungen speichern",
     "cancel": "Abbrechen",
-    "saved": "Gespeichert"
+    "saved": "Gespeichert",
+    "line": "Linie",
+    "lineFor": "Linienfarbe für {{label}}",
+    "lineNone": "Keine",
+    "linesOnResults": "Linienfarbe jeder Klasse in den Ergebnissen zeigen",
+    "linesOnResultsHelp": "Ein kleines Quadrat in der Farbe der Linie, die die Klasse fährt, mit ihrem Namen, neben dem Klassennamen im Ergebnis-PDF und auf dem großen Bildschirm. Die üblichen Farben stammen aus der Klassenliste; die Linie jeder Klasse lässt sich oben ändern. Abwählen, wenn die Klassen keine farbigen Linien fahren.",
+    "lineName": {
+      "green": "Grün",
+      "red": "Rot",
+      "yellow": "Gelb",
+      "blue": "Blau",
+      "blue_plus": "Blau +",
+      "white": "Weiß",
+      "black": "Schwarz",
+      "red_white": "Rot-weiß",
+      "orange": "Orange"
+    }
   },
   "backup": {
     "title": "Kopien dieser Veranstaltung",
@@ -1869,6 +1885,17 @@
       "points_other": "{{count}} Punkte",
       "cards": "Karten",
       "fromDesk": "Fotos vom Scanplatz"
+    },
+    "line": {
+      "green": "Grüne Linie",
+      "red": "Rote Linie",
+      "yellow": "Gelbe Linie",
+      "blue": "Blaue Linie",
+      "blue_plus": "Blaue Plus-Linie",
+      "white": "Weiße Linie",
+      "black": "Schwarze Linie",
+      "red_white": "Rot-weiße Linie",
+      "orange": "Orange Linie"
     }
   },
   "checkItem": {

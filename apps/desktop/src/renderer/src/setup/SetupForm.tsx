@@ -16,6 +16,7 @@ import {
 import {
   CARD_PROFILES,
   CLASS_CATALOGUE,
+  classLine,
   commonClasses,
   DEFAULT_CARD_PROFILE,
   suggestEventCode,
@@ -38,6 +39,7 @@ import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
 import i18next from '../i18n';
 import { useUnsavedChanges } from '../unsaved';
+import { LineSelect } from './LineSelect';
 import { SectionsCard } from './SectionsCard';
 import { needsAsking, ShortenDialog } from './ShortenDialog';
 import {
@@ -417,6 +419,7 @@ export function SetupForm({
                       ))
                     : dayHeads()}
                   <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.junior')}</Table.Th>
+                  {draft.lines && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.line')}</Table.Th>}
                   {anyRiders && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.riders')}</Table.Th>}
                   {anyRiders && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.labels')}</Table.Th>}
                   <Table.Th rowSpan={days > 1 ? 2 : 1}>
@@ -459,7 +462,7 @@ export function SetupForm({
                                 updateClassDay(i, j, { sections: e.currentTarget.value })
                               }
                               error={!!problems.find((p) => p.field === `${f}.sections`)}
-                              w={80}
+                              w={64}
                             />
                           </Table.Td>,
                           <Table.Td key={`l${j}`}>
@@ -473,7 +476,7 @@ export function SetupForm({
                                 updateClassDay(i, j, { laps: e.currentTarget.value })
                               }
                               error={!!problems.find((p) => p.field === `${f}.laps`)}
-                              w={70}
+                              w={60}
                             />
                           </Table.Td>,
                         ];
@@ -486,6 +489,15 @@ export function SetupForm({
                           size="md"
                         />
                       </Table.Td>
+                      {draft.lines && (
+                        <Table.Td>
+                          <LineSelect
+                            label={t('setup.lineFor', { label })}
+                            value={classLine({ name: c.name.trim(), line: c.line }) ?? 'none'}
+                            onChange={(line) => updateClass(i, { line })}
+                          />
+                        </Table.Td>
+                      )}
                       {anyRiders && <Table.Td>{classRiders}</Table.Td>}
                       {anyRiders && (
                         <Table.Td>{labelsFor(c, classRiders) || t('setup.notScored')}</Table.Td>
@@ -563,6 +575,13 @@ export function SetupForm({
               })
             : t('setup.ridersLater')}
         </Text>
+        <Checkbox
+          label={t('setup.linesOnResults')}
+          description={t('setup.linesOnResultsHelp')}
+          checked={draft.lines}
+          onChange={(e) => update({ lines: e.currentTarget.checked })}
+          size="md"
+        />
       </Card>
 
       <Card title={t('setup.sectionsCard')}>

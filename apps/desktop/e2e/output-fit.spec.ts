@@ -148,6 +148,7 @@ test("a rider's score sheet fits its page in every shipped language", async () =
             place: placeLabels(cls.entries, t)[0] ?? '',
             placed: 12,
             machine: 'Example Evo 300',
+            line: 'red_white', // the longest line name, beside the class
             cards: TWO_DAYS.cards.map((c, i) => ({
               day: c.day,
               lap: c.lap,

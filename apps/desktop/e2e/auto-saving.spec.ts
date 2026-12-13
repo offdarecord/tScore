@@ -151,11 +151,10 @@ test('a new event confirms every card; switched on, a clear card counts down and
   await accessible('Scan desk: automatic saving on');
 });
 
-test('TAS 15, tested on 123 real cards, can save by itself (#338)', async () => {
+test('the desk, not the card type, decides: TAS 15 can save by itself too', async () => {
   await deskWithOneRider(true);
   await expect(autoSave()).toBeEnabled();
   await expect(autoSave()).not.toBeChecked();
-  await expect(window.getByText(/^Not available for TAS 15 sections/)).toHaveCount(0);
   await autoSave().click({ force: true });
   await expect(autoSave()).toBeChecked();
   await expect(delay()).toBeEnabled();

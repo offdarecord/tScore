@@ -26,7 +26,7 @@ import { builtInBlankUrl } from '../cards/builtInBlanks';
 /** A card type the desk can read: its profile, the reader's view of it, and its blank card. */
 export interface DeskReader {
   readonly profile: CardProfile;
-  /** Shipped with tScore. Otherwise added on this laptop, and assisted until trusted here. */
+  /** Shipped with tScore. Otherwise added on this laptop. */
   readonly builtIn: boolean;
   readonly reader: ReaderProfile;
   readonly reference: BlankReference;
@@ -46,9 +46,8 @@ export type TypedResult =
   | (Extract<ReadResult, { ok: false }> & { readonly tried?: Tried });
 
 /**
- * The desk's view of a card type. A type taught or imported on a laptop is assisted (unless the
- * desk chose to trust it here after a run of confirmed cards, #186),
- * whatever its file says: a person confirms every card read with it. Its cells are read against
+ * The desk's view of a card type. Whether its clear cards save by themselves is the desk's
+ * choice (automatic saving), the same for every card type. Its cells are read against
  * its blank card when it has one (`blank`, the straightened picture kept with it, or shipped with
  * a built-in type, #241); the regional card against its drawn blank. Null when the camera can't
  * read this type.
@@ -57,10 +56,8 @@ export function deskReader(
   profile: CardProfile,
   builtIn: boolean,
   blank: GreyImage | null,
-  /** Added on this laptop and trusted here after a run of confirmed cards (#186). */
-  trustedHere = false,
 ): DeskReader | null {
-  const p: CardProfile = builtIn || trustedHere ? profile : { ...profile, trust: 'assisted' };
+  const p = profile;
   let reader: ReaderProfile;
   try {
     reader = readerProfile(p);
@@ -209,7 +206,7 @@ export async function loadDeskReaders(ids: readonly string[]): Promise<DeskReade
       const image = await window.tscore.cardProfileImage(id);
       if (image.ok && image.value) blank = await greyFromUrl(image.value.url);
     }
-    const reader = deskReader(known.profile, known.builtIn, blank, known.trustedHere === true);
+    const reader = deskReader(known.profile, known.builtIn, blank);
     if (reader) out.push(reader);
   }
   return out;

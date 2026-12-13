@@ -116,7 +116,7 @@ test('a card type is taught entirely from photo files, with no camera', async ()
   // 9. Saved, recording that it was taught from photos.
   await window.getByRole('button', { name: 'Save card type' }).click();
   await expect(status().or(window.getByRole('alert')).first()).toHaveText(
-    'Saved Example photo card. tScore suggests each reading and a person confirms every card.',
+    "Saved Example photo card. It's ready to use at the scan desk.",
     { timeout: 15_000 },
   );
   const kept = JSON.parse(

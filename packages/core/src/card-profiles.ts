@@ -112,16 +112,10 @@ export function cardProfile(
 }
 
 /**
- * Whether a clearly read card of this profile may be saved without a person looking. Only a
- * trusted profile's cards can be; an assisted profile's reading is a suggestion to confirm.
- */
-export function canAutoAccept(profile: Pick<CardProfile, 'trust'>): boolean {
-  return profile.trust === 'trusted';
-}
-
-/**
  * Real cards a built-in card type must have read, with no wrong score, before it's trusted
  * (#338). A test ties each built-in type's `trust` to its testing record, so the two can't drift.
+ * `trust` is a record of testing only: whether clear cards save by themselves is the scan desk's
+ * choice (its automatic saving switch), the same for every card type.
  */
 export const REAL_CARDS_TO_TRUST = 100;
 
@@ -140,26 +134,6 @@ export function trustFromRecord(
     tuned.wrong_auto_accepts === 0
     ? 'trusted'
     : 'assisted';
-}
-
-/** Why a card type's clear cards can't save by themselves (#338). */
-export type NotTrustedReason = 'wrong-read' | 'drawn-only' | 'few-real' | 'added-here';
-
-/**
- * The true reason a card type isn't trusted, or null when it is: a wrong score in testing,
- * testing on drawn cards only, too few real cards, or (a type added on this laptop) not yet
- * trusted here.
- */
-export function notTrustedReason(
-  profile: Pick<CardProfile, 'trust' | 'thresholds'>,
-  builtIn: boolean,
-): NotTrustedReason | null {
-  if (profile.trust === 'trusted') return null;
-  const tuned = profile.thresholds.tuned_from;
-  if (tuned.wrong_auto_accepts > 0) return 'wrong-read';
-  if (!builtIn) return 'added-here';
-  if (tuned.source !== 'real') return 'drawn-only';
-  return 'few-real';
 }
 
 /** The part of an event's setup that says which card types it accepts. */
@@ -200,41 +174,6 @@ export function cardScoreValues(
   const onCard = new Set(profile.columns.map((c) => c.score));
   const values = eventValues.filter((v) => onCard.has(v));
   return values.length ? values : [...eventValues];
-}
-
-/**
- * Cards in a row a person confirmed at the scan desk with no change, every row read with a
- * clear margin, before tScore offers to trust a card type set up on this laptop (#186). Set on
- * real cards as they come in.
- */
-export const TRUST_RUN = 20;
-
-/**
- * A row's margin counts as clear for the trust run when it is at least this many times the
- * profile's confidence gap (the least margin a row is read with at all).
- */
-export const TRUST_MARGIN_TIMES = 1.5;
-
-/** Whether a reading's rows all have a clear margin for the trust run. */
-export function clearForTrust(
-  margins: readonly number[],
-  profile: Pick<CardProfile, 'thresholds'>,
-): boolean {
-  const least = profile.thresholds.confidence_gap * TRUST_MARGIN_TIMES;
-  return margins.length > 0 && margins.every((m) => m >= least);
-}
-
-/**
- * Whether a card type could be trusted to save clear cards by itself: the profile rules allow
- * it (it never read a wrong score where it was tuned, and pen and ink marks need real cards).
- */
-export function canBeTrusted(profile: CardProfile): boolean {
-  try {
-    checkCardProfile({ ...profile, trust: 'trusted' });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /** The longest name a card type can have (the profile schema's limit). */

@@ -59,6 +59,49 @@ async function eventAtManualEntry() {
   await expect(window.getByRole('heading', { name: 'Manual entry', level: 2 })).toBeVisible();
 }
 
+test('L changes the lap from the keyboard, for cards handed in out of order', async () => {
+  await eventAtManualEntry();
+  const rider = window.getByLabel('Rider: number or name');
+  const scores = window.getByLabel('Scores, section 1 onwards');
+  const lap = window.getByLabel('Lap (L)');
+  await expect(window.getByText(/To change the lap, press L\./)).toBeVisible();
+
+  // Rider 21's lap 2 card comes in first: number, Enter, L, scores, Enter.
+  await rider.fill('21');
+  await rider.press('Enter');
+  await expect(lap).toHaveValue('1');
+  await expect(scores).toBeFocused();
+  await scores.pressSequentially('01');
+  await scores.press('l');
+  await expect(lap).toHaveValue('2');
+  await expect(window.getByRole('status').filter({ hasText: 'Lap 2 of 4' })).toHaveCount(1);
+  // The key changes the lap, not the scores: the digits typed so far stay, and no L is added.
+  await expect(scores).toBeFocused();
+  await expect(scores).toHaveValue('01');
+  await scores.pressSequentially('00000000');
+  await scores.press('Enter');
+  await expect(window.getByText('✓ Saved rider 21 lap 2: total 1. Next card.')).toBeVisible();
+
+  // Next card for 21 starts on lap 1. L onto lap 2, already in, shows it; L again moves on.
+  await rider.fill('21');
+  await rider.press('Enter');
+  await expect(lap).toHaveValue('1');
+  await scores.press('L');
+  await expect(lap).toHaveValue('2');
+  await expect(window.getByText('Lap 2 for rider 21 is already in.')).toBeVisible();
+  await expect(scores).toBeDisabled();
+  await accessible('Manual entry after L onto a lap already in');
+  await window.keyboard.press('l');
+  await expect(lap).toHaveValue('3');
+  await expect(scores).toBeEnabled();
+  await expect(scores).toBeFocused();
+  // After the last lap, L goes round to lap 1.
+  await scores.press('l');
+  await scores.press('l');
+  await expect(lap).toHaveValue('1');
+  await accessible('Manual entry after changing the lap with L');
+});
+
 test('a card is typed in with the keyboard alone, checked as it is typed, and saved', async () => {
   await eventAtManualEntry();
   const rider = window.getByLabel('Rider: number or name');
@@ -66,7 +109,7 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
 
   await rider.fill('17');
   await rider.press('Enter');
-  await expect(window.getByLabel('Lap', { exact: true })).toHaveValue('1');
+  await expect(window.getByLabel('Lap (L)')).toHaveValue('1');
   await expect(scores).toBeFocused();
 
   await scores.fill('0104');
@@ -89,10 +132,10 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
   // The next card for the same rider goes to lap 2.
   await rider.fill('Spec');
   await window.getByRole('option', { name: /17 Sam Specimen/ }).click();
-  await expect(window.getByLabel('Lap', { exact: true })).toHaveValue('2');
+  await expect(window.getByLabel('Lap (L)')).toHaveValue('2');
 
   // Typing a lap that's already in offers to edit it instead.
-  await window.getByLabel('Lap', { exact: true }).selectOption('1');
+  await window.getByLabel('Lap (L)').selectOption('1');
   await expect(window.getByText('Lap 1 for rider 17 is already in.')).toBeVisible();
   // The preview shows that card as saved, view only, without pressing Edit (#238).
   const preview = window.getByRole('region', { name: 'Card preview' });
@@ -109,10 +152,10 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
   await window.screenshot({ path: test.info().outputPath('saved-card-preview-dark.png') });
   await scheme.getByText('Light', { exact: true }).click();
   // Back to a lap not in yet: the blank draft again.
-  await window.getByLabel('Lap', { exact: true }).selectOption('2');
+  await window.getByLabel('Lap (L)').selectOption('2');
   await expect(preview.getByText('View only')).toHaveCount(0);
   await expect(window.getByTestId('card-preview')).not.toContainText('Lap total12');
-  await window.getByLabel('Lap', { exact: true }).selectOption('1');
+  await window.getByLabel('Lap (L)').selectOption('1');
   await window.getByRole('button', { name: 'Edit that card instead' }).click();
   await expect(preview.getByText('View only')).toHaveCount(0);
   await expect(window.getByText(/Editing an earlier card: rider 17, lap 1/)).toBeVisible();

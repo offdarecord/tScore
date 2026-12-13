@@ -72,7 +72,7 @@ async function typeCards(cards: readonly [number, number, string][]) {
   for (const [number, lap, time] of cards) {
     await rider.fill(String(number));
     await rider.press('Enter');
-    await window.getByLabel('Lap', { exact: true }).selectOption(String(lap));
+    await window.getByLabel('Lap (L)').selectOption(String(lap));
     await window.getByLabel('Card in at').fill(time);
     const scores = window.getByLabel('Scores, section 1 onwards');
     await scores.fill('0000000000');

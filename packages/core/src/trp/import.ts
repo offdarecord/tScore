@@ -122,6 +122,15 @@ interface ClassInfo {
   readonly colour: string | undefined;
   readonly competitive: boolean;
   readonly order: number;
+  /** The laps and sections a day, as tScore's own files declare them (`x_days`). */
+  readonly declared: ReadonlyMap<number, DeclaredDay>;
+}
+
+interface DeclaredDay {
+  readonly laps: number;
+  readonly sections: number;
+  /** Section → the lap it isn't ridden from. */
+  readonly skipped: ReadonlyMap<number, number>;
 }
 
 interface Grid {
@@ -269,6 +278,7 @@ export function importResultsFile(data: unknown): ResultsFileImport {
       colour: colour && /^#[0-9a-f]{6}$/i.test(colour) ? colour : undefined,
       competitive: booleanAt(c, 'competitive') ?? true,
       order: (i + 1) * 10,
+      declared: declaredDays(c),
     });
     if (textAt(c, 'route') || listAt(c, 'route_by_section').length > 0) {
       note('Routes (line colours) are not kept: tScore scores each class on its own.');
@@ -284,6 +294,7 @@ export function importResultsFile(data: unknown): ResultsFileImport {
         colour: undefined,
         competitive: true,
         order: (classes.size + 1) * 10,
+        declared: new Map(),
       };
       classes.set(id, c);
       if (id === NO_CLASS)
@@ -396,7 +407,11 @@ export function importResultsFile(data: unknown): ResultsFileImport {
     const days: Record<string, { sections: number; laps: number }> = {};
     for (let day = 1; day <= dayCount; day++) {
       const gridsOf = (r: Rider) => (r.grids.get(cls.id) ?? []).filter((g) => g.day === day);
-      const laps = Math.max(0, ...members.flatMap((r) => gridsOf(r).map((g) => g.lap)));
+      // A tScore file says each class's laps and sections, which riders' scores alone can't
+      // show when nobody's scores are published (a class of non-competitive riders).
+      const declared = cls.declared.get(day);
+      const laps =
+        declared?.laps ?? Math.max(0, ...members.flatMap((r) => gridsOf(r).map((g) => g.lap)));
       if (laps === 0) continue;
       if (laps > MAX_LAPS)
         problem(
@@ -417,7 +432,8 @@ export function importResultsFile(data: unknown): ResultsFileImport {
       const perLap = shapes.map((s) =>
         s.length === 0 ? undefined : Math.max(...s.map((v) => v.length)),
       );
-      const sections = Math.max(0, ...perLap.filter((n): n is number => n !== undefined));
+      const sections =
+        declared?.sections ?? Math.max(0, ...perLap.filter((n): n is number => n !== undefined));
       if (sections === 0) continue;
       if (sections > MAX_SECTIONS) {
         problem(
@@ -427,6 +443,14 @@ export function importResultsFile(data: unknown): ResultsFileImport {
       }
       days[String(day)] = { sections, laps };
       const from = new Map<number, number>();
+      if (declared) {
+        for (const [section, fromLap] of declared.skipped) {
+          from.set(section, fromLap);
+          skippedRaw.push({ day, section, fromLap, classId: cls.id });
+        }
+        if (from.size > 0) skipFrom.set(`${cls.id}:${day}`, from);
+        continue;
+      }
       for (let s = 1; s <= sections; s++) {
         const notRidden = shapes.flatMap((lapValues, i) => {
           const n = perLap[i];
@@ -769,6 +793,30 @@ export function importResultsFile(data: unknown): ResultsFileImport {
 
 // ---- Helpers ----
 
+/** A class's laps and sections each day, from tScore's own `x_days`; empty when absent or odd. */
+function declaredDays(c: JsonObject): Map<number, DeclaredDay> {
+  const out = new Map<number, DeclaredDay>();
+  const whole = (v: number | undefined, max: number): v is number =>
+    v !== undefined && Number.isInteger(v) && v >= 1 && v <= max;
+  for (const d of objectsAt(c, 'x_days')) {
+    const day = numberAt(d, 'day');
+    const laps = numberAt(d, 'laps');
+    const sections = numberAt(d, 'sections');
+    if (!whole(day, MAX_DAYS) || !whole(laps, MAX_LAPS) || !whole(sections, MAX_SECTIONS)) {
+      return new Map();
+    }
+    const skipped = new Map<number, number>();
+    for (const k of objectsAt(d, 'skipped')) {
+      const section = numberAt(k, 'section');
+      const fromLap = numberAt(k, 'from_lap');
+      if (!whole(section, sections) || !whole(fromLap, laps)) return new Map();
+      skipped.set(section, fromLap);
+    }
+    out.set(day, { laps, sections, skipped });
+  }
+  return out;
+}
+
 function readScoring(
   ruleSets: readonly JsonObject[],
   problem: (t: string) => void,
@@ -806,6 +854,14 @@ function readScoring(
       ? [...new Set(declared)].sort((a, b) => a - b)
       : [...DEFAULT_SCORING.scoreValues];
 
+  // tScore's own files carry its tie-break order as an extension, "fewest fives" included.
+  const own = listAt(rs, 'x_tie_breaks');
+  const ownKeys = own.filter(
+    (t): t is string => typeof t === 'string' && /^(?:total|ride_off|(?:most|fewest)_\d+)$/.test(t),
+  );
+  if (ownKeys.length > 0 && ownKeys.length === own.length && ownKeys[0] === 'total') {
+    return { scoreValues, direction, tieBreaks: [...new Set(ownKeys)] };
+  }
   const named = listAt(rs, 'tie_breaks').filter((t): t is string => typeof t === 'string');
   const map: Record<string, string> = {
     'most-cleans': 'most_0',
@@ -962,6 +1018,15 @@ function blank(v: Json | undefined): boolean {
   );
 }
 
+/** tScore's own penalty reasons, which its exported files give as each penalty's `code`. */
+const PENALTY_CODES: readonly PenaltyInput['reason'][] = [
+  'dissent',
+  'outside_assistance',
+  'time',
+  'course_cutting',
+  'other',
+];
+
 const PENALTY_REASONS: readonly [RegExp, PenaltyInput['reason']][] = [
   [/time|late|clock/i, 'time'],
   [/dissent|abuse|conduct/i, 'dissent'],
@@ -993,7 +1058,11 @@ function readPenalties(
     const words = [textAt(p, 'reason'), textAt(p, 'code'), textAt(p, 'as_printed')]
       .filter(Boolean)
       .join(' ');
-    const reason = PENALTY_REASONS.find(([re]) => re.test(words))?.[1] ?? 'other';
+    const code = textAt(p, 'code');
+    const reason =
+      PENALTY_CODES.find((c) => c === code) ??
+      PENALTY_REASONS.find(([re]) => re.test(words))?.[1] ??
+      'other';
     out.push({
       points: value,
       reason,

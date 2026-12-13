@@ -7,7 +7,8 @@ is recorded in [ADR 0013](../adr/0013-trials-result-protocol.md).
 <!-- protocol-watch: the workflow compares this sha with upstream main. Update it after re-checking the mapping. -->
 
 - **Checked against:** `trials-result/0.1`, upstream commit `86d3900` (21 Nov 2026)
-- **Status:** the exporter isn't built yet; the **importer** is (#146, see below)
+- **Status:** both are built: the **exporter** (**Save results file…** on Results, `resultsFile` in
+  `packages/core/src/trp/export.ts`) and the **importer** (#146, see below)
 
 ## Refreshing this mapping
 
@@ -23,7 +24,7 @@ When upstream changes, the weekly `protocol-watch` workflow opens an issue. To c
 | ----------------------------- | ------------------------------------------------------------------------ |
 | `schema`                      | `protocol`: `"trials-result/0.1"`                                        |
 | `status` provisional / final  | `document.status` provisional / official                                 |
-| `revision` > 1                | `document.status: "amended"`, `document.version` = revision              |
+| `revision`                    | `document.version` (as text); a final `revision` > 1 is `"amended"`      |
 | `generator`                   | `document.software`                                                      |
 | `generated_at`                | `document.published_at`                                                  |
 | (always)                      | `document.detail_level: "sections"`, `document.distribution: "public"`   |
@@ -57,6 +58,26 @@ When upstream changes, the weekly `protocol-watch` workflow opens an issue. To c
 | `penalties[]`                                                 | event total's `penalties[]`                                                                  |
 | `ride_off`                                                    | row `tie_break` with `rule: "ride-off"`                                                      |
 | `also_in`                                                     | the same entry listed in both classes' classifications                                       |
+
+## What the exporter adds
+
+- **Machine:** `entries[].machine.as_printed`, as the results PDF prints it (it isn't in
+  `tscore.results/1`).
+- **Lap parts:** one `day` part per day and `lap` parts under it. When classes ride different
+  numbers of laps, a lap part lists the `classes` that ride it.
+- **Each class's shape:** `classes[].x_days` gives its laps, sections and dropped sections each
+  day. The protocol's `laps` and `sections_per_lap` are set too when every day is the same.
+- **tScore's tie-breaks:** `rule_sets[].x_tie_breaks` holds tScore's own keys, so `fewest_5`
+  survives. The importer prefers both `x_` keys, so an exported file imports back as the same
+  results (tested on every fixture and golden event, and by a property test).
+- **Count-backs:** each rider split from a rider on the same total gets a row `tie_break`
+  (`"12 cleans"`, or `rule: "other"` with `detail` for fewest 5s). Every rider on a shared place
+  gets `tied: true`.
+- **Penalties:** the event total's `penalties`, each with tScore's reason as its `code`, the desk's
+  note as its `reason`, and `observation` = total − penalties.
+- **Uploading to Entry Place** (`PUT /api/v1/events/{id}/results`) needs `document.version` to
+  rise with every upload. Final revisions do; repeated provisional uploads will need their own
+  number (not built yet).
 
 ## Tie-breaks
 

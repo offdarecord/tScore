@@ -377,6 +377,59 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Nothing was saved. If the file can be corrected, correct it and import it again. See [Import a results file](results.md#import-a-results-file).',
     internal: ['IMPORT_RESULTS_FILE'],
   },
+  {
+    code: 'TS-IMP-012',
+    title: "This copy of tScore can't connect to Entry Place",
+    meaning:
+      'Importing from Entry Place needs a copy of tScore downloaded from its releases page. Copies built from the source code, and copies made by other people, leave it out.',
+    fix: 'Install tScore from its [releases page](https://github.com/offdarecord/tScore/releases), or download the riders export from Entry Place and choose **Import from entry list…**.',
+    internal: ['ENTRY_PLACE_NOT_SET_UP'],
+  },
+  {
+    code: 'TS-IMP-013',
+    title: "Signing in to Entry Place didn't finish",
+    meaning:
+      "The browser didn't come back to tScore with a sign-in: it was closed, the sign-in was refused, or it took longer than 5 minutes.",
+    fix: 'Choose **Sign in to Entry Place** again and finish signing in in the browser. If another program is using the same connection, close it and try again.',
+    internal: ['ENTRY_PLACE_SIGN_IN_FAILED'],
+  },
+  {
+    code: 'TS-IMP-014',
+    title: 'Sign in to Entry Place again',
+    meaning:
+      "Entry Place no longer accepts this laptop's sign-in, for example after a long time unused or a sign-out elsewhere.",
+    fix: 'Choose **Sign in to Entry Place** and sign in again. Nothing in the event has changed.',
+    internal: ['ENTRY_PLACE_SIGNED_OUT'],
+  },
+  {
+    code: 'TS-IMP-015',
+    title: "Can't reach Entry Place",
+    meaning: "tScore couldn't connect to Entry Place. This laptop may have no internet.",
+    fix: 'Connect to the internet and try again. Without one, download the riders export from Entry Place on another device and choose **Import from entry list…**.',
+    internal: ['ENTRY_PLACE_NO_SIGNAL'],
+  },
+  {
+    code: 'TS-IMP-016',
+    title: "Entry Place isn't answering",
+    meaning: 'Entry Place is busy or down for the moment.',
+    fix: 'Try again in a few minutes, or download the riders export and choose **Import from entry list…**.',
+    internal: ['ENTRY_PLACE_UNAVAILABLE'],
+  },
+  {
+    code: 'TS-IMP-017',
+    title: "This sign-in can't see that event",
+    meaning:
+      "The person signed in to Entry Place doesn't run that club's events, or Entry Place no longer has the event.",
+    fix: "Sign out, then sign in as someone who runs the club's events in Entry Place. Or ask them for the riders export.",
+    internal: ['ENTRY_PLACE_NOT_ALLOWED', 'ENTRY_PLACE_NOT_FOUND'],
+  },
+  {
+    code: 'TS-IMP-018',
+    title: "Entry Place sent something tScore doesn't understand",
+    meaning: "Entry Place's answer wasn't in the form tScore expects, so nothing was imported.",
+    fix: `Use the riders export and **Import from entry list…** for now, and tell the maintainers at <${ISSUES}> with the code.`,
+    internal: ['ENTRY_PLACE_BAD_ANSWER'],
+  },
 
   // Cards and scores
   {

@@ -268,6 +268,48 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Nichts wurde gespeichert. Lässt sich die Datei korrigieren, korrigieren Sie sie und importieren Sie sie erneut. Siehe [Eine Ergebnisdatei importieren](results.md#import-a-results-file).
 
+### TS-IMP-012
+
+**Diese tScore-Kopie kann sich nicht mit Entry Place verbinden.** Der Import aus Entry Place braucht eine tScore-Kopie von der Release-Seite. Aus dem Quellcode gebaute Kopien und Kopien anderer Leute haben ihn nicht.
+
+**Was tun:** Installieren Sie tScore von der [Release-Seite](https://github.com/offdarecord/tScore/releases), oder laden Sie den Fahrer-Export aus Entry Place herunter und wählen Sie **Aus Nennliste importieren …**.
+
+### TS-IMP-013
+
+**Die Anmeldung bei Entry Place wurde nicht abgeschlossen.** Der Browser ist nicht mit einer Anmeldung zu tScore zurückgekehrt: Er wurde geschlossen, die Anmeldung wurde abgelehnt oder sie dauerte länger als 5 Minuten.
+
+**Was tun:** Wählen Sie erneut **Bei Entry Place anmelden** und schließen Sie die Anmeldung im Browser ab. Nutzt ein anderes Programm dieselbe Verbindung, schließen Sie es und versuchen Sie es erneut.
+
+### TS-IMP-014
+
+**Melden Sie sich erneut bei Entry Place an.** Entry Place akzeptiert die Anmeldung dieses Laptops nicht mehr, zum Beispiel nach langer Zeit ohne Nutzung oder nach einer Abmeldung anderswo.
+
+**Was tun:** Wählen Sie **Bei Entry Place anmelden** und melden Sie sich erneut an. An der Veranstaltung hat sich nichts geändert.
+
+### TS-IMP-015
+
+**Entry Place nicht erreichbar.** tScore konnte keine Verbindung zu Entry Place herstellen. Dieser Laptop hat vielleicht kein Internet.
+
+**Was tun:** Verbinden Sie sich mit dem Internet und versuchen Sie es erneut. Ohne Internet laden Sie den Fahrer-Export auf einem anderen Gerät aus Entry Place herunter und wählen **Aus Nennliste importieren …**.
+
+### TS-IMP-016
+
+**Entry Place antwortet nicht.** Entry Place ist im Moment ausgelastet oder nicht erreichbar.
+
+**Was tun:** Versuchen Sie es in ein paar Minuten erneut, oder laden Sie den Fahrer-Export herunter und wählen Sie **Aus Nennliste importieren …**.
+
+### TS-IMP-017
+
+**Mit dieser Anmeldung ist die Veranstaltung nicht sichtbar.** Die bei Entry Place angemeldete Person betreut die Veranstaltungen dieses Clubs nicht, oder Entry Place hat die Veranstaltung nicht mehr.
+
+**Was tun:** Melden Sie sich ab und als jemand an, der die Veranstaltungen des Clubs in Entry Place betreut. Oder bitten Sie diese Person um den Fahrer-Export.
+
+### TS-IMP-018
+
+**Entry Place hat etwas geschickt, das tScore nicht versteht.** Die Antwort von Entry Place hatte nicht die Form, die tScore erwartet, daher wurde nichts importiert.
+
+**Was tun:** Nutzen Sie vorerst den Fahrer-Export und **Aus Nennliste importieren …**, und melden Sie es den Maintainern unter <https://github.com/offdarecord/tScore/issues> mit dem Code.
+
 ## Karten und Wertungen <a id="cards-and-scores"></a>
 
 ### TS-CARD-001

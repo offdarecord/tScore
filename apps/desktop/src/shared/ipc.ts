@@ -9,6 +9,7 @@ import type {
   ClassNote,
   CardProfile,
   EntryList,
+  EntryPlaceEvent,
   EntryStatus,
   EventSetup,
   ImportChoices,
@@ -88,6 +89,12 @@ export const IPC = {
   addLateEntry: 'event:add-late-entry',
   saveSampleRiderList: 'riders:save-sample',
   chooseEntryList: 'import:choose-file',
+  entryPlaceState: 'entry-place:state',
+  entryPlaceSignIn: 'entry-place:sign-in',
+  entryPlaceCancelSignIn: 'entry-place:cancel-sign-in',
+  entryPlaceSignOut: 'entry-place:sign-out',
+  entryPlaceEvents: 'entry-place:events',
+  entryPlaceEntrants: 'entry-place:entrants',
   importRiders: 'import:riders',
   cardDesk: 'cards:desk',
   scanStats: 'cards:scan-stats',
@@ -890,6 +897,15 @@ export interface EntryListFile {
   readonly list: EntryList;
 }
 
+/** Whether this copy of tScore can reach Entry Place, and whether someone is signed in (ADR 0017). */
+export interface EntryPlaceState {
+  /** False in a build without Entry Place's client ID (running from source, a fork). */
+  readonly available: boolean;
+  readonly signedIn: boolean;
+}
+
+export type { EntryPlaceEvent };
+
 /** A rider as Manual entry needs them: who, and how many sections and laps they ride each day. */
 export interface DeskRider extends RiderInfo {
   /** By day number. Their first class decides (a second class shares the same cards). */
@@ -1308,6 +1324,17 @@ export interface TscoreApi {
    * an event not made yet (#379), imported with `createEventFromList`.
    */
   chooseEntryList(forNewEvent?: boolean): Promise<Outcome<EntryListFile | null>>;
+  /** Whether Entry Place can be used here, and whether someone is signed in. */
+  entryPlaceState(): Promise<EntryPlaceState>;
+  /** Sign in to Entry Place in the browser. False if cancelled. */
+  entryPlaceSignIn(): Promise<Outcome<boolean>>;
+  /** Stop a sign-in waiting for the browser. */
+  entryPlaceCancelSignIn(): Promise<void>;
+  entryPlaceSignOut(): Promise<Outcome<null>>;
+  /** The signed-in person's coming events, to pick one. */
+  entryPlaceEvents(): Promise<Outcome<EntryPlaceEvent[]>>;
+  /** One event's riders, ready for Import riders (as if an entry list file had been chosen). */
+  entryPlaceEntrants(eventId: string): Promise<Outcome<EntryListFile>>;
   /** Shows the save dialog, then saves the sample tScore rider list. `null` if cancelled. */
   saveSampleRiderList(): Promise<Outcome<string | null>>;
   /** Import the chosen list's riders, with the desk's choices. */

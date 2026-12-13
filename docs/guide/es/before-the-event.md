@@ -1,4 +1,4 @@
-<!-- translated-from: 0cb43cea -->
+<!-- translated-from: 722a7666 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -154,6 +154,19 @@ direcciones, teléfonos y datos médicos y de emergencia se quedan en el sistema
 > Si llegan más inscripciones, vuelve a importar la nueva exportación. Los pilotos que ya están
 > en la prueba se quedan como están, y solo se añaden los nuevos, con números nuevos. Una categoría
 > que nadie había inscrito antes también se añade, con una nota ("Se añadió la categoría Twinshock, 5 pilotos.").
+
+### Importar desde Entry Place <a id="import-from-entry-place"></a>
+
+Si tu club recibe las inscripciones en Entry Place, tScore puede traer los pilotos por sí mismo, sin descargar ningún archivo. Necesita internet, así que hazlo antes de la prueba.
+
+1. En **Pilotos**, elige **Importar desde Entry Place…**.
+2. La primera vez, elige **Iniciar sesión en Entry Place**. Se abre el navegador: inicia sesión como alguien que organiza las pruebas del club y vuelve a tScore. tScore nunca ve tu contraseña y mantiene la sesión abierta en este portátil hasta que elijas **Cerrar sesión en Entry Place**.
+3. Elige la prueba y luego **Importar pilotos**.
+
+Los pilotos pasan entonces por las mismas comprobaciones que un archivo exportado: categorías, inscripciones dobles y números, como arriba. tScore solo toma de cada piloto el nombre, la categoría, el club, la moto, el estado de competición y el número de licencia.
+
+> [!TIP]
+> ¿Sin internet, o Entry Place no responde? Descarga la exportación de pilotos de Entry Place en cualquier dispositivo y elige **Importar de la lista de inscritos…**. Nada del día de la prueba necesita Entry Place.
 
 ### Lista de pilotos de tScore <a id="tscore-rider-list"></a>
 

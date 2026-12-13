@@ -78,8 +78,10 @@ When upstream changes, the weekly `protocol-watch` workflow opens an issue. To c
 - **Junior classes:** surnames already reduced to an initial in `tscore.results/1`.
 - **Licence numbers and other identifiers:** never sent. `person.identifiers` is only allowed
   with `distribution: internal`, and tScore doesn't hold them in results anyway.
-- **PRIN** (the protocol's public rider id): not sent; riders claim results themselves on
-  Entryplace.
+- **PRIN** (the protocol's public rider id): sent only for riders imported from the Entry Place
+  API, which supplies it, so their results link to their Entry Place profile
+  ([ADR 0017](../adr/0017-connect-to-entry-place-api.md)). Riders imported from a file have no
+  PRIN, and claim their results themselves on Entryplace.
 
 ## Gaps to raise upstream
 

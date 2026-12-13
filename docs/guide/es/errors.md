@@ -268,6 +268,48 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** No se guardó nada. Si el archivo se puede corregir, corrígelo e impórtalo otra vez. Consulta [Importar un archivo de resultados](results.md#import-a-results-file).
 
+### TS-IMP-012
+
+**Esta copia de tScore no puede conectarse a Entry Place.** Importar desde Entry Place necesita una copia de tScore descargada de su página de versiones. Las copias compiladas desde el código fuente y las hechas por otras personas no lo incluyen.
+
+**Qué hacer:** Instala tScore desde su [página de versiones](https://github.com/offdarecord/tScore/releases), o descarga la exportación de pilotos de Entry Place y elige **Importar de la lista de inscritos…**.
+
+### TS-IMP-013
+
+**El inicio de sesión en Entry Place no terminó.** El navegador no volvió a tScore con una sesión: se cerró, se rechazó el inicio de sesión o tardó más de 5 minutos.
+
+**Qué hacer:** Vuelve a elegir **Iniciar sesión en Entry Place** y termina de iniciar sesión en el navegador. Si otro programa usa la misma conexión, ciérralo e inténtalo de nuevo.
+
+### TS-IMP-014
+
+**Vuelve a iniciar sesión en Entry Place.** Entry Place ya no acepta la sesión de este portátil, por ejemplo tras mucho tiempo sin usarla o tras cerrar sesión en otro sitio.
+
+**Qué hacer:** Elige **Iniciar sesión en Entry Place** y vuelve a iniciar sesión. Nada de la prueba ha cambiado.
+
+### TS-IMP-015
+
+**No se puede conectar con Entry Place.** tScore no pudo conectarse a Entry Place. Puede que este portátil no tenga internet.
+
+**Qué hacer:** Conéctate a internet e inténtalo de nuevo. Sin internet, descarga la exportación de pilotos de Entry Place en otro dispositivo y elige **Importar de la lista de inscritos…**.
+
+### TS-IMP-016
+
+**Entry Place no responde.** Entry Place está ocupado o caído por el momento.
+
+**Qué hacer:** Inténtalo de nuevo en unos minutos, o descarga la exportación de pilotos y elige **Importar de la lista de inscritos…**.
+
+### TS-IMP-017
+
+**Con esta sesión no se ve esa prueba.** La persona con sesión en Entry Place no organiza las pruebas de ese club, o Entry Place ya no tiene la prueba.
+
+**Qué hacer:** Cierra sesión e inicia sesión como alguien que organiza las pruebas del club en Entry Place. O pídele la exportación de pilotos.
+
+### TS-IMP-018
+
+**Entry Place envió algo que tScore no entiende.** La respuesta de Entry Place no tenía la forma que tScore espera, así que no se importó nada.
+
+**Qué hacer:** Por ahora usa la exportación de pilotos e **Importar de la lista de inscritos…**, y avisa a los mantenedores en <https://github.com/offdarecord/tScore/issues> con el código.
+
 ## Tarjetas y puntuaciones <a id="cards-and-scores"></a>
 
 ### TS-CARD-001

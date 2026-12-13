@@ -21,6 +21,14 @@ export {
 export { withNewClasses, withUsualClasses, type NewClass } from './new-classes.js';
 export { IMPORT_PRESETS, detectPreset, type ImportMapping } from './presets.js';
 export {
+  ENTRY_PLACE_SOURCE,
+  readEntryPlaceEntrants,
+  readEntryPlaceEvents,
+  type EntryPlaceEntrants,
+  type EntryPlaceEvent,
+  type EntryPlaceEventPage,
+} from './entry-place.js';
+export {
   CLASS_CATALOGUE,
   UNKNOWN_CLASS_ORDER,
   catalogueClassOf,

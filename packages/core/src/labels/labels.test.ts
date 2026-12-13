@@ -3,10 +3,19 @@ import { describe, expect, it } from 'vitest';
 import type { EventSetup } from '../generated/event-setup.js';
 import type { EntryInput } from '../results/model.js';
 import { alignmentTestDocx, labelsDocx } from './docx.js';
-import { planLabels, qrPayload, type CardLabel } from './plan.js';
+import {
+  PLAIN_PAD_MM,
+  planLabels,
+  qrPayload,
+  textPadding,
+  textWidth,
+  type CardLabel,
+} from './plan.js';
 import { qrMatrix, qrPng } from './qr.js';
 import { labelTemplate, LABEL_TEMPLATES } from './templates.js';
 import { fitName, textWidthMm } from './text.js';
+
+const twips = (mm: number) => Math.round(mm * 56.6929);
 
 // Invented riders only.
 const setup = (days = 1): EventSetup => ({
@@ -182,6 +191,41 @@ describe('labelsDocx', () => {
     );
     expect(doc).toContain('w:val="dotted"');
     expect(doc).toContain('>65<');
+  });
+
+  it('centres the text with clear space each side when there is no QR code', () => {
+    const plain = planLabels(setup(), [rider(7, 'Trial 2')], L7651, { qr: false });
+    const doc = strFromU8(
+      unzipSync(labelsDocx(plain.slots, L7651, { code: 'DEMO1', qr: false }))[
+        'word/document.xml'
+      ] ?? new Uint8Array(),
+    );
+    expect(PLAIN_PAD_MM).toBeGreaterThanOrEqual(2.5);
+    // Number line, name and class are all centred; nothing is left-aligned.
+    expect(doc).toContain('<w:jc w:val="center"/>');
+    expect(doc).not.toContain('<w:jc w:val="left"/>');
+    // Clear space each side comes from indenting the lines ...
+    const { left, right } = textPadding(false);
+    expect(doc).toContain(
+      `<w:ind w:left="${twips(left - 0.8)}" w:right="${twips(right - 0.6)}"/><w:jc w:val="center"/>`,
+    );
+    // ... so the cells, and the table indent Word lines them up by, are as measured.
+    expect(doc).toContain(`<w:tblInd w:w="${twips(0.8)}" w:type="dxa"/>`);
+    expect(doc).not.toContain('word/media');
+    // Names fit inside the clear space.
+    const width = textWidth(L7651, false);
+    expect(width).toBeCloseTo(L7651.label.width_mm - 2 * PLAIN_PAD_MM);
+    for (const s of plain.slots)
+      if (s) expect(textWidthMm(s.name.text, s.name.pt)).toBeLessThanOrEqual(width);
+  });
+
+  it('keeps the text on the left beside a QR code', () => {
+    const doc = strFromU8(
+      unzipSync(labelsDocx(plan.slots, L7651, { code: 'DEMO1' }))['word/document.xml'] ??
+        new Uint8Array(),
+    );
+    expect(doc).toContain('<w:jc w:val="left"/>');
+    expect(textPadding(true)).toEqual({ left: 0.8, right: 0.6 });
   });
 
   it('is the same file every time', () => {

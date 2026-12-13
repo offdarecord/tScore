@@ -15,9 +15,22 @@ export type LabelLayoutChoice = LabelLayout | 'auto';
 /** Width of the QR code's column on a label, and the code itself, in mm. */
 export const QR_COLUMN_MM = 15;
 export const QR_SIZE_MM = 13;
-/** Space between the text and the edges of its cell, in mm. */
+/** Space between the text and the edges of its cell beside a QR code, in mm. */
 export const TEXT_PAD_LEFT_MM = 0.8;
 export const TEXT_PAD_RIGHT_MM = 0.6;
+/**
+ * Without a QR code the text is centred on the label, with at least this much clear space on
+ * each side, in mm. A sheet fed slightly off-line or at an angle then still prints inside the
+ * label instead of off its left edge.
+ */
+export const PLAIN_PAD_MM = 3;
+
+/** Space between a label's text and the edges of its text cell, in mm. */
+export function textPadding(qr: boolean): { readonly left: number; readonly right: number } {
+  return qr
+    ? { left: TEXT_PAD_LEFT_MM, right: TEXT_PAD_RIGHT_MM }
+    : { left: PLAIN_PAD_MM, right: PLAIN_PAD_MM };
+}
 
 /** Type sizes in points (architecture §7: the number 17 pt bold). */
 export const NUMBER_PT = 17;
@@ -106,7 +119,8 @@ export function lapsFor(setup: EventSetup, className: string, day: number): numb
 
 /** Width available for text on a label, in mm. */
 export function textWidth(template: LabelTemplate, qr: boolean): number {
-  return template.label.width_mm - (qr ? QR_COLUMN_MM : 0) - TEXT_PAD_LEFT_MM - TEXT_PAD_RIGHT_MM;
+  const pad = textPadding(qr);
+  return template.label.width_mm - (qr ? QR_COLUMN_MM : 0) - pad.left - pad.right;
 }
 
 /** The lap marker, as large as fits beside the rider number. */

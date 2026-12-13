@@ -10,6 +10,7 @@ import { textWidthMm } from '../labels/text.js';
 import type { ClassResults, Entry, EntryDay, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
 import type { ResultsGap } from './compute.js';
+import { COUNT_BACK_MARK, countBackRiders, countBacks } from './countback.js';
 
 type ClassDay = ClassResults['days'][number];
 
@@ -144,6 +145,42 @@ export function tieBreakWords(results: Results, t: Translate = english): string 
         steps: steps.join(t('core.then', ', then ')),
       })
     : win;
+}
+
+/**
+ * Each count-back in words, for the PDF: "2nd and 3rd were level on 14: 2nd had more 0s (9 to 7)."
+ * Places are the ones printed in the Place column, without the mark.
+ */
+export function countBackWords(
+  cls: ClassResults,
+  results: Results,
+  t: Translate = english,
+): string[] {
+  const labels = placeLabels(cls.entries, t);
+  const label = new Map(cls.entries.map((e, i) => [e.number, labels[i] ?? '']));
+  return countBacks(cls, results.event.scoring.tie_breaks).map((c) => {
+    const ahead = label.get(c.ahead) ?? '';
+    const values = { ahead, a: c.aheadValue, b: c.behindValue };
+    const most = /^most_(\d+)$/.exec(c.decidedBy);
+    const fewest = /^fewest_(\d+)$/.exec(c.decidedBy);
+    const reason = most
+      ? t('core.cbMore', '{{ahead}} had more {{value}}s ({{a}} to {{b}})', {
+          ...values,
+          value: most[1] ?? '',
+        })
+      : fewest
+        ? t('core.cbFewer', '{{ahead}} had fewer {{value}}s ({{a}} to {{b}})', {
+            ...values,
+            value: fewest[1] ?? '',
+          })
+        : t('core.cbRideOff', '{{ahead}} placed higher in the ride-off', values);
+    return t('core.cbLevel', '{{ahead}} and {{behind}} were level on {{total}}: {{reason}}.', {
+      ahead,
+      behind: label.get(c.behind) ?? '',
+      total: c.total,
+      reason,
+    });
+  });
 }
 
 /** Gaps in plain words: "2 cards still missing and 1 score undecided." Empty when complete. */
@@ -538,10 +575,12 @@ function tableLayout(sections: number, multiDay: boolean, values: number, h?: He
 /** One class: a block per rider, one line per lap with every section's score (layout A, #163). */
 function classHtml(
   cls: ClassResults,
-  values: readonly number[],
+  results: Results,
+  final: boolean,
   t: Translate,
   machines: ReadonlyMap<number, string> | undefined,
 ): string {
+  const values = results.event.scoring.score_values;
   const multiDay = cls.days.length > 1;
   const n = sectionColumns(cls);
   const w = tableLayout(n, multiDay, values.length, {
@@ -552,7 +591,12 @@ function classHtml(
     total: t('core.headTotal', 'Total'),
     counts: values.map((v) => t('core.headCount', '{{value}}s', { value: v })),
   });
-  const places = placeLabels(cls.entries, t);
+  // Count-backs (#417) are marked and explained once results are final.
+  const marked = final ? countBackRiders(cls) : new Set<number>();
+  const countBackNotes = final ? countBackWords(cls, results, t) : [];
+  const places = placeLabels(cls.entries, t).map((p, i) =>
+    marked.has(cls.entries[i]?.number ?? -1) ? `${p}${COUNT_BACK_MARK}` : p,
+  );
   const top = Math.max(...values);
   const blank = (c: string) => `<td class="${c}"></td>`;
 
@@ -668,6 +712,11 @@ function classHtml(
       ? `
   <p class="skipnote">${esc(t('core.skippedNote', '{{mark}} = section not scored (cancelled): {{sections}}.', { mark: SKIPPED, sections: skipped.join('; ') }))}</p>`
       : ''
+  }${
+    countBackNotes.length
+      ? `
+  <p class="skipnote cbnote">${esc(t('core.cbNote', '{{mark}} Placed on count-back. {{notes}}', { mark: COUNT_BACK_MARK, notes: countBackNotes.join(' ') }))}</p>`
+      : ''
   }
 </section>`;
 }
@@ -675,7 +724,6 @@ function classHtml(
 /** A complete HTML page for A4 printing: one table per class, provisional marked plainly. */
 export function resultsHtml(results: Results, opts: PrintOptions): string {
   const t = opts.t ?? english;
-  const values = results.event.scoring.score_values;
   const ev = results.event;
   // Missing cards always win: results are never printed FINAL while any are missing.
   const provisional = opts.gaps.length > 0;
@@ -685,7 +733,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
 
   const classes = results.classes
     .filter((c) => c.entries.length > 0)
-    .map((cls) => classHtml(cls, values, t, opts.machines))
+    .map((cls) => classHtml(cls, results, final, t, opts.machines))
     .join('');
 
   return `<!doctype html>

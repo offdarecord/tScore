@@ -25,6 +25,7 @@ export {
   ordinal,
   penaltyPoints,
   placeLabels,
+  countBackWords,
   placeChanges,
   resultsCsv,
   resultsHtml,
@@ -51,3 +52,4 @@ export {
   type ClassNoteEdit,
   type Shortening,
 } from './notes.js';
+export { COUNT_BACK_MARK, countBackRiders, countBacks, type CountBack } from './countback.js';

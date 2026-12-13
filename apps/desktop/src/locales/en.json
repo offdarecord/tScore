@@ -1132,7 +1132,8 @@
     "close": "Close live scores",
     "secondScreen": "Showing full screen on the second screen. Click it and press F11 (or double-click it) to switch between full screen and a window.",
     "noSecond": "No second screen found: drag the window to the TV, then press F11 for full screen. Press F11 again to get the window back.",
-    "hint": "F11 or double-click: full screen on/off"
+    "hint": "F11 or double-click: full screen on/off",
+    "countBack": " · {{mark}} placed on count-back"
   },
   "series": {
     "title": "Series points",
@@ -1820,7 +1821,12 @@
     "csvCount": "{{value}}s",
     "csvNotes": "Notes",
     "csvNoCard": "No card in yet",
-    "csvBest": "Best {{best}}"
+    "csvBest": "Best {{best}}",
+    "cbNote": "{{mark}} Placed on count-back. {{notes}}",
+    "cbLevel": "{{ahead}} and {{behind}} were level on {{total}}: {{reason}}.",
+    "cbMore": "{{ahead}} had more {{value}}s ({{a}} to {{b}})",
+    "cbFewer": "{{ahead}} had fewer {{value}}s ({{a}} to {{b}})",
+    "cbRideOff": "{{ahead}} placed higher in the ride-off"
   },
   "checkItem": {
     "setup": "Event setup",

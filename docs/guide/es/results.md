@@ -1,4 +1,4 @@
-<!-- translated-from: c56e6819 -->
+<!-- translated-from: e8087159 -->
 
 # Resultados <a id="results"></a>
 
@@ -29,6 +29,12 @@ Dentro de cada categoría:
    La línea bajo cada tabla indica la regla de esta prueba.
 4. Los pilotos que siguen empatados después de todo eso comparten el puesto. Registrar un
    desempate en zona llegará en una versión posterior.
+
+Cuando los resultados son definitivos, un puesto decidido por desempate (pilotos con el mismo
+total, separados por el paso 3) lleva un asterisco, como **2.º\***, en el PDF y en los resultados
+en directo. Bajo la tabla de cada categoría, el PDF explica cómo se decidió cada desempate, por
+ejemplo "2.º y 3.º empataron a 14: 2.º tuvo más 0 (9 a 7)." Los pilotos que comparten puesto
+mantienen el **=** y no llevan asterisco.
 
 Mientras los resultados son provisionales, primero van los pilotos con todas las tarjetas. Les
 siguen los pilotos con algunas tarjetas, ordenados por vueltas recibidas (más vueltas delante),
@@ -105,6 +111,8 @@ Muestra de cada categoría el puesto, el dorsal, el nombre, hasta dónde ha lleg
 ("Vuelta 2 de 4") y su total hasta el momento, marcado **PROVISIONALES** hasta que los
 resultados sean definitivos. Sigue las mismas reglas que el PDF: apellidos de juveniles como
 inicial, y pilotos no competitivos solo con recuentos, nunca con total.
+Cuando los resultados son definitivos, un puesto decidido por desempate lleva un asterisco (**1\***),
+y el título de la categoría dice "\* puesto decidido por desempate".
 
 Para pasar la pantalla grande de pantalla completa a ventana, haz clic en ella y pulsa **F11**,
 o haz doble clic. Un recordatorio aparece en su esquina al abrirse y cada vez que el ratón pasa

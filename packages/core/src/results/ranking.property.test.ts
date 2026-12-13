@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { computeResults } from './compute.js';
+import { countBackRiders, countBacks } from './countback.js';
 import { DEFAULT_SCORING, type EventInput } from './model.js';
 
 const SCORE = fc.constantFrom(0, 1, 2, 3, 5);
@@ -82,6 +83,31 @@ describe('ranking properties', () => {
         expect(computeResults(shuffled, OPTIONS).results).toEqual(
           computeResults(e, OPTIONS).results,
         );
+      }),
+    );
+  });
+
+  it('explains every count-back: neighbours on the same total with different places (#417)', () => {
+    fc.assert(
+      fc.property(events, (e) => {
+        const cls = computeResults(e, OPTIONS).results.classes[0]!;
+        const es = cls.entries;
+        const explained = countBacks(cls, DEFAULT_SCORING.tieBreaks);
+        const split = es.flatMap((b, i) => {
+          const a = es[i - 1];
+          return a && a.total === b.total && !b.tied_with_previous ? [[a.number, b.number]] : [];
+        });
+        expect(explained.map((c) => [c.ahead, c.behind])).toEqual(split);
+        const marked = countBackRiders(cls);
+        for (const [a, b] of split) {
+          expect(marked.has(a!)).toBe(true);
+          expect(marked.has(b!)).toBe(true);
+        }
+        // The step named really splits them, the right way round, and every earlier step is level.
+        for (const c of explained) {
+          const [x, y] = [c.aheadValue, c.behindValue];
+          expect(c.decidedBy.startsWith('fewest_') ? x < y : x > y).toBe(true);
+        }
       }),
     );
   });

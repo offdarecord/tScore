@@ -1,4 +1,4 @@
-<!-- translated-from: c56e6819 -->
+<!-- translated-from: e8087159 -->
 
 # Résultats <a id="results"></a>
 
@@ -29,6 +29,12 @@ Dans chaque catégorie :
    petit nombre de 5. La ligne sous chaque tableau donne la règle de cette épreuve.
 4. Les pilotes encore à égalité après tout cela partagent la place. L'enregistrement d'un
    barrage viendra dans une version ultérieure.
+
+Une fois les résultats définitifs, une place départagée (pilotes au même total, séparés par
+l'étape 3) porte un astérisque, comme **2e\***, sur le PDF et sur les résultats en direct. Sous le
+tableau de chaque catégorie, le PDF explique comment chaque égalité a été départagée, par exemple
+« 2e et 3e étaient à égalité à 14 : 2e avait plus de 0 (9 contre 7). » Les pilotes qui partagent
+une place gardent le **=** et n'ont pas d'astérisque.
 
 Tant que les résultats sont provisoires, les pilotes dont tous les cartons sont rendus passent en
 premier. Viennent ensuite les pilotes avec une partie de leurs cartons, classés par nombre de tours
@@ -110,6 +116,8 @@ Il montre, pour chaque catégorie, la place, le numéro, le nom, où en est chaq
 sur 4 ») et son total jusque-là, avec **PROVISOIRES** tant que les résultats ne sont pas
 définitifs. Il suit les mêmes règles que le PDF : noms des jeunes en initiale, et pilotes hors
 classement avec leurs décomptes seulement, jamais de total.
+Une fois les résultats définitifs, une place départagée porte un astérisque (**1\***), et le titre
+de la catégorie indique « \* place départagée ».
 
 Pour passer le grand écran du plein écran à une fenêtre, cliquez dessus et appuyez sur **F11**,
 ou double-cliquez dessus. Un rappel apparaît dans son coin à l'ouverture et chaque fois que la

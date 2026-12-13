@@ -1,4 +1,4 @@
-<!-- translated-from: 45d1cba7 -->
+<!-- translated-from: 2fae0d04 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -272,7 +272,9 @@ menú lateral y junto al último mensaje de la mesa de escaneo, para que veas c�
 salir de la mesa. Para cada una, mira la foto (o la propia tarjeta), elige la puntuación de cada
 zona indicada y elige **Guardar puntuaciones**. Solo se ofrecen las puntuaciones que admite el
 tipo de la tarjeta; en una prueba con más de un tipo de tarjeta, cada tarjeta dice como qué tipo
-se leyó. Los resultados siguen siendo provisionales hasta que la cola esté vacía. La foto muestra
+se leyó. Los resultados siguen siendo provisionales hasta que la cola esté vacía.
+[Excepciones de tarjeta](card-exceptions.md) recoge cada tipo de tarjeta que llega aquí, y por qué.
+La foto muestra
 la propia tarjeta, enderezada, con las zonas por decidir rodeadas en ámbar y numeradas. Haz clic
 en ella para verla en grande; **Mostrar la foto entera** muestra allí la imagen completa de la
 cámara. (Las tarjetas escaneadas antes de tScore 0.9.0 muestran la foto entera.) Una tarjeta que

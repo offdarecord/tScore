@@ -72,6 +72,9 @@ puissiez relire le carton.
 
 **Quels types de carton peuvent s'enregistrer seuls ?** Tous, dès que le poste active l'[enregistrement automatique](event-day.md#automatic-saving) : c'est le poste qui décide, pas le type de carton. Il est désactivé pour chaque nouvelle épreuve, donc une personne confirme chaque carton jusqu'à ce que le poste l'active. Même activé, un carton avec une zone incertaine, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette attendent toujours une personne. Un score faux enregistré sans rien dire est l'erreur la plus coûteuse que le scanner puisse faire.
 
+[Cas particuliers des cartons](card-exceptions.md) explique, cas par cas, ce que fait tScore d'une
+correction, d'une zone oubliée, d'un trou déchiré, d'une étiquette illisible, et plus.
+
 ## Ajouter un type de carton à partir d'une photo <a id="add-a-card-type-from-one-photo"></a>
 
 Si le carton de votre club n'est pas intégré à tScore et qu'aucun autre club ne vous a envoyé de

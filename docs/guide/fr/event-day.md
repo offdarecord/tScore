@@ -1,4 +1,4 @@
-<!-- translated-from: 45d1cba7 -->
+<!-- translated-from: 2fae0d04 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -277,7 +277,10 @@ quitter le poste. Pour chacun, regardez la photo (ou le carton lui-même), chois
 chaque zone indiquée, et choisissez **Enregistrer les scores**. Seuls les scores que le type du
 carton peut contenir sont proposés ; sur une épreuve avec plusieurs types de carton, chaque carton
 dit comme quel type il a été lu. Les résultats restent provisoires tant que la liste n'est pas
-vide. La photo montre le carton lui-même, redressé, avec les zones à trancher entourées en ambre et
+vide.
+[Cas particuliers des cartons](card-exceptions.md) liste chaque sorte de carton qui arrive ici, et
+pourquoi. La photo montre le carton lui-même, redressé, avec les zones à trancher entourées en ambre
+et
 numérotées. Cliquez dessus pour l'agrandir ; **Afficher toute la photo** y montre l'image complète
 de la caméra. (Les cartons scannés avant tScore 0.9.0 montrent la photo entière.) Un carton qui ne
 peut pas être lu du tout est plus vite saisi : **Aller à la Saisie manuelle**, en bas de la liste,

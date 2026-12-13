@@ -1,4 +1,4 @@
-<!-- translated-from: 779e2c8a -->
+<!-- translated-from: 4eda05ac -->
 
 # tScore-Benutzerhandbuch <a id="tscore-user-guide"></a>
 
@@ -35,3 +35,5 @@ einem beliebigen Bildschirm **Hilfe**, um die Seite zu diesem Bildschirm zu öff
     Sie die Ihres Vereins importieren oder teilen.
 13. [Kameras, Unterlage und Licht](cameras.md): die mit tScore probierten
     Kameras, die empfohlene Ausrüstung und worauf man beim Kauf achtet.
+14. [Sonderfälle bei Karten](card-exceptions.md): was tScore mit einer Karte macht, die nicht
+    einfach ist: Korrekturen, ausgelassene Sektionen, ausgerissene Löcher, unlesbare Etiketten.

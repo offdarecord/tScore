@@ -72,6 +72,9 @@ a card with an unclear section, a card read with a different number of rows than
 has, and a rider suggested from the label's printed number always wait for a person. A wrong score
 saved silently is the costliest mistake the scanner can make.
 
+[Card exceptions](card-exceptions.md) sets out, case by case, what tScore does with a correction,
+a missed section, a torn hole, a label that won't read and more.
+
 ## Add a card type from one photo
 
 If your club's card isn't built into tScore and no other club has sent you a `.tscore-card` file,

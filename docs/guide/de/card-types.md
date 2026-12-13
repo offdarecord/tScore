@@ -73,6 +73,9 @@ erneut lesen können.
 
 **Welche Kartentypen können sich selbst speichern?** Jeder Kartentyp, sobald der Scanplatz das [automatische Speichern](event-day.md#automatic-saving) einschaltet: Das entscheidet der Scanplatz, nicht der Kartentyp. Bei jeder neuen Veranstaltung ist es aus, also bestätigt eine Person jede Karte, bis der Scanplatz es einschaltet. Auch dann warten eine Karte mit einer unsicheren Sektion, eine Karte, die mit einer anderen Zeilenzahl gelesen wurde, als ihr Kartentyp hat, und ein aus der gedruckten Nummer des Etiketts vorgeschlagener Fahrer immer auf eine Person. Eine still gespeicherte falsche Wertung ist der teuerste Fehler, den der Scanner machen kann.
 
+[Sonderfälle bei Karten](card-exceptions.md) zeigt Fall für Fall, was tScore mit einer Korrektur,
+einer ausgelassenen Sektion, einem ausgerissenen Loch, einem unlesbaren Etikett und mehr macht.
+
 ## Einen Kartentyp aus einem Foto hinzufügen <a id="add-a-card-type-from-one-photo"></a>
 
 Ist die Karte Ihres Vereins nicht in tScore enthalten und hat Ihnen kein anderer Verein eine

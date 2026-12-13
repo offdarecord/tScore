@@ -25,3 +25,5 @@ of any screen to open the page for that screen.
     club's own.
 13. [Cameras, mat and light](cameras.md): the cameras tried with tScore, the kit we recommend,
     and what to look for when buying.
+14. [Card exceptions](card-exceptions.md): what tScore does with a card that isn't
+    straightforward: corrections, missed sections, torn holes, labels that won't read.

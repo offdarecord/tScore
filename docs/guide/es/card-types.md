@@ -72,6 +72,9 @@ a leer la tarjeta.
 
 **¿Qué tipos de tarjeta pueden guardarse solos?** Todos, en cuanto la mesa activa el [guardado automático](event-day.md#automatic-saving): lo decide la mesa, no el tipo de tarjeta. Está desactivado en cada prueba nueva, así que una persona confirma cada tarjeta hasta que la mesa lo activa. Aun activado, una tarjeta con una zona dudosa, una tarjeta leída con un número de filas distinto del de su tipo y un piloto sugerido a partir del número impreso en la etiqueta siempre esperan a una persona. Una puntuación errónea guardada sin avisar es el error más caro que puede cometer el escáner.
 
+[Excepciones de tarjeta](card-exceptions.md) explica, caso por caso, qué hace tScore con una
+corrección, una zona no hecha, una perforación rota, una etiqueta que no se lee y más.
+
 ## Añadir un tipo de tarjeta con una foto <a id="add-a-card-type-from-one-photo"></a>
 
 Si la tarjeta de tu club no viene incluida en tScore y ningún otro club te ha enviado un archivo

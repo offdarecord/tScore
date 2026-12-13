@@ -1,4 +1,4 @@
-<!-- translated-from: 779e2c8a -->
+<!-- translated-from: 4eda05ac -->
 
 # Guía de usuario de tScore <a id="tscore-user-guide"></a>
 
@@ -34,3 +34,5 @@ elige **Ayuda** arriba en cualquier pantalla para abrir la página de esa pantal
     tScore, y cómo importar o compartir la de tu club.
 13. [Cámaras, tapete y luz](cameras.md): las cámaras probadas con tScore, el
     equipo que recomendamos y qué mirar al comprar.
+14. [Excepciones de tarjeta](card-exceptions.md): qué hace tScore con una tarjeta que no es
+    sencilla: correcciones, zonas no hechas, perforaciones rotas, etiquetas que no se leen.

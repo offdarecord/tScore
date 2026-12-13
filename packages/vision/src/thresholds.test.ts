@@ -179,3 +179,23 @@ describe('holes punched off-centre (#315)', () => {
     expect(row.punched).toEqual([false, true, false, false, false]);
   });
 });
+
+describe('a row with no mark (decision 21)', () => {
+  it('says "no mark" only when every cell looks blank', () => {
+    const row = decideRow(1, [0.02, 0.05, 0.03, 0.1, 0.02], profile);
+    expect(row).toMatchObject({ value: null, flag: 'NO_PUNCH' });
+  });
+
+  it('calls a faint mark, or a hole between two cells, unclear, so it is never offered as missed', () => {
+    for (const cells of [
+      [0.02, 0.03, 0.01, 0.35, 0.02],
+      [0.02, 0.03, 0.01, 0.3, 0.3],
+      [0.02, 0.03, 0.01, 0.5, 0.5],
+    ]) {
+      for (const p of [profile, { ...profile, adaptive: limits }]) {
+        const row = decideRow(1, cells, p);
+        expect(row, cells.join()).toMatchObject({ value: null, flag: 'LOW_CONF' });
+      }
+    }
+  });
+});

@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.9.7](https://github.com/offdarecord/tScore/compare/v0.9.6...v0.9.7) (2026-12-13)
+
+### Added
+
+* **Import riders from Entry Place.** On Riders, choose Import from Entry Place…, sign in to Entry Place in your browser, and pick your event. Its riders go to the usual Import riders screen, with no file to download. Only name, class, club, machine, competition status and licence number are kept ([#425](https://github.com/offdarecord/tScore/issues/425))
+* **Count-back placings are marked.** Once results are final, a place decided on count-back shows an asterisk on the live scores, and the results PDF says how the tie was broken, such as "1st had more 0s (2 to 1)" ([#418](https://github.com/offdarecord/tScore/issues/418))
+* **DNF for one day.** On a multi-day event, a rider who doesn't finish one day can ride the other days. Their days' scores still show, the day they didn't finish says DNF, and they're unplaced overall ([#420](https://github.com/offdarecord/tScore/issues/420))
+* Live scores show each lap's total as well as the grand total ([#419](https://github.com/offdarecord/tScore/issues/419))
+* **Automatic saving works for every card type.** Turn it on at the Scan desk and clear cards save themselves, whatever the card. It's off for every new event, and any card with something unclear still waits for a person ([#423](https://github.com/offdarecord/tScore/issues/423))
+* When a label's QR code doesn't read, the Scan desk now reads the lap from the label's printed text instead of guessing it. Press L to change the lap, on the Scan desk and in Manual entry ([#408](https://github.com/offdarecord/tScore/issues/408), [#424](https://github.com/offdarecord/tScore/issues/424))
+* Undo in the Review queue, with Ctrl+Z ([#410](https://github.com/offdarecord/tScore/issues/410))
+* Right-click a text box for spelling suggestions and cut, copy and paste ([#409](https://github.com/offdarecord/tScore/issues/409))
+* A new guide page, "Card exceptions", explains what tScore does with every awkward card: torn or faint holes, inverse corrections, missing labels and more ([#421](https://github.com/offdarecord/tScore/issues/421))
+* Card labels printed without a QR code are centred on the label ([#414](https://github.com/offdarecord/tScore/issues/414))
+* The diagnostic log records more, so a problem at a venue can be worked out without repeating it: screen errors, the laptop's details, sleep and power, the camera, scanning pace and memory. It still never holds rider names ([#413](https://github.com/offdarecord/tScore/issues/413))
+
+### Fixed
+
+* A faint or part-made mark, or a hole between two scores, is now read as unclear instead of "no mark", so it can't be scored as a missed section by mistake ([#421](https://github.com/offdarecord/tScore/issues/421))
+* VIC 16 cards read with glare on the section column ([#422](https://github.com/offdarecord/tScore/issues/422))
+* ACT 10 sections cards are found again: every card was "not recognised" because the section column has no header cell ([#412](https://github.com/offdarecord/tScore/issues/412))
+* Probable readings stand out in amber with a warning triangle ([#407](https://github.com/offdarecord/tScore/issues/407))
+* The About screen's update button just says "Restart" ([#406](https://github.com/offdarecord/tScore/issues/406))
+
+### Event files
+
+* Events opened in 0.9.7 can't be opened by earlier versions (they gain the DNF-by-day setting). Update every laptop at the desk together.
+
+### Results format
+
+* Results JSON gains an optional `days[].dnf` (true when the rider didn't finish that day). Nothing else changed; existing readers don't need to act.
+
 ## [0.9.6](https://github.com/offdarecord/tScore/compare/v0.9.5...v0.9.6) (2026-12-12)
 
 ### Added

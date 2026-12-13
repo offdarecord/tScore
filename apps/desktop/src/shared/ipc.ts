@@ -345,6 +345,8 @@ export interface MovedEventsInfo {
 }
 
 export type ExportKind = 'pdf' | 'csv';
+/** What the Results screen saves: also a results file (Trial Result Protocol, ADR 0013). */
+export type ResultsExportKind = ExportKind | 'results-file';
 
 /** Something stopping results being final (a card not in yet, or a score not decided). */
 export interface ResultsGapInfo {
@@ -1378,7 +1380,7 @@ export interface TscoreApi {
   /** Shows the open dialog for a Test trial answer key, then checks the event against it. */
   checkTestTrial(): Promise<Outcome<TestTrialCheck | null>>;
   /** Shows the save dialog, then saves. The saved path, or `null` if the desk cancels. */
-  exportResults(kind: ExportKind, juniorInitials: boolean): Promise<Outcome<string | null>>;
+  exportResults(kind: ResultsExportKind, juniorInitials: boolean): Promise<Outcome<string | null>>;
   /** Open the file just saved. */
   openExport(): Promise<Outcome<null>>;
   backupStatus(): Promise<Outcome<BackupStatus>>;

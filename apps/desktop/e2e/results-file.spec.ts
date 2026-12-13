@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -28,7 +28,7 @@ async function pick(path: string) {
   }, path);
 }
 
-test('a results file becomes a past event with final results, saved as a PDF', async () => {
+test('a results file becomes a past event with final results, saved as a PDF and a results file', async () => {
   await pick(join(FIXTURES, 'club-trial-ties-dnf-dns.json'));
   await window.getByRole('button', { name: 'Import a results file…' }).click();
 
@@ -68,6 +68,26 @@ test('a results file becomes a past event with final results, saved as a PDF', a
     .replace(/Open$/, '')
     .trim();
   expect(path && existsSync(path)).toBe(true);
+
+  // And as a results file again: the open format, final, with no scores for the NC rider.
+  await window.getByRole('button', { name: 'Save results file…' }).click();
+  await expect(saved).toContainText('.json');
+  const filePath = (await saved.textContent())
+    ?.replace(/^Saved: /, '')
+    .replace(/Open$/, '')
+    .trim();
+  const file = JSON.parse(readFileSync(filePath ?? '', 'utf8')) as {
+    protocol: string;
+    document: { status: string; version: string };
+    event: { name: string };
+    entries: { number: number; standing: { scores_public?: boolean }; grids?: unknown }[];
+  };
+  expect(file.protocol).toBe('trials-result/0.1');
+  expect(file.document).toMatchObject({ status: 'official', version: '1' });
+  expect(file.event.name).toBe('Example Valley Club Trial');
+  const nc = file.entries.find((e) => e.number === 17);
+  expect(nc?.standing.scores_public).toBe(false);
+  expect(nc?.grids).toBeUndefined();
 });
 
 test("a file that can't be imported says why, and makes no event", async () => {

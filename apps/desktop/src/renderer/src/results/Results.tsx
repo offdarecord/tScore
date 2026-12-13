@@ -29,7 +29,7 @@ import {
 import { useEffect, useState } from 'react';
 import type {
   AppError,
-  ExportKind,
+  ResultsExportKind,
   OpenEvent,
   ResultsGapInfo,
   ResultsView,
@@ -54,7 +54,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
   const [showGaps, setShowGaps] = useState(false);
   const [initials, setInitials] = useState(true);
   const [saved, setSaved] = useState<string | null>(null);
-  const [busy, setBusy] = useState<ExportKind | null>(null);
+  const [busy, setBusy] = useState<ResultsExportKind | null>(null);
 
   useEffect(() => {
     void window.tscore.results().then((r) => {
@@ -63,7 +63,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
     });
   }, [event]);
 
-  async function save(kind: ExportKind) {
+  async function save(kind: ResultsExportKind) {
     setBusy(kind);
     setSaved(null);
     setError(null);
@@ -110,6 +110,14 @@ export function Results({ event }: { readonly event: OpenEvent }) {
             disabled={classes.length === 0}
           >
             {i18next.t('results.saveCsv')}
+          </Button>
+          <Button
+            variant="default"
+            onClick={() => void save('results-file')}
+            loading={busy === 'results-file'}
+            disabled={classes.length === 0}
+          >
+            {i18next.t('results.saveResultsFile')}
           </Button>
         </Group>
       </Group>

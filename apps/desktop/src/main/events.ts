@@ -76,6 +76,7 @@ import type {
   ClassNoteUpdate,
   CourseView,
   ExportKind,
+  ResultsExportKind,
   LapChangeInfo,
   LabelOffset,
   NewRider,
@@ -1626,7 +1627,7 @@ export const eventHandlers = {
   },
 
   exportResults(
-    kind: ExportKind,
+    kind: ResultsExportKind,
     juniorInitials: boolean,
     win: BrowserWindow | null,
   ): Promise<Outcome<string | null>> {

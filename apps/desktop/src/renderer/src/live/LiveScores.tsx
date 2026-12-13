@@ -1,4 +1,6 @@
 import {
+  COUNT_BACK_MARK,
+  countBackRiders,
   creditWords,
   qrMatrix,
   RESULTS_CREDIT_LOGO,
@@ -216,6 +218,9 @@ export function LiveScores() {
   const { results, missingCards, logos } = data;
   const current = pages[pageIndex(pages, spot)];
   const final = results.status === 'final';
+  // Count-backs (#417): marked only once results are final, when every rider in the tie is in.
+  const countBack = final && current ? countBackRiders(current.cls) : new Set<number>();
+  const markOnPage = current?.rows.some((e) => countBack.has(e.number)) === true;
   return (
     <main className="live" onDoubleClick={fullScreen}>
       <FullScreenHint />
@@ -244,6 +249,11 @@ export function LiveScores() {
                 {i18next.t('live.page', { page: current.page, pages: current.pages })}
               </span>
             )}
+            {markOnPage && (
+              <span className="live-page">
+                {i18next.t('live.countBack', { mark: COUNT_BACK_MARK })}
+              </span>
+            )}
           </h2>
           <table className="live-table">
             <thead>
@@ -262,7 +272,10 @@ export function LiveScores() {
                 const nc = e.competition_status === 'non_competitive';
                 return (
                   <tr key={e.number}>
-                    <td className="num">{notStarted(e) ? '' : place(e)}</td>
+                    <td className="num">
+                      {notStarted(e) ? '' : place(e)}
+                      {countBack.has(e.number) && COUNT_BACK_MARK}
+                    </td>
                     <td className="num">{e.number}</td>
                     <td className="live-name">{names(e)}</td>
                     <td>{nc ? countWords(e) : progressWords(current.cls, e)}</td>

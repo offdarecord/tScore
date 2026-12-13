@@ -1125,7 +1125,8 @@
     "close": "Live-Ergebnisse schließen",
     "secondScreen": "Vollbild auf dem zweiten Bildschirm. Klicken Sie darauf und drücken Sie F11 (oder Doppelklick), um zwischen Vollbild und Fenster zu wechseln.",
     "noSecond": "Kein zweiter Bildschirm gefunden: ziehen Sie das Fenster auf den Fernseher und drücken Sie F11 für Vollbild. Erneut F11 holt das Fenster zurück.",
-    "hint": "F11 oder Doppelklick: Vollbild ein/aus"
+    "hint": "F11 oder Doppelklick: Vollbild ein/aus",
+    "countBack": " · {{mark}} Platz nach Gleichstand entschieden"
   },
   "series": {
     "title": "Meisterschaftspunkte",
@@ -1811,7 +1812,12 @@
     "csvCount": "{{value}}er",
     "csvNotes": "Hinweise",
     "csvNoCard": "Noch keine Karte",
-    "csvBest": "Beste {{best}}"
+    "csvBest": "Beste {{best}}",
+    "cbNote": "{{mark}} Platz nach Gleichstand entschieden. {{notes}}",
+    "cbLevel": "{{ahead}} und {{behind}} waren mit {{total}} gleichauf: {{reason}}.",
+    "cbMore": "{{ahead}} hatte mehr {{value}}er ({{a}} zu {{b}})",
+    "cbFewer": "{{ahead}} hatte weniger {{value}}er ({{a}} zu {{b}})",
+    "cbRideOff": "{{ahead}} war im Stechen vorn"
   },
   "checkItem": {
     "setup": "Veranstaltung einrichten",

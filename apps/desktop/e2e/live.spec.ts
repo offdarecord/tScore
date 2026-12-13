@@ -179,6 +179,44 @@ test("on day 2, earlier days show as one total, then a line, then the day's laps
   await expect(screen.getByRole('columnheader', { name: 'D1' })).not.toHaveClass(/live-rule/);
 });
 
+test('final results mark a place decided on count-back (#417)', async () => {
+  await eventWithRiders([
+    '1,Avery,Stone,Trial 3,,',
+    '2,Blake,River,Trial 3,,',
+    '3,Casey,Hill,Trial 3,,',
+  ]);
+  // Avery and Blake are both on 6; Avery has more 0s (18 to 17). Casey is third on 10.
+  await typeCard(1, 1, '0000000033');
+  await typeCard(1, 2, '0000000000');
+  await typeCard(2, 1, '0000000123');
+  await typeCard(2, 2, '0000000000');
+  await typeCard(3, 1, '1111111111');
+  await typeCard(3, 2, '0000000000');
+
+  const screen = await openLive();
+  const place = (name: RegExp) => screen.getByRole('row', { name }).getByRole('cell').first();
+  // Every card is in, but results aren't final yet: no mark.
+  await expect(place(/Avery Stone/)).toHaveText('1');
+  await expect(place(/Blake River/)).toHaveText('2');
+  await expect(screen.getByText(/placed on count-back/)).toHaveCount(0);
+
+  await window.getByRole('button', { name: 'Mark results final…' }).click();
+  await window.getByRole('dialog').getByRole('button', { name: 'Mark final' }).click();
+  await expect(screen.getByText('FINAL', { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(place(/Avery Stone/)).toHaveText('1*');
+  await expect(place(/Blake River/)).toHaveText('2*');
+  await expect(place(/Casey Hill/)).toHaveText('3');
+  await expect(screen.getByRole('heading', { name: 'Trial 3', level: 2 })).toContainText(
+    '* placed on count-back',
+  );
+
+  const results = await new AxeBuilder({ page: screen })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});
+
 test('a class tab shows that class at once, then the rotation carries on from it (#159)', async () => {
   await eventWithRiders([
     '1,Avery,Stone,Trial 1,,',

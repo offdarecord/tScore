@@ -23,6 +23,11 @@ Within each class:
 4. Riders still level after all of that share the place. Recording a ride-off comes in a later
    version.
 
+Once results are final, a place decided on count-back (riders on the same total, split by step 3)
+is marked with an asterisk, such as **2nd\***, on the PDF and on the live scores. Under each class
+table the PDF says how each count-back was decided, for example "2nd and 3rd were level on 14:
+2nd had more 0s (9 to 7)." Riders who share a place keep the **=** and get no asterisk.
+
 While results are provisional, riders with every card in come first. Riders with some cards in
 follow, ranked by laps in (more laps ahead), then by total and the same tie-breaks. Riders with
 no card in yet take no place: they're listed by number after everyone with scores, marked
@@ -92,6 +97,8 @@ day shows as one total (**D1**, **D2**), then a line, then the day's laps. It fo
 rules as the PDF: junior surnames as an initial, and non-competitive riders with counts only,
 never a lap total or a total. No Award and non-competitive riders show **(No Award)** or
 **(Non Comp.)** beside their name, and DNF in place of a placing for a rider who didn't finish.
+Once results are final, a place decided on count-back gets an asterisk (**1\***), and the class
+heading says "\* placed on count-back".
 
 To switch the big screen between full screen and a window, click it and press **F11**, or
 double-click it. A reminder shows in its corner when it opens and whenever the mouse moves over

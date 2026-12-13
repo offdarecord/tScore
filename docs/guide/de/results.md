@@ -1,4 +1,4 @@
-<!-- translated-from: 3b9663aa -->
+<!-- translated-from: 665db2a6 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -29,6 +29,12 @@ Innerhalb jeder Klasse:
    Veranstaltung.
 4. Fahrer, die danach immer noch gleich sind, teilen sich den Platz. Ein Stechen zu erfassen
    kommt in einer späteren Version.
+
+Sind die Ergebnisse endgültig, bekommt ein nach Gleichstand entschiedener Platz (Fahrer mit
+gleicher Summe, getrennt durch Schritt 3) ein Sternchen, z. B. **2.\***, im PDF und bei den
+Live-Ergebnissen. Unter der Tabelle jeder Klasse erklärt das PDF, wie jeder Gleichstand entschieden
+wurde, z. B. „2. und 3. waren mit 14 gleichauf: 2. hatte mehr 0er (9 zu 7).“ Fahrer, die sich
+einen Platz teilen, behalten das **=** und bekommen kein Sternchen.
 
 Solange die Ergebnisse vorläufig sind, stehen Fahrer mit allen Karten vorn. Es folgen Fahrer mit
 einem Teil ihrer Karten, gereiht nach abgegebenen Runden (mehr Runden vorn), dann nach Summe und
@@ -110,6 +116,8 @@ eine Linie, dann die Runden des Tages. Es folgt denselben Regeln wie das PDF: Na
 Jugendlichen als Initiale, und Fahrer außer Wertung nur mit Zählungen, nie mit Rundensumme oder
 Summe. Fahrer ohne Preis und außer Wertung zeigen **(Ohne Preis)** oder **(Außer Wertung)** neben
 dem Namen, und wer nicht ins Ziel kam, DNF statt eines Platzes.
+Sind die Ergebnisse endgültig, bekommt ein nach Gleichstand entschiedener Platz ein Sternchen
+(**1\***), und die Klassenüberschrift sagt „\* Platz nach Gleichstand entschieden“.
 
 Um den großen Bildschirm zwischen Vollbild und Fenster umzuschalten, klicken Sie darauf und
 drücken **F11**, oder doppelklicken Sie darauf. Beim Öffnen und immer, wenn die Maus darüber

@@ -470,6 +470,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Kürzen Sie die Notiz und speichern Sie sie dann erneut.
 
+### TS-RES-010
+
+**Keine Fahrerblätter zu drucken.** Mit der getroffenen Auswahl gibt es keinen Fahrer, für den ein Wertungsblatt gedruckt werden kann: In der Klasse hat noch kein Fahrer eine Karte abgegeben, oder der Fahrer ist in keiner gewerteten Klasse.
+
+**Was tun:** Prüfen Sie die Klasse oder die Startnummer und ob die Karten da sind (siehe [Ergebnisse](results.md#rider-score-sheets)).
+
 ## Kartenetiketten <a id="card-labels"></a>
 
 ### TS-LBL-001

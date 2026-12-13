@@ -10,7 +10,7 @@
  * them can change (the store refuses), so a saved file recomputed from the event is exactly the
  * revision declared. Reopening needs a reason; marking final again makes the next revision.
  */
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   classNotes,
@@ -73,7 +73,7 @@ function inputOf(store: EventStore): EventInput {
   return withClassNotes(input, notesOf(store, input));
 }
 
-function report(store: EventStore, juniorInitials: boolean) {
+export function report(store: EventStore, juniorInitials: boolean) {
   const setup = store.setup;
   const final = inForce(store);
   return computeResults(inputOf(store), {
@@ -210,6 +210,11 @@ const dateWords = (iso: string, locale: string) =>
     .format(Date.parse(`${iso}T00:00:00Z`))
     .replace(/,/g, '');
 
+/** The event's dates in words, for printed output: "Sat 6 Feb 2027 – Sun 7 Feb 2027". */
+export function eventDates(store: EventStore, locale: string): string {
+  return store.setup.days.flatMap((d) => (d.date ? [dateWords(d.date, locale)] : [])).join(' – ');
+}
+
 /** A safe file name: "DEMO1 results 2027-02-06.pdf", or "DEMO1 results FINAL rev 2 …". */
 function fileName(store: EventStore, kind: ExportKind): string {
   const date = store.setup.days[0]?.date ?? '';
@@ -220,7 +225,11 @@ function fileName(store: EventStore, kind: ExportKind): string {
 }
 
 export async function pdfOf(html: string): Promise<Buffer> {
-  // A hidden window with no scripts, no preload and no network: it only lays out the page.
+  // A hidden window with no scripts, no preload and no network: it only lays out the page. The
+  // page goes through a file of its own, as a page of card photos is too big for a data URL.
+  const folder = mkdtempSync(join(app.getPath('temp'), 'tscore-print-'));
+  const page = join(folder, 'page.html');
+  writeFileSync(page, html, 'utf8');
   const win = new BrowserWindow({
     show: false,
     webPreferences: { javascript: false, sandbox: true, contextIsolation: true },
@@ -228,9 +237,7 @@ export async function pdfOf(html: string): Promise<Buffer> {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   try {
-    await win.loadURL(
-      `data:text/html;charset=utf-8;base64,${Buffer.from(html).toString('base64')}`,
-    );
+    await win.loadFile(page);
     return await win.webContents.printToPDF({
       pageSize: 'A4',
       printBackground: true,
@@ -239,6 +246,7 @@ export async function pdfOf(html: string): Promise<Buffer> {
     });
   } finally {
     win.destroy();
+    rmSync(folder, { recursive: true, force: true });
   }
 }
 
@@ -280,9 +288,7 @@ export async function exportResults(
     const thanks = thanksFromSetup(store.setup);
     const html = resultsHtml(results, {
       gaps,
-      dates: store.setup.days
-        .flatMap((d) => (d.date ? [dateWords(d.date, words.locale)] : []))
-        .join(' – '),
+      dates: eventDates(store, words.locale),
       footer: `${words.t('dialog.produced', {
         version: app.getVersion(),
         when: new Date().toLocaleString(words.locale, { dateStyle: 'medium', timeStyle: 'short' }),

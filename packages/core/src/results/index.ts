@@ -52,4 +52,15 @@ export {
   type ClassNoteEdit,
   type Shortening,
 } from './notes.js';
+export {
+  riderSheetsHtml,
+  sheetPages,
+  sheetPlan,
+  SIDE_BY_SIDE_LAPS,
+  type RiderSheet,
+  type SheetCard,
+  type SheetChange,
+  type SheetOptions,
+  type SheetPlan,
+} from './rider-sheet.js';
 export { COUNT_BACK_MARK, countBackRiders, countBacks, type CountBack } from './countback.js';

@@ -1,4 +1,10 @@
-import { computeResults, resultsHtml, type EventInput } from '@tscore/core';
+import {
+  computeResults,
+  placeLabels,
+  resultsHtml,
+  riderSheetsHtml,
+  type EventInput,
+} from '@tscore/core';
 import { expect, test } from '@playwright/test';
 import i18next from 'i18next';
 import {
@@ -80,6 +86,83 @@ test('the results PDF fits its page in every shipped language', async () => {
       await fit.check(`results PDF (${what})`, window, [A4_TEXT]);
       lines.push(...fit.lines);
     }
+  }
+  expect(lines, lines.join('\n')).toEqual([]);
+});
+
+/** Two days of 3 laps over 16 sections, a lap typed in and a score changed at the desk. */
+const TWO_DAYS: EventInput = {
+  ...DEMO_EVENT,
+  days: [
+    { day: 1, date: '2027-02-06' },
+    { day: 2, date: '2027-02-07' },
+  ],
+  classes: [
+    {
+      name: 'Intermediate',
+      order: 1,
+      scored: true,
+      days: [
+        { day: 1, sections: 16, laps: 3 },
+        { day: 2, sections: 16, laps: 3 },
+      ],
+    },
+  ],
+  entries: [
+    {
+      number: 41,
+      riders: [{ givenName: 'Casey', familyName: 'Placeholder-Example' }],
+      club: 'Example Motorcycle Club',
+      competitionStatus: 'competitive',
+      status: 'riding',
+      classes: ['Intermediate'],
+      penalties: [{ points: 5, reason: 'outside_assistance', day: 2, lap: 1 }],
+    },
+  ],
+  cards: [1, 2].flatMap((day) =>
+    [1, 2, 3].map((lap) => ({
+      number: 41,
+      day,
+      lap,
+      scores: Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3, 5][(i + lap) % 5] ?? 0),
+    })),
+  ),
+};
+
+test("a rider's score sheet fits its page in every shipped language", async () => {
+  run = await launchApp();
+  const { window } = run;
+  const lines: string[] = [];
+  const { results } = computeResults(TWO_DAYS, { ...DEMO_OPTIONS, status: 'provisional' });
+  const cls = results.classes[0];
+  const entry = cls?.entries[0];
+  if (!cls || !entry) throw new Error('no rider');
+  for (const lang of Object.keys(LANGUAGES)) {
+    const t = coreT(lang);
+    await window.setContent(
+      riderSheetsHtml(
+        [
+          {
+            cls,
+            entry,
+            place: placeLabels(cls.entries, t)[0] ?? '',
+            placed: 12,
+            machine: 'Example Evo 300',
+            cards: TWO_DAYS.cards.map((c, i) => ({
+              day: c.day,
+              lap: c.lap,
+              byHand: i === 4,
+              changes:
+                i === 1 ? [{ section: 7, from: 3, to: 2, reason: 'observer’s correction' }] : [],
+            })),
+          },
+        ],
+        { results, provisional: true, t, lang, dates: '6.2.2027 – 7.2.2027', footer: 'tScore' },
+      ),
+    );
+    const fit = new FitReport(lang, window);
+    await fit.check('rider score sheet', window, [A4_TEXT]);
+    lines.push(...fit.lines);
   }
   expect(lines, lines.join('\n')).toEqual([]);
 });

@@ -2,9 +2,9 @@ import type { CardProfile } from '@tscore/core';
 import {
   cornersFromPose,
   CORNER_ORDER,
-  homography,
-  project,
   rowCentresMm,
+  straightenColour,
+  straightScale as scaleFor,
   type CardPose,
   type RowReading,
 } from '@tscore/vision';
@@ -51,12 +51,10 @@ export function photoView(
 /** Pixels per millimetre for the straightened card: about as sharp as the photo holds. */
 export function straightScale(view: CardPhotoView, photoWidth: number): number {
   const s = photoWidth / view.width;
-  const [tl, tr, br, bl] = view.corners;
-  if (!tl || !tr || !br || !bl) return 6;
-  const tall = Math.max(Math.hypot(tl.x - bl.x, tl.y - bl.y), Math.hypot(tr.x - br.x, tr.y - br.y));
-  const wide = Math.max(Math.hypot(tl.x - tr.x, tl.y - tr.y), Math.hypot(bl.x - br.x, bl.y - br.y));
-  const px = Math.max((tall * s) / view.card.height_mm, (wide * s) / view.card.width_mm);
-  return Math.min(16, Math.max(4, px));
+  return scaleFor(
+    view.corners.map((p) => ({ x: p.x * s, y: p.y * s })),
+    view.card,
+  );
 }
 
 /**
@@ -71,60 +69,26 @@ export function straightenPhoto(
   const sh = photo.naturalHeight;
   if (!sw || !sh) return null;
   const s = sw / view.width;
-  const px = straightScale(view, sw);
-  const { width_mm: W, height_mm: H } = view.card;
-  // Card millimetres (from the top-left corner, down) to the photo's pixels.
-  const toPhoto = homography(
-    [
-      { x: 0, y: 0 },
-      { x: W, y: 0 },
-      { x: W, y: H },
-      { x: 0, y: H },
-    ],
-    view.corners.map((p) => ({ x: p.x * s, y: p.y * s })),
-  );
-  if (!toPhoto) return null;
   const src = document.createElement('canvas');
   src.width = sw;
   src.height = sh;
   const sc = src.getContext('2d', { willReadFrequently: true });
   if (!sc) return null;
   sc.drawImage(photo, 0, 0);
-  const from = sc.getImageData(0, 0, sw, sh).data;
+  const straight = straightenColour(
+    { width: sw, height: sh, data: sc.getImageData(0, 0, sw, sh).data },
+    view.corners.map((p) => ({ x: p.x * s, y: p.y * s })),
+    view.card,
+    straightScale(view, sw),
+  );
+  if (!straight) return null;
   const out = document.createElement('canvas');
-  out.width = Math.max(1, Math.round(W * px));
-  out.height = Math.max(1, Math.round(H * px));
+  out.width = straight.width;
+  out.height = straight.height;
   const oc = out.getContext('2d');
   if (!oc) return null;
   const img = oc.createImageData(out.width, out.height);
-  const to = img.data;
-  for (let y = 0; y < out.height; y++) {
-    for (let x = 0; x < out.width; x++) {
-      const p = project(toPhoto, { x: (x + 0.5) / px, y: (y + 0.5) / px });
-      const o = (y * out.width + x) * 4;
-      // Bilinear, so holes keep their edges.
-      const fx = p.x - 0.5;
-      const fy = p.y - 0.5;
-      const x0 = Math.floor(fx);
-      const y0 = Math.floor(fy);
-      if (x0 < 0 || y0 < 0 || x0 + 1 >= sw || y0 + 1 >= sh) {
-        to[o + 3] = 255;
-        continue;
-      }
-      const ax = fx - x0;
-      const ay = fy - y0;
-      const i00 = (y0 * sw + x0) * 4;
-      const i10 = i00 + 4;
-      const i01 = i00 + sw * 4;
-      const i11 = i01 + 4;
-      for (let c = 0; c < 3; c++) {
-        const top = (from[i00 + c] ?? 0) * (1 - ax) + (from[i10 + c] ?? 0) * ax;
-        const bottom = (from[i01 + c] ?? 0) * (1 - ax) + (from[i11 + c] ?? 0) * ax;
-        to[o + c] = top * (1 - ay) + bottom * ay;
-      }
-      to[o + 3] = 255;
-    }
-  }
+  img.data.set(straight.data);
   oc.putImageData(img, 0, 0);
   return out;
 }

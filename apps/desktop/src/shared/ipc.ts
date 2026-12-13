@@ -113,6 +113,8 @@ export const IPC = {
   results: 'results:view',
   checkTestTrial: 'results:check-test-trial',
   exportResults: 'results:export',
+  riderSheetsPlan: 'results:rider-sheets-plan',
+  saveRiderSheets: 'results:rider-sheets-save',
   openExport: 'results:open-export',
   backupStatus: 'backup:status',
   openBackupFolder: 'backup:open-folder',
@@ -345,6 +347,36 @@ export interface MovedEventsInfo {
 }
 
 export type ExportKind = 'pdf' | 'csv';
+
+/** Whose score sheets to save: one rider, or every rider with a card in (all or one class). */
+export type RiderSheetsRequest =
+  { readonly number: number } | { readonly className?: string; readonly order: 'number' | 'class' };
+
+/** What a request for score sheets would print, shown before saving. */
+export interface RiderSheetsPlan {
+  readonly riders: number;
+  readonly pages: number;
+  readonly photos: number;
+  /** Cards missing or scores undecided: every sheet says PROVISIONAL. */
+  readonly provisional: boolean;
+  /** For one rider: who, and what their sheet will show. */
+  readonly rider?: {
+    readonly number: number;
+    readonly name: string;
+    readonly className: string;
+    /** "2nd", "NC", …; empty when not placed yet. */
+    readonly place: string;
+    readonly placed: number;
+    readonly total: number | null;
+    readonly cards: number;
+    readonly expected: number;
+    /** The class rides more than one day: laps are named "Day 1 lap 2". */
+    readonly multiDay: boolean;
+    /** Laps typed in, so their sheet has no photo there. */
+    readonly byHand: readonly { readonly day: number; readonly lap: number }[];
+    readonly nonCompetitive: boolean;
+  };
+}
 
 /** Something stopping results being final (a card not in yet, or a score not decided). */
 export interface ResultsGapInfo {
@@ -1379,6 +1411,10 @@ export interface TscoreApi {
   checkTestTrial(): Promise<Outcome<TestTrialCheck | null>>;
   /** Shows the save dialog, then saves. The saved path, or `null` if the desk cancels. */
   exportResults(kind: ExportKind, juniorInitials: boolean): Promise<Outcome<string | null>>;
+  /** What a request for riders' score sheets would print. */
+  riderSheetsPlan(request: RiderSheetsRequest): Promise<Outcome<RiderSheetsPlan>>;
+  /** Shows the save dialog, then saves the score sheets as one PDF. `null` if the desk cancels. */
+  saveRiderSheets(request: RiderSheetsRequest): Promise<Outcome<string | null>>;
   /** Open the file just saved. */
   openExport(): Promise<Outcome<null>>;
   backupStatus(): Promise<Outcome<BackupStatus>>;

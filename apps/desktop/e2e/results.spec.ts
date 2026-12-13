@@ -109,7 +109,7 @@ test('results rank the class, stay provisional until every card is in, and hide 
   await expect(nc).toContainText('Non-competitive: scores not shown');
   // Counts only: 40 cleans, and no lap totals or total.
   await expect(nc.getByRole('cell')).toHaveText([
-    'NC', '3', /Casey Hill/, '', '', '', '', '', '', '', '40', '0', '0', '0', '0',
+    'NC', '3', /Casey Hill/, '', '', '', '', '', '', '', '40', '0', '0', '0', '0', 'Sheet',
   ]); // prettier-ignore
 
   await window.getByRole('tab', { name: /Juniors/ }).click();
@@ -161,6 +161,64 @@ test('results are saved as a PDF and a CSV, with junior surnames as an initial',
   await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toBeVisible();
   expect(readFileSync(csv, 'utf8')).toContain('Riley Moss');
 });
+
+test("a rider's score sheet, and every rider's, are saved as one PDF", async () => {
+  await eventWithRiders();
+  await typeCards([...ALL_LAPS(1, '0000000001'), [2, '0000000000'], [3, '0000000000']]);
+  await nav().getByRole('button', { name: 'Results' }).click();
+
+  // Every rider with a card in: riders 1, 2 and 3, not the junior with none.
+  await window.keyboard.press('s');
+  const dialog = window.getByRole('dialog', { name: 'Rider score sheets' });
+  await dialog.getByLabel('Rider number').fill('2');
+  await expect(dialog).toContainText('2 · Blake River');
+  await expectAccessible();
+  await dialog.getByText('Every rider').click();
+  await expect(dialog).toContainText('One PDF: 3 riders, 3 pages, 0 card photos.');
+  await dialog.getByLabel('One class').check();
+  await dialog.getByLabel('Class', { exact: true }).click();
+  await window.getByRole('option', { name: 'Juniors' }).click();
+  await expect(dialog).toContainText('No rider here has a card in yet');
+  await expect(dialog.getByRole('button', { name: 'Save PDF…' })).toBeDisabled();
+  await dialog.getByLabel('All classes').check();
+  await expectAccessible();
+  const all = join(run.userData, 'every rider.pdf');
+  await stubDialog('showSaveDialog', all);
+  await dialog.getByRole('button', { name: 'Save PDF…' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(all);
+  expect(readFileSync(all).subarray(0, 5).toString()).toBe('%PDF-');
+
+  // One rider, from their row: who it is, and that their laps were typed in (no photos).
+  await window.getByRole('button', { name: 'Sheet for rider 1' }).click();
+  await expect(dialog.getByLabel('Rider number')).toHaveValue('1');
+  await expect(dialog).toContainText('1 · Avery Stone');
+  await expect(dialog).toContainText(/Trial 3 · (1st|2nd) of 2 · 4 points · 4 of 4 cards in/);
+  await expect(dialog).toContainText('Lap 1, Lap 2, Lap 3, Lap 4 were entered by hand');
+  await expect(dialog).toContainText('Results are provisional. The sheet will say so.');
+  const one = join(run.userData, 'rider 1.pdf');
+  await stubDialog('showSaveDialog', one);
+  await dialog.getByLabel('Rider number').press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(one);
+  expect(readFileSync(one).subarray(0, 5).toString()).toBe('%PDF-');
+
+  // A non-competitive rider's sheet has counts only.
+  await window.getByRole('button', { name: 'Sheet for rider 3' }).click();
+  await expect(dialog).toContainText('Non-competitive: their scores are never shown');
+});
+
+async function expectAccessible() {
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map(
+      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
+    ),
+  ).toEqual([]);
+}
 
 test('the Results screen meets WCAG 2.2 AA (automated check)', async () => {
   await eventWithRiders();

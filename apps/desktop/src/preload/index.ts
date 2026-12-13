@@ -95,6 +95,8 @@ const api: TscoreApi = {
   results: call(IPC.results),
   checkTestTrial: call(IPC.checkTestTrial),
   exportResults: call(IPC.exportResults),
+  riderSheetsPlan: call(IPC.riderSheetsPlan),
+  saveRiderSheets: call(IPC.saveRiderSheets),
   openExport: call(IPC.openExport),
   backupStatus: call(IPC.backupStatus),
   openBackupFolder: call(IPC.openBackupFolder),

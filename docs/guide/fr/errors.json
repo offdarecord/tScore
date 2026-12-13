@@ -467,6 +467,12 @@
       "fix": "Raccourcissez la remarque, puis enregistrez-la de nouveau.",
       "from": "f44554f6"
     },
+    "TS-RES-010": {
+      "title": "Aucune fiche pilote à imprimer",
+      "meaning": "Avec ces choix, il n'y a aucun pilote pour qui imprimer une fiche : aucun pilote de la catégorie n'a encore rendu de carton, ou le pilote n'est dans aucune catégorie classée.",
+      "fix": "Vérifiez la catégorie ou le numéro, et que ses cartons sont reçus (voir [Résultats](results.md#rider-score-sheets)).",
+      "from": "c4ef2918"
+    },
     "TS-LBL-001": {
       "title": "Aucune étiquette à imprimer",
       "meaning": "Avec les réglages choisis, il n'y a aucun pilote pour qui imprimer des étiquettes.",

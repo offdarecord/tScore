@@ -467,6 +467,12 @@
       "fix": "Acorta la nota y vuelve a guardarla.",
       "from": "f44554f6"
     },
+    "TS-RES-010": {
+      "title": "No hay hojas de piloto que imprimir",
+      "meaning": "Con las opciones elegidas no hay ningún piloto para el que imprimir una hoja: ningún piloto de la clase ha entregado aún una tarjeta, o el piloto no está en ninguna clase puntuada.",
+      "fix": "Revisa la clase o el dorsal, y que sus tarjetas estén entregadas (consulta [Resultados](results.md#rider-score-sheets)).",
+      "from": "c4ef2918"
+    },
     "TS-LBL-001": {
       "title": "No hay etiquetas que imprimir",
       "meaning": "Con los ajustes elegidos, no hay pilotos para los que imprimir etiquetas.",

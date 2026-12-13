@@ -467,6 +467,12 @@
       "fix": "Kürzen Sie die Notiz und speichern Sie sie dann erneut.",
       "from": "f44554f6"
     },
+    "TS-RES-010": {
+      "title": "Keine Fahrerblätter zu drucken",
+      "meaning": "Mit der getroffenen Auswahl gibt es keinen Fahrer, für den ein Wertungsblatt gedruckt werden kann: In der Klasse hat noch kein Fahrer eine Karte abgegeben, oder der Fahrer ist in keiner gewerteten Klasse.",
+      "fix": "Prüfen Sie die Klasse oder die Startnummer und ob die Karten da sind (siehe [Ergebnisse](results.md#rider-score-sheets)).",
+      "from": "c4ef2918"
+    },
     "TS-LBL-001": {
       "title": "Keine Etiketten zu drucken",
       "meaning": "Mit den gewählten Einstellungen gibt es keine Fahrer, für die Etiketten gedruckt werden.",

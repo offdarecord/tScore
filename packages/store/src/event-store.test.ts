@@ -1292,3 +1292,71 @@ describe('card types (#150)', () => {
     expect(again.setup.event.card_profiles).toEqual(['regional-16', 'taught-elsewhere']);
   });
 });
+
+describe("a rider's cards, for their score sheet", () => {
+  it('gives each card in day and lap order, with its photo and how it came in', () => {
+    const store = newEvent();
+    store.addEntry(rider(7));
+    store.recordCard({
+      number: 7,
+      day: 1,
+      lap: 2,
+      scores: [0, 1, 2, 3],
+      source: 'scan',
+      imagePath: 'cards/7-1-2-20270206T101500.jpg',
+    });
+    store.recordCard({ number: 7, day: 1, lap: 1, scores: [5, 0, 0, 0], source: 'manual' });
+    expect(store.riderCards(7)).toEqual([
+      { day: 1, lap: 1, imagePath: null, byHand: true, changes: [] },
+      {
+        day: 1,
+        lap: 2,
+        imagePath: 'cards/7-1-2-20270206T101500.jpg',
+        byHand: false,
+        changes: [],
+      },
+    ]);
+    expect(store.riderCards(8)).toEqual([]);
+  });
+
+  it('lists a decided score changed later, with its reason, but not a flagged one decided', () => {
+    const store = newEvent();
+    store.addEntry(rider(7));
+    store.recordCard({
+      number: 7,
+      day: 1,
+      lap: 1,
+      scores: [0, null, 3, 0],
+      source: 'scan',
+      reasons: [null, 'NO_PUNCH', null, null],
+    });
+    store.correctScore({ number: 7, day: 1, lap: 1, section: 2, value: 1, source: 'review' });
+    store.correctScore({
+      number: 7,
+      day: 1,
+      lap: 1,
+      section: 3,
+      value: 2,
+      source: 'amend',
+      reason: "observer's correction, signed",
+    });
+    expect(store.riderCards(7)[0]?.changes).toEqual([
+      { section: 3, from: 3, to: 2, reason: "observer's correction, signed" },
+    ]);
+  });
+
+  it('leaves out a card discarded to be scanned again', () => {
+    const store = newEvent();
+    store.addEntry(rider(7));
+    store.recordCard({
+      number: 7,
+      day: 1,
+      lap: 1,
+      scores: [0, null, 0, 0],
+      source: 'scan',
+      reasons: [null, 'NO_PUNCH', null, null],
+    });
+    store.discardCard(7, 1, 1);
+    expect(store.riderCards(7)).toEqual([]);
+  });
+});

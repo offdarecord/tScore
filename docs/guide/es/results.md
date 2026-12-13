@@ -1,4 +1,4 @@
-<!-- translated-from: da1c337c -->
+<!-- translated-from: 854aa38e -->
 
 # Resultados <a id="results"></a>
 
@@ -74,6 +74,39 @@ portátil los resultados siempre muestran el nombre completo.
 
 El PDF termina con un agradecimiento a los comisarios y oficiales cuando sus nombres están en
 Configuración (consulta [Zonas y oficiales](before-the-event.md#sections-and-officials)).
+
+## Hojas de piloto <a id="rider-score-sheets"></a>
+
+Un piloto que quiera seguir sus propios resultados puede tener una **hoja de piloto**: una página
+A4 con sus puntuaciones arriba y debajo la foto de cada una de sus tarjetas tomada en la mesa de
+escaneo.
+
+- **Un piloto:** elige **Hoja** en la fila del piloto, o **Hojas de piloto… (S)** y escribe su
+  dorsal. El diálogo muestra quién es, su puesto y cuántas tarjetas se han entregado. **Guardar
+  PDF…** (Intro) la guarda; luego **Abrir** para imprimirla.
+- **Todos los pilotos:** elige **Hojas de piloto…** y luego **Todos los pilotos**. Elige todas
+  las clases o una, y el orden por dorsal o por clase. Los pilotos sin ninguna tarjeta entregada
+  se omiten. Se guarda un solo PDF, con cada piloto en una página nueva, y antes indica cuántas
+  páginas tendrá.
+
+La hoja muestra las puntuaciones de cada zona en cada vuelta con los totales del día, el puesto
+del piloto en su clase (y cuántos pilotos tienen puesto), el total y los ceros. Después van las
+fotos de las tarjetas, enderezadas y nunca más grandes que el tamaño real. Uno o dos días caben
+en una página: hasta 3 vueltas al día, los días van uno al lado del otro; a partir de 4 vueltas,
+cada día tiene su propia fila. Una prueba de tres días ocupa dos páginas.
+
+- Una puntuación cambiada en la mesa después de decidirse aparece recuadrada, con el motivo
+  debajo, para que la foto y la hoja nunca parezcan contradecirse.
+- Una vuelta introducida a mano en la entrada manual no tiene foto, así que en su lugar hay un
+  recuadro discontinuo.
+- La hoja de un piloto no competitivo solo tiene sus recuentos, sin puntuaciones ni fotos, como
+  en los resultados.
+
+> [!TIP]
+> Las fotos muestran el nombre del piloto en la etiqueta de la tarjeta, así que una hoja es solo
+> para ese piloto. Entrégasela; no publiques ni compartas nunca el archivo. Imprime las hojas
+> después de marcar los resultados como definitivos, o el puesto de un piloto puede no coincidir
+> con el tablón.
 
 ## Notas en los resultados <a id="notes-on-the-results"></a>
 

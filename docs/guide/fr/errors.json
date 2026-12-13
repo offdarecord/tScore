@@ -197,6 +197,12 @@
       "fix": "Choisissez une catégorie, ou deux au plus.",
       "from": "75e9483d"
     },
+    "TS-RID-006": {
+      "title": "Choisissez les jours d'abandon",
+      "meaning": "Sur une épreuve de plusieurs jours, un pilote marqué Abandon doit avoir au moins un des jours de l'épreuve où il a abandonné.",
+      "fix": "Dans **Pilotes**, choisissez **Modifier**, cochez chaque jour d'abandon sous **État en course**, puis enregistrez.",
+      "from": "a0979bce"
+    },
     "TS-IMP-001": {
       "title": "Ce n'est pas une feuille de calcul",
       "meaning": "Une liste des engagés doit être un classeur Excel (.xlsx ou .xls) ou un fichier CSV.",

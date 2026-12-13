@@ -1,4 +1,4 @@
-<!-- translated-from: 4be6a4f9 -->
+<!-- translated-from: 314d9739 -->
 
 # Glosario <a id="glossary"></a>
 
@@ -23,7 +23,8 @@ configuración de la prueba. Solo es un aviso para mirar: nunca marca a nadie co
 
 **Desempate en zona.** Una prueba corta adicional para separar a pilotos exactamente empatados.
 
-**DNF.** No terminó: el piloto salió pero se retiró.
+**DNF.** No terminó: el piloto salió pero se retiró. En una prueba de varios días es para el día en
+que se retiró: puede correr los otros días, pero no tiene puesto en la general.
 
 **DNS.** No salió: el piloto se inscribió pero no corrió.
 

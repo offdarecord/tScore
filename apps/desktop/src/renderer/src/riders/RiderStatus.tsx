@@ -48,10 +48,21 @@ export function statusTile(status: OutStatus): CSSProperties {
   };
 }
 
-/** The coloured status badge: "Did not finish", or "DNF" when `short`. Nothing when riding. */
-export function StatusBadge(props: { status: string; short?: boolean }) {
-  const { status } = props;
+/**
+ * The coloured status badge: "Did not finish", or "DNF" when `short`. Nothing when riding. With
+ * `days` (a multi-day event), the days they didn't finish: "Did not finish day 1" (#416).
+ */
+export function StatusBadge(props: {
+  status: string;
+  short?: boolean;
+  days?: readonly number[] | undefined;
+}) {
+  const { status, days } = props;
   if (!isOut(status)) return null;
+  const words =
+    status === 'dnf' && days?.length && !props.short
+      ? i18next.t('riders.dnfOnDays', { count: days.length, days: days.join(', ') })
+      : i18next.t(props.short ? SHORT[status] : WORDS[status]);
   return (
     <Badge
       variant="filled"
@@ -66,7 +77,7 @@ export function StatusBadge(props: { status: string; short?: boolean }) {
         border: `1px solid ${lightDark(status, 'bar')}`,
       }}
     >
-      {i18next.t(props.short ? SHORT[status] : WORDS[status])}
+      {words}
     </Badge>
   );
 }

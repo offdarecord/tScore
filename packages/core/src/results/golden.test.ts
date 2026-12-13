@@ -142,6 +142,28 @@ describe.each(files)('golden event %s', (file) => {
     expect(got).toEqual(expected);
   });
 
+  // These events were scored before tScore knew which day a DNF rider retired (#416). Their
+  // riders stay unplaced overall (checked above); each day they rode in full keeps its total, and
+  // the days with a card missing say DNF.
+  it.runIf(golden.event.days.length > 1)(
+    "shows a DNF rider's full days and marks the days with a card missing DNF (#416)",
+    () => {
+      const dnf = results.classes.flatMap((c) =>
+        c.entries.filter((e) => e.status === 'dnf' && e.days).map((e) => ({ c, e })),
+      );
+      expect(dnf.length).toBeGreaterThan(0);
+      for (const { c, e } of dnf) {
+        const days = e.days ?? [];
+        const short = days.filter((d) => d.laps.some((l) => l.sections === null)).map((d) => d.day);
+        const marked = days.filter((d) => d.dnf).map((d) => d.day);
+        expect(marked, `${c.name} rider ${e.number}`).toEqual(
+          short.length > 0 ? short : [c.days.at(-1)?.day],
+        );
+        expect(e.position).toBeNull();
+      }
+    },
+  );
+
   const published = Object.keys(golden.published ?? {});
   it.runIf(published.length > 0).each(published)(
     'class %s: same order and place column as the published results',

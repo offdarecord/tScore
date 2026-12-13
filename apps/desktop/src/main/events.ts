@@ -230,6 +230,7 @@ function rider(e: EntryInput, printed?: ReadonlySet<number>): RiderInfo {
     ...(printed?.has(e.number) && { labelsPrinted: true }),
     competitionStatus: e.competitionStatus,
     status: e.status,
+    ...(e.dnfDays && { dnfDays: e.dnfDays }),
     classes: e.classes,
   };
 }
@@ -898,9 +899,22 @@ export const eventHandlers = {
           throw new StoreError('APP_BAD_REQUEST', 'Choose a riding status.', {
             key: 'errors.APP_BAD_REQUEST_10',
           });
-        store.setStatus(number, change.status);
+        const days = change.dnfDays;
+        if (
+          days !== undefined &&
+          (!Array.isArray(days) || !days.every((d) => Number.isInteger(d) && d >= 1))
+        )
+          throw new StoreError('APP_BAD_REQUEST', "Choose the days they didn't finish.", {
+            key: 'errors.APP_BAD_REQUEST_27',
+          });
+        store.setStatus(number, change.status, days);
       }
-      log.info('rider changed', { eventId: store.eventId, number, fields: Object.keys(change) });
+      log.info('rider changed', {
+        eventId: store.eventId,
+        number,
+        fields: Object.keys(change),
+        ...(change.status === 'dnf' && { dnfDays: store.entry(number).dnfDays }),
+      });
       return ridersOf(store);
     });
   },

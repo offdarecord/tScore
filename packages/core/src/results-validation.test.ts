@@ -80,6 +80,12 @@ describe('validateResults', () => {
     expect(m).toContain('classes[0].entries[0].position: a competitive finisher needs a position');
   });
 
+  it('marks a day not finished only on a DNF entry (#416)', () => {
+    expect(messages(edited((r) => (r.classes[0].entries[0].days[0].dnf = true)))).toEqual([
+      'classes[0].entries[0].days[0].dnf: only a DNF entry has a day it did not finish',
+    ]);
+  });
+
   it('gives DNS entries no scores', () => {
     expect(messages(edited((r) => (r.classes[0].entries[4].total = 0)))).toEqual([
       'classes[0].entries[4].total: a DNS entry has no total (use null)',

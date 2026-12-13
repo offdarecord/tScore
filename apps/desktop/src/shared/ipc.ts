@@ -857,6 +857,8 @@ export interface RiderInfo {
   readonly machine?: string;
   readonly competitionStatus: CompetitionStatus;
   readonly status: EntryStatus;
+  /** For a DNF rider, the days they didn't finish (#416). Missing on riders marked DNF before. */
+  readonly dnfDays?: readonly number[];
   /** One class, or two for a second-class entry. */
   readonly classes: readonly string[];
   /** Some of this rider's card labels have been saved for printing. */
@@ -873,6 +875,11 @@ export interface RiderChange {
   readonly classes?: readonly string[];
   readonly competitionStatus?: CompetitionStatus;
   readonly status?: EntryStatus;
+  /**
+   * With `status: 'dnf'`, the days they didn't finish (#416). Left out, every day of the event.
+   * A rider who didn't finish day 1 can still ride day 2.
+   */
+  readonly dnfDays?: readonly number[];
 }
 
 /** A rider entered on the day (late entry). */

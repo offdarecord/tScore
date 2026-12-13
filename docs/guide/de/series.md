@@ -1,4 +1,4 @@
-<!-- translated-from: 92c615de -->
+<!-- translated-from: dc1dc25d -->
 
 # Meisterschaftspunkte <a id="series-points"></a>
 
@@ -36,9 +36,10 @@ Punktestand auf einen Laptop kommen.
 - **Gleiche Summen**: den Platz teilen (1, 2, 2, 4), oder nach den meisten Laufsiegen trennen,
   dann nach dem besseren Ergebnis im letzten Lauf.
 
-Fahrer mit DNF (nicht beendet) und **Ohne Preis** bekommen 0 für den Lauf. Ein Lauf, den ein
-Fahrer nicht gefahren ist, bleibt leer. Fahrer außer Konkurrenz bekommen keine
-Meisterschaftspunkte und stehen nicht im Punktestand.
+Fahrer mit DNF (nicht beendet) und **Ohne Preis** bekommen 0 für den Lauf (ein Fahrer, der an einem
+Tag eines mehrtägigen Laufs ausgefallen ist, ist für diesen Lauf DNF). Ein Lauf, den ein Fahrer
+nicht gefahren ist, bleibt leer. Fahrer außer Konkurrenz bekommen keine Meisterschaftspunkte und
+stehen nicht im Punktestand.
 
 Jede Klasse hat ihren eigenen Punktestand, zugeordnet über den Klassennamen (siehe [Klassen](#classes) für eine Klasse, die bei einem Lauf anders heißt). Fahrer werden über
 die **Lizenznummer** zugeordnet, oder über den Namen, wenn es keine gibt; eine neue Startnummer

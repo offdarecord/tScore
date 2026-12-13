@@ -402,6 +402,7 @@ interface EntryRow {
   machine: string | null;
   competition_status: CompetitionStatus;
   status: EntryStatus;
+  dnf_days_json: string | null;
   classes_json: string;
   ride_off_json: string | null;
 }
@@ -815,8 +816,8 @@ export class EventStore {
         this.#db
           .prepare(
             `INSERT INTO entry (id, number, riders_json, club, machine, competition_status, status,
-               classes_json, ride_off_json, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               dnf_days_json, classes_json, ride_off_json, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .run(
             newId(this.#ctx),
@@ -826,6 +827,7 @@ export class EventStore {
             entry.machine ?? null,
             entry.competitionStatus,
             entry.status,
+            entry.status === 'dnf' && entry.dnfDays ? JSON.stringify(entry.dnfDays) : null,
             JSON.stringify(entry.classes),
             entry.rideOff ? JSON.stringify(entry.rideOff) : null,
             now,
@@ -860,9 +862,37 @@ export class EventStore {
   }
 
   /** Mark a rider DNF or DNS, or back to riding. */
-  setStatus(number: number, status: EntryStatus): void {
+  /**
+   * Set a rider's riding status. For DNF, `dnfDays` are the days they didn't finish (#416): on a
+   * multi-day event a rider who retires on day 1 can still ride day 2, and their day 2 counts.
+   * Left out, a DNF is every day of the event. Ignored for any other status.
+   */
+  setStatus(number: number, status: EntryStatus, dnfDays?: readonly number[]): void {
     this.#assertOpen();
-    this.#updateEntry(number, 'entry.status', 'status', status, (e) => e.status);
+    let days: number[] | null = null;
+    if (status === 'dnf') {
+      const eventDays = this.#setup.days.map((d) => d.day);
+      days = [...new Set(dnfDays ?? eventDays)].sort((a, b) => a - b);
+      if (days.length === 0 || days.some((d) => !eventDays.includes(d))) {
+        throw new StoreError(
+          'STORE_BAD_DNF_DAYS',
+          `Choose the day or days rider ${number} didn't finish.`,
+          { key: 'errors.STORE_BAD_DNF_DAYS', values: { number } },
+        );
+      }
+    }
+    const before = this.entry(number);
+    this.#tx(() => {
+      this.#db
+        .prepare('UPDATE entry SET status = ?, dnf_days_json = ?, updated_at = ? WHERE number = ?')
+        .run(status, days ? JSON.stringify(days) : null, stamp(this.#ctx), number);
+      this.#audit('entry.status', `rider ${number}`, {
+        from: before.status,
+        to: status,
+        ...(before.dnfDays && { fromDays: before.dnfDays }),
+        ...(days && { days }),
+      });
+    });
   }
 
   setCompetitionStatus(number: number, competitionStatus: CompetitionStatus): void {
@@ -2244,7 +2274,7 @@ export class EventStore {
   #updateEntry(
     number: number,
     kind: string,
-    column: 'classes_json' | 'status' | 'competition_status' | 'riders_json' | 'club' | 'machine',
+    column: 'classes_json' | 'competition_status' | 'riders_json' | 'club' | 'machine',
     value: string | null,
     read: (e: EntryInput) => unknown,
   ): void {
@@ -2437,6 +2467,8 @@ function toEntry(r: EntryRow, penalties: PenaltyInput[] | undefined): EntryInput
     ...(r.machine !== null && { machine: r.machine }),
     competitionStatus: r.competition_status,
     status: r.status,
+    ...(r.status === 'dnf' &&
+      r.dnf_days_json !== null && { dnfDays: JSON.parse(r.dnf_days_json) as number[] }),
     classes: JSON.parse(r.classes_json) as string[],
     ...(penalties && { penalties }),
     ...(r.ride_off_json !== null && {

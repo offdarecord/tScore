@@ -137,7 +137,8 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
     //      tie-breaks on what's in so far (#161);
     //   3. riders still in with no card in yet (provisional only): no place, by number (#161);
     //   4. DNF riders, ranked by the tie-breaks without the total (most cleans first), since
-    //      they didn't ride every lap;
+    //      they didn't ride every lap. On a multi-day event that's a rider who didn't finish any
+    //      one day: their other days' scores still show, but they're unplaced overall (#416);
     //   5. DNS riders, by number.
     const out: Entry[] = [];
     const noPlace = { position: null, rankInCompetitionStatus: null, tied: false };
@@ -213,13 +214,16 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
   function scoreEntry(entry: EntryInput, cls: ClassInput, days: ClassDayInput[]): Scored {
     const counts = new Map<number, number>();
     const gapsBefore = gaps.length;
+    const dnf = dnfDaysIn(entry, days);
     const entryDays: EntryDay[] = days.map((d) => {
       const laps: Lap[] = [];
       for (let lap = 1; lap <= d.laps; lap++) {
         const card = cards.get(cardKey(entry.number, d.day, lap));
         if (!card) {
           laps.push({ lap, total: null, sections: null });
-          if (entry.status === 'riding') {
+          // A card is owed for every lap of a day the rider is still riding: a rider who didn't
+          // finish day 1 but rides day 2 owes day 2's cards (#416).
+          if (entry.status !== 'dns' && !dnf.has(d.day)) {
             gaps.push({
               kind: 'missing_card',
               number: entry.number,
@@ -258,7 +262,12 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
         }
         laps.push({ lap, total: sum(sections), sections });
       }
-      return { day: d.day, total: sum(laps.map((l) => l.total)), laps };
+      return {
+        day: d.day,
+        ...(dnf.has(d.day) && { dnf: true }),
+        total: sum(laps.map((l) => l.total)),
+        laps,
+      };
     });
 
     const penalties: Penalty[] = (entry.penalties ?? [])
@@ -281,6 +290,26 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
       complete: gaps.length === gapsBefore,
       lapsIn: entryDays.reduce((n, d) => n + d.laps.filter((l) => l.sections !== null).length, 0),
     };
+  }
+
+  /**
+   * The days of this class a DNF rider didn't finish (#416). A DNF that doesn't say which days
+   * (event files from before #416, and imports) is each day with a lap's card missing, or the
+   * last day when every card is in: what the cards themselves show.
+   */
+  function dnfDaysIn(entry: EntryInput, days: readonly ClassDayInput[]): Set<number> {
+    if (entry.status !== 'dnf') return new Set();
+    if (entry.dnfDays) {
+      const rides = new Set(days.map((d) => d.day));
+      return new Set(entry.dnfDays.filter((d) => rides.has(d)));
+    }
+    const short = days.filter((d) =>
+      Array.from({ length: d.laps }, (_, i) => i + 1).some(
+        (lap) => !cards.has(cardKey(entry.number, d.day, lap)),
+      ),
+    );
+    const last = days.at(-1);
+    return new Set(short.length > 0 ? short.map((d) => d.day) : last ? [last.day] : []);
   }
 
   function base(

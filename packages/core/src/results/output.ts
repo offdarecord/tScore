@@ -36,6 +36,24 @@ export function placeLabels(entries: readonly Entry[], t: Translate = english): 
   });
 }
 
+/** The days a DNF rider didn't finish (#416), from the payload. Empty when scores aren't published. */
+export function dnfDays(e: Entry): number[] {
+  return (e.days ?? []).filter((d) => d.dnf === true).map((d) => d.day);
+}
+
+/**
+ * A DNF rider's status in words: "DNF", or on a multi-day class the days they didn't finish,
+ * "DNF day 1" or "DNF days 1, 2" (#416), as their other days' scores still count and show.
+ */
+export function dnfWords(cls: ClassResults, e: Entry, t: Translate = english): string {
+  const days = dnfDays(e);
+  if (cls.days.length < 2 || days.length === 0) return t('core.dnf', 'DNF');
+  return t('core.dnfOnDays', days.length === 1 ? 'DNF day {{days}}' : 'DNF days {{days}}', {
+    count: days.length,
+    days: days.join(', '),
+  });
+}
+
 /**
  * A rider with no card in yet (provisional results only): no place, no total, listed after
  * everyone with scores (#161).
@@ -207,7 +225,7 @@ export function resultsCsv(results: Results, t: Translate = english): string {
         entryName(e),
         e.club ?? '',
         e.status === 'dnf'
-          ? t('core.dnf', 'DNF')
+          ? dnfWords(cls, e, t)
           : e.status === 'dns'
             ? t('core.dns', 'DNS')
             : noCardYet(e)
@@ -576,8 +594,12 @@ function classHtml(
           const day = cls.days.find((x) => x.day === d.day);
           let scores: string;
           if (lap.sections === null) {
-            // A rider still riding with no card for this lap yet; a DNF rider's lap not ridden.
-            const words = e.status === 'finished' ? esc(t('core.noCardYet', 'No card in yet')) : '';
+            // A rider still riding that day with no card for this lap yet (a DNF rider too, on a
+            // day they're still riding: #416); a lap not ridden on a day they didn't finish.
+            const words =
+              e.status !== 'dns' && d.dnf !== true
+                ? esc(t('core.noCardYet', 'No card in yet'))
+                : '';
             scores = `<td class="s nocard" colspan="${n}">${words}</td>`;
           } else {
             const sections = lap.sections;
@@ -591,7 +613,7 @@ function classHtml(
             scores,
             `<td class="n laptotal">${lap.sections === null ? '' : esc(lap.total)}</td>`,
             multiDay && firstOfDay
-              ? `<td class="n daytotal"${d.laps.length > 1 ? ` rowspan="${d.laps.length}"` : ''}>${d.laps.some((l) => l.sections !== null) ? esc(d.total) : ''}</td>`
+              ? `<td class="n daytotal"${d.laps.length > 1 ? ` rowspan="${d.laps.length}"` : ''}>${d.dnf === true ? esc(t('core.dnf', 'DNF')) : d.laps.some((l) => l.sections !== null) ? esc(d.total) : ''}</td>`
               : '',
             k === 0 ? tail : '',
           ];

@@ -1,5 +1,6 @@
 import {
   creditWords,
+  dnfWords,
   qrMatrix,
   RESULTS_CREDIT_LOGO,
   RESULTS_CREDIT_NAME,
@@ -52,7 +53,10 @@ const notStarted = (e: Entry) =>
 
 export function progressWords(cls: ClassResults, e: Entry): string {
   if (e.status === 'dns') return i18next.t('live.dns');
-  if (e.status === 'dnf') return i18next.t('live.dnf');
+  // On a multi-day class, the days they didn't finish: their other days still show (#416).
+  if (e.status === 'dnf') {
+    return cls.days.length > 1 ? dnfWords(cls, e, coreT) : i18next.t('live.dnf');
+  }
   const laps = cls.days.reduce((n, d) => n + d.laps, 0);
   const done = lapsDone(e);
   if (e.competition_status === 'non_competitive') return '';

@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { cardProfile } from '@tscore/core';
 import { confirmReading, launchApp, type Launched } from './app';
 
 // Invented riders only. Practice cards stand in for the camera.
@@ -416,24 +417,28 @@ test('a reading shows as the row, the card drawn with only the rider’s section
 
 /**
  * Where the practice card's corners are in its picture (640 × 900, column 36 px wide, turned
- * 4°), from the regional card's profile: 43 × 145 mm, grid origin 19.54, 12.29 mm, 9.307 mm a unit.
+ * 4°), from the regional card's profile: its size, and its grid's origin and unit in mm.
  */
 function practiceCorners() {
-  const px = 36 / 9.307;
+  const regional = cardProfile('regional-16');
+  const g = regional?.grid.on_card;
+  if (!regional || !g) throw new Error('The regional card profile is missing.');
+  const { width_mm: w, height_mm: h } = regional.card;
+  const px = 36 / g.unit_mm;
   const a = (4 * Math.PI) / 180;
   const up = { x: Math.sin(a), y: -Math.cos(a) };
   const right = { x: -up.y, y: up.x };
   const mid = { x: 0.5 * 640, y: 0.55 * 900 };
-  const half = (17 * 0.675 * 9.307) / 2;
+  const half = ((regional.rows + 1) * regional.grid.row_pitch * g.unit_mm) / 2;
   const at = (x: number, y: number) => {
-    const dx = (x - 19.54) * px;
-    const dy = (y - 12.29 - half) * px;
+    const dx = (x - g.origin_x_mm) * px;
+    const dy = (y - g.origin_y_mm - half) * px;
     return { x: mid.x + right.x * dx + up.x * dy, y: mid.y + right.y * dx + up.y * dy };
   };
   return {
-    topLeft: at(0, 145),
-    topRight: at(43, 145),
-    bottomRight: at(43, 0),
+    topLeft: at(0, h),
+    topRight: at(w, h),
+    bottomRight: at(w, 0),
     bottomLeft: at(0, 0),
   };
 }

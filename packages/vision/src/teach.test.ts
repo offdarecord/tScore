@@ -1,4 +1,10 @@
-import { checkCardProfile, MARKING_STYLE_THRESHOLDS, type MarkingStyle } from '@tscore/core';
+import {
+  cardProfile,
+  checkCardProfile,
+  MARKING_STYLE_THRESHOLDS,
+  type CardProfile,
+  type MarkingStyle,
+} from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import { readerProfile, REGIONAL_16 } from './reader.js';
 import { syntheticCard } from './synthetic.js';
@@ -25,7 +31,10 @@ import {
 
 // Teaching the drawn regional card as if it were a club's own card (#107). Invented cards only.
 
-const CARD = { width_mm: 43, height_mm: 145 };
+/** The regional card's size and where its grid sits, as measured on a real blank VIC card. */
+const REGIONAL = cardProfile('regional-16') as CardProfile;
+const CARD = REGIONAL.card;
+const ON_CARD = REGIONAL.grid.on_card!;
 
 /** Teach the drawn card; `off` moves the guides (columns across, rows up) by that many mm. */
 function teach(
@@ -76,11 +85,11 @@ function teach(
 describe('teach a card', () => {
   it('finds the black column on the blank card, where the regional card has it', () => {
     const { grid } = teach('punch');
-    expect(grid.origin_x_mm).toBeCloseTo(19.54, 0);
-    expect(grid.origin_y_mm).toBeCloseTo(12.29, 0);
+    expect(grid.origin_x_mm).toBeCloseTo(ON_CARD.origin_x_mm, 0);
+    expect(grid.origin_y_mm).toBeCloseTo(ON_CARD.origin_y_mm, 0);
     expect(grid.unit_mm).toBeGreaterThan(8.85);
     expect(grid.unit_mm).toBeLessThan(9.8);
-    expect(grid.row_mm / grid.unit_mm).toBeCloseTo(0.675, 1);
+    expect(grid.row_mm / grid.unit_mm).toBeCloseTo(REGIONAL.grid.row_pitch, 1);
   });
 
   it('finds and measures a black column whose section numbers fill most of its width (#178)', () => {

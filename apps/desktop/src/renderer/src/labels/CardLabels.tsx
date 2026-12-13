@@ -12,7 +12,13 @@ import {
   Title,
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
-import { textPadding } from '@tscore/core';
+import {
+  QR_COLUMN_MM,
+  QR_PAD_LEFT_MM,
+  QR_PAD_RIGHT_MM,
+  QR_SIZE_MM,
+  textPadding,
+} from '@tscore/core';
 import i18next from '../i18n';
 import type {
   AppError,
@@ -516,10 +522,21 @@ function Qr({ rows }: { rows: readonly string[] }) {
     .flatMap((row, y) => [...row].map((c, x) => (c === '1' ? `M${x} ${y}h1v1h-1z` : '')))
     .join('');
   return (
-    <div style={{ width: 15 * PX, flex: '0 0 auto', display: 'flex', justifyContent: 'center' }}>
+    // The same column, inset and size as the Word document.
+    <div
+      style={{
+        width: QR_COLUMN_MM * PX,
+        paddingLeft: QR_PAD_LEFT_MM * PX,
+        paddingRight: QR_PAD_RIGHT_MM * PX,
+        boxSizing: 'border-box',
+        flex: '0 0 auto',
+        display: 'flex',
+        justifyContent: 'center',
+      }}
+    >
       <svg
-        width={13 * PX}
-        height={13 * PX}
+        width={QR_SIZE_MM * PX}
+        height={QR_SIZE_MM * PX}
         viewBox={`-1 -1 ${n + 2} ${n + 2}`}
         aria-hidden="true"
         shapeRendering="crispEdges"

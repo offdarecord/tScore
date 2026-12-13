@@ -1,4 +1,6 @@
-<!-- translated-from: 05f1607c -->
+<!-- translated-from: 4941b956 -->
+
+<!-- translated-from: x -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -249,9 +251,10 @@ Karte, über das Raster, damit die Auswertung sieht, wessen Karte es ist und wel
 2. Wählen Sie die **Anordnung**, und **Beginnen bei Etikett**, um einen angefangenen Bogen
    aufzubrauchen.
 3. Lassen Sie **QR-Code auf jedem Etikett** angekreuzt: Der Scanplatz liest daraus Fahrer und
-   Runde. Ohne QR-Code stehen Nummer, Name und Klasse mittig auf jedem Etikett, mit freiem Rand
-   rundum: Läuft ein Bogen leicht versetzt oder schräg ein, landet der Druck trotzdem auf dem
-   Etikett.
+   Runde. Der Code steht etwa 2,5 mm vom linken Etikettenrand entfernt: Läuft ein Bogen leicht
+   schräg ein, landet er trotzdem ganz auf dem Etikett. Ohne QR-Code stehen Nummer, Name und
+   Klasse mittig auf jedem Etikett, mit freiem Rand rundum: Läuft ein Bogen leicht versetzt oder
+   schräg ein, landet der Druck trotzdem auf dem Etikett.
 4. **Betreuer weglassen** ist angekreuzt: Betreuer werden nicht gewertet. Nehmen Sie das Häkchen
    weg, um auch ihre Etiketten zu drucken.
 5. Wählen Sie **Word-Dokument speichern …**, dann **In Word öffnen**, und drucken Sie mit **100 %

@@ -15,6 +15,8 @@ import {
   CLASS_PT,
   NUMBER_PT,
   QR_COLUMN_MM,
+  QR_PAD_LEFT_MM,
+  QR_PAD_RIGHT_MM,
   QR_SIZE_MM,
   TEXT_PAD_LEFT_MM,
   TEXT_PAD_RIGHT_MM,
@@ -35,8 +37,6 @@ export interface DocxOptions {
   readonly outlines?: boolean;
 }
 
-const QR_PAD_LEFT_MM = 1.0;
-const QR_PAD_RIGHT_MM = 0.5;
 const BOTTOM_MARGIN_MM = 4;
 
 const twips = (mm: number) => Math.round(mm * 56.6929);

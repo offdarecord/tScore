@@ -13,8 +13,16 @@ export type LabelLayout = 'row-per-rider' | 'packed' | 'by-lap';
 export type LabelLayoutChoice = LabelLayout | 'auto';
 
 /** Width of the QR code's column on a label, and the code itself, in mm. */
-export const QR_COLUMN_MM = 15;
+export const QR_COLUMN_MM = 15.3;
 export const QR_SIZE_MM = 13;
+/**
+ * Space between the QR code's column edges and the code, in mm. The code is centred in what's
+ * left, so its image starts 2.15 mm in from the label's left edge, and its dark squares (after
+ * the image's one light module) about 2.6 mm in: half as far again as the 1.7 mm before 0.9.8,
+ * so a sheet fed at a slight angle still prints the whole code on the label.
+ */
+export const QR_PAD_LEFT_MM = 2.1;
+export const QR_PAD_RIGHT_MM = 0.1;
 /** Space between the text and the edges of its cell beside a QR code, in mm. */
 export const TEXT_PAD_LEFT_MM = 0.8;
 export const TEXT_PAD_RIGHT_MM = 0.6;

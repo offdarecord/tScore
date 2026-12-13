@@ -169,6 +169,28 @@ test('the alignment test page and printer offset', async () => {
   expect(xml).toContain(`w:top="${Math.round(10.2 * 56.6929)}"`);
 });
 
+test('the QR code sits well in from the label edge, in the preview and in Word', async () => {
+  await eventWithRiders();
+  const preview = window.getByRole('region', { name: 'Label preview, scrolls sideways' });
+  const label = preview.getByRole('img', { name: 'Rider 1, lap 1' });
+  const outer = await label.boundingBox();
+  const code = await label.locator('svg').boundingBox();
+  expect(outer && code).toBeTruthy();
+  if (outer && code) {
+    // 2.15 mm from the label's left edge to the code's image, at 4 px per mm; 13 mm square.
+    expect(code.x - outer.x).toBeGreaterThanOrEqual(8.4);
+    expect(code.width).toBeCloseTo(52, 0);
+  }
+  expect(await axeViolations()).toEqual([]);
+
+  const docx = join(run.userData, 'inset.docx');
+  await stubDialog('showSaveDialog', docx);
+  await window.getByRole('button', { name: 'Save Word document…' }).click();
+  await expect(window.getByRole('status').filter({ hasText: '12 labels saved' })).toBeVisible();
+  // The QR cell's left padding is 2.1 mm, in twentieths of a point.
+  expect(documentXml(docx)).toContain(`<w:left w:w="${Math.round(2.1 * 56.6929)}" w:type="dxa"/>`);
+});
+
 test('without QR codes, labels are centred in the preview and in Word, and pass axe', async () => {
   await eventWithRiders();
   await window.getByLabel('QR code on each label').uncheck();

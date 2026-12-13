@@ -61,6 +61,10 @@ export interface EventSetup {
    * Print the thank-you block for observers and officials on the results PDF, when any names are entered.
    */
   thanks_on_results?: boolean;
+  /**
+   * Print each class's line colour (a small square and the colour's name) beside the class name on results.
+   */
+  line_colours_on_results?: boolean;
   labels?: Labels;
   /**
    * On the day, a rider is overdue when it has been longer than their class's average lap plus this many minutes since their last card. Overdue never marks anyone DNF.
@@ -178,6 +182,10 @@ export interface Class {
    * true for junior classes. When the club publishes junior surnames as an initial, it applies to every rider in these classes. tScore does not import dates of birth, so juniors are identified by class. If omitted, a class whose name contains the word "junior(s)", "youth(s)", "boy(s)" or "girl(s)" (any case) is treated as junior; set false to override.
    */
   junior?: boolean;
+  /**
+   * The colour of the line this class rides at this event, printed beside the class name on results when line_colours_on_results is on. "none" prints no colour. If omitted, the class takes the usual line for its name from the class catalogue (e.g. green for Trial 1), if any.
+   */
+  line?: 'green' | 'red' | 'yellow' | 'blue' | 'white' | 'black' | 'red_white' | 'orange' | 'none';
   /**
    * Display colour, as #RRGGBB.
    */

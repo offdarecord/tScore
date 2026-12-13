@@ -1,0 +1,69 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { launchApp, type Launched } from './app';
+
+// Class line colours (0.9.8): the usual line comes from the class catalogue, the desk can change
+// it per class, and one tick turns line colours on results off.
+
+let run: Launched;
+let window: Page;
+
+test.beforeEach(async () => {
+  run = await launchApp();
+  ({ window } = run);
+});
+
+test.afterEach(async () => {
+  await run?.app.close();
+});
+
+const nav = () => window.getByRole('navigation', { name: 'Event' });
+
+test('each class shows its usual line colour, the desk can change it, and turn colours off', async () => {
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByLabel(/^Event name/).fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+
+  const classes = window.getByRole('region', { name: 'Classes' });
+  const line = (cls: string) => classes.getByRole('combobox', { name: `Line colour for ${cls}` });
+  await expect(line('Trial 1')).toHaveValue('Green');
+  await expect(line('Trial 2')).toHaveValue('Red');
+  await expect(line('Trial 5')).toHaveValue('White');
+  // A class the catalogue gives no line has none until the desk picks one.
+  await expect(line('Trial 4 Plus')).toHaveValue('None');
+
+  // This event runs Trial 4 Plus on the blue line.
+  await line('Trial 4 Plus').click();
+  await window.getByRole('option', { name: 'Blue', exact: true }).click();
+  await expect(line('Trial 4 Plus')).toHaveValue('Blue');
+
+  const tick = classes.getByRole('checkbox', { name: /Show each class’s line colour/ });
+  await expect(tick).toBeChecked();
+
+  const axe = await new AxeBuilder({ page: window })
+    .include('[aria-label="Classes"]')
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  await expect(line('Trial 4 Plus')).toHaveValue('Blue');
+
+  // Clubs whose classes don't ride coloured lines turn them off: the Line column goes.
+  await tick.uncheck();
+  await expect(line('Trial 1')).toHaveCount(0);
+  await window.getByRole('button', { name: 'Save changes' }).click();
+  await expect(window.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+
+  // Away and back: still off, and the desk's choice is kept for when it's ticked again.
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  await nav().getByRole('button', { name: 'Event setup' }).click();
+  await expect(tick).not.toBeChecked();
+  await tick.check();
+  await expect(line('Trial 4 Plus')).toHaveValue('Blue');
+});

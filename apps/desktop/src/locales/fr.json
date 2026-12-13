@@ -281,7 +281,22 @@
     "byHand": "Pas de liste des engagés ? Ajoutez les pilotes à la main : réglez les catégories ci-dessous, puis choisissez Créer l'épreuve.",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "saved": "Enregistré"
+    "saved": "Enregistré",
+    "line": "Ligne",
+    "lineFor": "Couleur de ligne de {{label}}",
+    "lineNone": "Aucune",
+    "linesOnResults": "Afficher la couleur de ligne de chaque catégorie dans les résultats",
+    "linesOnResultsHelp": "Un petit carré de la couleur de la ligne que suit la catégorie, avec son nom, à côté du nom de la catégorie dans le PDF des résultats et sur le grand écran. Les couleurs habituelles viennent de la liste des catégories ; modifiez la ligne d’une catégorie ci-dessus. Décochez si les catégories ne suivent pas de lignes de couleur.",
+    "lineName": {
+      "green": "Verte",
+      "red": "Rouge",
+      "yellow": "Jaune",
+      "blue": "Bleue",
+      "white": "Blanche",
+      "black": "Noire",
+      "red_white": "Rouge et blanche",
+      "orange": "Orange"
+    }
   },
   "backup": {
     "title": "Copies de cette épreuve",
@@ -1894,7 +1909,17 @@
     "cbLevel": "{{ahead}} et {{behind}} étaient à égalité à {{total}} : {{reason}}.",
     "cbMore": "{{ahead}} avait plus de {{value}} ({{a}} contre {{b}})",
     "cbFewer": "{{ahead}} avait moins de {{value}} ({{a}} contre {{b}})",
-    "cbRideOff": "{{ahead}} a été mieux classé au barrage"
+    "cbRideOff": "{{ahead}} a été mieux classé au barrage",
+    "line": {
+      "green": "Ligne verte",
+      "red": "Ligne rouge",
+      "yellow": "Ligne jaune",
+      "blue": "Ligne bleue",
+      "white": "Ligne blanche",
+      "black": "Ligne noire",
+      "red_white": "Ligne rouge et blanche",
+      "orange": "Ligne orange"
+    }
   },
   "checkItem": {
     "setup": "Réglages de l'épreuve",

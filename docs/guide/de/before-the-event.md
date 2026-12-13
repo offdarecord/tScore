@@ -1,4 +1,4 @@
-<!-- translated-from: 722a7666 -->
+<!-- translated-from: 33161508 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -76,6 +76,12 @@ die Nachnamen dieser Fahrer als Initiale zeigen (siehe
 - **Klasse hinzufügen** fügt eine Zeile hinzu. Eine Klasse mit Fahrern kann nicht entfernt oder
   umbenannt werden: Verschieben Sie zuerst ihre Fahrer.
 - Sobald Fahrer da sind, zeigt die Tabelle, wie viele Fahrer und Etiketten jede Klasse hat.
+- **Linie** ist die Farbe der Linie (Pfeile und Startnummernschilder), die die Klasse fährt; sie
+  steht als kleines Quadrat mit ihrem Namen neben dem Klassennamen in den Ergebnissen. Jede
+  Klasse beginnt mit ihrer üblichen Linie (Trial 1 grün, Trial 2 rot, Trial 3 gelb, Trial 4
+  blau, Trial 5 weiß, Sub Junior schwarz); wählen Sie eine andere, wenn Ihre Veranstaltung sie
+  auf einer anderen Linie fährt, oder **Keine**. Fahren Ihre Klassen keine farbigen
+  Linien, wählen Sie **Linienfarbe jeder Klasse in den Ergebnissen zeigen** unter der Tabelle ab.
 
 Wählen Sie **Veranstaltung anlegen** (oder **Änderungen speichern**). Fehlt etwas, listet ein
 roter Kasten jedes Problem auf, und das betroffene Feld ist markiert.

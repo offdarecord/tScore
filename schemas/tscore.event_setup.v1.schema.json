@@ -53,6 +53,11 @@
       "type": "boolean",
       "default": true
     },
+    "line_colours_on_results": {
+      "description": "Print each class's line colour (a small square and the colour's name) beside the class name on results.",
+      "type": "boolean",
+      "default": true
+    },
     "labels": {
       "$ref": "#/$defs/Labels"
     },
@@ -249,6 +254,20 @@
         "junior": {
           "description": "true for junior classes. When the club publishes junior surnames as an initial, it applies to every rider in these classes. tScore does not import dates of birth, so juniors are identified by class. If omitted, a class whose name contains the word \"junior(s)\", \"youth(s)\", \"boy(s)\" or \"girl(s)\" (any case) is treated as junior; set false to override.",
           "type": "boolean"
+        },
+        "line": {
+          "description": "The colour of the line this class rides at this event, printed beside the class name on results when line_colours_on_results is on. \"none\" prints no colour. If omitted, the class takes the usual line for its name from the class catalogue (e.g. green for Trial 1), if any.",
+          "enum": [
+            "green",
+            "red",
+            "yellow",
+            "blue",
+            "white",
+            "black",
+            "red_white",
+            "orange",
+            "none"
+          ]
         },
         "colour": {
           "description": "Display colour, as #RRGGBB.",

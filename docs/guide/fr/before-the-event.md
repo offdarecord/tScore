@@ -1,4 +1,4 @@
-<!-- translated-from: 722a7666 -->
+<!-- translated-from: 33161508 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -78,6 +78,13 @@ alors montrer le nom de ces pilotes en initiale (voir
   retirée ni renommée : déplacez d'abord ses pilotes.
 - Une fois les pilotes saisis, le tableau montre combien de pilotes et d'étiquettes a chaque
   catégorie.
+- **Ligne** est la couleur de la ligne (flèches et plaques) que suit la catégorie, imprimée en
+  petit carré avec son nom à côté du nom de la catégorie dans les résultats. Chaque catégorie
+  part de sa ligne habituelle (Trial 1 verte, Trial 2 rouge, Trial 3 jaune, Trial 4 bleue,
+  Trial 5 blanche, sub juniors noire) ; choisissez-en une autre si votre épreuve la fait rouler
+  sur une autre ligne, ou **Aucune**. Si vos catégories ne suivent pas de lignes de
+  couleur, décochez **Afficher la couleur de ligne de chaque catégorie dans les résultats** sous
+  le tableau.
 
 Choisissez **Créer l'épreuve** (ou **Enregistrer**). S'il manque quelque chose, un cadre rouge
 liste chaque problème, et le champ concerné est signalé.

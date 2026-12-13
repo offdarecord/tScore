@@ -40,7 +40,8 @@ A rider in a second class appears in both, marked "Also in".
 
 ## Saving results to share
 
-Choose **Save PDF…** to print, email or pin up, or **Save CSV…** for a spreadsheet or a website.
+Choose **Save PDF…** to print, email or pin up, **Save CSV…** for a spreadsheet, or
+**Save results file…** for a results website.
 Files are saved in the event's `exports` folder unless you choose somewhere else; **Open** opens
 the one just saved. Provisional results print **PROVISIONAL** at the top with what's missing;
 final ones say **FINAL**.
@@ -55,6 +56,13 @@ rider's block is never split across two pages, so expect more pages than a total
 **Save CSV…** saves two files: the summary (one row per rider, with lap totals, and on a
 multi-day event the days a DNF rider didn't finish, e.g. "DNF day 1") where you choose, and beside it a "… sections.csv" with one row per rider per lap and every section's
 score. Neither has rider numbers.
+
+**Save results file…** saves the results in the
+[Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (a `.json` file),
+the open format results websites read: Entry Place's **Results** page takes it as it is. It holds
+the same results as the PDF, with every section's score, penalties and why level riders were
+split. Like the PDF, it never holds licence numbers, and a non-competitive rider has only their
+counts. Each final revision is numbered in the file, so a website replaces the earlier one.
 
 Tick **Show junior riders' surnames as an initial** to print "Riley M." for riders in junior
 classes. It only changes saved files: results on this laptop always show full names.

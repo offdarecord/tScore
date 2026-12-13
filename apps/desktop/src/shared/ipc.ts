@@ -347,6 +347,8 @@ export interface MovedEventsInfo {
 }
 
 export type ExportKind = 'pdf' | 'csv';
+/** What the Results screen saves: also a results file (Trial Result Protocol, ADR 0013). */
+export type ResultsExportKind = ExportKind | 'results-file';
 
 /**
  * Whose score sheets to save: one rider, or every rider with a card in (all or one class).
@@ -1414,7 +1416,7 @@ export interface TscoreApi {
   /** Shows the open dialog for a Test trial answer key, then checks the event against it. */
   checkTestTrial(): Promise<Outcome<TestTrialCheck | null>>;
   /** Shows the save dialog, then saves. The saved path, or `null` if the desk cancels. */
-  exportResults(kind: ExportKind, juniorInitials: boolean): Promise<Outcome<string | null>>;
+  exportResults(kind: ResultsExportKind, juniorInitials: boolean): Promise<Outcome<string | null>>;
   /** What a request for riders' score sheets would print. */
   riderSheetsPlan(request: RiderSheetsRequest): Promise<Outcome<RiderSheetsPlan>>;
   /** Shows the save dialog, then saves the score sheets as one PDF. `null` if the desk cancels. */

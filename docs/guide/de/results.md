@@ -1,4 +1,4 @@
-<!-- translated-from: 107c23f1 -->
+<!-- translated-from: 12770225 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -49,8 +49,8 @@ Ein Fahrer in einer zweiten Klasse erscheint in beiden, mit „Auch in“.
 
 ## Ergebnisse zum Weitergeben speichern <a id="saving-results-to-share"></a>
 
-Wählen Sie **PDF speichern …** zum Drucken, Mailen oder Aushängen, oder **CSV speichern …** für
-eine Tabellenkalkulation oder eine Website. Dateien werden im Ordner `exports` der
+Wählen Sie **PDF speichern …** zum Drucken, Mailen oder Aushängen, **CSV speichern …** für
+eine Tabellenkalkulation oder **Ergebnisdatei speichern …** für eine Ergebnis-Website. Dateien werden im Ordner `exports` der
 Veranstaltung gespeichert, außer Sie wählen einen anderen Ort; **Öffnen** öffnet die gerade
 gespeicherte. Vorläufige Ergebnisse tragen oben **VORLÄUFIG** mit dem, was fehlt; endgültige
 tragen **ENDGÜLTIG**.
@@ -68,6 +68,14 @@ mehr Seiten als bei einer reinen Summenliste.
 Rundensummen und, bei einer mehrtägigen Veranstaltung, den Tagen, an denen ein DNF-Fahrer
 ausgefallen ist, z. B. „DNF Tag 1“) am gewählten Ort, und daneben eine „… sections.csv“ mit einer
 Zeile pro Fahrer und Runde und der Wertung jeder Sektion. Keine von beiden enthält Startnummern.
+
+**Ergebnisdatei speichern …** speichert die Ergebnisse im
+[Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (eine `.json`-Datei),
+dem offenen Format, das Ergebnis-Websites lesen: Die Seite **Results** von Entry Place übernimmt
+sie unverändert. Sie enthält dieselben Ergebnisse wie das PDF, mit jeder Sektionswertung, den
+Strafen und dem Grund, warum punktgleiche Fahrer getrennt wurden. Wie das PDF enthält sie nie
+Lizenznummern, und von Fahrern außer Wertung nur die Zählungen. Jede endgültige Revision ist in
+der Datei nummeriert, sodass eine Website die frühere ersetzt.
 
 Setzen Sie ein Häkchen bei **Nachnamen von Jugendfahrern als Initiale zeigen („Riley M.“)**, um
 für Fahrer in Jugendklassen „Riley M.“ zu drucken. Das ändert nur gespeicherte Dateien: Auf

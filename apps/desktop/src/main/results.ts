@@ -1,8 +1,8 @@
 /**
  * Results in the main process: worked out from the event as saved (never from the window), and
- * saved as a PDF or CSV where the desk chooses.
+ * saved as a PDF, CSV or results file (Trial Result Protocol, ADR 0013) where the desk chooses.
  *
- * On this laptop results show full names. Anything saved to share (PDF, CSV) applies the
+ * On this laptop results show full names. Anything saved to share (PDF, CSV, results file) applies the
  * publish rules: non-competitive riders' scores are already left out of the payload, and junior
  * surnames become an initial when the desk ticks that option.
  *
@@ -18,6 +18,7 @@ import {
   juniorClassesFromSetup,
   placeChanges,
   resultsCsv,
+  resultsFile,
   resultsHtml,
   sectionsCsv,
   sectionsCsvPath,
@@ -31,7 +32,7 @@ import {
 } from '@tscore/core';
 import { StoreError, type EventStore } from '@tscore/store';
 import { app, BrowserWindow, dialog, shell } from 'electron';
-import type { ExportKind, LiveScores, ResultsView } from '../shared/ipc';
+import type { LiveScores, ResultsExportKind, ResultsView } from '../shared/ipc';
 import { resultsWords, t } from './i18n';
 
 /** The last file saved, the only one "Open" may open. */
@@ -215,13 +216,24 @@ export function eventDates(store: EventStore, locale: string): string {
   return store.setup.days.flatMap((d) => (d.date ? [dateWords(d.date, locale)] : [])).join(' – ');
 }
 
+/** The save dialog's wording and file type for each kind of results file. */
+const SAVE_AS: Record<ResultsExportKind, { title: string; type: string; extension: string }> = {
+  pdf: { title: 'dialog.resultsPdf', type: 'dialog.pdf', extension: 'pdf' },
+  csv: { title: 'dialog.resultsCsv', type: 'dialog.csv', extension: 'csv' },
+  'results-file': {
+    title: 'dialog.resultsFileSave',
+    type: 'dialog.resultsFileType',
+    extension: 'json',
+  },
+};
+
 /** A safe file name: "DEMO1 results 2027-02-06.pdf", or "DEMO1 results FINAL rev 2 …". */
-function fileName(store: EventStore, kind: ExportKind): string {
+function fileName(store: EventStore, extension: string): string {
   const date = store.setup.days[0]?.date ?? '';
   const final = inForce(store);
   const status = final ? ` FINAL${final.revision > 1 ? ` rev ${final.revision}` : ''}` : '';
   const base = `${store.setup.event.code} results${status}${date ? ` ${date}` : ''}`;
-  return `${base.replace(/[<>:"/\\|?*]/g, '')}.${kind}`;
+  return `${base.replace(/[<>:"/\\|?*]/g, '')}.${extension}`;
 }
 
 export async function pdfOf(html: string): Promise<Buffer> {
@@ -253,22 +265,20 @@ export async function pdfOf(html: string): Promise<Buffer> {
 /** Ask where to save, then write the file. `null` if the desk cancels. */
 export async function exportResults(
   store: EventStore,
-  kind: ExportKind,
+  kind: ResultsExportKind,
   juniorInitials: boolean,
   win: BrowserWindow | null,
 ): Promise<string | null> {
-  if (kind !== 'pdf' && kind !== 'csv') {
-    throw new StoreError('APP_BAD_REQUEST', 'Choose PDF or CSV.', {
-      key: 'errors.APP_BAD_REQUEST_22',
+  if (!Object.hasOwn(SAVE_AS, kind)) {
+    throw new StoreError('APP_BAD_REQUEST', 'Choose PDF, CSV or a results file.', {
+      key: 'errors.APP_BAD_REQUEST_29',
     });
   }
+  const as = SAVE_AS[kind];
   const options: Electron.SaveDialogOptions = {
-    title: kind === 'pdf' ? t('dialog.resultsPdf') : t('dialog.resultsCsv'),
-    defaultPath: join(store.folder, 'exports', fileName(store, kind)),
-    filters:
-      kind === 'pdf'
-        ? [{ name: t('dialog.pdf'), extensions: ['pdf'] }]
-        : [{ name: t('dialog.csv'), extensions: ['csv'] }],
+    title: t(as.title),
+    defaultPath: join(store.folder, 'exports', fileName(store, as.extension)),
+    filters: [{ name: t(as.type), extensions: [as.extension] }],
   };
   const picked = win
     ? await dialog.showSaveDialog(win, options)
@@ -278,7 +288,14 @@ export async function exportResults(
   const { results, gaps } = report(store, juniorInitials === true);
   // Published: in the event's results language (#310), not necessarily the screens'.
   const words = resultsWords(store.setup);
-  if (kind === 'csv') {
+  const machines = new Map(
+    store.entries().flatMap((e): [number, string][] => (e.machine ? [[e.number, e.machine]] : [])),
+  );
+  if (kind === 'results-file') {
+    // The open format results websites read (Entry Place's Results page takes it as it is).
+    const file = resultsFile(results, { machines, language: words.lang });
+    writeFileSync(picked.filePath, `${JSON.stringify(file, null, 2)}\n`, 'utf8');
+  } else if (kind === 'csv') {
     // The summary where the desk chose, and every section's score beside it (#163).
     writeFileSync(picked.filePath, resultsCsv(results, words.coreT), 'utf8');
     writeFileSync(sectionsCsvPath(picked.filePath), sectionsCsv(results), 'utf8');
@@ -296,11 +313,7 @@ export async function exportResults(
       ...(note && { revisionNote: note }),
       logos: logoUris(store),
       ...(thanks && { thanks }),
-      machines: new Map(
-        store
-          .entries()
-          .flatMap((e): [number, string][] => (e.machine ? [[e.number, e.machine]] : [])),
-      ),
+      machines,
       t: words.coreT,
       lang: words.lang,
     });

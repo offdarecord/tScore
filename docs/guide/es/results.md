@@ -1,4 +1,4 @@
-<!-- translated-from: 107c23f1 -->
+<!-- translated-from: 12770225 -->
 
 # Resultados <a id="results"></a>
 
@@ -49,8 +49,8 @@ Un piloto inscrito en una segunda categoría aparece en las dos, marcado "Tambi�
 
 ## Guardar los resultados para compartirlos <a id="saving-results-to-share"></a>
 
-Elige **Guardar PDF…** para imprimir, enviar por correo o colgar en el tablón, o **Guardar CSV…**
-para una hoja de cálculo o una web. Los archivos se guardan en la carpeta `exports` de la prueba
+Elige **Guardar PDF…** para imprimir, enviar por correo o colgar en el tablón, **Guardar CSV…**
+para una hoja de cálculo o **Guardar archivo de resultados…** para una web de resultados. Los archivos se guardan en la carpeta `exports` de la prueba
 salvo que elijas otro sitio; **Abrir** abre el que acabas de guardar. Los resultados
 provisionales llevan **PROVISIONALES** arriba con lo que falta; los definitivos dicen
 **DEFINITIVOS**.
@@ -67,6 +67,14 @@ parte entre dos páginas, así que habrá más páginas que en una hoja solo con
 vuelta y, en una prueba de varios días, los días que un piloto DNF no terminó, p. ej. "DNF día 1")
 donde elijas y, a su lado, un "… sections.csv" con una fila por piloto y vuelta y la puntuación de
 cada zona. Ninguno lleva dorsales.
+
+**Guardar archivo de resultados…** guarda los resultados en el
+[Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (un archivo `.json`),
+el formato abierto que leen las webs de resultados: la página **Results** de Entry Place lo acepta
+tal cual. Tiene los mismos resultados que el PDF, con la puntuación de cada zona, las
+penalizaciones y por qué se desempató a los pilotos igualados. Como el PDF, nunca lleva números
+de licencia, y de un piloto no competitivo solo lleva sus recuentos. Cada revisión final va
+numerada en el archivo, así que una web reemplaza la anterior.
 
 Marca **Mostrar el apellido de los pilotos juveniles como inicial («Riley M.»)** para imprimir
 "Riley M." en los pilotos de categorías juveniles. Solo cambia los archivos guardados: en este

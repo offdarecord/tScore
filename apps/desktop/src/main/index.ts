@@ -9,6 +9,7 @@ import {
   type BackupFolder,
   type ClassNoteUpdate,
   type ExportKind,
+  type ResultsExportKind,
   type LabelOffset,
   type LabelRequest,
   type SeriesChange,
@@ -454,7 +455,7 @@ function registerIpc(): void {
   );
   handle(IPC.removePenalty, (_e, id: string) => eventHandlers.removePenalty(id));
   handle(IPC.results, () => eventHandlers.results());
-  handle(IPC.exportResults, (e, kind: ExportKind, juniorInitials: boolean) =>
+  handle(IPC.exportResults, (e, kind: ResultsExportKind, juniorInitials: boolean) =>
     eventHandlers.exportResults(kind, juniorInitials, BrowserWindow.fromWebContents(e.sender)),
   );
   handle(IPC.riderSheetsPlan, (_e, request: unknown) => eventHandlers.riderSheetsPlan(request));

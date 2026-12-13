@@ -1,4 +1,4 @@
-<!-- translated-from: db3b6765 -->
+<!-- translated-from: 3b9663aa -->
 
 # Resultados <a id="results"></a>
 
@@ -97,10 +97,14 @@ vean llegar las puntuaciones.
 3. Déjala. Se actualiza al guardar las tarjetas y va pasando sola por las categorías, una página
    cada vez si una categoría no cabe.
 
-Muestra de cada categoría el puesto, el dorsal, el nombre, hasta dónde ha llegado cada piloto
-("Vuelta 2 de 4") y su total hasta el momento, marcado **PROVISIONALES** hasta que los
-resultados sean definitivos. Sigue las mismas reglas que el PDF: apellidos de juveniles como
-inicial, y pilotos no competitivos solo con recuentos, nunca con total.
+Muestra de cada categoría el puesto, el dorsal y el nombre, un total por vuelta (**V1**, **V2**…
+tantas vueltas como haga la categoría) y el total hasta el momento, marcado **PROVISIONALES**
+hasta que los resultados sean definitivos. Una vuelta cuya tarjeta aún no ha llegado queda en
+blanco. El día 2 o 3 de una prueba de varios días, cada día anterior aparece como un solo total
+(**D1**, **D2**), luego una línea y luego las vueltas del día. Sigue las mismas reglas que el PDF:
+apellidos de juveniles como inicial, y pilotos no competitivos solo con recuentos, nunca con total
+de vuelta ni total. Los pilotos sin premio y no competitivos muestran **(Sin premio)** o **(No
+competitivo)** junto al nombre, y quien no terminó, DNF en lugar del puesto.
 
 Para pasar la pantalla grande de pantalla completa a ventana, haz clic en ella y pulsa **F11**,
 o haz doble clic. Un recordatorio aparece en su esquina al abrirse y cada vez que el ratón pasa

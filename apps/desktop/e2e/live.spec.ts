@@ -26,11 +26,12 @@ const today = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 
-async function typeCard(number: number, lap: number, scores: string) {
+async function typeCard(number: number, lap: number, scores: string, day?: number) {
   await nav().getByRole('button', { name: 'Manual entry' }).click();
   const rider = window.getByLabel('Rider: number or name');
   await rider.fill(String(number));
   await rider.press('Enter');
+  if (day) await window.getByLabel('Day', { exact: true }).selectOption(String(day));
   await window.getByLabel('Lap', { exact: true }).selectOption(String(lap));
   await window.getByLabel('Card in at').fill('00:10');
   const box = window.getByLabel('Scores, section 1 onwards');
@@ -40,13 +41,19 @@ async function typeCard(number: number, lap: number, scores: string) {
 }
 
 /** A new event for today with these riders: `Number,Given name,Family name,Class,Club,Status` rows. */
-async function eventWithRiders(riders: readonly string[]) {
+async function eventWithRiders(riders: readonly string[], days = 1) {
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill(today());
   await window.getByLabel('Lap 1 starts').fill('00:00');
-  await window.getByLabel('Laps for Trial 3').fill('2');
+  if (days > 1) {
+    await window.getByLabel('Days').selectOption(String(days));
+    await window.getByLabel('Laps for Trial 3 on day 1').fill('2');
+    await window.getByLabel('Laps for Trial 3 on day 2').fill('3');
+  } else {
+    await window.getByLabel('Laps for Trial 3').fill('2');
+  }
   await window.getByRole('button', { name: 'Create event' }).click();
   const csv = join(run.userData, 'riders.csv');
   writeFileSync(
@@ -75,36 +82,49 @@ async function openLive(): Promise<Page> {
   return screen;
 }
 
-test('the big screen shows the class live, follows new cards, and never shows NC scores', async () => {
+test('the big screen shows the class live with lap totals, follows new cards, and never shows NC scores', async () => {
   await eventWithRiders([
     '1,Avery,Stone,Trial 3,,',
     '2,Blake,River,Trial 3,,',
     '3,Casey,Hill,Trial 3,,NC',
+    '4,Drew,Lake,Trial 3,,NA',
   ]);
   await typeCard(1, 1, '0000000000');
   await typeCard(3, 1, '5555555555');
+  await typeCard(4, 1, '1100000000');
 
   const screen = await openLive();
 
   await expect(screen.getByRole('heading', { name: 'Example Club Trial', level: 1 })).toBeVisible();
   await expect(screen.getByText(/^PROVISIONAL · \d+ cards to come$/)).toBeVisible();
   await expect(screen.getByRole('heading', { name: 'Trial 3', level: 2 })).toBeVisible();
-  const avery = screen.getByRole('row', { name: /Avery Stone/ });
-  await expect(avery).toContainText('Lap 1 of 2');
-  await expect(avery.getByRole('cell').last()).toHaveText('0');
-  const blake = screen.getByRole('row', { name: /Blake River/ });
-  await expect(blake).toContainText('No card in yet');
-  await expect(blake.getByRole('cell').first()).toHaveText('');
-  // NC: counts only, never a total.
+  // A column for each lap the class rides (2), then the total (#415).
+  await expect(screen.getByRole('columnheader')).toHaveText([
+    'Pos',
+    'No.',
+    'Rider',
+    'L1',
+    'L2',
+    'Total',
+  ]);
+  const cells = (name: RegExp) => screen.getByRole('row', { name }).getByRole('cell');
+  await expect(cells(/Avery Stone/)).toHaveText(['1', '1', 'Avery Stone', '0', '', '0']);
+  // No card in yet: nothing but the number and name.
+  await expect(cells(/Blake River/)).toHaveText(['', '2', 'Blake River', '', '', '']);
+  // No Award: lap totals and total, no placing, and says so beside the name.
+  await expect(cells(/Drew Lake/)).toHaveText(['', '4', 'Drew Lake(No Award)', '2', '', '2']);
+  // NC: says so beside the name, counts only, never a lap total or a total.
   const casey = screen.getByRole('row', { name: /Casey Hill/ });
-  await expect(casey.getByRole('cell').first()).toHaveText('NC');
+  await expect(casey).toContainText('(Non Comp.)');
+  await expect(casey.getByRole('cell').first()).toHaveText('');
   await expect(casey.getByRole('cell').last()).toHaveText('');
   await expect(casey).not.toContainText('50');
 
   // A new card shows up on its own.
   await typeCard(1, 2, '1000000000');
-  await expect(avery).toContainText('Finished', { timeout: 10_000 });
-  await expect(avery.getByRole('cell').last()).toHaveText('1');
+  await expect(cells(/Avery Stone/)).toHaveText(['1', '1', 'Avery Stone', '0', '1', '1'], {
+    timeout: 10_000,
+  });
 
   const results = await new AxeBuilder({ page: screen })
     .setLegacyMode(true)
@@ -126,6 +146,37 @@ test('the big screen shows the class live, follows new cards, and never shows NC
   await expect(window.getByRole('button', { name: 'Show live scores' })).toBeVisible({
     timeout: 5_000,
   });
+});
+
+test("on day 2, earlier days show as one total, then a line, then the day's laps (#415)", async () => {
+  await eventWithRiders(['1,Avery,Stone,Trial 3,,', '2,Blake,River,Trial 3,,'], 2);
+  await typeCard(1, 1, '1000000000', 1);
+  await typeCard(1, 2, '0200000000', 1);
+  await typeCard(2, 1, '0000000000', 1);
+  const screen = await openLive();
+  // Day 1 is the day being ridden: its laps only.
+  await expect(screen.getByRole('columnheader')).toHaveText([
+    'Pos',
+    'No.',
+    'Rider',
+    'L1',
+    'L2',
+    'Total',
+  ]);
+
+  // The first day 2 card moves the class on to day 2.
+  await typeCard(1, 1, '3000000000', 2);
+  await expect(screen.getByRole('columnheader')).toHaveText(
+    ['Pos', 'No.', 'Rider', 'D1', 'L1', 'L2', 'L3', 'Total'],
+    { timeout: 10_000 },
+  );
+  const cells = (name: RegExp) => screen.getByRole('row', { name }).getByRole('cell');
+  // Provisional: more laps in ranks ahead.
+  await expect(cells(/Avery Stone/)).toHaveText(['1', '1', 'Avery Stone', '3', '3', '', '', '6']);
+  await expect(cells(/Blake River/)).toHaveText(['2', '2', 'Blake River', '0', '', '', '', '0']);
+  // The line sits before day 2's first lap.
+  await expect(screen.getByRole('columnheader', { name: 'L1' })).toHaveClass(/live-rule/);
+  await expect(screen.getByRole('columnheader', { name: 'D1' })).not.toHaveClass(/live-rule/);
 });
 
 test('a class tab shows that class at once, then the rotation carries on from it (#159)', async () => {

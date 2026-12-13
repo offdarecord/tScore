@@ -1,4 +1,4 @@
-<!-- translated-from: db3b6765 -->
+<!-- translated-from: 3b9663aa -->
 
 # Résultats <a id="results"></a>
 
@@ -102,10 +102,15 @@ spectateurs voient arriver les scores.
 3. Laissez-le tourner. Il se met à jour à chaque carton enregistré et passe de lui-même d'une
    catégorie à l'autre, une page à la fois si une catégorie ne tient pas.
 
-Il montre, pour chaque catégorie, la place, le numéro, le nom, où en est chaque pilote (« Tour 2
-sur 4 ») et son total jusque-là, avec **PROVISOIRES** tant que les résultats ne sont pas
-définitifs. Il suit les mêmes règles que le PDF : noms des jeunes en initiale, et pilotes hors
-classement avec leurs décomptes seulement, jamais de total.
+Il montre, pour chaque catégorie, la place, le numéro et le nom, un total par tour (**T1**,
+**T2**… autant de tours que la catégorie en fait) et le total jusque-là, avec **PROVISOIRES** tant
+que les résultats ne sont pas définitifs. Un tour dont le carton n'est pas encore arrivé reste
+vide. Le 2e ou 3e jour d'une épreuve sur plusieurs jours, chaque jour précédent apparaît en un
+seul total (**J1**, **J2**), puis une ligne, puis les tours du jour. Il suit les mêmes règles que
+le PDF : noms des jeunes en initiale, et pilotes hors classement avec leurs décomptes seulement,
+jamais de total de tour ni de total. Les pilotes sans récompense et hors classement affichent
+**(Sans récompense)** ou **(Hors classement)** à côté du nom, et un pilote qui n'a pas terminé,
+DNF à la place du classement.
 
 Pour passer le grand écran du plein écran à une fenêtre, cliquez dessus et appuyez sur **F11**,
 ou double-cliquez dessus. Un rappel apparaît dans son coin à l'ouverture et chaque fois que la

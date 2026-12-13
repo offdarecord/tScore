@@ -98,3 +98,65 @@ export function rowsThatFit({ room, row }: Fit): number {
   if (!(row > 0) || !Number.isFinite(room)) return 1;
   return Math.max(1, Math.floor((room + 0.5) / row));
 }
+
+/** The little the lap columns need to know about a class and its riders. */
+export interface ClassLike {
+  readonly days: readonly { readonly day: number; readonly laps: number }[];
+  readonly entries: readonly RiderLike[];
+}
+
+export interface RiderLike {
+  readonly days?: readonly {
+    readonly day: number;
+    readonly total: number;
+    readonly laps: readonly { readonly lap: number; readonly total: number | null }[];
+  }[];
+}
+
+/**
+ * A score column on the big screen (#415): a lap of the day being ridden (`lap` set), or the
+ * total of an earlier day (`lap` null). `rule` marks the first lap of the day after earlier-day
+ * totals, where a vertical line separates them.
+ */
+export interface LiveColumn {
+  readonly day: number;
+  readonly lap: number | null;
+  readonly rule: boolean;
+}
+
+const hasCard = (r: RiderLike, day: number) =>
+  r.days?.some((d) => d.day === day && d.laps.some((l) => l.total !== null)) ?? false;
+
+/** The day being ridden: the class's latest day with a card in, or its first day before any. */
+export function currentDay(cls: ClassLike): number {
+  const withCards = cls.days.filter((d) => cls.entries.some((e) => hasCard(e, d.day)));
+  return (withCards[withCards.length - 1] ?? cls.days[0])?.day ?? 1;
+}
+
+/**
+ * The score columns for a class (#415): one per lap of the day being ridden (L1 … L5). From day 2
+ * on, each earlier day comes first as one total (D1, D2), then a line, then today's laps.
+ */
+export function liveColumns(cls: ClassLike): LiveColumn[] {
+  const today = currentDay(cls);
+  const earlier = cls.days
+    .filter((d) => d.day < today)
+    .map((d): LiveColumn => ({ day: d.day, lap: null, rule: false }));
+  const laps = cls.days.find((d) => d.day === today)?.laps ?? 0;
+  return [
+    ...earlier,
+    ...Array.from({ length: laps }, (_, i): LiveColumn => ({
+      day: today,
+      lap: i + 1,
+      rule: i === 0 && earlier.length > 0,
+    })),
+  ];
+}
+
+/** A rider's score in a column: the lap's total, or the day's; null when no card is in for it. */
+export function columnScore(r: RiderLike, col: LiveColumn): number | null {
+  const day = r.days?.find((d) => d.day === col.day);
+  if (!day) return null;
+  if (col.lap === null) return hasCard(r, col.day) ? day.total : null;
+  return day.laps.find((l) => l.lap === col.lap)?.total ?? null;
+}

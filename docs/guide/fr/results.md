@@ -1,4 +1,4 @@
-<!-- translated-from: fc1923dc -->
+<!-- translated-from: ac77a988 -->
 
 # Résultats <a id="results"></a>
 
@@ -49,8 +49,9 @@ Un pilote engagé dans une deuxième catégorie apparaît dans les deux, avec «
 
 ## Enregistrer les résultats pour les partager <a id="saving-results-to-share"></a>
 
-Choisissez **Enregistrer le PDF…** pour imprimer, envoyer par e-mail ou afficher, ou
-**Enregistrer le CSV…** pour un tableur ou un site web. Les fichiers sont enregistrés dans le
+Choisissez **Enregistrer le PDF…** pour imprimer, envoyer par e-mail ou afficher,
+**Enregistrer le CSV…** pour un tableur ou **Enregistrer le fichier de résultats…** pour un site
+de résultats. Les fichiers sont enregistrés dans le
 dossier `exports` de l'épreuve, sauf si vous choisissez un autre endroit ; **Ouvrir** ouvre celui
 qui vient d'être enregistré. Les résultats provisoires portent **PROVISOIRES** en haut, avec ce
 qui manque ; les définitifs indiquent **DÉFINITIFS**.
@@ -68,6 +69,14 @@ seuls.
 des tours et, sur une épreuve de plusieurs jours, les jours d'abandon d'un pilote DNF, par ex. « DNF
 jour 1 ») à l'endroit choisi, et à côté un « … sections.csv » avec une ligne par pilote et par tour
 et le score de chaque zone. Aucun des deux ne contient les numéros de course.
+
+**Enregistrer le fichier de résultats…** enregistre les résultats au format
+[Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (un fichier `.json`),
+le format ouvert que lisent les sites de résultats : la page **Results** d'Entry Place l'accepte
+tel quel. Il contient les mêmes résultats que le PDF, avec la note de chaque zone, les pénalités
+et la raison du départage des pilotes à égalité. Comme le PDF, il ne contient jamais de numéro de
+licence, et d'un pilote hors classement seulement ses décomptes. Chaque révision définitive est
+numérotée dans le fichier, pour qu'un site remplace la précédente.
 
 Cochez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour imprimer
 « Riley M. » pour les pilotes des catégories jeunes. Cela ne change que les fichiers

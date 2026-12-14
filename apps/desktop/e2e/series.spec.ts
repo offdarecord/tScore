@@ -38,6 +38,19 @@ async function stub(kind: 'showOpenDialog' | 'showSaveDialog', path: string) {
   );
 }
 
+/** The automated WCAG 2.2 AA check on the page as it is now. */
+async function accessible(name: string) {
+  const axe = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    axe.violations.map(
+      (v) => `${name}: ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+    ),
+  ).toEqual([]);
+}
+
 /** A one-lap round with its riders (two by default), typed in and marked final (or left provisional). */
 async function round(
   name: string,
@@ -314,4 +327,66 @@ test('a series counts one class name as another, and refuses when a round ran bo
   expect(
     axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
   ).toEqual([]);
+});
+
+test('a series suggests riders who may be one, and the keeper joins, splits and undoes', async () => {
+  // Invented riders, no licences: Sam Stone at round 1 is entered as Samuel at round 2.
+  for (const [name, date, first] of [
+    ['Autumn Round 1', '2027-03-06', 'Sam'],
+    ['Autumn Round 2', '2027-04-03', 'Samuel'],
+  ] as const) {
+    await round(
+      name,
+      date,
+      [
+        [1, '0000000000'],
+        [2, '0000000001'],
+      ],
+      true,
+      [`1,${first},Stone,Trial 3,,,`, '2,Blake,River,Trial 3,,,'],
+    );
+  }
+  await window.getByRole('button', { name: 'Series points' }).click();
+  await window.getByLabel('Series name').fill('Autumn Series 2027');
+  await window.getByRole('button', { name: 'Make series' }).click();
+  const add = window.getByLabel('Add a round from your events');
+  for (const name of ['Autumn Round 1', 'Autumn Round 2']) {
+    await add.selectOption({ label: await add.locator('option', { hasText: name }).innerText() });
+    await window.getByRole('button', { name: 'Add round' }).click();
+    await expect(window.getByText(new RegExp(`^Round \\d: ${name}`))).toBeVisible();
+  }
+
+  const tally = window.getByRole('region', { name: /Points after 2 rounds/ });
+  const same = window.getByRole('region', { name: 'Same rider?' });
+  // Not joined by itself: two lines until the keeper answers.
+  await expect(tally.getByRole('row', { name: /Stone/ })).toHaveCount(2);
+  const pair = same.getByRole('listitem').filter({ hasText: 'Sam Stone (round 1)' });
+  await expect(pair).toContainText('Trial 3: Sam Stone (round 1) and Samuel Stone (round 2)');
+  await expect(pair).toContainText('The first name is shortened in one.');
+  await window.mouse.move(700, 20);
+  await accessible('Series: Same rider?');
+
+  await pair.getByRole('button', { name: 'Same rider' }).click();
+  await expect(tally.getByRole('row', { name: /Stone/ })).toHaveCount(1);
+  await expect(tally.getByRole('row', { name: /Samuel Stone/ })).toContainText('50');
+  const answers = same.getByRole('list', { name: 'Your answers' });
+  await expect(answers).toContainText('Trial 3: Sam Stone and Samuel Stone are the same rider.');
+
+  // Saved with the series: the CSV has one line.
+  const file = join(run.userData, 'autumn.csv');
+  await stub('showSaveDialog', file);
+  await window.getByRole('button', { name: 'Save CSV…' }).click();
+  await expect(window.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  expect(readFileSync(file, 'utf8')).toContain('Trial 3,1,Samuel Stone,1,,25,25,50');
+
+  // Undo puts the two lines and the question back.
+  await answers.getByRole('button', { name: 'Undo' }).click();
+  await expect(tally.getByRole('row', { name: /Stone/ })).toHaveCount(2);
+  await expect(pair).toBeVisible();
+
+  await pair.getByRole('button', { name: 'Different riders' }).click();
+  await expect(pair).toHaveCount(0);
+  await expect(tally.getByRole('row', { name: /Stone/ })).toHaveCount(2);
+  await expect(answers).toContainText('Sam Stone and Samuel Stone are different riders.');
+  await accessible('Series: answered');
 });

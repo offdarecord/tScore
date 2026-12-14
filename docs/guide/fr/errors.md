@@ -476,6 +476,24 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Vérifiez la catégorie ou le numéro, et que ses cartons sont reçus (voir [Résultats](results.md#rider-score-sheets)).
 
+### TS-RES-011
+
+**Un barrage est nécessaire.** Des pilotes sur une place du podium (1re à 3e) restent à égalité après tous les départages : même total et même nombre de 0, 1, 2, 3 et 5. Les résultats attendent que la place soit décidée.
+
+**Que faire:** Organisez le barrage, puis choisissez **Noter le barrage** dans l'encadré rouge de **Résultats**. Si le club décide de ne pas en organiser, choisissez **Laisser la place partagée** et indiquez pourquoi (voir [Résultats](results.md#ride-offs)).
+
+### TS-RES-012
+
+**Indiquez comment le barrage a été décidé.** Le résultat d'un barrage, ou une place laissée partagée, demande une raison, pour que l'historique montre comment la place a été décidée.
+
+**Que faire:** Saisissez comment le barrage a été décidé (ou pourquoi la place est partagée), puis enregistrez de nouveau.
+
+### TS-RES-013
+
+**Ces pilotes ne sont plus à égalité.** Le barrage concernait des pilotes qui ne sont plus à égalité sur une place du podium, par exemple parce qu'un score a été corrigé pendant que la fenêtre était ouverte.
+
+**Que faire:** Regardez de nouveau les résultats. L'encadré rouge de **Résultats** liste les barrages encore nécessaires.
+
 ## Étiquettes de carton <a id="card-labels"></a>
 
 ### TS-LBL-001

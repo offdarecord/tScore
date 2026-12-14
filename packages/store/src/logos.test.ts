@@ -143,6 +143,7 @@ describe('the club logo (#111)', () => {
       DROP TABLE class_shortening;
       DROP TABLE class_note;
       ALTER TABLE entry DROP COLUMN dnf_days_json;
+      DROP TABLE ride_off;
       PRAGMA user_version = 7;
     `);
     db.close();

@@ -20,6 +20,7 @@ import {
   type EventSetup,
   type Results,
   type SeriesClassMap,
+  type SeriesRiderAnswer,
   type SeriesRules,
 } from '@tscore/core';
 import { StoreError } from './errors.js';
@@ -41,6 +42,11 @@ export interface SeriesSetup {
    * older versions keep it when they save. Never changes the rounds' events.
    */
   readonly classMap?: SeriesClassMap;
+  /**
+   * The keeper's "Same rider?" answers (#126): two riders' name keys in one class, the same rider
+   * or different riders. Optional, like `classMap`. Never licence numbers.
+   */
+  readonly riders?: readonly SeriesRiderAnswer[];
 }
 
 /** The class map as read from a file: only text → text, never itself; anything else is dropped. */
@@ -50,6 +56,23 @@ function cleanClassMap(raw: unknown): SeriesClassMap | undefined {
     (p): p is [string, string] => typeof p[1] === 'string' && p[1] !== '' && p[1] !== p[0],
   );
   return pairs.length ? Object.fromEntries(pairs) : undefined;
+}
+
+/** The rider answers as read from a file: well-formed ones only, the latest for each pair. */
+function cleanRiderAnswers(raw: unknown): SeriesRiderAnswer[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const byPair = new Map<string, SeriesRiderAnswer>();
+  for (const a of raw as unknown[]) {
+    if (typeof a !== 'object' || a === null) continue;
+    const { class: cls, riders, same } = a as Record<string, unknown>;
+    if (typeof cls !== 'string' || typeof same !== 'boolean' || !Array.isArray(riders)) continue;
+    const [x, y] = riders as unknown[];
+    if (riders.length !== 2 || typeof x !== 'string' || typeof y !== 'string' || !x || x === y)
+      continue;
+    const pair: [string, string] = x < y ? [x, y] : [y, x];
+    byPair.set(JSON.stringify([cls, ...pair]), { class: cls, riders: pair, same });
+  }
+  return byPair.size ? [...byPair.values()] : undefined;
 }
 
 /** A round as the series sees it. */
@@ -169,9 +192,14 @@ export function listSeries(eventsDir: string): { file: string; setup: SeriesSetu
       try {
         const read = JSON.parse(readFileSync(join(dir, f), 'utf8')) as SeriesSetup;
         if (read.schema !== SERIES_FORMAT) return [];
-        const { classMap, ...rest } = read;
+        const { classMap, riders, ...rest } = read;
         const map = cleanClassMap(classMap);
-        const setup: SeriesSetup = { ...rest, ...(map && { classMap: map }) };
+        const answers = cleanRiderAnswers(riders);
+        const setup: SeriesSetup = {
+          ...rest,
+          ...(map && { classMap: map }),
+          ...(answers && { riders: answers }),
+        };
         return [{ file: join(dir, f), setup }];
       } catch {
         return [];

@@ -18,6 +18,11 @@
  * The series keeper can count one class name as another (#383), e.g. "Masters 35+" as "Masters",
  * without editing the rounds. Nothing merges by itself: different names can mean different rules.
  * A merge is refused when one round ran both classes, as each has its own winner.
+ *
+ * Riders without a licence match by name only, so "Sam Stone" and "Samuel Stone" make two lines.
+ * The tally suggests such pairs ("Same rider?", #126) and the keeper answers Same rider or
+ * Different riders; the answer is saved with the series and beats licence and name matching.
+ * Nothing is joined without an answer: a wrong join would quietly give one rider another's points.
  */
 import type { Results } from './generated/results.js';
 import { BOM, csvField, esc, headHtml } from './results/output.js';
@@ -92,11 +97,57 @@ export interface SeriesTally {
   readonly classes: readonly SeriesClass[];
   /** Riders the keeper should check: matching never guesses past these. */
   readonly checks: readonly SeriesCheck[];
+  /** Pairs that may be one rider entered two ways (#126), for the keeper to answer. */
+  readonly suggestions: readonly SeriesSuggestion[];
+  /** The keeper's answers that apply to these rounds, with the names as shown, for undoing. */
+  readonly answers: readonly SeriesAnswered[];
   /**
    * Merges in the class map that weren't applied, because a round ran both classes (e.g. a round
    * re-sent since the merge was made). Those classes stay apart until the keeper changes the map.
    */
   readonly refusedMerges: readonly SeriesMergeClash[];
+}
+
+/**
+ * The keeper's answer about two lines in one class (#126), saved in the series file. Riders are
+ * named by their match key (`riderKey`), never by licence number.
+ */
+export interface SeriesRiderAnswer {
+  /** The class they're tallied in (after "counts as"). */
+  readonly class: string;
+  /** The two riders' name keys, in alphabetical order. */
+  readonly riders: readonly [string, string];
+  /** Same rider (one line), or different riders (kept apart even with one licence). */
+  readonly same: boolean;
+}
+
+/** One side of a suggested pair: the line as it shows, and the rounds it rode. */
+export interface SeriesSuggestedRider {
+  readonly key: string;
+  readonly name: string;
+  readonly number: number;
+  /** Round numbers, ascending. */
+  readonly rounds: readonly number[];
+}
+
+/**
+ * Two lines in one class that may be one rider (#126):
+ * - `short_name`: the same surname, and one first name starts the other or is a usual short form
+ *   (Sam / Samuel, Bill / William);
+ * - `middle_name`: the same first name and surname, one with a middle name or initial;
+ * - `one_letter`: the names are one letter apart (Jon / John, Stone / Stones).
+ */
+export interface SeriesSuggestion {
+  readonly class: string;
+  readonly riders: readonly [SeriesSuggestedRider, SeriesSuggestedRider];
+  readonly why: 'short_name' | 'middle_name' | 'one_letter';
+}
+
+/** An answer that applies to the rounds counted, with each rider's name as it shows. */
+export interface SeriesAnswered {
+  readonly class: string;
+  readonly riders: readonly [{ key: string; name: string }, { key: string; name: string }];
+  readonly same: boolean;
 }
 
 /** "Counts as": a round's class name → the class it's tallied in (#383). Saved with the series. */
@@ -329,16 +380,220 @@ function matchRiders(
   return groups.map((g) => g.sort((a, b) => a.index - b.index));
 }
 
+/** The two keys of a pair, in the order answers are saved. */
+export const pairKey = (a: string, b: string): [string, string] => (a < b ? [a, b] : [b, a]);
+
+const samePair = (answer: SeriesRiderAnswer, a: string, b: string) => {
+  const [x, y] = pairKey(a, b);
+  return answer.riders[0] === x && answer.riders[1] === y;
+};
+
+/**
+ * The keeper's answers over the matched lines (#126). "Different riders" first: a line holding
+ * both names (one licence under two names) is split by name. Then "Same rider": the line with one
+ * name joins the line with the other, when each name is on exactly one line and no "Different
+ * riders" answer is between them. Each line stays in round order.
+ */
+function applyAnswers(groups: Item[][], answers: readonly SeriesRiderAnswer[]): Item[][] {
+  let out = groups.map((g) => [...g]);
+  const differ = answers.filter((a) => !a.same);
+  for (const answer of differ) {
+    const [a, b] = answer.riders;
+    out = out.flatMap((g) => {
+      if (!g.some((i) => i.key === a) || !g.some((i) => i.key === b)) return [g];
+      return [g.filter((i) => i.key !== b), g.filter((i) => i.key === b)];
+    });
+  }
+  const apart = (x: Item[], y: Item[]) =>
+    differ.some((d) => x.some((i) => y.some((j) => samePair(d, i.key, j.key) && i.key !== j.key)));
+  for (const answer of answers.filter((a) => a.same)) {
+    const [a, b] = answer.riders;
+    const withA = out.filter((g) => g.some((i) => i.key === a));
+    const withB = out.filter((g) => g.some((i) => i.key === b));
+    const [x] = withA;
+    const [y] = withB;
+    if (withA.length !== 1 || withB.length !== 1 || !x || !y || x === y || apart(x, y)) continue;
+    out = out.filter((g) => g !== y);
+    x.push(...y);
+    x.sort((p, q) => p.index - q.index);
+  }
+  return out;
+}
+
+/** The answers whose two names are both in this class's rounds, with the latest names shown. */
+function answeredIn(
+  cls: string,
+  items: readonly Item[],
+  answers: readonly SeriesRiderAnswer[],
+): SeriesAnswered[] {
+  const shown = (key: string) => items.findLast((i) => i.key === key)?.shown;
+  return answers.flatMap((a) => {
+    const [x, y] = [shown(a.riders[0]), shown(a.riders[1])];
+    return x === undefined || y === undefined
+      ? []
+      : [
+          {
+            class: cls,
+            riders: [
+              { key: a.riders[0], name: x },
+              { key: a.riders[1], name: y },
+            ],
+            same: a.same,
+          },
+        ];
+  });
+}
+
+/**
+ * Usual short forms of first names that don't start the same way (Bill / William). A name that
+ * starts the other (Sam / Samuel) needs no entry. Lower case, as in `riderKey`.
+ */
+const SHORT_FORMS: readonly (readonly string[])[] = [
+  ['william', 'bill', 'billy', 'will', 'liam'],
+  ['robert', 'bob', 'bobby', 'rob', 'robbie'],
+  ['richard', 'rick', 'ricky', 'dick', 'rich'],
+  ['edward', 'ed', 'eddie', 'ted', 'ned'],
+  ['james', 'jim', 'jimmy', 'jamie'],
+  ['john', 'jack', 'johnny', 'jono'],
+  ['jonathan', 'jon', 'jono'],
+  ['michael', 'mick', 'mike', 'mikey', 'micky'],
+  ['anthony', 'tony'],
+  ['andrew', 'andy', 'drew'],
+  ['henry', 'harry', 'hank'],
+  ['charles', 'charlie', 'chuck', 'chas'],
+  ['margaret', 'maggie', 'meg', 'peggy'],
+  ['elizabeth', 'liz', 'lizzie', 'beth', 'betty', 'eliza'],
+  ['katherine', 'kate', 'katie', 'kath', 'kathy'],
+  ['catherine', 'cate', 'cathy', 'kate', 'katie'],
+  ['rebecca', 'bec', 'becky', 'becca'],
+  ['angus', 'gus'],
+  ['patrick', 'paddy', 'pat'],
+  ['lachlan', 'lachie', 'lockie'],
+  ['oliver', 'ollie', 'olly'],
+  ['zachary', 'zac', 'zach', 'zack'],
+  ['joseph', 'joe', 'joey'],
+  ['stephen', 'steve', 'stevie'],
+  ['steven', 'steve', 'stevie'],
+  ['alexander', 'alex', 'xander', 'sandy'],
+  ['christopher', 'chris', 'kit'],
+  ['nicholas', 'nick', 'nicky'],
+  ['thomas', 'tom', 'tommy'],
+  ['frederick', 'fred', 'freddie', 'freddy'],
+  ['jacob', 'jake'],
+  ['joshua', 'josh'],
+  ['benjamin', 'ben', 'benji'],
+  ['samuel', 'sam', 'sammy'],
+  ['matthew', 'matt', 'matty'],
+  ['daniel', 'dan', 'danny'],
+  ['david', 'dave', 'davey'],
+  ['peter', 'pete'],
+  ['timothy', 'tim', 'timmy'],
+  ['gregory', 'greg'],
+  ['phillip', 'phil'],
+  ['philip', 'phil'],
+  ['jessica', 'jess', 'jessie'],
+];
+
+/** Whether two first names are one person's: one starts the other, or a usual short form. */
+function sameFirstName(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (short.length >= 2 && long.startsWith(short)) return true;
+  return SHORT_FORMS.some((forms) => forms.includes(a) && forms.includes(b));
+}
+
+/** Whether two strings are one letter apart: one changed, added or taken away. */
+function oneLetterApart(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  const [short, long] = a.length < b.length ? [a, b] : [b, a];
+  return short.slice(i) === long.slice(i + 1);
+}
+
+/** Why two single riders' name keys may be one rider, or null. */
+function similarNames(a: string, b: string): SeriesSuggestion['why'] | null {
+  if (a === b || a.includes(' & ') || b.includes(' & ')) return null;
+  const x = a.split(' ');
+  const y = b.split(' ');
+  const [xFirst, xLast] = [x[0] ?? '', x.at(-1) ?? ''];
+  const [yFirst, yLast] = [y[0] ?? '', y.at(-1) ?? ''];
+  if (x.length > 1 && y.length > 1 && xLast === yLast) {
+    if (xFirst === yFirst && x.length !== y.length) return 'middle_name';
+    if (x.length === y.length && x.slice(1).join(' ') === y.slice(1).join(' ')) {
+      if (sameFirstName(xFirst, yFirst)) return 'short_name';
+    }
+  }
+  // One name one letter out, the rest the same. A letter added or dropped is usually a slip
+  // (Jon / John, Stone / Stones); a letter changed in a short name is usually another name
+  // (Ali / Alf, Tim / Tom), so that needs five letters or more (Smyth / Smith).
+  if (x.length !== y.length) return null;
+  const differ = x.flatMap((w, i) => (w === y[i] ? [] : [[w, y[i] ?? ''] as const]));
+  const [pair] = differ;
+  if (differ.length !== 1 || !pair || !oneLetterApart(pair[0], pair[1])) return null;
+  return pair[0].length !== pair[1].length || pair[0].length >= 5 ? 'one_letter' : null;
+}
+
+/**
+ * Pairs of lines in one class that may be one rider (#126). Never two lines that rode the same
+ * round (one rider can't ride a class twice in a round), never a pair the keeper has answered,
+ * and never a name on more than one line (one name, two licences: the checks list that one).
+ */
+function suggestPairs(
+  cls: string,
+  groups: readonly Item[][],
+  answers: readonly SeriesRiderAnswer[],
+  roundNumber: (index: number) => number,
+): SeriesSuggestion[] {
+  const lines = groups.map((g) => ({
+    keys: [...new Set(g.map((i) => i.key))],
+    rounds: new Set(g.map((i) => i.index)),
+    last: g.at(-1),
+  }));
+  const linesOf = new Map<string, number>();
+  for (const l of lines) for (const k of l.keys) linesOf.set(k, (linesOf.get(k) ?? 0) + 1);
+  const out: SeriesSuggestion[] = [];
+  lines.forEach((p, i) => {
+    lines.slice(i + 1).forEach((q) => {
+      if ([...p.rounds].some((r) => q.rounds.has(r)) || !p.last || !q.last) return;
+      for (const a of p.keys) {
+        for (const b of q.keys) {
+          if (linesOf.get(a) !== 1 || linesOf.get(b) !== 1) continue;
+          if (answers.some((ans) => samePair(ans, a, b))) continue;
+          const why = similarNames(a, b);
+          if (!why) continue;
+          const side = (l: typeof p, key: string): SeriesSuggestedRider => ({
+            key,
+            name: l.last?.shown ?? key,
+            number: l.last?.entry.number ?? 0,
+            rounds: [...l.rounds].sort((m, n) => m - n).map(roundNumber),
+          });
+          // Earlier rounds first, so the pair reads in the order it happened.
+          const pair: [SeriesSuggestedRider, SeriesSuggestedRider] =
+            Math.min(...p.rounds) <= Math.min(...q.rounds)
+              ? [side(p, a), side(q, b)]
+              : [side(q, b), side(p, a)];
+          out.push({ class: cls, riders: pair, why });
+          return;
+        }
+      }
+    });
+  });
+  return out;
+}
+
 /**
  * The tally after the given rounds (round numbers from 1, any order in). `classMap` counts one
  * class name as another (#383); a merge that would join two classes of one round isn't applied,
- * and is listed in `refusedMerges`.
+ * and is listed in `refusedMerges`. `answers` are the keeper's "Same rider?" answers (#126).
  */
 export function computeSeries(
   rounds: readonly SeriesRound[],
   rules: SeriesRules,
   privacy: SeriesPrivacy = {},
   classMap: SeriesClassMap = {},
+  answers: readonly SeriesRiderAnswer[] = [],
 ): SeriesTally {
   const merges = applicableMerges(rounds, classMap);
   const classOf = (name: string) => resolveClass(merges.map, name);
@@ -382,28 +637,42 @@ export function computeSeries(
 
   type Row = { name: string; number: number; club?: string; rounds: (number | null)[] };
   const checks: SeriesCheck[] = [];
+  const suggestions: SeriesSuggestion[] = [];
+  const answered: SeriesAnswered[] = [];
+  const roundNumber = (index: number) => ordered[index]?.round ?? index + 1;
   const classes = [...entries]
     .sort(([a], [b]) => place(a) - place(b))
-    .map(([cls, items]): [string, Row[]] => [
-      cls,
-      matchRiders(items, (c) => checks.push({ ...c, class: cls })).map((group) => {
-        const row: Row = { name: '', number: 0, rounds: Array<number | null>(count).fill(null) };
-        // In round order, so the name, number and club shown are the latest round's.
-        for (const { index, entry: e, pts, shown } of group) {
-          // Two entries for one rider in a round (unlikely): keep the better.
-          row.rounds[index] = Math.max(row.rounds[index] ?? 0, pts);
-          row.name = shown;
-          row.number = e.number;
-          if (e.club !== undefined) row.club = e.club;
-          else delete row.club;
-        }
-        return row;
-      }),
-    ]);
+    .map(([cls, items]): [string, Row[]] => {
+      const mine = answers.filter((a) => a.class === cls);
+      const groups = applyAnswers(
+        matchRiders(items, (c) => checks.push({ ...c, class: cls })),
+        mine,
+      );
+      answered.push(...answeredIn(cls, items, mine));
+      suggestions.push(...suggestPairs(cls, groups, mine, roundNumber));
+      return [
+        cls,
+        groups.map((group) => {
+          const row: Row = { name: '', number: 0, rounds: Array<number | null>(count).fill(null) };
+          // In round order, so the name, number and club shown are the latest round's.
+          for (const { index, entry: e, pts, shown } of group) {
+            // Two entries for one rider in a round (unlikely): keep the better.
+            row.rounds[index] = Math.max(row.rounds[index] ?? 0, pts);
+            row.name = shown;
+            row.number = e.number;
+            if (e.club !== undefined) row.club = e.club;
+            else delete row.club;
+          }
+          return row;
+        }),
+      ];
+    });
 
   return {
     rounds: count,
     checks,
+    suggestions,
+    answers: answered,
     refusedMerges: merges.refused,
     classes: classes.map(([name, riders]) => {
       const rows = riders.map((r) => ({

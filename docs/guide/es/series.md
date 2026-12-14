@@ -1,4 +1,4 @@
-<!-- translated-from: dc1dc25d -->
+<!-- translated-from: 468139f1 -->
 
 # Puntos del campeonato <a id="series-points"></a>
 
@@ -65,6 +65,22 @@ muestra en **Revisa estos pilotos en las listas de inscritos**:
 
 Una prueba registrada sin número de licencia para un piloto se une al piloto con ese nombre,
 salvo que dos números de licencia compartan el nombre; entonces queda en una línea propia.
+
+### ¿Mismo piloto? <a id="same-rider"></a>
+
+Un piloto sin número de licencia se empareja solo por el nombre, así que "Sam Stone" en una prueba
+y "Samuel Stone" en otra forman dos líneas y se reparten los puntos. La pantalla de la serie
+muestra parejas así en **¿Mismo piloto?**: dos líneas de la misma categoría que nunca corrieron la
+misma prueba, en las que el nombre está abreviado en una (Sam y Samuel, Bill y William), una tiene
+segundo nombre o los nombres se diferencian en una letra (Jon y John).
+
+Para cada pareja, elige **Mismo piloto** para contarlas como una sola línea, con el nombre de la
+última prueba, o **Pilotos distintos** para mantenerlas separadas y no volver a preguntar. No se
+une nada hasta que elijas. Tu respuesta se guarda con la serie y cambia la tabla, el PDF y el CSV,
+pero nunca las pruebas. Cada respuesta aparece en **Tus respuestas**, con **Deshacer**.
+
+**Pilotos distintos** también separa un número de licencia con dos nombres, cuando de verdad son
+dos personas.
 
 ## Categorías <a id="classes"></a>
 

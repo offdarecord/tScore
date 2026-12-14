@@ -94,6 +94,7 @@ import type {
   PenaltyReason,
   RecentEventInfo,
   ResultsView,
+  RideOffChange,
   SeriesView,
   SeriesSummary,
   SeriesChange,
@@ -127,7 +128,15 @@ import {
   seriesView,
   updateSeries,
 } from './series';
-import { exportResults, liveScores, markFinal, openLastExport, resultsView } from './results';
+import {
+  exportResults,
+  keepImportedTies,
+  liveScores,
+  markFinal,
+  openLastExport,
+  recordRideOff,
+  resultsView,
+} from './results';
 import { riderSheetsPlan, saveRiderSheets, sheetsRequestOf } from './rider-sheets';
 
 /** The largest results file read (#146): far more than any real event's. */
@@ -452,6 +461,17 @@ function fileSize(path: string): number | null {
 }
 
 /** Errors the desk can act on come back as an Outcome; anything else is logged and summarised. */
+/** A "Same rider?" answer from the renderer (#126), checked field by field; null if malformed. */
+function riderAnswer(raw: unknown): { rider: NonNullable<SeriesChange['rider']> } | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { class: cls, riders, same } = raw as Record<string, unknown>;
+  if (typeof cls !== 'string' || !(typeof same === 'boolean' || same === null)) return null;
+  if (!Array.isArray(riders) || riders.length !== 2) return null;
+  const [a, b] = riders as unknown[];
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b || a === b) return null;
+  return { rider: { class: cls, riders: [a, b], same } };
+}
+
 export function attempt<T>(what: string, fn: () => T): Outcome<T> {
   try {
     return { ok: true, value: fn() };
@@ -752,6 +772,8 @@ export const eventHandlers = {
       const imported = importResultsFile(data);
       const store = events().createFromResults(imported, `results file ${basename(file)}`);
       let final = true;
+      // Places the file left shared stay shared, said so in the event's history (#437).
+      const sharedTies = keepImportedTies(store);
       try {
         markFinal(store);
       } catch (err) {
@@ -765,6 +787,7 @@ export const eventHandlers = {
         cards: imported.cards.length,
         notes: imported.notes.length,
         differences: differences.length,
+        sharedTies,
         final,
       });
       return { event: describe(store), notes: [...imported.notes], differences, final };
@@ -1576,6 +1599,7 @@ export const eventHandlers = {
           (typeof change.countAs.to === 'string' || change.countAs.to === null) && {
             countAs: { from: change.countAs.from, to: change.countAs.to },
           }),
+        ...(riderAnswer(change?.rider) ?? {}),
       });
       return seriesView(seriesDir(), String(file));
     });
@@ -1746,6 +1770,58 @@ export const eventHandlers = {
         ...(typeof change.marker === 'boolean' && { marker: change.marker }),
       });
       log.info('class note changed', { eventId: store.eventId });
+      return resultsView(store);
+    });
+  },
+
+  recordRideOff(change: unknown): Outcome<ResultsView> {
+    return attempt('recording a ride-off', () => {
+      const store = openStore();
+      const c = change as Partial<Record<keyof RideOffChange, unknown>> | null;
+      const numbers = (v: unknown): v is number[] =>
+        Array.isArray(v) && v.length <= 50 && v.every((n) => Number.isInteger(n));
+      if (
+        !c ||
+        typeof c !== 'object' ||
+        typeof c.className !== 'string' ||
+        !numbers(c.numbers) ||
+        !(c.order === null || numbers(c.order)) ||
+        typeof c.reason !== 'string'
+      ) {
+        throw new StoreError('APP_BAD_REQUEST', 'That ride-off is incomplete.', {
+          key: 'errors.APP_BAD_REQUEST_RIDE_OFF',
+        });
+      }
+      recordRideOff(store, {
+        className: c.className,
+        numbers: c.numbers,
+        order: c.order,
+        reason: c.reason,
+      });
+      // Numbers only, never names (ADR 0012).
+      log.info(c.order === null ? 'ride-off place left shared' : 'ride-off recorded', {
+        eventId: store.eventId,
+        numbers: c.numbers,
+        order: c.order,
+      });
+      return resultsView(store);
+    });
+  },
+
+  clearRideOff(className: unknown, numbers: unknown): Outcome<ResultsView> {
+    return attempt('undoing a ride-off', () => {
+      const store = openStore();
+      if (
+        typeof className !== 'string' ||
+        !Array.isArray(numbers) ||
+        !numbers.every((n) => Number.isInteger(n))
+      ) {
+        throw new StoreError('APP_BAD_REQUEST', 'That ride-off is incomplete.', {
+          key: 'errors.APP_BAD_REQUEST_RIDE_OFF',
+        });
+      }
+      store.clearRideOff(className, numbers as number[]);
+      log.info('ride-off undone', { eventId: store.eventId, numbers });
       return resultsView(store);
     });
   },

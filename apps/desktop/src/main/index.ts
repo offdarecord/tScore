@@ -487,6 +487,10 @@ function registerIpc(): void {
   handle(IPC.setClassNote, (_e, className: string, change: ClassNoteUpdate) =>
     eventHandlers.setClassNote(className, change),
   );
+  handle(IPC.recordRideOff, (_e, change: unknown) => eventHandlers.recordRideOff(change));
+  handle(IPC.clearRideOff, (_e, className: unknown, numbers: unknown) =>
+    eventHandlers.clearRideOff(className, numbers),
+  );
   handle(IPC.setCalledEarly, (_e, className: string, calledEarly: boolean) =>
     eventHandlers.setCalledEarly(className, calledEarly),
   );

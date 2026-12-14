@@ -478,6 +478,24 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Check the class or the rider number, and that their cards are in (see [Results](results.md#rider-score-sheets)).
 
+### TS-RES-011
+
+**A ride-off is needed.** Riders on a podium place (1st to 3rd) are still level after every count-back: the same total and the same number of 0s, 1s, 2s, 3s and 5s. Results wait until the place is decided.
+
+**What to do:** Hold the ride-off, then choose **Record ride-off** in the red box on **Results**. If the club decides not to hold one, choose **Leave place shared** and say why (see [Results](results.md#ride-offs)).
+
+### TS-RES-012
+
+**Say how the ride-off was decided.** A ride-off result, or a place left shared, needs a reason, so the record shows how the place was decided.
+
+**What to do:** Type how the ride-off was decided (or why the place is shared), then save again.
+
+### TS-RES-013
+
+**Those riders aren't level any more.** The ride-off was for riders who are no longer level on a podium place, for example because a score was corrected while the box was open.
+
+**What to do:** Look at the results again. The red box on **Results** lists the ride-offs still needed.
+
 ## Card labels
 
 ### TS-LBL-001

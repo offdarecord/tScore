@@ -133,6 +133,22 @@ describe('card types at the scan desk', () => {
     expect(chooseReading([])).toBeNull();
   });
 
+  it('remembers how it found each card type, and reads the same with it tried first (#444)', () => {
+    const regional = deskReader(REGIONAL, true, null);
+    if (!regional) throw new Error('no reader');
+    const frame = syntheticCard({ ...place, punches: punches(16) });
+    const looks = new Map<string, number>();
+    const first = readAsAccepted(frame, [regional], {}, looks);
+    expect(looks.has(REGIONAL.id)).toBe(true);
+    // Whichever way is tried first, a card that reads gives the same scores.
+    for (const look of [0, 3, 6]) {
+      const again = readAsAccepted(frame, [regional], {}, new Map([[REGIONAL.id, look]]));
+      expect(again.ok && again.reading.card.rows.map((r) => r.value)).toEqual(
+        first.ok && first.reading.card.rows.map((r) => r.value),
+      );
+    }
+  });
+
   it('never reads a card of another row count as the type (#210)', () => {
     const fifteen = deskReader(FIFTEEN, false, null);
     if (!fifteen) throw new Error('no reader');

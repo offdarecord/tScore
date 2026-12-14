@@ -550,6 +550,8 @@ export function ScanDesk({
   const lightLog = useRef(new LightLog());
   // How fast the desk goes (#413): each frame's time and each card's save, logged with the light.
   const pace = useRef(new DeskPace());
+  // How the desk last found each card type's column, tried first on the next frame (#444).
+  const looks = useRef(new Map<string, number>());
   const camNow = useRef({ cam, name: cameraName });
   camNow.current = { cam, name: cameraName };
   useEffect(() => {
@@ -1002,7 +1004,12 @@ export function ScanDesk({
           if (step.skip) return;
         }
         const r = got
-          ? readAsAccepted(got.frame, types, got.full ? { fullResolution: got.full } : {})
+          ? readAsAccepted(
+              got.frame,
+              types,
+              got.full ? { fullResolution: got.full } : {},
+              looks.current,
+            )
           : ({ ok: false, reason: 'NO_CARD' } as const);
         const card = r.ok ? r.reading.card : null;
         // The area round the card must be the dark, even mat (#205), judged against the card's

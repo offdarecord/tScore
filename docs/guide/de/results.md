@@ -1,4 +1,4 @@
-<!-- translated-from: 11775538 -->
+<!-- translated-from: aa9fda23 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -61,7 +61,8 @@ Fett und der Tagessumme neben den Runden eines mehrtägigen Fahrers (**DNF** an 
 ausgefallen ist). Ein Nuller (0) ist grau und ein Fünfer fett. Eine für die Klasse gestrichene
 Sektion zeigt „-“, mit einem Hinweis unter der Klasse, und eine Runde, deren Karte noch nicht da
 ist, zeigt **Noch keine Karte**. Das Motorrad des Fahrers steht unter seinem Namen.
-Seine Startnummer nicht, und auch nicht sein Club, weder auf Papier noch am Bildschirm: Eine
+Seine Startnummer nicht, und auch nicht sein Club, weder in den Ergebnissen
+noch auf dem Bildschirm Ergebnisse (der Wertungsbogen des Fahrers enthält ihn): Eine
 Nennliste gibt jedem Fahrer nur einen Club, oft nicht den, für den er fährt. Die CSV-Datei und
 die Ergebnisdatei enthalten ihn weiterhin. Der Block eines Fahrers wird nie auf zwei Seiten geteilt; rechnen Sie also mit
 mehr Seiten als bei einer reinen Summenliste.

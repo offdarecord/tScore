@@ -1,4 +1,4 @@
-<!-- translated-from: 11775538 -->
+<!-- translated-from: aa9fda23 -->
 
 # Résultats <a id="results"></a>
 
@@ -62,7 +62,7 @@ jour à côté des tours d'un pilote sur plusieurs jours (**DNF** un jour d'aban
 en gris et un 5 en gras. Une zone annulée pour la catégorie affiche « - », avec une note sous la
 catégorie, et un tour dont le carton n'est pas encore rendu indique **Pas encore de carton**. La
 moto du pilote est imprimée sous son nom. Son numéro de course ne l'est pas, ni son club, ni sur
-papier ni à l'écran : une liste d'engagés donne à chaque pilote un seul club, souvent pas celui
+les résultats ni à l'écran Résultats (la feuille de chaque pilote l'indique) : une liste d'engagés donne à chaque pilote un seul club, souvent pas celui
 pour lequel il roule. Le CSV et le fichier de résultats l'indiquent toujours. Le bloc
 d'un pilote n'est jamais coupé sur deux pages : comptez plus de pages qu'une feuille de totaux
 seuls.

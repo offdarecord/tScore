@@ -31,7 +31,10 @@ These pictures are the bar. They're the screenshot tests' baselines
   dimmed intro line underneath (`Text c="dimmed"`) saying what the screen is for. The Scan desk
   is the exception: its status line says what to do with each card, and the height goes to the
   camera's picture with the reading drawn as the card beside it.
-- **Leaving a screen:** `BackButton`, top left, above the title. Never a "Back" elsewhere.
+- **Leaving a screen:** `BackButton`, top left, above the title. Never a "Back" elsewhere. After
+  the last step, a finishing button says "Done" (not "Back to card types"). The one other way out
+  is Camera setup's "Skip for now", for leaving the check from any step. Lint refuses any other
+  `Button` whose `onClick` is `onBack` (#427).
 - **Sections:** `Paper withBorder radius="md" p="lg"`, headed by `Title order={3} size="h4"`.
 - **Spacing:** Mantine's scale only (`xs` `sm` `md` `lg` `xl` on `gap`, `p`, `m`…). Screens
   stack sections with `Stack gap="lg"`, and fields with `gap="md"`. No pixel margins or padding.

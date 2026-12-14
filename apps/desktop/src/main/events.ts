@@ -452,6 +452,17 @@ function fileSize(path: string): number | null {
 }
 
 /** Errors the desk can act on come back as an Outcome; anything else is logged and summarised. */
+/** A "Same rider?" answer from the renderer (#126), checked field by field; null if malformed. */
+function riderAnswer(raw: unknown): { rider: NonNullable<SeriesChange['rider']> } | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { class: cls, riders, same } = raw as Record<string, unknown>;
+  if (typeof cls !== 'string' || !(typeof same === 'boolean' || same === null)) return null;
+  if (!Array.isArray(riders) || riders.length !== 2) return null;
+  const [a, b] = riders as unknown[];
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b || a === b) return null;
+  return { rider: { class: cls, riders: [a, b], same } };
+}
+
 export function attempt<T>(what: string, fn: () => T): Outcome<T> {
   try {
     return { ok: true, value: fn() };
@@ -1576,6 +1587,7 @@ export const eventHandlers = {
           (typeof change.countAs.to === 'string' || change.countAs.to === null) && {
             countAs: { from: change.countAs.from, to: change.countAs.to },
           }),
+        ...(riderAnswer(change?.rider) ?? {}),
       });
       return seriesView(seriesDir(), String(file));
     });

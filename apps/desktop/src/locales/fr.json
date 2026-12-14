@@ -1279,7 +1279,22 @@
     "countsAs": "Compte comme",
     "countsAsFor": "{{class}} compte comme",
     "itself": "Elle-même",
-    "refused": "Ne compte pas comme {{class}} : la manche {{round}} avait les deux catégories, leurs classements ne peuvent pas être réunis."
+    "refused": "Ne compte pas comme {{class}} : la manche {{round}} avait les deux catégories, leurs classements ne peuvent pas être réunis.",
+    "sameTitle": "Même pilote ?",
+    "sameIntro": "Ces pilotes d'une catégorie ont des noms proches et n'ont jamais couru la même manche : c'est peut-être un seul pilote engagé de deux façons. Rien n'est regroupé avant votre choix. Votre réponse est enregistrée avec la série et modifie le classement, le PDF et le CSV.",
+    "samePair": "{{class}} : <strong>{{a}}</strong> ({{aRounds}}) et <strong>{{b}}</strong> ({{bRounds}})",
+    "sameRounds_one": "manche {{rounds}}",
+    "sameRounds_many": "manches {{rounds}}",
+    "sameRounds_other": "manches {{rounds}}",
+    "sameWhy_short_name": "Le prénom est abrégé dans l'un des deux.",
+    "sameWhy_middle_name": "L'un a un deuxième prénom.",
+    "sameWhy_one_letter": "Les noms diffèrent d'une lettre.",
+    "sameYes": "Même pilote",
+    "sameNo": "Pilotes différents",
+    "answered": "Vos réponses",
+    "answeredSame": "{{class}} : {{a}} et {{b}} sont le même pilote.",
+    "answeredDifferent": "{{class}} : {{a}} et {{b}} sont des pilotes différents.",
+    "undo": "Annuler"
   },
   "labels": {
     "auto": "Automatique",

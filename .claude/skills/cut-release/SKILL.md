@@ -140,9 +140,15 @@ gh pr close <N> --repo offdarecord/tScore && gh pr reopen <N> --repo offdarecord
 ```
 
 Wait for the required checks (`Lint, types, tests`, `App end-to-end`, `Windows installer`,
-`conventional-title`)
+`conventional-title`, `macOS passed on main`)
 in the background (`gh pr checks <N> --repo offdarecord/tScore --watch`). If any fail, stop and
 report; don't merge around them.
+
+`macOS passed on main` is how macOS stays mandatory for releases while it is only advice on
+ordinary PRs: it waits (up to 4 hours) for the `macOS tests` job to pass in main's CI run for the
+commit the release PR is based on. If GitHub has no free Mac, the re-run workflow tries again every
+30 minutes and this check keeps waiting. If it fails, the Mac tests really failed on main: fix that
+on main first (release-please then updates the PR).
 
 ## 7. Confirm, then merge
 

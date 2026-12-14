@@ -102,9 +102,12 @@ der Kamera selbst zu drücken. Siehe
 Eine Lesung, die auf **Eingabe** wartet, lässt sich als **Zeile** von Wertungsfeldern zeigen, als
 **Karte**, gezeichnet wie gedruckt (nur die Sektionen, die der Fahrer fährt, jede Wertung dort, wo
 ihr Loch sein sollte, unsichere Zeilen in Rot), oder als **Beides**: Halten Sie die echte Karte
-neben die Zeichnung, um die Löcher auf einen Blick zu prüfen. Der Umschalter steht in der Zeile
-mit den Schaltflächen der Lesung, und dieser Laptop merkt sich die Wahl. Ein breiter Bildschirm
-beginnt mit beidem, ein schmaler mit der Zeile.
+neben die Zeichnung, um die Löcher auf einen Blick zu prüfen. Ab einem Laptop-Bildschirm steht
+die gezeichnete Karte direkt neben dem Kamerabild, genauso hoch, mit allen Sektionen im Blick:
+Schauen Sie ohne Scrollen von den Löchern im Bild zur Zeichnung. In einem schmalen Fenster oder
+bei geöffneter Hilfe rückt sie unter die Schaltflächen der Lesung. Der Umschalter steht neben der Startnummer, und dieser Laptop merkt sich die Wahl. Ein breiter
+Bildschirm beginnt mit beidem, ein schmaler mit der Zeile. Das Feld für eine Karte ohne Etikett
+steht unter der Lesung.
 
 Kommen die Karten im Bild immer wieder klein heraus, schlägt der Scanplatz vor, sie größer zu
 machen. Eine hohe Karte in einem breiten Bild nutzt nur einen schmalen Streifen davon: Wählen Sie

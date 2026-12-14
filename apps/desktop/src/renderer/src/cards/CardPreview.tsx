@@ -29,6 +29,12 @@ interface Props {
    * be checked against the card before it's saved.
    */
   readonly probable?: readonly boolean[];
+  /**
+   * The whole drawing's height (a CSS length), to stand beside the camera's picture at the Scan
+   * desk: the rows share what's left under the label, so every section is in view.
+   * Without it, each row is its usual height.
+   */
+  readonly fitHeight?: string;
 }
 
 /** An undecided row on a saved card (#238): amber, the same family as "already in". */
@@ -51,6 +57,15 @@ export const PROBABLE = {
 const INK = '#111418';
 const ROW_H = 30;
 const CHANNEL_W = 56;
+/** The label's height: usual, and shorter when fitted to a height. */
+const LABEL_H = 96;
+const LABEL_FIT_H = 76;
+/** What isn't rows when fitted: the card's border, the label, the score heads and the total. */
+const FIT_FIXED = 4 + LABEL_FIT_H + 29 + 45;
+/** The tallest a row gets when fitted. */
+const FIT_ROW_MAX = 34;
+/** The width of the card when fitted beside the camera's picture. */
+const FIT_W = 220;
 
 /**
  * A drawing of the card in the desk's hand, filled in as they type, to hold against it: the
@@ -62,10 +77,16 @@ export function CardPreview(props: Props) {
   const left = scoreValues.slice(0, 2);
   const right = scoreValues.slice(2);
   const nextRow = active && tokens.length < sections ? tokens.length : -1;
+  const fit = props.fitHeight;
+  // Shared out, but no taller than a row of a card in the hand when few sections are ridden.
+  const rowH = fit ? `min(${FIT_ROW_MAX}px, calc((${fit} - ${FIT_FIXED}px) / ${rows}))` : ROW_H;
+  const labelH = fit ? LABEL_FIT_H : LABEL_H;
+  // As big as a row leaves room for: no smaller than a short row, never bigger than usual.
+  const holeSize = fit ? `min(18px, calc(${rowH} - 6px))` : 18;
 
   const hole = (filled: boolean, ring: string): CSSProperties => ({
-    width: 18,
-    height: 18,
+    width: holeSize,
+    height: holeSize,
     boxSizing: 'border-box',
     borderRadius: '50%',
     border: `2px solid ${ring}`,
@@ -104,7 +125,7 @@ export function CardPreview(props: Props) {
         data-testid="card-preview"
         style={{
           // 300 wide where there's room; narrower, down to its holes, in a narrow window (#310).
-          width: 300,
+          width: fit ? FIT_W : 300,
           flexShrink: 1,
           minWidth: 0,
           border: '2px solid #343a40',
@@ -115,10 +136,10 @@ export function CardPreview(props: Props) {
       >
         <div
           style={{
-            height: 96,
+            height: labelH,
             boxSizing: 'border-box',
             borderBottom: '2px solid #343a40',
-            padding: '8px 10px',
+            padding: fit ? '4px 10px' : '8px 10px',
             display: 'flex',
             gap: 10,
             alignItems: 'center',
@@ -126,7 +147,9 @@ export function CardPreview(props: Props) {
           }}
         >
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 30, fontWeight: 800, lineHeight: 1 }}>{props.label.number}</div>
+            <div style={{ fontSize: fit ? 26 : 30, fontWeight: 800, lineHeight: 1 }}>
+              {props.label.number}
+            </div>
             <div
               style={{
                 fontSize: 14,
@@ -220,7 +243,7 @@ export function CardPreview(props: Props) {
               key={i}
               style={{
                 display: 'flex',
-                height: ROW_H,
+                height: rowH,
                 boxSizing: 'border-box',
                 borderBottom: '1px solid #dee2e6',
                 background: bg,
@@ -267,7 +290,7 @@ export function CardPreview(props: Props) {
         aria-hidden="true"
         data-testid="card-preview-scores"
       >
-        <div style={{ height: 98 }} />
+        <div style={{ height: labelH + 2 }} />
         <div
           style={{
             height: 28,
@@ -301,7 +324,7 @@ export function CardPreview(props: Props) {
                       : '#ced4da'
                     : '#2f9e44';
           return (
-            <div key={i} style={{ height: ROW_H, boxSizing: 'border-box', padding: '2px 0' }}>
+            <div key={i} style={{ height: rowH, boxSizing: 'border-box', padding: '2px 0' }}>
               <div
                 style={{
                   height: '100%',
@@ -328,7 +351,9 @@ export function CardPreview(props: Props) {
                   {i18next.t('preview.section', { n: i + 1 })}
                 </Text>
                 {likely && <WarningIcon size={14} />}
-                <span style={{ fontSize: 18 }}>{ridden ? (token ?? '') : '–'}</span>
+                <span style={{ fontSize: fit ? `min(18px, calc(${rowH} - 6px))` : 18 }}>
+                  {ridden ? (token ?? '') : '–'}
+                </span>
               </div>
             </div>
           );

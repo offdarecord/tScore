@@ -129,8 +129,9 @@ test('with the sound off a card is saved and said without a beep; the stats coun
     })
     .toMatch(/card scanned \{[^}]*rider\W+qr/);
 
-  // Sound on again: the next card beeps.
-  await sound().click({ force: true });
+  // Sound on again: the next card beeps. Clicked where it is, not where the pointer lands: saving
+  // scrolled the desk, so the switch is under the app's header.
+  await sound().dispatchEvent('click');
   await window.getByRole('button', { name: 'Lift the card off' }).click();
   await expect(window.getByRole('status').first()).toHaveText('Place the next card on the mat.', {
     timeout: 5_000,

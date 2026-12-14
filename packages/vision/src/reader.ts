@@ -253,6 +253,8 @@ export interface CardReading {
   readonly black: number;
   /** What was measured on the frame (#275): the camera's levels and sharpness. */
   readonly measured?: FrameMeasures;
+  /** Which way of finding the column found it (#444): for {@link ReadOptions.lookFirst}. */
+  readonly look?: number;
 }
 
 export type ReadResult =
@@ -1694,6 +1696,13 @@ export interface ReadOptions {
    * When the card is small in the frame, it is read again from this, so its holes are sharper.
    */
   readonly fullResolution?: (box: FrameBox) => RgbaImage | null;
+  /**
+   * The way of finding the column to try first (#444): the one the last card on this desk was
+   * found by, from {@link CardReading.look}. A desk keeps one light, so its cards are usually
+   * found the same way; the glossy VIC card under glare is found only by the last way, after every
+   * other one has been tried. Unset: each way in turn, as always.
+   */
+  readonly lookFirst?: number;
 }
 
 /**
@@ -1723,7 +1732,7 @@ export function readCard(
   options: ReadOptions = {},
 ): ReadResult {
   const grey = toGrey(frame, profile.channel);
-  const { result, seen } = readGrey(grey, profile, reference);
+  const { result, seen } = readGrey(grey, profile, reference, options.lookFirst);
   const full = options.fullResolution;
   // Where the card is, and how wide its column: as read, or as last seen.
   const column = result.ok
@@ -1746,7 +1755,12 @@ export function readCard(
   if (box.width <= 0 || box.height <= 0) return result;
   const picture = full(box);
   if (!picture || picture.width <= box.width) return result;
-  const sharper = readGrey(toGrey(picture, profile.channel), profile, reference).result;
+  const sharper = readGrey(
+    toGrey(picture, profile.channel),
+    profile,
+    reference,
+    options.lookFirst,
+  ).result;
   if (!sharper.ok) return result;
   // Both read: keep the clearer reading (more rows decided, then the larger least margin).
   if (result.ok && clarity(result.card) >= clarity(sharper.card)) return result;
@@ -1778,6 +1792,7 @@ function readGrey(
   picture: GreyImage,
   profile: ReaderProfile,
   reference: BlankReference,
+  lookFirst?: number,
 ): { result: ReadResult; seen: Axis | null } {
   // The paper read alike in shadow and out of it (#270).
   const light = paperLight(picture);
@@ -1807,12 +1822,19 @@ function readGrey(
   // Each way of looking for the column in turn (#208). With each, the regional card's small
   // section numbers first; then, only if the column didn't add up, again as a column whose
   // numbers reach nearly to its edges.
-  for (const look of LOOKS) {
+  const first = lookFirst !== undefined ? LOOKS[lookFirst] : undefined;
+  const looks = first ? [first, ...LOOKS.filter((l) => l !== first)] : LOOKS;
+  for (const look of looks) {
     for (const measure of ['small-numbers', 'large-numbers'] as const) {
       let unsure = false;
       for (const radius of [1, 2, 3]) {
         const r = readOnce(columnAt(radius, look), measure);
-        if (r.ok) return { result: r, seen: null };
+        if (r.ok) {
+          return {
+            result: { ok: true, card: { ...r.card, look: LOOKS.indexOf(look) } },
+            seen: null,
+          };
+        }
         if (r.reason === 'UNSURE') unsure = true;
         if (rank(r) > rank(last)) last = r;
       }

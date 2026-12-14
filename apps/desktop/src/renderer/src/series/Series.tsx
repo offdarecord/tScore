@@ -393,6 +393,13 @@ function SeriesDetail(props: {
         </Paper>
       )}
 
+      {(view.tally.suggestions.length > 0 || view.tally.answers.length > 0) && (
+        <SameRider
+          tally={view.tally}
+          onAnswer={(cls, riders, same) => void change({ rider: { class: cls, riders, same } })}
+        />
+      )}
+
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="tally-h">
         <Group justify="space-between" mb="sm">
           <Title order={3} size="h4" id="tally-h">
@@ -557,6 +564,109 @@ function SeriesClasses(props: {
           ))}
         </Table.Tbody>
       </Table>
+    </Paper>
+  );
+}
+
+/**
+ * "Same rider?" (#126): lines in one class with names alike that may be one rider entered two
+ * ways. Nothing is joined until the keeper answers; each answer is saved with the series and can
+ * be undone (no "Are you sure?").
+ */
+function SameRider(props: {
+  tally: SeriesView['tally'];
+  onAnswer: (cls: string, riders: [string, string], same: boolean | null) => void;
+}) {
+  const { suggestions, answers } = props.tally;
+  const rounds = (list: readonly number[]) =>
+    i18next.t('series.sameRounds', { count: list.length, rounds: list.join(', ') });
+  return (
+    <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="same-h">
+      <Title order={3} size="h4" id="same-h" mb={4}>
+        {i18next.t('series.sameTitle')}
+      </Title>
+      <Text size="sm" c="dimmed" mb="sm">
+        {i18next.t('series.sameIntro')}
+      </Text>
+      <Stack gap="sm" component="ul" m={0} p={0} style={{ listStyle: 'none' }}>
+        {suggestions.map((s) => {
+          const [a, b] = s.riders;
+          const pair: [string, string] = [a.key, b.key];
+          return (
+            <Group
+              key={`${s.class}|${a.key}|${b.key}`}
+              component="li"
+              justify="space-between"
+              wrap="nowrap"
+              gap="md"
+            >
+              <div>
+                <Text>
+                  <Trans
+                    i18nKey="series.samePair"
+                    values={{
+                      class: s.class,
+                      a: a.name,
+                      b: b.name,
+                      aRounds: rounds(a.rounds),
+                      bRounds: rounds(b.rounds),
+                    }}
+                    components={{ strong: <strong /> }}
+                  />
+                </Text>
+                <Text size="sm" c="dimmed">
+                  {i18next.t(`series.sameWhy_${s.why}`)}
+                </Text>
+              </div>
+              <Group gap="xs" wrap="nowrap">
+                <Button variant="default" onClick={() => props.onAnswer(s.class, pair, true)}>
+                  {i18next.t('series.sameYes')}
+                </Button>
+                <Button variant="default" onClick={() => props.onAnswer(s.class, pair, false)}>
+                  {i18next.t('series.sameNo')}
+                </Button>
+              </Group>
+            </Group>
+          );
+        })}
+      </Stack>
+      {answers.length > 0 && (
+        <>
+          <Title order={4} size="h5" mt="md" mb={4} id="answered-h">
+            {i18next.t('series.answered')}
+          </Title>
+          <Stack
+            gap={4}
+            component="ul"
+            m={0}
+            p={0}
+            style={{ listStyle: 'none' }}
+            aria-labelledby="answered-h"
+          >
+            {answers.map((a) => {
+              const [x, y] = a.riders;
+              return (
+                <Group key={`${a.class}|${x.key}|${y.key}`} component="li" gap="sm" wrap="nowrap">
+                  <Text size="sm">
+                    {i18next.t(a.same ? 'series.answeredSame' : 'series.answeredDifferent', {
+                      class: a.class,
+                      a: x.name,
+                      b: y.name,
+                    })}
+                  </Text>
+                  <Button
+                    size="compact-sm"
+                    variant="subtle"
+                    onClick={() => props.onAnswer(a.class, [x.key, y.key], null)}
+                  >
+                    {i18next.t('series.undo')}
+                  </Button>
+                </Group>
+              );
+            })}
+          </Stack>
+        </>
+      )}
     </Paper>
   );
 }

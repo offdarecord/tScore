@@ -210,6 +210,20 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE entry ADD COLUMN dnf_days_json TEXT;
   `,
+  // 12: ride-offs (#437). The desk's decision for a podium place still level after every
+  // count-back: the ride-off's finishing order (winner first), or NULL when the place was left
+  // shared. Keyed by class and the tied riders' numbers (a JSON list, lowest first). The reason
+  // is required: it is how the ride-off was decided, or why the place was left shared.
+  `
+  CREATE TABLE ride_off (
+    class_name   TEXT NOT NULL,
+    numbers_json TEXT NOT NULL,
+    order_json   TEXT,
+    reason       TEXT NOT NULL,
+    at           TEXT NOT NULL,
+    PRIMARY KEY (class_name, numbers_json)
+  ) STRICT;
+  `,
 ];
 
 /** The schema version a fresh event file gets, and the newest this build can open. */

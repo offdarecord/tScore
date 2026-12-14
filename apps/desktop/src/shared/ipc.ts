@@ -17,6 +17,8 @@ import type {
   LabelLayoutChoice,
   LabelSkip,
   Results,
+  RideOffDecision,
+  RideOffTie,
   CompetitionStatus,
   SeriesRules,
   SeriesTally,
@@ -132,6 +134,8 @@ export const IPC = {
   setupChanges: 'event:setup-changes',
   setClassNote: 'results:class-note',
   setCalledEarly: 'results:called-early',
+  recordRideOff: 'results:ride-off',
+  clearRideOff: 'results:ride-off-undo',
   liveScores: 'live:scores',
   logos: 'logos:list',
   chooseLogo: 'logos:choose',
@@ -413,6 +417,24 @@ export interface ResultsView {
   readonly changes?: readonly string[];
   /** Each class's note on the results, and whether it was called early (#164, #165). */
   readonly notes: readonly ClassNote[];
+  /** Ride-offs (#437): podium places still level after every count-back. */
+  readonly rideOffs: {
+    /** Ties still to decide. Empty until every card is in and every score decided. */
+    readonly needed: readonly RideOffTie[];
+    /** Ride-offs recorded and places left shared, for ties that are still there. */
+    readonly decided: readonly RideOffDecided[];
+  };
+}
+
+/** A ride-off decision with the tie it decided: the place shared and the total (#437). */
+export type RideOffDecided = RideOffDecision & Pick<RideOffTie, 'place' | 'total'>;
+
+/** A ride-off to record (#437): its finishing order, winner first, or `null` to leave it shared. */
+export interface RideOffChange {
+  readonly className: string;
+  readonly numbers: readonly number[];
+  readonly order: readonly number[] | null;
+  readonly reason: string;
 }
 
 /** A class and day whose laps a new setup lowers (#164). */
@@ -489,6 +511,15 @@ export interface SeriesChange {
   readonly rules?: SeriesRules;
   /** Count one class as another (#383); `to: null` counts it as itself again. */
   readonly countAs?: { readonly from: string; readonly to: string | null };
+  /**
+   * "Same rider?" (#126): two riders' name keys in a class are the same rider or different
+   * riders; `same: null` takes the answer back.
+   */
+  readonly rider?: {
+    readonly class: string;
+    readonly riders: readonly [string, string];
+    readonly same: boolean | null;
+  };
   /** An event folder from the recent list. */
   readonly addRound?: string;
   readonly removeRound?: string;
@@ -1486,6 +1517,10 @@ export interface TscoreApi {
   setClassNote(className: string, change: ClassNoteUpdate): Promise<Outcome<ResultsView>>;
   /** Switch a shortened class between "called early" and "setup mistake" (#164). */
   setCalledEarly(className: string, calledEarly: boolean): Promise<Outcome<ResultsView>>;
+  /** Record a ride-off, or leave a podium place shared, with a reason (#437). */
+  recordRideOff(change: RideOffChange): Promise<Outcome<ResultsView>>;
+  /** Undo a ride-off decision: the riders are level again (#437). */
+  clearRideOff(className: string, numbers: readonly number[]): Promise<Outcome<ResultsView>>;
   labels(request: LabelRequest): Promise<Outcome<LabelsView>>;
   /** Shows the save dialog, then saves the Word document. `null` if the desk cancels. */
   saveLabels(

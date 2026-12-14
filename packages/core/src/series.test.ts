@@ -4,11 +4,13 @@ import {
   checkClassMerge,
   computeSeries,
   DEFAULT_SERIES_POINTS,
+  pairKey,
   parsePointsScale,
   riderKey,
   seriesClassNames,
   seriesCsv,
   seriesHtml,
+  type SeriesRiderAnswer,
   type SeriesRules,
 } from './series.js';
 
@@ -477,6 +479,182 @@ describe('series class merges (#383)', () => {
     expect(computeSeries(rounds, rules).classes.map((c) => c.name)).toEqual([
       'Veterans 55 Plus',
       'Veterans 60+',
+    ]);
+  });
+});
+
+describe('"Same rider?" suggestions and answers (#126)', () => {
+  type Licences = Record<number, (string | null)[]>;
+  const run = (
+    rounds: [Results, Licences?][],
+    answers: SeriesRiderAnswer[] = [],
+    r: SeriesRules = rules,
+  ) =>
+    computeSeries(
+      rounds.map(([results, lic], i) => ({
+        round: i + 1,
+        results,
+        ...(lic && { licences: new Map(Object.entries(lic).map(([n, l]) => [Number(n), l])) }),
+      })),
+      r,
+      {},
+      {},
+      answers,
+    );
+  const names = (t: ReturnType<typeof computeSeries>) =>
+    t.suggestions.map((s) => [s.class, s.riders[0].name, s.riders[1].name, s.why]);
+  const lines = (t: ReturnType<typeof computeSeries>) =>
+    t.classes.flatMap((c) => c.rows.map((r) => [r.name, r.rounds, r.total]));
+  const answer = (cls: string, a: string, b: string, same: boolean): SeriesRiderAnswer => ({
+    class: cls,
+    riders: pairKey(a, b),
+    same,
+  });
+
+  it('suggests a short form of a first name, a middle name and a name one letter out', () => {
+    const t = run([
+      [
+        round({
+          T1: [entry('Sam Stone', 1, 1), entry('Jon Westbrook', 2, 2), entry('Kai Dale', 3, 3)],
+        }),
+      ],
+      [
+        round({
+          T1: [
+            entry('Samuel Stone', 1, 1),
+            entry('John Westbrook', 2, 2),
+            entry('Kai J Dale', 3, 3),
+          ],
+        }),
+      ],
+      [round({ T1: [entry('Bill Hartley', 4, 1)] })],
+      [round({ T1: [entry('William Hartley', 4, 1)] })],
+    ]);
+    expect(names(t)).toEqual([
+      ['T1', 'Sam Stone', 'Samuel Stone', 'short_name'],
+      ['T1', 'Jon Westbrook', 'John Westbrook', 'one_letter'],
+      ['T1', 'Kai Dale', 'Kai J Dale', 'middle_name'],
+      ['T1', 'Bill Hartley', 'William Hartley', 'short_name'],
+    ]);
+    // Nothing is joined until the keeper answers.
+    expect(t.classes[0]?.rows).toHaveLength(8);
+    expect(t.suggestions[0]?.riders.map((r) => r.rounds)).toEqual([[1], [2]]);
+  });
+
+  it("doesn't suggest names unlike each other, short names one letter out, or another class", () => {
+    const t = run([
+      [round({ T1: [entry('Sam Stone', 1, 1), entry('Ali Reed', 2, 2)] })],
+      [
+        round({
+          T1: [entry('Sam Rivers', 1, 1), entry('Alf Reed', 2, 2)],
+          T2: [entry('Samuel Stone', 3, 1)],
+        }),
+      ],
+    ]);
+    expect(t.suggestions).toEqual([]);
+  });
+
+  it('never suggests two lines that rode the same round', () => {
+    const t = run([
+      [round({ T1: [entry('Sam Stone', 1, 1), entry('Samuel Stone', 2, 2)] })],
+      [round({ T1: [entry('Sam Stone', 1, 1)] })],
+    ]);
+    expect(t.suggestions).toEqual([]);
+  });
+
+  it('never suggests riders already matched by licence number, and does suggest two licences', () => {
+    const one = run([
+      [round({ T1: [entry('Sam Stone', 1, 1)] }), { 1: ['VT-1'] }],
+      [round({ T1: [entry('Samuel Stone', 1, 1)] }), { 1: ['VT-1'] }],
+    ]);
+    expect(one.suggestions).toEqual([]);
+    const two = run([
+      [round({ T1: [entry('Sam Stone', 1, 1)] }), { 1: ['VT-1'] }],
+      [round({ T1: [entry('Samuel Stone', 1, 1)] }), { 1: ['VT-2'] }],
+    ]);
+    expect(names(two)).toEqual([['T1', 'Sam Stone', 'Samuel Stone', 'short_name']]);
+  });
+
+  it('joins a pair the keeper calls the same rider, shown by the latest name, and lists the answer', () => {
+    const t = run(
+      [
+        [round({ T1: [entry('Sam Stone', 1, 1), entry('Kai Dale', 2, 2)] })],
+        [round({ T1: [entry('Kai Dale', 2, 1), entry('Samuel Stone', 1, 2)] })],
+      ],
+      [answer('T1', 'sam stone', 'samuel stone', true)],
+    );
+    expect(lines(t)).toEqual([
+      ['Kai Dale', [22, 25], 47],
+      ['Samuel Stone', [25, 22], 47],
+    ]);
+    expect(t.suggestions).toEqual([]);
+    expect(t.answers).toEqual([
+      {
+        class: 'T1',
+        riders: [
+          { key: 'sam stone', name: 'Sam Stone' },
+          { key: 'samuel stone', name: 'Samuel Stone' },
+        ],
+        same: true,
+      },
+    ]);
+  });
+
+  it('keeps a pair called different riders apart, and stops suggesting it', () => {
+    const t = run(
+      [[round({ T1: [entry('Sam Stone', 1, 1)] })], [round({ T1: [entry('Samuel Stone', 1, 1)] })]],
+      [answer('T1', 'samuel stone', 'sam stone', false)],
+    );
+    expect(lines(t)).toHaveLength(2);
+    expect(t.suggestions).toEqual([]);
+    expect(t.answers[0]?.same).toBe(false);
+  });
+
+  it('splits one licence under two names when the keeper says they are different riders', () => {
+    const rounds: [Results, Licences?][] = [
+      [round({ T1: [entry('Sam Stone', 1, 1)] }), { 1: ['VT-1'] }],
+      [round({ T1: [entry('Samuel Stone', 1, 1)] }), { 1: ['VT-1'] }],
+    ];
+    expect(lines(run(rounds))).toEqual([['Samuel Stone', [25, 25], 50]]);
+    expect(lines(run(rounds, [answer('T1', 'sam stone', 'samuel stone', false)]))).toEqual([
+      ['Sam Stone', [25, null], 25],
+      ['Samuel Stone', [null, 25], 25],
+    ]);
+  });
+
+  it('only applies an answer in its own class, and ignores one whose riders are not in the rounds', () => {
+    const t = run(
+      [
+        [round({ T1: [entry('Sam Stone', 1, 1)], T2: [entry('Sam Stone', 1, 1)] })],
+        [round({ T1: [entry('Samuel Stone', 1, 1)], T2: [entry('Samuel Stone', 1, 1)] })],
+      ],
+      [
+        answer('T1', 'sam stone', 'samuel stone', true),
+        answer('T1', 'ali reed', 'alie reed', true),
+      ],
+    );
+    expect(t.classes.map((c) => c.rows.length)).toEqual([1, 2]);
+    expect(names(t)).toEqual([['T2', 'Sam Stone', 'Samuel Stone', 'short_name']]);
+    expect(t.answers).toHaveLength(1);
+  });
+
+  it("won't join through a different-riders answer", () => {
+    const t = run(
+      [
+        [round({ T1: [entry('Sam Stone', 1, 1)] }), { 1: ['VT-1'] }],
+        [round({ T1: [entry('Sammy Stone', 1, 1)] }), { 1: ['VT-1'] }],
+        [round({ T1: [entry('Samuel Stone', 1, 1)] })],
+      ],
+      [
+        answer('T1', 'sam stone', 'sammy stone', false),
+        answer('T1', 'sammy stone', 'samuel stone', true),
+        answer('T1', 'sam stone', 'samuel stone', true),
+      ],
+    );
+    // Sammy joins Samuel; Sam would then share a line with Sammy, which the keeper ruled out.
+    expect(lines(t)).toEqual([
+      ['Samuel Stone', [null, 25, 25], 50],
+      ['Sam Stone', [25, null, null], 25],
     ]);
   });
 });

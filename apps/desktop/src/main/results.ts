@@ -17,6 +17,11 @@ import {
   computeResults,
   juniorClassesFromSetup,
   placeChanges,
+  rideOffKey,
+  rideOffsInForce,
+  rideOffsNeeded,
+  rideOffTies,
+  withRideOffs,
   resultsCsv,
   resultsFile,
   resultsHtml,
@@ -68,10 +73,32 @@ export function notesOf(store: EventStore, input: EventInput = store.resultsInpu
   );
 }
 
-/** The results input with class notes and "shortened" marks added (#164, #165). */
+/**
+ * The desk's ride-offs (#437): the podium places still level after every count-back in results
+ * worked out without them, the decisions that apply to those ties, and the ties not yet decided.
+ */
+function rideOffState(store: EventStore, input: EventInput = store.resultsInput()) {
+  const { results } = computeResults(input, {
+    generator: { name: 'tScore', version: app.getVersion() },
+    generatedAt: new Date().toISOString(),
+    status: 'provisional',
+    revision: store.nextRevision(),
+  });
+  const ties = rideOffTies(results);
+  const inForce = rideOffsInForce(ties, store.rideOffs());
+  return { ties, inForce, needed: rideOffsNeeded(ties, inForce) };
+}
+
+/**
+ * The results input with class notes and "shortened" marks added (#164, #165), and the
+ * ride-offs the desk recorded (#437).
+ */
 function inputOf(store: EventStore): EventInput {
   const input = store.resultsInput();
-  return withClassNotes(input, notesOf(store, input));
+  return withRideOffs(
+    withClassNotes(input, notesOf(store, input)),
+    rideOffState(store, input).inForce,
+  );
 }
 
 export function report(store: EventStore, juniorInitials: boolean) {
@@ -119,6 +146,7 @@ function revisionNote(store: EventStore, revision: number): RevisionNote | undef
 
 export function resultsView(store: EventStore): ResultsView {
   const { results, gaps } = report(store, false);
+  const rideOffs = rideOffState(store);
   const state = store.finalState();
   const next = store.nextRevision();
   const note = state?.reopened ? revisionNote(store, next) : undefined;
@@ -137,6 +165,16 @@ export function resultsView(store: EventStore): ResultsView {
     nextRevision: next,
     ...(note && { changes: note.changes }),
     notes: notesOf(store),
+    rideOffs: {
+      // A tie only means something once every card is in and every score decided.
+      needed: gaps.length === 0 ? rideOffs.needed : [],
+      decided: rideOffs.inForce.flatMap((d) => {
+        const tie = rideOffs.ties.find(
+          (t) => rideOffKey(t.className, t.numbers) === rideOffKey(d.className, d.numbers),
+        );
+        return tie ? [{ ...d, place: tie.place, total: tie.total }] : [];
+      }),
+    },
   };
 }
 
@@ -197,7 +235,59 @@ export function markFinal(store: EventStore): void {
       key: 'errors.APP_RESULTS_INCOMPLETE_2',
     });
   }
+  const needed = rideOffState(store).needed;
+  if (needed.length > 0) {
+    throw new StoreError(
+      'APP_RIDE_OFF_NEEDED',
+      'A podium place is still level after every count-back. Record the ride-off, or leave the place shared.',
+      { key: 'errors.APP_RIDE_OFF_NEEDED', values: { count: needed.length } },
+    );
+  }
   store.markFinal(revision, results);
+}
+
+/**
+ * Record a ride-off, or leave the place shared (#437). Only for riders level on a podium place
+ * after every count-back, or to change a decision already in force for them.
+ */
+export function recordRideOff(
+  store: EventStore,
+  change: {
+    className: string;
+    numbers: readonly number[];
+    order: readonly number[] | null;
+    reason: string;
+  },
+): void {
+  const { ties, inForce } = rideOffState(store);
+  const wanted = rideOffKey(change.className, change.numbers);
+  const fits = [...ties, ...inForce].some((t) => rideOffKey(t.className, t.numbers) === wanted);
+  if (!fits) {
+    throw new StoreError(
+      'APP_RIDE_OFF_NOT_TIED',
+      "Those riders aren't level on a podium place any more.",
+      { key: 'errors.APP_RIDE_OFF_NOT_TIED' },
+    );
+  }
+  store.recordRideOff(change);
+}
+
+/**
+ * A results file imported as a past event keeps its places as published: a podium place that file
+ * left shared is recorded as left shared, with that as the reason, so the event can be marked
+ * final as it was run (#437).
+ */
+export function keepImportedTies(store: EventStore): number {
+  const { needed } = rideOffState(store);
+  for (const tie of needed) {
+    store.recordRideOff({
+      className: tie.className,
+      numbers: tie.numbers,
+      order: null,
+      reason: t('results.rideOffImported'),
+    });
+  }
+  return needed.length;
 }
 
 const dateWords = (iso: string, locale: string) =>

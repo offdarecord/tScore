@@ -496,6 +496,24 @@
       "meaning": "Une manche a fait courir les deux catégories côte à côte : chacune a ses propres places et son propre vainqueur. Comptées comme une seule catégorie, cette manche aurait deux vainqueurs.",
       "fix": "Laissez les deux catégories séparées dans le championnat. Si le nom de catégorie d'une manche était simplement faux, le club peut le corriger dans cette manche et l'envoyer de nouveau.",
       "from": "ea8f2ea2"
+    },
+    "TS-RES-011": {
+      "title": "Un barrage est nécessaire",
+      "meaning": "Des pilotes sur une place du podium (1re à 3e) restent à égalité après tous les départages : même total et même nombre de 0, 1, 2, 3 et 5. Les résultats attendent que la place soit décidée.",
+      "fix": "Organisez le barrage, puis choisissez **Noter le barrage** dans l'encadré rouge de **Résultats**. Si le club décide de ne pas en organiser, choisissez **Laisser la place partagée** et indiquez pourquoi (voir [Résultats](results.md#ride-offs)).",
+      "from": "30aed15f"
+    },
+    "TS-RES-012": {
+      "title": "Indiquez comment le barrage a été décidé",
+      "meaning": "Le résultat d'un barrage, ou une place laissée partagée, demande une raison, pour que l'historique montre comment la place a été décidée.",
+      "fix": "Saisissez comment le barrage a été décidé (ou pourquoi la place est partagée), puis enregistrez de nouveau.",
+      "from": "3d4f6de5"
+    },
+    "TS-RES-013": {
+      "title": "Ces pilotes ne sont plus à égalité",
+      "meaning": "Le barrage concernait des pilotes qui ne sont plus à égalité sur une place du podium, par exemple parce qu'un score a été corrigé pendant que la fenêtre était ouverte.",
+      "fix": "Regardez de nouveau les résultats. L'encadré rouge de **Résultats** liste les barrages encore nécessaires.",
+      "from": "1d4d5f9f"
     }
   }
 }

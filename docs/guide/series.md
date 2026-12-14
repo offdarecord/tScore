@@ -57,6 +57,22 @@ these riders in the entry lists**:
 A round entered without a licence number for a rider joins the rider with that name, unless
 two licence numbers share the name; then it stays a line of its own.
 
+### Same rider?
+
+A rider without a licence number is matched by name only, so "Sam Stone" at one round and
+"Samuel Stone" at another make two lines and split their points. The series screen lists pairs
+like these under **Same rider?**: two lines in the same class that never rode the same round,
+where the first name is shortened in one (Sam and Samuel, Bill and William), one has a middle
+name, or the names are one letter apart (Jon and John).
+
+For each pair, choose **Same rider** to count them as one line, shown by the latest round's name,
+or **Different riders** to keep them apart and stop asking. Nothing is joined until you choose.
+Your answer is saved with the series and changes the tally, the PDF and the CSV. It never changes
+the rounds themselves. Each answer is listed under **Your answers**, with **Undo**.
+
+**Different riders** also splits one licence number under two names, when they really are two
+people.
+
 ## Classes
 
 The **Classes** list shows every class name in the counted rounds, and the rounds it's in, for

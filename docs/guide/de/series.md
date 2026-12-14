@@ -1,4 +1,4 @@
-<!-- translated-from: dc1dc25d -->
+<!-- translated-from: 468139f1 -->
 
 # Meisterschaftspunkte <a id="series-points"></a>
 
@@ -66,6 +66,24 @@ unter **Diese Fahrer in den Nennlisten prüfen**:
 
 Ein Lauf, in dem ein Fahrer ohne Lizenznummer steht, wird dem Fahrer mit diesem Namen
 zugeschlagen, außer zwei Lizenznummern teilen sich den Namen; dann bleibt er eine eigene Zeile.
+
+### Derselbe Fahrer? <a id="same-rider"></a>
+
+Ein Fahrer ohne Lizenznummer wird nur über den Namen zugeordnet. „Sam Stone“ in einem Lauf und
+„Samuel Stone“ in einem anderen ergeben also zwei Zeilen und teilen ihre Punkte. Die
+Meisterschaftsansicht listet solche Paare unter **Derselbe Fahrer?**: zwei Zeilen derselben Klasse,
+die nie im selben Lauf gefahren sind und bei denen der Vorname bei einem abgekürzt ist (Sam und
+Samuel, Bill und William), einer einen zweiten Vornamen hat oder sich die Namen um einen
+Buchstaben unterscheiden (Jon und John).
+
+Wählen Sie für jedes Paar **Derselbe Fahrer**, um beide als eine Zeile zu zählen (mit dem Namen
+aus dem letzten Lauf), oder **Verschiedene Fahrer**, um sie getrennt zu lassen und nicht mehr zu
+fragen. Nichts wird zusammengeführt, bevor Sie wählen. Ihre Antwort wird mit der Meisterschaft
+gespeichert und ändert den Punktestand, das PDF und die CSV-Datei, nie aber die Läufe selbst. Jede
+Antwort steht unter **Ihre Antworten**, mit **Rückgängig**.
+
+**Verschiedene Fahrer** trennt auch eine Lizenznummer unter zwei Namen, wenn es wirklich zwei
+Personen sind.
 
 ## Klassen <a id="classes"></a>
 

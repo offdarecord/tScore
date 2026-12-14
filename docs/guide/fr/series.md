@@ -1,4 +1,4 @@
-<!-- translated-from: dc1dc25d -->
+<!-- translated-from: 468139f1 -->
 
 # Points du championnat <a id="series-points"></a>
 
@@ -65,6 +65,23 @@ signale sous **Vérifiez ces pilotes dans les listes d'engagés** :
 
 Une manche saisie sans numéro de licence pour un pilote rejoint le pilote de ce nom, sauf si
 deux numéros de licence partagent ce nom ; elle reste alors sur une ligne à part.
+
+### Même pilote ? <a id="same-rider"></a>
+
+Un pilote sans numéro de licence est rapproché par son nom seulement : « Sam Stone » à une manche
+et « Samuel Stone » à une autre font donc deux lignes et se partagent les points. L'écran de la
+série liste ces paires sous **Même pilote ?** : deux lignes de la même catégorie qui n'ont jamais
+couru la même manche, dont le prénom est abrégé dans l'une (Sam et Samuel, Bill et William), dont
+l'une a un deuxième prénom, ou dont les noms diffèrent d'une lettre (Jon et John).
+
+Pour chaque paire, choisissez **Même pilote** pour les compter sur une seule ligne, au nom de la
+dernière manche, ou **Pilotes différents** pour les garder séparées et ne plus poser la question.
+Rien n'est regroupé avant votre choix. Votre réponse est enregistrée avec la série et modifie le
+classement, le PDF et le CSV, jamais les manches elles-mêmes. Chaque réponse figure sous **Vos
+réponses**, avec **Annuler**.
+
+**Pilotes différents** sépare aussi un numéro de licence porté par deux noms, quand il s'agit
+vraiment de deux personnes.
 
 ## Catégories <a id="classes"></a>
 

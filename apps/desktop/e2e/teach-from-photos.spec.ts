@@ -126,7 +126,7 @@ test('a card type is taught entirely from photo files, with no camera', async ()
   expect(kept.thresholds.tuned_from).toMatchObject({ source: 'real', pictures: 'photo' });
 
   // Card types says so.
-  await window.getByRole('button', { name: 'Back to card types' }).click();
+  await window.getByRole('button', { name: 'Done', exact: true }).click();
   const row = window.getByRole('row', { name: /Example photo card/ });
   await expect(row).toContainText('Taught from photos: check it with your camera');
   await accessible('Card types, taught from photos');

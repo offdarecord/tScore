@@ -60,7 +60,10 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
       nav.getByRole('button', { name: new RegExp(`^${escape(w(key, values))}`) }).click();
 
     await go('nav.riders');
-    await expect(window.getByRole('heading', { name: w('riders.title') })).toBeVisible();
+    // Exact: in French "Pilotes" is part of other headings too ("Numéros des pilotes").
+    await expect(
+      window.getByRole('heading', { name: w('riders.title'), exact: true }),
+    ).toBeVisible();
     await report.check('Riders (none yet)');
     const csv = join(run.userData, 'riders.csv');
     writeFileSync(
@@ -80,7 +83,10 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await report.check('Import review', window, [LAPTOP, TOUR, NARROW]);
     await window.getByLabel(w('import.mergeFor', { raw: 'Unknown' })).selectOption('Trial 3');
     await button('import.importN_other', { count: 3 }).click();
-    await expect(window.getByRole('heading', { name: w('riders.title') })).toBeVisible();
+    // Exact: in French "Pilotes" is part of other headings too ("Numéros des pilotes").
+    await expect(
+      window.getByRole('heading', { name: w('riders.title'), exact: true }),
+    ).toBeVisible();
     await report.check('Riders');
     await button('riders.late').click();
     await expect(window.getByRole('dialog')).toBeVisible();

@@ -496,6 +496,24 @@
       "meaning": "Una prueba tuvo las dos categorías a la vez, así que cada una tiene sus propios puestos y su propio ganador. Contadas como una sola categoría, esa prueba tendría dos ganadores.",
       "fix": "Deja las dos categorías separadas en el campeonato. Si el nombre de la categoría de una prueba simplemente estaba mal, el club puede corregirlo en esa prueba y volver a enviarla.",
       "from": "ea8f2ea2"
+    },
+    "TS-RES-011": {
+      "title": "Hace falta un desempate en zona",
+      "meaning": "Hay pilotos en un puesto del podio (1.º a 3.º) que siguen empatados tras todos los criterios de desempate: el mismo total y el mismo número de 0, 1, 2, 3 y 5. Los resultados esperan a que se decida el puesto.",
+      "fix": "Haga el desempate en zona y luego elija **Anotar desempate en zona** en el recuadro rojo de **Resultados**. Si el club decide no hacerlo, elija **Dejar el puesto compartido** e indique por qué (vea [Resultados](results.md#ride-offs)).",
+      "from": "30aed15f"
+    },
+    "TS-RES-012": {
+      "title": "Indique cómo se decidió el desempate en zona",
+      "meaning": "El resultado de un desempate en zona, o un puesto que queda compartido, necesita un motivo, para que el registro muestre cómo se decidió el puesto.",
+      "fix": "Escriba cómo se decidió el desempate en zona (o por qué se comparte el puesto) y vuelva a guardar.",
+      "from": "3d4f6de5"
+    },
+    "TS-RES-013": {
+      "title": "Esos pilotos ya no están empatados",
+      "meaning": "El desempate en zona era para pilotos que ya no están empatados en un puesto del podio, por ejemplo porque se corrigió una puntuación con la ventana abierta.",
+      "fix": "Vuelva a mirar los resultados. El recuadro rojo de **Resultados** muestra los desempates en zona que aún hacen falta.",
+      "from": "1d4d5f9f"
     }
   }
 }

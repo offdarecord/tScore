@@ -1,4 +1,4 @@
-<!-- translated-from: aa9fda23 -->
+<!-- translated-from: a5f2f9da -->
 
 # Resultados <a id="results"></a>
 
@@ -27,8 +27,8 @@ Dentro de cada categoría:
    incluidas en el total.
 3. Los empates se deshacen por más ceros (0), después por más 1, 2 y 3, y después por menos 5.
    La línea bajo cada tabla indica la regla de esta prueba.
-4. Los pilotos que siguen empatados después de todo eso comparten el puesto. Registrar un
-   desempate en zona llegará en una versión posterior.
+4. Los pilotos que siguen empatados después de todo eso comparten el puesto, salvo en el podio:
+   entonces lo decide un desempate en zona (vea [Desempates en zona](#ride-offs)).
 
 Cuando los resultados son definitivos, un puesto decidido por desempate (pilotos con el mismo
 total, separados por el paso 3) lleva un asterisco, como **2.º\***, en el PDF y en los resultados
@@ -179,6 +179,39 @@ o haz doble clic. Un recordatorio aparece en su esquina al abrirse y cada vez qu
 por encima, y luego se desvanece. **Cerrar resultados en directo** en Resultados la cierra, o la
 ✕ de la pantalla grande cuando no está a pantalla completa. **Esc** no hace nada en la pantalla
 grande, así que una tecla pulsada sin querer no la cierra.
+
+## Desempates en zona <a id="ride-offs"></a>
+
+Cuando todas las tarjetas han llegado y hay pilotos en un puesto del podio (1.º, 2.º o 3.º) que
+siguen empatados tras todos los criterios de desempate (el mismo total y el mismo número de 0, 1,
+2, 3 y 5), Resultados muestra un recuadro rojo **HACE FALTA UN DESEMPATE EN ZONA**. Sus filas
+llevan la marca **Desempate**, igual que la pestaña de la categoría. Los pilotos con el mismo
+total pero separados por los criterios de desempate no lo necesitan: se clasifican como siempre,
+con un asterisco. Los pilotos empatados en el 4.º puesto o más abajo simplemente comparten el
+puesto, por ejemplo «5.º=».
+
+Haga el desempate en zona y luego elija **Anotar desempate en zona…** (o pulse **R**):
+
+1. Con dos pilotos, elija quién ganó (pulse **1** o **2**). Con tres o más, póngalos en el orden
+   en que terminaron con **Subir** y **Bajar**.
+2. En **¿Cómo se decidió?**, escriba lo que pasó, por ejemplo «Desempate en la zona 3: el 21 hizo
+   cero, el 24 hizo 2». Se guarda con el cambio en el historial de la prueba.
+3. Elija **Guardar el desempate en zona** (o pulse **Intro**).
+
+Los pilotos pasan entonces a sus puestos con un asterisco, como **2.º\*** y **3.º\***, y el PDF
+explica que el puesto se decidió por desempate en zona. El desempate y su motivo aparecen bajo la
+tabla de la categoría, con **Cambiar…** y **Deshacer**.
+
+Si el club decide no hacerlo, elija **Dejar el puesto compartido…** e indique por qué. Los pilotos
+mantienen el puesto compartido («2.º=»).
+
+Los resultados no se pueden marcar como definitivos hasta que se anote cada desempate en zona o
+el puesto quede compartido. Si se corrige una puntuación y los pilotos ya no están empatados, el
+desempate deja de aplicarse; si quedan empatados otros pilotos, el recuadro rojo vuelve a pedirlo.
+
+> [!TIP]
+> Los resultados definitivos no pueden cambiar. Para anotar un desempate en zona después,
+> reábralos primero con un motivo (vea [Reabrir para corregir algo](#reopen-to-correct-something)).
 
 ## Marcar los resultados como definitivos <a id="mark-results-final"></a>
 

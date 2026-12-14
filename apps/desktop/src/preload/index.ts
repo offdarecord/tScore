@@ -113,6 +113,8 @@ const api: TscoreApi = {
   reopenResults: call(IPC.reopenResults),
   setupChanges: call(IPC.setupChanges),
   setClassNote: call(IPC.setClassNote),
+  recordRideOff: call(IPC.recordRideOff),
+  clearRideOff: call(IPC.clearRideOff),
   setCalledEarly: call(IPC.setCalledEarly),
   liveScores: call(IPC.liveScores),
   logos: call(IPC.logos),

@@ -20,8 +20,8 @@ Within each class:
 2. The lowest total wins (the highest, for a gate trial). Penalties are included in the total.
 3. Equal totals are split by the most cleans (0s), then the most 1s, 2s and 3s, then the fewest
    5s. The line under each table says the rule for this event.
-4. Riders still level after all of that share the place. Recording a ride-off comes in a later
-   version.
+4. Riders still level after all of that share the place, unless it's a podium place: then a
+   ride-off decides it (see [Ride-offs](#ride-offs)).
 
 Once results are final, a place decided on count-back (riders on the same total, split by step 3)
 is marked with an asterisk, such as **2nd\***, on the PDF and on the live scores. Under each class
@@ -156,6 +156,37 @@ To switch the big screen between full screen and a window, click it and press **
 double-click it. A reminder shows in its corner when it opens and whenever the mouse moves over
 it, then fades. **Close live scores** on Results closes it, or the big screen's ✕ when it isn't
 full screen. **Esc** does nothing on the big screen, so a stray key can't close it.
+
+## Ride-offs
+
+When every card is in and riders on a podium place (1st, 2nd or 3rd) are still level after every
+count-back (the same total and the same number of 0s, 1s, 2s, 3s and 5s), Results shows a red
+**RIDE-OFF NEEDED** box. Their rows are marked **Ride-off**, and so is the class's tab. Riders on
+the same total but split by count-back don't need one: they're placed as usual, with an asterisk.
+Riders level on 4th or lower simply share the place, such as "5th=".
+
+Hold the ride-off, then choose **Record ride-off…** (or press **R**):
+
+1. For two riders, choose who won (press **1** or **2**). For three or more, put them in the
+   order they finished with **Up** and **Down**.
+2. Under **How was it decided?**, type what happened, for example "Ride-off on section 3: 21
+   cleaned it, 24 took a 2". It's kept with the change in the event's history.
+3. Choose **Save ride-off result** (or press **Enter**).
+
+The riders then take their places with an asterisk, such as **2nd\*** and **3rd\***, and the PDF
+says "2nd and 3rd were level on 17: 2nd placed higher in the ride-off." The ride-off and its
+reason show under the class's table, with **Change…** and **Undo**.
+
+If the club decides not to hold one, choose **Leave place shared…** and say why. The riders keep
+the shared place ("2nd=").
+
+Results can't be marked final until each ride-off is recorded or the place is left shared. If a
+score is corrected and the riders are no longer level, the ride-off no longer applies; if
+different riders end up level, the red box asks again.
+
+> [!TIP]
+> Results that are already final can't change. To record a ride-off after that, reopen them with
+> a reason first (see [Reopen to correct something](#reopen-to-correct-something)).
 
 ## Mark results final
 

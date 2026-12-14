@@ -476,6 +476,24 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Revisa la clase o el dorsal, y que sus tarjetas estén entregadas (consulta [Resultados](results.md#rider-score-sheets)).
 
+### TS-RES-011
+
+**Hace falta un desempate en zona.** Hay pilotos en un puesto del podio (1.º a 3.º) que siguen empatados tras todos los criterios de desempate: el mismo total y el mismo número de 0, 1, 2, 3 y 5. Los resultados esperan a que se decida el puesto.
+
+**Qué hacer:** Haga el desempate en zona y luego elija **Anotar desempate en zona** en el recuadro rojo de **Resultados**. Si el club decide no hacerlo, elija **Dejar el puesto compartido** e indique por qué (vea [Resultados](results.md#ride-offs)).
+
+### TS-RES-012
+
+**Indique cómo se decidió el desempate en zona.** El resultado de un desempate en zona, o un puesto que queda compartido, necesita un motivo, para que el registro muestre cómo se decidió el puesto.
+
+**Qué hacer:** Escriba cómo se decidió el desempate en zona (o por qué se comparte el puesto) y vuelva a guardar.
+
+### TS-RES-013
+
+**Esos pilotos ya no están empatados.** El desempate en zona era para pilotos que ya no están empatados en un puesto del podio, por ejemplo porque se corrigió una puntuación con la ventana abierta.
+
+**Qué hacer:** Vuelva a mirar los resultados. El recuadro rojo de **Resultados** muestra los desempates en zona que aún hacen falta.
+
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
 ### TS-LBL-001

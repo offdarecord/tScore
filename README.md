@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/tscore-banner.jpg" width="900" alt="tScore: Mototrials scoring app. Automated card scanning. Works offline.">
+  <img src="assets/tscore-banner.jpg" width="900" alt="tScore: from punch to podium. Free, offline, Windows and Mac.">
 </p>
 
 # tScore

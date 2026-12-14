@@ -133,13 +133,13 @@ async function scanDesk(first: RgbaImage) {
 test('a hole punched off-centre is offered as a probable score, highlighted, and saved with Enter (#315)', async () => {
   await deskWithOneRider();
   // Section 2's hole partly off its cell: about half a hole's darkness, against the VIC card's
-  // shipped blank card.
+  // shipped blank card, read as printing every row alike (#442).
   await scanDesk(
     card(1, {
       width: 640,
       height: 900,
       columnWidth: 36,
-      holeOffsets: [undefined, { du: 0.17, dv: 0 }],
+      holeOffsets: [undefined, { du: 0.15, dv: 0 }],
     }),
   );
   await expect(window.getByRole('status').first()).toHaveText(

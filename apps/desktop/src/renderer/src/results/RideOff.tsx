@@ -105,6 +105,8 @@ export function RideOffDialog(props: {
   ask: RideOffAsk;
   /** The decision already recorded, when changing it. */
   was?: RideOffDecided | undefined;
+  /** Each tied rider's name, by number, as the results show it. */
+  names: ReadonlyMap<number, string>;
   onClose: () => void;
   onSaved: (view: ResultsView) => void;
 }) {
@@ -116,6 +118,11 @@ export function RideOffDialog(props: {
   const [error, setError] = useState<AppError | null>(null);
   const [busy, setBusy] = useState(false);
   const two = tie.numbers.length === 2;
+  /** A rider by name, as the desk knows them; their number if the name isn't to hand. */
+  const who = (n: number) =>
+    props.names.get(n) ?? i18next.t('results.rideOffNumber', { number: n });
+  const nameList = (numbers: readonly number[]) =>
+    new Intl.ListFormat(dateLocaleNow(), { type: 'conjunction' }).format(numbers.map(who));
   const sharing = mode === 'share';
 
   const pick = (winner: number) => setOrder([winner, ...tie.numbers.filter((n) => n !== winner)]);
@@ -170,7 +177,7 @@ export function RideOffDialog(props: {
                   ? 'results.rideOffAsk'
                   : 'results.rideOffAskOrder',
               {
-                numbers: numberList(tie.numbers),
+                names: nameList(tie.numbers),
                 total: tie.total,
                 count: tie.numbers.length,
                 place: place(tie.place),
@@ -199,9 +206,7 @@ export function RideOffDialog(props: {
                   >
                     <Group wrap="nowrap" gap="sm">
                       <Radio.Indicator />
-                      <Text fw={700} style={{ flex: 1 }}>
-                        {i18next.t('results.rideOffNumber', { number: n })}
-                      </Text>
+                      <RiderWords number={n} name={props.names.get(n)} />
                       <Kbd>{i + 1}</Kbd>
                     </Group>
                   </Radio.Card>
@@ -219,9 +224,7 @@ export function RideOffDialog(props: {
                   <Text fw={700} w={56}>
                     {place(i + 1)}
                   </Text>
-                  <Text fw={700} style={{ flex: 1 }}>
-                    {i18next.t('results.rideOffNumber', { number: n })}
-                  </Text>
+                  <RiderWords number={n} name={props.names.get(n)} />
                   <Button
                     size="compact-sm"
                     variant="default"
@@ -270,7 +273,7 @@ export function RideOffDialog(props: {
                   places: order
                     .map((n, i) =>
                       i18next.t('results.rideOffBecomes', {
-                        number: n,
+                        name: who(n),
                         place: `${place(tie.place + i)}*`,
                       }),
                     )
@@ -294,6 +297,18 @@ export function RideOffDialog(props: {
         </Stack>
       </form>
     </Modal>
+  );
+}
+
+/** A rider in the dialog: number, then name (as on the results table). */
+function RiderWords(props: { number: number; name: string | undefined }) {
+  return (
+    <Text style={{ flex: 1 }}>
+      <Text span fw={700} mr={12}>
+        {props.number}
+      </Text>
+      {props.name ?? ''}
+    </Text>
   );
 }
 

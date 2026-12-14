@@ -203,6 +203,13 @@ export function Results({ event }: { readonly event: OpenEvent }) {
               key={`${rideOff.ask.tie.className}:${rideOff.ask.tie.numbers.join(',')}:${rideOff.ask.mode}`}
               ask={rideOff.ask}
               was={rideOff.was}
+              names={
+                new Map(
+                  (classes.find((c) => c.name === rideOff.ask.tie.className)?.entries ?? []).map(
+                    (e) => [e.number, entryName(e)],
+                  ),
+                )
+              }
               onClose={() => setRideOff(null)}
               onSaved={(v) => {
                 setView(v);

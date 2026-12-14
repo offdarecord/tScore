@@ -190,8 +190,9 @@ test.describe('ride-offs (#437)', () => {
     const dialog = window.getByRole('dialog', { name: 'Record ride-off: Trial 3, 1st place' });
     await expect(dialog).toBeVisible();
     await dialog.press('2');
-    await expect(dialog.getByRole('radio', { name: /Number 2/ })).toBeChecked();
-    await expect(dialog).toContainText('number 2 is 1st*, number 1 is 2nd*');
+    await expect(dialog.getByRole('radio', { name: /2\s*Blake River/ })).toBeChecked();
+    await expect(dialog).toContainText('Avery Stone and Blake River are level on 6');
+    await expect(dialog).toContainText('Blake River is 1st*, Avery Stone is 2nd*');
     await expect(dialog.getByRole('button', { name: /Save ride-off result/ })).toBeDisabled();
     const how = dialog.getByLabel('How was it decided?');
     await how.fill('Ride-off on section 3: 2 cleaned it, 1 took a 2');

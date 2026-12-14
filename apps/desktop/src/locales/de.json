@@ -1280,7 +1280,21 @@
     "countsAs": "Zählt als",
     "countsAsFor": "{{class}} zählt als",
     "itself": "Sich selbst",
-    "refused": "Nicht als {{class}} gezählt: Lauf {{round}} hatte beide Klassen, ihre Platzierungen lassen sich nicht zusammenlegen."
+    "refused": "Nicht als {{class}} gezählt: Lauf {{round}} hatte beide Klassen, ihre Platzierungen lassen sich nicht zusammenlegen.",
+    "sameTitle": "Derselbe Fahrer?",
+    "sameIntro": "Diese Fahrer einer Klasse haben ähnliche Namen und sind nie im selben Lauf gefahren. Vielleicht ist es ein Fahrer, der auf zwei Arten genannt wurde. Nichts wird zusammengeführt, bevor Sie wählen. Ihre Antwort wird mit der Serie gespeichert und ändert den Punktestand, das PDF und die CSV-Datei.",
+    "samePair": "{{class}}: <strong>{{a}}</strong> ({{aRounds}}) und <strong>{{b}}</strong> ({{bRounds}})",
+    "sameRounds_one": "Lauf {{rounds}}",
+    "sameRounds_other": "Läufe {{rounds}}",
+    "sameWhy_short_name": "Der Vorname ist bei einem abgekürzt.",
+    "sameWhy_middle_name": "Einer hat einen zweiten Vornamen.",
+    "sameWhy_one_letter": "Die Namen unterscheiden sich um einen Buchstaben.",
+    "sameYes": "Derselbe Fahrer",
+    "sameNo": "Verschiedene Fahrer",
+    "answered": "Ihre Antworten",
+    "answeredSame": "{{class}}: {{a}} und {{b}} sind derselbe Fahrer.",
+    "answeredDifferent": "{{class}}: {{a}} und {{b}} sind verschiedene Fahrer.",
+    "undo": "Rückgängig"
   },
   "labels": {
     "auto": "Automatisch",

@@ -511,6 +511,15 @@ export interface SeriesChange {
   readonly rules?: SeriesRules;
   /** Count one class as another (#383); `to: null` counts it as itself again. */
   readonly countAs?: { readonly from: string; readonly to: string | null };
+  /**
+   * "Same rider?" (#126): two riders' name keys in a class are the same rider or different
+   * riders; `same: null` takes the answer back.
+   */
+  readonly rider?: {
+    readonly class: string;
+    readonly riders: readonly [string, string];
+    readonly same: boolean | null;
+  };
   /** An event folder from the recent list. */
   readonly addRound?: string;
   readonly removeRound?: string;

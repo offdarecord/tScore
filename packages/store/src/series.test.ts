@@ -127,6 +127,39 @@ describe('the series class map (#383)', () => {
   });
 });
 
+describe('the series "Same rider?" answers (#126)', () => {
+  it('saves answers in the series file, keeps well-formed ones, and the latest for each pair', () => {
+    const eventsDir = laptop().eventsDir;
+    const rules = { points: DEFAULT_SERIES_POINTS, ties: 'share' } as const;
+    const file = saveSeries(eventsDir, {
+      schema: SERIES_FORMAT,
+      name: 'Winter Series',
+      rounds: [],
+      rules,
+      riders: [{ class: 'Clubman', riders: ['sam stone', 'samuel stone'], same: true }],
+    });
+    expect(listSeries(eventsDir)[0]?.setup.riders).toEqual([
+      { class: 'Clubman', riders: ['sam stone', 'samuel stone'], same: true },
+    ]);
+    const riders = [
+      { class: 'Clubman', riders: ['sam stone', 'samuel stone'], same: true },
+      { class: 'Clubman', riders: ['samuel stone', 'sam stone'], same: false },
+      { class: 'Clubman', riders: ['kai dale', 'kai dale'], same: true },
+      { class: 'Clubman', riders: ['kai dale'], same: true },
+      { class: 'Clubman', riders: ['jo park', 'joe park'], same: 'yes' },
+      { class: 3, riders: ['jo park', 'joe park'], same: true },
+      'Clubman',
+    ];
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), riders }));
+    // The later answer for Sam / Samuel wins (in either order); the malformed ones are dropped.
+    expect(listSeries(eventsDir)[0]?.setup.riders).toEqual([
+      { class: 'Clubman', riders: ['sam stone', 'samuel stone'], same: false },
+    ]);
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), riders: {} }));
+    expect(listSeries(eventsDir)[0]?.setup).not.toHaveProperty('riders');
+  });
+});
+
 describe('a round file with licence numbers (#125)', () => {
   it('reads rider number → licences from the entry list, only with final results', () => {
     const lib = laptop();

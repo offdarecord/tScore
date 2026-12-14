@@ -109,8 +109,10 @@ test('results rank the class, stay provisional until every card is in, and hide 
   await expect(nc).toContainText('Non-competitive: scores not shown');
   // Counts only: 40 cleans, and no lap totals or total.
   await expect(nc.getByRole('cell')).toHaveText([
-    'NC', '3', /Casey Hill/, '', '', '', '', '', '', '', '40', '0', '0', '0', '0', 'Sheet',
+    'NC', '3', /Casey Hill/, '', '', '', '', '', '', '40', '0', '0', '0', '0', 'Sheet',
   ]); // prettier-ignore
+  // No rider club on the results anyone reads (#371).
+  await expect(table.getByRole('columnheader', { name: 'Club' })).toHaveCount(0);
 
   await window.getByRole('tab', { name: /Juniors/ }).click();
   await expect(window.getByRole('table', { name: 'Juniors results' })).toContainText(

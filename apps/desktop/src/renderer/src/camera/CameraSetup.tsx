@@ -895,6 +895,8 @@ export function CameraSetup({
               {...(active === STEPS.length - 1 && { nextLabel: t('cameraSetup.done') })}
             >
               {result === 'unfinished' && (
+                // The one allowed second way out: skip the check from any step (design-system.md).
+                // eslint-disable-next-line no-restricted-syntax -- "Skip for now", not a back button
                 <Button variant="subtle" onClick={onBack}>
                   {t('cameraSetup.back')}
                 </Button>

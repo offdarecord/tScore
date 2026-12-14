@@ -1,4 +1,4 @@
-<!-- translated-from: 3adee47d -->
+<!-- translated-from: 11775538 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -60,8 +60,10 @@ Das PDF zeigt die Wertung jeder Sektion. Jeder Fahrer bekommt einen Block, eine 
 Fett und der Tagessumme neben den Runden eines mehrtägigen Fahrers (**DNF** an einem Tag, an dem er
 ausgefallen ist). Ein Nuller (0) ist grau und ein Fünfer fett. Eine für die Klasse gestrichene
 Sektion zeigt „-“, mit einem Hinweis unter der Klasse, und eine Runde, deren Karte noch nicht da
-ist, zeigt **Noch keine Karte**. Club und Motorrad des Fahrers stehen unter seinem Namen;
-Startnummern nicht. Der Block eines Fahrers wird nie auf zwei Seiten geteilt; rechnen Sie also mit
+ist, zeigt **Noch keine Karte**. Das Motorrad des Fahrers steht unter seinem Namen.
+Seine Startnummer nicht, und auch nicht sein Club, weder auf Papier noch am Bildschirm: Eine
+Nennliste gibt jedem Fahrer nur einen Club, oft nicht den, für den er fährt. Die CSV-Datei und
+die Ergebnisdatei enthalten ihn weiterhin. Der Block eines Fahrers wird nie auf zwei Seiten geteilt; rechnen Sie also mit
 mehr Seiten als bei einer reinen Summenliste.
 
 **CSV speichern …** speichert zwei Dateien: die Übersicht (eine Zeile pro Fahrer, mit den

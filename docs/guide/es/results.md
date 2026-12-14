@@ -1,4 +1,4 @@
-<!-- translated-from: 3adee47d -->
+<!-- translated-from: 11775538 -->
 
 # Resultados <a id="results"></a>
 
@@ -59,8 +59,10 @@ El PDF muestra la puntuación de cada zona. Cada piloto tiene un bloque, una lí
 (**V1**, **V2**…, o **D1 V1**… en una prueba de varios días), con el total de la vuelta en negrita y
 el total del día junto a las vueltas de un piloto de varios días (**DNF** un día que no terminó). Un
 cero (0) va en gris y un 5 en negrita. Una zona anulada para la categoría muestra "-", con una nota
-bajo la categoría, y una vuelta cuya tarjeta aún no ha llegado dice **Aún sin tarjeta**. El club y
-la moto del piloto se imprimen bajo su nombre; los dorsales no. El bloque de un piloto nunca se
+bajo la categoría, y una vuelta cuya tarjeta aún no ha llegado dice **Aún sin tarjeta**. La moto
+del piloto se imprime bajo su nombre. Su dorsal no, ni tampoco su club, ni en papel ni en
+pantalla: una lista de inscritos da a cada piloto un solo club, a menudo no el suyo. El CSV y el
+archivo de resultados sí lo incluyen. El bloque de un piloto nunca se
 parte entre dos páginas, así que habrá más páginas que en una hoja solo con totales.
 
 **Guardar CSV…** guarda dos archivos: el resumen (una fila por piloto, con los totales de cada

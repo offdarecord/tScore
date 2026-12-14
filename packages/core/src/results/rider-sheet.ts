@@ -235,7 +235,8 @@ function classHtml(sheet: RiderSheet, t: Translate): string {
 function headerHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string {
   const { entry, cls } = sheet;
   const ev = opts.results.event;
-  const sub = [classHtml(sheet, t), entry.club, sheet.machine]
+  // No rider club, as on the results (#371).
+  const sub = [classHtml(sheet, t), sheet.machine]
     .filter((x): x is string => Boolean(x))
     .map((x, i) => (i === 0 ? x : esc(x)))
     .join(' · ');

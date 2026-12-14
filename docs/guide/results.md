@@ -50,7 +50,9 @@ The PDF shows every section's score. Each rider gets a block, one line per lap (
 or **D1 L1**… for a multi-day event), with the lap total in bold and the day's total beside a
 multi-day rider's laps (**DNF** on a day they didn't finish). A clean (0) is grey and a 5 is bold. A section cancelled for the class
 shows "-", with a note under the class, and a lap whose card isn't in yet says **No card in
-yet**. The rider's club and machine are printed under their name; rider numbers aren't. A
+yet**. The rider's machine is printed under their name. Their rider number isn't, and nor is their
+club, on paper or on screen: an entry list gives each rider one club, often not the one they ride
+for. The CSV and the results file still have it. A
 rider's block is never split across two pages, so expect more pages than a totals-only sheet.
 
 **Save CSV…** saves two files: the summary (one row per rider, with lap totals, and on a

@@ -262,7 +262,7 @@ test('a club teaches tScore its card on drawn cards, saves it and shares it', as
   await share.getByRole('button', { name: 'Close' }).first().click();
   await expect(share).toBeHidden();
 
-  await window.getByRole('button', { name: 'Back to card types' }).click();
+  await window.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(window.getByRole('row', { name: /Example club card/ })).toBeVisible();
 });
 
@@ -300,7 +300,7 @@ test('adding three marked cards is a straight path, and taking one out stays on 
   await expect(next()).toBeEnabled();
 });
 
-test('columns half a cell off are caught before saving, and Back to Columns puts them right', async () => {
+test('columns half a cell off are caught before saving, and Back to columns puts them right', async () => {
   await toColumns();
   const across = (n: number) => window.getByLabel(`Column ${n} from the left (mm)`);
   const placed: number[] = [];
@@ -324,7 +324,7 @@ test('columns half a cell off are caught before saving, and Back to Columns puts
   ).toBeVisible();
   await next().click();
 
-  // How it reads, and Save, both warn; Back to Columns goes straight there.
+  // How it reads, and Save, both warn; Back to columns goes straight there.
   const warning = window
     .getByRole('alert')
     .filter({ hasText: "The guides probably don't line up" });
@@ -334,7 +334,7 @@ test('columns half a cell off are caught before saving, and Back to Columns puts
   await next().click();
   await expect(window.getByRole('heading', { name: 'Step 9 of 9: Save' })).toBeVisible();
   await expect(warning).toBeVisible();
-  await warning.getByRole('button', { name: 'Back to Columns' }).click();
+  await warning.getByRole('button', { name: 'Back to columns' }).click();
   await expect(window.getByRole('heading', { name: 'Step 4 of 9: Columns' })).toBeVisible();
 
   // Put right, the cards read right again and the warning goes.

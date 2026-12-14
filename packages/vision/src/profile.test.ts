@@ -31,6 +31,9 @@ describe('reading from a card profile', () => {
       penMarks: false,
       // A header cell above the rows (#398).
       headerRows: 1,
+      // Holes punched hard against the column, and a blank picture with glare (#442).
+      besideColumn: 0.2,
+      evenPrint: true,
     });
     expect([PUNCH_THRESHOLD, MIN_MARGIN]).toEqual([0.55, 0.2]);
   });

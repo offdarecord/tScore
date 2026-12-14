@@ -8,6 +8,8 @@
     "unit": "column-width",
     "row_pitch": 0.694,
     "cell_radius": 0.15,
+    "beside_column": 0.2,
+    "even_print": true,
     "on_card": { "unit_mm": 9.207, "origin_x_mm": 19.52, "origin_y_mm": 10.96 }
   },
   "columns": [
@@ -25,11 +27,13 @@
     "confidence_gap": 0.2,
     "colour_channel": "luma",
     "tuned_from": {
-      "source": "synthetic",
-      "cards": 29,
-      "rows": 464,
-      "rows_read": 1,
-      "wrong_auto_accepts": 0
+      "source": "real",
+      "cards": 20,
+      "rows": 320,
+      "rows_read": 0.975,
+      "wrong_auto_accepts": 0,
+      "pictures": "camera",
+      "date": "2026-12-14"
     }
   },
   "trust": "trusted",

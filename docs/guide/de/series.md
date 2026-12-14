@@ -1,4 +1,4 @@
-<!-- translated-from: dc1dc25d -->
+<!-- translated-from: 42096e22 -->
 
 # Meisterschaftspunkte <a id="series-points"></a>
 
@@ -106,3 +106,4 @@ bis er wieder als endgültig markiert ist.
 Wählen Sie **PDF speichern …** oder **CSV speichern …**. Setzen Sie ein Häkchen bei **Nachnamen
 von Jugendlichen als Initiale**, um diese Regel auf die Jugendklassen jedes Laufs anzuwenden, wie
 beim Ergebnis eines Laufs.
+Das PDF zeigt die Clubs der Fahrer nicht, wie beim Ergebnis eines Laufs; die CSV-Datei schon.

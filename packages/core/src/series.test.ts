@@ -215,6 +215,8 @@ describe('series points', () => {
     expect(html).toContain('Kai &lt;b&gt;Dale&lt;/b&gt;');
     expect(html).toContain('<th class="n">Best 1</th>');
     expect(html).toContain('Round 3 is not final yet');
+    // The CSV keeps the club; the printed tally has no Club column (#371).
+    expect(html).not.toContain('<th>Club</th>');
   });
 });
 

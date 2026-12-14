@@ -35,6 +35,14 @@ function marked(style: MarkingStyle, channel?: Channel): CardProfile {
       ...regional.thresholds,
       ...defaults,
       colour_channel: channel ?? defaults.colour_channel,
+      // Never tuned on real pen or ink cards, whatever the punched card was tuned on.
+      tuned_from: {
+        source: 'synthetic',
+        cards: 29,
+        rows: 464,
+        rows_read: 1,
+        wrong_auto_accepts: 0,
+      },
     },
     trust: 'assisted',
   });

@@ -142,6 +142,16 @@ export interface SyntheticCard {
   /** Per section (index 0 = section 1): its holes' offset, instead of `holeOffset` (#315). */
   readonly holeOffsets?: readonly ({ readonly du: number; readonly dv: number } | undefined)[];
   /**
+   * One hole's offset, by section (from 1) and value, instead of its section's (#442): a
+   * double punch with one hole hard against the column. Unset or undefined: as above.
+   */
+  readonly holeOffsetOf?: (
+    section: number,
+    value: number,
+  ) => { readonly du: number; readonly dv: number } | undefined;
+  /** A punched hole's radius, in column widths (default 0.2; a real VIC 16 hole is about 0.28). */
+  readonly holeRadius?: number;
+  /**
    * A camera that isn't square to the card (#194), leaning along the column as the reader's
    * `CardPose.lean` does: the card's scale across falls by this share per column width up the
    * picture from the grid's bottom, and its rows' heights by about twice that. Unset: square on.
@@ -458,14 +468,16 @@ function cardAt(
       const value = profile.values[c] ?? 0;
       const dx = v - (profile.cellOffsets[c] ?? 0);
       const dy = u - uc;
-      const offset = card.holeOffsets?.[k] ?? card.holeOffset;
+      const offset =
+        card.holeOffsetOf?.(section, value) ?? card.holeOffsets?.[k] ?? card.holeOffset;
       const hx = dx - (offset?.dv ?? 0);
       const hy = dy - (offset?.du ?? 0);
       const r2 = hx * hx + hy * hy;
       const punched = card.punches[k]?.includes(value);
       const torn = card.torn?.[k]?.includes(value);
       const marking = card.marking ?? 'punch';
-      if (punched && marking === 'punch' && r2 < 0.2 * 0.2) return mat;
+      const hole = card.holeRadius ?? 0.2;
+      if (punched && marking === 'punch' && r2 < hole * hole) return mat;
       // A torn hole: only a sliver is open.
       if (torn && r2 < 0.2 * 0.2 && dx > 0.06) return mat;
       if (punched && marking === 'pen-hole' && penHole(dx, dy, k * 7 + c)) return mat;

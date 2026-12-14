@@ -55,6 +55,14 @@ export interface CardProfile {
      * How much of the section column sits above the top row line, in rows: 1 when the column has a header cell (regional-16), 0 when its colour starts at the first row (cbr-v1). Unset: 1.
      */
     header_rows?: number;
+    /**
+     * How far, in the grid's unit, the reader also looks for a hole towards the section column from the value cell nearest the column on each side. Observers punch those numbers hard against the column, where most of the hole falls outside the cell's own area. Unset: only the cell's own area is measured.
+     */
+    beside_column?: number;
+    /**
+     * true: the blank card's picture is read as printing every row alike, each point taking the darker rows' print, so glare over some rows of the blank picture doesn't make a real card's crisp print there read as part-marked. Pen-marked cards are always read so. Unset: false.
+     */
+    even_print?: boolean;
   };
   /**
    * The value columns, left to right, each with the score it stands for. Any order; a card without a 5 simply has no 5 column. At least three, so a correction can be told from a mark.

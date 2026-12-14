@@ -12,8 +12,9 @@
  */
 import type { ClassResults, Entry, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
+import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { LINE_MARK_CSS, lineMarkHtml, lineWords, type Line } from './lines.js';
-import { entryName, esc } from './output.js';
+import { entryName, esc, logoHtml, sponsorsHtml } from './output.js';
 
 /** A change to a score after it was decided, from the event's score history. */
 export interface SheetChange {
@@ -65,6 +66,15 @@ export interface SheetOptions {
    * where a photo would be has the card's shape. A VIC 16 card (43 × 147 mm) when left out.
    */
   readonly cardSize?: { readonly width_mm: number; readonly height_mm: number };
+  /**
+   * The event's pictures, as on the results PDF (PNG or JPEG data URIs): the club and event logos
+   * beside the event's name, and the sponsors along the foot of the rider's last page.
+   */
+  readonly logos?: {
+    readonly event?: string;
+    readonly club?: string;
+    readonly sponsors?: readonly string[];
+  };
   readonly t?: Translate;
   /** The page's language, e.g. "en-AU". */
   readonly lang?: string;
@@ -114,7 +124,7 @@ export function riderSheetsHtml(sheets: readonly RiderSheet[], opts: SheetOption
         });
   return `<!doctype html>
 <html lang="${esc(opts.lang ?? 'en-AU')}"><head><meta charset="utf-8"><title>${esc(title)}</title>
-<style>${SHEET_CSS}${LINE_MARK_CSS}</style></head><body>
+<style>${SHEET_CSS}${LINE_MARK_CSS}${CREDIT_CSS}${SHEET_PICTURES_CSS}</style></head><body>
 ${sheets.map((s) => sheetHtml(s, opts, t)).join('\n')}
 </body></html>`;
 }
@@ -127,11 +137,11 @@ const SHEET_CSS = `
   .rider:last-child .page:last-child { break-after: auto; }
   .page:not(:last-child) { break-after: page; }
   .top { display: flex; justify-content: space-between; gap: 6mm; border-bottom: 2px solid #111; padding-bottom: 4px; }
-  .who { display: flex; align-items: center; gap: 3mm; min-width: 0; }
+  .who { flex: 1; display: flex; align-items: center; gap: 3mm; min-width: 0; }
   .num { font-size: 30pt; font-weight: 800; line-height: 1; }
   .who h1 { font-size: 15pt; margin: 0; }
   .sub, .ev { color: #333; font-size: 9pt; }
-  .ev { text-align: right; }
+  .ev { text-align: right; flex: none; max-width: 75mm; }
   .ev b { color: #111; font-size: 10pt; }
   .sum { display: flex; gap: 5mm; margin: 4px 0; align-items: stretch; }
   .box { border: 1.5px solid #333; padding: 2px 8px; }
@@ -165,7 +175,24 @@ const SHEET_CSS = `
   figcaption { font-size: 8pt; color: #333; text-align: center; margin-top: 1mm; }
   .mini { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 3px; font-size: 10pt; }
   .mini b { font-size: 13pt; }
-  footer { font-size: 7.5pt; color: #444; border-top: 1px solid #bbb; padding-top: 2px; margin-top: 2mm; display: flex; justify-content: space-between; gap: 6mm; }
+  footer { font-size: 7.5pt; color: #444; border-top: 1px solid #bbb; padding-top: 2px; margin-top: 2mm; display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
+`;
+
+/**
+ * The logos, sponsors and credit: after the shared styles, and kept small so the cards keep their
+ * room. The credit and the footer's words share a line when they fit.
+ */
+const SHEET_PICTURES_CSS = `
+  .logos { display: flex; justify-content: flex-end; align-items: center; gap: 3mm; margin-bottom: 1mm; }
+  .logos .event-logo { max-height: 12mm; max-width: 34mm; object-fit: contain; }
+  .sponsors { margin-top: 2mm; display: flex; align-items: center; gap: 4mm; overflow: hidden; }
+  .sponsors p { margin: 0; color: #444; font-size: 7.5pt; white-space: nowrap; }
+  .sponsors div { display: flex; flex-wrap: nowrap; gap: 6mm; align-items: center; }
+  .sponsor-logo { max-height: 9mm; max-width: 32mm; object-fit: contain; }
+  footer { flex-wrap: wrap; row-gap: 1mm; }
+  footer > span { white-space: nowrap; margin-left: auto; }
+  footer .credit { margin: 0; gap: 1.5mm; font-size: 7pt; white-space: nowrap; }
+  footer .credit img { height: 4.5mm; }
 `;
 
 type Day = NonNullable<Entry['days']>[number];
@@ -186,7 +213,7 @@ function sheetHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string 
   const plan = sheetPlan(cls.days);
   const pages = scored ? plan.pages : [[]];
   const footer = (page: number) =>
-    `<footer><span></span><span>${esc(opts.footer)} · ${esc(t('core.sheet.page', 'page {{page}} of {{pages}}', { page, pages: pages.length }))}</span></footer>`;
+    `${page === pages.length ? sponsorsHtml(opts.logos?.sponsors, t) : ''}<footer>${creditHtml(t)}<span>${esc(opts.footer)} · ${esc(t('core.sheet.page', 'page {{page}} of {{pages}}', { page, pages: pages.length }))}</span></footer>`;
   const out = pages.map((days, i) => {
     const head =
       i === 0
@@ -242,8 +269,14 @@ function headerHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string
       ? `<div class="box"><div class="k">${esc(t('core.headTotal', 'Total'))}</div><div class="v">${esc(entry.total)}</div></div><div class="box"><div class="k">${esc(t('core.sheet.cleans', 'Cleans'))}</div><div class="v">${esc(entry.counts?.['0'] ?? 0)}</div></div>`
       : '';
   return `<div class="top"><div class="who"><div class="num">${esc(entry.number)}</div><div><h1>${esc(entryName(entry))}</h1><div class="sub">${sub}</div></div></div>
-<div class="ev"><b>${esc(ev.name)}</b><br>${where}<br>${esc(shape)}</div></div>
+<div class="ev">${logosHtml(opts.logos)}<b>${esc(ev.name)}</b><br>${where}<br>${esc(shape)}</div></div>
 <div class="sum">${placeBox}${totals}${status}</div>`;
+}
+
+/** The club's and the event's logos, side by side above the event's name; nothing without them. */
+function logosHtml(logos: SheetOptions['logos']): string {
+  const imgs = logoHtml(logos?.club, 'event-logo') + logoHtml(logos?.event, 'event-logo');
+  return imgs ? `<div class="logos">${imgs}</div>` : '';
 }
 
 function miniHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string {

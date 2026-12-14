@@ -168,7 +168,8 @@ describe("a rider's score sheet", () => {
     );
     expect(nc).toContain('Non-competitive: scores are never shown');
     expect(nc).not.toContain('<table');
-    expect(nc).not.toContain('<img');
+    expect(nc).not.toContain('<figure');
+    expect(nc).not.toContain('data:x');
   });
 
   it("shows the class's line colour when the event prints them, and nothing when it doesn't", () => {
@@ -178,6 +179,24 @@ describe("a rider's score sheet", () => {
     );
     expect(coloured).toContain('.line {');
     expect(riderSheetsHtml([sheet(14)], options)).not.toContain('<i class="line"');
+  });
+
+  it("has the event's logos by its name, the sponsors on the last page and tScore's credit", () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    const jpg = 'data:image/jpeg;base64,/9j/4AAQ';
+    const out = riderSheetsHtml([sheet(14)], {
+      ...options,
+      logos: { club: png, event: jpg, sponsors: [png, 'data:text/html;base64,PHNjcmlwdD4='] },
+    });
+    expect(out).toContain(
+      `<div class="ev"><div class="logos"><img class="event-logo" src="${png}" alt=""><img class="event-logo" src="${jpg}" alt=""></div><b>Example Two-Day Trial`,
+    );
+    expect(out).toContain(
+      `Supported by</p><div><img class="sponsor-logo" src="${png}" alt=""></div>`,
+    );
+    expect(out).not.toContain('data:text/html');
+    expect(out).toMatch(/<footer><div class="credit">.*Results brought to you by/);
+    expect(riderSheetsHtml([sheet(14)], options)).not.toContain('Supported by');
   });
 
   it('starts each rider on a new sheet of paper', () => {

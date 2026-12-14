@@ -510,7 +510,7 @@ function thanksHtml(thanks: Thanks | undefined, t: Translate): string {
 
 /** Only PNG or JPEG data URIs go into the page, never anything that could run or load. */
 const LOGO_URI = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
-const logo = (uri: string | undefined, cls: string) =>
+export const logoHtml = (uri: string | undefined, cls: string) =>
   uri && LOGO_URI.test(uri) ? `<img class="${cls}" src="${uri}" alt="">` : '';
 
 /** "L2", or "D1 L2" when the class rides more than one day: the label on a rider's lap line. */
@@ -836,15 +836,16 @@ export function headHtml(
   logos: { readonly event?: string; readonly club?: string } | undefined,
   title: string,
 ): string {
-  const club = logo(logos?.club, 'event-logo');
-  const event = logo(logos?.event, 'event-logo');
+  const club = logoHtml(logos?.club, 'event-logo');
+  const event = logoHtml(logos?.event, 'event-logo');
   return club && event
     ? `<div class="head">${club}<div class="title">${title}</div>${event}</div>`
     : `<div class="head">${club || event}<div>${title}</div></div>`;
 }
 
-function sponsorsHtml(sponsors: readonly string[] | undefined, t: Translate): string {
-  const imgs = (sponsors ?? []).map((u) => logo(u, 'sponsor-logo')).filter(Boolean);
+/** The sponsors' logos under "Supported by", or nothing when there are none. */
+export function sponsorsHtml(sponsors: readonly string[] | undefined, t: Translate): string {
+  const imgs = (sponsors ?? []).map((u) => logoHtml(u, 'sponsor-logo')).filter(Boolean);
   return imgs.length
     ? `<div class="sponsors"><p>${esc(t('core.supportedBy', 'Supported by'))}</p><div>${imgs.join('')}</div></div>`
     : '';

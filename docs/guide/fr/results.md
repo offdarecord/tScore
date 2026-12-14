@@ -1,4 +1,4 @@
-<!-- translated-from: 1441d8e5 -->
+<!-- translated-from: 3adee47d -->
 
 # Résultats <a id="results"></a>
 
@@ -122,6 +122,8 @@ tours, chaque jour a sa propre rangée. Une épreuve de trois jours prend deux p
 - Le nom de la catégorie porte le carré de la couleur de sa ligne et, par exemple, « Ligne verte »,
   comme sur le PDF des résultats, sauf si les couleurs de ligne sont désactivées dans la
   configuration.
+- Les logos du club et de l'épreuve sont au-dessus du nom de l'épreuve, et ceux des sponsors en
+  bas de la dernière page du pilote, avec la mention de tScore, comme sur le PDF des résultats.
 
 > [!TIP]
 > Imprimez les fiches après avoir déclaré les résultats définitifs, sinon la place d'un pilote

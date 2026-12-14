@@ -1,4 +1,4 @@
-<!-- translated-from: 1441d8e5 -->
+<!-- translated-from: 3adee47d -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -120,6 +120,9 @@ Tag eine eigene Reihe. Eine dreitägige Veranstaltung braucht zwei Seiten.
   Jugendfahrern als Initiale zeigen** angehakt ist, wie im gespeicherten Ergebnis.
 - Vor dem Klassennamen steht das Quadrat in der Farbe ihrer Linie, dahinter z. B. „Grüne Linie“,
   wie im Ergebnis-PDF, außer die Linienfarben sind in der Einrichtung abgeschaltet.
+- Die Logos von Club und Veranstaltung stehen über dem Namen der Veranstaltung, die Logos der
+  Sponsoren unten auf der letzten Seite des Fahrers, mit dem Hinweis auf tScore, wie im
+  Ergebnis-PDF.
 
 > [!TIP]
 > Drucken Sie die Blätter nach dem Endergebnis, sonst kann ein Platz von der Aushangliste

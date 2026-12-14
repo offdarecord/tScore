@@ -305,7 +305,7 @@ describe("every section's score (#163)", () => {
     expect(dnf).not.toContain('No card in yet');
   });
 
-  it('prints the club and machine under the name', () => {
+  it("prints the machine under the name, never the rider's club (#371)", () => {
     const out = resultsHtml(report.results, {
       gaps: [],
       dates: '',
@@ -313,8 +313,9 @@ describe("every section's score (#163)", () => {
       machines: new Map([[1, 'Example <250>']]),
     });
     expect(riderBlock(out, 'Alex Example')).toContain(
-      '<div class="name">Alex Example</div><div class="club">Example Motorcycle Club · Example &lt;250&gt;</div>',
+      '<div class="name">Alex Example</div><div class="machine">Example &lt;250&gt;</div>',
     );
+    expect(riderBlock(out, 'Alex Example')).not.toContain('Example Motorcycle Club');
   });
 
   // Two days, a different number of sections each day, a section cancelled from lap 2 on day 1,

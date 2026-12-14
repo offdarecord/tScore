@@ -5,7 +5,7 @@ import { syntheticCard, type SyntheticCard } from './synthetic.js';
 
 // Synthetic cards only (invented scores, drawn in code). On real VIC 16 cards observers often
 // punch a 1 or a 2 hard against the black column: most of the hole then falls outside the cell's
-// own disc, and on a test card at the desk three such holes read as no punch at all (#VICFIX).
+// own disc, and on a test card at the desk three such holes read as no punch at all (#442).
 
 const scores = [0, 1, 2, 3, 5, 0, 0, 1, 5, 3, 2, 0, 1, 2, 0, 2];
 const values = (c: CardReading) => c.rows.map((r) => r.value);

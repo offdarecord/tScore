@@ -36,7 +36,7 @@ export interface BlankReference {
   readonly levels: Float32Array;
   /**
    * Blank brightness at each point of the disc moved towards the section column by
-   * {@link besideShift} (#VICFIX), indexed as `levels`; for a cell that isn't looked beside, its own
+   * {@link besideShift} (#442), indexed as `levels`; for a cell that isn't looked beside, its own
    * `levels`. Unset: the profile doesn't look beside the column.
    */
   readonly besideLevels?: Float32Array;
@@ -194,7 +194,7 @@ export function blankReferenceFrom(
   }
   // Every row prints the same numbers: a blank card's picture with a glare band over some rows
   // shows their print fainter, and a real card's crisp print there would read as part-marked. So
-  // on a card that prints evenly (#VICFIX), or is pen-marked (#398), each point takes the darker
+  // on a card that prints evenly (#442), or is pen-marked (#398), each point takes the darker
   // rows' print.
   if ((profile.penMarks || profile.evenPrint) && profile.rows >= 4) {
     const sets: [number, Float32Array, Uint8Array | null][] = [[points.length, levels, null]];
@@ -215,7 +215,7 @@ export function blankReferenceFrom(
 
 /**
  * How far across, in column widths, the disc of value cell `column` is moved to look for a hole
- * punched hard against the section column (#VICFIX): towards the column for the cell nearest it on
+ * punched hard against the section column (#442): towards the column for the cell nearest it on
  * each side, by the profile's `besideColumn`; 0 for every other cell, or a profile that doesn't
  * look there.
  */

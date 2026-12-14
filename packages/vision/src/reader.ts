@@ -101,12 +101,12 @@ export interface ReaderProfile {
   readonly headerRows?: number;
   /**
    * How far, in column widths, the value cell nearest the section column on each side is also
-   * read moved towards the column (#VICFIX): a hole punched hard against the column falls mostly
+   * read moved towards the column (#442): a hole punched hard against the column falls mostly
    * outside the cell's own disc. Unset or 0: each cell is read at its own place only.
    */
   readonly besideColumn?: number;
   /**
-   * Whether the blank card's picture is read as printing every row alike (#VICFIX): each point
+   * Whether the blank card's picture is read as printing every row alike (#442): each point
    * takes the darker rows' print, so glare over some of its rows isn't read as marks on a real
    * card. Pen-marked cards always are.
    */
@@ -2009,7 +2009,7 @@ export function readCells(
         return Math.min(1, Math.max(0, change / Math.max(room, 1e-9)));
       };
       const own = discAt(reference.levels, v);
-      // A hole punched hard against the column (#VICFIX): the darker of the cell's own disc and
+      // A hole punched hard against the column (#442): the darker of the cell's own disc and
       // one moved towards the column.
       const shift = reference.besideLevels ? besideShift(profile, c) : 0;
       const average =

@@ -123,7 +123,7 @@ export interface SyntheticCard {
   /** Per section (index 0 = section 1): its holes' offset, instead of `holeOffset` (#315). */
   readonly holeOffsets?: readonly ({ readonly du: number; readonly dv: number } | undefined)[];
   /**
-   * One hole's offset, by section (from 1) and value, instead of its section's (#VICFIX): a
+   * One hole's offset, by section (from 1) and value, instead of its section's (#442): a
    * double punch with one hole hard against the column. Unset or undefined: as above.
    */
   readonly holeOffsetOf?: (

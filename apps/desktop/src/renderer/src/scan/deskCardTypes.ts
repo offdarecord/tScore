@@ -149,7 +149,7 @@ export function selfFinding(types: readonly DeskReader[]): DeskReader[] {
 /**
  * Read a frame as each card type found by its black column, and keep the best fit. `options`:
  * the full-resolution picture, for a card small in the frame (#206). `looks`: the way the desk
- * last found each card type's column, by type id, tried first and kept up to date (#SPEED).
+ * last found each card type's column, by type id, tried first and kept up to date (#444).
  */
 export function readAsAccepted(
   frame: RgbaImage,
@@ -158,7 +158,7 @@ export function readAsAccepted(
   looks?: Map<string, number>,
 ): TypedResult {
   return pick(selfFinding(types), (type) => {
-    // The way this desk last found this card type's column, tried first (#SPEED).
+    // The way this desk last found this card type's column, tried first (#444).
     const lookFirst = looks?.get(type.profile.id);
     const r = readCard(frame, type.reader, type.reference, {
       ...options,

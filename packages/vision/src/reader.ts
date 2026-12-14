@@ -234,7 +234,7 @@ export interface CardReading {
   readonly black: number;
   /** What was measured on the frame (#275): the camera's levels and sharpness. */
   readonly measured?: FrameMeasures;
-  /** Which way of finding the column found it (#SPEED): for {@link ReadOptions.lookFirst}. */
+  /** Which way of finding the column found it (#444): for {@link ReadOptions.lookFirst}. */
   readonly look?: number;
 }
 
@@ -1678,7 +1678,7 @@ export interface ReadOptions {
    */
   readonly fullResolution?: (box: FrameBox) => RgbaImage | null;
   /**
-   * The way of finding the column to try first (#SPEED): the one the last card on this desk was
+   * The way of finding the column to try first (#444): the one the last card on this desk was
    * found by, from {@link CardReading.look}. A desk keeps one light, so its cards are usually
    * found the same way; the glossy VIC card under glare is found only by the last way, after every
    * other one has been tried. Unset: each way in turn, as always.

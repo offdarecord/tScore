@@ -133,7 +133,7 @@ describe('card types at the scan desk', () => {
     expect(chooseReading([])).toBeNull();
   });
 
-  it('remembers how it found each card type, and reads the same with it tried first (#SPEED)', () => {
+  it('remembers how it found each card type, and reads the same with it tried first (#444)', () => {
     const regional = deskReader(REGIONAL, true, null);
     if (!regional) throw new Error('no reader');
     const frame = syntheticCard({ ...place, punches: punches(16) });

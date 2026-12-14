@@ -530,7 +530,7 @@ export function ScanDesk({
   const lightLog = useRef(new LightLog());
   // How fast the desk goes (#413): each frame's time and each card's save, logged with the light.
   const pace = useRef(new DeskPace());
-  // How the desk last found each card type's column, tried first on the next frame (#SPEED).
+  // How the desk last found each card type's column, tried first on the next frame (#444).
   const looks = useRef(new Map<string, number>());
   const camNow = useRef({ cam, name: cameraName });
   camNow.current = { cam, name: cameraName };

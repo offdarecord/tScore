@@ -1,4 +1,4 @@
-<!-- translated-from: 3adee47d -->
+<!-- translated-from: aa9fda23 -->
 
 # Résultats <a id="results"></a>
 
@@ -60,8 +60,10 @@ Le PDF montre le score de chaque zone. Chaque pilote a un bloc, une ligne par to
 ou **J1 T1**… pour une épreuve sur plusieurs jours), avec le total du tour en gras et le total du
 jour à côté des tours d'un pilote sur plusieurs jours (**DNF** un jour d'abandon). Un zéro (0) est
 en gris et un 5 en gras. Une zone annulée pour la catégorie affiche « - », avec une note sous la
-catégorie, et un tour dont le carton n'est pas encore rendu indique **Pas encore de carton**. Le
-club et la moto du pilote sont imprimés sous son nom ; les numéros de course ne le sont pas. Le bloc
+catégorie, et un tour dont le carton n'est pas encore rendu indique **Pas encore de carton**. La
+moto du pilote est imprimée sous son nom. Son numéro de course ne l'est pas, ni son club, ni sur
+les résultats ni à l'écran Résultats (la feuille de chaque pilote l'indique) : une liste d'engagés donne à chaque pilote un seul club, souvent pas celui
+pour lequel il roule. Le CSV et le fichier de résultats l'indiquent toujours. Le bloc
 d'un pilote n'est jamais coupé sur deux pages : comptez plus de pages qu'une feuille de totaux
 seuls.
 

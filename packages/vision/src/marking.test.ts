@@ -14,7 +14,7 @@ import {
 } from './blank-reference.js';
 import type { Channel } from './image.js';
 import { readCard, readerProfile, REGIONAL_16, type ReaderProfile } from './reader.js';
-import { syntheticCard, type InkColour, type SyntheticCard } from './synthetic.js';
+import { CARD_STOCKS, syntheticCard, type InkColour, type SyntheticCard } from './synthetic.js';
 
 // Cells are read as change from the blank card (#104). Drawn cards only: invented scores, and
 // the blank regional card is drawn from its profile's geometry, never photographed.
@@ -338,6 +338,34 @@ describe('reading rings and thin strokes on a pen-marked card (#398)', () => {
     const marked = penBench({}, act, 8, faint);
     expect(marked.wrong).toBe(0);
     expect(marked.right).toBeGreaterThan(0.95);
+  }, 120_000);
+
+  // The same card on five colours of stock (#398). Read in ordinary brightness (luma), dark ink
+  // stands out on every one. Reading each card in the colour its paper is brightest in was
+  // tried: it read no more, and sent blue ink on blue and red ink on red or yellow to a person.
+  it.each(Object.keys(CARD_STOCKS) as (keyof typeof CARD_STOCKS)[])(
+    'reads black, blue and red ink scribbled over the number on a %s card, with no wrong score',
+    (stock) => {
+      for (const ink of ['black', 'blue', 'red'] as const) {
+        const scribbles = penBench({ paperColour: CARD_STOCKS[stock], ink }, act, 6);
+        expect(scribbles.found, ink).toBe(1);
+        expect(scribbles.wrong, ink).toBe(0);
+        expect(scribbles.right, ink).toBeGreaterThan(0.95);
+      }
+      const blank = penBench({ punches: [], paperColour: CARD_STOCKS[stock] }, act, 6);
+      expect(blank.wrong).toBe(0);
+      expect(blank.right).toBe(0);
+    },
+    120_000,
+  );
+
+  it('never gives a wrong score for a thin stroke on coloured stock', () => {
+    for (const stock of ['green', 'red'] as const) {
+      const r = penBench({ paperColour: CARD_STOCKS[stock], pen: 'stroke' }, act, 6);
+      expect(r.found).toBe(1);
+      expect(r.wrong).toBe(0);
+      expect(r.right).toBeGreaterThan(0.6);
+    }
   }, 120_000);
 
   it('looks for neither against plain paper, where the printed number would look like ink', () => {

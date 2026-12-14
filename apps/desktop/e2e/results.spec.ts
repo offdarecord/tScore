@@ -109,8 +109,10 @@ test('results rank the class, stay provisional until every card is in, and hide 
   await expect(nc).toContainText('Non-competitive: scores not shown');
   // Counts only: 40 cleans, and no lap totals or total.
   await expect(nc.getByRole('cell')).toHaveText([
-    'NC', '3', /Casey Hill/, '', '', '', '', '', '', '', '40', '0', '0', '0', '0', 'Sheet',
+    'NC', '3', /Casey Hill/, '', '', '', '', '', '', '40', '0', '0', '0', '0', 'Sheet',
   ]); // prettier-ignore
+  // No rider club on the results anyone reads (#371).
+  await expect(table.getByRole('columnheader', { name: 'Club' })).toHaveCount(0);
 
   await window.getByRole('tab', { name: /Juniors/ }).click();
   await expect(window.getByRole('table', { name: 'Juniors results' })).toContainText(
@@ -166,6 +168,8 @@ test("a rider's score sheet, and every rider's, are saved as one PDF", async () 
   await eventWithRiders();
   await typeCards([...ALL_LAPS(1, '0000000001'), [2, '0000000000'], [3, '0000000000']]);
   await nav().getByRole('button', { name: 'Results' }).click();
+  // The S key works once the results are in (on a slow Mac it was pressed too soon).
+  await expect(window.getByRole('table', { name: 'Trial 3 results' })).toBeVisible();
 
   // Every rider with a card in: riders 1, 2 and 3, not the junior with none.
   await window.keyboard.press('s');

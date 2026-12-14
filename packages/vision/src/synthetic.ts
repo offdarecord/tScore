@@ -13,6 +13,19 @@ import { REGIONAL_16, type ReaderProfile } from './reader.js';
 /** How the scores are marked: punched, poked with a pen, or inked over the digit (#104). */
 export type SyntheticMarking = 'punch' | 'pen-hole' | 'ink';
 
+/**
+ * The Canberra card's five stocks (#398), as shares of light reflected (red, green, blue). Drawn
+ * from the description; real cards will set them right.
+ */
+export const CARD_STOCKS = {
+  white: [1, 1, 1],
+  green: [0.6, 0.86, 0.62],
+  blue: [0.58, 0.74, 0.97],
+  red: [0.97, 0.52, 0.52],
+  yellow: [1, 0.94, 0.5],
+} as const satisfies Record<string, readonly [number, number, number]>;
+export type CardStock = keyof typeof CARD_STOCKS;
+
 /** Ink colours, as red, green, blue (how much of each the ink lets through, 0–255). */
 export const INK_COLOURS = {
   black: [40, 40, 46],
@@ -57,6 +70,12 @@ export interface SyntheticCard {
   readonly seed?: number;
   /** Paper brightness (0–255). */
   readonly paper?: number;
+  /**
+   * Coloured card stock (#398): how much of each colour (red, green, blue, 0–1) the paper
+   * reflects, so everything printed on it takes its colour too (the Canberra card's column is a
+   * dark tint of its paper). Unset: white.
+   */
+  readonly paperColour?: readonly [number, number, number];
   /** A label's QR modules (true = dark), stuck on the header above the grid. */
   readonly label?: readonly (readonly boolean[])[];
   /**
@@ -746,8 +765,10 @@ export function syntheticCard(
         const g = scale > 0 ? cardAt(u, v, card, profile, paper, tint) : mat;
         const under = g === mat && card.background ? card.background(x + ox, y + oy) : null;
         const lit = card.light ? card.light(u, v) : 1;
+        const stock = g === mat ? undefined : card.paperColour;
         for (let ch = 0; ch < 3; ch++) {
-          sum[ch] = (sum[ch] ?? 0) + lit * (under ? (under[ch] ?? 0) : g * (tint.value?.[ch] ?? 1));
+          const seen = g * (tint.value?.[ch] ?? 1) * (stock?.[ch] ?? 1);
+          sum[ch] = (sum[ch] ?? 0) + lit * (under ? (under[ch] ?? 0) : seen);
         }
       }
       const light = card.shadow

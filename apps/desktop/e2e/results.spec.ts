@@ -166,6 +166,8 @@ test("a rider's score sheet, and every rider's, are saved as one PDF", async () 
   await eventWithRiders();
   await typeCards([...ALL_LAPS(1, '0000000001'), [2, '0000000000'], [3, '0000000000']]);
   await nav().getByRole('button', { name: 'Results' }).click();
+  // The S key works once the results are in (on a slow Mac it was pressed too soon).
+  await expect(window.getByRole('table', { name: 'Trial 3 results' })).toBeVisible();
 
   // Every rider with a card in: riders 1, 2 and 3, not the junior with none.
   await window.keyboard.press('s');

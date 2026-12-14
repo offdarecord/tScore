@@ -98,8 +98,7 @@ l'endroit de son trou, les lignes douteuses en rouge), ou **Les deux** : tenez l
 côté du dessin pour vérifier les trous d'un coup d'œil. Sur un écran d'ordinateur portable ou
 plus grand, le carton dessiné se tient juste à côté de l'image de la caméra, aussi haut qu'elle,
 toutes les zones visibles : passez des trous de l'image au dessin sans défiler. Dans une fenêtre
-étroite, ou avec l'Aide ouverte, il passe sous les boutons de la lecture. Le sélecteur est sur
-la ligne des boutons de la lecture, et cet ordinateur mémorise le choix. Un écran large commence
+étroite, ou avec l'Aide ouverte, il passe sous les boutons de la lecture. Le sélecteur est à côté du numéro du pilote, et cet ordinateur mémorise le choix. Un écran large commence
 avec les deux ; un écran étroit, avec la ligne. La case pour un carton sans étiquette est sous
 la lecture.
 

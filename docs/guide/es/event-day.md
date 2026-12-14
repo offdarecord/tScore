@@ -98,8 +98,7 @@ debería estar su perforación, las filas dudosas en rojo), o **Ambas**: pon la 
 lado del dibujo para comprobar las perforaciones de un vistazo. En una pantalla de portátil o
 mayor, la tarjeta dibujada está justo al lado de la imagen de la cámara, igual de alta, con todas
 las zonas a la vista: mira de las perforaciones de la imagen al dibujo sin desplazarte. En una
-ventana estrecha, o con la Ayuda abierta, pasa debajo de los botones de la lectura. El selector
-está en la línea de los botones de la lectura, y este portátil recuerda la elección. Una
+ventana estrecha, o con la Ayuda abierta, pasa debajo de los botones de la lectura. El selector está junto al número del piloto, y este portátil recuerda la elección. Una
 pantalla ancha empieza con las dos; una estrecha, con la fila. La casilla para una tarjeta sin
 etiqueta está debajo de la lectura.
 

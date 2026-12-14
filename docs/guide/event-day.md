@@ -91,7 +91,7 @@ it's printed (only the sections the rider rides, each score where its punch shou
 rows in red), or **Both**. On a laptop screen or larger, the drawn card stands right beside the
 camera's picture, as tall as it, with every section in view: look from the punches in the
 picture to the drawing without scrolling. In a narrow window, or with Help open, it moves under
-the reading's buttons. The switch is on the line with the reading's buttons, and this laptop
+the reading's buttons. The switch is beside the rider's number, and this laptop
 remembers the choice. A wide screen starts with both; a narrow one with the row. The box for a
 card with no label is under the reading.
 

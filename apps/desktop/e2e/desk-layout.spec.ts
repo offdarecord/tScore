@@ -128,7 +128,7 @@ async function inView(what: Locator, name: string) {
   expect(box.x + box.width, `${name}: right`).toBeLessThanOrEqual(LAPTOP.width);
 }
 
-test('on a laptop screen the camera view, whose card and the reading fit without scrolling; the last card is below (#305, #316)', async () => {
+test('on a laptop screen the camera view, the reading and the card drawn beside the picture fit without scrolling; the last card is below (#305, #316)', async () => {
   await window.setViewportSize(LAPTOP);
   await deskWithOneRider();
   await nav().getByRole('button', { name: 'Scan desk' }).click();
@@ -151,6 +151,9 @@ test('on a laptop screen the camera view, whose card and the reading fit without
   await inView(read.getByText('Avery Stone · lap 2'), 'the reading: whose card');
   await inView(read.getByRole('button').last(), "the reading's last choice");
   await inView(read.locator('span[title]').last(), 'the last score read');
+  // The card drawn beside the picture, every section and its total in view.
+  await inView(window.getByTestId('card-preview'), 'the card drawn');
+  await inView(window.getByTestId('card-preview-scores'), "the card's Score column");
   await inView(
     window.getByLabel('Rider for a card with no label: number or name'),
     'the rider box',
@@ -158,8 +161,8 @@ test('on a laptop screen the camera view, whose card and the reading fit without
   await inView(window.getByRole('switch', { name: 'Sound' }), 'Sound');
   await inView(window.getByRole('switch', { name: 'Show stats' }), 'Show stats');
 
-  // The last card is under both the camera view and the reading (#316), the rider box above the
-  // reading, and the camera's settings below the last card.
+  // The card drawn is between the camera view and the reading, the last card under all three
+  // (#316), the rider box under the reading, and the camera's settings below the last card.
   const view = await window.locator('[data-phase]').boundingBox();
   const reading = await read.boundingBox();
   const rider = await window
@@ -168,7 +171,11 @@ test('on a laptop screen the camera view, whose card and the reading fit without
   const lastBox = await lastCard.boundingBox();
   expect(view && lastBox && lastBox.y >= view.y + view.height).toBe(true);
   expect(reading && lastBox && lastBox.y >= reading.y + reading.height).toBe(true);
-  expect(rider && reading && rider.y < reading.y).toBe(true);
+  expect(rider && reading && rider.y > reading.y).toBe(true);
+  const drawn = await window.getByTestId('card-beside').boundingBox();
+  expect(view && drawn && reading && drawn.x >= view.x + view.width).toBe(true);
+  expect(drawn && reading && reading.x >= drawn.x + drawn.width).toBe(true);
+  expect(drawn && lastBox && lastBox.y >= drawn.y + drawn.height).toBe(true);
   const section = window.getByRole('heading', { name: 'Camera', level: 3 });
   const below = await section.boundingBox();
   const last = await lastCard.boundingBox();

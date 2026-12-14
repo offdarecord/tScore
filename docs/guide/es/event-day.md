@@ -95,9 +95,13 @@ pulses el botón de brillo de la propia cámara. Consulta
 Una lectura que espera **Intro** se puede mostrar como la **Fila** de casillas de puntuación, la
 **Tarjeta** dibujada como está impresa (solo las zonas que corre el piloto, cada puntuación donde
 debería estar su perforación, las filas dudosas en rojo), o **Ambas**: pon la tarjeta real al
-lado del dibujo para comprobar las perforaciones de un vistazo. El selector está en la línea de
-los botones de la lectura, y este portátil recuerda la elección. Una pantalla ancha empieza con
-las dos; una estrecha, con la fila.
+lado del dibujo para comprobar las perforaciones de un vistazo. En una pantalla de portátil o
+mayor, la tarjeta dibujada está justo al lado de la imagen de la cámara, igual de alta, con todas
+las zonas a la vista: mira de las perforaciones de la imagen al dibujo sin desplazarte. En una
+ventana estrecha, o con la Ayuda abierta, pasa debajo de los botones de la lectura. El selector
+está en la línea de los botones de la lectura, y este portátil recuerda la elección. Una
+pantalla ancha empieza con las dos; una estrecha, con la fila. La casilla para una tarjeta sin
+etiqueta está debajo de la lectura.
 
 Si las tarjetas siguen saliendo pequeñas en la imagen, la Mesa de escaneo propone hacerlas más
 grandes. Una tarjeta alta en una imagen ancha solo usa una franja estrecha de ella: elige

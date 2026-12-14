@@ -10,7 +10,6 @@ import {
   VisuallyHidden,
 } from '@mantine/core';
 import type { CardReading } from '@tscore/vision';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CardPreview, PROBABLE } from '../cards/CardPreview';
 import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
@@ -53,7 +52,7 @@ export function savedView(): ReadingView {
   return typeof window !== 'undefined' && window.innerWidth >= 1280 ? 'both' : 'row';
 }
 
-function keepView(v: ReadingView) {
+export function keepView(v: ReadingView) {
   try {
     localStorage.setItem(VIEW_KEY, v);
   } catch {
@@ -102,6 +101,87 @@ export function LapChoice({
 }
 
 /**
+ * The sections of a reading this rider rides on its day, and how each is to be shown: missed
+ * (the desk may score it 5, #291), probable (#315), or as read.
+ */
+function readingRows(shown: Shown, desk: CardDesk | null, canScoreMissed: boolean) {
+  const rider = desk?.riders.find((r) => r.number === shown.id.number);
+  // Only the sections this rider rides on this day (#234).
+  const rows = shown.card.rows.slice(0, rider?.rides[shown.id.day]?.sections ?? 0);
+  // Every unread row is empty: the desk may score them as missed (#291).
+  const missed = canScoreMissed ? missedSections(shown.verdict) : [];
+  const isMissed = (section: number) => missed.includes(section);
+  // Read as probable (#315): the likely score, in amber, for a person to check against the card.
+  const probable = shown.verdict.kind === 'review' ? shown.verdict.probable : [];
+  const isProbable = (section: number) => probable.includes(section);
+  const scoreValues =
+    desk?.cardTypes.find((c) => c.id === shown.type.profile.id)?.scoreValues ??
+    desk?.scoreValues ??
+    [];
+  return { rider, rows, missed, isMissed, probable, isProbable, scoreValues };
+}
+
+/**
+ * The reading drawn as the card, to hold against the card or its picture. `fitHeight` makes it
+ * exactly that tall, every section in view, to stand beside the camera's picture.
+ */
+export function ReadingCard({
+  shown,
+  desk,
+  canScoreMissed,
+  fitHeight,
+}: {
+  shown: Shown;
+  desk: CardDesk | null;
+  canScoreMissed: boolean;
+  fitHeight?: string;
+}) {
+  const { t } = useTranslation();
+  const { rider, rows, missed, isMissed, probable, isProbable, scoreValues } = readingRows(
+    shown,
+    desk,
+    canScoreMissed,
+  );
+  return (
+    <CardPreview
+      rows={rows.length}
+      sections={rows.length}
+      tokens={rows.map((r) =>
+        isMissed(r.section)
+          ? '5?'
+          : isProbable(r.section)
+            ? String(r.value)
+            : r.flag || r.value === null
+              ? '?'
+              : String(r.value),
+      )}
+      scores={rows.map((r) => (isProbable(r.section) ? r.value : r.flag ? null : r.value))}
+      {...(missed.length > 0 && { undecided: rows.map((r) => isMissed(r.section)) })}
+      {...(probable.length > 0 && { probable: rows.map((r) => isProbable(r.section)) })}
+      scoreValues={scoreValues}
+      active={false}
+      total={
+        rows.every((r) => (!r.flag || isProbable(r.section)) && r.value !== null)
+          ? rows.reduce((sum, r) => sum + (r.value ?? 0), 0)
+          : null
+      }
+      label={{
+        number: String(shown.id.number),
+        name: riderName(desk, shown.id.number),
+        detail: rider
+          ? t('manual.previewDetail', {
+              class: rider.classes[0] ?? '',
+              lap: shown.id.lap,
+              laps: rider.rides[shown.id.day]?.laps ?? 0,
+            })
+          : '',
+      }}
+      {...(fitHeight !== undefined && { fitHeight })}
+    />
+  );
+}
+
+/**
  * The reading box: the card just read, who it's for, its score per section, and (when a person
  * needs to look) the buttons to save it or read it again.
  */
@@ -116,6 +196,9 @@ export function ReadingBox({
   onManualEntry,
   onLap,
   countdown,
+  view,
+  onView,
+  cardBeside,
 }: {
   shown: Shown;
   desk: CardDesk | null;
@@ -133,11 +216,15 @@ export function ReadingBox({
   onLap?: (lap: number) => void;
   /** A clear card saving by itself (#314): seconds left of `total`; Esc or Stop ends it. */
   countdown?: { left: number; total: number; onStop: () => void };
+  /** How to show the reading (#234), remembered on this laptop. */
+  view: ReadingView;
+  onView: (view: ReadingView) => void;
+  /** The card is drawn beside the camera's picture, not in this box. */
+  cardBeside: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useMantineTheme();
   const big = theme.other['scanDeskFontSize'] as string;
-  const [view, setView] = useState<ReadingView>(savedView);
   // A card that's already saved, scanned again: its own amber box (#235).
   const saved =
     shown.verdict.kind === 'problem' && desk ? savedCard(desk.cards, shown.id) : undefined;
@@ -155,23 +242,15 @@ export function ReadingBox({
       />
     );
   }
-  const rider = desk?.riders.find((r) => r.number === shown.id.number);
-  // Only the sections this rider rides on this day (#234).
-  const rows = shown.card.rows.slice(0, rider?.rides[shown.id.day]?.sections ?? 0);
-  // Every unread row is empty: the desk may score them as missed (#291).
-  const missed = onScoreMissed ? missedSections(shown.verdict) : [];
-  const isMissed = (section: number) => missed.includes(section);
-  // Read as probable (#315): the likely score, in amber, for a person to check against the card.
-  const probable = shown.verdict.kind === 'review' ? shown.verdict.probable : [];
-  const isProbable = (section: number) => probable.includes(section);
+  const { rows, missed, isMissed, probable, isProbable } = readingRows(
+    shown,
+    desk,
+    onScoreMissed !== undefined,
+  );
   // Of those, read from a half-moon punched over the card's edge (#317).
   const fromEdge = shown.card.rows
     .filter((r) => r.edge && isProbable(r.section))
     .map((r) => r.section);
-  const scoreValues =
-    desk?.cardTypes.find((c) => c.id === shown.type.profile.id)?.scoreValues ??
-    desk?.scoreValues ??
-    [];
   return (
     <Paper withBorder radius="md" p="md" component="section" aria-label={t('scan.cardRead')}>
       <Text fz={big} fw={800} lh={1.1}>
@@ -230,10 +309,7 @@ export function ReadingBox({
           size="xs"
           aria-label={t('scan.viewLabel')}
           value={view}
-          onChange={(v) => {
-            setView(v as ReadingView);
-            keepView(v as ReadingView);
-          }}
+          onChange={(v) => onView(v as ReadingView)}
           data={[
             { value: 'row', label: t('scan.viewRow') },
             { value: 'card', label: t('scan.viewCard') },
@@ -315,41 +391,8 @@ export function ReadingBox({
               .join(' ')}
           </VisuallyHidden>
         )}
-        {view !== 'row' && (
-          <CardPreview
-            rows={rows.length}
-            sections={rows.length}
-            tokens={rows.map((r) =>
-              isMissed(r.section)
-                ? '5?'
-                : isProbable(r.section)
-                  ? String(r.value)
-                  : r.flag || r.value === null
-                    ? '?'
-                    : String(r.value),
-            )}
-            scores={rows.map((r) => (isProbable(r.section) ? r.value : r.flag ? null : r.value))}
-            {...(missed.length > 0 && { undecided: rows.map((r) => isMissed(r.section)) })}
-            {...(probable.length > 0 && { probable: rows.map((r) => isProbable(r.section)) })}
-            scoreValues={scoreValues}
-            active={false}
-            total={
-              rows.every((r) => (!r.flag || isProbable(r.section)) && r.value !== null)
-                ? rows.reduce((sum, r) => sum + (r.value ?? 0), 0)
-                : null
-            }
-            label={{
-              number: String(shown.id.number),
-              name: riderName(desk, shown.id.number),
-              detail: rider
-                ? t('manual.previewDetail', {
-                    class: rider.classes[0] ?? '',
-                    lap: shown.id.lap,
-                    laps: rider.rides[shown.id.day]?.laps ?? 0,
-                  })
-                : '',
-            }}
-          />
+        {view !== 'row' && !cardBeside && (
+          <ReadingCard shown={shown} desk={desk} canScoreMissed={onScoreMissed !== undefined} />
         )}
       </Group>
       {probable.length > 0 && (

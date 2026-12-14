@@ -28,7 +28,9 @@ These pictures are the bar. They're the screenshot tests' baselines
 ## Layout
 
 - **Screen title:** `Title order={2}` (event screens: `order={1}` in `EventMain`), with one
-  dimmed intro line underneath (`Text c="dimmed"`) saying what the screen is for.
+  dimmed intro line underneath (`Text c="dimmed"`) saying what the screen is for. The Scan desk
+  is the exception: its status line says what to do with each card, and the height goes to the
+  camera's picture with the reading drawn as the card beside it.
 - **Leaving a screen:** `BackButton`, top left, above the title. Never a "Back" elsewhere. After
   the last step, a finishing button says "Done" (not "Back to card types"). The one other way out
   is Camera setup's "Skip for now", for leaving the check from any step. Lint refuses any other

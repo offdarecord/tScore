@@ -393,7 +393,8 @@ test('a reading shows as the row, the card drawn with only the rider’s section
   const read = window.getByRole('region', { name: 'Card read' });
   await expect(read).toBeVisible({ timeout: 10_000 });
   const view = read.getByRole('radiogroup', { name: 'Show the reading as' });
-  const preview = read.getByTestId('card-preview');
+  // Drawn beside the camera's picture on a wide enough desk, under the buttons on a narrow one.
+  const preview = window.getByTestId('card-preview');
   await expect(view).toBeVisible();
 
   // The card drawn: header, score heads, one row per section ridden, and the total.

@@ -731,7 +731,7 @@ describe('cards and scores', () => {
     first.close();
     const db = new DatabaseSync(join(folder, EVENT_FILE));
     db.exec(
-      'ALTER TABLE entry DROP COLUMN dnf_days_json; DROP TABLE class_shortening; DROP TABLE class_note; DROP TABLE logo; DROP TABLE results_final; ALTER TABLE entry DROP COLUMN machine; ALTER TABLE entry RENAME COLUMN competition_status TO tier; DROP TABLE label_print; ALTER TABLE card DROP COLUMN received_at; ALTER TABLE card DROP COLUMN card_profile; PRAGMA user_version = 1',
+      'DROP TABLE ride_off; ALTER TABLE entry DROP COLUMN dnf_days_json; DROP TABLE class_shortening; DROP TABLE class_note; DROP TABLE logo; DROP TABLE results_final; ALTER TABLE entry DROP COLUMN machine; ALTER TABLE entry RENAME COLUMN competition_status TO tier; DROP TABLE label_print; ALTER TABLE card DROP COLUMN received_at; ALTER TABLE card DROP COLUMN card_profile; PRAGMA user_version = 1',
     );
     db.close();
     const store = track(EventStore.open(folder, testContext()));
@@ -1360,5 +1360,105 @@ describe("a rider's cards, for their score sheet", () => {
     });
     store.discardCard(7, 1, 1);
     expect(store.riderCards(7)).toEqual([]);
+  });
+});
+
+describe('ride-offs (#437)', () => {
+  const withRiders = () => {
+    const store = newEvent();
+    for (const n of [21, 24, 30]) store.addEntry(rider(n));
+    store.addEntry(rider(40, { classes: ['Trial 4 Plus'] }));
+    return store;
+  };
+
+  it('records the order, replaces it, and keeps every change in the audit log', () => {
+    const store = withRiders();
+    store.recordRideOff({
+      className: 'Trial 4',
+      numbers: [24, 21],
+      order: [21, 24],
+      reason: '  Ride-off on section 3 ',
+    });
+    expect(store.rideOffs()).toEqual([
+      {
+        className: 'Trial 4',
+        numbers: [21, 24],
+        order: [21, 24],
+        reason: 'Ride-off on section 3',
+        at: expect.any(String),
+      },
+    ]);
+    store.recordRideOff({
+      className: 'Trial 4',
+      numbers: [21, 24],
+      order: [24, 21],
+      reason: 'Corrected: 24 won',
+    });
+    expect(store.rideOffs()).toMatchObject([{ order: [24, 21], reason: 'Corrected: 24 won' }]);
+    const log = store.auditLog().filter((a) => a.kind.startsWith('results.ride_off'));
+    expect(log.map((a) => [a.kind, a.subject, a.detail])).toEqual([
+      [
+        'results.ride_off',
+        'Trial 4',
+        { numbers: [21, 24], order: [21, 24], reason: 'Ride-off on section 3' },
+      ],
+      [
+        'results.ride_off',
+        'Trial 4',
+        { numbers: [21, 24], order: [24, 21], reason: 'Corrected: 24 won' },
+      ],
+    ]);
+  });
+
+  it('leaves a place shared, and undoes a decision', () => {
+    const store = withRiders();
+    store.recordRideOff({
+      className: 'Trial 4',
+      numbers: [21, 24],
+      order: null,
+      reason: 'Club shares 2nd',
+    });
+    expect(store.rideOffs()).toMatchObject([{ numbers: [21, 24], order: null }]);
+    store.clearRideOff('Trial 4', [24, 21]);
+    expect(store.rideOffs()).toEqual([]);
+    store.clearRideOff('Trial 4', [24, 21]); // nothing left to undo: no change
+    expect(
+      store
+        .auditLog()
+        .map((a) => a.kind)
+        .filter((k) => k.includes('ride_off')),
+    ).toEqual(['results.ride_off_shared', 'results.ride_off_undo']);
+  });
+
+  it('refuses a ride-off that does not fit the riders, or has no reason', () => {
+    const store = withRiders();
+    const ride = (numbers: number[], order: number[] | null, reason = 'Section 3') =>
+      code(() => store.recordRideOff({ className: 'Trial 4', numbers, order, reason }));
+    expect(ride([21], [21])).toBe('STORE_RIDE_OFF_BAD');
+    expect(ride([21, 21], [21, 21])).toBe('STORE_RIDE_OFF_BAD');
+    expect(ride([21, 40], [21, 40])).toBe('STORE_RIDE_OFF_BAD'); // 40 rides Trial 4 Plus
+    expect(ride([21, 99], [21, 99])).toBe('STORE_RIDE_OFF_BAD');
+    expect(ride([21, 24], [21, 30])).toBe('STORE_RIDE_OFF_BAD');
+    expect(ride([21, 24], [21])).toBe('STORE_RIDE_OFF_BAD');
+    expect(ride([21, 24], [21, 24], '   ')).toBe('STORE_RIDE_OFF_REASON');
+    expect(ride([21, 24], null, 'x'.repeat(301))).toBe('STORE_RIDE_OFF_REASON');
+    expect(
+      code(() =>
+        store.recordRideOff({ className: 'Nope', numbers: [21, 24], order: null, reason: 'x' }),
+      ),
+    ).toBe('STORE_NO_CLASS');
+    expect(store.rideOffs()).toEqual([]);
+  });
+
+  it('cannot change a ride-off while results are final', () => {
+    const store = withRiders();
+    store.recordRideOff({ className: 'Trial 4', numbers: [21, 24], order: [21, 24], reason: 'x' });
+    store.markFinal(1, { status: 'final', revision: 1 });
+    expect(code(() => store.clearRideOff('Trial 4', [21, 24]))).toBe('STORE_RESULTS_FINAL');
+    expect(
+      code(() =>
+        store.recordRideOff({ className: 'Trial 4', numbers: [21, 24], order: null, reason: 'y' }),
+      ),
+    ).toBe('STORE_RESULTS_FINAL');
   });
 });

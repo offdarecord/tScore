@@ -78,3 +78,14 @@ export {
   type Line,
 } from './lines.js';
 export { COUNT_BACK_MARK, countBackRiders, countBacks, type CountBack } from './countback.js';
+export {
+  RIDE_OFF_PODIUM,
+  classRideOffTies,
+  rideOffKey,
+  rideOffTies,
+  rideOffsInForce,
+  rideOffsNeeded,
+  withRideOffs,
+  type RideOffDecision,
+  type RideOffTie,
+} from './ride-off.js';

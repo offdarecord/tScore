@@ -1,4 +1,4 @@
-<!-- translated-from: aa9fda23 -->
+<!-- translated-from: a5f2f9da -->
 
 # Résultats <a id="results"></a>
 
@@ -27,8 +27,8 @@ Dans chaque catégorie :
    comprises dans le total.
 3. Les ex aequo sont départagés au plus grand nombre de zéros, puis de 1, 2 et 3, puis au plus
    petit nombre de 5. La ligne sous chaque tableau donne la règle de cette épreuve.
-4. Les pilotes encore à égalité après tout cela partagent la place. L'enregistrement d'un
-   barrage viendra dans une version ultérieure.
+4. Les pilotes encore à égalité après tout cela partagent la place, sauf sur le podium : un
+   barrage les départage alors (voir [Barrages](#ride-offs)).
 
 Une fois les résultats définitifs, une place départagée (pilotes au même total, séparés par
 l'étape 3) porte un astérisque, comme **2e\***, sur le PDF et sur les résultats en direct. Sous le
@@ -184,6 +184,40 @@ ou double-cliquez dessus. Un rappel apparaît dans son coin à l'ouverture et ch
 souris passe dessus, puis s'efface. **Fermer les résultats en direct** dans Résultats le ferme,
 ou le ✕ du grand écran quand il n'est pas en plein écran. **Échap** ne fait rien sur le grand
 écran : une touche pressée par erreur ne peut pas le fermer.
+
+## Barrages <a id="ride-offs"></a>
+
+Quand tous les cartons sont rendus et que des pilotes sur une place du podium (1re, 2e ou 3e)
+restent à égalité après tous les départages (même total et même nombre de 0, 1, 2, 3 et 5),
+Résultats affiche un encadré rouge **BARRAGE NÉCESSAIRE**. Leurs lignes portent la mention
+**Barrage**, tout comme l'onglet de la catégorie. Les pilotes au même total mais départagés n'en
+ont pas besoin : ils sont classés comme d'habitude, avec un astérisque. Les pilotes à égalité à
+la 4e place ou plus loin partagent simplement la place, par exemple « 5e= ».
+
+Organisez le barrage, puis choisissez **Noter le barrage…** (ou appuyez sur **R**) :
+
+1. Pour deux pilotes, choisissez le vainqueur (appuyez sur **1** ou **2**). Pour trois ou plus,
+   classez-les dans l'ordre d'arrivée avec **Monter** et **Descendre**.
+2. Sous **Comment a-t-il été décidé ?**, décrivez ce qui s'est passé, par exemple « Barrage sur
+   la zone 3 : le 21 a fait zéro, le 24 a fait 2 ». C'est conservé avec la modification dans
+   l'historique de l'épreuve.
+3. Choisissez **Enregistrer le barrage** (ou appuyez sur **Entrée**).
+
+Les pilotes prennent alors leur place avec un astérisque, comme **2e\*** et **3e\***, et le PDF
+explique que la place a été décidée au barrage. Le barrage et sa raison s'affichent sous le
+tableau de la catégorie, avec **Modifier…** et **Annuler la modification**.
+
+Si le club décide de ne pas organiser de barrage, choisissez **Laisser la place partagée…** et
+indiquez pourquoi. Les pilotes gardent la place partagée (« 2e= »).
+
+Les résultats ne peuvent pas être déclarés définitifs tant que chaque barrage n'est pas noté ou la
+place laissée partagée. Si un score est corrigé et que les pilotes ne sont plus à égalité, le
+barrage ne s'applique plus ; si d'autres pilotes se retrouvent à égalité, l'encadré rouge
+réapparaît.
+
+> [!TIP]
+> Des résultats définitifs ne peuvent plus changer. Pour noter un barrage ensuite, rouvrez-les
+> d'abord avec une raison (voir [Rouvrir pour corriger quelque chose](#reopen-to-correct-something)).
 
 ## Marquer les résultats définitifs <a id="mark-results-final"></a>
 

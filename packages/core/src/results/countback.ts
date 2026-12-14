@@ -38,8 +38,8 @@ function allIn(cls: ClassResults, e: Entry): boolean {
 
 type Placed = Entry & { position: number; total: number };
 
-/** A rider whose place can have been decided by count-back. */
-const placed = (cls: ClassResults, e: Entry | undefined): e is Placed =>
+/** A rider whose place can have been decided by count-back (or a ride-off). */
+export const placed = (cls: ClassResults, e: Entry | undefined): e is Placed =>
   e !== undefined &&
   e.competition_status === 'competitive' &&
   e.status === 'finished' &&

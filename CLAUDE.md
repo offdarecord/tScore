@@ -112,7 +112,8 @@ what enforces it. Prefer a lint rule or test over a rule that relies on being re
 line short; merge lines that say the same thing.
 
 - **One back button.** Leaving a screen is always `BackButton`; never build a "Back" or "← All
-  events" button by hand. (#157; e2e `back-button.spec.ts`)
+  events" button by hand; a finishing button says "Done". (#157, #427; e2e `back-button.spec.ts`;
+  lint bans a `Button` with `onClick={onBack}` unless its label is a `….done` key)
 - **One wizard footer.** Step-by-step screens use `StepButtons` ("Previous step" / "Next step"),
   not their own buttons with their own labels. (#340; lint: raw `<button>` banned, e2e)
 - **No raw HTML buttons or one-off styles.** Use Mantine's `Button`, `ActionIcon` etc., and

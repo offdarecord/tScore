@@ -102,12 +102,23 @@ export default tseslint.config(
             "Use Mantine's Button, ActionIcon or UnstyledButton (or BackButton / StepButtons / ComingSoonButton), not a raw <button>. See CLAUDE.md → Reuse before you build.",
         },
         {
+          selector:
+            "JSXElement[openingElement.name.name='Button']:has(JSXOpeningElement > JSXAttribute[name.name='onClick'] > JSXExpressionContainer > Identifier[name='onBack']):not(:has(CallExpression[callee.name='t'] > Literal[value=/\\.(done|finish)$/]))",
+          message:
+            "A button that leaves the screen is BackButton (top left, above the title). The only other Button calling onBack is a finishing 'Done' (a t('….done') label). See CLAUDE.md Lessons (#157, #427).",
+        },
+        {
           selector: "JSXAttribute[name.name='style'] Literal[value=/#[0-9a-fA-F]{3}/]",
           message:
             "No hex colours in style: use a Mantine colour prop or a CSS variable from theme.ts (e.g. 'var(--mantine-color-red-7)').",
         },
       ],
     },
+  },
+  // BackButton is the one place that builds the leave-the-screen button.
+  {
+    files: ['apps/desktop/src/renderer/src/BackButton.tsx'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
   // A drawing of the printed scorecard: its colours are the paper's and ink's, not the theme's.
   {

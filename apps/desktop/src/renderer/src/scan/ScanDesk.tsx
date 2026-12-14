@@ -1620,7 +1620,8 @@ export function ScanDesk({
         {/* Never narrower than its widest button or word: the camera narrows instead (#310). */}
         <Stack gap="md" style={{ flex: 1, minWidth: 'min-content' }}>
           {/* Room for two lines, so a longer message doesn't push the page down (#233). */}
-          <Text role="status" fz="xl" fw={700} mih="4rem">
+          {/* A size smaller beside the drawn card, in the narrower column, so it wraps less. */}
+          <Text role="status" fz={cardBeside ? 'lg' : 'xl'} fw={700} mih="4rem">
             {sayWords(status, (key, values) => t(key, values))}
           </Text>
           {/* Its line's room kept while hidden, so it never moves what's below while the desk

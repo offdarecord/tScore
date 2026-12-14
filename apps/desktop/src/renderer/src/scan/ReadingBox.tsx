@@ -253,9 +253,24 @@ export function ReadingBox({
     .map((r) => r.section);
   return (
     <Paper withBorder radius="md" p="md" component="section" aria-label={t('scan.cardRead')}>
-      <Text fz={big} fw={800} lh={1.1}>
-        {shown.id.number}
-      </Text>
+      {/* The view on the number's line, beside the number: the buttons below keep their room,
+          so the reading and the rider box stay in view on a laptop (#305). */}
+      <Group justify="space-between" align="flex-start" gap="sm">
+        <Text fz={big} fw={800} lh={1.1}>
+          {shown.id.number}
+        </Text>
+        <SegmentedControl
+          size="xs"
+          aria-label={t('scan.viewLabel')}
+          value={view}
+          onChange={(v) => onView(v as ReadingView)}
+          data={[
+            { value: 'row', label: t('scan.viewRow') },
+            { value: 'card', label: t('scan.viewCard') },
+            { value: 'both', label: t('scan.viewBoth') },
+          ]}
+        />
+      </Group>
       <Text fz="lg">
         {t('scan.lapLine', { name: riderName(desk, shown.id.number), lap: shown.id.lap })}
         {shown.id.from === 'typed' ? t('scan.typed') : ''}
@@ -273,7 +288,7 @@ export function ReadingBox({
           {t('scan.shadow')}
         </Text>
       )}
-      {/* The choices and the view on one line, so the scores stay in view on a laptop (#305). */}
+      {/* The choices on one line where they fit, so the scores stay in view on a laptop (#305). */}
       <Group mt="md" gap="sm" align="center">
         {shown.verdict.kind === 'save' && countdown && (
           <>
@@ -304,18 +319,6 @@ export function ReadingBox({
             </Button>
           </>
         )}
-        <SegmentedControl
-          ml="auto"
-          size="xs"
-          aria-label={t('scan.viewLabel')}
-          value={view}
-          onChange={(v) => onView(v as ReadingView)}
-          data={[
-            { value: 'row', label: t('scan.viewRow') },
-            { value: 'card', label: t('scan.viewCard') },
-            { value: 'both', label: t('scan.viewBoth') },
-          ]}
-        />
       </Group>
       {shown.verdict.kind === 'save' && countdown && (
         <Stack gap={4} mt="sm" data-testid="auto-save-countdown">
@@ -337,14 +340,15 @@ export function ReadingBox({
           buttons above do, and the camera gives way to them (#310). */}
       <Group gap="lg" mt="sm" align="flex-start" style={{ contain: 'inline-size' }}>
         {view !== 'card' && (
-          <Group gap={6}>
+          <Group gap={cardBeside ? 4 : 6}>
             {rows.map((r) => (
               <Text
                 key={r.section}
                 span
-                fz={28}
+                // Smaller beside the drawn card, which has the scores too: fewer lines (#305).
+                fz={cardBeside ? 22 : 28}
                 fw={800}
-                px={8}
+                px={cardBeside ? 6 : 8}
                 style={{
                   borderRadius: 6,
                   border: '2px solid',

@@ -5,13 +5,16 @@
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import log from 'electron-log/main';
 import {
   checkClassMerge,
   computeSeries,
   DEFAULT_SERIES_POINTS,
+  pairKey,
   seriesClassNames,
   seriesCsv,
   seriesHtml,
+  type SeriesRiderAnswer,
   type SeriesRules,
 } from '@tscore/core';
 import {
@@ -70,6 +73,7 @@ function build(setup: SeriesSetup, juniorInitials: boolean) {
       }),
     },
     setup.classMap,
+    setup.riders,
   );
   // The tally has a column per counted round; label them with their round number.
   const labels = rounds.flatMap((r, i) =>
@@ -173,6 +177,28 @@ function withCountAs(setup: SeriesSetup, from: string, to: string | null) {
   return { ...rest, [from]: to };
 }
 
+/**
+ * The answers with one pair's answer set (#126), or taken back when `same` is null. One answer
+ * per pair: a new answer replaces the old. Only the series file changes, never the rounds.
+ */
+function withRiderAnswer(
+  setup: SeriesSetup,
+  change: NonNullable<SeriesChange['rider']>,
+): readonly SeriesRiderAnswer[] {
+  const riders = pairKey(change.riders[0], change.riders[1]);
+  const rest = (setup.riders ?? []).filter(
+    (a) => !(a.class === change.class && a.riders[0] === riders[0] && a.riders[1] === riders[1]),
+  );
+  // Numbers and counts only in the log: the keys are riders' names.
+  log.info('series rider answer', {
+    same: change.same,
+    answers: rest.length + (change.same === null ? 0 : 1),
+  });
+  return change.same === null
+    ? rest
+    : [...rest, { class: change.class, riders, same: change.same }];
+}
+
 export function newSeries(eventsDir: string, name: string): string {
   const rules: SeriesRules = { points: DEFAULT_SERIES_POINTS, ties: 'share' };
   return saveSeries(eventsDir, { schema: SERIES_FORMAT, name, rounds: [], rules });
@@ -191,10 +217,11 @@ export function updateSeries(eventsDir: string, file: string, change: SeriesChan
   const setup = setupOf(eventsDir, file);
   const rounds = setup.rounds.filter((f) => f !== change.removeRound);
   if (change.addRound && !rounds.includes(change.addRound)) rounds.push(change.addRound);
-  const { classMap, ...rest } = setup;
+  const { classMap, riders: answers, ...rest } = setup;
   const map = change.countAs
     ? withCountAs(setup, change.countAs.from, change.countAs.to)
     : (classMap ?? {});
+  const riders = change.rider ? withRiderAnswer(setup, change.rider) : (answers ?? []);
   saveSeries(
     eventsDir,
     {
@@ -203,6 +230,7 @@ export function updateSeries(eventsDir: string, file: string, change: SeriesChan
       ...(change.rules && { rules: change.rules }),
       rounds,
       ...(Object.keys(map).length > 0 && { classMap: map }),
+      ...(riders.length > 0 && { riders }),
     },
     file,
   );

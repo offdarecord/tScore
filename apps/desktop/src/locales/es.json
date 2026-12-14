@@ -1278,7 +1278,22 @@
     "countsAs": "Cuenta como",
     "countsAsFor": "{{class}} cuenta como",
     "itself": "Ella misma",
-    "refused": "No cuenta como {{class}}: la prueba {{round}} tuvo las dos categorías, así que sus puestos no se pueden juntar."
+    "refused": "No cuenta como {{class}}: la prueba {{round}} tuvo las dos categorías, así que sus puestos no se pueden juntar.",
+    "sameTitle": "¿Mismo piloto?",
+    "sameIntro": "Estos pilotos de una categoría tienen nombres parecidos y nunca corrieron la misma prueba, así que puede ser un solo piloto inscrito de dos maneras. No se une nada hasta que elijas. Tu respuesta se guarda con la serie y cambia la tabla, el PDF y el CSV.",
+    "samePair": "{{class}}: <strong>{{a}}</strong> ({{aRounds}}) y <strong>{{b}}</strong> ({{bRounds}})",
+    "sameRounds_one": "prueba {{rounds}}",
+    "sameRounds_many": "pruebas {{rounds}}",
+    "sameRounds_other": "pruebas {{rounds}}",
+    "sameWhy_short_name": "En uno el nombre está abreviado.",
+    "sameWhy_middle_name": "Uno tiene un segundo nombre.",
+    "sameWhy_one_letter": "Los nombres se diferencian en una letra.",
+    "sameYes": "Mismo piloto",
+    "sameNo": "Pilotos distintos",
+    "answered": "Tus respuestas",
+    "answeredSame": "{{class}}: {{a}} y {{b}} son el mismo piloto.",
+    "answeredDifferent": "{{class}}: {{a}} y {{b}} son pilotos distintos.",
+    "undo": "Deshacer"
   },
   "labels": {
     "auto": "Automático",

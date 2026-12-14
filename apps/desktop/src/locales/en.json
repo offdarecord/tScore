@@ -1242,7 +1242,21 @@
     "countsAs": "Counts as",
     "countsAsFor": "{{class}} counts as",
     "itself": "Itself",
-    "refused": "Not counted as {{class}}: round {{round}} ran both classes, so their places can't be combined."
+    "refused": "Not counted as {{class}}: round {{round}} ran both classes, so their places can't be combined.",
+    "sameTitle": "Same rider?",
+    "sameIntro": "These riders in one class have names alike and never rode the same round, so they may be one rider entered two ways. Nothing is joined until you choose. Your answer is saved with the series and changes the tally, the PDF and the CSV.",
+    "samePair": "{{class}}: <strong>{{a}}</strong> ({{aRounds}}) and <strong>{{b}}</strong> ({{bRounds}})",
+    "sameRounds_one": "round {{rounds}}",
+    "sameRounds_other": "rounds {{rounds}}",
+    "sameWhy_short_name": "The first name is shortened in one.",
+    "sameWhy_middle_name": "One has a middle name.",
+    "sameWhy_one_letter": "The names are one letter apart.",
+    "sameYes": "Same rider",
+    "sameNo": "Different riders",
+    "answered": "Your answers",
+    "answeredSame": "{{class}}: {{a}} and {{b}} are the same rider.",
+    "answeredDifferent": "{{class}}: {{a}} and {{b}} are different riders.",
+    "undo": "Undo"
   },
   "labels": {
     "auto": "Automatic",

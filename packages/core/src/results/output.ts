@@ -440,8 +440,9 @@ export interface PrintOptions {
   /** Observers and officials to thank, at the end (from thanksFromSetup). */
   readonly thanks?: Thanks;
   /**
-   * Each rider's machine by rider number, printed under the name with the club (#163). Not part
-   * of the results payload, so it's never in the CSV or sent to a results site.
+   * Each rider's machine by rider number, printed under the name (#163). Not part of the results
+   * payload, so it's never in the CSV or sent to a results site. The rider's club isn't printed:
+   * entry lists carry one club per rider, often not the one they ride for (#371).
    */
   readonly machines?: ReadonlyMap<number, string>;
   /** The wording's language (English when left out). */
@@ -619,10 +620,11 @@ function classHtml(
     );
     const span = Math.max(1, lines.length);
     const rs = span > 1 ? ` rowspan="${span}"` : '';
-    const sub = [e.club, machines?.get(e.number)].filter(Boolean).map(esc).join(' · ');
+    // The machine only: never the rider's club, which the entry list often gets wrong (#371).
+    const machine = machines?.get(e.number);
     const lead = [
       `<td class="place"${rs}>${esc(places[i])}</td>`,
-      `<td class="who"${rs}><div class="name">${esc(entryName(e))}</div>${sub ? `<div class="club">${sub}</div>` : ''}</td>`,
+      `<td class="who"${rs}><div class="name">${esc(entryName(e))}</div>${machine ? `<div class="machine">${esc(machine)}</div>` : ''}</td>`,
     ].join('');
     const tail = [
       `<td class="n"${rs}>${pen ? pen : ''}</td>`,
@@ -764,7 +766,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   tbody.band td { background: #f1f3f5; }
   tr.newday td { border-top: 0.75px dashed #777; }
   td.who { overflow-wrap: anywhere; }
-  td.who .club { font-size: 8pt; color: #555; }
+  td.who .machine { font-size: 8pt; color: #555; }
   th.s, td.s { text-align: center; padding-left: 0; padding-right: 0; }
   td.s.clean { color: #8c8c8c; }
   td.s.fail { font-weight: 700; color: #111; }
@@ -781,7 +783,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   table.widest th { font-size: 6.5pt; padding: 2px 1px; }
   table.widest th.s { font-size: 5.5pt; letter-spacing: -0.2pt; }
   table.widest td { padding: 1.5px 1px; }
-  table.wide td.who .club, table.widest td.who .club { font-size: 6.5pt; }
+  table.wide td.who .machine, table.widest td.who .machine { font-size: 6.5pt; }
   .head { display: flex; align-items: center; gap: 12px; }
   .head .title { flex: 1; }
   .event-logo { max-height: 20mm; max-width: 45mm; object-fit: contain; }

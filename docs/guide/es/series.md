@@ -1,4 +1,4 @@
-<!-- translated-from: 42096e22 -->
+<!-- translated-from: dc1dc25d -->
 
 # Puntos del campeonato <a id="series-points"></a>
 
@@ -105,4 +105,3 @@ marque de nuevo como definitiva.
 Elige **Guardar PDF…** o **Guardar CSV…**. Marca **Apellidos de juveniles como inicial** para
 aplicar esa regla a las categorías juveniles de todas las pruebas, como en los resultados de una
 prueba.
-El PDF no muestra el club de los pilotos, como en los resultados de una prueba; el CSV sí.

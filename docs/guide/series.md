@@ -91,4 +91,3 @@ counted yet** until it's marked final again.
 
 Choose **Save PDF…** or **Save CSV…**. Tick **Junior surnames as an initial** to apply that rule
 to every round's junior classes, as for round results.
-The PDF doesn't show riders' clubs, as on round results; the CSV does.

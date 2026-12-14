@@ -508,10 +508,7 @@ export function seriesCsv(tally: SeriesTally, opts: SeriesPrintOptions): string 
   return `${BOM}${rows.map((r) => r.map(csvField).join(',')).join('\r\n')}\r\n`;
 }
 
-/**
- * A complete HTML page for A4 printing: one table per class. No rider club: the entry list gives
- * each rider one club, often not the one they ride for (#371). The CSV keeps it.
- */
+/** A complete HTML page for A4 printing: one table per class. */
 export function seriesHtml(tally: SeriesTally, opts: SeriesPrintOptions): string {
   const best = opts.rules.bestOf !== undefined;
   const t = opts.t ?? english;
@@ -544,7 +541,7 @@ export function seriesHtml(tally: SeriesTally, opts: SeriesPrintOptions): string
 <section>
   <h2>${esc(cls.name)}</h2>
   <table>
-    <thead><tr><th>${esc(t('core.headPlace', 'Place'))}</th><th>${esc(t('core.headRider', 'Rider'))}</th><th class="n">${esc(t('core.headNumber', 'No.'))}</th>${opts.roundLabels
+    <thead><tr><th>${esc(t('core.headPlace', 'Place'))}</th><th>${esc(t('core.headRider', 'Rider'))}</th><th class="n">${esc(t('core.headNumber', 'No.'))}</th><th>${esc(t('core.headClub', 'Club'))}</th>${opts.roundLabels
       .map((l) => `<th class="n">${esc(l)}</th>`)
       .join(
         '',
@@ -552,7 +549,7 @@ export function seriesHtml(tally: SeriesTally, opts: SeriesPrintOptions): string
     <tbody>${cls.rows
       .map(
         (r) =>
-          `<tr><td class="place">${esc(placeWords(r))}</td><td>${esc(r.name)}</td><td class="n">${r.number}</td>${r.rounds
+          `<tr><td class="place">${esc(placeWords(r))}</td><td>${esc(r.name)}</td><td class="n">${r.number}</td><td>${esc(r.club)}</td>${r.rounds
             .map((p) => `<td class="n">${p ?? ''}</td>`)
             .join(
               '',

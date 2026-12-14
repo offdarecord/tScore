@@ -1,4 +1,4 @@
-<!-- translated-from: 42096e22 -->
+<!-- translated-from: dc1dc25d -->
 
 # Points du championnat <a id="series-points"></a>
 
@@ -105,4 +105,3 @@ qu'elle soit de nouveau marquée définitive.
 Choisissez **Enregistrer le PDF…** ou **Enregistrer le CSV…**. Cochez **Noms des jeunes en
 initiale** pour appliquer cette règle aux catégories jeunes de toutes les manches, comme pour les
 résultats d'une manche.
-Le PDF n'indique pas le club des pilotes, comme pour les résultats d'une manche ; le CSV, si.

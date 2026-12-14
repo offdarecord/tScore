@@ -35,11 +35,20 @@ import type {
   OpenEvent,
   ResultsGapInfo,
   ResultsView,
+  RideOffDecided,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { LiveScreenButton } from '../live/LiveScreenButton';
 import i18next, { coreT, dateLocaleNow } from '../i18n';
 import { ClassNoteBox } from './ClassNoteBox';
+import {
+  RideOffBanner,
+  RideOffDecisions,
+  RideOffDialog,
+  RideOffTag,
+  TIED_ROW,
+  type RideOffAsk,
+} from './RideOff';
 import { RiderSheets } from './RiderSheets';
 import { TestTrialCheckButton } from './TestTrialCheck';
 
@@ -60,6 +69,11 @@ export function Results({ event }: { readonly event: OpenEvent }) {
   const [busy, setBusy] = useState<ResultsExportKind | null>(null);
   // Riders' score sheets: closed, open, or open on one rider chosen from their row.
   const [sheets, setSheets] = useState<{ number: number | null } | null>(null);
+  // The ride-off being recorded or left shared (#437), and the decision it changes, if any.
+  const [rideOff, setRideOff] = useState<{
+    ask: RideOffAsk;
+    was?: RideOffDecided;
+  } | null>(null);
   const canSheet = (view?.results.classes.some((c) => c.entries.length > 0) ?? false) && !sheets;
   useHotkeys([['s', () => canSheet && setSheets({ number: null })]]);
 
@@ -92,6 +106,11 @@ export function Results({ event }: { readonly event: OpenEvent }) {
   const current = classes.find((_, i) => `class-${i}` === tab) ? tab : 'class-0';
   const gaps = view.gaps;
   const hasJuniors = view.juniorClasses.some((j) => classes.some((c) => c.name === j));
+  const locked = view.final !== undefined && !view.final.reopened;
+  const needed = locked ? [] : view.rideOffs.needed;
+  // Riders who need a ride-off, by class: their rows are marked.
+  const tied = (className: string) =>
+    new Set(needed.filter((t) => t.className === className).flatMap((t) => t.numbers));
 
   return (
     <Stack gap="lg" maw={1300}>
@@ -172,8 +191,24 @@ export function Results({ event }: { readonly event: OpenEvent }) {
         </Paper>
       ) : (
         <>
-          {!(view.final && !view.final.reopened) && (
-            <Status gaps={gaps} open={showGaps} onToggle={() => setShowGaps((s) => !s)} />
+          {!locked &&
+            (needed.length > 0 ? (
+              <RideOffBanner needed={needed} onAsk={(ask) => setRideOff({ ask })} />
+            ) : (
+              <Status gaps={gaps} open={showGaps} onToggle={() => setShowGaps((s) => !s)} />
+            ))}
+          {rideOff && (
+            <RideOffDialog
+              // A fresh dialog for each tie.
+              key={`${rideOff.ask.tie.className}:${rideOff.ask.tie.numbers.join(',')}:${rideOff.ask.mode}`}
+              ask={rideOff.ask}
+              was={rideOff.was}
+              onClose={() => setRideOff(null)}
+              onSaved={(v) => {
+                setView(v);
+                setRideOff(null);
+              }}
+            />
           )}
           <FinalPanel view={view} onChange={setView} />
 
@@ -187,7 +222,11 @@ export function Results({ event }: { readonly event: OpenEvent }) {
             <Tabs value={current} onChange={setTab}>
               <Tabs.List>
                 {classes.map((c, i) => (
-                  <Tabs.Tab key={c.name} value={`class-${i}`}>
+                  <Tabs.Tab
+                    key={c.name}
+                    value={`class-${i}`}
+                    {...(tied(c.name).size > 0 && { rightSection: <RideOffTag /> })}
+                  >
                     {c.name}{' '}
                     <Text span c="dimmed" size="sm">
                       ({c.entries.length})
@@ -204,7 +243,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
                         // A fresh box (and draft) whenever the saved note changes.
                         key={`${n.className}:${n.text}`}
                         note={n}
-                        locked={view.final !== undefined && !view.final.reopened}
+                        locked={locked}
                         onChange={setView}
                         onError={setError}
                       />
@@ -213,7 +252,15 @@ export function Results({ event }: { readonly event: OpenEvent }) {
                     cls={c}
                     scoreValues={view.results.event.scoring.score_values}
                     gaps={gaps}
+                    rideOff={tied(c.name)}
                     onSheet={(number) => setSheets({ number })}
+                  />
+                  <RideOffDecisions
+                    decided={view.rideOffs.decided.filter((d) => d.className === c.name)}
+                    locked={locked}
+                    onChange={(ask, was) => setRideOff({ ask, was })}
+                    onUndone={setView}
+                    onError={setError}
                   />
                 </Tabs.Panel>
               ))}
@@ -329,6 +376,8 @@ function ClassTable(props: {
   cls: ClassResults;
   scoreValues: readonly number[];
   gaps: readonly ResultsGapInfo[];
+  /** Riders who need a ride-off (#437): their rows are marked. */
+  rideOff: ReadonlySet<number>;
   /** Open the rider's score sheet. */
   onSheet: (number: number) => void;
 }) {
@@ -402,9 +451,17 @@ function ClassTable(props: {
                 e.competition_status === 'no_award' ? i18next.t('results.naNote') : '',
               ].filter(Boolean);
               return (
-                <Table.Tr key={e.number} {...(muted && { bg: 'var(--ts-muted-bg)' })}>
-                  <Table.Td fw={800} fz="lg">
+                <Table.Tr
+                  key={e.number}
+                  {...(muted && { bg: 'var(--ts-muted-bg)' })}
+                  {...(props.rideOff.has(e.number) && {
+                    bg: 'var(--ts-error-bg)',
+                    style: TIED_ROW,
+                  })}
+                >
+                  <Table.Td fw={800} fz="lg" style={{ whiteSpace: 'nowrap' }}>
                     {places[i]}
+                    {props.rideOff.has(e.number) && <RideOffTag />}
                   </Table.Td>
                   <Table.Td fw={700}>{e.number}</Table.Td>
                   <Table.Td>
@@ -469,7 +526,10 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
   const [busy, setBusy] = useState(false);
   const final = view.final && !view.final.reopened ? view.final : null;
   const reopened = view.final?.reopened ? view.final : null;
-  const complete = view.gaps.length === 0 && view.results.classes.some((c) => c.entries.length);
+  // Every card in, and every podium tie after count-back decided (#437).
+  const rideOffs = view.rideOffs.needed.length;
+  const complete =
+    view.gaps.length === 0 && view.results.classes.some((c) => c.entries.length) && rideOffs === 0;
 
   async function run(
     call: () => Promise<{ ok: true; value: ResultsView } | { ok: false; error: AppError }>,
@@ -590,11 +650,13 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
         )}
         <Group justify="space-between" wrap="wrap" gap="sm">
           <Text>
-            {complete
-              ? view.nextRevision > 1
-                ? i18next.t('results.whenConfirmedRevision', { revision: view.nextRevision })
-                : i18next.t('results.whenConfirmed')
-              : i18next.t('results.notYet')}
+            {rideOffs > 0
+              ? i18next.t('results.notYetRideOff', { count: rideOffs })
+              : complete
+                ? view.nextRevision > 1
+                  ? i18next.t('results.whenConfirmedRevision', { revision: view.nextRevision })
+                  : i18next.t('results.whenConfirmed')
+                : i18next.t('results.notYet')}
           </Text>
           {complete && (
             <Button onClick={() => setAsking('final')}>

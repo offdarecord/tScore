@@ -1,4 +1,4 @@
-<!-- translated-from: 3adee47d -->
+<!-- translated-from: eaef3bbc -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -27,8 +27,8 @@ Innerhalb jeder Klasse:
 3. Gleiche Summen werden nach den meisten Nullern getrennt, dann den meisten Einsern, Zweiern und
    Dreiern, dann den wenigsten Fünfern. Die Zeile unter jeder Tabelle nennt die Regel dieser
    Veranstaltung.
-4. Fahrer, die danach immer noch gleich sind, teilen sich den Platz. Ein Stechen zu erfassen
-   kommt in einer späteren Version.
+4. Fahrer, die danach immer noch gleich sind, teilen sich den Platz, außer auf dem Podium: Dann
+   entscheidet ein Stechen (siehe [Stechen](#ride-offs)).
 
 Sind die Ergebnisse endgültig, bekommt ein nach Gleichstand entschiedener Platz (Fahrer mit
 gleicher Summe, getrennt durch Schritt 3) ein Sternchen, z. B. **2.\***, im PDF und bei den
@@ -182,6 +182,40 @@ fährt, erscheint ein Hinweis in seiner Ecke und verblasst dann. **Live-Ergebnis
 unter Ergebnisse schließt ihn, oder das ✕ des großen Bildschirms, wenn er nicht im Vollbild ist.
 **Esc** bewirkt auf dem großen Bildschirm nichts, sodass ihn eine versehentlich gedrückte Taste
 nicht schließen kann.
+
+## Stechen <a id="ride-offs"></a>
+
+Wenn alle Karten da sind und Fahrer auf einem Podiumsplatz (1., 2. oder 3.) nach allen
+Gleichstandsregeln noch gleich sind (gleiche Summe und gleich viele 0er, 1er, 2er, 3er und 5er),
+zeigt Ergebnisse einen roten Kasten **STECHEN NÖTIG**. Ihre Zeilen sind mit **Stechen**
+markiert, ebenso der Reiter der Klasse. Fahrer mit gleicher Summe, die durch die
+Gleichstandsregeln getrennt werden, brauchen keins: Sie werden wie üblich platziert, mit einem
+Sternchen. Fahrer, die auf Platz 4 oder dahinter gleich sind, teilen sich einfach den Platz, z.
+B. „5.=“.
+
+Tragen Sie das Stechen aus und wählen Sie dann **Stechen erfassen…** (oder drücken Sie **R**):
+
+1. Bei zwei Fahrern wählen Sie den Sieger (drücken Sie **1** oder **2**). Bei drei oder mehr
+   bringen Sie sie mit **Hoch** und **Runter** in die Reihenfolge, in der sie ankamen.
+2. Unter **Wie wurde es entschieden?** beschreiben Sie, was passiert ist, z. B. „Stechen in
+   Sektion 3: 21 fuhr null, 24 bekam 2“. Es wird mit der Änderung im Verlauf der Veranstaltung
+   gespeichert.
+3. Wählen Sie **Stechen speichern** (oder drücken Sie **Eingabe**).
+
+Die Fahrer bekommen dann ihre Plätze mit Sternchen, z. B. **2.\*** und **3.\***, und das PDF
+erklärt, dass der Platz im Stechen entschieden wurde. Das Stechen und sein Grund stehen unter der
+Tabelle der Klasse, mit **Ändern…** und **Rückgängig**.
+
+Wenn der Club kein Stechen will, wählen Sie **Platz geteilt lassen…** und geben Sie den Grund
+an. Die Fahrer behalten den geteilten Platz („2.=“).
+
+Die Ergebnisse können erst endgültig gemacht werden, wenn jedes Stechen erfasst oder der Platz
+geteilt gelassen ist. Wird eine Wertung korrigiert und die Fahrer sind nicht mehr gleich, gilt
+das Stechen nicht mehr; sind andere Fahrer gleich, fragt der rote Kasten erneut.
+
+> [!TIP]
+> Endgültige Ergebnisse können sich nicht ändern. Um danach ein Stechen zu erfassen, öffnen Sie
+> sie zuerst mit einem Grund wieder (siehe [Zum Korrigieren wieder öffnen](#reopen-to-correct-something)).
 
 ## Ergebnisse als endgültig markieren <a id="mark-results-final"></a>
 

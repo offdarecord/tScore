@@ -476,6 +476,24 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Prüfen Sie die Klasse oder die Startnummer und ob die Karten da sind (siehe [Ergebnisse](results.md#rider-score-sheets)).
 
+### TS-RES-011
+
+**Ein Stechen ist nötig.** Fahrer auf einem Podiumsplatz (1. bis 3.) sind nach allen Gleichstandsregeln noch gleich: gleiche Summe und gleich viele 0er, 1er, 2er, 3er und 5er. Die Ergebnisse warten, bis der Platz entschieden ist.
+
+**Was tun:** Tragen Sie das Stechen aus und wählen Sie dann **Stechen erfassen** im roten Kasten unter **Ergebnisse**. Wenn der Club kein Stechen will, wählen Sie **Platz geteilt lassen** und geben Sie den Grund an (siehe [Ergebnisse](results.md#ride-offs)).
+
+### TS-RES-012
+
+**Geben Sie an, wie das Stechen entschieden wurde.** Ein Stechen oder ein geteilt gelassener Platz braucht einen Grund, damit das Protokoll zeigt, wie der Platz entschieden wurde.
+
+**Was tun:** Geben Sie an, wie das Stechen entschieden wurde (oder warum der Platz geteilt wird), und speichern Sie erneut.
+
+### TS-RES-013
+
+**Diese Fahrer sind nicht mehr gleich.** Das Stechen betraf Fahrer, die auf keinem Podiumsplatz mehr gleich sind, zum Beispiel weil eine Wertung korrigiert wurde, während das Fenster offen war.
+
+**Was tun:** Sehen Sie sich die Ergebnisse noch einmal an. Der rote Kasten unter **Ergebnisse** listet die noch nötigen Stechen.
+
 ## Kartenetiketten <a id="card-labels"></a>
 
 ### TS-LBL-001

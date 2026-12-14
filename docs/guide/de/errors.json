@@ -496,6 +496,24 @@
       "meaning": "In einem Lauf wurden beide Klassen nebeneinander gefahren, also hat jede ihre eigenen Plätze und ihren eigenen Sieger. Als eine Klasse gezählt, hätte dieser Lauf zwei Sieger.",
       "fix": "Lassen Sie die beiden Klassen in der Meisterschaft getrennt. War der Klassenname eines Laufs einfach falsch, kann der Club ihn in diesem Lauf korrigieren und den Lauf erneut schicken.",
       "from": "ea8f2ea2"
+    },
+    "TS-RES-011": {
+      "title": "Ein Stechen ist nötig",
+      "meaning": "Fahrer auf einem Podiumsplatz (1. bis 3.) sind nach allen Gleichstandsregeln noch gleich: gleiche Summe und gleich viele 0er, 1er, 2er, 3er und 5er. Die Ergebnisse warten, bis der Platz entschieden ist.",
+      "fix": "Tragen Sie das Stechen aus und wählen Sie dann **Stechen erfassen** im roten Kasten unter **Ergebnisse**. Wenn der Club kein Stechen will, wählen Sie **Platz geteilt lassen** und geben Sie den Grund an (siehe [Ergebnisse](results.md#ride-offs)).",
+      "from": "30aed15f"
+    },
+    "TS-RES-012": {
+      "title": "Geben Sie an, wie das Stechen entschieden wurde",
+      "meaning": "Ein Stechen oder ein geteilt gelassener Platz braucht einen Grund, damit das Protokoll zeigt, wie der Platz entschieden wurde.",
+      "fix": "Geben Sie an, wie das Stechen entschieden wurde (oder warum der Platz geteilt wird), und speichern Sie erneut.",
+      "from": "3d4f6de5"
+    },
+    "TS-RES-013": {
+      "title": "Diese Fahrer sind nicht mehr gleich",
+      "meaning": "Das Stechen betraf Fahrer, die auf keinem Podiumsplatz mehr gleich sind, zum Beispiel weil eine Wertung korrigiert wurde, während das Fenster offen war.",
+      "fix": "Sehen Sie sich die Ergebnisse noch einmal an. Der rote Kasten unter **Ergebnisse** listet die noch nötigen Stechen.",
+      "from": "1d4d5f9f"
     }
   }
 }

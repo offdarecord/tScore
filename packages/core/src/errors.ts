@@ -638,6 +638,36 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Check the class or the rider number, and that their cards are in (see [Results](results.md#rider-score-sheets)).',
     internal: ['APP_NO_SHEETS'],
   },
+  {
+    code: 'TS-RES-011',
+    title: 'A ride-off is needed',
+    meaning:
+      'Riders on a podium place (1st to 3rd) are still level after every count-back: the same ' +
+      'total and the same number of 0s, 1s, 2s, 3s and 5s. Results wait until the place is decided.',
+    fix:
+      'Hold the ride-off, then choose **Record ride-off** in the red box on **Results**. If the ' +
+      'club decides not to hold one, choose **Leave place shared** and say why (see ' +
+      '[Results](results.md#ride-offs)).',
+    internal: ['APP_RIDE_OFF_NEEDED'],
+  },
+  {
+    code: 'TS-RES-012',
+    title: 'Say how the ride-off was decided',
+    meaning:
+      'A ride-off result, or a place left shared, needs a reason, so the record shows how the ' +
+      'place was decided.',
+    fix: 'Type how the ride-off was decided (or why the place is shared), then save again.',
+    internal: ['STORE_RIDE_OFF_REASON'],
+  },
+  {
+    code: 'TS-RES-013',
+    title: "Those riders aren't level any more",
+    meaning:
+      'The ride-off was for riders who are no longer level on a podium place, for example because ' +
+      'a score was corrected while the box was open.',
+    fix: 'Look at the results again. The red box on **Results** lists the ride-offs still needed.',
+    internal: ['APP_RIDE_OFF_NOT_TIED', 'STORE_RIDE_OFF_BAD'],
+  },
 
   // Card labels
   {

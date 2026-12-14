@@ -32,6 +32,7 @@ import {
   type CompetitionStatus,
   CLASS_NOTE_MAX,
   type ClassNoteEdit,
+  type RideOffDecision,
   type Shortening,
 } from '@tscore/core';
 import { backupTo, openDatabase, transaction } from './database.js';
@@ -745,6 +746,107 @@ export class EventStore {
       this.#audit('class.note', className, {
         from: { text: was.text ?? null, marker: was.marker !== false },
         to: { text: next.text, marker: next.marker },
+      });
+    });
+  }
+
+  /** The desk's ride-off decisions (#437): recorded ride-offs and places left shared. */
+  rideOffs(): RideOffDecision[] {
+    const rows = this.#db
+      .prepare('SELECT * FROM ride_off ORDER BY class_name, numbers_json')
+      .all() as {
+      class_name: string;
+      numbers_json: string;
+      order_json: string | null;
+      reason: string;
+      at: string;
+    }[];
+    return rows.map((r) => ({
+      className: r.class_name,
+      numbers: JSON.parse(r.numbers_json) as number[],
+      order: r.order_json === null ? null : (JSON.parse(r.order_json) as number[]),
+      reason: r.reason,
+      at: r.at,
+    }));
+  }
+
+  /**
+   * Record a ride-off for riders level on a podium place after every count-back (#437): its
+   * finishing order, winner first, or `null` to leave the place shared. Recording it again
+   * replaces it. The reason is required and kept, with the change, in the audit log.
+   */
+  recordRideOff(change: {
+    className: string;
+    numbers: readonly number[];
+    order: readonly number[] | null;
+    reason: string;
+  }): void {
+    this.#assertOpen();
+    const { className } = change;
+    if (!this.#classes().has(className)) {
+      throw new StoreError('STORE_NO_CLASS', `There's no class called "${className}".`, {
+        key: 'errors.STORE_NO_CLASS',
+        values: { name: className },
+      });
+    }
+    const numbers = [...new Set(change.numbers)].sort((a, b) => a - b);
+    const riders = new Map(this.entries().map((e) => [e.number, e]));
+    const order = change.order === null ? null : [...change.order];
+    const valid =
+      numbers.length >= 2 &&
+      numbers.length === change.numbers.length &&
+      numbers.every((n) => riders.get(n)?.classes.includes(className) === true) &&
+      (order === null ||
+        (order.length === numbers.length &&
+          [...new Set(order)].sort((a, b) => a - b).join() === numbers.join()));
+    if (!valid) {
+      throw new StoreError(
+        'STORE_RIDE_OFF_BAD',
+        "That ride-off doesn't match riders who are level in this class.",
+        { key: 'errors.STORE_RIDE_OFF_BAD' },
+      );
+    }
+    const why = tidyText(change.reason);
+    if (!why || why.length > 300) {
+      throw new StoreError('STORE_RIDE_OFF_REASON', 'Say how the ride-off was decided.', {
+        key:
+          order === null ? 'errors.STORE_RIDE_OFF_REASON_SHARED' : 'errors.STORE_RIDE_OFF_REASON',
+      });
+    }
+    const key = JSON.stringify(numbers);
+    this.#tx(() => {
+      this.#db
+        .prepare(
+          `INSERT INTO ride_off (class_name, numbers_json, order_json, reason, at)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT (class_name, numbers_json) DO UPDATE SET order_json = excluded.order_json,
+             reason = excluded.reason, at = excluded.at`,
+        )
+        .run(className, key, order === null ? null : JSON.stringify(order), why, stamp(this.#ctx));
+      this.#audit(order === null ? 'results.ride_off_shared' : 'results.ride_off', className, {
+        numbers,
+        order,
+        reason: why,
+      });
+    });
+  }
+
+  /** Undo a ride-off decision: the riders are level again and the place needs deciding. */
+  clearRideOff(className: string, numbers: readonly number[]): void {
+    this.#assertOpen();
+    const key = JSON.stringify([...numbers].sort((a, b) => a - b));
+    const was = this.rideOffs().find(
+      (d) => d.className === className && JSON.stringify(d.numbers) === key,
+    );
+    if (!was) return;
+    this.#tx(() => {
+      this.#db
+        .prepare('DELETE FROM ride_off WHERE class_name = ? AND numbers_json = ?')
+        .run(className, key);
+      this.#audit('results.ride_off_undo', className, {
+        numbers: was.numbers,
+        order: was.order,
+        reason: was.reason,
       });
     });
   }

@@ -35,6 +35,12 @@ export interface BlankReference {
    */
   readonly levels: Float32Array;
   /**
+   * Blank brightness at each point of the disc moved towards the section column by
+   * {@link besideShift} (#VICFIX), indexed as `levels`; for a cell that isn't looked beside, its own
+   * `levels`. Unset: the profile doesn't look beside the column.
+   */
+  readonly besideLevels?: Float32Array;
+  /**
    * For pen-marked cards (#398): a finer grid over each cell's disc, where a thin stroke across
    * the number is looked for, and the band round each cell, where a ring drawn round it lies, with
    * the blank card's brightness at each point, indexed as `levels`. Unset: neither is read.
@@ -152,6 +158,7 @@ export function blankReferenceFrom(
   const fineLevels = new Float32Array(cells * fine.length);
   const ringLevels = new Float32Array(cells * ring.length);
   const fineClear = new Uint8Array(cells * fine.length);
+  const beside = profile.besideColumn ? new Float32Array(cells * points.length) : null;
   const ringClear = new Uint8Array(cells * ring.length);
   const around: CellPoint[] = [{ du: 0, dv: 0 }];
   for (const r of [CLEAR_OF_PRINT / 2, CLEAR_OF_PRINT]) {
@@ -172,29 +179,60 @@ export function blankReferenceFrom(
           }
         });
       fill(points, levels);
+      if (beside) {
+        const shift = besideShift(profile, c);
+        points.forEach((p, k) => {
+          beside[cell * points.length + k] = Math.min(
+            1,
+            Math.max(0, blankAt(u + p.du, v + shift + p.dv)),
+          );
+        });
+      }
       fill(fine, fineLevels, fineClear);
       fill(ring, ringLevels, ringClear);
     }
   }
-  if (profile.penMarks && profile.rows >= 4) {
-    for (const [n, into, clear] of [
-      [points.length, levels, null],
-      [fine.length, fineLevels, fineClear],
-      [ring.length, ringLevels, ringClear],
-    ] as const) {
-      sameDownColumns(into, clear, profile.rows, columns, n);
+  // Every row prints the same numbers: a blank card's picture with a glare band over some rows
+  // shows their print fainter, and a real card's crisp print there would read as part-marked. So
+  // on a card that prints evenly (#VICFIX), or is pen-marked (#398), each point takes the darker
+  // rows' print.
+  if ((profile.penMarks || profile.evenPrint) && profile.rows >= 4) {
+    const sets: [number, Float32Array, Uint8Array | null][] = [[points.length, levels, null]];
+    if (beside) sets.push([points.length, beside, null]);
+    if (profile.penMarks) {
+      sets.push([fine.length, fineLevels, fineClear], [ring.length, ringLevels, ringClear]);
     }
+    for (const [n, into, clear] of sets) sameDownColumns(into, clear, profile.rows, columns, n);
   }
   return {
     profile: profile.id,
     points,
     levels,
+    ...(beside && { besideLevels: beside }),
     pen: { fine, fineLevels, fineClear, ring, ringLevels, ringClear },
   };
 }
 
 /**
- * Every row of a pen-marked card prints the same numbers, but a blank card's picture can show some
+ * How far across, in column widths, the disc of value cell `column` is moved to look for a hole
+ * punched hard against the section column (#VICFIX): towards the column for the cell nearest it on
+ * each side, by the profile's `besideColumn`; 0 for every other cell, or a profile that doesn't
+ * look there.
+ */
+export function besideShift(
+  profile: Pick<ReaderProfile, 'cellOffsets' | 'besideColumn'>,
+  column: number,
+): number {
+  const shift = profile.besideColumn ?? 0;
+  const v = profile.cellOffsets[column];
+  if (!(shift > 0) || v === undefined || v === 0) return 0;
+  const sameSide = profile.cellOffsets.filter((o) => Math.sign(o) === Math.sign(v));
+  const nearest = Math.sign(v) * Math.min(...sameSide.map(Math.abs));
+  return v === nearest ? -Math.sign(v) * shift : 0;
+}
+
+/**
+ * Every row of a card prints the same numbers, but a blank card's picture can show some
  * rows' print fainter than others (worn print, glare): a real card's bold number in such a row
  * would read as ink (#398). So each point takes the print of the darker rows at that point down
  * its column, and counts as clear paper only where it is in most rows.

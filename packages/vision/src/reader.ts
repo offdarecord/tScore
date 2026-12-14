@@ -32,7 +32,12 @@ import {
   type GreyImage,
   type RgbaImage,
 } from './image.js';
-import { blankReferenceFor, RING_SECTORS, type BlankReference } from './blank-reference.js';
+import {
+  besideShift,
+  blankReferenceFor,
+  RING_SECTORS,
+  type BlankReference,
+} from './blank-reference.js';
 import {
   evenLight,
   matLevelAround,
@@ -94,6 +99,18 @@ export interface ReaderProfile {
    * card); 0, a column whose colour starts at the first row (the Canberra card). Unset: 1.
    */
   readonly headerRows?: number;
+  /**
+   * How far, in column widths, the value cell nearest the section column on each side is also
+   * read moved towards the column (#VICFIX): a hole punched hard against the column falls mostly
+   * outside the cell's own disc. Unset or 0: each cell is read at its own place only.
+   */
+  readonly besideColumn?: number;
+  /**
+   * Whether the blank card's picture is read as printing every row alike (#VICFIX): each point
+   * takes the darker rows' print, so glare over some of its rows isn't read as marks on a real
+   * card. Pen-marked cards always are.
+   */
+  readonly evenPrint?: boolean;
 }
 
 /** A punched hole's radius, from the cell's measured area (#317). */
@@ -136,6 +153,8 @@ export function readerProfile(profile: CardProfile): ReaderProfile {
     sides: sidesOf(profile),
     penMarks: profile.marking_style === 'ink',
     headerRows: profile.grid.header_rows ?? 1,
+    ...(profile.grid.beside_column && { besideColumn: profile.grid.beside_column }),
+    ...(profile.grid.even_print && { evenPrint: true }),
   };
 }
 
@@ -1979,14 +1998,24 @@ export function readCells(
     const darkness = profile.cellOffsets.map((v, c) => {
       const cell = k * profile.cellOffsets.length + c;
       const base = cell * points.length;
-      let change = 0;
-      let room = 0;
-      points.forEach((p, i) => {
-        const blank = black + (reference.levels[base + i] ?? 1) * (paper - black);
-        change += blank - at(u + p.du, v + p.dv);
-        room += blank - black;
-      });
-      const average = Math.min(1, Math.max(0, change / Math.max(room, 1e-9)));
+      const discAt = (levels: Float32Array, across: number) => {
+        let change = 0;
+        let room = 0;
+        points.forEach((p, i) => {
+          const blank = black + (levels[base + i] ?? 1) * (paper - black);
+          change += blank - at(u + p.du, across + p.dv);
+          room += blank - black;
+        });
+        return Math.min(1, Math.max(0, change / Math.max(room, 1e-9)));
+      };
+      const own = discAt(reference.levels, v);
+      // A hole punched hard against the column (#VICFIX): the darker of the cell's own disc and
+      // one moved towards the column.
+      const shift = reference.besideLevels ? besideShift(profile, c) : 0;
+      const average =
+        shift !== 0 && reference.besideLevels
+          ? Math.max(own, discAt(reference.besideLevels, v + shift))
+          : own;
       if (!pen) return average;
       const marks = pen(cell, (du, dv) => at(u + du, v + dv), paper, black);
       return Math.max(average, marks.stroke, marks.ring);

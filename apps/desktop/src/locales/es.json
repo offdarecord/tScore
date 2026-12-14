@@ -1153,6 +1153,7 @@
     "rideOffTitle": "HACE FALTA UN DESEMPATE EN ZONA",
     "rideOffHelp_one": "Todas las tarjetas han llegado, pero un puesto del podio sigue empatado tras todos los criterios de desempate. Haga un desempate en zona y luego anote quién ganó.",
     "rideOffHelp_other": "Todas las tarjetas han llegado, pero {{count}} puestos del podio siguen empatados tras todos los criterios de desempate. Haga un desempate en zona para cada uno y luego anote quién ganó.",
+    "rideOffHelp_many": "Todas las tarjetas han llegado, pero {{count}} puestos del podio siguen empatados tras todos los criterios de desempate. Haga un desempate en zona para cada uno y luego anote quién ganó.",
     "rideOffWhere": "{{class}}, {{place}} puesto:",
     "rideOffWho": "dorsales {{numbers}}, empatados a {{total}} tras todos los criterios de desempate",
     "rideOffShare": "Dejar el puesto compartido…",
@@ -1186,6 +1187,7 @@
     "rideOffTag": "Desempate",
     "notYetRideOff_one": "Los resultados se podrán marcar como definitivos cuando se anote el desempate en zona o el puesto quede compartido.",
     "notYetRideOff_other": "Los resultados se podrán marcar como definitivos cuando se anote cada desempate en zona o el puesto quede compartido.",
+    "notYetRideOff_many": "Los resultados se podrán marcar como definitivos cuando se anote cada desempate en zona o el puesto quede compartido.",
     "rideOffImported": "Compartido en el archivo de resultados importado"
   },
   "testTrial": {

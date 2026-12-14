@@ -1153,6 +1153,7 @@
     "rideOffTitle": "BARRAGE NÉCESSAIRE",
     "rideOffHelp_one": "Tous les cartons sont rendus, mais une place du podium reste à égalité après tous les départages. Organisez un barrage, puis notez qui l'a gagné.",
     "rideOffHelp_other": "Tous les cartons sont rendus, mais {{count}} places du podium restent à égalité après tous les départages. Organisez un barrage pour chacune, puis notez qui l'a gagné.",
+    "rideOffHelp_many": "Tous les cartons sont rendus, mais {{count}} places du podium restent à égalité après tous les départages. Organisez un barrage pour chacune, puis notez qui l'a gagné.",
     "rideOffWhere": "{{class}}, {{place}} place :",
     "rideOffWho": "dossards {{numbers}}, à égalité à {{total}} après tous les départages",
     "rideOffShare": "Laisser la place partagée…",
@@ -1186,6 +1187,7 @@
     "rideOffTag": "Barrage",
     "notYetRideOff_one": "Les résultats pourront être déclarés définitifs une fois le barrage noté, ou la place laissée partagée.",
     "notYetRideOff_other": "Les résultats pourront être déclarés définitifs une fois chaque barrage noté, ou la place laissée partagée.",
+    "notYetRideOff_many": "Les résultats pourront être déclarés définitifs une fois chaque barrage noté, ou la place laissée partagée.",
     "rideOffImported": "Partagée dans le fichier de résultats importé"
   },
   "testTrial": {

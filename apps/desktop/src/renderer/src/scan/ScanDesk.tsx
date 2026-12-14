@@ -71,7 +71,16 @@ import { typingIn, useUndoKey } from './undoKey';
 import { LastCard, type Last } from './LastCard';
 import { AutoSaving } from './AutoSaving';
 import { dayToday } from '../format';
-import { ReadingBox, riderName, type Shown } from './ReadingBox';
+import {
+  keepView,
+  ReadingBox,
+  ReadingCard,
+  riderName,
+  savedView,
+  type ReadingView,
+  type Shown,
+} from './ReadingBox';
+import { useElementSize } from '@mantine/hooks';
 import { DeskStats } from './DeskStats';
 import { photoView } from './reviewPhoto';
 import { savedCard } from './savedAgain';
@@ -271,6 +280,13 @@ const RESULT_SPACE = 240;
 const VIEW_HEIGHT = 'clamp(360px, calc(100vh - 220px), 640px)';
 /** The narrowest the camera view gets, to make room for the reading beside it (#310). */
 const CAMERA_MIN = 240;
+/**
+ * The desk's width from which the reading's card is drawn beside the camera's picture, as tall
+ * as it, every section in view; narrower (a small window, Help open), it's under the buttons.
+ */
+const CARD_BESIDE_MIN = 960;
+/** The drawn card's width beside the picture, with its Score column: its place while empty. */
+const CARD_PLACE_W = 316;
 
 /** What the desk's camera needs, said at the top of the desk (#305). */
 type CameraAttention = 'none' | 'gone' | 'ambiguous' | 'choose' | 'noPicture';
@@ -416,6 +432,10 @@ export function ScanDesk({
   const [error, setError] = useState<AppError | null>(null);
   const [sound, setSound] = useState(() => remembered(SOUND_KEY, true));
   const [showStats, setShowStats] = useState(() => remembered(STATS_KEY, false));
+  // How the reading is shown (#234): the row, the card drawn, or both; kept on this laptop.
+  const [view, setView] = useState<ReadingView>(savedView);
+  const { ref: deskBox, width: deskWidth } = useElementSize();
+  const cardBeside = view !== 'row' && deskWidth >= CARD_BESIDE_MIN;
   const [practiceFrame, setPracticeFrame] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const practice = useRef<RgbaImage | null>(null);
@@ -1485,12 +1505,11 @@ export function ScanDesk({
   }, [flash]);
 
   return (
-    <Stack gap="md" maw={1300}>
+    <Stack gap="md" maw={1300} ref={deskBox}>
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="lg">
-        <div>
-          <Title order={2}>{t('scan.title')}</Title>
-          <Text c="dimmed">{t('scan.intro')}</Text>
-        </div>
+        {/* No intro line: the status line beside the picture says what to do, and F1 Help has
+            the rest, leaving the height for the card drawn beside the picture. */}
+        <Title order={2}>{t('scan.title')}</Title>
         {/* Toggled at the venue, so kept at the top; small (#305). */}
         <Group gap="md" wrap="nowrap" mt={8} style={{ flex: 'none' }}>
           <Switch
@@ -1578,10 +1597,38 @@ export function ScanDesk({
           {/* Frames damaged on their way from the camera, again and again (#393). */}
           {breakingUp && <PictureAlert at="top">{t('scan.breakingUp')}</PictureAlert>}
         </Paper>
+        {/* The reading drawn as the card, as tall as the picture beside it, so the two can be
+            held against each other without scrolling; its place kept while there's none. */}
+        {cardBeside && !still && (
+          <div style={{ flex: 'none' }} data-testid="card-beside">
+            {shown ? (
+              <ReadingCard shown={shown} desk={desk} canScoreMissed fitHeight={VIEW_HEIGHT} />
+            ) : (
+              <Paper
+                withBorder
+                radius="md"
+                aria-hidden="true"
+                style={{
+                  height: VIEW_HEIGHT,
+                  width: CARD_PLACE_W,
+                  borderStyle: 'dashed',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text c="dimmed" ta="center" px="md">
+                  {t('scan.cardPlace')}
+                </Text>
+              </Paper>
+            )}
+          </div>
+        )}
         {/* Never narrower than its widest button or word: the camera narrows instead (#310). */}
         <Stack gap="md" style={{ flex: 1, minWidth: 'min-content' }}>
           {/* Room for two lines, so a longer message doesn't push the page down (#233). */}
-          <Text role="status" fz="xl" fw={700} mih="4rem">
+          {/* A size smaller beside the drawn card, in the narrower column, so it wraps less. */}
+          <Text role="status" fz={cardBeside ? 'lg' : 'xl'} fw={700} mih="4rem">
             {sayWords(status, (key, values) => t(key, values))}
           </Text>
           {/* Its line's room kept while hidden, so it never moves what's below while the desk
@@ -1608,24 +1655,6 @@ export function ScanDesk({
               </Text>
             </Group>
           )}
-          {/* Whose card, then the reading and its choices: used on every card (#316). */}
-          <RiderPicker
-            ref={riderInput}
-            label={t('scan.noLabelRider')}
-            placeholder={t('scan.riderPlaceholder')}
-            riders={desk?.riders}
-            query={query}
-            picked={picked !== null}
-            onQueryChange={(q) => {
-              setQuery(q);
-              setPicked(null);
-            }}
-            onPick={(r) => {
-              setPicked(r.number);
-              setQuery(pickedText(r));
-            }}
-            maw={420}
-          />
           {/* The reading's place, kept while there is none, so nothing below it jumps (#233). */}
           {!shown && !unreadable && <div aria-hidden="true" style={{ minHeight: RESULT_SPACE }} />}
           {/* One state at a time: a reading waiting is never shown beside "Card not read". */}
@@ -1669,6 +1698,12 @@ export function ScanDesk({
               onReadAgain={() => readAgain()}
               onReplace={(scores) => void replaceSaved(shown, scores)}
               onLap={(lap) => changeLap(shown, lap)}
+              view={view}
+              onView={(v) => {
+                setView(v);
+                keepView(v);
+              }}
+              cardBeside={cardBeside}
               {...(shown.verdict.kind === 'save' &&
                 countdown !== null && {
                   countdown: {
@@ -1688,6 +1723,24 @@ export function ScanDesk({
               })}
             />
           )}
+          {/* For a card with no label: under the reading, which every card has. */}
+          <RiderPicker
+            ref={riderInput}
+            label={t('scan.noLabelRider')}
+            placeholder={t('scan.riderPlaceholder')}
+            riders={desk?.riders}
+            query={query}
+            picked={picked !== null}
+            onQueryChange={(q) => {
+              setQuery(q);
+              setPicked(null);
+            }}
+            onPick={(r) => {
+              setPicked(r.number);
+              setQuery(pickedText(r));
+            }}
+            maw={420}
+          />
           {showStats && desk && <DeskStats desk={desk} />}
           {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
           {unknownCard && onSetUpCard && (

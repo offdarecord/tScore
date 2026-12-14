@@ -189,9 +189,13 @@ jobs:
           exit 1
 
   # macOS (#61, beta in 0.8.0): the tests run on a Mac so nothing Windows-only creeps in, and the
-  # Mac app is packaged. Free on public repositories. Required checks on main.
-  macos-test:
-    name: macOS unit tests
+  # Mac app is packaged. Free on public repositories, but GitHub often has no free Mac: in Dec 2026
+  # a third of Mac jobs waited over 5 minutes and some never started. So one Mac job per run (unit
+  # tests, every end-to-end test, packaging), and it is NOT a required check on PRs: a PR can merge
+  # while it is still queued. It still runs on every PR and on every push to main, and a release PR
+  # can't merge until it has passed on main (the "macOS passed on main" job below).
+  macos:
+    name: macOS tests
     runs-on: macos-latest
     needs: changes
     if: needs.changes.outputs.release_only != 'true'
@@ -205,69 +209,61 @@ jobs:
         with:
           path: ~/Library/Caches/electron
           key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - run: npm ci
-      - run: npm test
-
-  macos-e2e-shard:
-    name: macOS app end-to-end shard ${{ matrix.shard }}/3
-    runs-on: macos-latest
-    needs: changes
-    if: needs.changes.outputs.release_only != 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
       - uses: actions/cache@v6
-        with:
-          path: ~/Library/Caches/electron
-          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - if: matrix.shard == 1
-        uses: actions/cache@v6
         with:
           path: ~/Library/Caches/electron-builder
           key: electron-builder-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
+      - name: Unit tests
+        run: npm test
+      # Runs even if a unit test failed, so one Mac run reports everything.
       - name: Launch the app and click through it (Playwright, axe accessibility check)
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+        if: success() || failure()
+        run: npm run test:e2e
         working-directory: apps/desktop
         env:
           CI: 'true'
       - name: The Mac app packages (Apple silicon, not a .dmg)
-        if: matrix.shard == 1
+        if: success() || failure()
         run: npx electron-builder --mac dir --arm64 --publish never
         working-directory: apps/desktop
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-report-macos-${{ github.sha }}-shard-${{ matrix.shard }}
+          name: e2e-report-macos-${{ github.sha }}
           path: |
             apps/desktop/playwright-report
             apps/desktop/test-results
           retention-days: 14
 
-  macos-e2e:
-    name: macOS app end-to-end
+  # The required check that keeps macOS mandatory for releases. On an ordinary PR it passes at
+  # once (the Mac result is advice there). On a release PR (version + CHANGELOG only, so the Mac
+  # job is skipped) it waits for "macOS tests" to pass on the main commit the PR is based on: the
+  # code being released. A Mac job GitHub never started is re-run by rerun-no-runner.yml, so this
+  # waits through that; a real Mac failure fails it. Script: scripts/macos-passed-on-main.sh.
+  macos-release:
+    name: macOS passed on main
     runs-on: ubuntu-latest
-    needs: [changes, macos-e2e-shard]
-    if: always()
+    needs: changes
+    timeout-minutes: 240
+    permissions:
+      actions: read
     steps:
-      - name: All macOS end-to-end shards passed
+      - name: Ordinary PR or push to main
+        if: needs.changes.outputs.release_only != 'true'
+        run: echo "Not a release PR, so the macOS tests are advice only (see the \"macOS tests\" job)."
+      - if: needs.changes.outputs.release_only == 'true'
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/macos-passed-on-main.sh
+          sparse-checkout-cone-mode: false
+      - name: Release PR - wait for macOS tests to pass on main
+        if: needs.changes.outputs.release_only == 'true'
         env:
-          CHANGES: ${{ needs.changes.result }}
-          RELEASE_ONLY: ${{ needs.changes.outputs.release_only }}
-          SHARDS: ${{ needs.macos-e2e-shard.result }}
-        run: |
-          echo "changes: $CHANGES, release only: $RELEASE_ONLY, shards: $SHARDS"
-          [ "$CHANGES" = success ] || exit 1
-          [ "$SHARDS" = success ] && exit 0
-          [ "$SHARDS" = skipped ] && [ "$RELEASE_ONLY" = true ] && exit 0
-          exit 1
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/macos-passed-on-main.sh
 
   installer:
     name: Windows installer

@@ -235,6 +235,7 @@ function classHtml(sheet: RiderSheet, t: Translate): string {
 function headerHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string {
   const { entry, cls } = sheet;
   const ev = opts.results.event;
+  // The rider's own sheet keeps their club (David, #371); only the event results drop it.
   const sub = [classHtml(sheet, t), entry.club, sheet.machine]
     .filter((x): x is string => Boolean(x))
     .map((x, i) => (i === 0 ? x : esc(x)))

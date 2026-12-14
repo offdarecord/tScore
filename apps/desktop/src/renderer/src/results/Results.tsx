@@ -367,7 +367,6 @@ function ClassTable(props: {
               <Table.Th>{i18next.t('results.place')}</Table.Th>
               <Table.Th>{i18next.t('results.number')}</Table.Th>
               <Table.Th>{i18next.t('results.rider')}</Table.Th>
-              <Table.Th>{i18next.t('results.club')}</Table.Th>
               {cols.map((c) => (
                 <Table.Th key={c.label} ta="right">
                   {c.label}
@@ -411,7 +410,6 @@ function ClassTable(props: {
                     {entryName(e)}
                     {notes.length > 0 && <Text size="sm">{notes.join(' · ')}</Text>}
                   </Table.Td>
-                  <Table.Td style={{ whiteSpace: 'nowrap' }}>{e.club ?? ''}</Table.Td>
                   {cols.map((c) => (
                     <Table.Td key={c.label} ta="right">
                       {lapTotal(e, c) ?? ''}

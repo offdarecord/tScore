@@ -179,3 +179,55 @@ test("a rider's score sheet fits its page in every shipped language", async () =
   }
   expect(lines, lines.join('\n')).toEqual([]);
 });
+
+/** A class of `sections` with one rider whose name and machine are both long. Invented rider. */
+function longNames(sections: number): EventInput {
+  return {
+    ...DEMO_EVENT,
+    classes: [{ name: 'Expert', order: 1, scored: true, days: [{ day: 1, sections, laps: 1 }] }],
+    entries: [
+      {
+        number: 7,
+        riders: [{ givenName: 'Maximiliana', familyName: 'Placeholder-Worthington' }],
+        club: 'Example Motorcycle Club',
+        competitionStatus: 'competitive',
+        status: 'riding',
+        classes: ['Expert'],
+      },
+    ],
+    cards: [{ number: 7, day: 1, lap: 1, scores: Array.from({ length: sections }, () => 3) }],
+  };
+}
+
+// #371: with the club gone, a long name wraps at the space and the machine wraps under it, inside
+// the rider column at its narrowest (36 mm at 15 sections, 28 mm at 30), never over the scores.
+test('a long name and machine wrap inside the rider column at 15 and 30 sections', async () => {
+  run = await launchApp();
+  const { window } = run;
+  await window.setViewportSize(A4_TEXT);
+  for (const sections of [15, 30]) {
+    const report = computeResults(longNames(sections), { ...DEMO_OPTIONS, status: 'final' });
+    await window.setContent(
+      resultsHtml(report.results, {
+        gaps: report.gaps,
+        dates: '6.2.2027',
+        footer: 'tScore',
+        machines: new Map([[7, 'Examplecycles Trialmaster Evo 300 Racing']]),
+      }),
+    );
+    const who = window.locator('td.who').first();
+    await expect(who).toContainText('Examplecycles');
+    await expect(who).not.toContainText('Example Motorcycle Club');
+    const fits = await who.evaluate((td) => {
+      const cell = td.getBoundingClientRect();
+      const next = td.nextElementSibling?.getBoundingClientRect();
+      const inside = [...td.querySelectorAll('div')].every((d) => {
+        const r = d.getBoundingClientRect();
+        return r.right <= cell.right + 0.5 && d.scrollWidth <= d.clientWidth;
+      });
+      return { inside, beforeScores: !next || cell.right <= next.left + 0.5 };
+    });
+    expect(fits.inside, `${sections} sections`).toBe(true);
+    expect(fits.beforeScores, `${sections} sections`).toBe(true);
+  }
+});

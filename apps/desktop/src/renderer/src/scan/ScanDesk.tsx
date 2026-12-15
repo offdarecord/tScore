@@ -1071,6 +1071,10 @@ export function ScanDesk({
         if (unread.current.push(state) && got && !r.ok) {
           keepUnread(got, r.reason, r.tried ?? []);
         }
+        // Burnt out to white, it may be the light that stops it being read: no card read would
+        // ever step the camera, so this one does.
+        if (got && state === 'there') lightRef.current.unread(measureFrame(got.frame));
+        else if (state === 'empty') lightRef.current.unreadOver();
         if (!r.ok) {
           oneCardSaid.current = false;
           noLabelRun.current = 0;

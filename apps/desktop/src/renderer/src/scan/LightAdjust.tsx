@@ -36,6 +36,10 @@ export interface LightAdjust {
   add(measures: FrameMeasures | undefined): void;
   /** Between cards, with the mat clear: step the camera if the light needs it. */
   between(): void;
+  /** A frame of a card lying still that can't be read: step down if its paper is burnt out. */
+  unread(measures: FrameMeasures): void;
+  /** No such card there any more. */
+  unreadOver(): void;
   /** The control stepped, and how far from where the desk found it. */
   readonly note: { readonly control: string; readonly change: number } | null;
   /** tScore's control is at its end: the camera's own button is needed. */
@@ -45,7 +49,8 @@ export interface LightAdjust {
 /**
  * The scan desk keeping the camera's brightness right as the light changes (#326): it watches
  * each card's measures, and between cards steps the camera's exposure compensation or
- * brightness, a little at a time. Off keeps the camera exactly as Camera setup left it.
+ * brightness, a little at a time. A card it can't read because its paper is burnt out to white
+ * has the camera stepped down while it lies there. Off keeps the camera exactly as Camera setup left it.
  */
 export function useLightAdjust(cam: CameraState | null, cameraName: string): LightAdjust {
   const [on, setOnState] = useState(savedOn);
@@ -101,6 +106,37 @@ export function useLightAdjust(cam: CameraState | null, cameraName: string): Lig
       .catch(() => undefined);
   };
 
+  /** The camera's track, when its light is being kept right and no step is on its way. */
+  const trackNow = () => (on && !busy.current ? camRef.current?.track() : null) ?? null;
+  const controlOf = (track: MediaStreamTrack) =>
+    lightControl(
+      (track.getCapabilities?.() ?? {}) as Record<string, unknown>,
+      (track.getSettings?.() ?? {}) as Record<string, unknown>,
+    );
+  /** Does what was decided: a step of the camera's control, or asking for its button. */
+  const act = (track: MediaStreamTrack, d: LightDecision) => {
+    if (d.kind === 'none') return;
+    if (d.kind === 'button') {
+      setAdvice(d.why);
+      log(d);
+      return;
+    }
+    busy.current = true;
+    void track
+      .applyConstraints({ advanced: [{ [d.control]: d.to }] } as MediaTrackConstraints)
+      .then(() => {
+        if (start.current?.control !== d.control)
+          start.current = { control: d.control, value: d.from };
+        setNote({ control: d.control, change: d.to - start.current.value });
+        setAdvice(null);
+        log(d);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        busy.current = false;
+      });
+  };
+
   return {
     on,
     setOn: (next) => {
@@ -130,36 +166,20 @@ export function useLightAdjust(cam: CameraState | null, cameraName: string): Lig
       adjusterNow().add(measures);
     },
     between: () => {
-      const track = camRef.current?.track();
-      if (!on || !track || busy.current) return;
+      const track = trackNow();
+      if (!track) return;
       const a = adjusterNow();
+      a.unreadOver();
       if (a.judged() === 'ok') setAdvice(null);
-      const control = lightControl(
-        (track.getCapabilities?.() ?? {}) as Record<string, unknown>,
-        (track.getSettings?.() ?? {}) as Record<string, unknown>,
-      );
-      const d = a.decide(control, true);
-      if (d.kind === 'none') return;
-      if (d.kind === 'button') {
-        setAdvice(d.why);
-        log(d);
-        return;
-      }
-      busy.current = true;
-      void track
-        .applyConstraints({ advanced: [{ [d.control]: d.to }] } as MediaTrackConstraints)
-        .then(() => {
-          if (start.current?.control !== d.control)
-            start.current = { control: d.control, value: d.from };
-          setNote({ control: d.control, change: d.to - start.current.value });
-          setAdvice(null);
-          log(d);
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          busy.current = false;
-        });
+      act(track, a.decide(controlOf(track), true));
     },
+    unread: (measures) => {
+      const track = trackNow();
+      if (!track) return;
+      last.current = measures;
+      act(track, adjusterNow().unread(measures, controlOf(track)));
+    },
+    unreadOver: () => adjuster.current?.unreadOver(),
     note: noteFor?.key === key ? noteFor.note : null,
     advice: adviceFor?.key === key ? adviceFor.advice : null,
   };

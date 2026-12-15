@@ -111,6 +111,11 @@ verstellt es die Belichtungskorrektur der Kamera (oder ihre Helligkeit) ein weni
 Karten bei freier Unterlage, und sagt das unter der Kamera, zum Beispiel **Helligkeit der Kamera
 an das Licht angepasst (−8)**. Jede Änderung steht im Protokoll.
 
+Ist das Papier so hell, dass es nur noch weiß erscheint, wartet tScore nicht: Eine solche Karte
+genügt für einen Schritt nach unten. Liegt eine Karte da, die deshalb nicht gelesen werden kann,
+regelt tScore die Kamera herunter, während die Karte noch auf der Unterlage liegt, etwa jede
+Sekunde einen Schritt, bis sie gelesen wird. Lassen Sie die Karte liegen.
+
 Ist der Regler von tScore schon am Ende seines Bereichs, bittet es um die Taste an der Kamera
 selbst: **Die Karten werden zu hell, und tScore kann diese Kamera nicht weiter herunterregeln.
 Drücken Sie die Helligkeitstaste − an der Kamera selbst.** Den Schalter auszuschalten setzt die

@@ -1096,7 +1096,7 @@ describe('probable readings (#315)', () => {
     expect(verdict(withProbable([3]), id, [rider], [], REGIONAL).kind).toBe('review');
   });
 
-  it('with another row unclear, sends the card to review with the probable rows undecided', () => {
+  it('with another row unclear, shows the probable rows but sends them to review undecided', () => {
     const v = verdict(
       withProbable([1], (r) => ({
         ...r,
@@ -1109,8 +1109,9 @@ describe('probable readings (#315)', () => {
       [],
       REGIONAL,
     );
-    expect(v).toMatchObject({ kind: 'review', confirm: false, probable: [] });
+    expect(v).toMatchObject({ kind: 'review', confirm: false, probable: [1] });
     if (v.kind !== 'review') throw new Error(v.kind);
+    // Never kept as a score: nobody has confirmed it.
     expect(v.scores[0]).toBeNull();
     expect(v.reasons[0]).toBe('LOW_CONF');
   });

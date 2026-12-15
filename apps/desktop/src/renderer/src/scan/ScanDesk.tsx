@@ -196,7 +196,7 @@ function readingAsk(v: Verdict): Said {
   if (v.kind !== 'review') return SAY_NOTHING;
   const missed = missedSections(v);
   if (missed.length > 0) return said('scan.missedAsk', { count: missed.length, sections: missed });
-  if (v.probable.length > 0) {
+  if (v.confirm && v.probable.length > 0) {
     return said('scan.probableAsk', { count: v.probable.length, sections: v.probable });
   }
   return said(v.confirm ? 'scan.confirm' : 'scan.needsLook');

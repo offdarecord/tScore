@@ -256,3 +256,155 @@ figcaption {
   color: var(--muted);
   font-size: 15px;
 }
+
+/* When a card isn't simple: the card exceptions quick reference (#452). */
+.exceptions-intro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.exceptions-intro figure img {
+  max-width: 420px;
+  margin: 0 auto;
+  border: 0;
+}
+
+.rule {
+  background: var(--panel);
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  padding: 14px 18px;
+}
+
+.outcomes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.outcomes .outcome {
+  min-width: 11em;
+  margin-right: 8px;
+}
+
+.outcome {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  border-radius: 6px;
+  padding: 2px 9px;
+}
+
+.outcome.ok {
+  background: #2b7a3b;
+  color: #ffffff;
+}
+
+.outcome.prob {
+  background: #fff4e0;
+  color: #7a4200;
+  border: 2px dashed #e8890c;
+  padding: 0 7px;
+}
+
+.outcome.ask {
+  background: #c92a2a;
+  color: #ffffff;
+}
+
+.outcome.stop {
+  background: #495057;
+  color: #ffffff;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 24px 0 12px;
+}
+
+.exceptions {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.exceptions th,
+.exceptions td {
+  text-align: left;
+  vertical-align: top;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.exceptions thead th {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-bottom-width: 2px;
+}
+
+.exceptions tbody th {
+  font-size: 18px;
+  padding-top: 22px;
+}
+
+.exceptions td:nth-child(2) {
+  text-align: center;
+  font-weight: 700;
+}
+
+/* On a phone, each case stacks: what happens, its row in the picture, then what tScore does. */
+@media (max-width: 700px) {
+  .exceptions {
+    min-width: 0;
+  }
+
+  .exceptions thead {
+    display: none;
+  }
+
+  .exceptions tr,
+  .exceptions td {
+    display: block;
+  }
+
+  .exceptions tr {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+  }
+
+  .exceptions td {
+    border: 0;
+    padding: 2px 0;
+  }
+
+  .exceptions tbody th {
+    display: block;
+    padding: 22px 0 4px;
+  }
+
+  .exceptions td:first-child {
+    font-weight: 700;
+  }
+
+  .exceptions td:nth-child(2) {
+    text-align: left;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .exceptions td:nth-child(2):empty {
+    display: none;
+  }
+
+  .exceptions td:nth-child(2)::before {
+    content: 'Row ';
+  }
+}

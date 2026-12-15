@@ -2,7 +2,9 @@
  * Keeping the camera's brightness right as the light changes during an event (#326). The desk
  * reads each card's paper, mat and column levels (#275); over the last few cards their middle
  * value is watched, and when it stays outside the good range the camera's own control is
- * stepped once, between cards. When the control is at the end of its range, only the camera's
+ * stepped once, between cards. Paper burnt out to white isn't waited on: one such card is enough,
+ * and a card that lies there unread because of it has the camera stepped while it's still on the
+ * mat, until it can be read. When the control is at the end of its range, only the camera's
  * own buttons can help, and the desk says so.
  *
  * Nothing here touches a score: every card is still read against its own paper.
@@ -87,6 +89,16 @@ export type LightJudged = 'ok' | 'bright' | 'dark';
 export const LIGHT_WINDOW = 5;
 /** Cards measured since the last step before the next one may be taken. */
 export const LIGHT_EVERY = 3;
+/**
+ * Paper above this is burnt out to white, whatever the check found: holes' edges go with it, and
+ * soon the card can't be read at all. Far from any light a card reads well in, so one card, or a
+ * few still frames of one that won't read, is enough to step down.
+ */
+const BURNT_OUT = PAPER_CEILING;
+/** Still frames of an unread card, all burnt out, before a step (and before each one after it). */
+export const UNREAD_FRAMES = 3;
+/** Steps taken for one unread card at most: if it still isn't read, the light isn't why. */
+export const UNREAD_STEPS = 4;
 /** How much of a control's range one step moves. */
 const STEP_SHARE = 1 / 16;
 
@@ -133,6 +145,8 @@ export class LightAdjuster {
   #range: LightRange;
   /** The advice already given, so it's said once until the light comes back into range. */
   #advised: LightJudged = 'ok';
+  /** Burnt-out frames of the card lying unread, and the steps taken for it. */
+  #unread = { frames: 0, steps: 0 };
 
   constructor(range: LightRange) {
     this.#range = range;
@@ -142,6 +156,26 @@ export class LightAdjuster {
   add(measures: FrameMeasures | undefined): void {
     if (!measures) return;
     this.#cards = [...this.#cards, measures].slice(-LIGHT_WINDOW);
+    this.unreadOver();
+  }
+
+  /** The unread card has gone, or was read after all. */
+  unreadOver(): void {
+    this.#unread = { frames: 0, steps: 0 };
+  }
+
+  /**
+   * A frame of a card lying still that can't be read. Its paper burnt out to white for a few
+   * frames running: step down now, as no card would be read to judge the light by.
+   */
+  unread(measures: FrameMeasures, control: LightControl | null): LightDecision {
+    const u = this.#unread;
+    u.frames = measures.paper > BURNT_OUT ? u.frames + 1 : 0;
+    if (u.frames < UNREAD_FRAMES || u.steps >= UNREAD_STEPS) return { kind: 'none' };
+    u.frames = 0;
+    const d = this.#step(control, 'bright');
+    if (d.kind === 'step') u.steps++;
+    return d;
   }
 
   /** The cards measured since the last step. */
@@ -157,14 +191,22 @@ export class LightAdjuster {
   /**
    * What to do now. `clear`: no card on the mat and nothing waiting for Enter; never a step
    * otherwise. A step starts the count again, so the next is judged on cards read with it.
+   * Waits for a few cards, unless the last one's paper was burnt out to white.
    */
   decide(control: LightControl | null, clear: boolean): LightDecision {
-    if (!clear || this.#cards.length < LIGHT_EVERY) return { kind: 'none' };
-    const why = judgeLight(this.#cards, this.#range);
+    if (!clear) return { kind: 'none' };
+    const burnt = (this.#cards.at(-1)?.paper ?? 0) > BURNT_OUT;
+    if (!burnt && this.#cards.length < LIGHT_EVERY) return { kind: 'none' };
+    const why = burnt ? 'bright' : judgeLight(this.#cards, this.#range);
     if (why === 'ok') {
       this.#advised = 'ok';
       return { kind: 'none' };
     }
+    return this.#step(control, why);
+  }
+
+  /** One step of the control that way, or the camera's own button when it can't go further. */
+  #step(control: LightControl | null, why: Exclude<LightJudged, 'ok'>): LightDecision {
     const size = control
       ? Math.max(
           control.step,

@@ -86,6 +86,15 @@ function card(lap: number, paper: number): RgbaImage {
   });
 }
 
+/** A card so bright that nothing on it shows: white, on this mat. */
+function burntOut(mat: RgbaImage): RgbaImage {
+  const data = Uint8ClampedArray.from(mat.data);
+  for (let y = 150; y < 750; y++) {
+    data.fill(255, (y * mat.width + 200) * 4, (y * mat.width + 440) * 4);
+  }
+  return { width: mat.width, height: mat.height, data };
+}
+
 async function show(frame: RgbaImage) {
   await window.evaluate(
     ({ width, height, b64 }) => {
@@ -167,9 +176,9 @@ const setTo = async (name: string) =>
       ),
   );
 
-/** Read and save rider 7's laps 1–3 on paper this bright, lifting each off; the last lift steps. */
-async function threeCards(paper: number) {
-  for (const lap of [1, 2, 3]) {
+/** Read and save rider 7's laps on paper this bright, lifting each off; the last lift steps. */
+async function readCards(paper: number, laps: readonly number[]) {
+  for (const lap of laps) {
     await show(card(lap, paper));
     // Every card is confirmed (#314).
     await confirmReading(window);
@@ -197,7 +206,8 @@ test('cards coming out too bright step the camera down between cards, and off pu
     auto: false,
   });
   await expect(window.getByRole('switch', { name: SWITCH })).toBeChecked();
-  await threeCards(254);
+  // Paper burnt out to white: one card is enough.
+  await readCards(254, [1]);
 
   // Stepped down once, between cards, and said.
   await expect.poll(() => setTo('brightness'), { timeout: 10_000 }).toEqual([-8]);
@@ -215,6 +225,24 @@ test('cards coming out too bright step the camera down between cards, and off pu
   await expect(window.getByTestId('light-note')).toHaveCount(0);
 });
 
+test('a card burnt out to white that can’t be read steps the camera down while it lies there', async () => {
+  test.setTimeout(120_000);
+  await deskWithOneRider();
+  const mat = syntheticLitMat({ width: 640, height: 900 });
+  await scanDesk(mat, { name: 'brightness', value: 0, min: -64, max: 64, step: 1, auto: false });
+  await show(burntOut(mat));
+  await expect
+    .poll(async () => (await setTo('brightness')).slice(0, 2), { timeout: 20_000 })
+    .toEqual([-8, -16]);
+  await expect(window.getByTestId('light-note')).toContainText(
+    'Camera brightness adjusted for the light',
+  );
+  // Dimmed enough to read: it reads, with nobody lifting it or pressing anything first.
+  await show(card(1, 235));
+  await confirmReading(window);
+  await expect(lastCard()).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 15_000 });
+});
+
 test('a camera at the end of its range asks for its own brightness button', async () => {
   test.setTimeout(120_000);
   await deskWithOneRider();
@@ -226,7 +254,7 @@ test('a camera at the end of its range asks for its own brightness button', asyn
     step: 1,
     auto: false,
   });
-  await threeCards(105);
+  await readCards(105, [1, 2, 3]);
   await expect(window.getByTestId('light-advice')).toHaveText(
     "Cards are coming out too dark, and tScore can't turn this camera up further. Press the camera's own brightness + button.",
     { timeout: 10_000 },

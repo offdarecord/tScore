@@ -15,7 +15,6 @@ import {
   checkFrame,
   cornersFromPose,
   CORNER_ORDER,
-  lookOnMat,
   MatWatch,
   measureFrame,
   offMatSides,
@@ -48,6 +47,7 @@ import {
   useCamera,
   wholeCanvas,
 } from '../camera/camera';
+import { cutFull, type Turned } from '../camera/turned';
 import { CameraSetupStatus } from '../camera/CameraSetup';
 import {
   cameraWords,
@@ -86,13 +86,14 @@ import { photoView } from './reviewPhoto';
 import { savedCard } from './savedAgain';
 import {
   loadDeskReaders,
-  readAsAccepted,
   readCornersAsAccepted,
   selfFinding,
   type DeskReader,
   type Tried,
   type TypedReading,
 } from './deskCardTypes';
+import { BackgroundReader, type BackgroundRead } from './backgroundReader';
+import { holdPicture, type HeldPicture } from './readFrame';
 import {
   confirmed,
   DamagedFrames,
@@ -550,8 +551,15 @@ export function ScanDesk({
   const lightLog = useRef(new LightLog());
   // How fast the desk goes (#413): each frame's time and each card's save, logged with the light.
   const pace = useRef(new DeskPace());
-  // How the desk last found each card type's column, tried first on the next frame (#444).
-  const looks = useRef(new Map<string, number>());
+  // Reads each frame off the screen's thread; closed with the desk.
+  const reader = useRef<BackgroundReader | null>(null);
+  useEffect(
+    () => () => {
+      reader.current?.close();
+      reader.current = null;
+    },
+    [],
+  );
   const camNow = useRef({ cam, name: cameraName });
   camNow.current = { cam, name: cameraName };
   useEffect(() => {
@@ -559,13 +567,13 @@ export function ScanDesk({
   }, [cam.key]);
 
   /**
-   * The current frame, scaled to READ_WIDTH, and (from a camera with more pixels) a way to cut
-   * part of it from the camera's full-resolution picture (#206).
+   * The current frame, scaled to READ_WIDTH, and (from a camera with more pixels) how it was made
+   * from the camera's full-resolution picture (#206).
    */
   const grab = useCallback((): {
     frame: RgbaImage;
     canvas: HTMLCanvasElement;
-    full?: (box: FrameBox) => RgbaImage | null;
+    turned?: Turned;
   } | null => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -736,19 +744,16 @@ export function ScanDesk({
    * full-resolution frame from the camera when it's bigger, and what the desk knew about it.
    */
   const keepUnread = useCallback(
-    (got: { frame: RgbaImage; canvas: HTMLCanvasElement }, reason: Unread, tried: Tried) => {
+    (
+      got: { frame: RgbaImage; canvas: HTMLCanvasElement; held: HeldPicture | null },
+      reason: Unread,
+      tried: Tried,
+    ) => {
       let label = readLabel(got.frame);
       // What the camera showed (#275): its levels and sharpness, for checking its tones later.
       const measured = measureFrame(got.frame);
-      let full: HTMLCanvasElement | null = null;
-      const v = video.current;
-      if (
-        source?.kind === 'camera' &&
-        v &&
-        Math.max(v.videoWidth, v.videoHeight) > Math.max(got.frame.width, got.frame.height)
-      ) {
-        full = wholeCanvas(v, cam.rotation);
-      }
+      // The whole picture as it was when the frame was taken, not the camera's now.
+      const full = got.held && wholeCanvas(got.held.picture, got.held.turned.rotation);
       // No label in the frame: looked for in the full-size picture too, and noted (#299).
       let labelFullSize: boolean | undefined;
       const fullPixels =
@@ -791,7 +796,7 @@ export function ScanDesk({
         else setUnreadable({ jpeg: small });
       })();
     },
-    [source, cameras, event.setup.event.code, sendUnread, cam.rotation],
+    [source, cameras, event.setup.event.code, sendUnread],
   );
 
   /** A card read (found by itself, or from its corners): who it's for, then save or show it. */
@@ -933,12 +938,15 @@ export function ScanDesk({
   // The reading loop.
   useEffect(() => {
     if (!source) return;
-    const timer = setInterval(() => {
+    let alive = true;
+    const pass = async () => {
       if (busy.current) return;
       busy.current = true;
       const started = performance.now();
+      let away = 0;
+      let held: HeldPicture | null = null;
       try {
-        const got = grab();
+        const grabbed = grab();
         const current = deskRef.current;
         if (!current) return;
         if (!types) return;
@@ -959,7 +967,7 @@ export function ScanDesk({
         // A frame damaged on its way from the camera (a jiggled cable, a USB problem) is skipped,
         // not read or taken for movement; counted for the log, and said when it keeps happening
         // (#393).
-        const thumb = got ? frameThumb(got.frame) : null;
+        const thumb = grabbed ? frameThumb(grabbed.frame) : null;
         const step = thumb ? frameWatch.current.push(thumb) : null;
         if (thumb && step && !step.damaged && source.kind === 'camera') {
           const track = camNow.current.cam.track();
@@ -1003,14 +1011,34 @@ export function ScanDesk({
           }
           if (step.skip) return;
         }
-        const r = got
-          ? readAsAccepted(
-              got.frame,
-              types,
-              got.full ? { fullResolution: got.full } : {},
-              looks.current,
-            )
-          : ({ ok: false, reason: 'NO_CARD' } as const);
+        // Read off the screen's thread, so the desk answers keys and buttons meanwhile. The
+        // camera's whole picture is held as it is now: a label or a small card is looked up in
+        // the picture the card was read from, never in a later one with another card in it.
+        let read: BackgroundRead | null = null;
+        if (grabbed) {
+          const sent = performance.now();
+          held = await holdPicture(video.current, grabbed.turned);
+          const wantView = !waitingForLift.current && shownRef.current?.verdict.kind !== 'review';
+          read = await (reader.current ??= new BackgroundReader()).read(
+            grabbed.frame,
+            types,
+            held,
+            wantView,
+          );
+          held = read?.held ?? null;
+          away = performance.now() - sent;
+          // The desk moved on while the frame was away: another camera, paused, or closed.
+          if (!read || !alive || stillRef.current) return;
+        }
+        const picture = held;
+        const got = grabbed && {
+          ...grabbed,
+          held: picture,
+          ...(picture && {
+            full: (box: FrameBox) => cutFull(picture.picture, picture.turned, box),
+          }),
+        };
+        const r = read?.result ?? ({ ok: false, reason: 'NO_CARD' } as const);
         const card = r.ok ? r.reading.card : null;
         // The area round the card must be the dark, even mat (#205), judged against the card's
         // paper (#392): raised and cleared after a few frames running, so a passing hand or a
@@ -1065,7 +1093,7 @@ export function ScanDesk({
         // A card there that can't be read: keep its frame, once (#203). Only a card-shaped area
         // lying still, with no hand in view: not the empty mat's shadow or mesh, a card moving,
         // or a hand (#272).
-        const view = !r.ok && got ? lookOnMat(got.frame) : null;
+        const view = read?.view ?? null;
         const settled = settle.current.push(view?.card ?? null, moving);
         const state = matState(r.ok, view, settled);
         if (unread.current.push(state) && got && !r.ok) {
@@ -1107,11 +1135,17 @@ export function ScanDesk({
         }
         if (got) take({ ...r.reading, card: steady }, got);
       } finally {
+        held?.picture.close();
         busy.current = false;
-        pace.current.frame(performance.now() - started);
+        const ms = performance.now() - started;
+        pace.current.frame(ms, ms - away);
       }
-    }, EVERY_MS);
-    return () => clearInterval(timer);
+    };
+    const timer = setInterval(() => void pass(), EVERY_MS);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
   }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread, say, sayHeld]);
 
   /** Esc while a clear card counts down (#314): it waits for a person, as with saving off. */

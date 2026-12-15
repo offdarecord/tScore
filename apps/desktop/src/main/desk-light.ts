@@ -34,6 +34,7 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
     ? {
         frames: num(p['frames']) ?? 0,
         loopMs: span(p['loopMs']),
+        screenMs: span(p['screenMs']),
         slowFrames: num(p['slowFrames']) ?? 0,
         cards: num(p['cards']) ?? 0,
         saveMs: span(p['saveMs']),

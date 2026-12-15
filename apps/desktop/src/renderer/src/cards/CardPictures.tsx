@@ -173,7 +173,8 @@ export function CardBubbles(props: {
                 key={kind}
                 {...slider({ kind }, t(`photo.${kind}Handle`), rowAt(k), H)}
                 onPointerDown={(e) => {
-                  e.currentTarget.focus();
+                  // The picture must not jump under the pointer.
+                  e.currentTarget.focus({ preventScroll: true });
                   // Sideways is nothing here: a tab belongs to no column.
                   pick(-1, k, e);
                 }}
@@ -218,7 +219,8 @@ export function CardBubbles(props: {
                   W,
                 )}
                 onPointerDown={(e) => {
-                  e.currentTarget.focus();
+                  // The picture must not jump under the pointer.
+                  e.currentTarget.focus({ preventScroll: true });
                   pick(i, -1, e);
                 }}
               >

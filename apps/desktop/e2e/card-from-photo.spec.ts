@@ -115,16 +115,21 @@ test('a card type from one photo: found, checked on one screen, saved assisted',
 
 const bubble = (column: number, section: number) =>
   window.locator(`[data-bubble="${column}-${section}"]`);
-const middleOf = async (column: number, section: number) => {
-  const b = await bubble(column, section).boundingBox();
-  if (!b) throw new Error(`no bubble ${column}-${section}`);
-  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-};
+/** Where a bubble is in its picture, wherever the page has scrolled to. */
+const middleOf = async (column: number, section: number) =>
+  bubble(column, section).evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    const picture = el.closest('svg')?.getBoundingClientRect();
+    if (!picture) throw new Error('no picture');
+    return { x: b.x + b.width / 2 - picture.x, y: b.y + b.height / 2 - picture.y };
+  });
 
 /** Drag a bubble by this many pixels of the screen. */
 async function drag(column: number, section: number, dx: number, dy: number) {
   await bubble(column, section).scrollIntoViewIfNeeded();
-  const { x, y } = await middleOf(column, section);
+  const b = await bubble(column, section).boundingBox();
+  if (!b) throw new Error(`no bubble ${column}-${section}`);
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
   await window.mouse.move(x, y);
   await window.mouse.down();
   await window.mouse.move(x + dx / 2, y + dy / 2, { steps: 3 });
@@ -133,6 +138,8 @@ async function drag(column: number, section: number, dx: number, dy: number) {
 }
 
 test('a circle drags its column, and the top and bottom rows line up the rest', async () => {
+  // A small window, so the picture has to be scrolled to reach its lower rows.
+  await window.setViewportSize({ width: 1024, height: 600 });
   await photographDrawnBlank();
   const before = {
     first: await middleOf(1, 1),

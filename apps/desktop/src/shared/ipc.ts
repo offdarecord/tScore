@@ -1160,7 +1160,7 @@ export interface CardPhotoView {
 export interface RowReadingKept {
   readonly cells: readonly number[];
   readonly threshold: number;
-  readonly from: 'row' | 'card' | 'fixed';
+  readonly from: 'row' | 'card' | 'fixed' | 'hole';
   readonly margin: number;
 }
 

@@ -60,6 +60,27 @@ describe('the glossy VIC card under the camera light', () => {
     }
   }, 60_000);
 
+  it.each([
+    ['across the middle', glare(5, 10, 0.6)],
+    ['over the top rows and the header', glare(10, 17, 0.7)],
+    ['over the bottom rows', glare(0, 7, 0.6)],
+    ['near the top, tilted card', { ...glare(11, 15, 0.7), angle: 4 }],
+  ])('follows the column where strong glare hides a stretch of it (#445): %s', (_name, extra) => {
+    const card = read({ punches: scores.map((s) => [s]), ...extra });
+    expect(values(card)).toEqual(scores);
+    expect(card.rows.every((r) => !r.flag)).toBe(true);
+  });
+
+  it('never reads another row count as the 16-row type through strong glare (#445)', () => {
+    for (const rows of [14, 15, 17]) {
+      const punches = Array.from({ length: rows }, (_, i) => [scores[i % 16] ?? 0]);
+      for (const band of [glare(5, 10, 0.6), glare(10, rows + 1, 0.7), glare(0, 7, 0.6)]) {
+        const r = readCard(syntheticCard({ punches, ...band }, { ...REGIONAL_16, rows }));
+        expect(r.ok).toBe(false);
+      }
+    }
+  }, 60_000);
+
   it('still says there is no card on the empty mat, never that one is cut off', () => {
     const mat = syntheticLitMat({ noise: 6, seed: 2 });
     expect(emptyMat(mat).onMat).toBe(true);

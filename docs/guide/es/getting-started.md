@@ -1,4 +1,4 @@
-<!-- translated-from: 39b5538e -->
+<!-- translated-from: 8cb6f06d -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -8,7 +8,8 @@
    [última versión](https://github.com/offdarecord/tScore/releases/latest).
 2. Ejecútalo. tScore se instala solo para ti (no hace falta ser administrador) y se abre.
 3. Si Windows muestra **Windows protegió su PC**, elige **Más información** y luego **Ejecutar de
-   todas formas**. Este aviso sale hasta que el instalador esté firmado.
+   todas formas**. Windows lo dice porque el instalador de tScore no tiene firma de código, así
+   que Windows no puede nombrar a quien lo publica.
 
 ### En un Mac (beta) <a id="on-a-mac-beta"></a>
 
@@ -32,6 +33,21 @@ macOS recuerda tu elección, así que esto solo pasa la primera vez. La versión
 actualiza sola: descarga cada versión nueva y arrástrala de nuevo a Aplicaciones. Tus pruebas se
 conservan, en la carpeta **tScore** (consulta
 [Dónde se guardan tus pruebas](#where-your-events-are-kept)).
+
+### Comprobar la descarga (opcional) <a id="check-your-download-optional"></a>
+
+GitHub compila los instaladores de tScore a partir del código fuente público y los adjunta a la
+[página de la versión](https://github.com/offdarecord/tScore/releases/latest). Descárgalos solo
+de ahí o de la [web de tScore](https://offdarecord.github.io/tScore/). Para comprobar que un
+archivo es exactamente el que compiló GitHub, compara su código SHA-256 con el que aparece junto
+al archivo en la página de la versión (empieza por `sha256:`):
+
+- **Windows:** abre **PowerShell** y ejecuta `Get-FileHash $HOME\Downloads\tScore-Setup-<version>.exe`.
+- **Mac:** abre **Terminal** y ejecuta `shasum -a 256 ~/Downloads/tScore-<version>-mac-arm64.dmg`
+  (o `-mac-x64.dmg`).
+
+Los dos códigos deben coincidir (da igual si las letras son mayúsculas o minúsculas). Si no
+coinciden, borra el archivo y vuelve a descargarlo de la página de la versión.
 
 Instala y prueba tScore en casa, con internet, mucho antes de la prueba. El día de la prueba no
 necesita internet para nada.

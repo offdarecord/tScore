@@ -2411,6 +2411,7 @@
       "CARD_CUT_OFF": "Part of the card is out of the picture. Move it to the middle of the mat and take the picture again.",
       "TOO_SMALL": "The card is too small in the picture. Move the camera closer, or zoom in, and take the picture again.",
       "TILTED": "The card is turned too far. Lay it upright, header at the top, and take the picture again.",
+      "COLUMN_HIDDEN": "Glare hides part of the section column, so tScore can't count all the rows. Move the light or the card until the whole column looks dark, and take the picture again.",
       "NO_COLUMN": "This card has no black section column, so tScore can't read its layout from one photo. Teach a card has opened with the card's corners found: describe the card there.",
       "NO_ROWS": "tScore found the black column but couldn't count the card's rows from the photo. Teach a card has opened with what it found: check each step.",
       "NO_SCORES": "tScore found the card's rows but not its score boxes. Teach a card has opened with the rows filled in: set the score boxes on step 4."

@@ -183,6 +183,85 @@ describe('a card type from one photo of a blank card', () => {
     }
   }, 60_000);
 
+  describe('a card with its section column at the left (#445)', () => {
+    const SIDE: ReaderProfile = {
+      ...REGIONAL_16,
+      rows: 10,
+      cellOffsets: [1.2, 1.9, 2.6, 3.3, 4],
+    };
+
+    it.each([
+      [0.6, 1],
+      [0.75, 1],
+      [1, 1],
+      [1.5, 1],
+      [0.6, 0],
+      [1, 0],
+    ])('is set up, and reads marked cards: %s from the edge, header %s', (left, header) => {
+      const edges = { ...REGIONAL_EDGES, left, right: 4.6 };
+      const drawn = { edges, header, columnWidth: 60, width: 1000, height: 1300, angle: 4 };
+      const r = readBlankLayout(syntheticCard({ punches: [], ...drawn }, SIDE));
+      if (!r.ok) throw new Error(r.problem);
+      const l = r.layout;
+      expect(l.rows).toBe(10);
+      expect(l.grid.header_rows).toBe(header === 0 ? 0 : undefined);
+      expect(l.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
+      // It doesn't have the regional card's layout, so the scores are a guess to check.
+      expect(l.pattern).toBe(false);
+      expectNear(across(l), SIDE.cellOffsets);
+      const made = profileFromBlank(
+        l,
+        {
+          id: 'side',
+          name: 'Side',
+          columns: l.columns,
+          marking_style: 'punch',
+          correction_rules: 'inverse-all-but-one',
+        },
+        { drawn: true },
+      );
+      expect(checkCardProfile(made)).toMatchObject({ trust: 'assisted', rows: 10 });
+      const truth = [0, 1, 2, 3, 5, 5, 3, 2, 1, 0];
+      const reader = readerProfile(made);
+      const blank = blankReferenceFromStraight(l.straight, made, reader);
+      const read = readCard(
+        syntheticCard({ punches: truth.map((t) => [t]), ...drawn }, SIDE),
+        reader,
+        blank,
+      );
+      expect(read.ok && read.card.rows.map((x) => x.value)).toEqual(truth);
+    });
+  });
+
+  it('never offers part of a card as the whole of it when glare hides part of its column (#445)', () => {
+    const p = REGIONAL_16.pitch;
+    for (const [from, to] of [
+      [9, 17],
+      [12, 17],
+      [0, 5],
+      [6, 10],
+    ] as const) {
+      for (const share of [0.5, 0.7, 0.9]) {
+        const r = readBlankLayout(
+          syntheticCard(
+            { punches: [], columnGlare: { from: from * p, to: to * p, share, fade: 0.5 } },
+            REGIONAL_16,
+          ),
+        );
+        if (r.ok) expect(r.layout.rows).toBe(16);
+        else expect(r.found.rows).toBeUndefined();
+      }
+    }
+    const half = readBlankLayout(
+      syntheticCard(
+        { punches: [], columnGlare: { from: 9 * p, to: 17 * p, share: 0.8, fade: 0.5 } },
+        REGIONAL_16,
+      ),
+    );
+    expect(half).toMatchObject({ ok: false, problem: 'COLUMN_HIDDEN' });
+    expect(retakePhoto('COLUMN_HIDDEN')).toBe(true);
+  }, 120_000);
+
   it("proposes the regional pattern's scores only when the cells match it", () => {
     expect(proposeScores([-1.5, -1, 1, 1.5, 2])).toEqual({
       scores: [0, 1, 2, 3, 5],

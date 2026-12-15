@@ -2480,6 +2480,7 @@
       "CARD_CUT_OFF": "Parte de la tarjeta está fuera de la imagen. Muévela al centro del tapete y vuelve a hacer la foto.",
       "TOO_SMALL": "La tarjeta sale demasiado pequeña en la imagen. Acerca la cámara o el zoom y vuelve a hacer la foto.",
       "TILTED": "La tarjeta está demasiado girada. Ponla derecha, con la cabecera arriba, y vuelve a hacer la foto.",
+      "COLUMN_HIDDEN": "Un reflejo tapa parte de la columna de zonas, así que tScore no puede contar todas las filas. Mueve la luz o la tarjeta hasta que toda la columna se vea oscura y vuelve a hacer la foto.",
       "NO_COLUMN": "Esta tarjeta no tiene columna negra de zonas, así que tScore no puede leer su diseño con una foto. Enseñar una tarjeta se ha abierto con las esquinas de la tarjeta encontradas: describe ahí la tarjeta.",
       "NO_ROWS": "tScore encontró la columna negra pero no pudo contar las filas de la tarjeta en la foto. Enseñar una tarjeta se ha abierto con lo que encontró: revisa cada paso.",
       "NO_SCORES": "tScore encontró las filas de la tarjeta pero no sus casillas de puntuación. Enseñar una tarjeta se ha abierto con las filas rellenas: coloca las casillas de puntuación en el paso 4."

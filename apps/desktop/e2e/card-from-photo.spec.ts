@@ -2,7 +2,9 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { REGIONAL_16, syntheticCard } from '@tscore/vision';
 import { launchApp, type Launched } from './app';
+import { choosePhoto } from './photo-files';
 
 // A card type from one photo of a blank card (#186), on the card tScore draws, read at the scan
 // desk like any card type. Invented riders only.
@@ -205,4 +207,54 @@ test('a card type from a photo is confirmed with Enter, and saves by itself once
   // Saved with no Enter: the last card changes to the new one.
   await expect(lastCard).not.toHaveText(before, { timeout: 10_000 });
   await expect(lastCard).toContainText(/Last card saved: \d+ · .+ · Lap \d+/);
+});
+
+/** Open the one-photo route, ready for a photo file. */
+async function openOnePhoto() {
+  await window.getByRole('button', { name: 'Card types' }).click();
+  await window.getByRole('button', { name: 'Add a card type from one photo…' }).click();
+}
+
+test('a card with its section column at the left is set up from one photo (#445)', async () => {
+  await openOnePhoto();
+  const side = { ...REGIONAL_16, rows: 10, cellOffsets: [1.2, 1.9, 2.6, 3.3, 4] };
+  await choosePhoto(
+    window,
+    'side.png',
+    syntheticCard(
+      {
+        punches: [],
+        edges: { left: 0.65, right: 4.6, below: 1, above: 3 },
+        header: 0,
+        columnWidth: 60,
+        width: 1000,
+        height: 1300,
+      },
+      side,
+    ),
+  );
+  await expect(
+    window.getByRole('heading', {
+      name: '10 sections · scores 0 1 2 3 5 · punched. Is this right?',
+    }),
+  ).toBeVisible({ timeout: 15_000 });
+  await accessible('One photo: a column at the left');
+});
+
+test('a column partly hidden by glare asks for another photo, not a wrong count (#445)', async () => {
+  await openOnePhoto();
+  const p = REGIONAL_16.pitch;
+  await choosePhoto(
+    window,
+    'glare.png',
+    syntheticCard({
+      punches: [],
+      columnGlare: { from: 9 * p, to: 17 * p, share: 0.8, fade: 0.5 },
+    }),
+  );
+  await expect(window.getByText(/^Glare hides part of the section column/)).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(window.getByRole('heading', { name: /Is this right/ })).toHaveCount(0);
+  await accessible('One photo: glare hides part of the column');
 });

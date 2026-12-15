@@ -114,6 +114,9 @@ tScore places the rows on the printed lines between them, so it copes with:
 - **A header row shorter or taller than a score row**, from about 0.4 to 1.2 rows high. At the
   Scan desk a rider's label can cover most of the header, as long as the top row's line shows.
 - **A black column that prints dark grey** on camera.
+- **A section column at the side of the card**, as long as a strip of card shows on both sides of
+  it. The scores are then a guess: check them against the card.
+- **A column with no header cell** above section 1.
 - **A camera that isn't square to the card**: tScore allows for rows that look up to about a fifth
   shorter at one end of the card than the other (the card a little narrower at that end), as a
   document camera tilted about 15° from straight down shows them. Beyond that, set the camera
@@ -122,6 +125,9 @@ tScore places the rows on the printed lines between them, so it copes with:
 A card type is read only with its own number of rows. A card with more or fewer rows (for example
 a 15-row card under a 16-row card type) isn't read as that type at all: set up a card type for it
 from a blank card.
+
+If glare hides part of the section column, tScore says so rather than count only some of the rows:
+move the light or the card until the whole column looks dark, and take the picture again.
 
 If the picture shows no card, or the card is cut off, too small or turned too far, tScore says so:
 take the picture again. If tScore can see the card but can't read its layout (it has no black

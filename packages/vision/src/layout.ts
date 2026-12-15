@@ -78,7 +78,7 @@ export interface BlankLayout {
 }
 
 /**
- * Why a blank card's layout couldn't be read. The first four: the photo needs taking again.
+ * Why a blank card's layout couldn't be read. The first five: the photo needs taking again.
  * The rest: the card is there but its layout can't be read from the photo, so Teach a card
  * takes over with what was found.
  */
@@ -87,6 +87,8 @@ export type BlankLayoutProblem =
   | 'CARD_CUT_OFF'
   | 'TOO_SMALL'
   | 'TILTED'
+  /** The score numbers go on past the column found: glare hides the rest of it (#445). */
+  | 'COLUMN_HIDDEN'
   /** No black section column: found by its edges only. */
   | 'NO_COLUMN'
   /** A column, but its rows couldn't be counted. */
@@ -109,13 +111,17 @@ export function retakePhoto(problem: BlankLayoutProblem): boolean {
     problem === 'NO_CARD' ||
     problem === 'CARD_CUT_OFF' ||
     problem === 'TOO_SMALL' ||
-    problem === 'TILTED'
+    problem === 'TILTED' ||
+    problem === 'COLUMN_HIDDEN'
   );
 }
 
 const round = (x: number, places: number) => Math.round(x * 10 ** places) / 10 ** places;
 const median = (xs: readonly number[]) =>
   [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
+
+/** Where the card's top and bottom edges are looked for, across from the column (its widths). */
+const ALONG = [-1.2, -0.8, 0.8, 1.2, 1.6, -1.6, 2, -2];
 
 /** The edges of the card around its column, in column widths from the grid's bottom centre. */
 interface Edges {
@@ -172,10 +178,22 @@ function edgesOf(
   const sideAt = Array.from({ length: Math.min(rows, 6) }, (_, i) =>
     Math.floor(((i + 0.5) * rows) / Math.min(rows, 6)),
   ).map((k) => (k + 0.5) * pose.pitch);
-  const alongAt = [-1.2, -0.8, 0.8, 1.2];
-  const found = {
+  const sides = {
     left: sideAt.map((u) => walkToMat(grey, at, { u, v: -0.6 }, { u: 0, v: -1 }, black, limit)),
     right: sideAt.map((u) => walkToMat(grey, at, { u, v: 0.6 }, { u: 0, v: 1 }, black, limit)),
+  };
+  // The card's ends are looked for where there's card: a column close to one side of the card
+  // has mat, not paper, a little way past it on that side (#445).
+  const reach = (side: readonly (number | 'cut' | null)[]) => {
+    const seen = side.filter((x) => typeof x === 'number');
+    return seen.length ? 0.6 + median(seen) : Infinity;
+  };
+  const [left, right] = [reach(sides.left), reach(sides.right)];
+  const alongAt = ALONG.filter((v) => v > 0.15 - left && v < right - 0.15)
+    .sort((a, b) => Math.abs(a) - Math.abs(b))
+    .slice(0, 4);
+  const found = {
+    ...sides,
     bottom: alongAt.map((v) => walkToMat(grey, at, { u: -0.05, v }, { u: -1, v: 0 }, black, limit)),
     top: alongAt.map((v) =>
       walkToMat(grey, at, { u: span + 0.05, v }, { u: 1, v: 0 }, black, limit),
@@ -209,6 +227,8 @@ interface Mark {
 const CELL_RES = 40;
 /** A printed mark is at least this dark (0 = the paper, 1 = the column's black). */
 const PRINT_DARK = 0.4;
+/** Print under glare is paler: enough where every score number is looked for at its own place. */
+const PRINT_PALE = 0.15;
 /** A cell is at the same place across rows to within this (column widths). */
 const SAME_PLACE = 0.15;
 /** A cell's printing is in at least this share of the rows. */
@@ -230,6 +250,7 @@ function printedMarks(
   rows: number,
   edges: Edges,
   black: number,
+  look: { readonly from: number; readonly least: number } = { from: 0, least: PRINT_DARK },
 ): Mark[] {
   const marks: Mark[] = [];
   const p = pose.pitch;
@@ -241,7 +262,7 @@ function printedMarks(
   const v0 = edges.left + 0.1;
   const w = Math.max(1, Math.floor((edges.right - 0.1 - v0) * CELL_RES));
   const h = Math.max(1, Math.floor(p * CELL_RES));
-  for (let row = 0; row < rows; row++) {
+  for (let row = look.from; row < rows; row++) {
     const values = new Float32Array(w * h);
     const beside: number[] = [];
     for (let y = 0; y < h; y++) {
@@ -259,7 +280,7 @@ function printedMarks(
     if (paper - black < 20) continue;
     const dark = new Uint8Array(w * h);
     for (let i = 0; i < dark.length; i++) {
-      dark[i] = (paper - (values[i] ?? 0)) / (paper - black) >= PRINT_DARK ? 1 : 0;
+      dark[i] = (paper - (values[i] ?? 0)) / (paper - black) >= look.least ? 1 : 0;
     }
     const seen = new Uint8Array(w * h);
     const stack: number[] = [];
@@ -304,6 +325,24 @@ function printedMarks(
     }
   }
   return marks;
+}
+
+/** Whether the section column goes on above the top row, as a header cell. */
+function columnAbove(
+  grey: GreyImage,
+  pose: CardPose,
+  rows: number,
+  levels: { readonly paper: number; readonly black: number },
+): boolean {
+  const point = poseAt(pose);
+  const darker = [0.2, 0.35, 0.5].map((up) => {
+    const on = (v: number) => {
+      const p = point((rows + up) * pose.pitch, v);
+      return sample(grey, p.x, p.y);
+    };
+    return (on(-0.64) + on(0.64) - on(-0.42) - on(0.42)) / 2;
+  });
+  return median(darker) > 0.3 * (levels.paper - levels.black);
 }
 
 /** Each score cell's place across the card: marks at the same place in most rows. */
@@ -455,7 +494,8 @@ export function readBlankLayout(frame: RgbaImage): BlankLayoutResult {
   }
   // The column, its rows and the camera's lean as findRows placed them from the printed row
   // lines: measuring the column again could end it inside a large section number (#194).
-  const { rows, pose } = counted;
+  const { pose } = counted;
+  let { rows } = counted;
   // As findRows saw it: the light on the paper evened out (#270).
   const grey = evenLight(toGrey(frame, 'luma'));
   const edges = edgesOf(grey, pose, rows, counted.black);
@@ -475,7 +515,26 @@ export function readBlankLayout(frame: RgbaImage): BlankLayoutResult {
     top: edges.bottom + card.height_mm / unit,
   };
   const corners = cornersOf(pose, sized);
+  // Rows the card has room for above those counted, and one below.
+  const room = Math.max(0, Math.floor((sized.top - rows * pose.pitch) / pose.pitch));
+  const across = cellPlaces(printedMarks(grey, pose, rows, sized, counted.black), rows);
+  const marks = printedMarks(grey, pose, rows + room, sized, counted.black, {
+    from: -1,
+    least: PRINT_PALE,
+  });
+  const printed = (row: number) =>
+    across.length >= LAYOUT_COLUMNS.min &&
+    across.every((v) => marks.some((m) => m.row === row && Math.abs(m.v - v) <= SAME_PLACE / 2));
+  // The score numbers in what was taken for the header cell, with no column above them: the
+  // column has no header cell, and that's its top row.
+  const noHeader =
+    printed(rows) && !printed(rows + 1) && !columnAbove(grey, pose, rows + 1, counted);
+  // Score numbers past the column's ends otherwise: glare hides part of it, so the rows counted
+  // are only some of the card's. Never offered as the whole card (#445).
+  if (printed(-1) || (printed(rows) && !noHeader)) return byEdges('COLUMN_HIDDEN');
+  if (noHeader) rows += 1;
   const grid: TeachGrid = {
+    ...(noHeader && { header_rows: 0 }),
     origin_x_mm: round(-edges.left * unit, 2),
     origin_y_mm: round(-edges.bottom * unit, 2),
     unit_mm: round(unit, 3),
@@ -485,7 +544,6 @@ export function readBlankLayout(frame: RgbaImage): BlankLayoutResult {
   if (!straight) return { ok: false, problem: 'NO_ROWS', found: { rows, corners, card } };
   const found = { rows, corners, card, grid, straight };
 
-  const across = cellPlaces(printedMarks(grey, pose, rows, sized, counted.black), rows);
   if (across.length < LAYOUT_COLUMNS.min || across.length > LAYOUT_COLUMNS.max) {
     return { ok: false, problem: 'NO_SCORES', found };
   }

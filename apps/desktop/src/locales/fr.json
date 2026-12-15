@@ -2480,6 +2480,7 @@
       "CARD_CUT_OFF": "Une partie du carton sort de l'image. Placez-le au milieu du tapis et reprenez la photo.",
       "TOO_SMALL": "Le carton est trop petit sur l'image. Rapprochez la caméra, ou zoomez, et reprenez la photo.",
       "TILTED": "Le carton est trop tourné. Posez-le droit, en-tête en haut, et reprenez la photo.",
+      "COLUMN_HIDDEN": "Un reflet cache une partie de la colonne des zones, tScore ne peut donc pas compter toutes les lignes. Déplacez la lumière ou le carton jusqu'à ce que toute la colonne paraisse sombre, et reprenez la photo.",
       "NO_COLUMN": "Ce carton n'a pas de colonne noire de zones, tScore ne peut donc pas lire sa mise en page d'après une photo. Apprendre un carton s'est ouvert avec les coins du carton trouvés : décrivez-y le carton.",
       "NO_ROWS": "tScore a trouvé la colonne noire mais n'a pas pu compter les lignes du carton sur la photo. Apprendre un carton s'est ouvert avec ce qu'il a trouvé : vérifiez chaque étape.",
       "NO_SCORES": "tScore a trouvé les lignes du carton mais pas ses cases de score. Apprendre un carton s'est ouvert avec les lignes remplies : placez les cases de score à l'étape 4."

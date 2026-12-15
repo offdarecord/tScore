@@ -134,6 +134,8 @@ export interface TeachGrid {
   readonly unit_mm: number;
   /** Each row's height. */
   readonly row_mm: number;
+  /** 0 when the column has no header cell above the top row. Unset: it has one. */
+  readonly header_rows?: number;
 }
 
 /** A card without a black column measures in plain 10 mm units from its left edge. */
@@ -442,6 +444,7 @@ export function taughtProfile(
       unit: 'column-width',
       row_pitch: round(g.row_mm / unit, 4),
       cell_radius: round(layout.cell_mm / unit, 4),
+      ...(g.header_rows !== undefined && { header_rows: g.header_rows }),
       on_card: { unit_mm: unit, origin_x_mm: g.origin_x_mm, origin_y_mm: g.origin_y_mm },
     },
     columns: layout.columns.map((c) => ({

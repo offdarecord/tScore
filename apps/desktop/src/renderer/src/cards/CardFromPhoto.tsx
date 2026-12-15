@@ -161,7 +161,9 @@ export function CardFromPhoto(props: {
   const clash = idClash(id, known);
   const left = found ? columns.filter((c) => c.x_mm < found.layout.grid.origin_x_mm) : [];
   const right = found ? columns.filter((c) => c.x_mm >= found.layout.grid.origin_x_mm) : [];
-  const scoreWords = [...left.map((c) => c.score), '|', ...right.map((c) => c.score)].join(' ');
+  // The bar stands for the section column, between the boxes: not for one at the card's side.
+  const bar = left.length && right.length ? ['|'] : [];
+  const scoreWords = [...left.map((c) => c.score), ...bar, ...right.map((c) => c.score)].join(' ');
 
   function notQuite() {
     if (!found) return;

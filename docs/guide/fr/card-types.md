@@ -120,6 +120,9 @@ tScore place les lignes sur les traits imprimés qui les séparent ; il s'en sor
   ligne de haut. Au Poste de scan, l'étiquette d'un pilote peut couvrir presque tout l'en-tête,
   tant que le trait de la première ligne reste visible.
 - **Une colonne noire qui sort gris foncé** à la caméra.
+- **Une colonne des zones sur le côté du carton**, tant qu'une bande de carton se voit de chaque
+  côté. Les scores sont alors une supposition : vérifiez-les sur le carton.
+- **Une colonne sans case d'en-tête** au-dessus de la zone 1.
 - **Une caméra qui n'est pas d'équerre avec le carton** : tScore admet des lignes qui paraissent
   jusqu'à environ un cinquième plus courtes à un bout du carton qu'à l'autre (le carton un peu
   plus étroit à ce bout), comme les montre une caméra de documents inclinée d'environ 15° par
@@ -129,6 +132,10 @@ tScore place les lignes sur les traits imprimés qui les séparent ; il s'en sor
 Un type de carton n'est lu qu'avec son propre nombre de lignes. Un carton avec plus ou moins de
 lignes (par exemple un carton à 15 lignes avec un type à 16 lignes) n'est pas lu du tout comme ce
 type : réglez un type de carton pour lui à partir d'un carton vierge.
+
+Si un reflet cache une partie de la colonne des zones, tScore le dit au lieu de ne compter que
+certaines lignes : déplacez la lumière ou le carton jusqu'à ce que toute la colonne paraisse sombre,
+et reprenez la photo.
 
 Si la photo ne montre aucun carton, ou si le carton est coupé, trop petit ou trop tourné, tScore
 le dit : reprenez la photo. Si tScore voit le carton mais ne peut pas lire sa disposition (il n'a

@@ -2,7 +2,9 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { REGIONAL_16, syntheticCard } from '@tscore/vision';
+import { qrMatrix, qrPayload } from '@tscore/core';
+import { REGIONAL_16, syntheticCard, type RgbaImage } from '@tscore/vision';
+import type { TscoreApi } from '../src/shared/ipc';
 import { launchApp, type Launched } from './app';
 import { choosePhoto } from './photo-files';
 
@@ -197,23 +199,54 @@ test('the keyboard moves the circles too, and columns and sections can be change
   await expect(imported.getByText('No card types imported on this laptop yet.')).toBeVisible();
 });
 
-test('a card with no black column is set up from its print, and typed in for now (#445)', async () => {
-  await openOnePhoto();
-  await choosePhoto(
-    window,
-    'no-strip.png',
-    syntheticCard(
-      {
-        punches: [],
-        columnShare: 1,
-        printedRings: false,
-        columnWidth: 60,
-        width: 1000,
-        height: 1400,
-      },
-      { ...REGIONAL_16, rows: 12 },
-    ),
+/** A drawn card with no black section column, 12 sections. */
+const plainCard = (card: Partial<Parameters<typeof syntheticCard>[0]> = {}) =>
+  syntheticCard(
+    {
+      punches: [],
+      columnShare: 1,
+      printedRings: false,
+      columnWidth: 60,
+      width: 1000,
+      height: 1400,
+      ...card,
+    },
+    { ...REGIONAL_16, rows: 12 },
   );
+
+/** Choose a pretend camera at the Scan desk, showing one picture. */
+async function cameraShows(frame: RgbaImage) {
+  await window.evaluate(
+    ({ width, height, b64 }) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      const bytes = Uint8ClampedArray.from(atob(b64), (c) => c.charCodeAt(0));
+      const picture = new ImageData(bytes, width, height);
+      // A canvas stream only sends a frame when it changes: keep painting.
+      setInterval(() => ctx?.putImageData(picture, 0, 0), 100);
+      const stream = canvas.captureStream(10);
+      const camera = {
+        kind: 'videoinput',
+        deviceId: 'example-camera',
+        groupId: 'example',
+        label: 'Example document camera',
+        toJSON: () => ({}),
+      } as MediaDeviceInfo;
+      navigator.mediaDevices.enumerateDevices = () => Promise.resolve([camera]);
+      navigator.mediaDevices.getUserMedia = () => Promise.resolve(stream);
+    },
+    { width: frame.width, height: frame.height, b64: Buffer.from(frame.data).toString('base64') },
+  );
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera').selectOption('example-camera');
+}
+
+test('a card with no black column is set up from its print, and read at the scan desk (#130, #445)', async () => {
+  test.setTimeout(120_000);
+  await openOnePhoto();
+  await choosePhoto(window, 'no-strip.png', plainCard());
   await expect(
     window.getByRole('heading', {
       name: '12 sections · scores 0 1 2 3 5 · punched. Is this right?',
@@ -231,27 +264,53 @@ test('a card with no black column is set up from its print, and typed in for now
 
   await window.getByLabel('Card type name').fill('Example plain card');
   await window.getByRole('button', { name: 'Save card type' }).click();
-  await expect(status()).toContainText(
-    "Saved Example plain card. The camera can't find it by itself yet",
+  await expect(status()).toHaveText(
+    "Saved Example plain card. It's ready to use at the scan desk.",
   );
   await window.getByRole('button', { name: 'Done' }).click();
-  await expect(window.getByRole('row').filter({ hasText: 'Example plain card' })).toContainText(
-    "The camera can't find this card type by itself",
+  const row = window.getByRole('row').filter({ hasText: 'Example plain card' });
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText("The camera can't find this card type by itself");
+
+  // At the scan desk the camera finds a marked one, a little crooked, and a person confirms it.
+  await eventWithPhotoCard('Example plain card');
+  const scores = [0, 1, 2, 3, 5, 0, 1, 2, 3, 5];
+  await cameraShows(
+    plainCard({
+      punches: [...scores.map((v) => [v]), [], []],
+      angle: 4,
+      label: qrMatrix(qrPayload('ECT', 7, 1, 1)),
+    }),
   );
+  await expect(status()).toHaveText(
+    'Check the reading against the card. Press Enter to save it, or Esc to read it again.',
+    { timeout: 20_000 },
+  );
+  await accessible('A card with no black column read at the scan desk');
+  await window.keyboard.press('Enter');
+  await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
+    /Last card saved: 7 · .+ · Lap 1/,
+  );
+  const saved = await window.evaluate(async () => {
+    const r = await (window as unknown as { tscore: TscoreApi }).tscore.cardDesk();
+    if (!r.ok) throw new Error(r.error.message);
+    return r.value.cards.find((c) => c.number === 7);
+  });
+  expect(JSON.stringify(saved)).toContain(JSON.stringify(scores));
 });
 
 /** A new event that accepts only the card type from the photo, with eleven riders. */
-async function eventWithPhotoCard() {
-  await window.getByRole('button', { name: 'Card types', exact: true }).click();
+async function eventWithPhotoCard(name = 'Example photo card') {
   await window.getByRole('button', { name: 'All events', exact: true }).click();
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Event code/).fill('ECT');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('2');
   const types = window.getByRole('group', { name: /Card types/ });
   await types.getByRole('checkbox', { name: /^VIC 16 sections/ }).uncheck();
-  await expect(types.getByRole('checkbox', { name: 'Example photo card' })).toBeChecked();
+  await expect(types.getByRole('checkbox', { name })).toBeChecked();
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
 
@@ -277,6 +336,7 @@ async function eventWithPhotoCard() {
 test('a card type from a photo is confirmed with Enter, and saves by itself once the desk turns automatic saving on', async () => {
   test.setTimeout(120_000);
   await saveFromPhoto('Example photo card');
+  await window.getByRole('button', { name: 'Card types', exact: true }).click();
   await eventWithPhotoCard();
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await expect(window.getByRole('heading', { name: 'Scan desk', level: 2 })).toBeVisible();

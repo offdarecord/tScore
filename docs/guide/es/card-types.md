@@ -1,4 +1,4 @@
-<!-- translated-from: 5ec63165 -->
+<!-- translated-from: eeffc5e0 -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -30,11 +30,12 @@ la Mesa de escaneo lee cada tarjeta como el tipo al que corresponde (consulta
 
 Un tipo de tarjeta enseñado o importado se lee frente a su propia tarjeta en blanco.
 
-La Mesa de escaneo encuentra las tarjetas por su columna negra de zonas. Un tipo de tarjeta sin ella
-nunca lo prueba la mesa, así que sus tarjetas se escriben en la entrada manual. Configuración y Tipos
-de tarjeta lo dicen a su lado: _«La cámara no puede encontrar sola este tipo de tarjeta.»_ Si la
-tarjeta sí tiene una columna negra, elige **Configurarlo otra vez** y haz una foto de una tarjeta en
-blanco (consulta [Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo)).
+La Mesa de escaneo encuentra una tarjeta por su columna negra de zonas o, si su tipo no la tiene, por
+su forma y lo que lleva impreso. Un tipo de tarjeta que la cámara no puede encontrar de ninguna de las
+dos formas lo dice en Configuración y en Tipos de tarjeta: _«La cámara no puede encontrar sola este
+tipo de tarjeta.»_ Sus tarjetas se escriben en la entrada manual. Para intentarlo de nuevo, elige
+**Configurarlo otra vez** y haz una foto nueva de una tarjeta en blanco (consulta
+[Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo)).
 
 El archivo de la prueba nombra sus tipos de tarjeta pero no los contiene. Si pasas una prueba a
 otro portátil, importa allí también sus tipos de tarjeta enseñados o importados. Hasta que lo
@@ -116,8 +117,11 @@ puntuaciones** y empieza con ellos repartidos por igual sobre la tarjeta. Si la 
 abajo o de lado, elige **Girar la tarjeta un cuarto de vuelta** hasta que quede derecha. tScore
 necesita una fila por zona, con las puntuaciones en columnas.
 
-**Una tarjeta sin columna negra de zonas** se configura igual, pero la cámara aún no puede encontrarla
-sola en la Mesa de escaneo, así que sus tarjetas se escriben en la entrada manual.
+**Una tarjeta sin columna negra de zonas** se configura igual. En la Mesa de escaneo la cámara la
+encuentra por su forma y lo que lleva impreso, así que deja toda la tarjeta dentro de la imagen, sobre
+el tapete negro, sin ningún borde cortado ni tapado. Al guardar el tipo de tarjeta, tScore comprueba
+que puede encontrar así la tarjeta en blanco. Si no puede, lo dice, y las tarjetas de ese tipo se
+escriben en la entrada manual.
 
 Una foto no puede medir milímetros, y tScore no los necesita: lo mide todo con lo impreso en la
 propia tarjeta, así que su tamaño nunca cambia cómo se lee.

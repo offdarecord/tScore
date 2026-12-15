@@ -28,10 +28,10 @@ than one: the Scan desk reads each card as the type it fits (see
 
 A taught or imported card type is read against its own blank card.
 
-The Scan desk finds cards by their black section column. A card type without one is never tried by
-the desk, so its cards are typed in on Manual entry. Event setup and Card types say so beside it:
-_"The camera can't find this card type by itself."_ If the card does have a black column, choose
-**Set it up again** and take one photo of a blank card (see
+The Scan desk finds a card by its black section column or, when its card type has none, by its shape
+and its printing. A card type the camera can't find either way says so in Event setup and Card types:
+_"The camera can't find this card type by itself."_ Its cards are typed in on Manual entry. To try
+again, choose **Set it up again** and take a new photo of a blank card (see
 [Add a card type from one photo](#add-a-card-type-from-one-photo)).
 
 The event file names its card types but doesn't hold them. If you move an event to another
@@ -116,8 +116,10 @@ starts with them spread evenly over the card. If the card is upside down or on i
 **Turn the card a quarter** until it's upright. tScore needs one row for each section, with the
 scores in columns.
 
-**A card without a black section column** is set up the same way, but the camera can't find it by
-itself at the Scan desk yet, so its cards are typed in on Manual entry.
+**A card without a black section column** is set up the same way. At the Scan desk the camera finds it
+by its shape and its printing, so keep the whole card in the picture, on the black mat, with no edge
+cut off or covered. When you save the card type, tScore checks that it can find the blank card this
+way. If it can't, it says so, and that card type's cards are typed in on Manual entry.
 
 A photo can't measure millimetres, and tScore doesn't need them: it measures everything against the
 card's own print, so the card's size never changes how it's read.

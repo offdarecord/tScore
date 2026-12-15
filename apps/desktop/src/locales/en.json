@@ -1481,7 +1481,7 @@
   },
   "cardTypes": {
     "title": "Card types",
-    "cantFindItself": "The camera can't find this card type by itself, so its cards are typed in on Manual entry. If the card has a black section column, set it up again from a blank card.",
+    "cantFindItself": "The camera can't find this card type by itself, so its cards are typed in on Manual entry. To try again, set it up from a new photo of a blank card.",
     "setUpAgain": "Set it up again",
     "setUpAgainNamed": "Set it up again: {{name}}",
     "intro": "The scorecards tScore can read. A club's own card type can be imported from a .tscore-card file, and shared so a later tScore release builds it in.",
@@ -2328,8 +2328,8 @@
     "removeScore": "Remove",
     "removeScoreN": "Remove column {{n}}",
     "addScore": "Add a column",
-    "typedIn": "This card has no black section column tScore can read, so the camera can't find it by itself yet. You can save the card type, and its cards are typed in on Manual entry.",
-    "savedTypedIn": "Saved {{name}}. The camera can't find it by itself yet, so type its cards in on Manual entry.",
+    "byPrint": "This card has no black section column, so the camera finds it by its shape and its printing. Keep the whole card in the picture, on the black mat.",
+    "savedTypedIn": "Saved {{name}}. The camera can't find it by itself, so type its cards in on Manual entry.",
     "tryMarked": "Try it on marked cards…",
     "fitted": "Reading settings fitted to your marked cards: {{right}} of {{rows}} rows read right. Save the card type to keep them."
   },

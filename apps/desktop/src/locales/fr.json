@@ -1529,7 +1529,7 @@
   },
   "cardTypes": {
     "title": "Types de carton",
-    "cantFindItself": "La caméra ne trouve pas seule ce type de carton, ses cartons se tapent donc dans la saisie manuelle. Si le carton a une colonne de zones noire, configurez-le à nouveau à partir d'un carton vierge.",
+    "cantFindItself": "La caméra ne trouve pas seule ce type de carton, ses cartons se tapent donc dans la saisie manuelle. Pour réessayer, configurez-le à partir d'une nouvelle photo d'un carton vierge.",
     "setUpAgain": "Le configurer à nouveau",
     "setUpAgainNamed": "Le configurer à nouveau : {{name}}",
     "intro": "Les cartons de pointage que tScore sait lire. Le type de carton d'un club peut être importé depuis un fichier .tscore-card, et partagé pour qu'une prochaine version de tScore l'intègre.",
@@ -2397,8 +2397,8 @@
     "removeScore": "Retirer",
     "removeScoreN": "Retirer la colonne {{n}}",
     "addScore": "Ajouter une colonne",
-    "typedIn": "Ce carton n'a pas de colonne de zones noire que tScore puisse lire, la caméra ne peut donc pas encore le trouver seule. Vous pouvez enregistrer le type de carton, et ses cartons se tapent dans la saisie manuelle.",
-    "savedTypedIn": "{{name}} enregistré. La caméra ne peut pas encore le trouver seule : tapez ses cartons dans la saisie manuelle.",
+    "byPrint": "Ce carton n'a pas de colonne noire des zones : la caméra le trouve donc à sa forme et à ce qui y est imprimé. Gardez le carton entier dans l'image, sur le tapis noir.",
+    "savedTypedIn": "{{name}} enregistré. La caméra ne peut pas le trouver seule : tapez ses cartons dans la saisie manuelle.",
     "tryMarked": "L'essayer sur des cartons remplis…",
     "fitted": "Réglages de lecture adaptés à vos cartons remplis : {{right}} lignes sur {{rows}} bien lues. Enregistrez le type de carton pour les garder."
   },

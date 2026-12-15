@@ -1,4 +1,4 @@
-<!-- translated-from: 5ec63165 -->
+<!-- translated-from: eeffc5e0 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -30,11 +30,11 @@ plusieurs : le Poste de scan lit chaque carton comme le type auquel il correspon
 
 Un type de carton appris ou importé est lu par rapport à son propre carton vierge.
 
-Le Poste de scan trouve les cartons par leur colonne noire des zones. Un type de carton qui n'en a pas
-n'est jamais essayé par le poste : ses cartons se tapent donc dans la saisie manuelle. Les Réglages de
-l'épreuve et Types de carton le signalent à côté : _« La caméra ne trouve pas seule ce type de
-carton. »_ Si le carton a bien une colonne noire, choisissez **Le configurer à nouveau** et prenez une
-photo d'un carton vierge (voir
+Le Poste de scan trouve un carton à sa colonne noire des zones ou, si son type n'en a pas, à sa forme
+et à ce qui y est imprimé. Un type de carton que la caméra ne trouve d'aucune des deux façons le
+signale dans les Réglages de l'épreuve et dans Types de carton : _« La caméra ne trouve pas seule ce
+type de carton. »_ Ses cartons se tapent dans la saisie manuelle. Pour réessayer, choisissez **Le
+configurer à nouveau** et prenez une nouvelle photo d'un carton vierge (voir
 [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo)).
 
 Le fichier d'épreuve nomme ses types de carton mais ne les contient pas. Si vous passez une
@@ -118,8 +118,11 @@ scores** et commence avec des cercles répartis également sur le carton. Si le 
 sur le côté, choisissez **Tourner le carton d'un quart de tour** jusqu'à ce qu'il soit droit. tScore a
 besoin d'une ligne par zone, avec les scores en colonnes.
 
-**Un carton sans colonne noire des zones** se règle de la même façon, mais la caméra ne peut pas encore
-le trouver seule au Poste de scan : ses cartons se tapent donc dans la saisie manuelle.
+**Un carton sans colonne noire des zones** se règle de la même façon. Au Poste de scan, la caméra le
+trouve à sa forme et à ce qui y est imprimé : gardez donc le carton entier dans l'image, sur le tapis
+noir, sans bord coupé ni caché. Quand vous enregistrez le type de carton, tScore vérifie qu'il trouve
+ainsi le carton vierge. S'il n'y arrive pas, il le dit, et les cartons de ce type se tapent dans la
+saisie manuelle.
 
 Une photo ne peut pas mesurer des millimètres, et tScore n'en a pas besoin : il mesure tout d'après
 l'impression du carton lui-même, si bien que sa taille ne change jamais la lecture.

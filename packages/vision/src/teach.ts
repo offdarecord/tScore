@@ -220,7 +220,7 @@ export interface TeachLayout {
   readonly name: string;
   readonly card: CardSize;
   readonly rows: number;
-  readonly locator: 'black-column' | 'manual-corners';
+  readonly locator: 'black-column' | 'card-edges' | 'manual-corners';
   readonly grid: TeachGrid;
   readonly columns: readonly TeachColumn[];
   /** The radius of the mark-sized area read in each cell. */
@@ -496,7 +496,7 @@ export function readTeachCard(
 ): ReadResult {
   const reader = readerProfile(profile);
   if (corners) return readCardFromCorners(frame, corners, profile, reader, reference);
-  if (profile.locator === 'manual-corners') return { ok: false, reason: 'NO_CARD' };
+  if (profile.locator !== 'black-column') return { ok: false, reason: 'NO_CARD' };
   return readCard(frame, reader, reference);
 }
 

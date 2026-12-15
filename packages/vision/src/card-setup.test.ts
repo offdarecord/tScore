@@ -124,7 +124,7 @@ describe('setting a card type up from one photo, whatever its design (#445)', ()
     const nudged = { rows: s.rows, grid: { ...s.grid, origin_y_mm: s.grid.origin_y_mm + 0.5 } };
     expect(howItsFound(frame, s, nudged).locator).toBe('black-column');
     const moved = { rows: 12, grid: s.grid };
-    expect(howItsFound(frame, s, moved).locator).toBe('manual-corners');
+    expect(howItsFound(frame, s, moved).locator).toBe('card-edges');
   }, 60_000);
 
   it('makes a card type with no column that reads marked cards of the same design', () => {

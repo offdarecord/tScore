@@ -132,12 +132,12 @@ function sidesOf(profile: CardProfile): CardSides | null {
 
 /**
  * The reader's view of a card profile. Only cards this reader can find are accepted: by their
- * black section column, or by the four corners the desk clicks (`readCardFromCorners`);
- * card-edges comes with #130. Punched, pen-hole and ink marks are all read as change from the
+ * black section column, by their outline and print (`readCardByPrint`), or by the four corners the
+ * desk clicks (`readCardFromCorners`). Punched, pen-hole and ink marks are all read as change from the
  * blank card, with the profile's thresholds and colour.
  */
 export function readerProfile(profile: CardProfile): ReaderProfile {
-  if (profile.locator !== 'black-column' && profile.locator !== 'manual-corners') {
+  if (profile.locator === 'corner-markers') {
     throw new Error(`Card profile ${profile.id}: ${profile.locator} cards can't be read yet.`);
   }
   return {

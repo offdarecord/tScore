@@ -38,8 +38,10 @@ Website: **<https://offdarecord.github.io/tScore/>**
 
 Get `tScore-Setup-<version>.exe` from the
 [latest release](https://github.com/offdarecord/tScore/releases/latest) and run it (Windows 10 or
-11; no administrator password needed). Until the installer is signed, Windows may show **Windows
-protected your PC**: choose **More info**, then **Run anyway**. Then read
+11; no administrator password needed). The installer isn't code-signed, so Windows may show
+**Windows protected your PC**: choose **More info**, then **Run anyway**. To check that the file
+is exactly the one GitHub built, compare its SHA-256 code with the one on the release page:
+[Check your download](docs/guide/getting-started.md#check-your-download-optional). Then read
 [Getting started](docs/guide/getting-started.md). To remove tScore: Windows Settings → Apps →
 tScore → Uninstall.
 
@@ -72,19 +74,17 @@ typed in on **Manual entry** instead. What to look for in a camera, and a 15-min
 arrives: [What you need](docs/guide/getting-started.md#what-you-need). To rehearse a whole event at
 home first, download the [Test trial kit](docs/guide/test-trial.md) from the latest release.
 
-## Code signing policy
+## Privacy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/).
+tScore will not transfer any information to other networked systems unless specifically
+requested by the user or the person installing or operating it, with one exception: when the
+laptop is online and no event is open, the Windows app asks GitHub whether a newer version exists
+(an ordinary HTTPS request to github.com, which sees the laptop's IP address and the tScore
+version), and downloads it if so. See [Updates](docs/guide/getting-started.md#updates).
 
-- Committers and reviewers:
-  [contributors with write access](https://github.com/offdarecord/tScore/graphs/contributors)
-- Approvers: [the repository owner](https://github.com/offdarecord)
-
-Privacy: this program will not transfer any information to other networked systems unless
-specifically requested by the user or the person installing or operating it, except checking
-GitHub for a newer version when online with no event open. Details in
-[CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+tScore never sends event data, rider data or files anywhere. Results are saved where you choose.
+**Suggest a feature** opens your own email program with text you can read first; tScore sends
+nothing itself.
 
 ## For developers
 

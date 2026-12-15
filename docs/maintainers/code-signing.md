@@ -1,5 +1,13 @@
 # Code signing (SignPath Foundation)
 
+> [!NOTE]
+> **Status (December 2026): not in use.** tScore isn't part of the SignPath Foundation programme,
+> so releases are unsigned and the signing steps in the release workflow stay off. The website,
+> README and user guide say the installers aren't code-signed and explain how to check a
+> download. This page is kept in case signing is set up later, through SignPath or another
+> provider; if it is, bring back a code signing policy page (the removed
+> `CODE_SIGNING_POLICY.md` is in the git history) and update those pages.
+
 An unsigned installer makes Windows show **Windows protected your PC** (SmartScreen) and asks
 volunteers to choose **More info → Run anyway**. Signing removes that, and lets installed copies
 check that an update really comes from tScore.
@@ -20,7 +28,7 @@ variable `SIGNPATH_ORGANIZATION_ID` is set.
    - an OSI-approved licence (Apache-2.0) with no proprietary parts in the signed files;
    - built only from this public repository, by GitHub Actions;
    - maintained, with releases;
-   - a code signing policy page: [CODE_SIGNING_POLICY.md](../../CODE_SIGNING_POLICY.md).
+   - a code signing policy page (see the status note above).
 2. Apply through the form on <https://signpath.org/apply>. Use the project's details:
    - **Project:** tScore, <https://github.com/offdarecord/tScore>;
    - **Licence:** Apache-2.0;

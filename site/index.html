@@ -63,14 +63,10 @@
             >
           </p>
           <p class="small" id="unsigned-note">
-            Windows will say it's from an unknown publisher; that's expected for now (<strong
+            The installer isn't code-signed, so Windows says it's from an unknown publisher (<strong
               >More info</strong
             >
-            → <strong>Run anyway</strong>). See
-            <a
-              href="https://github.com/offdarecord/tScore/blob/main/docs/guide/getting-started.md#install-tscore"
-              >Getting started, step 3</a
-            >.
+            → <strong>Run anyway</strong>). See <a href="#safe-download">Is the download safe?</a>.
           </p>
           <p class="small" id="download-note">
             Free and open source. Windows 10 and 11. Early version: try it at home before you use it
@@ -225,8 +221,8 @@
           <li>Run it. tScore installs for you only, with no administrator password, and starts.</li>
           <li>
             If Windows shows <strong>Windows protected your PC</strong>, choose
-            <strong>More info</strong>, then <strong>Run anyway</strong>. This goes once the
-            installer is signed.
+            <strong>More info</strong>, then <strong>Run anyway</strong>. Windows says this because
+            the installer isn't code-signed.
           </li>
           <li>
             Read
@@ -242,34 +238,29 @@
         </p>
       </section>
 
-      <section id="code-signing-policy" class="wrap" aria-labelledby="sign-h">
-        <h2 id="sign-h">Code signing policy</h2>
+      <section id="safe-download" class="wrap" aria-labelledby="safe-h">
+        <h2 id="safe-h">Is the download safe?</h2>
         <p>
-          Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>,
-          certificate by <a href="https://signpath.org/">SignPath Foundation</a>.
+          tScore's installers aren't code-signed. That's why Windows says the publisher is unknown,
+          and why a Mac asks you to confirm tScore the first time you open it.
         </p>
         <p>
-          Only the tScore app and its installer, built by this project's
+          Every installer is built by this project's
           <a href="https://github.com/offdarecord/tScore/blob/main/.github/workflows/release.yml"
             >release workflow</a
           >
-          on GitHub Actions from the public source code, are signed, and every release is approved
-          by hand.
+          on GitHub, from the public source code, and attached to a
+          <a href="https://github.com/offdarecord/tScore/releases">GitHub release</a>. Download
+          tScore only from there or from this page.
         </p>
-        <ul>
-          <li>
-            Committers and reviewers:
-            <a href="https://github.com/offdarecord/tScore/graphs/contributors"
-              >contributors with write access</a
-            >
-          </li>
-          <li>Approvers: <a href="https://github.com/offdarecord">the repository owner</a></li>
-        </ul>
         <p>
-          The full policy:
-          <a href="https://github.com/offdarecord/tScore/blob/main/CODE_SIGNING_POLICY.md"
-            >CODE_SIGNING_POLICY.md</a
-          >.
+          To check that a file is exactly the one GitHub built, compare its SHA-256 code with the
+          one shown next to the file on the release page:
+          <a
+            href="https://github.com/offdarecord/tScore/blob/main/docs/guide/getting-started.md#check-your-download-optional"
+            >Check your download</a
+          >
+          explains how.
         </p>
       </section>
 

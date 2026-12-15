@@ -6,7 +6,8 @@
    [latest release](https://github.com/offdarecord/tScore/releases/latest).
 2. Run it. tScore installs for you only (no administrator needed) and starts.
 3. If Windows shows **Windows protected your PC**, choose **More info**, then **Run anyway**.
-   This shows until the installer is signed.
+   Windows says this because tScore's installer isn't code-signed, so Windows can't name its
+   publisher.
 
 ### On a Mac (beta)
 
@@ -27,6 +28,21 @@ signed by Apple yet, so macOS asks you to confirm it the first time.
 macOS remembers your choice, so this is only the first time. The Mac version doesn't update
 itself yet: download each new version and drag it into Applications again. Your events are
 kept, in the **tScore** folder (see [Where your events are kept](#where-your-events-are-kept)).
+
+### Check your download (optional)
+
+tScore's installers are built by GitHub from the public source code and attached to the
+[release page](https://github.com/offdarecord/tScore/releases/latest). Download them only from
+there, or from the [tScore website](https://offdarecord.github.io/tScore/). To check that a file
+is exactly the one GitHub built, compare its SHA-256 code with the one shown next to the file
+on the release page (it starts `sha256:`):
+
+- **Windows:** open **PowerShell** and run `Get-FileHash $HOME\Downloads\tScore-Setup-<version>.exe`.
+- **Mac:** open **Terminal** and run `shasum -a 256 ~/Downloads/tScore-<version>-mac-arm64.dmg`
+  (or `-mac-x64.dmg`).
+
+The two codes must match (capital or small letters don't matter). If they don't, delete the file
+and download it again from the release page.
 
 Install and try tScore at home, with internet, well before the event. On the day it needs no
 internet at all.

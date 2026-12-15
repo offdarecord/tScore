@@ -1,4 +1,4 @@
-<!-- translated-from: 39b5538e -->
+<!-- translated-from: 8cb6f06d -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -8,8 +8,9 @@
    [dernière version](https://github.com/offdarecord/tScore/releases/latest).
 2. Lancez-le. tScore s'installe pour vous seul (pas besoin d'être administrateur) et démarre.
 3. Si Windows affiche **Windows a protégé votre ordinateur**, choisissez **Informations
-   complémentaires**, puis **Exécuter quand même**. Ce message s'affiche tant que l'installeur
-   n'est pas signé.
+   complémentaires**, puis **Exécuter quand même**. Windows affiche ce message parce que
+   l'installeur de tScore n'a pas de signature de code : Windows ne peut donc pas nommer son
+   éditeur.
 
 ### Sur un Mac (bêta) <a id="on-a-mac-beta"></a>
 
@@ -33,6 +34,21 @@ macOS retient votre choix, donc c'est seulement la première fois. La version Ma
 encore à jour toute seule : téléchargez chaque nouvelle version et faites-la glisser à nouveau
 dans Applications. Vos épreuves sont gardées, dans le dossier **tScore** (voir
 [Où sont gardées vos épreuves](#where-your-events-are-kept)).
+
+### Vérifier le téléchargement (facultatif) <a id="check-your-download-optional"></a>
+
+Les installeurs de tScore sont compilés par GitHub à partir du code source public et joints à la
+[page de la version](https://github.com/offdarecord/tScore/releases/latest). Téléchargez-les
+uniquement depuis cette page ou depuis le [site de tScore](https://offdarecord.github.io/tScore/).
+Pour vérifier qu'un fichier est exactement celui que GitHub a compilé, comparez son code SHA-256
+avec celui affiché à côté du fichier sur la page de la version (il commence par `sha256:`) :
+
+- **Windows :** ouvrez **PowerShell** et lancez `Get-FileHash $HOME\Downloads\tScore-Setup-<version>.exe`.
+- **Mac :** ouvrez **Terminal** et lancez `shasum -a 256 ~/Downloads/tScore-<version>-mac-arm64.dmg`
+  (ou `-mac-x64.dmg`).
+
+Les deux codes doivent être identiques (majuscules ou minuscules, peu importe). Sinon, supprimez
+le fichier et téléchargez-le de nouveau depuis la page de la version.
 
 Installez et essayez tScore chez vous, avec internet, bien avant l'épreuve. Le jour J, il n'a
 besoin d'aucun internet.

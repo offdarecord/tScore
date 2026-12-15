@@ -1,4 +1,4 @@
-<!-- translated-from: cb666165 -->
+<!-- translated-from: 1b1b8c65 -->
 
 # Excepciones de tarjeta <a id="card-exceptions"></a>
 
@@ -37,7 +37,9 @@ saca de cada una:
 
 - **Visto verde**: leída con claridad.
 - **Recuadro ámbar con un triángulo**: probable. La puntuación probable aparece en ámbar para que
-  una persona la compruebe con la tarjeta y la confirme con Intro. Nunca se guarda sola.
+  una persona la compruebe con la tarjeta y la confirme con Intro. Nunca se guarda sola. Si otra sección de la tarjeta tiene una interrogación
+  roja, la puntuación en ámbar se sigue viendo, pero Intro envía la tarjeta a la Cola de revisión,
+  donde una persona elige las dos.
 - **Interrogación roja**: decide una persona. Pulsa Intro para enviar la tarjeta a la
   [Cola de revisión](event-day.md#review-queue) con su foto.
 

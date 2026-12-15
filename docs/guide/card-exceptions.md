@@ -33,7 +33,9 @@ Each row of the card is read on its own. The picture shows synthetic rows of a V
 
 - **Green tick**: read clearly.
 - **Amber box with a triangle**: probable. The likely score is filled in, in amber, for a person
-  to check against the card and confirm with Enter. It never saves by itself.
+  to check against the card and confirm with Enter. It never saves by itself. If another section on the card is a red question
+  mark, the amber score still shows, but Enter sends the card to the Review queue, where a person
+  picks both.
 - **Red question mark**: a person decides. Press Enter to send the card to the
   [Review queue](event-day.md#review-queue) with its photo.
 

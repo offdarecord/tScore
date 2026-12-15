@@ -1,4 +1,4 @@
-<!-- translated-from: cb666165 -->
+<!-- translated-from: 1b1b8c65 -->
 
 # Sonderfälle bei Karten <a id="card-exceptions"></a>
 
@@ -39,7 +39,8 @@ macht:
 - **Grüner Haken**: eindeutig gelesen.
 - **Bernsteinfarbener Rahmen mit Dreieck**: wahrscheinlich. Die wahrscheinliche Wertung steht in
   Bernstein da, damit ein Mensch sie an der Karte prüft und mit Eingabe bestätigt. Sie speichert
-  sich nie selbst.
+  sich nie selbst. Hat eine andere Sektion der Karte ein rotes Fragezeichen, bleibt die Wertung in
+  Bernstein sichtbar, aber Eingabe schickt die Karte zu Zu prüfen, wo ein Mensch beide wählt.
 - **Rotes Fragezeichen**: ein Mensch entscheidet. Mit Eingabe geht die Karte mit ihrem Foto zu
   [Zu prüfen](event-day.md#review-queue).
 

@@ -16,14 +16,14 @@ So: high contrast, big targets, plain words, the keyboard always works, and noth
 These pictures are the bar. They're the screenshot tests' baselines
 (`apps/desktop/e2e/visual.spec.ts-snapshots/`), so they always show the app as it is on `main`.
 
-| Screen               | Shows                                                                     |
-| -------------------- | ------------------------------------------------------------------------- |
-| `home-win32`         | A screen with no event: title, a row of actions, one section in a `Paper` |
-| `card-types-win32`   | A sub-screen: `BackButton` above the title, intro line, sections          |
-| `teach-a-card-win32` | A wizard: stepper, one step in a `Paper`, `StepButtons` underneath        |
-| `event-setup-win32`  | An event screen: sidebar, title, form fields in a `Paper`                 |
-| `riders-win32`       | An event screen with actions and a designed empty state                   |
-| `results-win32`      | Actions to the right of the title, disabled until there's something       |
+| Screen                  | Shows                                                                     |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `home-win32`            | A screen with no event: title, a row of actions, one section in a `Paper` |
+| `card-types-win32`      | A sub-screen: `BackButton` above the title, intro line, sections          |
+| `card-from-photo-win32` | One picture to work on, its settings beside it, one primary button        |
+| `event-setup-win32`     | An event screen: sidebar, title, form fields in a `Paper`                 |
+| `riders-win32`          | An event screen with actions and a designed empty state                   |
+| `results-win32`         | Actions to the right of the title, disabled until there's something       |
 
 ## Layout
 

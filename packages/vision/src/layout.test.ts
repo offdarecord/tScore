@@ -271,7 +271,7 @@ describe('a card type from one photo of a blank card', () => {
     expect(proposeScores([1, 1.5, 2, 2.5, 3, 3.5])).toMatchObject({ pattern: false });
   });
 
-  it('says what it found when the layout can’t be read, for Teach a card to start from', () => {
+  it('says what it found when the layout can’t be read, for the circles to start from', () => {
     // No score cells printed: the rows and size are found, the cells aren't.
     const bare = readBlankLayout(
       syntheticCard({ punches: [] }, { ...REGIONAL_16, values: [], cellOffsets: [] }),

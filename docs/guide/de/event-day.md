@@ -1,4 +1,4 @@
-<!-- translated-from: afbdd9d6 -->
+<!-- translated-from: 4585e7e3 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -113,7 +113,7 @@ Kommen die Karten im Bild immer wieder klein heraus, schlägt der Scanplatz vor,
 machen. Eine hohe Karte in einem breiten Bild nutzt nur einen schmalen Streifen davon: Wählen Sie
 unter **Kamera** **Drehen**, **90° rechts** (oder **90° links**), damit die Karte an der langen
 Seite des Bildes entlangläuft, oder senken Sie die Kamera oder zoomen Sie hinein. tScore merkt sich
-die Drehung jeder Kamera auf diesem Laptop und nutzt sie auch in Karte anlernen. tScore liest eine
+die Drehung jeder Kamera auf diesem Laptop und nutzt sie auch beim Einrichten eines Kartentyps. tScore liest eine
 kleine Karte aus dem vollen Kamerabild erneut, aber eine Karte, die mehr vom Bild füllt, liest
 ihre Löcher sicherer.
 
@@ -215,8 +215,8 @@ Sie sie unter **Manuelle Eingabe** ein.
 
 Jede Karte speichert sich selbst oder wartet auf Eingabe, je nach der Einstellung für automatisches Speichern am Scanplatz, egal als welcher Typ sie gelesen wurde.
 
-Ein Kartentyp, den Sie angelernt oder importiert haben, wird gegen die mit ihm aufbewahrte leere
-Karte gelesen, genauso wie im Assistenten Karte anlernen.
+Ein Kartentyp, den Sie eingerichtet oder importiert haben, wird gegen die mit ihm aufbewahrte leere
+Karte gelesen.
 
 ### Ein Kartentyp, der nicht auf diesem Laptop ist <a id="a-card-type-that-isnt-on-this-laptop"></a>
 

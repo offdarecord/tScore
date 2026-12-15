@@ -13,14 +13,17 @@ import {
 } from '@mantine/core';
 import type { CardProfile, MarkingStyle } from '@tscore/core';
 import {
-  CELL_MM,
+  cellMm,
+  howItsFound,
+  LAYOUT_COLUMNS,
   matAround,
   practiceCard,
   profileFromBlank,
-  readBlankLayout,
-  retakePhoto,
-  type BlankLayout,
-  type BlankLayoutProblem,
+  setUpByOutline,
+  setUpCard,
+  turnCorners,
+  type CardSetup,
+  type RetakeProblem,
   type RgbaImage,
 } from '@tscore/vision';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -28,61 +31,67 @@ import { useTranslation } from 'react-i18next';
 import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { BackButton } from '../BackButton';
 import { ErrorAlert } from '../ErrorAlert';
+import { leftToRight, withColumn, withRows, type Placed } from './bubbles';
 import { CardCapture } from './CardCapture';
-import { FoundLayoutView } from './CardGuides';
+import { CardBubbles } from './CardPictures';
 import { keepCardType } from './keepCardType';
+import { cantFindItself } from './NotSelfFinding';
 import { keepSetupPhoto, SaveSetupPhoto, setupReading } from './setupPhoto';
 import { ShareCardDialog } from './ShareCardDialog';
-import type { TeachStart } from './TeachCard';
-import { cardTypeId, idClash, picturesFrom } from './teachLogic';
+import { cardTypeId, columnProblems, idClash, picturesFrom, tunedFrom } from './teachLogic';
 import { greyUrl } from './teachPictures';
+import { TryMarkedCards, type Marked, type Tuned } from './TryMarkedCards';
 
 type Rule = CardProfile['correction_rules'];
 
 const STYLES: readonly MarkingStyle[] = ['punch', 'pen-hole', 'ink'];
 const RULES: readonly Rule[] = ['inverse-all-but-one', 'none', 'crossed-out'];
 
-/** The blank card read, and what the person has chosen on the confirmation screen. */
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** The blank card's picture, and what tScore found on it. */
 interface Found {
   readonly frame: RgbaImage;
   readonly drawn: boolean;
   /** From a photo file, not the camera (#155). */
   readonly fromPhoto: boolean;
-  readonly layout: BlankLayout;
+  readonly setup: CardSetup;
   readonly url: string;
 }
 
 /**
- * Add a card type from one photo of a blank card (#186). tScore reads the layout from the print
- * (rows, score boxes, the card's shape: a photo can't measure millimetres, #194) and shows it on
- * one screen to confirm. Yes saves it,
- * always assisted; Not quite, or a card whose layout can't be read, opens Teach a card with
- * everything found so far.
+ * Add a card type from one photo of a blank card (#186), whatever its design (#445). tScore finds
+ * the scores from the print and puts a bubble on each; the person drags any that are off, says
+ * what each column scores and how observers mark it, and saves it on this one screen. Nobody
+ * marks a corner or measures a card. Trying it on marked cards is an extra.
  */
 export function CardFromPhoto(props: {
   onBack: () => void;
-  onTeach: (start: TeachStart) => void;
   /** Where Back goes, in words. */
   backTo?: string;
 }) {
-  const { onBack, onTeach } = props;
+  const { onBack } = props;
   const { t } = useTranslation();
   const [status, setStatus] = useState('');
-  const [problem, setProblem] = useState<BlankLayoutProblem | null>(null);
+  const [problem, setProblem] = useState<RetakeProblem | null>(null);
   // Not on the black mat (#205): too light to use the photo, or only said.
   const [offMat, setOffMat] = useState<'refused' | 'warned' | null>(null);
   const [found, setFound] = useState<Found | null>(null);
+  const [placed, setPlaced] = useState<Placed | null>(null);
   const [name, setName] = useState('');
-  const [scores, setScores] = useState<(number | string)[]>([]);
   const [style, setStyle] = useState<MarkingStyle>('punch');
   const [rule, setRule] = useState<Rule>('inverse-all-but-one');
   const [error, setError] = useState<AppError | null>(null);
   const [known, setKnown] = useState<CardProfileInfo[]>([]);
-  const [saved, setSaved] = useState<{ info: CardProfileInfo; replaced: boolean } | null>(null);
+  const [saved, setSaved] = useState<CardProfileInfo | null>(null);
   const [sharing, setSharing] = useState(false);
   const [busy, setBusy] = useState(false);
-  /** The kept photo the problem shown was read from (#193). */
+  /** The kept photo, offered to save when tScore couldn't read it all (#193). */
   const [photo, setPhoto] = useState<string | null>(null);
+  // Marked cards tried on it, and the settings fitted to them.
+  const [marked, setMarked] = useState<readonly Marked[]>([]);
+  const [tuned, setTuned] = useState<Tuned | null>(null);
+  const [trying, setTrying] = useState<CardProfile | null>(null);
   /** Counts pictures, so a photo kept late never shows against a newer one. */
   const taken = useRef(0);
 
@@ -92,144 +101,165 @@ export function CardFromPhoto(props: {
 
   const say = useCallback((text: string) => setStatus(text), []);
 
+  /** Where the bubbles start: what was found on the card. */
+  function begin(f: Found) {
+    setFound(f);
+    setPlaced({ rows: f.setup.rows, grid: f.setup.grid, columns: f.setup.columns });
+    setMarked([]);
+    setTuned(null);
+    setStatus(t(f.setup.start === 'found' ? 'photo.found' : 'photo.guessed'));
+  }
+
   function picture(frame: RgbaImage, drawn: boolean, camera: string | null, fromPhoto: boolean) {
     setError(null);
     setProblem(null);
     setOffMat(null);
     setPhoto(null);
     setFound(null);
+    setPlaced(null);
     setStatus(t('photo.reading'));
     const n = ++taken.current;
     // Let the words show before the reading, which takes a moment.
     setTimeout(() => {
-      const r = readBlankLayout(frame);
+      const { read, setup, retake } = setUpCard(frame);
       // Every photo read is kept, whether the reading worked or not (#193).
-      const kept = keepSetupPhoto(frame, setupReading(frame, drawn, camera, r));
+      const kept = keepSetupPhoto(frame, setupReading(frame, drawn, camera, read));
+      const offerPhoto = () => void kept.then((file) => n === taken.current && setPhoto(file));
       // The area round the card must be the dark mat (#205). Too light, and the blank card's
       // picture would be spoiled: take it again.
-      const c = r.ok ? r.layout.corners : r.found.corners;
+      const c = setup?.corners ?? (read.ok ? read.layout.corners : read.found.corners);
       const mat = matAround(frame, c ? [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft] : null);
       // A photo file (#155) wasn't taken on the mat: it's straightened by its corners instead.
       if (mat.light && !fromPhoto) {
         setStatus('');
         setOffMat('refused');
-        void kept.then((name) => n === taken.current && setPhoto(name));
+        offerPhoto();
         return;
       }
       if (!mat.onMat && !fromPhoto) setOffMat('warned');
-      if (r.ok) {
-        const l = r.layout;
-        setFound({ frame, drawn, fromPhoto, layout: l, url: greyUrl(l.straight) });
-        setScores(l.columns.map((c) => c.score));
-        setName(t('photo.defaultName', { rows: l.rows }));
-        setStatus(t('photo.found'));
+      if (!setup) {
+        setStatus('');
+        setProblem(retake);
+        offerPhoto();
         return;
       }
-      if (retakePhoto(r.problem)) {
-        setStatus('');
-        setProblem(r.problem);
-        void kept.then((name) => n === taken.current && setPhoto(name));
-        return;
-      }
-      // The layout can't be read: Teach a card takes over with what was found, once the photo
-      // is kept, so it can offer to save it.
-      void kept.then((name) => {
-        if (n !== taken.current) return;
-        setStatus('');
-        onTeach({
-          frame,
-          drawn,
-          fromPhoto,
-          ...(r.found.corners && { corners: r.found.corners }),
-          ...(r.found.card && { card: r.found.card }),
-          ...(r.found.rows && { rows: r.found.rows }),
-          ...(r.found.grid && { grid: r.found.grid }),
-          notice: t(`photo.problem.${r.problem}`),
-          ...(name && { photo: name }),
-        });
-      });
+      if (!read.ok) offerPhoto();
+      setName(t('photo.defaultName', { rows: setup.rows }));
+      begin({ frame, drawn, fromPhoto, setup, url: greyUrl(setup.straight) });
     }, 30);
   }
 
-  const columns =
-    found?.layout.columns.map((c, i) => ({ ...c, score: Number(scores[i] ?? c.score) })) ?? [];
-  const values = columns.map((c) => c.score);
-  const scoresOk =
-    values.every((v) => Number.isInteger(v) && v >= 0 && v <= 99) &&
-    new Set(values).size === values.length;
-  const id = cardTypeId(name);
-  const clash = idClash(id, known);
-  const left = found ? columns.filter((c) => c.x_mm < found.layout.grid.origin_x_mm) : [];
-  const right = found ? columns.filter((c) => c.x_mm >= found.layout.grid.origin_x_mm) : [];
-  // The bar stands for the section column, between the boxes: not for one at the card's side.
-  const bar = left.length && right.length ? ['|'] : [];
-  const scoreWords = [...left.map((c) => c.score), ...bar, ...right.map((c) => c.score)].join(' ');
-
-  function notQuite() {
+  /** The card was photographed upside down or sideways: a quarter turn, and look again. */
+  function turn() {
     if (!found) return;
-    const l = found.layout;
-    onTeach({
-      frame: found.frame,
-      drawn: found.drawn,
-      fromPhoto: found.fromPhoto,
-      corners: l.corners,
-      name: name.trim(),
-      card: l.card,
-      rows: l.rows,
-      grid: l.grid,
-      columns,
-      style,
-      rule,
-      notice: t('teach.notQuite'),
-    });
+    const setup = setUpByOutline(found.frame, turnCorners(found.setup.corners, 1));
+    if (setup) begin({ ...found, setup, url: greyUrl(setup.straight) });
   }
 
-  async function yes() {
+  /** Move or change the scores: settings fitted to marked cards no longer stand. */
+  function place(next: Placed) {
+    setPlaced(next);
+    setTuned(null);
+  }
+
+  const id = cardTypeId(name);
+  const clash = idClash(id, known);
+  const columns = placed?.columns ?? [];
+  const cell = placed ? cellMm(style, placed) : 0;
+
+  const problems =
+    found && placed ? columnProblems({ ...placed, card: found.setup.card, cell_mm: cell }) : [];
+
+  /** The card type as it stands, or null while something about it isn't right. */
+  function make(): CardProfile | null {
+    if (!found || !placed || problems.length) return null;
+    const at = howItsFound(found.frame, found.setup, placed);
+    const made = profileFromBlank(
+      { card: found.setup.card, rows: placed.rows, grid: at.grid },
+      {
+        id,
+        name: name.trim() || id,
+        columns: leftToRight(placed.columns),
+        marking_style: style,
+        correction_rules: rule,
+        locator: at.locator,
+        cell_mm: cell,
+      },
+      { drawn: found.drawn, date: today() },
+    );
+    // Where its pictures came from (#155): a photo file's settings may not suit the camera.
+    const blank = { drawn: found.drawn, photo: found.fromPhoto };
+    const pictures = picturesFrom([blank, ...(tuned ? marked.map((m) => m.picture) : [])]);
+    const drawn = found.drawn && (!tuned || marked.every((m) => m.picture.drawn));
+    const tuned_from = tuned
+      ? tunedFrom(tuned.check, drawn, today(), pictures)
+      : { ...made.thresholds.tuned_from, ...(pictures && { pictures }) };
+    return {
+      ...made,
+      thresholds: {
+        ...made.thresholds,
+        ...(tuned && { mark: tuned.mark, confidence_gap: tuned.confidence_gap }),
+        tuned_from,
+      },
+    };
+  }
+
+  async function save() {
     if (!found || busy) return;
     setError(null);
     setBusy(true);
     try {
-      const ready = scoresOk && !!name.trim();
-      const made = ready
-        ? profileFromBlank(
-            found.layout,
-            { id, name: name.trim(), columns, marking_style: style, correction_rules: rule },
-            { drawn: found.drawn, date: new Date().toISOString().slice(0, 10) },
-          )
-        : null;
-      // Where its picture came from (#155): a photo file's thresholds may not suit the camera.
-      const pictures = picturesFrom([{ drawn: found.drawn, photo: found.fromPhoto }]);
-      const profile =
-        made && pictures
-          ? {
-              ...made,
-              thresholds: {
-                ...made.thresholds,
-                tuned_from: { ...made.thresholds.tuned_from, pictures },
-              },
-            }
-          : made;
+      const profile = make();
       const r = await keepCardType(
         profile,
-        found.layout.straight,
-        !name.trim() ? 'name' : ready ? null : 'columns',
+        found.setup.straight,
+        !name.trim() ? 'name' : profile ? null : 'columns',
       );
       if (!r.ok) {
         setError(r.error);
         return;
       }
-      setSaved({ info: { profile: r.value.profile, builtIn: false }, replaced: r.value.replaced });
-      setStatus(
-        t(r.value.replaced ? 'teach.savedReplaced' : 'teach.saved', {
-          name: r.value.profile.name,
-        }),
-      );
+      const kept = r.value.profile;
+      setSaved({ profile: kept, builtIn: false });
+      const key = cantFindItself(kept)
+        ? 'photo.savedTypedIn'
+        : r.value.replaced
+          ? 'teach.savedReplaced'
+          : 'teach.saved';
+      setStatus(t(key, { name: kept.name }));
     } finally {
       setBusy(false);
     }
   }
 
-  const l = found?.layout;
+  if (trying && found) {
+    return (
+      <TryMarkedCards
+        profile={trying}
+        straight={found.setup.straight}
+        columns={leftToRight(columns)}
+        cellMm={cell}
+        marked={marked}
+        onMarked={setMarked}
+        onBack={() => setTrying(null)}
+        onUse={(fitted) => {
+          setTuned(fitted);
+          setTrying(null);
+          setStatus(t('photo.fitted', { right: fitted.check.right, rows: fitted.check.rows }));
+        }}
+      />
+    );
+  }
+
+  const setup = found?.setup;
+  const bar = setup?.byColumn ? setup.grid.origin_x_mm : null;
+  const inOrder = leftToRight(columns);
+  const before = inOrder.filter((c) => bar !== null && c.x_mm < bar).map((c) => c.score);
+  const after = inOrder.filter((c) => bar === null || c.x_mm >= bar).map((c) => c.score);
+  // The bar stands for the section column, between the boxes: not for one at the card's side.
+  const scoreWords = [...before, ...(before.length && after.length ? ['|'] : []), ...after].join(
+    ' ',
+  );
 
   return (
     <Stack gap="lg" maw={1100}>
@@ -263,30 +293,37 @@ export function CardFromPhoto(props: {
           {photo && <SaveSetupPhoto name={photo} />}
         </Alert>
       )}
-      {l && found && (
+      {setup && found && placed && (
         <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="photo-confirm">
           <Group align="flex-start" gap="lg" wrap="nowrap">
-            <FoundLayoutView
+            <CardBubbles
               url={found.url}
-              card={l.card}
-              rows={l.rows}
-              grid={l.grid}
-              columns={columns}
-              cellMm={CELL_MM[style]}
+              card={setup.card}
+              placed={placed}
+              cellMm={cell}
               label={t('photo.pictureAlt')}
+              fixed={!!saved}
+              onPlace={place}
             />
             <Stack gap="sm" style={{ minWidth: 0 }}>
               <Title order={3} size="h4" id="photo-confirm">
-                {t('photo.summary', {
-                  rows: l.rows,
-                  scores: scoreWords,
-                  style: t(`photo.styleWord.${style}`),
-                })}
+                {setup.start === 'found'
+                  ? t('photo.summary', {
+                      rows: placed.rows,
+                      scores: scoreWords,
+                      style: t(`photo.styleWord.${style}`),
+                    })
+                  : t('photo.place')}
               </Title>
-              <Text size="sm">
-                {t('photo.size', { ratio: (l.card.height_mm / l.card.width_mm).toFixed(1) })}
-              </Text>
-              {!l.pattern && <Alert color="yellow">{t('photo.notPattern')}</Alert>}
+              {!saved && <Text size="sm">{t('photo.dragHelp')}</Text>}
+              {!setup.byColumn && !saved && (
+                <Group>
+                  <Button variant="default" size="xs" onClick={turn}>
+                    {t('photo.turn')}
+                  </Button>
+                </Group>
+              )}
+              {photo && <SaveSetupPhoto name={photo} />}
               <TextInput
                 label={t('photo.name')}
                 maxLength={120}
@@ -295,31 +332,69 @@ export function CardFromPhoto(props: {
                 onChange={(e) => setName(e.currentTarget.value)}
                 {...(!name.trim() && { error: t('photo.noName') })}
               />
+              <NumberInput
+                label={t('photo.rows')}
+                min={1}
+                max={60}
+                allowDecimal={false}
+                clampBehavior="strict"
+                value={placed.rows}
+                w={120}
+                disabled={!!saved}
+                onChange={(v) => Number(v) >= 1 && place(withRows(placed, Number(v)))}
+              />
               <div role="group" aria-label={t('photo.scores')}>
                 <Text size="sm" fw={500} mb={4}>
                   {t('photo.scores')}
                 </Text>
-                <Group gap="xs">
+                <Group gap="xs" align="flex-start">
                   {columns.map((c, i) => (
-                    <NumberInput
-                      key={i}
-                      aria-label={t('photo.scoreOf', { n: i + 1 })}
-                      min={0}
-                      max={99}
-                      allowDecimal={false}
-                      value={scores[i] ?? c.score}
-                      w={64}
-                      disabled={!!saved}
-                      onChange={(v) => setScores(scores.map((x, k) => (k === i ? v : x)))}
-                    />
+                    <Stack key={i} gap={2} align="center">
+                      <NumberInput
+                        aria-label={t('photo.scoreOf', { n: i + 1 })}
+                        min={0}
+                        max={99}
+                        allowDecimal={false}
+                        value={c.score}
+                        w={64}
+                        disabled={!!saved}
+                        onChange={(v) =>
+                          place({
+                            ...placed,
+                            columns: columns.map((x, k) =>
+                              k === i ? { ...x, score: v === '' ? NaN : Number(v) } : x,
+                            ),
+                          })
+                        }
+                      />
+                      {!saved && (
+                        <Button
+                          size="compact-xs"
+                          variant="subtle"
+                          color="gray"
+                          aria-label={t('photo.removeScoreN', { n: i + 1 })}
+                          onClick={() =>
+                            place({ ...placed, columns: columns.filter((_, k) => k !== i) })
+                          }
+                        >
+                          {t('photo.removeScore')}
+                        </Button>
+                      )}
+                    </Stack>
                   ))}
+                  {!saved && columns.length < LAYOUT_COLUMNS.max && (
+                    <Button variant="default" onClick={() => place(withColumn(placed, setup.card))}>
+                      {t('photo.addScore')}
+                    </Button>
+                  )}
                 </Group>
-                {!scoresOk && (
-                  <Text size="sm" c="red" mt={4}>
-                    {t('photo.sameScore')}
+                {problems.map((p) => (
+                  <Text key={p} size="sm" c="red" mt={4}>
+                    {t(p)}
                   </Text>
-                )}
+                ))}
               </div>
+              {!setup.pattern && !saved && <Alert color="yellow">{t('photo.notPattern')}</Alert>}
               <div>
                 <Text size="sm" fw={500} mb={4} id="photo-marking">
                   {t('photo.marking')}
@@ -328,14 +403,20 @@ export function CardFromPhoto(props: {
                   aria-labelledby="photo-marking"
                   value={style}
                   disabled={!!saved}
-                  onChange={(v) => setStyle(v as MarkingStyle)}
+                  onChange={(v) => {
+                    setStyle(v as MarkingStyle);
+                    setTuned(null);
+                  }}
                   data={STYLES.map((s) => ({ value: s, label: t(`teach.style.${s}`) }))}
                 />
               </div>
               <Radio.Group
                 label={t('photo.corrections')}
                 value={rule}
-                onChange={(v) => setRule(v as Rule)}
+                onChange={(v) => {
+                  setRule(v as Rule);
+                  setTuned(null);
+                }}
               >
                 <Stack gap={4} mt={4}>
                   {RULES.map((r) => (
@@ -349,14 +430,26 @@ export function CardFromPhoto(props: {
               {clash === 'replaces' && !saved && (
                 <Alert color="yellow">{t('teach.clashReplaces')}</Alert>
               )}
-              <Text size="sm">{t('teach.saveDesk')}</Text>
+              {setup.byColumn ? (
+                <Text size="sm">{t('teach.saveDesk')}</Text>
+              ) : (
+                !saved && <Alert color="yellow">{t('photo.typedIn')}</Alert>
+              )}
               {!saved ? (
                 <Group>
-                  <Button onClick={() => void yes()} loading={busy} disabled={clash === 'built-in'}>
-                    {t('photo.yes')}
+                  <Button
+                    onClick={() => void save()}
+                    loading={busy}
+                    disabled={clash === 'built-in' || problems.length > 0}
+                  >
+                    {t('teach.save')}
                   </Button>
-                  <Button variant="default" onClick={notQuite}>
-                    {t('photo.notQuite')}
+                  <Button
+                    variant="default"
+                    disabled={problems.length > 0}
+                    onClick={() => setTrying(make())}
+                  >
+                    {t('photo.tryMarked')}
                   </Button>
                 </Group>
               ) : (
@@ -376,7 +469,7 @@ export function CardFromPhoto(props: {
       </Text>
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
       {saved && sharing && (
-        <ShareCardDialog card={saved.info} opened onClose={() => setSharing(false)} />
+        <ShareCardDialog card={saved} opened onClose={() => setSharing(false)} />
       )}
     </Stack>
   );

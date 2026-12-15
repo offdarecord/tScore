@@ -1,4 +1,4 @@
-/** Pictures for the Teach a card wizard (#107): pictures to show and keep. */
+/** Pictures for setting up a card type (#107): pictures to show and keep. */
 import type { GreyImage, RgbaImage } from '@tscore/vision';
 
 function canvasOf(width: number, height: number) {

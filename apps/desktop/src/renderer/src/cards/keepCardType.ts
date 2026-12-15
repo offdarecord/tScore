@@ -1,6 +1,6 @@
 /**
- * Keep a new card type on this laptop (#107, #186): the one safe path both Teach a card and the
- * one-photo route save by. Nothing fails quietly: anything missing, or a blank card picture that
+ * Keep a new card type on this laptop (#107, #186): the one safe path a new one is saved
+ * by. Nothing fails quietly: anything missing, or a blank card picture that
  * can't be made into a file, comes back as an error to show, and nothing is saved.
  */
 import { publicErrorCode, type CardProfile } from '@tscore/core';
@@ -10,7 +10,7 @@ import type { AppError, Outcome } from '../../../shared/ipc';
 import { greyPng } from './teachPictures';
 
 /** What a card type still needs, as a `teach.missing` key. */
-export type Missing = 'blank' | 'columns' | 'cards' | 'name';
+export type Missing = 'blank' | 'columns' | 'name';
 
 type Kept = { readonly profile: CardProfile; readonly replaced: boolean };
 

@@ -98,7 +98,7 @@ card with no label is under the reading.
 If the cards keep coming out small in the picture, the Scan desk suggests making them bigger. A
 tall card in a wide picture uses only a narrow strip of it: choose **Rotate**, **90° right** (or
 **90° left**) under **Camera** so the card runs along the picture's long side, or lower the camera
-or zoom in. tScore remembers each camera's rotation on this laptop, and uses it in Teach a card too.
+or zoom in. tScore remembers each camera's rotation on this laptop, and uses it when you set up a card type too.
 tScore reads a small card again from the camera's full picture, but a card that fills more of the
 picture reads its holes more surely.
 
@@ -194,8 +194,7 @@ fits none, it isn't read: type it in on **Manual entry**.
 Each card saves by itself or waits for Enter by the desk's automatic saving setting, whatever
 type it was read as.
 
-A card type you taught or imported is read against the blank card kept with it, just as in the
-Teach a card wizard.
+A card type you set up or imported is read against the blank card kept with it.
 
 ### A card type that isn't on this laptop
 

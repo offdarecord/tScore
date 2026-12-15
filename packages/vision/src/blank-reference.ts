@@ -10,7 +10,7 @@
  * Where a reference comes from:
  * - the regional card: drawn from its profile's own geometry ({@link drawnBlankReference}),
  *   the same printing the practice cards and test cards carry. Never a photo of a real card.
- * - other cards: from a blank card the desk shows the camera (the Teach a card wizard, #107)
+ * - other cards: from a blank card the desk shows the camera (card setup, #107)
  *   through {@link blankReferenceFrom}.
  * - none known: plain paper ({@link paperReference}), which measures darkness as before.
  */

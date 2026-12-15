@@ -203,12 +203,9 @@ test('Card types lists the ways to add one before imports, and renames a card ty
   expect(sections).toEqual([
     'Built into tScore',
     'Add a card type from one photo',
-    'Teach a card',
     'Imported on this laptop',
   ]);
   await window.getByRole('button', { name: 'Add a card type from one photo…' }).focus();
-  await window.keyboard.press('Tab');
-  await expect(window.getByRole('button', { name: 'Teach a card…' })).toBeFocused();
   await window.keyboard.press('Tab');
   await expect(window.getByRole('button', { name: 'Import card type…' })).toBeFocused();
   await expect(window.getByText('Every card is read by the camera.')).toBeVisible();

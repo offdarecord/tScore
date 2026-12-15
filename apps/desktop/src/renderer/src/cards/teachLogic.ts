@@ -1,5 +1,5 @@
 /**
- * The Teach a card wizard's plain rules (#107), kept apart from the screens so they can be
+ * Setting up a card type: its plain rules (#107), kept apart from the screens so they can be
  * tested: the new card type's id, and what's wrong with a description before it's used.
  */
 import { canonicalCardType, type CardProfile } from '@tscore/core';
@@ -20,9 +20,6 @@ export function cardTypeId(name: string): string {
 
 /** A problem with the description, as a message key in the `teach` section. */
 export type LayoutProblem =
-  | 'teach.problem.name'
-  | 'teach.problem.size'
-  | 'teach.problem.rows'
   | 'teach.problem.columns'
   | 'teach.problem.sameScore'
   | 'teach.problem.samePlace'
@@ -31,17 +28,10 @@ export type LayoutProblem =
 
 const ok = (x: number, min: number, max: number) => Number.isFinite(x) && x > min && x <= max;
 
-/** The card's name, size and rows. */
-export function sizeProblems(d: Pick<TeachLayout, 'name' | 'card' | 'rows'>): LayoutProblem[] {
-  const out: LayoutProblem[] = [];
-  if (!d.name.trim() || d.name.trim().length > 120) out.push('teach.problem.name');
-  if (!ok(d.card.width_mm, 0, 300) || !ok(d.card.height_mm, 0, 400)) out.push('teach.problem.size');
-  if (!Number.isInteger(d.rows) || d.rows < 1 || d.rows > 60) out.push('teach.problem.rows');
-  return out;
-}
-
 /** The grid and the value columns. */
-export function columnProblems(d: TeachLayout): LayoutProblem[] {
+export function columnProblems(
+  d: Pick<TeachLayout, 'card' | 'rows' | 'grid' | 'columns' | 'cell_mm'>,
+): LayoutProblem[] {
   const out: LayoutProblem[] = [];
   const { grid, columns, card } = d;
   const rowsTop = grid.origin_y_mm + grid.row_mm * d.rows;

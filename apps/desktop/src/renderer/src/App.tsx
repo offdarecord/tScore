@@ -23,7 +23,6 @@ import type { AppInfo, EntryListFile, OpenEvent, Place, WelcomeState } from '../
 import { CameraSetup } from './camera/CameraSetup';
 import { CardTypes } from './cards/CardTypes';
 import { CardFromPhoto } from './cards/CardFromPhoto';
-import { TeachCard, type TeachStart } from './cards/TeachCard';
 import { ColorSchemeSwitch } from './ColorSchemeSwitch';
 import { LanguageSwitch } from './LanguageSwitch';
 import { EventMain, EventNav, type EventPage } from './EventShell';
@@ -52,7 +51,6 @@ type Screen =
   | { kind: 'newFromList'; setup: EventSetup; file: EntryListFile }
   | { kind: 'series' }
   | { kind: 'cardTypes' }
-  | { kind: 'teachCard'; start?: TeachStart; back?: Screen }
   /** A card type from one photo (#186); back to Card types, or to the event it was offered from. */
   | { kind: 'cardFromPhoto'; back?: Screen }
   | { kind: 'manage'; preselect?: string[]; action?: ManageAction }
@@ -97,13 +95,11 @@ const screenName = (s: Screen) =>
             ? 'Manage events'
             : s.kind === 'cardTypes'
               ? 'Card types'
-              : s.kind === 'teachCard'
-                ? 'Teach a card'
-                : s.kind === 'cardFromPhoto'
-                  ? 'Card type from a photo'
-                  : s.kind === 'cameraSetup'
-                    ? 'Camera setup'
-                    : SCREEN_NAMES[s.page.name];
+              : s.kind === 'cardFromPhoto'
+                ? 'Card type from a photo'
+                : s.kind === 'cameraSetup'
+                  ? 'Camera setup'
+                  : SCREEN_NAMES[s.page.name];
 
 /** The guide page for the screen in front of the desk. */
 function topicFor(screen: Screen): HelpTopicName {
@@ -113,7 +109,6 @@ function topicFor(screen: Screen): HelpTopicName {
   if (screen.kind === 'series') return 'series';
   if (screen.kind === 'manage') return 'home';
   if (screen.kind === 'cardTypes') return 'cardTypes';
-  if (screen.kind === 'teachCard') return 'teachCard';
   if (screen.kind === 'cardFromPhoto') return 'cardTypes';
   if (screen.kind === 'cameraSetup') return 'cameraSetup';
   return screen.page.name;
@@ -229,15 +224,7 @@ function Shell() {
         {screen.kind === 'cardTypes' && (
           <CardTypes
             onBack={() => setScreen({ kind: 'home' })}
-            onTeach={() => setScreen({ kind: 'teachCard' })}
             onPhoto={() => setScreen({ kind: 'cardFromPhoto' })}
-          />
-        )}
-        {screen.kind === 'teachCard' && (
-          <TeachCard
-            key={screen.start ? 'from-photo' : 'new'}
-            onBack={() => setScreen(screen.back ?? { kind: 'cardTypes' })}
-            {...(screen.start && { start: screen.start })}
           />
         )}
         {screen.kind === 'cardFromPhoto' && (
@@ -248,9 +235,6 @@ function Shell() {
                 screen.back.page.name === 'setup' ? 'photo.backToSetup' : 'photo.backToScanDesk',
               ),
             })}
-            onTeach={(start) =>
-              setScreen({ kind: 'teachCard', start, ...(screen.back && { back: screen.back }) })
-            }
           />
         )}
         {screen.kind === 'cameraSetup' && (

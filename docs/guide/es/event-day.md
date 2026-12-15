@@ -1,4 +1,4 @@
-<!-- translated-from: afbdd9d6 -->
+<!-- translated-from: 4585e7e3 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -106,7 +106,7 @@ Si las tarjetas siguen saliendo pequeñas en la imagen, la Mesa de escaneo propo
 grandes. Una tarjeta alta en una imagen ancha solo usa una franja estrecha de ella: elige
 **Girar**, **90° a la derecha** (o **90° a la izquierda**) en **Cámara** para que la tarjeta vaya
 a lo largo del lado largo de la imagen, o baja la cámara o acerca el zoom. tScore recuerda el
-giro de cada cámara en este portátil, y lo usa también en Enseñar una tarjeta. tScore vuelve a
+giro de cada cámara en este portátil, y lo usa también al configurar un tipo de tarjeta. tScore vuelve a
 leer una tarjeta pequeña con la imagen completa de la cámara, pero una tarjeta que llena más la
 imagen lee sus agujeros con más seguridad.
 
@@ -205,8 +205,8 @@ manual**.
 
 Cada tarjeta se guarda sola o espera a Intro según el ajuste de guardado automático de la mesa, sea cual sea el tipo como el que se leyó.
 
-Un tipo de tarjeta que enseñaste o importaste se lee frente a la tarjeta en blanco guardada con
-él, igual que en el asistente Enseñar una tarjeta.
+Un tipo de tarjeta que configuraste o importaste se lee frente a la tarjeta en blanco guardada con
+él.
 
 ### Un tipo de tarjeta que no está en este portátil <a id="a-card-type-that-isnt-on-this-laptop"></a>
 

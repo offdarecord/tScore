@@ -16,7 +16,7 @@ const VIEW_MAX_HEIGHT = 400;
 /** The camera the scan desk last used, so the wizard starts with it too. */
 
 /**
- * Take a picture of a card for the Teach a card wizard (#107): from the document camera, or a
+ * Take a picture of a card for setting up a card type (#107): from the document camera, or a
  * card tScore draws, to practise with. Also the pre-event check's picture of the empty mat
  * (#205), with nothing drawn to practise with.
  */

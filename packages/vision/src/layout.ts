@@ -1,5 +1,5 @@
 /**
- * A new card type from one photo of a blank card (#186). Most of what Teach a card asks for is
+ * A new card type from one photo of a blank card (#186). Most of what tScore needs is
  * printed on the card, so tScore reads it from the print's positions. No digit is read (no OCR):
  *
  * 1. Find the black section column and count the rows beside it ({@link findRows}). Its rows
@@ -27,6 +27,7 @@ import {
 } from '@tscore/core';
 import type { CardCorners } from './corners.js';
 import { otsu, sample, shrink, toGrey, type GreyImage, type RgbaImage } from './image.js';
+import { LAYOUT_COLUMNS } from './layout-limits.js';
 import { evenLight } from './light.js';
 import {
   findRows,
@@ -43,6 +44,7 @@ import {
   type CardSize,
   type TeachColumn,
   type TeachGrid,
+  type TeachLayout,
 } from './teach.js';
 
 /**
@@ -57,8 +59,7 @@ export const REGIONAL_PATTERN = { left: [0, 1], right: [2, 3, 5] } as const;
 /** Scores proposed, left to right, for cells that don't match the regional pattern. */
 const OTHER_SCORES = [0, 1, 2, 3, 5, 10, 20, 30, 40, 50] as const;
 
-/** A card needs this many score columns, as Teach a card does. */
-export const LAYOUT_COLUMNS = { min: 3, max: 10 } as const;
+export { LAYOUT_COLUMNS };
 
 /** What reading a blank card's layout found. */
 export interface BlankLayout {
@@ -79,8 +80,8 @@ export interface BlankLayout {
 
 /**
  * Why a blank card's layout couldn't be read. The first five: the photo needs taking again.
- * The rest: the card is there but its layout can't be read from the photo, so Teach a card
- * takes over with what was found.
+ * The rest: the card is there but its layout can't be read from the photo, so the person drags
+ * the scores into place, starting from what was found.
  */
 export type BlankLayoutProblem =
   | 'NO_CARD'
@@ -96,17 +97,20 @@ export type BlankLayoutProblem =
   /** The rows, but not 3 to 10 score cells in them. */
   | 'NO_SCORES';
 
+/** The problems that mean the photo should be taken again. */
+export type RetakeProblem = Exclude<BlankLayoutProblem, 'NO_COLUMN' | 'NO_ROWS' | 'NO_SCORES'>;
+
 export type BlankLayoutResult =
   | { readonly ok: true; readonly layout: BlankLayout }
   | {
       readonly ok: false;
       readonly problem: BlankLayoutProblem;
-      /** What was found before the problem, for Teach a card to start from. */
+      /** What was found before the problem, for the person to start from. */
       readonly found: Partial<BlankLayout>;
     };
 
-/** Whether a problem means the photo should be taken again, rather than the card taught. */
-export function retakePhoto(problem: BlankLayoutProblem): boolean {
+/** Whether a problem means the photo should be taken again, rather than the scores dragged into place. */
+export function retakePhoto(problem: BlankLayoutProblem): problem is RetakeProblem {
   return (
     problem === 'NO_CARD' ||
     problem === 'CARD_CUT_OFF' ||
@@ -562,6 +566,10 @@ export interface BlankChoice {
   readonly columns: readonly TeachColumn[];
   readonly marking_style: MarkingStyle;
   readonly correction_rules: CardProfile['correction_rules'];
+  /** How the card is found at the scan desk. Unset: by its black column. */
+  readonly locator?: TeachLayout['locator'];
+  /** The radius of the area read in each cell. Unset: the marking style's own. */
+  readonly cell_mm?: number;
 }
 
 /**
@@ -581,10 +589,10 @@ export function profileFromBlank(
       name: choice.name,
       card: layout.card,
       rows: layout.rows,
-      locator: 'black-column',
+      locator: choice.locator ?? 'black-column',
       grid: layout.grid,
       columns: [...choice.columns],
-      cell_mm: CELL_MM[choice.marking_style],
+      cell_mm: choice.cell_mm ?? CELL_MM[choice.marking_style],
       marking_style: choice.marking_style,
       correction_rules: choice.correction_rules,
     },

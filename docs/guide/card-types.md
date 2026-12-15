@@ -9,9 +9,8 @@ how tScore reads it. Open **Card types** on the home screen to see the ones this
   Club of Canberra's 10-row card, marked with a pen). If an earlier tScore imported the Tasmanian card
   on this laptop, the built-in one takes its place, and events set up with the imported copy open
   and read as before.
-- **Add a card type from one photo** and **Teach a card**: set up your club's own card (see
-  [Add a card type from one photo](#add-a-card-type-from-one-photo) and
-  [Teach tScore your card](#teach-tscore-your-card)).
+- **Add a card type from one photo**: set up your club's own card, whatever its design (see
+  [Add a card type from one photo](#add-a-card-type-from-one-photo)).
 - **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
 
 Every card type, built in or added on this laptop, is saved the same way at the Scan desk: a
@@ -29,11 +28,11 @@ than one: the Scan desk reads each card as the type it fits (see
 
 A taught or imported card type is read against its own blank card.
 
-The Scan desk finds cards by their black column. A card type set up another way (for example
-by marking its corners, as some taught card types were) is never tried by the
-desk, so its cards may be read as a different type. Event setup and Card types say so beside
-it: _"The camera can't find this card type by itself."_ Choose **Set it up again** and take one
-photo of a blank card (see [Add a card type from one photo](#add-a-card-type-from-one-photo)).
+The Scan desk finds cards by their black section column. A card type without one is never tried by
+the desk, so its cards are typed in on Manual entry. Event setup and Card types say so beside it:
+_"The camera can't find this card type by itself."_ If the card does have a black column, choose
+**Set it up again** and take one photo of a blank card (see
+[Add a card type from one photo](#add-a-card-type-from-one-photo)).
 
 The event file names its card types but doesn't hold them. If you move an event to another
 laptop, import its taught or imported card types there too. Until you do, tScore says which one
@@ -78,37 +77,53 @@ a missed section, a torn hole, a label that won't read and more.
 ## Add a card type from one photo
 
 If your club's card isn't built into tScore and no other club has sent you a `.tscore-card` file,
-set it up from one photo of a blank card. Most of what tScore needs is printed on the card, so it
-reads it from the print: the black section column, how many rows there are, where the score
-boxes are on each row, and the card's shape. It takes a minute.
+set it up from one photo of a blank card. tScore finds the card in the photo and puts a circle on
+each printed score. You drag any circle that's off. There are no corners to mark and nothing to
+measure with a ruler.
 
 1. Open **Card types**, then choose **Add a card type from one photo…**. (The Scan desk also
    offers this, once, when it sees a card with a black column that the event's card types don't
    fit.)
 2. Lay a blank card on the black mat, header at the top, and choose **Take a picture of the blank
-   card**. If the area round the card isn't the dark mat, tScore says **Put the card on the black
-   mat**; on a light table or paper it doesn't use the photo, as a light background spoils the
-   blank card's picture.
-3. tScore shows the card with what it found drawn on it (the rows in blue, a red circle on each
-   score box, each box's score above it) and a line such as _15 sections · scores 0 1 | 2 3 5 ·
-   punched. Is this right?_ Check it against the card:
+   card**. Keep the whole card in the picture. If the area round the card isn't the dark mat,
+   tScore says **Put the card on the black mat**; on a light table or paper it doesn't use the
+   photo, as a light background spoils the blank card's picture.
+3. Check that each red circle sits **on a printed score**, where the mark goes, not in a gap
+   between two. If one doesn't, drag it:
+   - **Sideways**: its whole column follows.
+   - **Up or down in the top or bottom row**: that row moves, and tScore spreads the rows between
+     evenly. Put the top row right, then the bottom one.
+   - **Up or down in any other row**: all the rows move together.
+
+   **Zoom in** makes the picture larger. With the keyboard, press Tab to reach a column's number or
+   the tab on the top or bottom row, then use the arrow keys (with Shift for bigger steps).
+
+4. Check the rest beside the picture:
    - **Card type name**: change it to your card's name.
-   - **Scores, left to right**: tScore proposes the regional card's scores, 0 and 1 left of the
-     column and 2, 3 and 5 right of it. If your card's boxes stand for other scores, type them
-     in. tScore doesn't read the printed digits, so it says when the boxes don't match the
-     regional card and its scores are a guess.
+   - **Sections**: how many rows of scores the card has.
+   - **Scores, left to right**: what each column stands for. tScore can't read the printed numbers,
+     so it suggests them. **Remove** takes a column out and **Add a column** puts one in; a card
+     needs 3 to 10.
    - **How observers mark a score** (punched hole, hole made with a pen, or ink) and **How
-     observers correct a mistake**: one click each.
-4. Choose **Yes, save it**. The card type is listed under **Imported on this laptop**. Or choose
-   **Not quite** to open [Teach a card](#teach-tscore-your-card) with everything found so far
-   filled in, and change what isn't right there.
+     observers correct a mistake**. Choose ink when observers scribble over the number, strike
+     through it or draw a ring round it: tScore reads all three. A faint mark, or a row with two
+     marks, goes to a person, and so does the whole card when three or more rows have two marks.
+5. Choose **Save card type**. It's listed under **Imported on this laptop** and offered in Event
+   setup from then on.
 
-A photo can't measure millimetres, so tScore shows the card's shape (how many times as tall as it
-is wide) rather than a size. It measures everything it reads in widths of the card's black
-column, so the card's size never changes how cards are read. If you want the card type to hold
-the card's real size, choose **Not quite** and type it in Teach a card, measured with a ruler.
+When tScore finds the card but not its scores, it says **Drag the circles onto the scores** and
+starts with them spread evenly over the card. If the card is upside down or on its side, choose
+**Turn the card a quarter** until it's upright. tScore needs one row for each section, with the
+scores in columns.
 
-tScore places the rows on the printed lines between them, so it copes with:
+**A card without a black section column** is set up the same way, but the camera can't find it by
+itself at the Scan desk yet, so its cards are typed in on Manual entry.
+
+A photo can't measure millimetres, and tScore doesn't need them: it measures everything against the
+card's own print, so the card's size never changes how it's read.
+
+On a card with a black section column, tScore places the rows on the printed lines between them, so
+it copes with:
 
 - **Section numbers that fill the column**, such as a two-digit 15 right across it.
 - **A header row shorter or taller than a score row**, from about 0.4 to 1.2 rows high. At the
@@ -130,9 +145,7 @@ If glare hides part of the section column, tScore says so rather than count only
 move the light or the card until the whole column looks dark, and take the picture again.
 
 If the picture shows no card, or the card is cut off, too small or turned too far, tScore says so:
-take the picture again. If tScore can see the card but can't read its layout (it has no black
-column, or the rows or score boxes can't be found), Teach a card opens with what it found. Nothing
-is ever saved without you choosing to save it.
+take the picture again. Nothing is ever saved without you choosing to save it.
 
 tScore keeps every photo it reads this way, whether the reading worked or not, so a problem can
 be looked at without taking the photo again. It keeps the latest 20, in the `card-setup` folder
@@ -141,74 +154,39 @@ reading fails, **Save this photo…** saves the photo where you choose, to send 
 report. To send them all, tick **Include card photos** in
 [Report a problem](troubleshooting.md#get-help).
 
-## Teach tScore your card
+## Try it on marked cards
 
-**Teach a card** is the step-by-step way, for a card that one photo can't describe (for example a
-card without a black section column), or to change what the photo found. It takes about ten
-minutes and needs a blank card, 5 to 10 marked cards (invented scores are fine), a ruler and the
-document camera on its black mat, or photos of the cards (see [Teach from photos](#teach-from-photos)).
+You can skip this. Before saving a new card type, choose **Try it on marked cards…** to see how
+well tScore reads it, and to fit its reading settings to your own marks. You need at least 3 marked
+cards; 5 to 10 is better, with a corrected row or two (invented scores are fine).
 
-Open **Card types**, then choose **Teach a card…**. The wizard has nine short steps; **Previous step**
-goes to an earlier one at any time.
+1. Show tScore the marked cards one at a time. It fills in what it read: check every row against the
+   card and fix anything wrong, choosing **No mark** for an empty row.
+2. Choose **Next step** to see how many rows it read right, how many it left to a person and how
+   many it read wrong, card by card. If few rows read right, the circles probably aren't on the
+   scores: choose **Back to the circles** to move them. Your cards and answers are kept.
+3. Choose **Use these settings**, then **Save card type**.
 
-1. **Blank card.** Lay a blank card on the mat, header at the top, and choose **Take a picture
-   of the blank card**. Mark its four corners: click each in turn, starting top-left and going
-   round clockwise, or move the cross with the arrow keys and press Enter at each corner.
-2. **Size and rows.** Type a name for the card type, the card's width and height in millimetres
-   (measured with a ruler) and how many section rows it has.
-3. **Finding the card.** If the card has a solid black column down the middle, tScore finds each
-   card by itself. Otherwise the scan desk can't read it, and its cards are typed in on Manual
-   entry.
-4. **Columns.** The blank card is shown straightened, with guides drawn on it: the rows in blue,
-   each score's column in orange and the circle read in each cell in red. Change the numbers
-   until the guides sit on your card's rows and score boxes, and set the score each column
-   stands for. A card needs 3 to 10 score columns. Each red circle goes **on a printed score
-   number**, where the punch lands, not in the gap between two numbers: the step shows a drawn
-   example of what good looks like, and the mistake to avoid.
-5. **Marking.** How observers mark a score: a punched hole, a hole made with a pen, or ink.
-   Choose ink when observers scribble over the number, strike through it or draw a ring round
-   it: tScore reads all three. It compares each number with the same number on the card's other
-   rows, so a thin stroke shows up. A faint mark, or a row with two marks, goes to a person, and
-   so does the whole card when three or more rows have two marks.
-6. **Corrections.** How observers correct a mistake: by marking every score but the right one,
-   not at all, or by crossing out the wrong mark.
-7. **Marked cards.** Show tScore at least 3 marked cards, one at a time; 5 to 10 is better, with
-   a corrected row or two. tScore reads each card and fills in what it read: check every row
-   against the card and fix anything wrong, choosing **No mark** for an empty row.
-8. **How it reads.** tScore proposes its reading settings (the **mark threshold** and the
-   **confidence gap**) from your cards, then shows how many rows it read right, how many it left
-   to a person and how many it read wrong, card by card. You can change the settings and see
-   the results change; **Use tScore's proposal** puts them back.
-9. **Save.** Choose **Save card type**. It's listed under **Imported on this laptop**, and
-   offered in Event setup from then on.
-
-A card type you teach is always read with help: tScore suggests each card's scores and a person
-confirms every card. Only the blank card's picture is kept with it; the marked cards are never
-saved or shared.
-
-After saving, choose **Share with the maintainers…** to save a `.tscore-card` file and email it
-to the tScore maintainers, as in [Share your club's card type](#share-your-clubs-card-type), so
-a later release builds your card in for every club.
+Only the blank card's picture is kept with the card type; the marked cards are never saved or
+shared.
 
 > [!TIP]
-> To try the wizard without a camera, choose **Practise with a drawn card** and **Add a drawn
-> marked card**: tScore draws the regional card (43 × 145 mm, 16 rows) for you to teach.
+> To try all this without a camera, choose **Practise with a drawn card** and **Add a drawn marked
+> card**: tScore draws the regional card (16 rows) for you.
 
-### Teach from photos
+## Use photos instead of the camera
 
-Every picture step also offers **Use a photo…**: open a JPEG or PNG of the card instead of
-taking a picture with the camera. Use it to teach another region's card from the photos a club
-emails, to try tScore with a phone or flatbed scanner before buying the camera, or to teach again
-from the same pictures. It works with no camera connected, and photos and camera pictures can be
-mixed. Mark the four corners as for a camera picture: this also straightens a photo taken at an
-angle. Large photos are scaled down to the camera's working size. Photos stay on this laptop.
+Every picture step also offers **Use a photo…**: open a JPEG or PNG of the card instead of taking a
+picture with the camera. Use it to set up another region's card from the photos a club emails, or to
+try tScore with a phone or flatbed scanner before buying the camera. It works with no camera
+connected, and photos and camera pictures can be mixed. Photograph the card on something dark, with
+the whole card in the picture. Large photos are scaled down to the camera's working size. Photos
+stay on this laptop.
 
-A phone photo has different light, sharpness and angle from the document camera on its stand.
-The card's shape carries over well, but the reading settings may not. A card type taught only
-from photos says **Taught from photos: check it with your camera** on Card types: before the
-event, scan a few marked cards with it at the Scan desk, and teach it again with camera pictures
-if many rows go to a person. It stays read with help either way, so a setting slightly off means
-more cards to check, never a wrong score saved.
+A phone photo has different light, sharpness and angle from the document camera on its stand. A card
+type set up only from photos says **Taught from photos: check it with your camera before an event**
+on Card types: scan a few marked cards with it at the Scan desk, and set it up again with a camera
+picture if many rows go to a person.
 
 Card photos can show riders' names. Cover or blank the names before taking or sending a photo
 where you can.

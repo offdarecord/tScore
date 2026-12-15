@@ -547,7 +547,7 @@ export interface CardShareSaved {
 
 /** How a suggestion left tScore (never sent by tScore itself). */
 /** What the card setup found on one photo (#193), kept in the JSON beside it. */
-/** A camera started at the scan desk or in Teach a card (#237), for the log. */
+/** A camera started at the scan desk or in card setup (#237), for the log. */
 export interface CameraStartedInfo {
   readonly camera: string;
   /** The picture as it arrives, before tScore turns it. */
@@ -1292,7 +1292,7 @@ export interface TscoreApi {
     Outcome<{ readonly profile: CardProfile; readonly replaced: boolean } | null>
   >;
   /**
-   * Keeps a card type taught with the Teach a card wizard, with its straightened blank card (a
+   * Keeps a card type taught on the card setup screen, with its straightened blank card (a
    * PNG). Always kept `assisted`.
    */
   saveTaughtCard(

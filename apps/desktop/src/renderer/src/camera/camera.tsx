@@ -1,5 +1,5 @@
 /**
- * The document camera, shared by the scan desk and Teach a card (#237): starts the camera at its
+ * The document camera, shared by the scan desk and card setup (#237): starts the camera at its
  * whole frame (or the largest size that gives a real picture, #273), turns the picture as the desk
  * chose for that camera, and grabs frames already turned, so reading, the preview and kept
  * pictures all see the card the same way up.

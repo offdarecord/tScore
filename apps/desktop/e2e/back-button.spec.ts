@@ -75,18 +75,18 @@ test('each screen has the same All events button, top left above the title', asy
   }
 });
 
-test('Teach a card goes back to Card types, by button or Alt+←', async () => {
+test('Add a card type from one photo goes back to Card types, by button or Alt+←', async () => {
   await window.getByRole('button', { name: 'Card types', exact: true }).click();
-  await window.getByRole('button', { name: 'Teach a card…' }).click();
-  const teach = window.getByRole('heading', { name: 'Teach a card', level: 2 });
-  await expect(teach).toBeVisible();
+  await window.getByRole('button', { name: 'Add a card type from one photo…' }).click();
+  const setup = window.getByRole('heading', { name: 'Add a card type from one photo', level: 2 });
+  await expect(setup).toBeVisible();
   const back = window.getByRole('button', { name: 'Card types', exact: true });
   await expect(back).toHaveAttribute('aria-keyshortcuts', 'Alt+ArrowLeft');
   await back.click();
   await expect(window.getByRole('heading', { name: 'Card types', level: 2 })).toBeVisible();
 
-  await window.getByRole('button', { name: 'Teach a card…' }).click();
-  await expect(teach).toBeVisible();
+  await window.getByRole('button', { name: 'Add a card type from one photo…' }).click();
+  await expect(setup).toBeVisible();
   await window.keyboard.press('Alt+ArrowLeft');
   await expect(window.getByRole('heading', { name: 'Card types', level: 2 })).toBeVisible();
 });

@@ -1,4 +1,4 @@
-<!-- translated-from: 40c86751 -->
+<!-- translated-from: 5ec63165 -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -11,10 +11,9 @@ inicio para ver los que conoce este portátil.
   Victoria) y **TAS 15 sections** (la tarjeta de 15 filas de Tasmania). Si un tScore anterior importó la tarjeta de Tasmania en este portátil, la
   incluida ocupa su lugar, y las pruebas configuradas con la copia importada se abren y se leen
   como antes.
-- **Añadir un tipo de tarjeta con una foto** y **Enseñar una tarjeta**: configura la tarjeta
-  propia de tu club (consulta
-  [Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo) y
-  [Enseñar tu tarjeta a tScore](#teach-tscore-your-card)).
+- **Añadir un tipo de tarjeta con una foto**: configura la tarjeta propia de tu club, sea cual sea
+  su diseño (consulta
+  [Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo)).
 - **Importados en este portátil**: tipos de tarjeta configurados en este portátil o desde un
   archivo `.tscore-card`.
 
@@ -31,12 +30,11 @@ la Mesa de escaneo lee cada tarjeta como el tipo al que corresponde (consulta
 
 Un tipo de tarjeta enseñado o importado se lee frente a su propia tarjeta en blanco.
 
-La Mesa de escaneo encuentra las tarjetas por su columna negra. Un tipo de tarjeta configurado de
-otra forma (por ejemplo marcando sus esquinas, como se hizo con algunos tipos enseñados) nunca lo
-prueba la mesa, así que sus tarjetas pueden leerse como otro tipo. Configuración y Tipos de
-tarjeta lo dicen a su lado: _«La cámara no puede encontrar sola este tipo de tarjeta.»_ Elige
-**Configurarlo otra vez** y haz una foto de una tarjeta en blanco (consulta
-[Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo)).
+La Mesa de escaneo encuentra las tarjetas por su columna negra de zonas. Un tipo de tarjeta sin ella
+nunca lo prueba la mesa, así que sus tarjetas se escriben en la entrada manual. Configuración y Tipos
+de tarjeta lo dicen a su lado: _«La cámara no puede encontrar sola este tipo de tarjeta.»_ Si la
+tarjeta sí tiene una columna negra, elige **Configurarlo otra vez** y haz una foto de una tarjeta en
+blanco (consulta [Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo)).
 
 El archivo de la prueba nombra sus tipos de tarjeta pero no los contiene. Si pasas una prueba a
 otro portátil, importa allí también sus tipos de tarjeta enseñados o importados. Hasta que lo
@@ -78,40 +76,54 @@ corrección, una zona no hecha, una perforación rota, una etiqueta que no se le
 ## Añadir un tipo de tarjeta con una foto <a id="add-a-card-type-from-one-photo"></a>
 
 Si la tarjeta de tu club no viene incluida en tScore y ningún otro club te ha enviado un archivo
-`.tscore-card`, configúrala con una foto de una tarjeta en blanco. Casi todo lo que tScore
-necesita está impreso en la tarjeta, así que lo lee de lo impreso: la columna negra de zonas,
-cuántas filas hay, dónde están las casillas de puntuación de cada fila y la forma de la tarjeta.
-Tarda un minuto.
+`.tscore-card`, configúrala con una foto de una tarjeta en blanco. tScore encuentra la tarjeta en la
+foto y pone un círculo en cada puntuación impresa. Tú arrastras los círculos que no estén en su sitio.
+No hay esquinas que marcar ni nada que medir con una regla.
 
 1. Abre **Tipos de tarjeta** y elige **Añadir un tipo de tarjeta con una foto…**. (La Mesa de
    escaneo también lo ofrece, una vez, cuando ve una tarjeta con columna negra a la que no
    corresponde ninguno de los tipos de tarjeta de la prueba.)
 2. Pon una tarjeta en blanco sobre el tapete negro, con la cabecera arriba, y elige **Hacer una
-   foto de la tarjeta en blanco**. Si lo que rodea la tarjeta no es el tapete oscuro, tScore dice
-   **Pon la tarjeta sobre el tapete negro**; sobre una mesa o un papel claros no usa la foto, porque
-   un fondo claro estropea la imagen de la tarjeta en blanco.
-3. tScore muestra la tarjeta con lo que encontró dibujado encima (las filas en azul, un círculo
-   rojo en cada casilla de puntuación, la puntuación de cada casilla encima) y una línea como
-   _15 zonas · puntuaciones 0 1 | 2 3 5 · perforada. ¿Es correcto?_ Compárala con la tarjeta:
+   foto de la tarjeta en blanco**. Toda la tarjeta debe salir en la foto. Si lo que rodea la tarjeta
+   no es el tapete oscuro, tScore dice **Pon la tarjeta sobre el tapete negro**; sobre una mesa o un
+   papel claros no usa la foto, porque un fondo claro estropea la imagen de la tarjeta en blanco.
+3. Comprueba que cada círculo rojo está **sobre una puntuación impresa**, donde va la marca, y no en
+   un hueco entre dos. Si no, arrástralo:
+   - **Hacia los lados**: lo sigue toda su columna.
+   - **Arriba o abajo en la primera o la última fila**: se mueve esa fila y tScore reparte por igual
+     las filas intermedias. Coloca bien la fila de arriba y luego la de abajo.
+   - **Arriba o abajo en cualquier otra fila**: se mueven todas las filas juntas.
+
+   **Acercar** agranda la imagen. Con el teclado, pulsa Tab hasta el número de una columna o la
+   pestaña de la primera o la última fila, y usa las flechas (con Mayús, pasos más grandes).
+
+4. Comprueba lo demás junto a la imagen:
    - **Nombre del tipo de tarjeta**: cámbialo por el nombre de tu tarjeta.
-   - **Puntuaciones, de izquierda a derecha**: tScore propone las puntuaciones de la tarjeta
-     regional, 0 y 1 a la izquierda de la columna y 2, 3 y 5 a la derecha. Si las casillas de tu
-     tarjeta corresponden a otras puntuaciones, escríbelas. tScore no lee los números impresos,
-     así que avisa cuando las casillas no coinciden con la tarjeta regional y sus puntuaciones son
-     una suposición.
+   - **Zonas**: cuántas filas de puntuaciones tiene la tarjeta.
+   - **Puntuaciones, de izquierda a derecha**: qué significa cada columna. tScore no puede leer los
+     números impresos, así que los propone. **Quitar** saca una columna y **Añadir una columna** pone
+     otra; una tarjeta necesita de 3 a 10.
    - **Cómo marcan los comisarios una puntuación** (agujero perforado, agujero hecho con un
-     bolígrafo o tinta) y **Cómo corrigen los comisarios un error**: un clic cada uno.
-4. Elige **Sí, guardarlo**. El tipo de tarjeta aparece en **Importados en este portátil**. O
-   elige **No del todo** para abrir [Enseñar una tarjeta](#teach-tscore-your-card) con todo lo
-   encontrado hasta ahora ya puesto, y cambia allí lo que no esté bien.
+     bolígrafo, o tinta) y **Cómo corrigen los comisarios un error**. Elige tinta cuando garabatean
+     sobre el número, lo tachan o lo rodean con un círculo: tScore lee las tres. Una marca débil, o
+     una fila con dos marcas, va a una persona, y también la tarjeta entera cuando tres o más filas
+     tienen dos marcas.
+5. Elige **Guardar el tipo de tarjeta**. Aparece en **Importados en este portátil** y se ofrece en
+   Configuración desde entonces.
 
-Una foto no puede medir milímetros, así que tScore muestra la forma de la tarjeta (cuántas veces
-es más alta que ancha) en lugar de un tamaño. Mide todo lo que lee en anchos de la columna negra
-de la tarjeta, así que el tamaño de la tarjeta nunca cambia cómo se leen las tarjetas. Si quieres
-que el tipo de tarjeta guarde el tamaño real de la tarjeta, elige **No del todo** y escríbelo en
-Enseñar una tarjeta, medido con una regla.
+Cuando tScore encuentra la tarjeta pero no sus puntuaciones, dice **Arrastra los círculos hasta las
+puntuaciones** y empieza con ellos repartidos por igual sobre la tarjeta. Si la tarjeta está boca
+abajo o de lado, elige **Girar la tarjeta un cuarto de vuelta** hasta que quede derecha. tScore
+necesita una fila por zona, con las puntuaciones en columnas.
 
-tScore coloca las filas sobre las líneas impresas que las separan, así que se las arregla con:
+**Una tarjeta sin columna negra de zonas** se configura igual, pero la cámara aún no puede encontrarla
+sola en la Mesa de escaneo, así que sus tarjetas se escriben en la entrada manual.
+
+Una foto no puede medir milímetros, y tScore no los necesita: lo mide todo con lo impreso en la
+propia tarjeta, así que su tamaño nunca cambia cómo se lee.
+
+En una tarjeta con columna negra de zonas, tScore coloca las filas sobre las líneas impresas que las
+separan, así que se las arregla con:
 
 - **Números de zona que llenan la columna**, como un 15 de dos cifras de lado a lado.
 - **Una fila de cabecera más baja o más alta que una fila de puntuación**, de unas 0,4 a 1,2
@@ -135,9 +147,7 @@ Si un reflejo tapa parte de la columna de zonas, tScore lo dice en vez de contar
 mueve la luz o la tarjeta hasta que toda la columna se vea oscura y vuelve a hacer la foto.
 
 Si la foto no muestra ninguna tarjeta, o la tarjeta sale cortada, demasiado pequeña o demasiado
-girada, tScore lo dice: vuelve a hacer la foto. Si tScore ve la tarjeta pero no puede leer su
-disposición (no tiene columna negra, o no se encuentran las filas o las casillas de puntuación),
-Enseñar una tarjeta se abre con lo que encontró. Nunca se guarda nada sin que elijas guardarlo.
+girada, tScore lo dice: vuelve a hacer la foto. Nunca se guarda nada sin que elijas guardarlo.
 
 tScore guarda cada foto que lee de esta forma, haya funcionado la lectura o no, para que se pueda
 estudiar un problema sin volver a hacer la foto. Guarda las 20 últimas, en la carpeta
@@ -146,80 +156,42 @@ de lo encontrado. Cuando una lectura falla, **Guardar esta foto…** guarda la f
 para enviarla con un informe de problema. Para enviarlas todas, marca **Incluir fotos de
 tarjetas** en [Informar de un problema](troubleshooting.md#get-help).
 
-## Enseñar tu tarjeta a tScore <a id="teach-tscore-your-card"></a>
+## Probarlo con tarjetas marcadas <a id="try-it-on-marked-cards"></a>
 
-**Enseñar una tarjeta** es el camino paso a paso, para una tarjeta que una foto no puede
-describir (por ejemplo, una tarjeta sin columna negra de zonas), o para cambiar lo que encontró la
-foto. Tarda unos diez minutos y necesita una tarjeta en blanco, de 5 a 10 tarjetas marcadas
-(valen puntuaciones inventadas), una regla y la cámara de documentos sobre su tapete negro, o
-fotos de las tarjetas (consulta [Enseñar a partir de fotos](#teach-from-photos)).
+Puedes saltarte esto. Antes de guardar un tipo de tarjeta nuevo, elige **Probarlo con tarjetas
+marcadas…** para ver lo bien que lo lee tScore y adaptar los ajustes de lectura a vuestras propias
+marcas. Necesitas al menos 3 tarjetas marcadas; mejor de 5 a 10, con alguna fila corregida (valen
+puntuaciones inventadas).
 
-Abre **Tipos de tarjeta** y elige **Enseñar una tarjeta…**. El asistente tiene nueve pasos
-cortos; **Paso anterior** vuelve a uno anterior en cualquier momento.
+1. Muestra a tScore las tarjetas marcadas de una en una. Rellena lo que leyó: compara cada fila con la
+   tarjeta y corrige lo que esté mal, eligiendo **Sin marca** para una fila vacía.
+2. Elige **Paso siguiente** para ver, tarjeta por tarjeta, cuántas filas leyó bien, cuántas dejó a una
+   persona y cuántas leyó mal. Si leyó bien pocas, probablemente los círculos no están sobre las
+   puntuaciones: elige **Volver a los círculos** para moverlos. Tus tarjetas y respuestas se
+   conservan.
+3. Elige **Usar estos ajustes** y luego **Guardar el tipo de tarjeta**.
 
-1. **Tarjeta en blanco.** Pon una tarjeta en blanco sobre el tapete, con la cabecera arriba, y
-   elige **Hacer una foto de la tarjeta en blanco**. Marca sus cuatro esquinas: haz clic en cada
-   una por orden, empezando arriba a la izquierda y siguiendo en el sentido de las agujas del
-   reloj, o mueve la cruz con las flechas y pulsa Intro en cada esquina.
-2. **Tamaño y filas.** Escribe un nombre para el tipo de tarjeta, el ancho y el alto de la
-   tarjeta en milímetros (medidos con una regla) y cuántas filas de zona tiene.
-3. **Encontrar la tarjeta.** Si la tarjeta tiene una columna negra continua por el centro, tScore
-   encuentra cada tarjeta solo. Si no, la mesa de escaneo no puede leerla, y sus tarjetas se
-   escriben en Entrada manual.
-4. **Columnas.** La tarjeta en blanco se muestra enderezada, con guías dibujadas encima: las
-   filas en azul, la columna de cada puntuación en naranja y el círculo que se lee en cada casilla
-   en rojo. Cambia los números hasta que las guías queden sobre las filas y las casillas de
-   puntuación de tu tarjeta, y pon la puntuación que corresponde a cada columna. Una tarjeta
-   necesita de 3 a 10 columnas de puntuación. Cada círculo rojo va **sobre un número de puntuación
-   impreso**, donde cae la perforación, no en el hueco entre dos números: el paso muestra un
-   ejemplo dibujado de cómo debe quedar, y el error que hay que evitar.
-5. **Marcado.** Cómo marcan los comisarios una puntuación: un agujero perforado, un agujero hecho
-   con un bolígrafo o tinta. Con tinta, tScore compara cada número con el mismo número en las otras filas de la
-   tarjeta, así que un trazo fino se nota. Una marca tenue, o una fila con dos marcas, pasa a una
-   persona, y también la tarjeta entera cuando tres o más filas tienen dos marcas.
-6. **Correcciones.** Cómo corrigen los comisarios un error: marcando todas las puntuaciones menos
-   la correcta, de ninguna forma, o tachando la marca errónea.
-7. **Tarjetas marcadas.** Enseña a tScore al menos 3 tarjetas marcadas, una a una; mejor de 5 a
-   10, con una o dos filas corregidas. tScore lee cada tarjeta y pone lo que leyó: compara cada
-   fila con la tarjeta y corrige lo que esté mal, eligiendo **sin marca** para una fila vacía.
-8. **Cómo lee.** tScore propone sus ajustes de lectura (el **umbral de marca** y el **margen de
-   confianza**) a partir de tus tarjetas, y después muestra cuántas filas leyó bien, cuántas dejó
-   a una persona y cuántas leyó mal, tarjeta a tarjeta. Puedes cambiar los ajustes y ver cómo
-   cambian los resultados; **Usar la propuesta de tScore** los devuelve a su valor.
-9. **Guardar.** Elige **Guardar el tipo de tarjeta**. Aparece en **Importados en este portátil**,
-   y se ofrece en Configuración desde entonces.
-
-Un tipo de tarjeta que enseñas siempre se lee con ayuda: tScore propone las puntuaciones de cada
-tarjeta y una persona confirma cada tarjeta. Con él solo se guarda la imagen de la tarjeta en
-blanco; las tarjetas marcadas nunca se guardan ni se comparten.
-
-Después de guardarlo, elige **Compartir con los responsables…** para guardar un archivo
-`.tscore-card` y enviarlo por correo a los responsables de tScore, como en
-[Compartir el tipo de tarjeta de tu club](#share-your-clubs-card-type), para que una versión
-posterior incluya tu tarjeta para todos los clubes.
+Con el tipo de tarjeta solo se guarda la foto de la tarjeta en blanco; las tarjetas marcadas nunca se
+guardan ni se comparten.
 
 > [!TIP]
-> Para probar el asistente sin cámara, elige **Practicar con una tarjeta dibujada** y **Añadir
-> una tarjeta marcada dibujada**: tScore dibuja la tarjeta regional (43 × 145 mm, 16 filas) para
-> que la enseñes.
+> Para probar todo esto sin cámara, elige **Practicar con una tarjeta dibujada** y **Añadir una
+> tarjeta marcada dibujada**: tScore te dibuja la tarjeta regional (16 filas).
 
-### Enseñar a partir de fotos <a id="teach-from-photos"></a>
+## Usar fotos en lugar de la cámara <a id="use-photos-instead-of-the-camera"></a>
 
-Cada paso con foto ofrece también **Usar una foto…**: abre un JPEG o PNG de la tarjeta en lugar
-de hacer una foto con la cámara. Úsalo para enseñar la tarjeta de otra región a partir de las
-fotos que envíe un club por correo, para probar tScore con un móvil o un escáner plano antes de
-comprar la cámara, o para volver a enseñar con las mismas imágenes. Funciona sin cámara
-conectada, y se pueden mezclar fotos e imágenes de la cámara. Marca las cuatro esquinas como en
-una imagen de la cámara: así también se endereza una foto hecha en ángulo. Las fotos grandes se
-reducen al tamaño de trabajo de la cámara. Las fotos se quedan en este portátil.
+Cada paso con imagen ofrece también **Usar una foto…**: abre un JPEG o PNG de la tarjeta en lugar de
+hacer una foto con la cámara. Úsalo para configurar la tarjeta de otra región con las fotos que envíe
+un club por correo, o para probar tScore con un móvil o un escáner plano antes de comprar la cámara.
+Funciona sin cámara conectada, y se pueden mezclar fotos e imágenes de la cámara. Fotografía la
+tarjeta sobre algo oscuro, con toda la tarjeta en la foto. Las fotos grandes se reducen al tamaño de
+trabajo de la cámara. Las fotos se quedan en este portátil.
 
 Una foto de móvil tiene otra luz, otra nitidez y otro ángulo que la cámara de documentos en su
-soporte. La forma de la tarjeta se traslada bien, pero puede que los ajustes de lectura no. Un
-tipo de tarjeta enseñado solo con fotos dice **Aprendido de fotos: compruébalo con tu cámara** en
-Tipos de tarjeta: antes de la prueba, escanea con él unas cuantas tarjetas marcadas en la Mesa de
-escaneo, y vuelve a enseñarlo con imágenes de la cámara si muchas filas van a una persona. Se
-sigue leyendo con ayuda en todo caso, así que un ajuste un poco desviado significa más tarjetas
-que revisar, nunca una puntuación errónea guardada.
+soporte. Un tipo de tarjeta configurado solo con fotos dice **Aprendido de fotos: compruébalo con tu
+cámara antes de una prueba** en Tipos de tarjeta: escanea con él unas cuantas tarjetas marcadas en la
+Mesa de escaneo, y vuelve a configurarlo con una imagen de la cámara si muchas filas van a una
+persona.
 
 Las fotos de tarjetas pueden mostrar nombres de pilotos. Tapa o borra los nombres antes de hacer
 o enviar una foto siempre que puedas.

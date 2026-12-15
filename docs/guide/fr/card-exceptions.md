@@ -1,4 +1,4 @@
-<!-- translated-from: 330f8acb -->
+<!-- translated-from: e778c3d0 -->
 
 # Cas particuliers des cartons <a id="card-exceptions"></a>
 
@@ -38,7 +38,8 @@ tScore en tire :
 - **Coche verte** : lu nettement.
 - **Cadre ambre avec un triangle** : probable. Le score probable est affiché en ambre, pour
   qu'une personne le vérifie sur le carton et le confirme avec Entrée. Il ne s'enregistre jamais
-  seul.
+  seul. Si une autre section du carton a un point d'interrogation rouge, le score en ambre reste
+  affiché, mais Entrée envoie le carton dans À vérifier, où une personne choisit les deux.
 - **Point d'interrogation rouge** : une personne décide. Appuyez sur Entrée pour envoyer le carton
   dans [À vérifier](event-day.md#review-queue) avec sa photo.
 

@@ -2411,6 +2411,7 @@
       "CARD_CUT_OFF": "Ein Teil der Karte ist außerhalb des Bildes. Schieben Sie sie in die Mitte der Unterlage und fotografieren Sie erneut.",
       "TOO_SMALL": "Die Karte ist im Bild zu klein. Gehen Sie mit der Kamera näher heran oder zoomen Sie, und fotografieren Sie erneut.",
       "TILTED": "Die Karte ist zu stark gedreht. Legen Sie sie aufrecht, Kopf oben, und fotografieren Sie erneut.",
+      "COLUMN_HIDDEN": "Eine Spiegelung verdeckt einen Teil der Sektionsspalte, daher kann tScore nicht alle Zeilen zählen. Bewegen Sie das Licht oder die Karte, bis die ganze Spalte dunkel aussieht, und fotografieren Sie erneut.",
       "NO_COLUMN": "Diese Karte hat keine schwarze Sektionsspalte, daher kann tScore ihr Layout nicht aus einem Foto lesen. Karte anlernen wurde mit den gefundenen Ecken der Karte geöffnet: beschreiben Sie die Karte dort.",
       "NO_ROWS": "tScore hat die schwarze Spalte gefunden, konnte die Zeilen der Karte im Foto aber nicht zählen. Karte anlernen wurde mit dem Gefundenen geöffnet: prüfen Sie jeden Schritt.",
       "NO_SCORES": "tScore hat die Zeilen der Karte gefunden, aber nicht ihre Wertungsfelder. Karte anlernen wurde mit ausgefüllten Zeilen geöffnet: legen Sie die Wertungsfelder in Schritt 4 fest."

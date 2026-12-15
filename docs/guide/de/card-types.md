@@ -118,6 +118,9 @@ tScore setzt die Zeilen auf die gedruckten Linien dazwischen; es kommt daher zur
   Zeilen Höhe. Am Scanplatz darf das Etikett eines Fahrers den größten Teil des Kopfes verdecken,
   solange die Linie der obersten Zeile sichtbar ist.
 - **Einer schwarzen Spalte, die in der Kamera dunkelgrau herauskommt**.
+- **Einer Sektionsspalte am Rand der Karte**, solange auf beiden Seiten davon ein Streifen Karte zu
+  sehen ist. Die Wertungen sind dann geraten: Prüfen Sie sie an der Karte.
+- **Einer Spalte ohne Kopfzelle** über Sektion 1.
 - **Einer Kamera, die nicht rechtwinklig zur Karte steht**: tScore lässt Zeilen zu, die an einem
   Ende der Karte bis zu etwa einem Fünftel kürzer aussehen als am anderen (die Karte an diesem Ende
   etwas schmaler), wie eine etwa 15° aus der Senkrechten geneigte Dokumentenkamera sie zeigt.
@@ -127,6 +130,10 @@ tScore setzt die Zeilen auf die gedruckten Linien dazwischen; es kommt daher zur
 Ein Kartentyp wird nur mit seiner eigenen Zeilenzahl gelesen. Eine Karte mit mehr oder weniger
 Zeilen (zum Beispiel eine 15-zeilige Karte unter einem 16-zeiligen Kartentyp) wird überhaupt nicht
 als dieser Typ gelesen: Richten Sie für sie einen Kartentyp aus einer leeren Karte ein.
+
+Verdeckt eine Spiegelung einen Teil der Sektionsspalte, sagt tScore das, statt nur einen Teil der
+Zeilen zu zählen: Bewegen Sie das Licht oder die Karte, bis die ganze Spalte dunkel aussieht, und
+fotografieren Sie erneut.
 
 Zeigt das Foto keine Karte, oder ist die Karte abgeschnitten, zu klein oder zu weit gedreht, sagt
 tScore das: Machen Sie das Foto neu. Sieht tScore die Karte, kann aber ihren Aufbau nicht lesen

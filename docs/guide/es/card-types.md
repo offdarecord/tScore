@@ -118,6 +118,9 @@ tScore coloca las filas sobre las líneas impresas que las separan, así que se 
   filas de alto. En la Mesa de escaneo la etiqueta de un piloto puede tapar casi toda la
   cabecera, siempre que se vea la línea de la primera fila.
 - **Una columna negra que sale gris oscuro** en la cámara.
+- **Una columna de zonas a un lado de la tarjeta**, siempre que se vea una franja de tarjeta a cada
+  lado de ella. Las puntuaciones son entonces una suposición: compruébalas con la tarjeta.
+- **Una columna sin casilla de cabecera** encima de la zona 1.
 - **Una cámara que no está a escuadra con la tarjeta**: tScore admite filas que se ven hasta una
   quinta parte más cortas en un extremo de la tarjeta que en el otro (la tarjeta un poco más
   estrecha en ese extremo), como las muestra una cámara de documentos inclinada unos 15° respecto
@@ -127,6 +130,9 @@ tScore coloca las filas sobre las líneas impresas que las separan, así que se 
 Un tipo de tarjeta solo se lee con su propio número de filas. Una tarjeta con más o menos filas
 (por ejemplo, una tarjeta de 15 filas con un tipo de 16 filas) no se lee como ese tipo en
 absoluto: configura un tipo de tarjeta para ella a partir de una tarjeta en blanco.
+
+Si un reflejo tapa parte de la columna de zonas, tScore lo dice en vez de contar solo algunas filas:
+mueve la luz o la tarjeta hasta que toda la columna se vea oscura y vuelve a hacer la foto.
 
 Si la foto no muestra ninguna tarjeta, o la tarjeta sale cortada, demasiado pequeña o demasiado
 girada, tScore lo dice: vuelve a hacer la foto. Si tScore ve la tarjeta pero no puede leer su

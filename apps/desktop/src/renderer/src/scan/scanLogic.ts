@@ -467,8 +467,8 @@ export type Verdict =
       readonly confirm: boolean;
       /**
        * Sections read as probable (#315): their likely score filled in, for a person to check by
-       * eye before Save. Only on a card that is otherwise clear; with anything else unclear they
-       * go to the Review queue undecided, as before.
+       * eye before Save. With anything else on the card unclear (`confirm` false) they still show,
+       * but their `scores` are null: they go to the Review queue undecided.
        */
       readonly probable: readonly number[];
     }
@@ -582,7 +582,9 @@ export function verdict(
     missing === 0 &&
     extraRows.length === 0 &&
     active.every((r) => (r.value !== null && !r.flag) || isProbable(r));
-  const probable = confirmable ? active.filter(isProbable).map((r) => r.section) : [];
+  // With another section unclear, the likely scores still show, but stay undecided: the card goes
+  // to the Review queue, where a person picks them, so none is kept without being confirmed.
+  const probable = active.filter(isProbable).map((r) => r.section);
   const kept = (r: (typeof active)[number]) =>
     confirmable && isProbable(r) ? r.value : r.flag ? null : r.value;
   const why = (r: (typeof active)[number]) =>

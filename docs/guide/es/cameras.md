@@ -109,6 +109,11 @@ claras o demasiado oscuras, cambia un poco la compensación de exposición de la
 brillo), solo entre tarjetas y con el tapete despejado, y lo dice bajo la cámara, por ejemplo
 **Brillo de la cámara ajustado a la luz (−8)**. Cada cambio queda en el registro.
 
+Si el papel sale tan claro que queda quemado en blanco, tScore no espera: basta una tarjeta así
+para bajar un paso. Si hay una tarjeta que no se puede leer por eso, tScore baja la cámara con la
+tarjeta todavía en el tapete, más o menos un paso por segundo, hasta que se lee. Deja la tarjeta
+donde está.
+
 Cuando el control de tScore ya está en el extremo de su rango, pide el botón de la propia
 cámara: **Las tarjetas salen demasiado claras, y tScore no puede bajar más esta cámara. Pulsa el
 botón de brillo − de la propia cámara.** Desactivar el interruptor devuelve la cámara a como la

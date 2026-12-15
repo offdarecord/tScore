@@ -208,6 +208,255 @@
         </p>
       </section>
 
+      <section id="card-exceptions" class="wrap" aria-labelledby="exceptions-h">
+        <h2 id="exceptions-h">When a card isn’t simple</h2>
+        <div class="exceptions-intro">
+          <div>
+            <p>
+              Observers are human: a missed section, a corrected punch, a hole between two scores, a
+              label in the sun’s glare. tScore treats them all by one rule.
+            </p>
+            <p class="rule">
+              <strong
+                >A wrong score saved without anyone looking is the worst mistake tScore can make. A
+                card that needs a look costs a few seconds.</strong
+              >
+              So whenever tScore isn’t sure, a person decides. It never guesses.
+            </p>
+            <ul class="outcomes">
+              <li><span class="outcome ok">✓ Reads it</span> Read clearly.</li>
+              <li>
+                <span class="outcome prob">▲ Checks with you</span> The likely answer is filled in,
+                in amber, for a person to confirm.
+              </li>
+              <li>
+                <span class="outcome ask">? A person decides</span> The card goes to the Review
+                queue with its photo.
+              </li>
+              <li>
+                <span class="outcome stop">✕ Not saved</span> Nothing is saved, and the desk says
+                why.
+              </li>
+            </ul>
+          </div>
+          <figure>
+            <img
+              src="media/card-row-exceptions.svg"
+              width="760"
+              height="944"
+              loading="lazy"
+              alt="Eleven synthetic card rows, A to K, each with an arrow to a badge: a green tick with the score read, an amber dashed box with a score for a person to confirm, or a red question mark for a person to decide"
+            />
+            <figcaption>Synthetic card rows A to K, as the table below names them.</figcaption>
+          </figure>
+        </div>
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="If this happens on a card, what tScore does"
+        >
+          <table class="exceptions">
+            <thead>
+              <tr>
+                <th scope="col">If this happens on a card</th>
+                <th scope="col">Row</th>
+                <th scope="col">tScore</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th colspan="4" scope="colgroup">Reading a row</th>
+              </tr>
+              <tr>
+                <td>One clear hole</td>
+                <td>A</td>
+                <td><span class="outcome ok">✓ Reads it</span></td>
+                <td>Reads that score.</td>
+              </tr>
+              <tr>
+                <td>Every hole but one: the observer’s correction</td>
+                <td>B</td>
+                <td><span class="outcome ok">✓ Reads it</span></td>
+                <td>Reads the one score left unpunched.</td>
+              </tr>
+              <tr>
+                <td>A hole hard against the section column</td>
+                <td></td>
+                <td><span class="outcome ok">✓ Reads it</span></td>
+                <td>Reads it as that score when it’s the only hole in the row.</td>
+              </tr>
+              <tr>
+                <td>A pen-marked card: a ring, a stroke or ink over a score</td>
+                <td>K</td>
+                <td><span class="outcome prob">▲ Checks with you</span></td>
+                <td>
+                  Fills in the likely score for a person to confirm. A ring that isn’t clear, or
+                  runs round two scores, goes to a person.
+                </td>
+              </tr>
+              <tr>
+                <td>A torn, half-made or off-centre hole</td>
+                <td>F</td>
+                <td><span class="outcome prob">▲ Checks with you</span></td>
+                <td>Fills in the likely score for a person to confirm. Never saves by itself.</td>
+              </tr>
+              <tr>
+                <td>A half-moon punched over the card’s edge</td>
+                <td>I</td>
+                <td><span class="outcome prob">▲ Checks with you</span></td>
+                <td>
+                  Fills in the likely score and says it was read from the edge, for a person to
+                  confirm.
+                </td>
+              </tr>
+              <tr>
+                <td>No hole at all: usually a missed section</td>
+                <td>E</td>
+                <td><span class="outcome prob">▲ Checks with you</span></td>
+                <td>
+                  <strong>No mark.</strong> The desk proposes 5: press <strong>5</strong> to score
+                  it as missed, or send the card to the Review queue. Never scored by itself.
+                </td>
+              </tr>
+              <tr>
+                <td>Two or three holes</td>
+                <td>C</td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td><strong>More than one mark.</strong> tScore never picks one of them.</td>
+              </tr>
+              <tr>
+                <td>Every hole punched</td>
+                <td>D</td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td><strong>More than one mark.</strong></td>
+              </tr>
+              <tr>
+                <td>A hole between two scores</td>
+                <td>G</td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td><strong>Not clear.</strong></td>
+              </tr>
+              <tr>
+                <td>A hole, and a faint mark beside it</td>
+                <td>H</td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td><strong>Not clear.</strong> A very light smudge is ignored.</td>
+              </tr>
+              <tr>
+                <td>The card’s edge torn, chewed or folded</td>
+                <td>J</td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td><strong>Card edge damaged.</strong> Damage is never read as a score.</td>
+              </tr>
+              <tr>
+                <td>The card moved, or the light flickered, while it was read</td>
+                <td></td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td>Any section the pictures disagree on goes to a person.</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th colspan="4" scope="colgroup">Finding the rider</th>
+              </tr>
+              <tr>
+                <td>The QR code won’t read (glare, a crease, a smudge)</td>
+                <td></td>
+                <td><span class="outcome prob">▲ Checks with you</span></td>
+                <td>
+                  Reads the big printed number and asks
+                  <strong>Is this card 26, lap 2?</strong> Never saves by itself.
+                </td>
+              </tr>
+              <tr>
+                <td>The printed lap won’t read</td>
+                <td></td>
+                <td><span class="outcome prob">▲ Checks with you</span></td>
+                <td>
+                  Takes the next lap not in yet and says so in amber. <strong>L</strong> changes it.
+                </td>
+              </tr>
+              <tr>
+                <td>No label, or a label from another event</td>
+                <td></td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td><strong>No label.</strong> Type the rider’s number or name.</td>
+              </tr>
+              <tr>
+                <td>The same lap scanned twice</td>
+                <td></td>
+                <td><span class="outcome stop">✕ Not saved</span></td>
+                <td>
+                  <strong>Already saved</strong>, with a different beep. Enter never replaces a
+                  saved card.
+                </td>
+              </tr>
+              <tr>
+                <td>Rider not entered, marked DNS, or not riding that lap</td>
+                <td></td>
+                <td><span class="outcome stop">✕ Not saved</span></td>
+                <td>The desk says why.</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th colspan="4" scope="colgroup">The card itself</th>
+              </tr>
+              <tr>
+                <td>Two cards in view</td>
+                <td></td>
+                <td><span class="outcome stop">✕ Not saved</span></td>
+                <td>
+                  <strong>One card at a time.</strong> Neither is read, so a card is never saved
+                  under another card’s label.
+                </td>
+              </tr>
+              <tr>
+                <td>Tilted, cut off, too small or blurred</td>
+                <td></td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td>
+                  Says what to fix. After a couple of seconds it keeps the photo for the Review
+                  queue.
+                </td>
+              </tr>
+              <tr>
+                <td>A punch past the class’s last section</td>
+                <td></td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td>
+                  <strong>Punched past the class’s sections.</strong> Check the card and the class.
+                </td>
+              </tr>
+              <tr>
+                <td>Fewer rows than the class rides, or than its card type</td>
+                <td></td>
+                <td><span class="outcome ask">? A person decides</span></td>
+                <td>The missing sections are left for a person, never scored.</td>
+              </tr>
+              <tr>
+                <td>A card type this event doesn’t use</td>
+                <td></td>
+                <td><span class="outcome stop">✕ Not saved</span></td>
+                <td><strong>Not recognised.</strong> Set the card type up, or type the card in.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">
+          Even a clear card saves itself only when the desk has switched on automatic saving, every
+          section is clear, the card has the right number of rows and the rider came from the QR
+          code. Every saved card keeps its photo, and every later change is kept with a reason. The
+          full detail is in the user guide’s
+          <a href="https://github.com/offdarecord/tScore/blob/main/docs/guide/card-exceptions.md"
+            >Card exceptions</a
+          >
+          page.
+        </p>
+      </section>
+
       <section id="download" class="wrap" aria-labelledby="download-h">
         <h2 id="download-h">Download and install</h2>
         <ol class="steps">

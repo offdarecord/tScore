@@ -1,5 +1,6 @@
 // Builds the project website (GitHub Pages) into _site/: the page in site/, the README and
-// tour pictures from docs/media/, the banner, and the icons from the app icon. The Pages workflow runs it; locally:
+// tour pictures from docs/media/, the guide's card exceptions picture, the banner, and the icons
+// from the app icon. The Pages workflow runs it; locally:
 //
 //   npm run site      then open _site/index.html
 
@@ -17,6 +18,11 @@ for (const f of readdirSync(join(root, 'docs/media')).filter((f) => f.endsWith('
   cpSync(join(root, 'docs/media', f), join(out, 'media', f));
 }
 cpSync(join(root, 'assets/tscore-banner.jpg'), join(out, 'media/banner.jpg'));
+// The card exceptions picture, shared with the user guide's Card exceptions page (#452).
+cpSync(
+  join(root, 'docs/guide/images/card-row-exceptions.svg'),
+  join(out, 'media/card-row-exceptions.svg'),
+);
 // The browser tab, bookmark and home-screen icons, from the app icon (#116).
 writeSiteIcons(root, out);
 console.log('Built _site/');

@@ -65,6 +65,63 @@ score and save, or discard it and scan it again.
 
 ![Review queue: rider 11's card photo with section 3 ringed because it has more than one hole, and buttons to pick that section's score](media/review-queue.png)
 
+### When a card isn't simple
+
+Observers are human: a missed section, a corrected punch, a hole between two scores, a label in
+the sun's glare. tScore treats them all by one rule: **a wrong score saved without anyone looking
+is the worst mistake it can make, and a card that needs a look costs a few seconds.** So whenever
+it isn't sure, a person decides. It never guesses.
+
+![Eleven synthetic card rows, A to K, each with an arrow to a badge: a green tick with the score read, an amber dashed box with a score for a person to confirm, or a red question mark for a person to decide](guide/images/card-row-exceptions.svg)
+
+- **Reads it**: read clearly.
+- **Checks with you**: the likely answer is filled in, in amber, for a person to confirm.
+- **A person decides**: the card goes to the Review queue with its photo.
+- **Not saved**: nothing is saved, and the desk says why.
+
+**Reading a row**
+
+| If this happens on a card                                 | Row | tScore           | What it does                                                                                                                       |
+| --------------------------------------------------------- | --- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| One clear hole                                            | A   | Reads it         | Reads that score.                                                                                                                  |
+| Every hole but one: the observer's correction             | B   | Reads it         | Reads the one score left unpunched.                                                                                                |
+| A hole hard against the section column                    |     | Reads it         | Reads it as that score when it's the only hole in the row.                                                                         |
+| A pen-marked card: a ring, a stroke or ink over a score   | K   | Checks with you  | Fills in the likely score for a person to confirm. A ring that isn't clear, or runs round two scores, goes to a person.            |
+| A torn, half-made or off-centre hole                      | F   | Checks with you  | Fills in the likely score for a person to confirm. Never saves by itself.                                                          |
+| A half-moon punched over the card's edge                  | I   | Checks with you  | Fills in the likely score and says it was read from the edge, for a person to confirm.                                             |
+| No hole at all: usually a missed section                  | E   | Checks with you  | **No mark.** The desk proposes 5: press **5** to score it as missed, or send the card to the Review queue. Never scored by itself. |
+| Two or three holes                                        | C   | A person decides | **More than one mark.** tScore never picks one of them.                                                                            |
+| Every hole punched                                        | D   | A person decides | **More than one mark.**                                                                                                            |
+| A hole between two scores                                 | G   | A person decides | **Not clear.**                                                                                                                     |
+| A hole, and a faint mark beside it                        | H   | A person decides | **Not clear.** A very light smudge is ignored.                                                                                     |
+| The card's edge torn, chewed or folded                    | J   | A person decides | **Card edge damaged.** Damage is never read as a score.                                                                            |
+| The card moved, or the light flickered, while it was read |     | A person decides | Any section the pictures disagree on goes to a person.                                                                             |
+
+**Finding the rider**
+
+| If this happens on a card                             | tScore           | What it does                                                                             |
+| ----------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| The QR code won't read (glare, a crease, a smudge)    | Checks with you  | Reads the big printed number and asks **Is this card 26, lap 2?** Never saves by itself. |
+| The printed lap won't read                            | Checks with you  | Takes the next lap not in yet and says so in amber. **L** changes it.                    |
+| No label, or a label from another event               | A person decides | **No label.** Type the rider's number or name.                                           |
+| The same lap scanned twice                            | Not saved        | **Already saved**, with a different beep. Enter never replaces a saved card.             |
+| Rider not entered, marked DNS, or not riding that lap | Not saved        | The desk says why.                                                                       |
+
+**The card itself**
+
+| If this happens on a card                              | tScore           | What it does                                                                                  |
+| ------------------------------------------------------ | ---------------- | --------------------------------------------------------------------------------------------- |
+| Two cards in view                                      | Not saved        | **One card at a time.** Neither is read, so a card is never saved under another card's label. |
+| Tilted, cut off, too small or blurred                  | A person decides | Says what to fix. After a couple of seconds it keeps the photo for the Review queue.          |
+| A punch past the class's last section                  | A person decides | **Punched past the class's sections.** Check the card and the class.                          |
+| Fewer rows than the class rides, or than its card type | A person decides | The missing sections are left for a person, never scored.                                     |
+| A card type this event doesn't use                     | Not saved        | **Not recognised.** Set the card type up, or type the card in.                                |
+
+Even a clear card saves itself only when the desk has switched on automatic saving, every section
+is clear, the card has the right number of rows and the rider came from the QR code. Every saved
+card keeps its photo, and every later change is kept with a reason. The full detail is in the
+user guide's [Card exceptions](guide/card-exceptions.md) page.
+
 ### Progress
 
 Which cards are in for every rider and lap, and who is overdue.

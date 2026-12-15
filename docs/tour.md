@@ -142,6 +142,31 @@ afterwards is a new numbered revision.
 
 ![Results: Trial 1 ranked, with lap totals, totals and counts of 0s to 5s, marked provisional](media/results.png)
 
+### Live scores
+
+Plug a TV or a second monitor into the laptop (HDMI) and choose **Show live scores** on Results.
+It opens full screen on that screen by itself, and riders and spectators see each class's places
+and lap totals as cards are saved, a class at a time. The desk carries on working on the laptop's
+own screen.
+
+![Live scores on a TV or second monitor: Trial 3 with each rider's place, number, name, lap totals and total, marked provisional with 8 cards to come](media/live-scores.png)
+
+### The results PDF
+
+The results as they print or go on the club's website: every class with each rider's section
+scores lap by lap, totals and counts of 0s to 5s, the class's line colour, and how ties are split.
+While cards are missing it says so across the top.
+
+![The results PDF on an A4 page: the Hilltop Club Trial, each class with its line colour, riders' section scores for each lap, totals and counts of 0s to 5s, marked provisional with 8 cards still missing](media/results-pdf.png)
+
+### Rider score sheets
+
+A rider who wants to check their scores gets their own A4 page: place, total and every section,
+with the scan desk's photo of each of their cards beneath. A card typed in by hand is marked as
+such. Print one from the rider's row on Results, or every rider's at once.
+
+![A rider's score sheet: rider 3, Casey Hill, 3rd of 3 in Trial 1, with their lap scores and totals, the photo of their lap 2 card, and a box saying lap 1 was entered by hand](media/rider-sheet.png)
+
 ## Everything stays on the laptop
 
 ![Home: the recent events list, with New event, Open event file and Restore from backup](media/home.png)

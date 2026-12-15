@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import en from '../src/locales/en.json';
 import { confirmReading, launchApp, type Launched } from '../e2e/app';
@@ -40,9 +41,9 @@ const today = () => {
  * Save the window, mouse out of the way. The throwaway folders' paths include this computer's
  * user name, so they're shown as a volunteer's Documents folder instead: the pictures are public.
  */
-async function shot(name: string) {
-  if (LANG !== 'en') await showIn(LANG);
-  await window.evaluate(
+async function shot(name: string, page: Page = window) {
+  if (LANG !== 'en' && page === window) await showIn(LANG);
+  await page.evaluate(
     ([from, to]) => {
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -51,14 +52,53 @@ async function shot(name: string) {
     },
     [run.eventsDir, String.raw`C:\Users\Volunteer\Documents\tScore`] as const,
   );
-  await window.mouse.move(SIZE.width - 5, 5);
-  await window.waitForTimeout(300);
-  await window.screenshot({ path: join(MEDIA, `${name}.png`) });
+  // The big screen shows a hint whenever the mouse moves over it: leave its mouse alone.
+  if (page === window) await window.mouse.move(SIZE.width - 5, 5);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(MEDIA, `${name}.png`) });
   // Nothing from this computer may show: fail rather than publish it.
-  const text = await window.evaluate(() => document.body.innerText);
+  const text = await page.evaluate(() => document.body.innerText);
   expect(text).not.toContain(tmpdir());
   expect(text).not.toContain(userInfo().username);
-  if (LANG !== 'en') await showIn('en');
+  if (LANG !== 'en' && page === window) await showIn('en');
+}
+
+/** A4 at 96 px to the inch, as a PDF viewer shows a page at 100 %. */
+const A4 = { width: 794, height: 1123 };
+
+/**
+ * Save a PDF the app just saved, as it prints: the file itself, shown by Chromium's own PDF
+ * viewer (toolbar hidden) in a window opened just for the picture. Not the screen it came from,
+ * so the picture is exactly what a club prints or posts, page margins and all.
+ */
+async function pdfShot(name: string, pdf: string) {
+  const opened = run.app.waitForEvent('window');
+  await run.app.evaluate(
+    ({ BrowserWindow }, [url, width, height]) => {
+      const win = new BrowserWindow({
+        width,
+        height,
+        useContentSize: true,
+        webPreferences: { plugins: true, sandbox: true, contextIsolation: true },
+      });
+      void win.loadURL(url);
+    },
+    [`${pathToFileURL(pdf).href}#toolbar=0&navpanes=0&view=FitH`, A4.width, A4.height] as const,
+  );
+  const page = await opened;
+  await page.setViewportSize(A4);
+  // The viewer draws the page a moment after the file loads.
+  await page.waitForTimeout(3_000);
+  await shot(name, page);
+  await page.close();
+}
+
+/** Stand in for the Save dialog: the desk picks this path. */
+async function saveAs(path: string) {
+  await run.app.evaluate(({ dialog }, picked) => {
+    dialog.showSaveDialog = (() =>
+      Promise.resolve({ canceled: false, filePath: picked })) as typeof dialog.showSaveDialog;
+  }, path);
 }
 
 /** Switch the screens' language with the top bar's Language choice. */
@@ -92,14 +132,14 @@ const CARDS: [number, number, string, string][] = [
 
 /**
  * The demo cards are handed in up to 10:20 today, and the app won't take a card handed in later
- * than now. Before 11:00, the app is told it's 11:30 so the pictures can be taken at any hour.
+ * than now. The app is told it's 10:45, whatever the hour, so the pictures are the same every
+ * time: late enough for every card, and early enough that only a few riders are overdue (#451).
  * Both the main process and the window get the same moved clock; today's date doesn't change.
  */
-async function startAtLeastAt1130() {
+async function setClockTo1045() {
   const at = new Date();
-  at.setHours(11, 30, 0, 0);
-  const ahead = Math.max(0, at.getTime() - Date.now());
-  if (!ahead) return;
+  at.setHours(10, 45, 0, 0);
+  const ahead = at.getTime() - Date.now();
   const shift = (by: number) => {
     const Real = Date;
     class Moved extends Real {
@@ -126,7 +166,7 @@ async function startAtLeastAt1130() {
 test('screens for the README and the feature tour', async () => {
   run = await launchApp();
   ({ window } = run);
-  await startAtLeastAt1130();
+  await setClockTo1045();
   await window.setViewportSize(SIZE);
 
   await window.getByRole('button', { name: 'New event' }).click();
@@ -198,6 +238,35 @@ test('screens for the README and the feature tour', async () => {
     await shot(file);
   }
 
+  // The results PDF (#465), saved from Results as a club would. It's printed in the event's
+  // Results language, not the top bar's Language, so it's English only, like live scores.
+  if (LANG === 'en') {
+    const saved = join(run.userData, 'results.pdf');
+    await saveAs(saved);
+    await window.getByRole('button', { name: 'Save PDF…' }).click();
+    await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toBeVisible();
+    await pdfShot('results-pdf', saved);
+  }
+
+  // Live scores on a TV (#450), opened from Results as a club would, the same size as the other
+  // pictures so they line up on the website. Trial 3 shows the most: two riders with lap 2 in and
+  // two still out. The big screen follows the event's Results language, not the top bar's
+  // Language, so it's English only: the German run skips it rather than change the event's
+  // language.
+  if (LANG === 'en') {
+    const opened = run.app.waitForEvent('window');
+    await window.getByRole('button', { name: 'Show live scores' }).click();
+    const live = await opened;
+    await live.setViewportSize(SIZE);
+    // A click, not the mouse: moving the mouse over the big screen shows its full-screen hint.
+    await live.getByRole('group', { name: 'Classes' }).getByText('Trial 3').dispatchEvent('click');
+    await expect(live.getByRole('heading', { name: 'Trial 3', level: 2 })).toBeVisible();
+    await expect(live.getByRole('note')).toHaveClass(/live-hint-hidden/, { timeout: 10_000 });
+    await shot('live-scores', live);
+    await window.getByRole('button', { name: 'Close live scores' }).click();
+    await expect(window.getByRole('button', { name: 'Show live scores' })).toBeVisible();
+  }
+
   await nav().getByRole('button', { name: 'Pre-event check' }).click();
   await expect(window.getByRole('heading', { name: 'Pre-event check' }).first()).toBeVisible();
   await shot('pre-event-check');
@@ -232,6 +301,22 @@ test('screens for the README and the feature tour', async () => {
     .click();
   await expect(window.getByText('The sections to decide are ringed.')).toBeVisible();
   await shot('review-queue');
+
+  // A rider's score sheet (#465): rider 3, whose lap 1 was typed in and lap 2 read from the drawn
+  // practice card above, so the sheet shows a card photo and a card entered by hand. A drawn card,
+  // never a photo of a real one. English only, like the results PDF.
+  if (LANG === 'en') {
+    await nav().getByRole('button', { name: 'Results' }).click();
+    await window.getByRole('button', { name: 'Sheet for rider 3' }).click();
+    const sheets = window.getByRole('dialog');
+    await expect(sheets.getByLabel('Rider number')).toHaveValue('3');
+    const saved = join(run.userData, 'rider 3.pdf');
+    await saveAs(saved);
+    await sheets.getByLabel('Rider number').press('Enter');
+    await expect(sheets).toBeHidden();
+    await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toBeVisible();
+    await pdfShot('rider-sheet', saved);
+  }
 
   await nav().getByRole('button', { name: 'All events', exact: true }).click();
   await expect(window.getByRole('heading', { name: 'Recent events' })).toBeVisible();

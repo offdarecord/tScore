@@ -1,4 +1,4 @@
-<!-- translated-from: 39b5538e -->
+<!-- translated-from: 8cb6f06d -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -9,8 +9,9 @@
 2. Führen Sie die Datei aus. tScore wird nur für Sie installiert (keine Administratorrechte
    nötig) und startet.
 3. Zeigt Windows **Der Computer wurde durch Windows geschützt**, wählen Sie **Weitere
-   Informationen** und dann **Trotzdem ausführen**. Das erscheint, bis das Installationsprogramm
-   signiert ist.
+   Informationen** und dann **Trotzdem ausführen**. Windows zeigt das, weil das
+   Installationsprogramm von tScore keine Codesignatur hat und Windows den Herausgeber daher
+   nicht nennen kann.
 
 ### Auf einem Mac (Beta) <a id="on-a-mac-beta"></a>
 
@@ -34,6 +35,21 @@ macOS merkt sich Ihre Wahl, das ist also nur beim ersten Mal nötig. Die Mac-Ver
 sich noch nicht selbst: laden Sie jede neue Version herunter und ziehen Sie sie erneut in
 Programme. Ihre Veranstaltungen bleiben erhalten, im Ordner **tScore** (siehe
 [Wo Ihre Veranstaltungen liegen](#where-your-events-are-kept)).
+
+### Download prüfen (optional) <a id="check-your-download-optional"></a>
+
+Die Installationsprogramme von tScore baut GitHub aus dem öffentlichen Quellcode und hängt sie an
+die [Release-Seite](https://github.com/offdarecord/tScore/releases/latest) an. Laden Sie sie nur
+dort oder von der [tScore-Website](https://offdarecord.github.io/tScore/) herunter. Um zu prüfen,
+ob eine Datei genau die ist, die GitHub gebaut hat, vergleichen Sie ihren SHA-256-Code mit dem,
+der auf der Release-Seite neben der Datei steht (er beginnt mit `sha256:`):
+
+- **Windows:** Öffnen Sie **PowerShell** und führen Sie `Get-FileHash $HOME\Downloads\tScore-Setup-<version>.exe` aus.
+- **Mac:** Öffnen Sie **Terminal** und führen Sie `shasum -a 256 ~/Downloads/tScore-<version>-mac-arm64.dmg`
+  aus (oder `-mac-x64.dmg`).
+
+Die beiden Codes müssen übereinstimmen (Groß- oder Kleinschreibung spielt keine Rolle). Wenn
+nicht, löschen Sie die Datei und laden Sie sie erneut von der Release-Seite herunter.
 
 Installieren und probieren Sie tScore zu Hause, mit Internet, lange vor der Veranstaltung. Am
 Veranstaltungstag braucht es überhaupt kein Internet.

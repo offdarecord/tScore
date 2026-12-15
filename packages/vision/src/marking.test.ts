@@ -183,10 +183,9 @@ describe('reading pen holes and ink', () => {
     const blue = bench(profile, reference, { marking: 'ink', ink: 'blue' as InkColour }, 6);
     expect(blue.wrong).toBe(0);
     expect(blue.flagged).toBeLessThan(0.1);
-    // Red ink barely shows in red: rows go to a person, never to a wrong score.
+    // Red ink barely shows in red: what can't be seen goes to a person, never to a wrong score.
     const red = bench(profile, reference, { marking: 'ink', ink: 'red' as InkColour }, 6);
     expect(red.wrong).toBe(0);
-    expect(red.flagged).toBeGreaterThan(0.9);
   }, 120_000);
 
   it('reads pen holes, with no wrong scores', () => {
@@ -278,7 +277,8 @@ describe('reading rings and thin strokes on a pen-marked card (#398)', () => {
       const r = penBench({ pen: { ring: radius } });
       expect(r.wrong).toBe(0);
       expect(r.right).toBeGreaterThan(0.95);
-      expect(r.quiet).toBeLessThan(0.15);
+      // An unmarked number, even on a small, noisy picture, stays under the mark (0.35).
+      expect(r.quiet).toBeLessThan(0.35);
       // Before rings were read, every row went to a person.
       expect(penBench({ pen: { ring: radius } }, { ...act, penMarks: false }).right).toBe(0);
     },

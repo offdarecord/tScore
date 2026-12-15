@@ -48,6 +48,7 @@ import {
 import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
 import { decodeRow, EDGE_DAMAGED, PROBABLE, type RowFlag } from './row-decision.js';
 import { edgeMarks, type CardSides, type RowEdges } from './edges.js';
+import { inkRows } from './ink-rows.js';
 import { rowHoles, settledByHoles, withHolesChecked } from './row-holes.js';
 import {
   adaptiveLimits,
@@ -2134,7 +2135,9 @@ export function readCells(
     });
     cells.push(darkness);
   }
-  return decideCard(cells, profile);
+  const decided = decideCard(cells, profile);
+  // A pen-marked card is read against its own other rows (#398), with this as its check.
+  return pen ? inkRows(at, profile, reference, pitch, black, decided) : decided;
 }
 
 /** How much a single point must darken, from its blank self towards black, to be ink (#398). */

@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.9.8](https://github.com/offdarecord/tScore/compare/v0.9.7...v0.9.8) (2026-12-15)
+
+### Added
+
+* **Rider score sheets.** On Results, press Sheet on a rider's row, or Rider sheets… (S) for one rider or every rider. Each is an A4 PDF with the rider's scores and the scan desk's photo of each of their cards, plus the event's logos, sponsors and the tScore credit ([#433](https://github.com/offdarecord/tScore/issues/433), [#436](https://github.com/offdarecord/tScore/issues/436))
+* **Ride-offs.** When riders are still level on a podium place after every count-back, Results shows a red "Ride-off needed" box. Record who won (R), or leave the place shared with a reason. Results can't be marked final until each one is settled ([#441](https://github.com/offdarecord/tScore/issues/441))
+* **The scan desk draws the card it read** beside the camera picture, so you can check the reading against the real card at a glance ([#446](https://github.com/offdarecord/tScore/issues/446))
+* **Save results file…** on Results saves a Trial Result Protocol file, the open format results websites read. Entry Place's Results page takes it as it is ([#430](https://github.com/offdarecord/tScore/issues/430))
+* **Line colours on results.** Each class shows the colour of the line it rode (green for Trial 1 and so on) on screen and on the PDF ([#431](https://github.com/offdarecord/tScore/issues/431))
+* **Series points: "Same rider?"** The series screen suggests lines that may be one rider entered two ways (Sam and Samuel Stone), for the series keeper to join or keep apart ([#440](https://github.com/offdarecord/tScore/issues/440))
+
+### Changed
+
+* Results no longer show the rider's club, on screen or printed ([#439](https://github.com/offdarecord/tScore/issues/439))
+* The scan desk finds cards quicker: it remembers how it last found each card type and tries that first. VIC 16 cards gain the most, at about twice as fast ([#444](https://github.com/offdarecord/tScore/issues/444))
+
+### Fixed
+
+* VIC 16 cards go to a person about half as often: holes punched hard against the section column now read, and glare on the card type's blank picture no longer sends good rows to Review ([#442](https://github.com/offdarecord/tScore/issues/442))
+* Teach a card finishes with Done, like Card from a photo ([#438](https://github.com/offdarecord/tScore/issues/438))
+* The QR code on card labels sits further in from the left edge, so a sheet fed in slightly crooked doesn't print it off the label ([#434](https://github.com/offdarecord/tScore/issues/434))
+
+### Results format
+
+* The results JSON gains an optional `line` for each class (its line colour). It's absent when colours are off; nothing that reads the file needs to change.
+
 ## [0.9.7](https://github.com/offdarecord/tScore/compare/v0.9.6...v0.9.7) (2026-12-13)
 
 ### Added

@@ -48,6 +48,7 @@ import {
 import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
 import { decodeRow, EDGE_DAMAGED, PROBABLE, type RowFlag } from './row-decision.js';
 import { edgeMarks, type CardSides, type RowEdges } from './edges.js';
+import { rowHoles, withHolesChecked } from './row-holes.js';
 import {
   adaptiveLimits,
   cardThreshold,
@@ -2052,13 +2053,19 @@ function readPosed(
   const holeBlack = black - mat > LIFTED * (paper - mat) ? mat : black;
   const cells = readCells(at, profile, reference, pitch, paper, holeBlack);
   // Half-moons punched over the card's edges, and damage there (#317).
-  const rows = profile.sides
+  const edged = profile.sides
     ? withEdges(
         cells,
         edgeMarks(at, profile.rows, pitch, profile.sides, { paper, mat }, holeRadius(profile)),
         profile,
       )
     : cells;
+  // A hole anywhere in a row that the cells' reading lost sends the row to a person.
+  const rows = withHolesChecked(
+    edged,
+    rowHoles(at, profile, pitch, { paper, mat }, holeRadius(profile)),
+    profile.cellOffsets,
+  );
   const measured = roundedMeasures({
     mat,
     paper,

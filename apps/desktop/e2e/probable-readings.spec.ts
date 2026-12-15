@@ -214,3 +214,44 @@ test('a half-moon punched over the card edge is offered as a probable 0, and sav
     })
     .toMatch(/card scanned \{[^}]*edgeNotch\W+2/);
 });
+
+test('a probable score still shows when another section is unclear, and goes to review undecided', async () => {
+  await deskWithOneRider();
+  // Section 2's 0 is a half-moon over the left edge; section 3 has two holes.
+  const { rows, pitch } = REGIONAL_16;
+  await scanDesk(
+    card(1, {
+      width: 640,
+      height: 900,
+      columnWidth: 36,
+      punches: Array.from({ length: sections }, (_, i) =>
+        i === 1 ? [] : i === 2 ? [1, 3] : [[0, 1, 2, 3, 5][i % 5] ?? 0],
+      ),
+      edgeCuts: [{ kind: 'half-moon', side: 'left', u: (rows - 2 + 0.5) * pitch, depth: 0.12 }],
+    }),
+  );
+  // The card as a whole needs a look: the desk never offers to save it.
+  await expect(window.getByRole('status').first()).toHaveText(
+    'Needs a look: press Enter to send it to the Review queue, or Esc to read it again.',
+    { timeout: 15_000 },
+  );
+  const read = window.getByRole('region', { name: 'Card read' });
+  await expect(
+    read.locator(
+      `span[title="Probable: read from a half-moon punched over the card's edge. Check it against the card."]`,
+    ),
+  ).toHaveText('0');
+  await expect(read.locator('span[title="MULTI_PUNCH"]')).toHaveText('?');
+  await expect(read.getByRole('button', { name: 'Send to Review queue (Enter)' })).toBeVisible();
+  await accessible('Scan desk: a probable score beside an unclear one');
+  await window.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await window.keyboard.press('Enter');
+  await expect(lastCard()).toBeVisible();
+  // Both sections wait for a person: the probable 0 wasn't kept as a score.
+  const undecided = await window.evaluate(async () => {
+    const r = await (window as unknown as { tscore: TscoreApi }).tscore.reviewQueue();
+    if (!r.ok) throw new Error(r.error.message);
+    return r.value[0]?.sections.map((s) => s.section);
+  });
+  expect(undecided).toEqual([2, 3]);
+});

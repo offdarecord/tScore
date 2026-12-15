@@ -22,8 +22,11 @@ export interface AdaptiveThresholds {
 
 /** Which threshold a row was read with, and its value: kept with each reading. */
 export interface RowThreshold {
-  /** row: from the row's own cells. card: from the whole card's. fixed: the profile's `mark`. */
-  readonly source: 'row' | 'card' | 'fixed';
+  /**
+   * row: from the row's own cells. card: from the whole card's. fixed: the profile's `mark`.
+   * hole: the cells weren't sure with this threshold, and one whole hole settled the row (#445).
+   */
+  readonly source: 'row' | 'card' | 'fixed' | 'hole';
   readonly value: number;
 }
 

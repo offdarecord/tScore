@@ -63,7 +63,7 @@ function readingOf(r: unknown): { reading?: RowReadingKept[] } {
       cells.length > 20 ||
       !cells.every(share) ||
       !share(threshold) ||
-      (from !== 'row' && from !== 'card' && from !== 'fixed') ||
+      (from !== 'row' && from !== 'card' && from !== 'fixed' && from !== 'hole') ||
       !finite(margin, 10)
     ) {
       return {};

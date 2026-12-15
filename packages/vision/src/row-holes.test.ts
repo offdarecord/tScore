@@ -7,7 +7,7 @@ import {
   type ReaderProfile,
   type RowReading,
 } from './reader.js';
-import { rowHoles, withHolesChecked } from './row-holes.js';
+import { rowHoles, settledByHoles, withHolesChecked } from './row-holes.js';
 import { syntheticCard, type SyntheticCard } from './synthetic.js';
 import { cardProfile } from '@tscore/core';
 
@@ -46,7 +46,9 @@ describe('a hole anywhere in the row', () => {
     if (!r.ok) throw new Error(r.reason);
     // Its cell hardly changed, so on its own it would be no mark, and offered as missed.
     expect(Math.max(...(r.card.rows[11]?.darkness ?? []))).toBeLessThan(0.2);
-    expect(r.card.rows[11]).toMatchObject({ value: null, flag: 'LOW_CONF' });
+    // The hole itself is whole, and plainly the 0's: that's its score (#445).
+    expect(r.card.rows[11]).toMatchObject({ value: 0, threshold: { source: 'hole' } });
+    expect(r.card.rows[11]?.flag).toBeUndefined();
   });
 
   it('leaves a section with no hole as no mark, and clear rows as read', () => {
@@ -107,5 +109,70 @@ describe('withHolesChecked', () => {
   it('keeps the reason of a row already sent to a person', () => {
     const multi = row({ flag: 'MULTI_PUNCH' });
     expect(withHolesChecked([multi], [[at(0)]], offsets)).toEqual([multi]);
+  });
+});
+
+describe('settledByHoles (#445)', () => {
+  const offsets = REGIONAL_16.cellOffsets;
+  const between = ((offsets[0] ?? 0) + (offsets[1] ?? 0)) / 2;
+  const unsure: RowReading = {
+    section: 1,
+    darkness: [0.3, 0, 0, 0, 0],
+    punched: [false, false, false, false, false],
+    value: null,
+    inverse: false,
+    flag: 'LOW_CONF',
+    margin: 0.2,
+    threshold: { source: 'row', value: 0.4 },
+  };
+  const hole = (cell: number, area = 0.28) => ({ across: offsets[cell] ?? 0, area });
+  /** The row as settled, on a card with five more rows of ordinary holes. */
+  const settle = (row: RowReading, holes: Parameters<typeof settledByHoles>[1][number]) => {
+    const others = [1, 2, 3, 4, 0].map((c) => [hole(c)]);
+    const rows = [row, ...others.map(() => ({ ...unsure, flag: 'NO_PUNCH' as const }))];
+    return settledByHoles(rows, [holes, ...others], REGIONAL_16)[0];
+  };
+
+  it('scores one whole hole plainly at one number', () => {
+    const r = settle(unsure, [hole(3)]);
+    expect(r).toMatchObject({ value: REGIONAL_16.values[3], threshold: { source: 'hole' } });
+    expect(r?.flag).toBeUndefined();
+  });
+
+  it('scores a probable row the same way', () => {
+    const r = settle({ ...unsure, flag: 'PROBABLE', value: 0 }, [hole(0)]);
+    expect(r).toMatchObject({ value: REGIONAL_16.values[0] });
+    expect(r?.flag).toBeUndefined();
+  });
+
+  it.each([
+    ['no hole', [], unsure],
+    ['two holes', [hole(0), hole(3)], unsure],
+    ['a hole and part of another', [hole(0), { ...hole(3, 0.1), partial: true }], unsure],
+    ['only part of a hole', [{ ...hole(0, 0.1), partial: true }], unsure],
+    ['a torn, smaller hole', [hole(0, 0.18)], unsure],
+    ['two holes run together', [hole(0, 0.5)], unsure],
+    ['a hole between two numbers', [{ across: between, area: 0.28 }], unsure],
+    [
+      'another number read as punched',
+      [hole(0)],
+      { ...unsure, punched: [false, true, false, false, false] },
+    ],
+    ['several marks', [hole(0)], { ...unsure, flag: 'MULTI_PUNCH' }],
+    ['a damaged edge', [hole(0)], { ...unsure, flag: 'EDGE_DAMAGED' }],
+    [
+      'a half-moon over the edge',
+      [hole(0)],
+      { ...unsure, value: 0, flag: 'PROBABLE', edge: 'left' },
+    ],
+  ] as [string, Parameters<typeof settle>[1], RowReading][])(
+    'leaves the row to a person: %s',
+    (_why, holes, row) => {
+      expect(settle(row, holes)).toEqual(row);
+    },
+  );
+
+  it('settles nothing on a card with too few holes to know their size', () => {
+    expect(settledByHoles([unsure], [[hole(0)]], REGIONAL_16)).toEqual([unsure]);
   });
 });

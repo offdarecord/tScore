@@ -161,7 +161,9 @@ goes to an earlier one at any time.
    example of what good looks like, and the mistake to avoid.
 5. **Marking.** How observers mark a score: a punched hole, a hole made with a pen, or ink.
    Choose ink when observers scribble over the number, strike through it or draw a ring round
-   it: tScore reads all three.
+   it: tScore reads all three. It compares each number with the same number on the card's other
+   rows, so a thin stroke shows up. A faint mark, or a row with two marks, goes to a person, and
+   so does the whole card when three or more rows have two marks.
 6. **Corrections.** How observers correct a mistake: by marking every score but the right one,
    not at all, or by crossing out the wrong mark.
 7. **Marked cards.** Show tScore at least 3 marked cards, one at a time; 5 to 10 is better, with

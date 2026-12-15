@@ -168,7 +168,9 @@ cortos; **Paso anterior** vuelve a uno anterior en cualquier momento.
    impreso**, donde cae la perforación, no en el hueco entre dos números: el paso muestra un
    ejemplo dibujado de cómo debe quedar, y el error que hay que evitar.
 5. **Marcado.** Cómo marcan los comisarios una puntuación: un agujero perforado, un agujero hecho
-   con un bolígrafo o tinta.
+   con un bolígrafo o tinta. Con tinta, tScore compara cada número con el mismo número en las otras filas de la
+   tarjeta, así que un trazo fino se nota. Una marca tenue, o una fila con dos marcas, pasa a una
+   persona, y también la tarjeta entera cuando tres o más filas tienen dos marcas.
 6. **Correcciones.** Cómo corrigen los comisarios un error: marcando todas las puntuaciones menos
    la correcta, de ninguna forma, o tachando la marca errónea.
 7. **Tarjetas marcadas.** Enseña a tScore al menos 3 tarjetas marcadas, una a una; mejor de 5 a

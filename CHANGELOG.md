@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.9.8](https://github.com/offdarecord/tScore/compare/v0.9.7...v0.9.8) (2026-12-15)
+
+
+### Added
+
+* draw the reading's card beside the camera picture at the scan desk ([#446](https://github.com/offdarecord/tScore/issues/446)) ([2ab3446](https://github.com/offdarecord/tScore/commit/2ab3446a0607cd116a58f2b58632ce5921859f8a))
+* print riders' own score sheets with their card photos ([#433](https://github.com/offdarecord/tScore/issues/433)) ([167bfa6](https://github.com/offdarecord/tScore/commit/167bfa6657c8f29ef1106d40814ee15111744c6b))
+* put the event's logos, sponsors and tScore credit on rider score sheets ([#436](https://github.com/offdarecord/tScore/issues/436)) ([f31ebc9](https://github.com/offdarecord/tScore/commit/f31ebc93338e16d5c801803c36d6bfaf16d4878d))
+* record a ride-off for podium places still level after count-back ([#441](https://github.com/offdarecord/tScore/issues/441)) ([94b8771](https://github.com/offdarecord/tScore/commit/94b877118944672de92fd79a696127088ffb7cae))
+* save results as a Trial Result Protocol file ([#430](https://github.com/offdarecord/tScore/issues/430)) ([dadd8bb](https://github.com/offdarecord/tScore/commit/dadd8bb7cc0fa77f715f281d50499c2e954721d1))
+* show class line colours on results ([#431](https://github.com/offdarecord/tScore/issues/431)) ([1154609](https://github.com/offdarecord/tScore/commit/1154609e7b7fb407657ec374cdeb92551e76d58b))
+* suggest series riders who may be one rider, for the keeper to join or keep apart ([#440](https://github.com/offdarecord/tScore/issues/440)) ([4cd4eec](https://github.com/offdarecord/tScore/commit/4cd4eecd4607db84649586b5c891e822f168d062))
+* take the rider's club off printed and on-screen results ([#439](https://github.com/offdarecord/tScore/issues/439)) ([adee555](https://github.com/offdarecord/tScore/commit/adee5553c12ef8072c31426b4b89d831385d632d))
+
+
+### Fixed
+
+* move the label QR code further in from the left edge ([#434](https://github.com/offdarecord/tScore/issues/434)) ([e7281a8](https://github.com/offdarecord/tScore/commit/e7281a80dbebb01493656bded8164bf907ea78c5))
+* one way out of Teach a card, and lint for hand-built back buttons ([#438](https://github.com/offdarecord/tScore/issues/438)) ([1a0abff](https://github.com/offdarecord/tScore/commit/1a0abffbea46fe9f89b0e3e0e2ad9e85a20004d6))
+* read VIC 16 holes punched against the column, and a glared blank picture ([#442](https://github.com/offdarecord/tScore/issues/442)) ([51d93a0](https://github.com/offdarecord/tScore/commit/51d93a05e24ed60da5f38588ab8ba9fe6b983bcc))
+
+
+### Changed
+
+* find each card type the way the desk last found it ([#444](https://github.com/offdarecord/tScore/issues/444)) ([71b6cf7](https://github.com/offdarecord/tScore/commit/71b6cf7e13ee05858b7eaf27fad210baf48f1302))
+
+
+### Tests
+
+* read the Canberra card drawn on all five colours of stock ([#443](https://github.com/offdarecord/tScore/issues/443)) ([9dc8933](https://github.com/offdarecord/tScore/commit/9dc8933f1e404949d83f0bfe0527e1ee4733b17f))
+
 ## [0.9.7](https://github.com/offdarecord/tScore/compare/v0.9.6...v0.9.7) (2026-12-13)
 
 ### Added

@@ -40,9 +40,9 @@ const today = () => {
  * Save the window, mouse out of the way. The throwaway folders' paths include this computer's
  * user name, so they're shown as a volunteer's Documents folder instead: the pictures are public.
  */
-async function shot(name: string) {
-  if (LANG !== 'en') await showIn(LANG);
-  await window.evaluate(
+async function shot(name: string, page: Page = window) {
+  if (LANG !== 'en' && page === window) await showIn(LANG);
+  await page.evaluate(
     ([from, to]) => {
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -51,14 +51,15 @@ async function shot(name: string) {
     },
     [run.eventsDir, String.raw`C:\Users\Volunteer\Documents\tScore`] as const,
   );
-  await window.mouse.move(SIZE.width - 5, 5);
-  await window.waitForTimeout(300);
-  await window.screenshot({ path: join(MEDIA, `${name}.png`) });
+  // The big screen shows a hint whenever the mouse moves over it: leave its mouse alone.
+  if (page === window) await window.mouse.move(SIZE.width - 5, 5);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(MEDIA, `${name}.png`) });
   // Nothing from this computer may show: fail rather than publish it.
-  const text = await window.evaluate(() => document.body.innerText);
+  const text = await page.evaluate(() => document.body.innerText);
   expect(text).not.toContain(tmpdir());
   expect(text).not.toContain(userInfo().username);
-  if (LANG !== 'en') await showIn('en');
+  if (LANG !== 'en' && page === window) await showIn('en');
 }
 
 /** Switch the screens' language with the top bar's Language choice. */
@@ -92,14 +93,14 @@ const CARDS: [number, number, string, string][] = [
 
 /**
  * The demo cards are handed in up to 10:20 today, and the app won't take a card handed in later
- * than now. Before 11:00, the app is told it's 11:30 so the pictures can be taken at any hour.
+ * than now. The app is told it's 10:45, whatever the hour, so the pictures are the same every
+ * time: late enough for every card, and early enough that only a few riders are overdue (#451).
  * Both the main process and the window get the same moved clock; today's date doesn't change.
  */
-async function startAtLeastAt1130() {
+async function setClockTo1045() {
   const at = new Date();
-  at.setHours(11, 30, 0, 0);
-  const ahead = Math.max(0, at.getTime() - Date.now());
-  if (!ahead) return;
+  at.setHours(10, 45, 0, 0);
+  const ahead = at.getTime() - Date.now();
   const shift = (by: number) => {
     const Real = Date;
     class Moved extends Real {
@@ -126,7 +127,7 @@ async function startAtLeastAt1130() {
 test('screens for the README and the feature tour', async () => {
   run = await launchApp();
   ({ window } = run);
-  await startAtLeastAt1130();
+  await setClockTo1045();
   await window.setViewportSize(SIZE);
 
   await window.getByRole('button', { name: 'New event' }).click();
@@ -196,6 +197,25 @@ test('screens for the README and the feature tour', async () => {
     await nav().getByRole('button', { name: page }).click();
     await expect(window.getByRole('heading', { name: page, level: 2 })).toBeVisible();
     await shot(file);
+  }
+
+  // Live scores on a TV (#450), opened from Results as a club would, the same size as the other
+  // pictures so they line up on the website. Trial 3 shows the most: two riders with lap 2 in and
+  // two still out. The big screen follows the event's Results language, not the top bar's
+  // Language, so it's English only: the German run skips it rather than change the event's
+  // language.
+  if (LANG === 'en') {
+    const opened = run.app.waitForEvent('window');
+    await window.getByRole('button', { name: 'Show live scores' }).click();
+    const live = await opened;
+    await live.setViewportSize(SIZE);
+    // A click, not the mouse: moving the mouse over the big screen shows its full-screen hint.
+    await live.getByRole('group', { name: 'Classes' }).getByText('Trial 3').dispatchEvent('click');
+    await expect(live.getByRole('heading', { name: 'Trial 3', level: 2 })).toBeVisible();
+    await expect(live.getByRole('note')).toHaveClass(/live-hint-hidden/, { timeout: 10_000 });
+    await shot('live-scores', live);
+    await window.getByRole('button', { name: 'Close live scores' }).click();
+    await expect(window.getByRole('button', { name: 'Show live scores' })).toBeVisible();
   }
 
   await nav().getByRole('button', { name: 'Pre-event check' }).click();

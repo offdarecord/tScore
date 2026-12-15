@@ -85,6 +85,14 @@ afterwards is a new numbered revision.
 
 ![Results: Trial 1 ranked, with lap totals, totals and counts of 0s to 5s, marked provisional](media/results.png)
 
+### Live scores
+
+Plug a TV into the laptop and choose **Show live scores** on Results. Riders and spectators see
+each class's places and lap totals as cards are saved, a class at a time, while the desk carries
+on working on the laptop screen.
+
+![Live scores on a TV: Trial 3 with each rider's place, number, name, lap totals and total, marked provisional with 8 cards to come](media/live-scores.png)
+
 ## Everything stays on the laptop
 
 ![Home: the recent events list, with New event, Open event file and Restore from backup](media/home.png)

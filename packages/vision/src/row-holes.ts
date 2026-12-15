@@ -4,14 +4,18 @@
  * A value cell is read as its change from the blank card, so white paper where the blank has its
  * printed number counts against a hole. A clean hole a little to one side of the number can come
  * out as no mark at all, and the desk then offers to score the section as missed. So each row is
- * also searched for anything hole-sized that shows the mat. What it finds only ever sends a row
- * to a person: it never makes a score.
+ * also searched for anything hole-sized that shows the mat. A hole the reading lost sends the row
+ * to a person, and one whole hole plainly at one number settles a row the reading was unsure of.
  */
 import type { ReaderProfile, RowReading } from './reader.js';
 
 /** A hole found in a row: where its middle is across the card, in column widths. */
 export interface RowHole {
   readonly across: number;
+  /** Its area, in square column widths. */
+  readonly area?: number;
+  /** Anything else dark in the row that isn't a hole, but isn't a speck either: its area. */
+  readonly partial?: boolean;
 }
 
 /** Samples in a column width, each way. */
@@ -20,6 +24,8 @@ const FINE = 16;
 const MAT_SHARE = 0.25;
 /** The least area of a hole, in the area of a hole of the profile's radius. */
 const LEAST_AREA = 0.95;
+/** Anything dark of at least this share of that isn't a speck: part of a hole, or a torn one. */
+const LEAST_PARTIAL = 0.3;
 /** How far past the outermost numbers is searched, and how far inside the card's edge it stops. */
 const PAST_NUMBERS = 0.45;
 const INSIDE_EDGE = 0.1;
@@ -71,8 +77,12 @@ export function rowHoles(
     }
     peelMat(dark, w, h);
     return darkPatches(dark, w)
-      .filter((p) => p.area >= least)
-      .map((p) => ({ across: from + (p.middle + 0.5) / FINE }));
+      .filter((p) => p.area >= least * LEAST_PARTIAL)
+      .map((p) => ({
+        across: from + (p.middle + 0.5) / FINE,
+        area: p.area / FINE ** 2,
+        ...(p.area < least && { partial: true }),
+      }));
   });
 }
 
@@ -134,7 +144,7 @@ export function withHolesChecked(
       return Math.abs(o - v) < Math.abs((cellOffsets[best] ?? 0) - v) ? i : best;
     }, 0);
   return rows.map((row, k) => {
-    const found = holes[k] ?? [];
+    const found = (holes[k] ?? []).filter((hole) => !hole.partial);
     const lost =
       row.flag === 'NO_PUNCH'
         ? found.length > 0
@@ -149,6 +159,59 @@ export function withHolesChecked(
       flag: 'LOW_CONF',
       margin: row.margin,
       ...(row.threshold && { threshold: row.threshold }),
+    };
+  });
+}
+
+/** A hole nearer one number than this share of its distance to the next is that number's. */
+const CLEAR_WINNER = 0.6;
+/** A whole hole's area, as a share of the card's usual hole: smaller is torn, larger is two. */
+const WHOLE = { least: 0.7, most: 1.3 };
+/** Holes a card needs before its usual hole is known. */
+const LEAST_HOLES = 5;
+
+/**
+ * Rows the cells' reading wasn't sure of, settled by the hole itself (#445). A hole punched off
+ * its number marks that number's cell only in part, but it's still one whole hole, the size of
+ * the card's others and plainly nearest one number. Then that is the score. Anything else in the
+ * row (a second hole, part of one, a hole between two numbers) leaves it to a person, and so do a
+ * row read as several marks, a damaged edge and a half-moon over the edge.
+ */
+export function settledByHoles(
+  rows: readonly RowReading[],
+  holes: readonly (readonly RowHole[])[],
+  profile: Pick<ReaderProfile, 'values' | 'cellOffsets'>,
+): RowReading[] {
+  const areas = holes
+    .flat()
+    .filter((hole) => !hole.partial)
+    .map((hole) => hole.area ?? 0)
+    .sort((a, b) => a - b);
+  const usual = areas[Math.floor(areas.length / 2)] ?? 0;
+  if (areas.length < LEAST_HOLES || usual <= 0) return [...rows];
+  return rows.map((row, k) => {
+    if ((row.flag !== 'LOW_CONF' && row.flag !== 'PROBABLE') || row.edge) return row;
+    const found = holes[k] ?? [];
+    const hole = found[0];
+    if (!hole || found.length !== 1 || hole.partial) return row;
+    const size = (hole.area ?? 0) / usual;
+    if (size < WHOLE.least || size > WHOLE.most) return row;
+    const near = profile.cellOffsets
+      .map((offset, cell) => ({ cell, away: Math.abs(offset - hole.across) }))
+      .sort((a, b) => a.away - b.away);
+    const [first, second] = near;
+    if (!first || !second || first.away > CLEAR_WINNER * second.away) return row;
+    const value = profile.values[first.cell];
+    // A cell the reading has as punched must be this one.
+    if (value === undefined || row.punched.some((p, i) => p && i !== first.cell)) return row;
+    return {
+      section: row.section,
+      darkness: row.darkness,
+      punched: row.punched.map((_, i) => i === first.cell),
+      value,
+      inverse: false,
+      margin: row.margin,
+      ...(row.threshold && { threshold: { ...row.threshold, source: 'hole' as const } }),
     };
   });
 }

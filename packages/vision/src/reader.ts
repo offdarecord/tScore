@@ -48,7 +48,7 @@ import {
 import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
 import { decodeRow, EDGE_DAMAGED, PROBABLE, type RowFlag } from './row-decision.js';
 import { edgeMarks, type CardSides, type RowEdges } from './edges.js';
-import { rowHoles, withHolesChecked } from './row-holes.js';
+import { rowHoles, settledByHoles, withHolesChecked } from './row-holes.js';
 import {
   adaptiveLimits,
   cardThreshold,
@@ -2061,11 +2061,10 @@ function readPosed(
       )
     : cells;
   // A hole anywhere in a row that the cells' reading lost sends the row to a person.
-  const rows = withHolesChecked(
-    edged,
-    rowHoles(at, profile, pitch, { paper, mat }, holeRadius(profile)),
-    profile.cellOffsets,
-  );
+  const holes = rowHoles(at, profile, pitch, { paper, mat }, holeRadius(profile));
+  const checked = withHolesChecked(edged, holes, profile.cellOffsets);
+  // And one whole hole at one number settles a row the cells weren't sure of (#445).
+  const rows = settledByHoles(checked, holes, profile);
   const measured = roundedMeasures({
     mat,
     paper,

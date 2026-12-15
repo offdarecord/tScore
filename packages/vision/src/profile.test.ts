@@ -38,8 +38,11 @@ describe('reading from a card profile', () => {
     expect([PUNCH_THRESHOLD, MIN_MARGIN]).toEqual([0.55, 0.2]);
   });
 
+  it('reads a card found by its outline and print (#130)', () => {
+    expect(readerProfile({ ...regional, locator: 'card-edges' }).rows).toBe(regional.rows);
+  });
+
   it('refuses a card it cannot find or read yet', () => {
-    expect(() => readerProfile({ ...regional, locator: 'card-edges' })).toThrow(/can't be read/);
     expect(() => readerProfile({ ...regional, locator: 'corner-markers' })).toThrow(
       /can't be read/,
     );

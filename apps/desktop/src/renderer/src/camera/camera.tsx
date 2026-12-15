@@ -27,26 +27,8 @@ import {
   type Size,
 } from './cameraLogic';
 import { appliedSettings, loadSetup } from './setupStore';
+import { cutFull, frameOf, turnContext, type Turned } from './turned';
 import { sizeOf, toConstraints } from './tuning';
-
-/** Set the canvas up so drawing the camera's picture at (0, 0, width, height) turns it. */
-function turnContext(ctx: CanvasRenderingContext2D, size: Size, rotation: Rotation) {
-  if (rotation === 90) {
-    ctx.translate(size.height, 0);
-    ctx.rotate(Math.PI / 2);
-  } else if (rotation === 180) {
-    ctx.translate(size.width, size.height);
-    ctx.rotate(Math.PI);
-  } else if (rotation === 270) {
-    ctx.translate(0, size.width);
-    ctx.rotate(-Math.PI / 2);
-  }
-}
-
-function frameOf(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement): RgbaImage {
-  const d = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  return { width: d.width, height: d.height, data: d.data };
-}
 
 /**
  * The camera's current picture, turned, with its longer side at most `longSide`, and (from a
@@ -61,6 +43,8 @@ export function grabCamera(
   frame: RgbaImage;
   canvas: HTMLCanvasElement;
   full?: (box: FrameBox) => RgbaImage | null;
+  /** How the frame was made, when the camera has more pixels than it. */
+  turned?: Turned;
 } | null {
   if (!video || video.readyState < 2 || !video.videoWidth) return null;
   const v = video;
@@ -81,24 +65,19 @@ export function grabCamera(
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const frame = frameOf(ctx, canvas);
   if (scale >= 1) return { frame, canvas };
-  const full = (box: FrameBox): RgbaImage | null => {
-    const part = document.createElement('canvas');
-    part.width = Math.round(box.width / scale);
-    part.height = Math.round(box.height / scale);
-    const c = part.getContext('2d', { willReadFrequently: true });
-    if (!c || !part.width || !part.height) return null;
-    c.translate(-box.x / scale, -box.y / scale);
-    turnContext(c, native, rotation);
-    c.drawImage(v, 0, 0, native.width, native.height);
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    return frameOf(c, part);
-  };
-  return { frame, canvas, full };
+  const turned = { native, rotation, scale };
+  return { frame, canvas, full: (box) => cutFull(v, turned, box), turned };
 }
 
-/** The camera's whole picture, turned, to keep (#203). */
-export function wholeCanvas(video: HTMLVideoElement, rotation: Rotation): HTMLCanvasElement {
-  const native = { width: video.videoWidth, height: video.videoHeight };
+/** The camera's whole picture, turned, to keep (#203): from the camera, or as it was held. */
+export function wholeCanvas(
+  source: HTMLVideoElement | ImageBitmap,
+  rotation: Rotation,
+): HTMLCanvasElement {
+  const native =
+    'videoWidth' in source
+      ? { width: source.videoWidth, height: source.videoHeight }
+      : { width: source.width, height: source.height };
   const out = turnedSize(native, rotation);
   const canvas = document.createElement('canvas');
   canvas.width = out.width;
@@ -106,7 +85,7 @@ export function wholeCanvas(video: HTMLVideoElement, rotation: Rotation): HTMLCa
   const ctx = canvas.getContext('2d');
   if (ctx) {
     turnContext(ctx, native, rotation);
-    ctx.drawImage(video, 0, 0, native.width, native.height);
+    ctx.drawImage(source, 0, 0, native.width, native.height);
   }
   return canvas;
 }

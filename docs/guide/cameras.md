@@ -92,6 +92,11 @@ few cards have stayed too bright or too dark, it steps the camera's exposure com
 its brightness) a little, only between cards with the mat clear, and says so under the camera,
 for example **Camera brightness adjusted for the light (−8)**. Each change is in the log.
 
+Paper so bright that it's burnt out to white isn't waited on: one card like that is enough for a
+step down. If a card lies there and can't be read because of it, tScore turns the camera down
+while the card is still on the mat, a step about every second, until it reads. Leave the card
+where it is.
+
 When tScore's control is already at the end of its range, it asks for the camera's own button:
 **Cards are coming out too bright, and tScore can't turn this camera down further. Press the
 camera's own brightness − button.** Turning the switch off puts the camera back where the desk

@@ -109,6 +109,11 @@ il ajuste un peu la compensation d'exposition de la caméra (ou sa luminosité),
 deux cartons et avec le tapis dégagé, et l'indique sous la caméra, par exemple **Luminosité de la
 caméra adaptée à la lumière (−8)**. Chaque changement est inscrit dans le journal.
 
+Si le papier est si clair qu'il est brûlé en blanc, tScore n'attend pas : un seul carton comme
+cela suffit pour baisser d'un cran. Si un carton posé ne peut pas être lu à cause de cela, tScore
+baisse la caméra pendant que le carton est encore sur le tapis, d'un cran par seconde environ,
+jusqu'à ce qu'il soit lu. Laissez le carton en place.
+
 Quand le réglage de tScore est déjà au bout de sa plage, il demande le bouton de la caméra
 elle-même : **Les cartons sortent trop clairs, et tScore ne peut pas baisser davantage cette
 caméra. Appuyez sur le bouton de luminosité − de la caméra elle-même.** Désactiver l'interrupteur

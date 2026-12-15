@@ -178,7 +178,10 @@ Ouvrez **Types de carton**, puis choisissez **Apprendre un carton…**. L'assist
    pas dans l'espace entre deux chiffres : l'étape montre un exemple dessiné du bon placement, et
    l'erreur à éviter.
 5. **Marquage.** Comment les commissaires marquent un score : un trou poinçonné, un trou fait au
-   stylo, ou de l'encre.
+   stylo, ou de l'encre. Avec de l'encre, tScore compare chaque nombre au même nombre sur les autres
+   lignes du carton, si bien qu'un trait fin se remarque. Une marque pâle, ou une ligne avec deux
+   marques, va à une personne, tout comme le carton entier quand trois lignes ou plus ont deux
+   marques.
 6. **Corrections.** Comment les commissaires corrigent une erreur : en marquant tous les scores
    sauf le bon, pas du tout, ou en barrant la mauvaise marque.
 7. **Cartons remplis.** Montrez à tScore au moins 3 cartons remplis, un par un ; 5 à 10 c'est

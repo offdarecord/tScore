@@ -176,7 +176,10 @@ Schritte; **Vorheriger Schritt** geht jederzeit zu einem früheren zurück.
    hinkommt, nicht in die Lücke zwischen zwei Ziffern: Der Schritt zeigt ein gezeichnetes
    Beispiel, wie es richtig aussieht, und den Fehler, den es zu vermeiden gilt.
 5. **Markieren.** Wie Punktrichter eine Wertung markieren: ein gelochtes Loch, ein mit einem Stift
-   gemachtes Loch oder Tinte.
+   gemachtes Loch oder Tinte. Bei Tinte vergleicht tScore jede Zahl mit derselben Zahl in den anderen Zeilen der
+   Karte, sodass auch ein dünner Strich auffällt. Eine schwache Markierung oder eine Zeile mit zwei
+   Markierungen geht an eine Person, ebenso die ganze Karte, wenn drei oder mehr Zeilen zwei
+   Markierungen haben.
 6. **Korrekturen.** Wie Punktrichter einen Fehler korrigieren: indem sie jede Wertung außer der
    richtigen markieren, gar nicht, oder indem sie die falsche Markierung durchstreichen.
 7. **Ausgefüllte Karten.** Zeigen Sie tScore mindestens 3 ausgefüllte Karten, eine nach der

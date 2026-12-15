@@ -82,12 +82,13 @@ describe("the camera's light, logged", () => {
 describe("the scan desk's pace, logged with the light (#413)", () => {
   it('says the frames, slow frames, cards and save times since it was last taken', () => {
     const pace = new DeskPace();
-    for (const ms of [20, 30, 400, 30]) pace.frame(ms);
+    for (const ms of [20, 30, 400, 30]) pace.frame(ms, ms / 10);
     pace.saved(80);
     pace.saved(120);
     expect(pace.take()).toEqual({
       frames: 4,
       loopMs: { mean: 120, max: 400 },
+      screenMs: { mean: 12, max: 40 },
       slowFrames: 1,
       cards: 2,
       saveMs: { mean: 100, max: 120 },
@@ -95,6 +96,7 @@ describe("the scan desk's pace, logged with the light (#413)", () => {
     expect(pace.take()).toEqual({
       frames: 0,
       loopMs: null,
+      screenMs: null,
       slowFrames: 0,
       cards: 0,
       saveMs: null,

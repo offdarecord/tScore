@@ -126,6 +126,8 @@ export interface DeskPaceReading {
   readonly frames: number;
   /** The reading loop's time for one frame, in ms. */
   readonly loopMs: { readonly mean: number; readonly max: number } | null;
+  /** The part of that the screen's own thread was busy for: the rest is the background reader's. */
+  readonly screenMs: { readonly mean: number; readonly max: number } | null;
   readonly slowFrames: number;
   readonly cards: number;
   /** Saving a card, from the desk asking to its answer, in ms. */
@@ -135,10 +137,12 @@ export interface DeskPaceReading {
 /** The scan desk's pace (#413), counted between the light's lines and taken with each. */
 export class DeskPace {
   #loop: number[] = [];
+  #screen: number[] = [];
   #save: number[] = [];
 
-  frame(ms: number): void {
+  frame(ms: number, onScreen: number): void {
     this.#loop.push(ms);
+    this.#screen.push(onScreen);
   }
 
   saved(ms: number): void {
@@ -156,11 +160,13 @@ export class DeskPace {
     const r: DeskPaceReading = {
       frames: this.#loop.length,
       loopMs: stats(this.#loop),
+      screenMs: stats(this.#screen),
       slowFrames: this.#loop.filter((ms) => ms > SLOW_FRAME_MS).length,
       cards: this.#save.length,
       saveMs: stats(this.#save),
     };
     this.#loop = [];
+    this.#screen = [];
     this.#save = [];
     return r;
   }

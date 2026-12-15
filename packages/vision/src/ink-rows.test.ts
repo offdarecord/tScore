@@ -86,4 +86,22 @@ describe('reading pen marks against the card itself (#398)', () => {
     const rows = read(single.map((p, i) => (i < 4 ? [0, 3] : p)));
     expect(rows.every((r) => r.value === null)).toBe(true);
   });
+
+  it('never reads a ring as wide as the gap between two numbers as another number', () => {
+    for (const radius of [0.33, 0.36, 0.4, 0.44]) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const card = { pen: { ring: radius }, seed, noise: seed * 3, columnWidth: 40 + seed * 7 };
+        read(single, card).forEach((r, i) => expect([single[i]?.[0], null]).toContain(r.value));
+        // The same number in most rows, so its rings could pass for the card's own print.
+        const same = single.map((p, i) => (i % 5 === 2 ? p : [1]));
+        read(same, card).forEach((r, i) => expect([same[i]?.[0], null]).toContain(r.value));
+      }
+    }
+  }, 60_000);
+
+  it('still reads pen marks on a card with rings printed round its numbers', () => {
+    const rows = read(single, { printedRings: true });
+    rows.forEach((r, i) => expect([single[i]?.[0], null]).toContain(r.value));
+    expect(rows.filter((r) => r.value !== null).length).toBeGreaterThanOrEqual(9);
+  });
 });

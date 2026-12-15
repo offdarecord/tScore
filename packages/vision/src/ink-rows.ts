@@ -6,6 +6,9 @@
  *
  * How much of a cell's area is new ink decides the row. Little ink, or ink in two cells, goes to a
  * person, and a row is only called unmarked when it's truly quiet.
+ *
+ * A wide ring misses its own number's cell and shows in the next one's. So a line most of the way
+ * round another number, or ink on one side of the marked number only, also goes to a person.
  */
 import { decodeRow } from './row-decision.js';
 import type { BlankReference } from './blank-reference.js';
@@ -38,7 +41,7 @@ const WEAK = 0.07;
  */
 const INKED_AREA = 0.08;
 const INKED_DARKER = 0.1;
-/** This many rows with two marks or more, and a person reads the whole card. */
+/** This many rows with two marks or more, or with wide rings, and a person reads the whole card. */
 const DOUBLED = 3;
 /** Beside the one number the cells plainly read as marked, the others have less ink than this. */
 const CLEAN = 0.008;
@@ -46,6 +49,23 @@ const CLEAN = 0.008;
 const NEAR = 0.06;
 /** `darkness` is kept on the cells' usual scale, where the ink profiles' mark is 0.35. */
 const SCALE = 7;
+
+/** Ink or print in a row's picture, as a share of paper to black: what a ring is made of. */
+const RING_DARK = 0.25;
+/** A line this far round a number could be a ring drawn round it. */
+const RINGED = 0.6;
+/** Beside a weak mark, this much of the way round another number is enough to doubt it. */
+const HALF_RINGED = 0.35;
+/** The directions a ring is looked for in, from a number's middle. */
+const RAYS = 48;
+/** Fewer ways than this clear of print can't show a ring. */
+const FREE = 8;
+/** A line met the same way in this share of the rows is printed: the number's own edge, say. */
+const PRINTED_IN = 0.7;
+/** Print over more of the way round a number than this is a ring. */
+const PRINTED_ROUND = 0.6;
+/** Ink over this share of a cell beside the marked one could be a second mark. */
+const LINE = 0.03;
 
 type PointAt = (u: number, v: number) => number;
 
@@ -150,18 +170,110 @@ function grainOf(cells: readonly Cell[], print: Float32Array): number {
   return (off[Math.floor(off.length / 2)] ?? 0) * 1.48;
 }
 
-/** The share of a cell that's ink the column's print doesn't have. */
-function inkIn(cell: Cell, print: Float32Array, least: number): number {
-  let ink = 0;
+/** Where a cell has ink the column's print doesn't have. */
+function inkOf(cell: Cell, print: Float32Array, least: number): Uint8Array {
+  const ink = new Uint8Array(SIDE * SIDE);
   for (let y = 0; y < SIDE; y++) {
     for (let x = 0; x < SIDE; x++) {
       const i = y * SIDE + x;
-      const darker = (print[i] ?? 1) - (cell.levels[place(y, x, cell)] ?? 1);
-      if (darker > least) ink++;
+      if ((print[i] ?? 1) - (cell.levels[place(y, x, cell)] ?? 1) > least) ink[i] = 1;
     }
   }
-  return ink / (SIDE * SIDE);
+  return ink;
 }
+
+/** The share of a cell that's ink. */
+const shareOf = (ink: Uint8Array) => ink.reduce((n, x) => n + x, 0) / ink.length;
+
+/**
+ * Looks out from each number of a row, every way, for a line close round it: true where one is
+ * met, false where none is, null where a printed row line comes first, so it can't be told.
+ */
+function lookRound(
+  at: PointAt,
+  u: number,
+  offsets: readonly number[],
+  pitch: number,
+  black: number,
+): (boolean | null)[][] {
+  const tall = 2 * Math.round(0.8 * pitch * FINE) + 1;
+  const mid = (tall - 1) / 2;
+  const v0 = Math.min(...offsets) - 0.6;
+  const wide = Math.round((Math.max(...offsets) - v0 + 0.6) * FINE) + 1;
+  const levels = new Float32Array(tall * wide);
+  for (let y = 0; y < tall; y++) {
+    for (let x = 0; x < wide; x++) {
+      levels[y * wide + x] = at(u + (y - mid) / FINE, v0 + x / FINE);
+    }
+  }
+  const paper = Float32Array.from(levels).sort()[Math.floor(levels.length * 0.75)] ?? 255;
+  const dark = (i: number) =>
+    (paper - (levels[i] ?? paper)) / Math.max(1, paper - black) > RING_DARK;
+  const onLine = (y: number) => Math.abs(Math.abs(y - mid) / FINE - pitch / 2) < NEAR;
+  return offsets.map((v) =>
+    Array.from({ length: RAYS }, (_, k) => {
+      const a = (2 * Math.PI * k) / RAYS;
+      let crossed = false;
+      for (let r = 0.2 * FINE; r <= 0.48 * FINE; r += 0.5) {
+        const y = Math.round(mid + r * Math.sin(a));
+        const x = Math.round((v - v0) * FINE + r * Math.cos(a));
+        if (y < 0 || y >= tall) break;
+        if (onLine(y)) crossed = true;
+        else if (dark(y * wide + x)) return true;
+      }
+      return crossed ? null : false;
+    }),
+  );
+}
+
+/**
+ * The ways from each number where most rows meet a line: its own edge, the section column, or a
+ * ring that's printed. One number's alone being nearly all round is a ring drawn in most of the
+ * rows instead, and then none of its ways count as print.
+ */
+function printedWays(looks: readonly (readonly (readonly (boolean | null)[])[])[]): boolean[][] {
+  const columns = looks[0]?.length ?? 0;
+  const ways = Array.from({ length: columns }, (_, c) =>
+    Array.from(
+      { length: RAYS },
+      (_, way) => looks.filter((row) => row[c]?.[way]).length >= PRINTED_IN * looks.length,
+    ),
+  );
+  const round = ways.map((printed, c) => {
+    const told = (looks[0]?.[c] ?? []).filter((w) => w !== null).length;
+    return printed.filter(Boolean).length > PRINTED_ROUND * told;
+  });
+  const drawn = round.filter(Boolean).length === 1;
+  return ways.map((printed, c) => (drawn && round[c] ? printed.map(() => false) : printed));
+}
+
+/** Whether there could be a ring drawn round a number. */
+function couldBeRinged(
+  ways: readonly (boolean | null)[],
+  printed: readonly boolean[],
+  share: number,
+): boolean {
+  const asked = ways.filter((w, k) => w !== null && !printed[k]);
+  return asked.length >= FREE && asked.filter(Boolean).length > share * asked.length;
+}
+
+/** The share of a cell that's ink on the far side of its number's middle, or within `NEAR`. */
+function inkBeyond(ink: Uint8Array, of: (y: number, x: number) => number): number {
+  let n = 0;
+  ink.forEach((x, i) => {
+    if (x && of(Math.floor(i / SIDE) - HALF, (i % SIDE) - HALF) > -NEAR * FINE) n++;
+  });
+  return n / ink.length;
+}
+
+/** Ink on one side of a number only is the edge of something drawn round another number. */
+const oneSided = (ink: Uint8Array): boolean =>
+  [
+    (_: number, x: number) => x,
+    (_: number, x: number) => -x,
+    (y: number) => y,
+    (y: number) => -y,
+  ].some((of) => inkBeyond(ink, of) < CLEAN);
 
 /**
  * The share of a column's number where its own print is darker than the blank card's: ink on most
@@ -207,6 +319,7 @@ export function inkRows(
 ): RowReading[] {
   const { rows, cellOffsets, values } = profile;
   const ink = Array.from({ length: rows }, (): number[] => []);
+  const maps = ink.map((): Uint8Array[] => []);
   const prints: { area: number; darker: number }[] = [];
   cellOffsets.forEach((v, column) => {
     const cells = ink.map((_, k) => cellAt(at, (rows - k - 0.5) * pitch, v, black));
@@ -218,11 +331,21 @@ export function inkRows(
     const wide = widened(print);
     const least = Math.max(INK, GRAINS * grainOf(cells, print));
     prints.push(inkInPrint(print, reference, column, cellOffsets.length, least));
-    cells.forEach((cell, k) => ink[k]?.push(inkIn(cell, wide, least)));
+    cells.forEach((cell, k) => {
+      const map = inkOf(cell, wide, least);
+      maps[k]?.push(map);
+      ink[k]?.push(shareOf(map));
+    });
   });
   const usual = prints.map((p) => p.darker).sort((a, b) => a - b)[1] ?? 0;
   const hidden = prints.map((p) => p.area > INKED_AREA && p.darker - usual > INKED_DARKER);
+  const looks = ink.map((_, k) =>
+    lookRound(at, (rows - k - 0.5) * pitch, cellOffsets, pitch, black),
+  );
+  const printed = printedWays(looks);
+  let wideRings = 0;
   const read = ink.map((cells, k): RowReading => {
+    const drawn = maps[k] ?? [];
     const marked = cells.map((x) => x >= MARK);
     const marks = cells.filter((x) => x >= MARK);
     const most = Math.max(...cells);
@@ -258,10 +381,25 @@ export function inkRows(
     const d = decodeRow(values, marked, { inverse: profile.inverseCorrections });
     if (d.kind === 'flag') return person(d.flag);
     if (clear && clear.value !== d.value) return person('LOW_CONF');
+    if (!d.inverse) {
+      const mark = values.indexOf(d.value);
+      if (cells.some((x, i) => i !== mark && x >= LINE)) return person('LOW_CONF');
+      // The mark could be the edge of a ring round another number, or in the row above or below.
+      const share = (cells[mark] ?? 0) < WEAK ? HALF_RINGED : RINGED;
+      const ring = looks[k]?.some(
+        (w, i) => i !== mark && couldBeRinged(w, printed[i] ?? [], share),
+      );
+      if (ring || oneSided(drawn[mark] ?? new Uint8Array(1))) {
+        wideRings++;
+        return person('LOW_CONF');
+      }
+    }
     return { ...base, value: d.value, inverse: d.inverse };
   });
-  // Two marks in row after row: their ink is taken for print, so no row of the card is sure.
-  if (read.filter((row) => row.flag === 'MULTI_PUNCH').length < DOUBLED) return read;
+  // Two marks in row after row: their ink is taken for print, so no row of the card is sure. Nor is
+  // one on a card of rings as wide as the gap between two numbers: only their edges are in a cell.
+  const doubled = read.filter((row) => row.flag === 'MULTI_PUNCH').length;
+  if (doubled < DOUBLED && wideRings < DOUBLED) return read;
   return read.map((row) =>
     row.flag ? row : { ...row, value: null, inverse: false, flag: 'LOW_CONF' },
   );

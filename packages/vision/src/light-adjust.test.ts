@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   LIGHT_EVERY,
+  UNREAD_FRAMES,
+  UNREAD_STEPS,
   LightAdjuster,
   judgeLight,
   lightControl,
@@ -112,6 +114,56 @@ describe('LightAdjuster', () => {
 
   it('asks for the camera’s button when it has no control tScore can set', () => {
     expect(fed([150, 140, 145]).decide(null, true)).toEqual({ kind: 'button', why: 'dark' });
+  });
+});
+
+describe('paper burnt out to white', () => {
+  const down = { kind: 'step', to: -8, why: 'bright' };
+
+  it('steps down after one card, not a few', () => {
+    const a = new LightAdjuster(range);
+    a.add(card(254));
+    expect(a.decide(brightness(0), false)).toEqual({ kind: 'none' });
+    expect(a.decide(brightness(0), true)).toMatchObject(down);
+    expect(a.decide(brightness(-8), true)).toEqual({ kind: 'none' });
+    a.add(card(252));
+    expect(a.decide(brightness(-8), true)).toMatchObject({ kind: 'step', to: -16 });
+  });
+
+  it('steps down while a card lies there unread, every few frames, until its paper shows', () => {
+    const a = new LightAdjuster(range);
+    const steps = (paper: number, value: number) =>
+      Array.from({ length: UNREAD_FRAMES }, () => a.unread(card(paper), brightness(value)));
+    expect(steps(255, 0).map((d) => d.kind)).toEqual(['none', 'none', 'step']);
+    expect(steps(253, -8).at(-1)).toMatchObject({ kind: 'step', from: -8, to: -16 });
+    expect(steps(240, -16).every((d) => d.kind === 'none')).toBe(true);
+  });
+
+  it('needs the frames running, and starts again once the card has gone', () => {
+    const a = new LightAdjuster(range);
+    a.unread(card(255), brightness(0));
+    a.unread(card(255), brightness(0));
+    a.unread(card(230), brightness(0));
+    expect(a.unread(card(255), brightness(0))).toEqual({ kind: 'none' });
+    a.unread(card(255), brightness(0));
+    a.unreadOver();
+    expect(a.unread(card(255), brightness(0))).toEqual({ kind: 'none' });
+  });
+
+  it('gives up after a few steps for one card: the light isn’t why it won’t read', () => {
+    const a = new LightAdjuster(range);
+    let value = 0;
+    for (let i = 0; i < 40; i++) {
+      const d = a.unread(card(255), brightness(value));
+      if (d.kind === 'step') value = d.to;
+    }
+    expect(value).toBe(-8 * UNREAD_STEPS);
+  });
+
+  it('asks for the camera’s own button, once, when it can’t go further', () => {
+    const a = new LightAdjuster(range);
+    const all = Array.from({ length: 12 }, () => a.unread(card(255), brightness(-64)));
+    expect(all.filter((d) => d.kind === 'button')).toHaveLength(1);
   });
 });
 

@@ -672,6 +672,8 @@ export interface DeskLightInfo {
   readonly pace?: {
     readonly frames: number;
     readonly loopMs: { readonly mean: number; readonly max: number } | null;
+    /** The part of each frame's time the screen's own thread was busy for. */
+    readonly screenMs: { readonly mean: number; readonly max: number } | null;
     readonly slowFrames: number;
     readonly cards: number;
     readonly saveMs: { readonly mean: number; readonly max: number } | null;

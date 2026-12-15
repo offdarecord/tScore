@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -73,6 +73,11 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   const lastCard = window.getByRole('log', { name: 'Last card' });
   await confirmReading(window);
+  // Read off the screen's thread, by a reader that started and kept answering.
+  expect(window.workers()).toHaveLength(1);
+  expect(readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8')).not.toMatch(
+    /background card reader|readWorker/,
+  );
   await expect(lastCard).toContainText(/Last card saved: 7 · .+ · Lap 1/, { timeout: 10_000 });
   await expect(window.getByRole('status').first()).toHaveText('Lift the card off.');
   await window.getByRole('button', { name: 'Lift the card off' }).click();

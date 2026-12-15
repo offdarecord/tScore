@@ -58,6 +58,10 @@ macht:
 | J   | Der Kartenrand neben einer Zeile eingerissen, angekaut oder geknickt                                                                   | **Kartenrand beschädigt**: ein Mensch entscheidet. Ein Schaden wird nie als Wertung gelesen.                                                                                                                                                                                                                                                                                                                       |
 | K   | Eine mit Stift markierte Karte: Tinte über einer Wertung, ein Kreis darum, ein Strich hindurch oder ein mit dem Stift gestochenes Loch | Wird wie eine gelochte Karte gelesen. Ein unklarer Kreis oder einer um zwei Wertungen geht an einen Menschen.                                                                                                                                                                                                                                                                                                      |
 
+Auf einer VIC-16-Karte lochen Punktrichter eine 1 oder 2 oft direkt an der schwarzen
+Sektionsspalte. tScore sucht das Loch auch dort und liest es als diese Wertung, wenn es das einzige
+Loch in der Zeile ist. Eine Zeile mit einem weiteren Loch geht trotzdem an einen Menschen.
+
 Die Kamera macht mehrere Bilder jeder Karte, während sie still liegt. Sind sie sich bei einer
 Sektion nicht einig (die Karte hat sich bewegt oder das Licht geflackert), geht diese Sektion an
 einen Menschen.

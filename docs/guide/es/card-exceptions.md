@@ -37,7 +37,7 @@ saca de cada una:
 
 - **Visto verde**: leída con claridad.
 - **Recuadro ámbar con un triángulo**: probable. La puntuación probable aparece en ámbar para que
-  una persona la compruebe con la tarjeta y la confirme con Intro. Nunca se guarda sola. Si otra sección de la tarjeta tiene una interrogación
+  una persona la compruebe con la tarjeta y la confirme con Intro. Nunca se guarda sola. Si otra zona de la tarjeta tiene una interrogación
   roja, la puntuación en ámbar se sigue viendo, pero Intro envía la tarjeta a la Cola de revisión,
   donde una persona elige las dos.
 - **Interrogación roja**: decide una persona. Pulsa Intro para enviar la tarjeta a la
@@ -56,6 +56,10 @@ saca de cada una:
 | I   | Una media luna perforada en el borde de la tarjeta (0 a la izquierda, 5 a la derecha), sin otra marca en la fila                                | **Probable**: una persona la confirma. La mesa también dice **Leída de una media luna en el borde de la tarjeta**.                                                                                                                                                                                                                                                                                                                           |
 | J   | El borde de la tarjeta roto, mordido o doblado junto a una fila                                                                                 | **Borde de la tarjeta dañado**: decide una persona. Un daño nunca se lee como puntuación.                                                                                                                                                                                                                                                                                                                                                    |
 | K   | Una tarjeta marcada con bolígrafo: tinta sobre una puntuación, un círculo alrededor, un trazo que la cruza, o un agujero hecho con el bolígrafo | Se lee igual que una tarjeta perforada. Un círculo poco claro, o que rodea dos puntuaciones, va a una persona.                                                                                                                                                                                                                                                                                                                               |
+
+En una tarjeta VIC 16, los comisarios suelen perforar un 1 o un 2 pegado a la columna negra de
+zonas. tScore busca la perforación también ahí y la lee como esa puntuación cuando es la única de la
+fila. Una fila con otra perforación sigue pasando a una persona.
 
 La cámara toma varias imágenes de cada tarjeta mientras está quieta. Si no coinciden en una zona
 (la tarjeta se movió, o la luz parpadeó), esa zona va a una persona.

@@ -224,6 +224,21 @@ figure img {
   display: block;
 }
 
+/* Each picture opens its part of the tour (#453). */
+.shots a {
+  display: block;
+  border-radius: 10px;
+}
+
+.shots a:hover img {
+  border-color: var(--muted);
+}
+
+.shots a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
 figcaption {
   color: var(--muted);
   font-size: 15px;

@@ -38,7 +38,7 @@ tScore en tire :
 - **Coche verte** : lu nettement.
 - **Cadre ambre avec un triangle** : probable. Le score probable est affiché en ambre, pour
   qu'une personne le vérifie sur le carton et le confirme avec Entrée. Il ne s'enregistre jamais
-  seul. Si une autre section du carton a un point d'interrogation rouge, le score en ambre reste
+  seul. Si une autre zone du carton a un point d'interrogation rouge, le score en ambre reste
   affiché, mais Entrée envoie le carton dans À vérifier, où une personne choisit les deux.
 - **Point d'interrogation rouge** : une personne décide. Appuyez sur Entrée pour envoyer le carton
   dans [À vérifier](event-day.md#review-queue) avec sa photo.
@@ -56,6 +56,10 @@ tScore en tire :
 | I   | Une demi-lune poinçonnée au bord du carton (0 à gauche, 5 à droite), sans autre marque sur la ligne                  | **Probable** : une personne le confirme. Le poste dit aussi **Lu sur une demi-lune au bord du carton**.                                                                                                                                                                                                                                                                                                                           |
 | J   | Le bord du carton déchiré, mâchonné ou plié à côté d'une ligne                                                       | **Bord du carton abîmé** : une personne décide. Un dommage n'est jamais lu comme un score.                                                                                                                                                                                                                                                                                                                                        |
 | K   | Un carton marqué au stylo : de l'encre sur un score, un cercle autour, un trait en travers, ou un trou fait au stylo | Lu comme un carton poinçonné. Un cercle pas net, ou qui entoure deux scores, va à une personne.                                                                                                                                                                                                                                                                                                                                   |
+
+Sur un carton VIC 16, les commissaires poinçonnent souvent un 1 ou un 2 tout contre la colonne
+noire des zones. tScore y cherche aussi le trou et le lit comme ce score quand c'est le seul trou de
+la ligne. Une ligne avec un autre trou va quand même à une personne.
 
 La caméra prend plusieurs images de chaque carton pendant qu'il est immobile. Si elles ne
 s'accordent pas sur une zone (le carton a bougé, ou la lumière a vacillé), cette zone va à une

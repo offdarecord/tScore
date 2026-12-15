@@ -19,7 +19,9 @@ tScore is a Windows desktop app that:
    scores. Only cards that need a human go to a review queue.
 3. **Handles pre-event work.** Imports the online entry list, generates rider numbers, and
    prints card labels with a QR code.
-4. **Publishes results** as PDF, CSV and JSON, and later directly to results sites, queued
+4. **Shows live scores** on a TV or second monitor plugged into the laptop, for riders and
+   spectators, while the desk keeps scoring on the laptop's own screen.
+5. **Publishes results** as PDF, CSV and JSON, and later directly to results sites, queued
    offline and sent when back in reception.
 
 Everything works offline. Every score traces back to a card image and an audit log.

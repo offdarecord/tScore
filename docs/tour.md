@@ -87,11 +87,12 @@ afterwards is a new numbered revision.
 
 ### Live scores
 
-Plug a TV into the laptop and choose **Show live scores** on Results. Riders and spectators see
-each class's places and lap totals as cards are saved, a class at a time, while the desk carries
-on working on the laptop screen.
+Plug a TV or a second monitor into the laptop (HDMI) and choose **Show live scores** on Results.
+It opens full screen on that screen by itself, and riders and spectators see each class's places
+and lap totals as cards are saved, a class at a time. The desk carries on working on the laptop's
+own screen.
 
-![Live scores on a TV: Trial 3 with each rider's place, number, name, lap totals and total, marked provisional with 8 cards to come](media/live-scores.png)
+![Live scores on a TV or second monitor: Trial 3 with each rider's place, number, name, lap totals and total, marked provisional with 8 cards to come](media/live-scores.png)
 
 ## Everything stays on the laptop
 

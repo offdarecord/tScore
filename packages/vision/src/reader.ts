@@ -1842,10 +1842,94 @@ function readGrey(
       if (!unsure) break;
     }
   }
+  // Last of all, a column seen only in part because glare hides the rest of it (#445).
+  for (const t of tried.slice()) {
+    if (t.result.ok || t.result.reason !== 'UNSURE') continue;
+    const whole = throughGlare(grey, t.axis, t.measure, profile);
+    if (!whole) continue;
+    const r = readPosed(grey, profile, reference, whole, t.measure, true, light);
+    if (r.ok) return { result: r, seen: null };
+  }
   // The longest column seen, so a small card can be looked at more closely.
   let seen: Axis | null = null;
   for (const t of tried) if (!seen || t.axis.length > seen.length) seen = t.axis;
   return { result: last, seen };
+}
+
+/** A column seen in part must be at least this share of the card's, to be followed further (#445). */
+const PART_SEEN = 0.35;
+/** Along the column, its edges let through at most this share of the light of the paper beside them. */
+const BESIDE_PAPER = 0.8;
+
+/**
+ * The whole column, followed both ways from a part of it (#445). Glare on a glossy card lifts a
+ * stretch of its column to grey, so the column is found only as far as the glare. The grey
+ * stretch is still darker than the paper right beside it, so the column is followed for as long
+ * as it is, each place judged against its own paper. Null when the part seen isn't a short piece
+ * of the card's column. What is followed is still only read when the printed row lines and the
+ * column's own width agree with the card, like any other column.
+ */
+function throughGlare(
+  grey: GreyImage,
+  part: Axis,
+  measure: Measure,
+  profile: ReaderProfile,
+): Omit<CardPose, 'pitch'> | null {
+  const span = (profile.rows + headerOf(profile)) * profile.pitch;
+  const follow = (axis: Axis) => {
+    const r = refine(grey, axis, measure, true);
+    const { centre, up, width } = r;
+    const right = { x: -up.y, y: up.x };
+    const at = (u: number, v: number) =>
+      sample(
+        grey,
+        centre.x + up.x * u + right.x * v * width,
+        centre.y + up.y * u + right.y * v * width,
+      );
+    const isColumn = (u: number) => {
+      const own = (at(u, -0.4) + at(u, -0.33) + at(u, 0.33) + at(u, 0.4)) / 4;
+      // The lighter side: a hole punched against the column is dark on the other.
+      const beside = Math.max(at(u, -0.62), at(u, 0.62));
+      // Across a printed row line, and where both sides are punched, nothing can be told.
+      return own <= BESIDE_PAPER * beside || beside < 60;
+    };
+    const step = Math.max(0.5, width / 40);
+    const end = (dir: 1 | -1) => {
+      let u = 0;
+      let light = 0;
+      while (Math.abs(u) < span * width) {
+        u += dir * step;
+        light = isColumn(u) ? 0 : light + 1;
+        if (light >= 4) return u - dir * step * 3.5;
+      }
+      return null;
+    };
+    const top = end(1);
+    const bottom = end(-1);
+    return top === null || bottom === null ? null : { centre, up, right, width, top, bottom };
+  };
+  const seen = part.length / part.width;
+  if (seen < PART_SEEN * span || seen > 1.1 * span) return null;
+  const first = follow(part);
+  if (!first) return null;
+  // Measured again over its whole length, which says better which way it runs.
+  const middle = (first.top + first.bottom) / 2;
+  const whole = follow({
+    cx: first.centre.x + first.up.x * middle,
+    cy: first.centre.y + first.up.y * middle,
+    up: first.up,
+    width: first.width,
+    length: first.top - first.bottom,
+  });
+  if (!whole) return null;
+  const { centre, up, right, width, top, bottom } = whole;
+  return {
+    bottom: { x: centre.x + up.x * bottom, y: centre.y + up.y * bottom },
+    up,
+    right,
+    width,
+    length: top - bottom,
+  };
 }
 
 function readWith(

@@ -31,6 +31,7 @@ import {
   lapFor,
   lapChoices,
   stepLap,
+  stepLapBack,
   NO_ROW,
   notReadSays,
   readingKey,
@@ -1047,6 +1048,8 @@ describe('the lap of a card whose QR code didn’t read (#408)', () => {
     expect(lapChoices(undefined, 1)).toEqual([]);
     expect([1, 2, 3].map((l) => stepLap(l, 3))).toEqual([2, 3, 1]);
     expect(stepLap(1, 1)).toBe(1);
+    expect([1, 2, 3].map((l) => stepLapBack(l, 3))).toEqual([3, 1, 2]);
+    expect(stepLapBack(1, 1)).toBe(1);
   });
 });
 

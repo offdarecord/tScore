@@ -599,7 +599,7 @@
     "changed": "Changed rider {{number}} lap {{lap}}: total now {{total}}.",
     "saved": "Saved rider {{number}} lap {{lap}}: total {{total}}. Next card.",
     "title": "Manual entry",
-    "intro": "Type a card in by hand: when it won't scan, there's no camera, or you'd rather type. Keyboard only: number, <kbd>Enter</kbd>, scores, <kbd>Enter</kbd>. To change the lap, press <kbd>L</kbd>. Penalties are added here too.",
+    "intro": "Type a card in by hand: when it won't scan, there's no camera, or you'd rather type. Keyboard only: number, <kbd>Enter</kbd>, scores, <kbd>Enter</kbd>. To change the lap, press <kbd>L</kbd>, or <kbd>+</kbd> and <kbd>−</kbd> on the number pad. Penalties are added here too.",
     "noRiders": "No riders yet. Import the entry list on the Riders screen first.",
     "card": "Card",
     "editing": "Editing an earlier card: rider {{number}}, lap {{lap}}. The old scores are kept in the audit log.",

@@ -29,7 +29,7 @@ import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { riderName } from '../riders/Riders';
 import { CardPreview } from './CardPreview';
 import { riderFoundWords } from '../scan/riderFound';
-import { stepLap } from '../scan/scanLogic';
+import { stepLap, stepLapBack } from '../scan/scanLogic';
 import { typingIn } from '../scan/undoKey';
 import { ErrorAlert } from '../ErrorAlert';
 import { coreT } from '../i18n';
@@ -160,16 +160,19 @@ export function ManualEntry({
   const multiDay = (desk?.days.length ?? 1) > 1;
   const laps = rides?.laps ?? 1;
 
-  // L steps the lap, as on the Scan desk (#408), for cards handed in out of order. It works from
-  // the scores box too, since a letter is never a score, but not while typing a rider's name.
+  // L steps the lap, as on the Scan desk (#408), for cards handed in out of order; + and − do the
+  // same from a number pad (#60), forwards and back. They work from the scores box too, since a
+  // letter or sign is never a score, but not while typing a rider's name.
   useEffect(() => {
     if (!rider || editing || laps < 2) return;
     const keys = (e: globalThis.KeyboardEvent) => {
-      if ((e.key !== 'l' && e.key !== 'L') || e.ctrlKey || e.altKey || e.metaKey) return;
+      const back = e.key === '-';
+      if (!['l', 'L', '+'].includes(e.key) && !back) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
       const own = e.target === scoresRef.current || e.target === lapRef.current;
       if (!own && typingIn(e.target)) return;
       e.preventDefault();
-      const next = stepLap(lap, laps);
+      const next = back ? stepLapBack(lap, laps) : stepLap(lap, laps);
       setLap(next);
       setLapSaid(t('manual.lapNow', { lap: next, laps }));
       // Back to the scores, unless that lap is already in (then the box is shut).

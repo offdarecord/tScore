@@ -1,4 +1,4 @@
-<!-- translated-from: 4585e7e3 -->
+<!-- translated-from: d3efac5d -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -316,7 +316,8 @@ Saisissez un carton à la main. C'est rapide au clavier seul :
    catégorie et son tour s'affichent, avec le prochain tour qu'il n'a pas rendu.
 2. Vérifiez le **Jour** et le **Tour**. Si les cartons d'un pilote arrivent dans le désordre,
    appuyez sur **L** pour passer au tour suivant (après le dernier, retour au tour 1) ; le curseur
-   reste dans les scores et la lettre n'est pas tapée. **Carton rendu à** est l'heure de l'ordinateur : ne la
+   reste dans les scores et la lettre n'est pas tapée. Sur un pavé numérique, **+** fait de même et
+   **−** revient au tour précédent. **Carton rendu à** est l'heure de l'ordinateur : ne la
    changez que pour un carton rendu plus tôt.
 3. Tapez les **scores**, à partir de la zone 1. Avec des scores à un chiffre, tapez un chiffre par
    zone (`0010352000`) ; les espaces sont ignorés. Le total du tour et l'**Aperçu du carton** se

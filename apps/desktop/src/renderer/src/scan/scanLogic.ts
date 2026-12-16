@@ -414,6 +414,11 @@ export function stepLap(lap: number, laps: number): number {
   return laps < 1 ? lap : (lap % laps) + 1;
 }
 
+/** The lap before this one, going round from lap 1 to the last (#60). */
+export function stepLapBack(lap: number, laps: number): number {
+  return laps < 1 ? lap : ((lap + laps - 2) % laps) + 1;
+}
+
 /** Identity from a label, if it's for this event. */
 export function fromLabel(label: LabelId | null, eventCode: string): Identity | null {
   if (!label || label.event !== eventCode) return null;

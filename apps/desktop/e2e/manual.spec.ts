@@ -64,7 +64,9 @@ test('L changes the lap from the keyboard, for cards handed in out of order', as
   const rider = window.getByLabel('Rider: number or name');
   const scores = window.getByLabel('Scores, section 1 onwards');
   const lap = window.getByLabel('Lap (L)');
-  await expect(window.getByText(/To change the lap, press L\./)).toBeVisible();
+  await expect(
+    window.getByText(/To change the lap, press L, or \+ and − on the number pad\./),
+  ).toBeVisible();
 
   // Rider 21's lap 2 card comes in first: number, Enter, L, scores, Enter.
   await rider.fill('21');
@@ -100,6 +102,42 @@ test('L changes the lap from the keyboard, for cards handed in out of order', as
   await scores.press('l');
   await expect(lap).toHaveValue('1');
   await accessible('Manual entry after changing the lap with L');
+});
+
+test('a card is typed in from a number pad alone, with + and − to change the lap (#60)', async () => {
+  await eventAtManualEntry();
+  const rider = window.getByLabel('Rider: number or name');
+  const scores = window.getByLabel('Scores, section 1 onwards');
+  const lap = window.getByLabel('Lap (L)');
+
+  // Number, number pad Enter, + to lap 2, scores, number pad Enter: no letters, no mouse. The
+  // digits are typed as plain digits, which is what a number pad sends with Num Lock on.
+  await rider.pressSequentially('23');
+  await window.keyboard.press('NumpadEnter');
+  await expect(lap).toHaveValue('1');
+  await expect(scores).toBeFocused();
+  await scores.pressSequentially('01');
+  await window.keyboard.press('NumpadAdd');
+  await expect(lap).toHaveValue('2');
+  await window.keyboard.press('NumpadAdd');
+  await expect(lap).toHaveValue('3');
+  // − steps back, and from lap 1 goes round to the last lap.
+  await window.keyboard.press('NumpadSubtract');
+  await expect(lap).toHaveValue('2');
+  await expect(window.getByRole('status').filter({ hasText: 'Lap 2 of 4' })).toHaveCount(1);
+  // The signs change the lap, not the scores: the digits typed so far stay, and no sign is added.
+  await expect(scores).toBeFocused();
+  await expect(scores).toHaveValue('01');
+  await scores.pressSequentially('00000000');
+  await window.keyboard.press('NumpadEnter');
+  await expect(window.getByText('✓ Saved rider 23 lap 2: total 1. Next card.')).toBeVisible();
+
+  await rider.pressSequentially('23');
+  await window.keyboard.press('NumpadEnter');
+  await expect(lap).toHaveValue('1');
+  await window.keyboard.press('NumpadSubtract');
+  await expect(lap).toHaveValue('4');
+  await accessible('Manual entry after changing the lap from the number pad');
 });
 
 test('a card is typed in with the keyboard alone, checked as it is typed, and saved', async () => {

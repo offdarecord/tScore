@@ -1,4 +1,4 @@
-<!-- translated-from: 4585e7e3 -->
+<!-- translated-from: d3efac5d -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -323,7 +323,8 @@ Tippen Sie eine Karte von Hand ein. Mit der Tastatur allein geht das schnell:
    abgegeben hat.
 2. Prüfen Sie **Tag** und **Runde**. Kommen die Karten eines Fahrers nicht der Reihe nach, drücken
    Sie **L** für die nächste Runde (nach der letzten Runde wieder Runde 1); der Cursor bleibt im
-   Feld für die Wertungen, und der Buchstabe wird nicht eingetippt. **Karte abgegeben um** ist die Uhrzeit des Laptops: Ändern Sie
+   Feld für die Wertungen, und der Buchstabe wird nicht eingetippt. Am Ziffernblock macht **+**
+   dasselbe, und **−** geht eine Runde zurück. **Karte abgegeben um** ist die Uhrzeit des Laptops: Ändern Sie
    sie nur für eine Karte, die früher abgegeben wurde.
 3. Tippen Sie die **Wertungen**, ab Sektion 1. Bei einstelligen Wertungen tippen Sie eine Ziffer
    pro Sektion (`0010352000`); Leerzeichen werden ignoriert. Rundensumme und **Kartenvorschau**

@@ -615,7 +615,7 @@
     "changed": "Cambiada la vuelta {{lap}} del piloto {{number}}: total ahora {{total}}.",
     "saved": "Guardada la vuelta {{lap}} del piloto {{number}}: total {{total}}. Siguiente tarjeta.",
     "title": "Entrada manual",
-    "intro": "Teclea una tarjeta a mano: cuando no se escanea, no hay cámara o prefieres teclear. Solo teclado: dorsal, <kbd>Intro</kbd>, puntuaciones, <kbd>Intro</kbd>. Para cambiar la vuelta, pulsa <kbd>L</kbd>. Aquí también se añaden las penalizaciones.",
+    "intro": "Teclea una tarjeta a mano: cuando no se escanea, no hay cámara o prefieres teclear. Solo teclado: dorsal, <kbd>Intro</kbd>, puntuaciones, <kbd>Intro</kbd>. Para cambiar la vuelta, pulsa <kbd>L</kbd>, o <kbd>+</kbd> y <kbd>−</kbd> en el teclado numérico. Aquí también se añaden las penalizaciones.",
     "noRiders": "Aún no hay pilotos. Importa primero la lista de inscritos en la pantalla Pilotos.",
     "card": "Tarjeta",
     "editing": "Editando una tarjeta anterior: piloto {{number}}, vuelta {{lap}}. Las puntuaciones antiguas se guardan en el registro de cambios.",

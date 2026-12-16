@@ -69,7 +69,8 @@ More in [the tour](docs/tour.md). The pictures use an invented event and come fr
 | Printer         | Any A4 printer that takes label sheets.                                                                | The club's own            |
 | Black mat       | An A4 sheet of **matte** black EVA foam or black card, under the camera. Not shiny: glare hides holes. | A$5–10                    |
 
-The scan desk comes to about **A$150–220** on top of the laptop. No camera yet? Cards can be
+The scan desk comes to about **A$150–220** on top of the laptop. The cameras we've tested, and
+where to buy them and the labels: [Recommended hardware](https://offdarecord.github.io/tScore/hardware.html). No camera yet? Cards can be
 typed in on **Manual entry** instead. What to look for in a camera, and a 15-minute check when it
 arrives: [What you need](docs/guide/getting-started.md#what-you-need). To rehearse a whole event at
 home first, download the [Test trial kit](docs/guide/test-trial.md) from the latest release.

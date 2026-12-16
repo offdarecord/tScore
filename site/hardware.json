@@ -1,0 +1,112 @@
+{
+  "$comment": "The website's Recommended hardware page (site/hardware.html) is built from this file by scripts/build-site.mjs, and scripts/check-hardware-links.mjs checks each listing is still on sale. Status: tested (tried with real cards; must match docs/guide/cameras.md), untested, needed or optional. storeName names the store in each link. asin: the exact Amazon Australia listing (from amazon.com.au/dp/<asin>); empty links to an Amazon search for `search` instead. elsewhere: the same product in other countries' Amazon stores, never tagged (a tag earns only on its own store). affiliateTag: the maintainer's Amazon Associates tracking ID; empty turns off the tag, the affiliate notes and the disclosure.",
+  "store": "https://www.amazon.com.au",
+  "storeName": "Amazon Australia",
+  "affiliateTag": "tscore-22",
+  "products": [
+    {
+      "id": "gawervan-kb-700",
+      "group": "cameras",
+      "status": "tested",
+      "name": "Gawervan KB-700",
+      "text": "Reads cards with tScore 0.9.3 and later. Its sturdier neck holds steadier in the wind, so it's the better pick for an open tent.",
+      "asin": "",
+      "search": "Gawervan KB-700 document camera"
+    },
+    {
+      "id": "inswan-ins-1",
+      "group": "cameras",
+      "status": "tested",
+      "name": "INSWAN INS-1",
+      "text": "Reads cards with tScore 0.9.3 and later, just as well as the KB-700. Its lighter neck suits a desk under cover or out of the wind.",
+      "asin": "",
+      "search": "INSWAN INS-1 document camera"
+    },
+    {
+      "id": "kb-700-look-alikes",
+      "group": "cameras-untested",
+      "status": "untested",
+      "name": "KB-700 look-alikes",
+      "text": "Many sellers list the same camera under other names. Look for the same shape and stand, a built-in LED light and USB.",
+      "asin": "",
+      "search": "USB document camera 8MP LED A4"
+    },
+    {
+      "id": "other-inswan",
+      "group": "cameras-untested",
+      "status": "untested",
+      "name": "Other INSWAN models",
+      "text": "Same maker, so likely the same picture and controls as the INS-1.",
+      "asin": "",
+      "search": "INSWAN document camera"
+    },
+    {
+      "id": "avery-l7651",
+      "group": "labels",
+      "status": "needed",
+      "name": "Label sheets: A4, 65 per sheet",
+      "text": "Any A4 sheet of 65 labels, 5 across and 13 down, each 38.1 × 21.2 mm. tScore prints each rider's name, class, lap and QR code. One pack does many events. In Australia: Avery L7651 (laser), J8651 (inkjet), or Officeworks PPS78651, tried with tScore and sold at Officeworks, not on Amazon.",
+      "asin": "",
+      "search": "Avery L7651 labels",
+      "elsewhere": [
+        {
+          "region": "UK and Ireland",
+          "store": "https://www.amazon.co.uk",
+          "storeName": "Amazon UK",
+          "text": "Avery L7651 (laser) or J8651 (inkjet), or any sheet sold as L7651-compatible.",
+          "search": "Avery L7651 labels"
+        },
+        {
+          "region": "Germany and the rest of Europe",
+          "store": "https://www.amazon.de",
+          "storeName": "Amazon.de",
+          "text": "Avery Zweckform L7651 or 3666, or any sheet sold as L7651-compatible.",
+          "search": "Avery Zweckform 3666"
+        },
+        {
+          "region": "USA and Canada",
+          "store": "https://www.amazon.com",
+          "storeName": "Amazon.com",
+          "text": "Avery L7651 sheets (A4) are sold there too. tScore can't print on US Letter label sheets yet.",
+          "search": "Avery L7651 A4 labels"
+        }
+      ]
+    },
+    {
+      "id": "black-mat",
+      "group": "mat-light",
+      "status": "needed",
+      "name": "Matte black mat, A4 or larger",
+      "text": "Black EVA foam or black card. Holes show as the mat through the card, so it must be dark and matte: not shiny, not patterned.",
+      "asin": "",
+      "search": "black EVA foam sheet A4"
+    },
+    {
+      "id": "usb-led-light",
+      "group": "mat-light",
+      "status": "optional",
+      "name": "USB LED light bar",
+      "text": "For a dim or patchy tent, if the camera's own light isn't enough. Light from the side, not one lamp overhead: that throws a shadow across the card.",
+      "asin": "",
+      "search": "USB LED light bar"
+    },
+    {
+      "id": "usb-stick",
+      "group": "other",
+      "status": "optional",
+      "name": "USB stick for backups",
+      "text": "tScore copies every backup to it as well as to the laptop, in case the laptop fails.",
+      "asin": "",
+      "search": "USB flash drive 64GB"
+    },
+    {
+      "id": "hdmi-cable",
+      "group": "other",
+      "status": "optional",
+      "name": "HDMI cable for live scores",
+      "text": "Shows live scores on a TV or second monitor for riders and spectators while the desk keeps scoring.",
+      "asin": "",
+      "search": "HDMI cable 3m"
+    }
+  ]
+}

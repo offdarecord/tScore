@@ -111,13 +111,20 @@ Tried with real punched cards on a black mat, at the scan desk.
 | --------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | INSWAN INS-1    | 0.9.0  | **Reads.** The black column shows dark (about a quarter as bright as the paper).                                                                                                                                                                                                                                                                    | None                        |
 | Gawervan KB-700 | 0.9.0  | **Doesn't read: no cards found.** It shows the black column as brown-grey (about 0.6 as bright as the paper) and adds a fine honeycomb texture. tScore can't find the column.                                                                                                                                                                       | None found yet              |
-| Gawervan KB-700 | 0.9.3  | **Reads.** Tried with real punched cards.                                                                                                                                                                                                                                                                                                           | None                        |
+| Gawervan KB-700 | 0.9.3  | **Reads.** Tried with real punched cards.                                                                                                                                                                                                                                                                                                           | Its own brightness − button |
 | INSWAN INS-1    | 0.9.3  | **Reads, after pressing the camera's own brightness − button.** It has two brightness controls that add together: its own buttons (tScore and Windows can't see or set these), and Windows' Brightness slider, which tScore sets. Camera setup kept Windows' brightness at the bottom of its range, so only the buttons could turn it down further. | Its own brightness − button |
 
 A camera that doesn't read never gives wrong scores: cards stay unread, and you type them in on
 **Manual entry**. From tScore 0.9.1 the reader judges the column against the card's own paper
 ([#275](https://github.com/offdarecord/tScore/issues/275)), so cameras that show it grey read:
 the KB-700 reads with tScore 0.9.3.
+
+Both tested cameras are fine to buy. Each has a **brightness button** on top and an **LED light**
+that starts off. When you plug either in, press its brightness button until cards aren't
+over-exposed: **Camera setup** shows when it's right. Switch the light on when the light is dim or
+patchy; both read cards with it on or off. The KB-700's sturdier neck holds steadier in the wind;
+the INS-1 suits a desk under cover. Where to buy them, and cameras that should work but haven't
+been tried yet: [Recommended hardware](https://offdarecord.github.io/tScore/hardware.html) on the tScore website.
 
 > [!TIP]
 > Tried another camera? Tell us how it went

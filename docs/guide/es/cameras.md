@@ -1,4 +1,4 @@
-<!-- translated-from: f94c2cdc -->
+<!-- translated-from: 991beb42 -->
 
 # Cámaras, tapete y luz <a id="cameras-mat-and-light"></a>
 
@@ -129,13 +129,21 @@ Probadas con tarjetas perforadas reales sobre un tapete negro, en la mesa de esc
 | --------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | INSWAN INS-1    | 0.9.0  | **Lee.** La columna negra se ve oscura (más o menos una cuarta parte del brillo del papel).                                                                                                                                                                                                                                                                                     | Ninguno                     |
 | Gawervan KB-700 | 0.9.0  | **No lee: no encuentra tarjetas.** Muestra la columna negra gris parduzca (unas 0,6 veces el brillo del papel) y añade una fina textura de panal. tScore no encuentra la columna.                                                                                                                                                                                               | Aún no se han encontrado    |
-| Gawervan KB-700 | 0.9.3  | **Lee.** Probada con tarjetas perforadas reales.                                                                                                                                                                                                                                                                                                                                | Ninguno                     |
+| Gawervan KB-700 | 0.9.3  | **Lee.** Probada con tarjetas perforadas reales.                                                                                                                                                                                                                                                                                                                                | Su propio botón de brillo − |
 | INSWAN INS-1    | 0.9.3  | **Lee, después de pulsar el botón de brillo − de la propia cámara.** Tiene dos controles de brillo que se suman: sus propios botones (tScore y Windows no pueden verlos ni ajustarlos) y el control deslizante de Brillo de Windows, que ajusta tScore. El Ajuste de la cámara dejó el brillo de Windows en el mínimo de su rango, así que solo los botones podían bajarlo más. | Su propio botón de brillo − |
 
 Una cámara que no lee nunca da puntuaciones erróneas: las tarjetas se quedan sin leer, y las
 escribes en **Entrada manual**. Desde tScore 0.9.1 el lector juzga la columna frente al propio
 papel de la tarjeta ([#275](https://github.com/offdarecord/tScore/issues/275)), así que las
 cámaras que la muestran gris leen: la KB-700 lee con tScore 0.9.3.
+
+Las dos cámaras probadas son buena compra. Cada una tiene un **botón de brillo** arriba y una **luz
+LED** que empieza apagada. Al conectarla, pulsa su botón de brillo hasta que las tarjetas no salgan
+sobreexpuestas: el **Ajuste de la cámara** muestra cuándo está bien. Enciende la luz si hay poca luz
+o es desigual; las dos leen tarjetas con la luz encendida o apagada. El cuello más firme de la
+KB-700 aguanta mejor el viento; la INS-1 va bien en una mesa a cubierto. Dónde comprarlas, y
+cámaras que deberían funcionar pero aún no se han probado: [Hardware recomendado](https://offdarecord.github.io/tScore/hardware.html) en la web
+de tScore (en inglés).
 
 > [!TIP]
 > ¿Has probado otra cámara? Cuéntanos cómo fue

@@ -1,4 +1,4 @@
-<!-- translated-from: 8cb6f06d -->
+<!-- translated-from: 24fe4152 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -68,14 +68,14 @@ qu'au **Poste de scan** : sans caméra, saisissez les cartons dans **Saisie manu
 
 ### Choisir une caméra de documents <a id="choosing-a-document-camera"></a>
 
-Nous essayons encore des caméras à de vraies épreuves avant de conseiller des modèles précis.
-Pour l'instant, toute caméra qui remplit ces conditions devrait fonctionner :
+Deux caméras sont testées et recommandées (ci-dessous). Toute autre caméra qui remplit ces
+conditions devrait fonctionner :
 
 - **Prête à l'emploi en USB :** elle apparaît dans l'application Caméra de Windows sans pilote,
   application, compte ni internet.
 - **Sur un support rigide**, qui regarde d'aplomb depuis environ 25–40 cm et voit au moins un
-  carton entier avec une marge (environ 10 × 18 cm). Les caméras à main, à pince ou à col de
-  cygne bougent et ne conviennent pas.
+  carton entier avec une marge (environ 10 × 18 cm). Les caméras à main ou à pince bougent et ne
+  conviennent pas, pas plus qu'un col fin qui oscille ; un col solide qui tient sa position convient.
 - **Vidéo Full HD (1920 × 1080) ou mieux**, à 15 images par seconde ou plus. Les modèles 8 MP
   donnent de la marge.
 - **Une lumière LED intégrée réglable**, ou une petite barre LED USB à côté : les tentes sont
@@ -87,9 +87,10 @@ Pour l'instant, toute caméra qui remplit ces conditions devrait fonctionner :
 caméras Wi-Fi ou à application mobile, et les visualiseurs uniquement HDMI.
 
 Testées et lisant les cartons avec tScore 0.9.3 : **Gawervan KB-700** et **INSWAN INS-1**
-(lumière intégrée ; appuyez sur le bouton luminosité − de la caméra). Voir
-[Caméras, tapis et lumière](cameras.md) pour les caméras essayées, le tapis et la
-lumière à utiliser, et quoi regarder à l'achat.
+(les deux ont une lumière intégrée et, sur le dessus, un bouton luminosité à presser au
+branchement). Voir [Caméras, tapis et lumière](cameras.md) pour les caméras essayées, le tapis et la
+lumière à utiliser, et quoi regarder à l'achat. Où les acheter, ainsi que les étiquettes et le
+tapis : [Matériel recommandé](https://offdarecord.github.io/tScore/hardware.html) sur le site de tScore (en anglais).
 
 ### À l'arrivée de la caméra : une vérification de 15 minutes <a id="when-the-camera-arrives-a-15-minute-check"></a>
 

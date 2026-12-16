@@ -13,6 +13,7 @@ on:
       - docs/media/**
       - assets/tscore-banner.jpg
       - scripts/build-site.mjs
+      - scripts/hardware.mjs
       - .github/workflows/pages.yml
   workflow_dispatch:
 

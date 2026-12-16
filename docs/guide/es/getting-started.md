@@ -1,4 +1,4 @@
-<!-- translated-from: 8cb6f06d -->
+<!-- translated-from: 24fe4152 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -67,14 +67,14 @@ La mesa de escaneo cuesta unos **150–220 A$** además del portátil. La cámar
 
 ### Elegir una cámara de documentos <a id="choosing-a-document-camera"></a>
 
-Aún estamos probando cámaras en pruebas reales antes de recomendar modelos concretos. Por ahora,
-cualquier cámara que cumpla esto debería funcionar:
+Hay dos cámaras probadas y recomendadas (más abajo). Cualquier otra cámara que cumpla esto
+debería funcionar:
 
 - **Conectar y usar por USB:** aparece en la aplicación Cámara de Windows sin controladores,
   aplicaciones, cuentas ni internet.
 - **Sobre un soporte rígido**, mirando hacia abajo desde unos 25–40 cm, viendo al menos una
-  tarjeta entera con margen (unos 10 × 18 cm). Las cámaras de mano, de pinza o de cuello
-  flexible se mueven y no sirven.
+  tarjeta entera con margen (unos 10 × 18 cm). Las cámaras de mano o de pinza se mueven y no
+  sirven, y tampoco un cuello fino que se balancea; un cuello firme que se queda en su sitio sirve.
 - **Vídeo Full HD (1920 × 1080) o mejor**, a 15 imágenes por segundo o más. Los modelos de 8 MP
   dan margen extra.
 - **Una luz LED regulable incorporada**, o una pequeña barra LED USB al lado: las carpas son
@@ -85,10 +85,11 @@ cualquier cámara que cumpla esto debería funcionar:
 Evita los escáneres con alimentador de hojas (las tarjetas mojadas, con barro y perforadas los
 atascan), las cámaras Wi-Fi o con aplicación de móvil, y los presentadores solo HDMI.
 
-Probadas y leyendo tarjetas con tScore 0.9.3: **Gawervan KB-700** e **INSWAN INS-1** (luz
-incorporada; pulsa el botón de brillo − de la propia cámara). Consulta
-[Cámaras, tapete y luz](cameras.md) para las cámaras probadas hasta ahora, el
-tapete y la luz que usar, y qué mirar al comprar.
+Probadas y leyendo tarjetas con tScore 0.9.3: **Gawervan KB-700** e **INSWAN INS-1** (las dos
+tienen luz incorporada y un botón de brillo arriba que hay que pulsar al conectarlas). Consulta
+[Cámaras, tapete y luz](cameras.md) para las cámaras probadas hasta ahora, el tapete y la luz que
+usar, y qué mirar al comprar. Dónde comprarlas, y las etiquetas y el tapete:
+[Hardware recomendado](https://offdarecord.github.io/tScore/hardware.html) en la web de tScore (en inglés).
 
 ### Cuando llegue la cámara: una comprobación de 15 minutos <a id="when-the-camera-arrives-a-15-minute-check"></a>
 

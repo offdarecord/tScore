@@ -13,6 +13,11 @@ how tScore reads it. Open **Card types** on the home screen to see the ones this
   [Add a card type from one photo](#add-a-card-type-from-one-photo)).
 - **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
 
+> [!IMPORTANT]
+> **Cards marked with a pen aren't read reliably.** tScore often can't tell the scores on them, and
+> can suggest one for a section nobody marked. Plan to type these cards in on **Manual entry**. This
+> includes the Trials Club of Canberra's card. Punched cards are what tScore reads well.
+
 Every card type, built in or added on this laptop, is saved the same way at the Scan desk: a
 person confirms each card unless the desk switches on
 [automatic saving](event-day.md#automatic-saving). The desk decides, not the card type.

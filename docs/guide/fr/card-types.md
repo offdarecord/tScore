@@ -1,4 +1,4 @@
-<!-- translated-from: 4d284d8d -->
+<!-- translated-from: c1b00117 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -16,6 +16,12 @@ sur l'écran d'accueil pour voir ceux que connaît cet ordinateur.
   [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo)).
 - **Importés sur cet ordinateur** : les types de carton réglés sur cet ordinateur ou venant d'un
   fichier `.tscore-card`.
+
+> [!IMPORTANT]
+> **Les cartons marqués au stylo ne sont pas lus de façon fiable.** Souvent, tScore n'y reconnaît pas les
+> scores, et il peut en proposer un pour une zone que personne n'a marquée. Prévoyez de taper ces cartons
+> dans **Saisie manuelle**. C'est aussi le cas du carton du Trials Club of Canberra. Ce que tScore lit
+> bien, ce sont les cartons poinçonnés.
 
 Tous les types de carton, intégrés à tScore ou ajoutés sur cet ordinateur, s'enregistrent de la même façon au Poste de scan : une personne confirme chaque carton, sauf si le poste active l'[enregistrement automatique](event-day.md#automatic-saving). C'est le poste qui décide, pas le type de carton.
 

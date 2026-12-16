@@ -1,4 +1,4 @@
-<!-- translated-from: 4d284d8d -->
+<!-- translated-from: c1b00117 -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -16,6 +16,12 @@ inicio para ver los que conoce este portátil.
   [Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo)).
 - **Importados en este portátil**: tipos de tarjeta configurados en este portátil o desde un
   archivo `.tscore-card`.
+
+> [!IMPORTANT]
+> **Las tarjetas marcadas con bolígrafo no se leen de forma fiable.** tScore a menudo no distingue sus
+> puntuaciones y puede sugerir una en una zona que nadie marcó. Cuenta con escribir estas tarjetas en
+> **Entrada manual**. Esto incluye la tarjeta del Trials Club of Canberra. Las que tScore lee bien son
+> las tarjetas perforadas.
 
 Todos los tipos de tarjeta, incluidos en tScore o añadidos en este portátil, se guardan igual en la Mesa de escaneo: una persona confirma cada tarjeta, salvo que la mesa active el [guardado automático](event-day.md#automatic-saving). Lo decide la mesa, no el tipo de tarjeta.
 

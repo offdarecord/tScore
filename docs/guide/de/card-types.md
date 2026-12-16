@@ -1,4 +1,4 @@
-<!-- translated-from: 4d284d8d -->
+<!-- translated-from: c1b00117 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -16,6 +16,12 @@ Startseite, um die Typen zu sehen, die dieser Laptop kennt.
   [Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo)).
 - **Auf diesem Laptop importiert**: Kartentypen, die auf diesem Laptop oder aus einer
   `.tscore-card`-Datei eingerichtet wurden.
+
+> [!IMPORTANT]
+> **Mit Stift markierte Karten werden nicht zuverlässig gelesen.** tScore erkennt die Wertungen darauf
+> oft nicht und kann eine für eine Sektion vorschlagen, die niemand markiert hat. Planen Sie ein, diese
+> Karten unter **Manuelle Eingabe** einzutippen. Das gilt auch für die Karte des Trials Club of
+> Canberra. Gut liest tScore gelochte Karten.
 
 Jeder Kartentyp, ob in tScore enthalten oder auf diesem Laptop hinzugefügt, wird am Scanplatz gleich gespeichert: Eine Person bestätigt jede Karte, außer der Scanplatz schaltet das [automatische Speichern](event-day.md#automatic-saving) ein. Das entscheidet der Scanplatz, nicht der Kartentyp.
 

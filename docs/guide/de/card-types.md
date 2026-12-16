@@ -1,4 +1,4 @@
-<!-- translated-from: 33cecc7a -->
+<!-- translated-from: 4d284d8d -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -140,6 +140,8 @@ dazwischen und kommt daher zurecht mit:
   Zeilen Höhe. Am Scanplatz darf das Etikett eines Fahrers den größten Teil des Kopfes verdecken,
   solange die Linie der obersten Zeile sichtbar ist.
 - **Einer schwarzen Spalte, die in der Kamera dunkelgrau herauskommt**.
+- **Einer hellgrauen Spalte auf farbigem Karton**, wie bei der gelben Canberra-Karte. tScore zeigt die
+  dort gelesenen Wertungen als wahrscheinlich an, und Sie bestätigen jede einzelne.
 - **Einer Sektionsspalte am Rand der Karte**, solange auf beiden Seiten davon ein Streifen Karte zu
   sehen ist. Prüfen Sie die Wertungen an der Karte.
 - **Einer Spalte ohne Kopfzelle** über Sektion 1.

@@ -1,4 +1,4 @@
-<!-- translated-from: 33cecc7a -->
+<!-- translated-from: 4d284d8d -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -137,6 +137,8 @@ elles, et s'accommode donc de :
   ligne de haut. Au Poste de scan, l'étiquette d'un pilote peut couvrir presque tout l'en-tête,
   tant que le trait de la première ligne reste visible.
 - **Une colonne noire qui sort gris foncé** à la caméra.
+- **Une colonne gris clair sur du carton de couleur**, comme la carte jaune de Canberra. tScore affiche
+  comme probables les scores qu’il y lit, et vous confirmez chacun.
 - **Une colonne des zones sur le côté du carton**, tant qu'une bande de carton se voit de chaque
   côté. Vérifiez les scores sur le carton.
 - **Une colonne sans case d'en-tête** au-dessus de la zone 1.

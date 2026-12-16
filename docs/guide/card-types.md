@@ -133,6 +133,8 @@ it copes with:
 - **A header row shorter or taller than a score row**, from about 0.4 to 1.2 rows high. At the
   Scan desk a rider's label can cover most of the header, as long as the top row's line shows.
 - **A black column that prints dark grey** on camera.
+- **A pale grey column on coloured card**, such as the yellow Canberra card. tScore shows the scores it
+  reads on these as probable, and you confirm each one.
 - **A section column at the side of the card**, as long as a strip of card shows on both sides of
   it. Check the scores against the card.
 - **A column with no header cell** above section 1.

@@ -29,7 +29,7 @@ import {
 import type { CardCorners } from './corners.js';
 import { otsu, sample, shrink, toGrey, type GreyImage, type RgbaImage } from './image.js';
 import { LAYOUT_COLUMNS } from './layout-limits.js';
-import { evenLight } from './light.js';
+import { evenLight, paperLight } from './light.js';
 import {
   findRows,
   poseAt,
@@ -141,28 +141,60 @@ const WALK_STEP = 0.02;
 /** The mat is dark for at least this far (column widths): printing is never this wide. */
 const MAT_RUN = 0.6;
 
+/** The picture the card's edges are looked for in. */
+interface EdgePicture {
+  /** The light on the paper evened out, as the column was found in. */
+  readonly even: GreyImage;
+  /**
+   * As taken: evening out the light can brighten the weave of a textured mat beside the card to
+   * the paper's own level, so the mat is looked for here too.
+   */
+  readonly raw: GreyImage;
+  /** The mat's grey level in `raw`. */
+  readonly mat: number;
+  /** The column's black, in `even`. */
+  readonly black: number;
+}
+/** The mat as taken is averaged over this far either way (column widths), so its weave is evened. */
+const WEAVE = 0.1;
+/** As taken, the mat is darker than this share of the way from its own level to the paper's. */
+const MAT_SHARE = 0.35;
+
 /**
  * Walk from a point on the card in one direction until the black mat: where it starts, in column
  * widths from the start. 'cut' when the picture ends first (the card is cut off); null when no
  * mat is found within `limit`.
  */
 function walkToMat(
-  grey: GreyImage,
+  { even, raw, mat, black }: EdgePicture,
   at: (u: number, v: number) => Point,
   from: { u: number; v: number },
   dir: { u: number; v: number },
-  black: number,
   limit: number,
 ): number | 'cut' | null {
+  const asTaken = (u: number, v: number) => {
+    let sum = 0;
+    for (const du of [-WEAVE, -WEAVE / 2, 0, WEAVE / 2, WEAVE]) {
+      for (const dv of [-WEAVE, -WEAVE / 2, 0, WEAVE / 2, WEAVE]) {
+        const q = at(u + du, v + dv);
+        sum += sample(raw, q.x, q.y);
+      }
+    }
+    return sum / 25;
+  };
   let paper = 0;
+  let rawPaper = 0;
   let run = 0;
   for (let d = 0; d <= limit; d += WALK_STEP) {
-    const p = at(from.u + dir.u * d, from.v + dir.v * d);
-    if (p.x < 1 || p.y < 1 || p.x > grey.width - 2 || p.y > grey.height - 2) return 'cut';
-    const g = sample(grey, p.x, p.y);
+    const [u, v] = [from.u + dir.u * d, from.v + dir.v * d];
+    const p = at(u, v);
+    if (p.x < 1 || p.y < 1 || p.x > even.width - 2 || p.y > even.height - 2) return 'cut';
+    const g = sample(even, p.x, p.y);
+    const taken = asTaken(u, v);
     // The paper's brightness here, as the brightest seen so far (light falls off across a desk).
     paper = Math.max(paper, g);
-    if (g < black + (paper - black) * 0.45) {
+    rawPaper = Math.max(rawPaper, taken);
+    if (g < black + (paper - black) * 0.45 || taken < mat + (rawPaper - mat) * MAT_SHARE) {
       run += WALK_STEP;
       if (run >= MAT_RUN) return d - run + WALK_STEP;
     } else run = 0;
@@ -171,12 +203,7 @@ function walkToMat(
 }
 
 /** The card's edges, walked out to from its column on several lines; null if not all found. */
-function edgesOf(
-  grey: GreyImage,
-  pose: CardPose,
-  rows: number,
-  black: number,
-): Edges | 'cut' | null {
+function edgesOf(picture: EdgePicture, pose: CardPose, rows: number): Edges | 'cut' | null {
   const at = poseAt(pose);
   const span = poseSpan(pose);
   const limit = span * 1.5 + 4;
@@ -184,8 +211,8 @@ function edgesOf(
     Math.floor(((i + 0.5) * rows) / Math.min(rows, 6)),
   ).map((k) => (k + 0.5) * pose.pitch);
   const sides = {
-    left: sideAt.map((u) => walkToMat(grey, at, { u, v: -0.6 }, { u: 0, v: -1 }, black, limit)),
-    right: sideAt.map((u) => walkToMat(grey, at, { u, v: 0.6 }, { u: 0, v: 1 }, black, limit)),
+    left: sideAt.map((u) => walkToMat(picture, at, { u, v: -0.6 }, { u: 0, v: -1 }, limit)),
+    right: sideAt.map((u) => walkToMat(picture, at, { u, v: 0.6 }, { u: 0, v: 1 }, limit)),
   };
   // The card's ends are looked for where there's card: a column close to one side of the card
   // has mat, not paper, a little way past it on that side (#445).
@@ -199,10 +226,8 @@ function edgesOf(
     .slice(0, 4);
   const found = {
     ...sides,
-    bottom: alongAt.map((v) => walkToMat(grey, at, { u: -0.05, v }, { u: -1, v: 0 }, black, limit)),
-    top: alongAt.map((v) =>
-      walkToMat(grey, at, { u: span + 0.05, v }, { u: 1, v: 0 }, black, limit),
-    ),
+    bottom: alongAt.map((v) => walkToMat(picture, at, { u: -0.05, v }, { u: -1, v: 0 }, limit)),
+    top: alongAt.map((v) => walkToMat(picture, at, { u: span + 0.05, v }, { u: 1, v: 0 }, limit)),
   };
   const all = [...found.left, ...found.right, ...found.bottom, ...found.top];
   const counted = (xs: (number | 'cut' | null)[]) => xs.filter((x) => typeof x === 'number');
@@ -509,8 +534,10 @@ export function readBlankLayout(frame: RgbaImage): BlankLayoutResult {
   const { pose } = counted;
   let { rows } = counted;
   // As findRows saw it: the light on the paper evened out (#270).
-  const grey = evenLight(toGrey(frame, 'luma'));
-  const edges = edgesOf(grey, pose, rows, counted.black);
+  const raw = toGrey(frame, 'luma');
+  const light = paperLight(raw);
+  const grey = evenLight(raw, light);
+  const edges = edgesOf({ even: grey, raw, mat: light.mat, black: counted.black }, pose, rows);
   if (edges === 'cut') return { ok: false, problem: 'CARD_CUT_OFF', found: { rows } };
   if (!edges) return byEdges('NO_ROWS');
 

@@ -1,4 +1,4 @@
-<!-- translated-from: 33cecc7a -->
+<!-- translated-from: 4d284d8d -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -136,6 +136,8 @@ separan, así que se las arregla con:
   filas de alto. En la Mesa de escaneo la etiqueta de un piloto puede tapar casi toda la
   cabecera, siempre que se vea la línea de la primera fila.
 - **Una columna negra que sale gris oscuro** en la cámara.
+- **Una columna gris claro en cartulina de color**, como la tarjeta amarilla de Canberra. tScore muestra
+  como probables las puntuaciones que lee en ellas, y tú confirmas cada una.
 - **Una columna de zonas a un lado de la tarjeta**, siempre que se vea una franja de tarjeta a cada
   lado de ella. Comprueba las puntuaciones con la tarjeta.
 - **Una columna sin casilla de cabecera** encima de la zona 1.

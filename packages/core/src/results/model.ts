@@ -7,6 +7,7 @@
  */
 import type { Penalty } from '../generated/results.js';
 import type { Line } from './lines.js';
+import type { SectionRule } from '../scores.js';
 
 export type CompetitionStatus = 'competitive' | 'no_award' | 'non_competitive';
 export type Direction = 'low_wins' | 'high_wins';
@@ -18,6 +19,8 @@ export interface ScoringRules {
   readonly scoreValues: readonly number[];
   readonly direction: Direction;
   readonly tieBreaks: readonly TieBreak[];
+  /** How a section's score is read from the card (ADR 0018). Unset: one value. */
+  readonly sectionRule?: SectionRule;
 }
 
 export const DEFAULT_SCORING: ScoringRules = {

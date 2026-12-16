@@ -4,6 +4,8 @@ import { validateResults } from '../results-validation.js';
 import { computeResults, ResultsNotFinalError } from './compute.js';
 import { DEMO_EVENT, DEMO_OPTIONS } from './demo-event.test-fixture.js';
 import type { EntryInput, EventInput } from './model.js';
+import { gateTieBreaks } from '../scores.js';
+import { penaltyPoints } from './output.js';
 
 const EXAMPLE = JSON.parse(
   readFileSync(
@@ -145,6 +147,74 @@ describe('computeResults', () => {
         [2, 1],
         [1, 2],
       ]);
+    });
+
+    it('scores a gate trial section as the sum of its gates, and splits ties by most 11s down (ADR 0018)', () => {
+      const gates = {
+        scoring: {
+          scoreValues: [0, 1, 2, 3, 5],
+          direction: 'high_wins' as const,
+          tieBreaks: gateTieBreaks([0, 1, 2, 3, 5]),
+          sectionRule: 'sum_of_gates' as const,
+        },
+      };
+      // 1 and 2 are level on 18: 2 has an 11, 1 has none. 3 is lower on 15.
+      const input = small({ 1: [9, 9, 0], 2: [11, 7, 0], 3: [6, 4, 5] }, undefined, gates);
+      expect(placings(input)).toEqual([
+        [2, 1],
+        [1, 2],
+        [3, 3],
+      ]);
+      const { results } = computeResults(input, provisional);
+      expect(results.event.scoring.section_rule).toBe('sum_of_gates');
+      expect(results.event.scoring.score_values).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+      expect(results.classes[0]!.entries[0]!.counts).toMatchObject({ '11': 1, '7': 1, '0': 1 });
+      const r = validateResults(results);
+      expect(r.ok ? [] : r.issues).toEqual([]);
+      // 12 can't be made from gates 1, 2, 3 and 5.
+      expect(() => computeResults(small({ 1: [12, 0, 0] }, undefined, gates), provisional)).toThrow(
+        RangeError,
+      );
+    });
+
+    it('takes a penalty off the total in a gate trial, where the highest wins (ADR 0018)', () => {
+      const gates = {
+        scoring: {
+          scoreValues: [0, 1, 2, 3, 5],
+          direction: 'high_wins' as const,
+          tieBreaks: gateTieBreaks([0, 1, 2, 3, 5]),
+          sectionRule: 'sum_of_gates' as const,
+        },
+      };
+      const entries = [
+        rider(1),
+        { ...rider(2), penalties: [{ points: 5, reason: 'course_cutting' as const }] },
+        rider(3),
+      ];
+      // 2 rode 18 but loses 5, so drops below 3's 15.
+      const input = small({ 1: [9, 9, 0], 2: [11, 7, 0], 3: [6, 4, 5] }, entries, gates);
+      const { results } = computeResults(input, provisional);
+      const two = results.classes[0]!.entries.find((e) => e.number === 2)!;
+      expect(two.total).toBe(13);
+      expect(two.penalties).toEqual([{ points: 5, reason: 'course_cutting' }]);
+      expect(penaltyPoints(two, 'sum_of_gates')).toBe(-5);
+      expect(placings(input)).toEqual([
+        [1, 1],
+        [3, 2],
+        [2, 3],
+      ]);
+      const r = validateResults(results);
+      expect(r.ok ? [] : r.issues).toEqual([]);
+      // The same penalty in a normal trial adds.
+      const normal = computeResults(small({ 2: [1, 0, 0] }, [entries[1]!]), provisional);
+      expect(normal.results.classes[0]!.entries[0]!.total).toBe(6);
+      // A gate total that adds its penalty instead is caught.
+      const wrong = structuredClone(results);
+      wrong.classes[0]!.entries.find((e) => e.number === 2)!.total = 23;
+      const bad = validateResults(wrong);
+      expect(bad.ok ? [] : bad.issues.map((i) => i.message)).toContain(
+        'is 23 but the days plus penalties add up to 13',
+      );
     });
 
     it('orders competitive, then No award, then Non-competitive, each with its DNF then DNS riders, whatever the scores', () => {

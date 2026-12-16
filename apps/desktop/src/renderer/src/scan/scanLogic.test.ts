@@ -912,10 +912,12 @@ describe('scoring missed sections as 5 (#291)', () => {
     if (v.kind !== 'review') throw new Error(v.kind);
     // Never filled in by itself: the reading still waits for the desk (decision 21).
     expect(v.scores[5]).toBeNull();
-    expect(scoredMissed(v, [6, 7])).toEqual({
+    expect(scoredMissed(v, [6, 7], 5)).toEqual({
       scores: [1, 1, 1, 1, 1, 5, 5, 1, 1, 1],
       reasons: [null, null, null, null, null, 'MISSED', 'MISSED', null, null, null],
     });
+    // A gate trial's missed section is 0 (ADR 0018).
+    expect(scoredMissed(v, [6, 7], 0).scores).toEqual([1, 1, 1, 1, 1, 0, 0, 1, 1, 1]);
   });
 
   it("doesn't offer it when a row is unsure, alone or with empty rows", () => {

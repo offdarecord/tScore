@@ -35,6 +35,12 @@ interface Props {
    * Without it, each row is its usual height.
    */
   readonly fitHeight?: string;
+  /**
+   * A gate trial's card (ADR 0018): a row scores the sum of its gates, so its holes are drawn
+   * from the cells the reader found punched, not from its score; a row without them (typed by
+   * hand) is drawn with no holes, its score in the box beside it.
+   */
+  readonly gateHoles?: readonly (readonly boolean[] | undefined)[];
 }
 
 /** An undecided row on a saved card (#238): amber, the same family as "already in". */
@@ -232,10 +238,13 @@ export function CardPreview(props: Props) {
                   : i === nextRow
                     ? '#fff3bf'
                     : 'transparent';
+          const gates = props.gateHoles;
+          const filled = (v: number) =>
+            gates ? gates[i]?.[scoreValues.indexOf(v)] === true : value === v;
           const holes = (vs: readonly number[]) =>
             vs.map((v) => (
               <span key={v} style={cell}>
-                <span style={hole(!bad && value === v, ring)} />
+                <span style={hole(!bad && filled(v), ring)} />
               </span>
             ));
           return (

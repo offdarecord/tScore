@@ -3,6 +3,7 @@ import type { Entry, Results } from '../generated/results.js';
 import { validateResults } from '../results-validation.js';
 import { computeResults } from './compute.js';
 import { DEMO_EVENT, DEMO_OPTIONS } from './demo-event.test-fixture.js';
+import { gateTieBreaks } from '../scores.js';
 import {
   BOM,
   gapWords,
@@ -493,5 +494,31 @@ describe('the section-scores CSV (#163)', () => {
       'C:\\x\\DEMO1 results 2027-02-06 sections.csv',
     );
     expect(sectionsCsvPath('/x/results')).toBe('/x/results sections.csv');
+  });
+});
+
+describe('a gate trial (ADR 0018)', () => {
+  const gate = computeResults(
+    {
+      ...DEMO_EVENT,
+      scoring: {
+        scoreValues: [0, 1, 2, 3, 5],
+        direction: 'high_wins',
+        tieBreaks: gateTieBreaks([0, 1, 2, 3, 5]),
+        sectionRule: 'sum_of_gates',
+      },
+    },
+    DEMO_OPTIONS,
+  ).results;
+
+  it('counts the scores the tie-breaks use, 11s down to 1s, in the CSV', () => {
+    const head = resultsCsv(gate).slice(BOM.length).split('\r\n')[0];
+    expect(head).toMatch(/,Total,11s,10s,9s,8s,7s,6s,5s,4s,3s,2s,1s$/);
+  });
+
+  it('says the gate tie-breaks under each table', () => {
+    expect(tieBreakWords(gate)).toBe(
+      'Highest total wins. Ties are split by most 11s, then most 10s, then most 9s, then most 8s, then most 7s, then most 6s, then most 5s, then most 4s, then most 3s, then most 2s, then most 1s, then a ride-off.',
+    );
   });
 });

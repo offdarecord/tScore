@@ -10,6 +10,7 @@ import {
   VisuallyHidden,
 } from '@mantine/core';
 import type { CardReading } from '@tscore/vision';
+import { missedSectionScore } from '@tscore/core';
 import { useTranslation } from 'react-i18next';
 import { CardPreview, PROBABLE } from '../cards/CardPreview';
 import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
@@ -118,7 +119,10 @@ function readingRows(shown: Shown, desk: CardDesk | null, canScoreMissed: boolea
     desk?.cardTypes.find((c) => c.id === shown.type.profile.id)?.scoreValues ??
     desk?.scoreValues ??
     [];
-  return { rider, rows, missed, isMissed, probable, isProbable, scoreValues };
+  // A gate trial (ADR 0018): a missed section may be scored 0, and each row is its gates' sum.
+  const gates = desk?.sectionRule === 'sum_of_gates';
+  const missedScore = missedSectionScore(desk?.sectionRule);
+  return { rider, rows, missed, isMissed, probable, isProbable, scoreValues, gates, missedScore };
 }
 
 /**
@@ -137,18 +141,15 @@ export function ReadingCard({
   fitHeight?: string;
 }) {
   const { t } = useTranslation();
-  const { rider, rows, missed, isMissed, probable, isProbable, scoreValues } = readingRows(
-    shown,
-    desk,
-    canScoreMissed,
-  );
+  const { rider, rows, missed, isMissed, probable, isProbable, scoreValues, gates, missedScore } =
+    readingRows(shown, desk, canScoreMissed);
   return (
     <CardPreview
       rows={rows.length}
       sections={rows.length}
       tokens={rows.map((r) =>
         isMissed(r.section)
-          ? '5?'
+          ? `${missedScore}?`
           : isProbable(r.section)
             ? String(r.value)
             : r.flag || r.value === null
@@ -159,6 +160,7 @@ export function ReadingCard({
       {...(missed.length > 0 && { undecided: rows.map((r) => isMissed(r.section)) })}
       {...(probable.length > 0 && { probable: rows.map((r) => isProbable(r.section)) })}
       scoreValues={scoreValues}
+      {...(gates && { gateHoles: rows.map((r) => r.punched) })}
       active={false}
       total={
         rows.every((r) => (!r.flag || isProbable(r.section)) && r.value !== null)
@@ -242,11 +244,11 @@ export function ReadingBox({
       />
     );
   }
-  const { rows, missed, isMissed, probable, isProbable } = readingRows(
-    shown,
-    desk,
-    onScoreMissed !== undefined,
-  );
+  const { rows, missed, isMissed, probable, isProbable, gates, missedScore, scoreValues } =
+    readingRows(shown, desk, onScoreMissed !== undefined);
+  // A gate row's gates, for checking it against the card (ADR 0018): "1 + 3 + 5".
+  const gatesOf = (r: (typeof rows)[number]) =>
+    scoreValues.filter((v, i) => v > 0 && r.punched[i]).join(' + ');
   // Of those, read from a half-moon punched over the card's edge (#317).
   const fromEdge = shown.card.rows
     .filter((r) => r.edge && isProbable(r.section))
@@ -308,10 +310,14 @@ export function ReadingBox({
                 color="yellow.5"
                 c="black"
                 leftSection={<WarningIcon />}
-                aria-keyshortcuts="5"
+                aria-keyshortcuts={String(missedScore)}
                 onClick={() => onScoreMissed?.(missed)}
               >
-                {t('scan.scoreMissed', { count: missed.length, sections: sectionList(missed) })}
+                {t('scan.scoreMissed', {
+                  count: missed.length,
+                  sections: sectionList(missed),
+                  score: missedScore,
+                })}
               </Button>
             )}
             <Button variant="default" onClick={onReadAgain}>
@@ -374,10 +380,16 @@ export function ReadingBox({
                     ? t('scan.missedRow')
                     : isProbable(r.section)
                       ? t(r.edge ? 'scan.edgeNotchRow' : 'scan.probableRow')
-                      : (r.flag ?? '')
+                      : gates && !r.flag && r.value !== null
+                        ? gatesOf(r)
+                        : (r.flag ?? '')
                 }
               >
-                {isMissed(r.section) ? '5?' : isProbable(r.section) ? r.value : (r.value ?? '?')}
+                {isMissed(r.section)
+                  ? `${missedScore}?`
+                  : isProbable(r.section)
+                    ? r.value
+                    : (r.value ?? '?')}
               </Text>
             ))}
           </Group>
@@ -387,7 +399,7 @@ export function ReadingBox({
             {rows
               .map((r) =>
                 isMissed(r.section)
-                  ? '5?'
+                  ? `${missedScore}?`
                   : isProbable(r.section)
                     ? `${r.value}?`
                     : (r.value ?? '?'),

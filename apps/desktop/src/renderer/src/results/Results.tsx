@@ -26,6 +26,8 @@ import {
   placeLabels,
   tieBreakWords,
   type ResultsTypes,
+  type SectionRule,
+  countedScores,
 } from '@tscore/core';
 import { useHotkeys } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
@@ -257,7 +259,9 @@ export function Results({ event }: { readonly event: OpenEvent }) {
                     ))}
                   <ClassTable
                     cls={c}
-                    scoreValues={view.results.event.scoring.score_values}
+                    // The counts the tie-breaks use: 11s down to 1s in a gate trial (ADR 0018).
+                    scoreValues={countedScores(view.results.event.scoring)}
+                    sectionRule={view.results.event.scoring.section_rule}
                     gaps={gaps}
                     rideOff={tied(c.name)}
                     onSheet={(number) => setSheets({ number })}
@@ -382,6 +386,8 @@ function Status(props: { gaps: readonly ResultsGapInfo[]; open: boolean; onToggl
 function ClassTable(props: {
   cls: ClassResults;
   scoreValues: readonly number[];
+  /** A gate trial's penalties take points off, so its Pen. column shows them as negative. */
+  sectionRule: SectionRule | undefined;
   gaps: readonly ResultsGapInfo[];
   /** Riders who need a ride-off (#437): their rows are marked. */
   rideOff: ReadonlySet<number>;
@@ -443,7 +449,7 @@ function ClassTable(props: {
           <Table.Tbody>
             {cls.entries.map((e, i) => {
               const muted = e.competition_status !== 'competitive' || e.status !== 'finished';
-              const pen = penaltyPoints(e);
+              const pen = penaltyPoints(e, props.sectionRule);
               const notes = [
                 e.also_in?.length
                   ? i18next.t('results.alsoIn', { classes: e.also_in.join(', ') })

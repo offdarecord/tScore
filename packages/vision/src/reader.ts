@@ -46,7 +46,7 @@ import {
   type PaperLight,
 } from './light.js';
 import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
-import { decodeRow, EDGE_DAMAGED, PROBABLE, type RowFlag } from './row-decision.js';
+import { decodeRow, EDGE_DAMAGED, PROBABLE, sumRow, type RowFlag } from './row-decision.js';
 import { edgeMarks, type CardSides, type RowEdges } from './edges.js';
 import { inkRows } from './ink-rows.js';
 import { rowHoles, settledByHoles, withHolesChecked } from './row-holes.js';
@@ -86,6 +86,11 @@ export interface ReaderProfile {
   readonly channel: Channel;
   /** Whether all-but-one marks read as a correction to the unmarked value. */
   readonly inverseCorrections: boolean;
+  /**
+   * A gate trial's card (ADR 0018): a row's score is the sum of its marked cells (see
+   * {@link sumRow}), with no corrections. Set by the desk for a gate event; unset: one value.
+   */
+  readonly sumMarks?: boolean;
   /**
    * Where the card's edges are, from the profile's grid on the card (#317): half-moon holes
    * punched over them are read. Unset: the edges aren't traced.
@@ -2337,7 +2342,7 @@ export function decideCard(
   cells: readonly (readonly number[])[],
   profile: Pick<
     ReaderProfile,
-    'values' | 'markThreshold' | 'minMargin' | 'inverseCorrections' | 'adaptive'
+    'values' | 'markThreshold' | 'minMargin' | 'inverseCorrections' | 'adaptive' | 'sumMarks'
   >,
 ): RowReading[] {
   const { adaptive, markThreshold: mark } = profile;
@@ -2361,6 +2366,7 @@ export function decideRow(
   darkness: readonly number[],
   profile: Pick<ReaderProfile, 'values' | 'markThreshold' | 'minMargin' | 'inverseCorrections'> & {
     readonly adaptive?: AdaptiveThresholds | null;
+    readonly sumMarks?: boolean;
   },
   set: RowThreshold = { source: 'fixed', value: profile.markThreshold },
 ): RowReading {
@@ -2377,9 +2383,14 @@ export function decideRow(
       holes.length ? Math.min(...holes) - threshold : 1,
       open.length ? threshold - Math.max(...open) : 1,
     ) / Math.max(threshold, 1 - threshold);
-  const decision = decodeRow(profile.values, punched, { inverse: profile.inverseCorrections });
-  // Not clear, but one cell stands out: its likely score, for a person to confirm (#315).
+  const decision = profile.sumMarks
+    ? sumRow(profile.values, punched)
+    : decodeRow(profile.values, punched, { inverse: profile.inverseCorrections });
+  // Not clear, but one cell stands out: its likely score, for a person to confirm (#315). Not on
+  // a gate card with more than one cell marked: there every mark counts, so one cell's value
+  // isn't the likely score.
   const probable = (): RowReading | null => {
+    if (profile.sumMarks && holes.length > 1) return null;
     const at = probableCell(darkness, profile.markThreshold, limits);
     if (at === null) return null;
     const one = darkness.map((_, i) => i === at);

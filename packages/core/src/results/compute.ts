@@ -18,6 +18,7 @@ import type {
   CompetitionStatus,
 } from './model.js';
 import { makeComparator, rank, type RankKey } from './ranking.js';
+import { penaltyEffect, sectionScores } from '../scores.js';
 
 /** Something that stops results being final: a card not in yet, or a score not decided. */
 export interface ResultsGap {
@@ -81,7 +82,8 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
   // laps ahead, then on what's in so far (#161): a rider with 1 lap in for 5 doesn't lead one
   // with 4 laps in for 10.
   const compareProvisional = (a: Scored, b: Scored) => b.lapsIn - a.lapsIn || compare(a.key, b.key);
-  const scoreValues = new Set(input.scoring.scoreValues);
+  // Every score a section can have: a gate trial's sections are sums of gates (ADR 0018).
+  const scoreValues = new Set(sectionScores(input.scoring.scoreValues, input.scoring.sectionRule));
   const juniors = new Set(options.privacy?.juniorSurnameInitialClasses ?? []);
   const cards = new Map<string, CardInput>();
   for (const c of input.cards) cards.set(cardKey(c.number, c.day, c.lap), c);
@@ -109,8 +111,9 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
       ...(input.permit !== undefined && { permit: input.permit }),
       days: input.days.map((d) => ({ day: d.day, date: d.date })),
       scoring: {
-        score_values: [...input.scoring.scoreValues],
+        score_values: [...scoreValues],
         direction: input.scoring.direction,
+        ...(input.scoring.sectionRule === 'sum_of_gates' && { section_rule: 'sum_of_gates' }),
         tie_breaks: [...input.scoring.tieBreaks],
       },
     },
@@ -280,7 +283,9 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
         ...(p.day !== undefined && { day: p.day }),
         ...(p.lap !== undefined && { lap: p.lap }),
       }));
-    const total = sum(entryDays.map((d) => d.total)) + sum(penalties.map((p) => p.points));
+    const total =
+      sum(entryDays.map((d) => d.total)) +
+      sum(penalties.map((p) => penaltyEffect(p.points, input.scoring.sectionRule)));
     return {
       entry,
       days: entryDays,
@@ -343,9 +348,7 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
       rank_in_competition_status: place.rankInCompetitionStatus,
       ...(place.tied && { tied_with_previous: true }),
       total: scoresPublic ? s.total : null,
-      counts: Object.fromEntries(
-        input.scoring.scoreValues.map((v) => [String(v), s.counts.get(v) ?? 0]),
-      ),
+      counts: Object.fromEntries([...scoreValues].map((v) => [String(v), s.counts.get(v) ?? 0])),
       ...(scoresPublic && { days: s.days, penalties: s.penalties }),
       ...(rideOff !== undefined && { ride_off: rideOff }),
       ...(others.length > 0 && { also_in: others }),

@@ -9,6 +9,7 @@ import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { textWidthMm } from '../labels/text.js';
 import type { ClassResults, Entry, EntryDay, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
+import { countedScores, penaltyEffect, type SectionRule } from '../scores.js';
 import { LINE_MARK_CSS, lineMarkHtml, lineWords } from './lines.js';
 import type { ResultsGap } from './compute.js';
 import { COUNT_BACK_MARK, countBackRiders, countBacks } from './countback.js';
@@ -95,8 +96,9 @@ export function lapTotal(e: Entry, col: LapColumn): number | null {
   return e.days?.find((d) => d.day === col.day)?.laps.find((l) => l.lap === col.lap)?.total ?? null;
 }
 
-export function penaltyPoints(e: Entry): number {
-  return (e.penalties ?? []).reduce((a, p) => a + p.points, 0);
+/** What the entry's penalties do to its total: negative in a gate trial, where they take points off. */
+export function penaltyPoints(e: Entry, rule?: SectionRule): number {
+  return (e.penalties ?? []).reduce((a, p) => a + penaltyEffect(p.points, rule), 0);
 }
 
 /** The rider's name, or "Driver & Passenger" for a sidecar. */
@@ -232,7 +234,8 @@ export function csvField(v: string | number | null | undefined): string {
  * it as UTF-8. Headings and words in the results language (#310), English if `t` is omitted.
  */
 export function resultsCsv(results: Results, t: Translate = english): string {
-  const values = results.event.scoring.score_values;
+  const values = countedScores(results.event.scoring);
+  const rule = results.event.scoring.section_rule;
   const maxLaps = Math.max(0, ...results.classes.map((c) => lapColumns(c).length));
   const head = [
     t('core.csvClass', 'Class'),
@@ -270,7 +273,7 @@ export function resultsCsv(results: Results, t: Translate = english): string {
               ? t('core.csvNoCard', 'No card in yet')
               : '',
         ...laps,
-        published && penaltyPoints(e) ? penaltyPoints(e) : null,
+        published && penaltyPoints(e, rule) ? penaltyPoints(e, rule) : null,
         noCardYet(e) ? null : e.total,
         ...values.map((v) => (e.status === 'dns' ? null : (e.counts?.[String(v)] ?? 0))),
       ]);
@@ -582,7 +585,8 @@ function classHtml(
   t: Translate,
   machines: ReadonlyMap<number, string> | undefined,
 ): string {
-  const values = results.event.scoring.score_values;
+  const values = countedScores(results.event.scoring);
+  const gates = results.event.scoring.section_rule === 'sum_of_gates';
   const multiDay = cls.days.length > 1;
   const n = sectionColumns(cls);
   const w = tableLayout(n, multiDay, values.length, {
@@ -599,7 +603,7 @@ function classHtml(
   const places = placeLabels(cls.entries, t).map((p, i) =>
     marked.has(cls.entries[i]?.number ?? -1) ? `${p}${COUNT_BACK_MARK}` : p,
   );
-  const top = Math.max(...values);
+  const top = Math.max(...results.event.scoring.score_values);
   const blank = (c: string) => `<td class="${c}"></td>`;
 
   const score = (day: ClassDay, lap: number, section: number, v: number | null | undefined) => {
@@ -607,14 +611,23 @@ function classHtml(
     if (isSkipped(day, section, lap)) return `<td class="s skip">${SKIPPED}</td>`;
     // Not decided yet (provisional only).
     if (v === null || v === undefined) return `<td class="s">?</td>`;
-    const style = v === 0 ? ' clean' : v === top ? ' fail' : '';
+    // A gate trial's best section is its top score, and nothing in it is a fail (ADR 0018).
+    const style = gates
+      ? v === top
+        ? ' clean'
+        : ''
+      : v === 0
+        ? ' clean'
+        : v === top
+          ? ' fail'
+          : '';
     return `<td class="s${style}">${v}</td>`;
   };
 
   const blocks = cls.entries.map((e, i) => {
     const noCard = noCardYet(e);
     const muted = e.competition_status !== 'competitive' || e.status !== 'finished' || noCard;
-    const pen = penaltyPoints(e);
+    const pen = penaltyPoints(e, results.event.scoring.section_rule);
     const lines = (e.days ?? []).flatMap((d: EntryDay) =>
       d.laps.map((lap, k) => ({ d, lap, firstOfDay: k === 0 })),
     );

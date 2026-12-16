@@ -19,6 +19,7 @@ import {
   type EventSetup,
   type EventSetupTypes,
   type ValidationIssue,
+  gateTieBreaks,
 } from '@tscore/core';
 import i18next from '../i18n';
 
@@ -260,8 +261,19 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
   else delete event.card_profiles;
 
   const scoring: NonNullable<EventSetup['scoring']> = { ...base.scoring };
-  if (draft.direction === 'high_wins') scoring.direction = 'high_wins';
-  else delete scoring.direction;
+  // A gate trial (ADR 0018): highest total wins, each section is the sum of the gates punched,
+  // and ties go to most 11s, working down. Back to a normal trial, the gate tie-breaks go too.
+  const gateTies = gateTieBreaks(scoring.score_values ?? [0, 1, 2, 3, 5]);
+  const sameTies = (a: readonly string[] | undefined) => a?.join() === gateTies.join();
+  if (draft.direction === 'high_wins') {
+    scoring.direction = 'high_wins';
+    scoring.section_rule = 'sum_of_gates';
+    scoring.tie_breaks = gateTies;
+  } else {
+    delete scoring.direction;
+    delete scoring.section_rule;
+    if (sameTies(scoring.tie_breaks)) delete scoring.tie_breaks;
+  }
 
   const margin = whole(draft.overdueMargin);
   // Classes keep their orders while those follow the form's rows; otherwise the rows decide.

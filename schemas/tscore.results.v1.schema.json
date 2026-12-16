@@ -95,6 +95,11 @@
               "type": "string",
               "enum": ["low_wins", "high_wins"]
             },
+            "section_rule": {
+              "description": "sum_of_gates: each section scores the sum of the gates cleared (gate trials), and score_values lists every score a section can have. Omitted: each section is one of score_values.",
+              "type": "string",
+              "enum": ["one_value", "sum_of_gates"]
+            },
             "tie_breaks": {
               "description": "Ranking order used, e.g. total, most_0, most_1, most_2, most_3, fewest_5, ride_off.",
               "type": "array",

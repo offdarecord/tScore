@@ -340,6 +340,20 @@ describe('cards and scores', () => {
     expect(store.cards()).toHaveLength(1);
   });
 
+  it('takes a gate trial section as any sum of its gates, 0 to 11 (ADR 0018)', () => {
+    const gates = { direction: 'high_wins', section_rule: 'sum_of_gates' } as const;
+    const store = track(
+      EventStore.create(tempFolder(), { ...SETUP, scoring: gates }, testContext()),
+    );
+    store.addEntry(rider(1));
+    const card = { number: 1, day: 1, lap: 1, scores: [9, 4, 11, 0], source: 'scan' } as const;
+    expect(code(() => store.recordCard({ ...card, scores: [9, 12, 11, 0] }))).toBe(
+      'STORE_BAD_SCORE',
+    );
+    store.recordCard(card);
+    expect(store.cards()[0]?.scores).toEqual([9, 4, 11, 0]);
+  });
+
   it('keeps every version of a corrected score, with no reason required', () => {
     const store = withRider();
     store.recordCard({

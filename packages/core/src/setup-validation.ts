@@ -8,6 +8,7 @@ import {
 } from './card-profiles.js';
 import type { EventSetup } from './generated/event-setup.js';
 import { validateEventSetupSchema } from './generated/validators.js';
+import { sectionScores } from './scores.js';
 import {
   checkSchema,
   joinPath,
@@ -86,7 +87,10 @@ function checkSetupRules(setup: EventSetup, laptop?: readonly CardProfile[]): Va
   });
 
   // Score values used by tie-breaks must exist.
-  const scoreValues = new Set(setup.scoring?.score_values ?? [0, 1, 2, 3, 5]);
+  // In a gate trial a section scores any sum of gates, so a tie-break can count any of them.
+  const scoreValues = new Set(
+    sectionScores(setup.scoring?.score_values ?? [0, 1, 2, 3, 5], setup.scoring?.section_rule),
+  );
   const tieBreaks = setup.scoring?.tie_breaks;
   if (tieBreaks) {
     if (tieBreaks[0] !== 'total')

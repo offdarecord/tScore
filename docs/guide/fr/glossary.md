@@ -1,4 +1,4 @@
-<!-- translated-from: 314d9739 -->
+<!-- translated-from: 43ba89cf -->
 
 # Glossaire <a id="glossary"></a>
 
@@ -38,7 +38,7 @@ et pour quel tour, avec un code QR.
 quand et pourquoi. Les anciens scores y sont gardés quand un carton est modifié.
 
 **Pénalité.** Des points ajoutés au total d'un pilote pour autre chose qu'un score de zone,
-comme couper le parcours.
+comme couper le parcours. En trial à portes, ils sont retirés, puisque le total le plus haut gagne.
 
 **Pied.** Poser un pied. Un pied vaut 1, deux valent 2, trois ou plus valent 3.
 
@@ -53,7 +53,8 @@ ou non compétitif (seulement listé). Voir [Pilotes](before-the-event.md#riders
 
 **Tour.** Un passage par toutes les zones. Chaque tour a son propre carton.
 
-**Trial à portes.** Un trial compté aux portes franchies ; le total le plus haut gagne.
+**Trial à portes.** Un trial compté aux portes : chaque zone compte la somme des portes franchies
+(de 0 à 11) et le total le plus haut gagne. Voir [Trials à portes](event-day.md#gate-trials).
 
 **Zéro.** Un score de 0 : la zone passée sans poser le pied.
 

@@ -195,3 +195,37 @@ describe('class line colours in Event setup (0.9.8)', () => {
     );
   });
 });
+
+describe('a gate trial (ADR 0018)', () => {
+  it('sums each section’s gates, wins on the highest total and splits ties by most 11s down', () => {
+    const gate = toSetup({ ...toDraft(base), direction: 'high_wins' }, base);
+    expect(gate.scoring).toMatchObject({
+      direction: 'high_wins',
+      section_rule: 'sum_of_gates',
+      tie_breaks: [
+        'total',
+        'most_11',
+        'most_10',
+        'most_9',
+        'most_8',
+        'most_7',
+        'most_6',
+        'most_5',
+        'most_4',
+        'most_3',
+        'most_2',
+        'most_1',
+        'ride_off',
+      ],
+    });
+    expect(toDraft(gate).direction).toBe('high_wins');
+  });
+
+  it('goes back to a normal trial, with its usual tie-breaks', () => {
+    const gate = toSetup({ ...toDraft(base), direction: 'high_wins' }, base);
+    const normal = toSetup({ ...toDraft(gate), direction: 'low_wins' }, gate);
+    expect(normal.scoring ?? {}).not.toHaveProperty('direction');
+    expect(normal.scoring ?? {}).not.toHaveProperty('section_rule');
+    expect(normal.scoring ?? {}).not.toHaveProperty('tie_breaks');
+  });
+});

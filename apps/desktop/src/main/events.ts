@@ -22,6 +22,7 @@ import {
   ENTRY_PLACE_SOURCE,
   withNewClasses,
   scoringFromSetup,
+  missedSectionScore,
   type EntryInput,
   type EntryList,
   type EventSetup,
@@ -103,7 +104,6 @@ import type {
   SaveCard,
   ShortenChoice,
 } from '../shared/ipc';
-import { MISSED_SCORE } from '../shared/ipc';
 import {
   backUp,
   backupStatus,
@@ -193,6 +193,13 @@ function checkCardTypes(setup: EventSetup): void {
   if (!r.ok) throw new SetupError(r.issues);
 }
 
+/** A gate trial's rule for the desk (ADR 0018); nothing for a normal trial. */
+function gateRule(setup: EventSetup): { sectionRule?: 'sum_of_gates' } {
+  return scoringFromSetup(setup).sectionRule === 'sum_of_gates'
+    ? { sectionRule: 'sum_of_gates' }
+    : {};
+}
+
 function cardDesk(store: EventStore): CardDesk {
   const classes = new Map(classesFromSetup(store.setup).map((c) => [c.name, c]));
   const riders: DeskRider[] = store.entries().map((e) => {
@@ -219,6 +226,7 @@ function cardDesk(store: EventStore): CardDesk {
       ...(p.lap !== undefined && { lap: p.lap }),
     })),
     scoreValues: scoringFromSetup(store.setup).scoreValues,
+    ...gateRule(store.setup),
     cardRows: cardTypes[0]?.rows ?? 16,
     cardTypes,
     days: store.setup.days.map((d) => ({ day: d.day, ...(d.date ? { date: d.date } : {}) })),
@@ -294,6 +302,7 @@ function reviewItems(store: EventStore): ReviewItem[] {
       sections: c.sections,
       cardType: type ? { id: type.id, name: type.name } : id ? { id, name: id } : null,
       scoreValues: type?.scoreValues ?? values,
+      ...gateRule(store.setup),
       unread: c.sections.every((s) => s.reason === UNREAD_REASON),
       view: photoViewFor(store.folder, c.imagePath),
       ...(c.rider && { rider: c.rider }),
@@ -1199,9 +1208,10 @@ export const eventHandlers = {
       }
       const words = (xs: unknown) =>
         Array.isArray(xs) ? xs.map((x) => (typeof x === 'string' ? x.slice(0, 20) : null)) : [];
-      // A section scored as missed (#291) is scored 5, never anything else.
+      // A section scored as missed (#291) is scored 5 (0 in a gate trial), never anything else.
+      const missedScore = missedSectionScore(scoringFromSetup(store.setup).sectionRule);
       const missed = words(scan.reasons).flatMap((r, i) => (r === MISSED_REASON ? [i + 1] : []));
-      if (missed.some((section) => scan.scores[section - 1] !== MISSED_SCORE)) {
+      if (missed.some((section) => scan.scores[section - 1] !== missedScore)) {
         throw new StoreError('APP_BAD_REQUEST', 'That scan is incomplete.', {
           key: 'errors.APP_BAD_REQUEST_17',
         });
@@ -1323,6 +1333,7 @@ export const eventHandlers = {
   decideScores(d: DecideScores): Outcome<ReviewItem[]> {
     return attempt('saving the decided scores', () => {
       const store = openStore();
+      const missedScore = missedSectionScore(scoringFromSetup(store.setup).sectionRule);
       if (
         !isWhole(d?.number) ||
         !isWhole(d.day) ||
@@ -1332,7 +1343,7 @@ export const eventHandlers = {
           (s) =>
             isWhole(s?.section) &&
             isWhole(s.value, 0) &&
-            (s.missed === undefined || (s.missed === true && s.value === MISSED_SCORE)),
+            (s.missed === undefined || (s.missed === true && s.value === missedScore)),
         )
       ) {
         throw new StoreError('APP_BAD_REQUEST', 'Choose a score for each section.', {

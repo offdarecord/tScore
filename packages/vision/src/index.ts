@@ -170,6 +170,7 @@ export {
 } from './printed-number.js';
 export {
   decodeRow,
+  sumRow,
   EDGE_DAMAGED,
   EDGE_NOTCH,
   PROBABLE,

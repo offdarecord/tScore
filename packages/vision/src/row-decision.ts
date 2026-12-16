@@ -69,3 +69,22 @@ export function decodeRow<V>(
 
   return { kind: 'flag', flag: 'MULTI_PUNCH' };
 }
+
+/**
+ * Decide a gate trial's row (ADR 0018): the observer punches every gate the rider cleared, and the
+ * section scores their sum (1 + 3 + 5 = 9). The 0 cell alone is 0, no gates. Nothing punched is
+ * NO_PUNCH, for a person; the 0 cell punched with a gate can't be both, so that's MULTI_PUNCH for a
+ * person too. There are no corrections: every punched gate counts.
+ */
+export function sumRow(
+  values: readonly number[],
+  punched: readonly boolean[],
+): RowDecision<number> {
+  if (values.length !== punched.length) {
+    throw new RangeError(`sumRow: ${values.length} values but ${punched.length} cells`);
+  }
+  const marked = values.filter((_, i) => punched[i]);
+  if (marked.length === 0) return { kind: 'flag', flag: 'NO_PUNCH' };
+  if (marked.includes(0) && marked.length > 1) return { kind: 'flag', flag: 'MULTI_PUNCH' };
+  return { kind: 'value', value: marked.reduce((a, b) => a + b, 0), inverse: false };
+}

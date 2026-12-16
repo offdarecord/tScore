@@ -18,6 +18,7 @@
  */
 import type { ClassResults, Entry, Penalty, Results } from '../generated/results.js';
 import { countBacks } from '../results/countback.js';
+import { penaltyEffect, type SectionRule } from '../scores.js';
 
 /** The protocol version written. Entry Place's upload accepts it (and 0.2.0). */
 export const EXPORT_PROTOCOL = 'trials-result/0.1';
@@ -381,7 +382,7 @@ function entriesOf(
           ...(e.competition_status === 'non_competitive' && { scores_public: false as const }),
         },
         ...(e.days !== undefined && { grids: gridsOf(e) }),
-        totals: totalsOf(e, unit, classes.length === 1),
+        totals: totalsOf(e, unit, classes.length === 1, results.event.scoring.section_rule),
       });
     }
   }
@@ -396,7 +397,12 @@ function gridsOf(e: Entry): NonNullable<TrpEntry['grids']> {
   );
 }
 
-function totalsOf(e: Entry, unit: 'marks' | 'points', oneClass: boolean): TrpTotal[] {
+function totalsOf(
+  e: Entry,
+  unit: 'marks' | 'points',
+  oneClass: boolean,
+  rule: SectionRule | undefined,
+): TrpTotal[] {
   const laps: TrpTotal[] = (e.days ?? []).flatMap((d) =>
     d.laps.flatMap((l) =>
       l.total === null ? [] : [{ part: lapId(d.day, l.lap), total: l.total, unit }],
@@ -417,7 +423,8 @@ function totalsOf(e: Entry, unit: 'marks' | 'points', oneClass: boolean): TrpTot
     unit,
     reason: p.note ?? p.reason,
   }));
-  const penaltyPoints = penalties.reduce((a, p) => a + p.value, 0);
+  // What the penalties did to the total: taken off in a gate trial (ADR 0018).
+  const penaltyPoints = penalties.reduce((a, p) => a + penaltyEffect(p.value, rule), 0);
   const eventTotal: TrpTotal = {
     part: null,
     ...(e.total !== null && { observation: e.total - penaltyPoints }),

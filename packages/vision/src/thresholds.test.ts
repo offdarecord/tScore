@@ -199,3 +199,36 @@ describe('a row with no mark (decision 21)', () => {
     }
   });
 });
+
+describe('a gate trial card (ADR 0018)', () => {
+  const gates = { ...profile, sumMarks: true };
+
+  it('reads a row with several clear holes as the sum of its gates', () => {
+    // 1, 3 and 5 punched: 9. Every hole is clear, so it's read, not sent to a person.
+    const row = decideRow(1, [0.04, 0.93, 0.05, 0.9, 0.92], gates);
+    expect(row).toMatchObject({ value: 9, inverse: false });
+    expect(row.flag).toBeUndefined();
+    // On a normal card the same row is two-or-more holes: a person reads it.
+    expect(decideRow(1, [0.04, 0.93, 0.05, 0.9, 0.92], profile)).toMatchObject({ value: null });
+  });
+
+  it('never reads all-but-one holes as a correction', () => {
+    expect(decideRow(1, [0.03, 0.93, 0.92, 0.9, 0.91], gates)).toMatchObject({
+      value: 11,
+      inverse: false,
+    });
+  });
+
+  it('sends a row with nothing marked to a person, as no punch', () => {
+    expect(decideRow(1, [0.03, 0.04, 0.05, 0.03, 0.04], gates)).toMatchObject({
+      value: null,
+      flag: 'NO_PUNCH',
+    });
+  });
+
+  it('sends a row with a doubtful hole among clear ones to a person, with no likely score', () => {
+    // 1 and 5 clear, 3 half-punched: 6 or 9, for a person. One cell's value isn't offered.
+    const row = decideRow(1, [0.04, 0.93, 0.05, 0.4, 0.92], gates);
+    expect(row).toMatchObject({ value: null, flag: 'LOW_CONF' });
+  });
+});

@@ -1,4 +1,4 @@
-<!-- translated-from: 4941b956 -->
+<!-- translated-from: aa57d53e -->
 
 <!-- translated-from: x -->
 
@@ -41,8 +41,9 @@ categoría sin usar en los resultados ni en las etiquetas.
 - **Primer dorsal**: dónde empieza la numeración al importar la lista de inscritos.
 - **Fecha** de cada día, e **Inicio de la vuelta 1**. Los pilotos con su propia hora de salida la
   conservan.
-- **Tipo de trial**: un trial normal (gana el total más bajo) o un trial de puertas (gana el
-  total más alto).
+- **Tipo de trial**: un trial normal (gana el total más bajo) o un trial de puertas, donde cada
+  zona puntúa la suma de las puertas superadas y gana el total más alto (consulta
+  [Trials de puertas](event-day.md#gate-trials)).
 - **Con retraso tras (minutos)**: cuánto puede pasar un piloto de la vuelta media de su categoría
   antes de que [Progreso](event-day.md#progress) lo muestre con retraso. Con retraso nunca marca
   a nadie como DNF.

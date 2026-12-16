@@ -70,6 +70,10 @@ export interface Event {
      */
     direction: 'low_wins' | 'high_wins';
     /**
+     * sum_of_gates: each section scores the sum of the gates cleared (gate trials), and score_values lists every score a section can have. Omitted: each section is one of score_values.
+     */
+    section_rule?: 'one_value' | 'sum_of_gates';
+    /**
      * Ranking order used, e.g. total, most_0, most_1, most_2, most_3, fewest_5, ride_off.
      *
      * @minItems 1

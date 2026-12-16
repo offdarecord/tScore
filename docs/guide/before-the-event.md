@@ -34,7 +34,9 @@ results or on the labels.
   **Sections per lap**.
 - **First rider number**: where numbering starts when the entry list is imported.
 - **Date** of each day, and when **Lap 1 starts**. Riders with their own start time keep it.
-- **Type of trial**: a normal trial (lowest total wins) or a gate trial (highest total wins).
+- **Type of trial**: a normal trial (lowest total wins) or a gate trial, where each section
+  scores the sum of the gates cleared and the highest total wins (see
+  [Gate trials](event-day.md#gate-trials)).
 - **Overdue after (minutes)**: how long past their class's average lap a rider can be before
   [Progress](event-day.md#progress) shows them as overdue. Overdue never marks anyone DNF.
 - **Results language**: the language of the results PDF and CSV, the live scores big screen

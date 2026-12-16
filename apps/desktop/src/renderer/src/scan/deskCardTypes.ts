@@ -63,6 +63,7 @@ export function deskReader(
   profile: CardProfile,
   builtIn: boolean,
   blank: GreyImage | null,
+  gates = false,
 ): DeskReader | null {
   const p = profile;
   let reader: ReaderProfile;
@@ -71,6 +72,8 @@ export function deskReader(
   } catch {
     return null; // A locator the camera can't use yet: Manual entry only.
   }
+  // A gate trial (ADR 0018): every punched gate counts, with no corrections.
+  if (gates) reader = { ...reader, sumMarks: true, inverseCorrections: false };
   let reference = blankReferenceFor(reader);
   let print: CardPrint | null = null;
   if (blank && p.grid.on_card) {
@@ -218,10 +221,13 @@ export function readCornersAsAccepted(
 
 /**
  * The desk's readers for these card types (ids, the default first), from the card types on this
- * laptop, each with its blank card's picture loaded. A type not on this laptop, or one the camera
- * can't read, is left out.
+ * laptop, each with its blank card's picture loaded; for a gate trial, read as gate cards (ADR
+ * 0018). A type not on this laptop, or one the camera can't read, is left out.
  */
-export async function loadDeskReaders(ids: readonly string[]): Promise<DeskReader[]> {
+export async function loadDeskReaders(
+  ids: readonly string[],
+  gates = false,
+): Promise<DeskReader[]> {
   if (ids.length === 0) return [];
   const shelf = await window.tscore.cardProfiles();
   if (!shelf.ok) return [];
@@ -237,7 +243,7 @@ export async function loadDeskReaders(ids: readonly string[]): Promise<DeskReade
       const image = await window.tscore.cardProfileImage(id);
       if (image.ok && image.value) blank = await greyFromUrl(image.value.url);
     }
-    const reader = deskReader(known.profile, known.builtIn, blank);
+    const reader = deskReader(known.profile, known.builtIn, blank, gates);
     if (reader) out.push(reader);
   }
   return out;

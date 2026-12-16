@@ -319,8 +319,35 @@ reopen them first (see [Results](results.md#reopen-to-correct-something)).
 A 90-second section-time breach is just a 5 on the card. For anything else, pick the rider and
 choose **Add penalty…**: the **Points**, the **Reason** (time, dissent, outside assistance,
 course cutting, or other with a note saying what for), and the lap if it belongs to one.
-Penalties are added to the rider's total on the results. Remove one from **Penalties for this
+Penalties are added to the rider's total on the results (taken off, in a
+[gate trial](#gate-trials)). Remove one from **Penalties for this
 rider**; adding and removing are both logged.
+
+## Gate trials
+
+In a gate trial each section has gates worth 1, 2, 3 and 5, marked on the usual card. The
+observer punches every gate the rider cleared, and the section scores their sum, from 0 to 11.
+The highest total wins. Choose **Gate trial** as the **Type of trial** in
+[Event setup](before-the-event.md#event-setup). The whole event is one type: for a weekend with a
+normal day and a gate day, run two events and join them in a [series](series.md).
+
+- **Scan desk:** each row reads as the sum of its punched gates, such as 1 + 3 + 5 = 9. A gate
+  card always waits for you to check it and press **Enter**, even with automatic saving on, because
+  one misread hole changes the sum without anything looking wrong. A row with nothing punched
+  offers **0** for a missed section (press **0**), never 5.
+- **Manual entry:** type each section's sum. tScore puts in the `.` between sections as you
+  type, like an IP address: after 0 or 2 to 9 the section is done. After a **1**, type **0** or
+  **1** for 10 or 11, or `.` to keep the 1. For example, typing 6, 0, 1 1, 3 shows `6.0.11.3`. A
+  number pad is all you need.
+- **Review queue:** each section offers every score from 0 to 11.
+- **Results:** ties are split by the most 11s, then the most 10s, and so on down to 1s, then a
+  ride-off. The count columns show 11s down to 1s.
+- **Penalties:** taken off the rider's total, since the highest total wins. They show as −3 on
+  Manual entry and in the results' **Pen.** column.
+
+> [!TIP]
+> Observers don't correct a wrong punch on a gate card: every punched gate counts. If a card is
+> wrong, fix the section in the Review queue or on Manual entry.
 
 ## Late entries
 

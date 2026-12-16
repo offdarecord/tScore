@@ -19,6 +19,7 @@ import {
   NAME_MAX,
   classesFromSetup,
   scoringFromSetup,
+  sectionScores,
   validateEventSetup,
   withNewClasses,
   type CardInput,
@@ -2560,7 +2561,9 @@ export class EventStore {
     section: number,
   ): void {
     if (value === null) return;
-    const allowed = scoringFromSetup(this.#setup).scoreValues;
+    // A gate trial's section is any sum of its gates (ADR 0018).
+    const scoring = scoringFromSetup(this.#setup);
+    const allowed = sectionScores(scoring.scoreValues, scoring.sectionRule);
     if (!allowed.includes(value)) {
       throw new StoreError(
         'STORE_BAD_SCORE',

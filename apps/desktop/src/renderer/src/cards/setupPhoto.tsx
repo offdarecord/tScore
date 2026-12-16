@@ -4,7 +4,7 @@
  */
 import { Button, Stack, Text } from '@mantine/core';
 import { publicErrorCode } from '@tscore/core';
-import { CORNER_ORDER, type BlankLayoutResult, type RgbaImage } from '@tscore/vision';
+import { CORNER_ORDER, type CardSetupResult, type RgbaImage } from '@tscore/vision';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError, CardSetupReadingInfo } from '../../../shared/ipc';
@@ -13,10 +13,9 @@ import { rgbaPng } from './teachPictures';
 
 /** What was found on the photo, for the JSON kept beside it. */
 export function setupReading(
-  frame: RgbaImage,
+  { frame, read, setup, turned }: CardSetupResult,
   drawn: boolean,
   camera: string | null,
-  read: BlankLayoutResult,
 ): CardSetupReadingInfo {
   const found = read.ok ? read.layout : read.found;
   const corners = found.corners;
@@ -34,6 +33,11 @@ export function setupReading(
       ...(found.card && { card: found.card }),
       ...(found.columns && { columns: found.columns.length }),
       ...(found.pattern !== undefined && { pattern: found.pattern }),
+      ...(setup && {
+        scores: setup.columns.map((c) => c.score),
+        guessed: setup.guessed,
+        upside_down: turned,
+      }),
     },
   };
 }

@@ -80,7 +80,7 @@ const WORD_GAP = 0.3;
 const LAP_LEAST_HEIGHT = 0.12;
 
 /** A picture of ink (0–1) cut to its ink's box and drawn into the template's box, centred. */
-function toCells(
+export function toCells(
   ink: (x: number, y: number) => number,
   box: { x: number; y: number; width: number; height: number },
 ): { cells: Float32Array; aspect: number } {
@@ -203,7 +203,9 @@ export function matchDigit(
     .sort((a, b) => b.match - a.match);
   const best = scored[0];
   if (!best) return null;
-  return { digit: best.digit, match: best.match, margin: best.match - (scored[1]?.match ?? -1) };
+  // The next digit, not the same one in another font.
+  const next = scored.find((s) => s.digit !== best.digit);
+  return { digit: best.digit, match: best.match, margin: best.match - (next?.match ?? -1) };
 }
 
 /** A shape found on the straightened header. */

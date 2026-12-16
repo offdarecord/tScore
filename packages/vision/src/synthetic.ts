@@ -53,6 +53,11 @@ export interface SyntheticCard {
    * number, as on the Canberra card (#398).
    */
   readonly printedRings?: boolean;
+  /**
+   * Print each score as its number, from pictures of the digits 0–9 (as `digitTemplates` takes),
+   * 0.3 column widths high. Unset: one stand-in shape for every score.
+   */
+  readonly scoreDigits?: readonly RgbaImage[];
   readonly width?: number;
   readonly height?: number;
   /** Column width in pixels. */
@@ -481,7 +486,11 @@ function cardAt(
       // A torn hole: only a sliver is open.
       if (torn && r2 < 0.2 * 0.2 && dx > 0.06) return mat;
       if (punched && marking === 'pen-hole' && penHole(dx, dy, k * 7 + c)) return mat;
-      const printed = printedCell(dx, dy, card.printedRings ?? true);
+      const printed = card.scoreDigits
+        ? pictured(card.scoreDigits, value, dx / 0.3, dy / 0.3)
+          ? PRINT.ink
+          : null
+        : printedCell(dx, dy, card.printedRings ?? true);
       if (punched && marking === 'ink' && penMark(card.pen ?? 'scribble', dx, dy, k * 7 + c)) {
         const [r, g, b] = INK_COLOURS[card.ink ?? 'black'];
         tint.value = [r / 255, g / 255, b / 255];
@@ -590,6 +599,27 @@ export function standInDigitPictures(height = 96): RgbaImage[] {
     }
     return { width, height: tall, data };
   });
+}
+
+/**
+ * Whether a point is on a number drawn from pictures of its digits: `x` across and `y` up from its
+ * middle, as shares of its height.
+ */
+function pictured(digits: readonly RgbaImage[], value: number, x: number, y: number): boolean {
+  if (Math.abs(x) > 2 || Math.abs(y) > 0.8) return false;
+  const text = String(value);
+  // The digits' pictures have a margin: about this much of their height is the digit.
+  const tall = 0.6;
+  const step = 0.7;
+  const i = Math.round(x / step + (text.length - 1) / 2);
+  const img = digits[Number(text[i])];
+  if (!img) return false;
+  const px = Math.floor(
+    img.width / 2 + (x - (i - (text.length - 1) / 2) * step) * tall * img.height,
+  );
+  const py = Math.floor(img.height / 2 - y * tall * img.height);
+  if (px < 0 || py < 0 || px >= img.width || py >= img.height) return false;
+  return (img.data[(py * img.width + px) * 4] ?? 255) < 128;
 }
 
 /** Whether a point is on a number in stand-in digits: as {@link standInDigit}, from its left. */

@@ -7,18 +7,24 @@
  * 2. Otherwise the card's outline on the mat, and the scores its print repeats in every row
  *    ({@link printedScores}).
  * 3. Otherwise an even spread of scores over the card.
+ *
+ * The scores found are then read from their print ({@link readPrintedScores}), when the app gives
+ * some fonts' digits to read them by. What can't be read is a guess, and is said to be.
  */
 import type { CardProfile, MarkingStyle } from '@tscore/core';
 import { cardPrint, findCardByPrint, outlined } from './card-edges.js';
 import { CORNER_ORDER, type CardCorners } from './corners.js';
 import type { GreyImage, RgbaImage } from './image.js';
 import {
+  OTHER_SCORES,
   proposeScores,
   readBlankLayout,
   retakePhoto,
   type BlankLayoutResult,
   type RetakeProblem,
 } from './layout.js';
+import { readPrintedScores } from './printed-digits.js';
+import type { DigitTemplate } from './printed-number.js';
 import { printedScores } from './printed-scores.js';
 import {
   CELL_MM,
@@ -41,8 +47,11 @@ export type SetupStart = 'found' | 'guessed';
 /** A card type to check, from a photo of its blank card. */
 export interface CardSetup {
   readonly start: SetupStart;
-  /** The scores match the regional card's places, so they're proposed with some confidence. */
-  readonly pattern: boolean;
+  /**
+   * The columns (index, left to right) whose score is only a guess: not read from the print, and
+   * the scores aren't where the regional card's are.
+   */
+  readonly guessed: readonly number[];
   readonly card: CardSize;
   readonly corners: CardCorners;
   readonly rows: number;
@@ -55,6 +64,10 @@ export interface CardSetup {
 }
 
 export interface CardSetupResult {
+  /** The picture the setup is of: the photo, turned half way round if the card was upside down. */
+  readonly frame: RgbaImage;
+  /** The card was upside down in the photo. */
+  readonly turned: boolean;
   /** The layout as first read, for the record kept with the photo. */
   readonly read: BlankLayoutResult;
   /** Null: take the picture again, for the reason in `retake`. */
@@ -69,11 +82,14 @@ export interface CardSetupResult {
 const WIDTHS_MM = [43, 60, 80, 105, 148];
 /** A card at least this many times as tall as wide is taken for a narrow observer card. */
 const NARROW = 2;
+/** A card is only taken to be upside down when this many of its scores read the other way up. */
+const LEAST_READ = 3;
 /** Rows offered when none could be counted. */
 const ROWS_TO_START = 10;
 /** The rows sit where the column says when both ends are within this share of a row. */
 const SAME_ROWS = 0.3;
 
+const everyColumn = (columns: readonly unknown[]) => columns.map((_, i) => i);
 const round = (x: number, places: number) => Math.round(x * 10 ** places) / 10 ** places;
 const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.hypot(a.x - b.x, a.y - b.y);
@@ -111,7 +127,7 @@ export function setUpByOutline(frame: RgbaImage, corners: CardCorners): CardSetu
     const { scores } = proposeScores(across);
     best = {
       start: 'found',
-      pattern: false,
+      guessed: everyColumn(print.columns),
       card,
       corners,
       rows: print.rows,
@@ -132,7 +148,7 @@ export function setUpByOutline(frame: RgbaImage, corners: CardCorners): CardSetu
   if (!straight) return null;
   return {
     start: 'guessed',
-    pattern: false,
+    guessed: everyColumn(evenColumns(card)),
     card,
     corners,
     rows: ROWS_TO_START,
@@ -144,21 +160,102 @@ export function setUpByOutline(frame: RgbaImage, corners: CardCorners): CardSetu
 }
 
 /** A card type to check from one photo of its blank card, or why to take the photo again. */
-export function setUpCard(frame: RgbaImage): CardSetupResult {
+export function setUpCard(
+  frame: RgbaImage,
+  digits: readonly DigitTemplate[] = [],
+): CardSetupResult {
+  const first = setUpAsItLies(frame);
+  if (!digits.length) return first;
+  const printed = first.setup && printedOn(first.setup, digits);
+  if (first.setup && printed && !printed.upsideDown && first.setup.start === 'found') {
+    return { ...first, setup: withScores(first.setup, printed.scores) };
+  }
+  // Upside down, or its layout makes no sense, which may be why: look the other way up.
+  const turned = setUpAsItLies(halfTurned(frame));
+  const other = turned.setup && printedOn(turned.setup, digits);
+  const read = other && !other.upsideDown ? other.scores.filter((x) => x !== null).length : 0;
+  return turned.setup && other && turned.setup.start === 'found' && read >= LEAST_READ
+    ? { ...turned, turned: true, setup: withScores(turned.setup, other.scores) }
+    : first;
+}
+
+/** The picture turned half way round. */
+function halfTurned(frame: RgbaImage): RgbaImage {
+  const from = new Uint32Array(Uint8ClampedArray.from(frame.data).buffer);
+  return { ...frame, data: new Uint8ClampedArray(from.reverse().buffer) };
+}
+
+/** The numbers printed where a setup's scores are. */
+function printedOn(setup: CardSetup, digits: readonly DigitTemplate[]) {
+  const { grid, rows, card, columns, straight } = setup;
+  const px = TEACH_PX_PER_MM;
+  return readPrintedScores(
+    straight,
+    {
+      rows,
+      rowHeight: grid.row_mm * px,
+      firstRow: (card.height_mm - grid.origin_y_mm - (rows - 0.5) * grid.row_mm) * px,
+      columns: columns.map((c) => c.x_mm * px),
+    },
+    digits,
+  );
+}
+
+/** A setup with the scores read from its print; the rest stay guesses, never a score twice. */
+function withScores(setup: CardSetup, printed: readonly (number | null)[]): CardSetup {
+  const agrees = setup.columns.every((c, i) => (printed[i] ?? c.score) === c.score);
+  if (agrees) {
+    return { ...setup, guessed: setup.guessed.filter((i) => (printed[i] ?? null) === null) };
+  }
+  const used = new Set(printed.filter((x) => x !== null));
+  const columns = setup.columns.map((c, i) => {
+    const read = printed[i] ?? null;
+    if (read !== null) return { ...c, score: read };
+    const spare = [c.score, ...OTHER_SCORES].find((x) => !used.has(x)) ?? c.score;
+    used.add(spare);
+    return { ...c, score: spare };
+  });
+  return {
+    ...setup,
+    columns,
+    guessed: columns.flatMap((_, i) => ((printed[i] ?? null) === null ? [i] : [])),
+  };
+}
+
+/** A start from the card's outline, its scores read from the print (see {@link setUpByOutline}). */
+export function setUpTurned(
+  frame: RgbaImage,
+  corners: CardCorners,
+  digits: readonly DigitTemplate[],
+): CardSetup | null {
+  const setup = setUpByOutline(frame, corners);
+  if (!setup || !digits.length || setup.start !== 'found') return setup;
+  const printed = printedOn(setup, digits);
+  return printed.upsideDown ? setup : withScores(setup, printed.scores);
+}
+
+/** A card type to check from a photo, the way up the card lies in it. */
+function setUpAsItLies(frame: RgbaImage): CardSetupResult {
   const read = readBlankLayout(frame);
   const done = (setup: CardSetup | null): CardSetupResult => ({
+    frame,
+    turned: false,
     read,
     setup,
     retake: setup ? null : read.ok || !retakePhoto(read.problem) ? 'NO_CARD' : read.problem,
   });
-  if (read.ok) return done({ ...read.layout, start: 'found', byColumn: true });
+  if (read.ok) {
+    const { pattern, ...layout } = read.layout;
+    const guessed = pattern ? [] : everyColumn(layout.columns);
+    return done({ ...layout, start: 'found', guessed, byColumn: true });
+  }
   if (retakePhoto(read.problem)) return done(null);
   const { corners, card, rows, grid, straight } = read.found;
   if (corners && card && rows && grid && straight) {
     // The column and its rows, but not the scores beside it.
     return done({
       start: 'guessed',
-      pattern: false,
+      guessed: everyColumn(startingColumns(grid)),
       card,
       corners,
       rows,

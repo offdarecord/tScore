@@ -119,6 +119,7 @@ export {
   howItsFound,
   setUpByOutline,
   setUpCard,
+  setUpTurned,
   turnCorners,
   type CardSetup,
   type CardSetupResult,
@@ -132,6 +133,7 @@ export {
   type CardPrint,
   type Outlined,
 } from './card-edges.js';
+export { scoreTemplates } from './printed-digits.js';
 export { printedScores, type PrintedScores } from './printed-scores.js';
 export {
   CARD_EVEN_LEVELS,

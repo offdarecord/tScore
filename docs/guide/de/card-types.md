@@ -1,4 +1,4 @@
-<!-- translated-from: eeffc5e0 -->
+<!-- translated-from: 33cecc7a -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -105,8 +105,10 @@ ziehen Sie an die richtige Stelle. Sie müssen keine Ecken markieren und nichts 
 4. Prüfen Sie den Rest neben dem Bild:
    - **Name des Kartentyps**: Ändern Sie ihn in den Namen Ihrer Karte.
    - **Sektionen**: wie viele Wertungszeilen die Karte hat.
-   - **Wertungen, von links nach rechts**: wofür jede Spalte steht. tScore kann die gedruckten
-     Zahlen nicht lesen und schlägt sie daher vor. **Entfernen** nimmt eine Spalte heraus, **Spalte
+   - **Wertungen, von links nach rechts**: wofür jede Spalte steht. tScore liest die gedruckten Zahlen,
+     egal in welcher Reihenfolge. Kann es eine nicht lesen, nennt es die Spalte und schlägt eine
+     Wertung vor: Prüfen Sie sie an der Karte. Zahlen mit einem gedruckten Ring lassen sich oft nicht
+     lesen. **Entfernen** nimmt eine Spalte heraus, **Spalte
      hinzufügen** setzt eine ein; eine Karte braucht 3 bis 10.
    - **Wie Punktrichter eine Wertung markieren** (gelocht, mit dem Stift durchstochen oder mit
      Tinte) und **Wie Punktrichter einen Fehler korrigieren**. Wählen Sie Tinte, wenn die Zahl
@@ -117,8 +119,8 @@ ziehen Sie an die richtige Stelle. Sie müssen keine Ecken markieren und nichts 
    ab jetzt in der Einrichtung angeboten.
 
 Findet tScore die Karte, aber nicht ihre Wertungen, sagt es **Ziehen Sie die Kreise auf die
-Wertungen** und verteilt sie zu Beginn gleichmäßig über die Karte. Liegt die Karte auf dem Kopf oder
-auf der Seite, wählen Sie **Karte eine Vierteldrehung drehen**, bis sie aufrecht steht. tScore
+Wertungen** und verteilt sie zu Beginn gleichmäßig über die Karte. Erkennt tScore an den Zahlen, dass die Karte auf dem Kopf lag, dreht es das Bild
+selbst und sagt es. Liegt sie noch auf dem Kopf oder auf der Seite, wählen Sie **Karte eine Vierteldrehung drehen**, bis sie aufrecht steht. tScore
 braucht eine Zeile je Sektion, mit den Wertungen in Spalten.
 
 **Eine Karte ohne schwarze Sektionsspalte** richten Sie genauso ein. Am Scanplatz findet die Kamera sie
@@ -139,7 +141,7 @@ dazwischen und kommt daher zurecht mit:
   solange die Linie der obersten Zeile sichtbar ist.
 - **Einer schwarzen Spalte, die in der Kamera dunkelgrau herauskommt**.
 - **Einer Sektionsspalte am Rand der Karte**, solange auf beiden Seiten davon ein Streifen Karte zu
-  sehen ist. Die Wertungen sind dann geraten: Prüfen Sie sie an der Karte.
+  sehen ist. Prüfen Sie die Wertungen an der Karte.
 - **Einer Spalte ohne Kopfzelle** über Sektion 1.
 - **Einer Kamera, die nicht rechtwinklig zur Karte steht**: tScore lässt Zeilen zu, die an einem
   Ende der Karte bis zu etwa einem Fünftel kürzer aussehen als am anderen (die Karte an diesem Ende

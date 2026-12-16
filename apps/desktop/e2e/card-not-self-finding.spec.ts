@@ -15,7 +15,7 @@ test.afterEach(async () => {
 
 const NAME = 'Example corners card, 15 sections';
 const WARNING =
-  "The camera can't find this card type by itself. Set it up again from a blank card.";
+  "The camera can't find this card type by itself, so its cards are typed in on Manual entry.";
 
 const PROFILE = {
   schema: 'tscore.card_profile/1',

@@ -5,7 +5,6 @@ import {
   columnProblems,
   idClash,
   picturesFrom,
-  sizeProblems,
   taughtFromPhotos,
   tunedFrom,
 } from './teachLogic';
@@ -35,13 +34,6 @@ describe('teach a card: the plain rules', () => {
     expect(cardTypeId('Café card')).toBe('cafe-card');
     expect(cardTypeId('***')).toBe('club-card');
     expect(cardTypeId('a'.repeat(60))).toHaveLength(40);
-  });
-
-  it('checks the name, size and rows', () => {
-    expect(sizeProblems(LAYOUT)).toEqual([]);
-    expect(
-      sizeProblems({ ...LAYOUT, name: ' ', rows: 0, card: { width_mm: 0, height_mm: 9 } }),
-    ).toEqual(['teach.problem.name', 'teach.problem.size', 'teach.problem.rows']);
   });
 
   it('checks the columns and the grid', () => {

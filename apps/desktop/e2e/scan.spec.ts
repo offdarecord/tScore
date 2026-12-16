@@ -497,6 +497,51 @@ test('a card is read from the corners the desk marks, by mouse or keyboard', asy
   };
   const c = practiceCorners();
 
+  // A loupe magnifies the picture beside the pointer, never over it, and takes no clicks.
+  const loupe = picture.getByTestId('corner-loupe');
+  await expect(loupe).toHaveCount(0);
+  const at = screen(c.topLeft);
+  await window.mouse.move(at.x, at.y);
+  await expect(loupe).toBeVisible();
+  await expect(loupe).toHaveAttribute('aria-hidden', 'true');
+  const lens = await loupe.boundingBox();
+  if (!lens) throw new Error('no loupe');
+  const covers =
+    at.x >= lens.x && at.x <= lens.x + lens.width && at.y >= lens.y && at.y <= lens.y + lens.height;
+  expect(covers).toBe(false);
+  // Checked on both themes.
+  for (const theme of ['dark', 'light']) {
+    await window.evaluate(
+      (to) => document.documentElement.setAttribute('data-mantine-color-scheme', to),
+      theme,
+    );
+    await window.waitForTimeout(300);
+    await accessible(`Loupe shown, ${theme}`);
+  }
+  // Near the right edge it flips to the pointer's left.
+  const right = screen({ x: 630, y: 450 });
+  await window.mouse.move(right.x, right.y);
+  const flipped = await loupe.boundingBox();
+  if (!flipped) throw new Error('no loupe');
+  expect(flipped.x + flipped.width).toBeLessThan(right.x);
+
+  // The click goes through it to the picture, and Ctrl+arrows move the corner just placed by one
+  // pixel of the picture.
+  await click(c.topLeft);
+  await expect(status).toHaveText("Mark the card's top-right corner (2 of 4).");
+  const placedAt = (axis: 'cx' | 'cy') => async () =>
+    Number(await picture.locator('[data-corner="1"]').getAttribute(axis));
+  const cx = await placedAt('cx')();
+  const cy = await placedAt('cy')();
+  expect(Math.abs(cx - c.topLeft.x)).toBeLessThan(2); // a screen pixel is ~1.4 picture pixels
+  await window.keyboard.press('Control+ArrowRight');
+  await window.keyboard.press('Control+ArrowRight');
+  await window.keyboard.press('Control+ArrowUp');
+  await expect.poll(placedAt('cx')).toBeCloseTo(cx + 2, 6);
+  await expect.poll(placedAt('cy')).toBeCloseTo(cy - 1, 6);
+  await window.keyboard.press('Backspace');
+  await expect(status).toHaveText("Mark the card's top-left corner (1 of 4).");
+
   // Round the wrong way: refused, and marked again.
   for (const p of [c.topRight, c.topLeft, c.bottomLeft, c.bottomRight]) await click(p);
   await expect(status).toHaveText(

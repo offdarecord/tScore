@@ -1,4 +1,4 @@
-<!-- translated-from: 40c86751 -->
+<!-- translated-from: 5ec63165 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -11,10 +11,9 @@ Startseite, um die Typen zu sehen, die dieser Laptop kennt.
   aus Victoria) und **TAS 15 sections** (die 15-zeilige Karte aus Tasmanien). Hat ein früheres tScore die Karte aus Tasmanien auf diesem Laptop
   importiert, tritt die enthaltene an ihre Stelle, und Veranstaltungen, die mit der importierten
   Kopie eingerichtet wurden, öffnen und lesen wie bisher.
-- **Kartentyp aus einem Foto hinzufügen** und **Karte anlernen**: Richten Sie die eigene Karte
-  Ihres Vereins ein (siehe
-  [Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo) und
-  [tScore Ihre Karte anlernen](#teach-tscore-your-card)).
+- **Kartentyp aus einem Foto hinzufügen**: Richten Sie die eigene Karte Ihres Vereins ein, gleich
+  welcher Gestaltung (siehe
+  [Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo)).
 - **Auf diesem Laptop importiert**: Kartentypen, die auf diesem Laptop oder aus einer
   `.tscore-card`-Datei eingerichtet wurden.
 
@@ -31,12 +30,11 @@ Scanplatz liest jede Karte als den Typ, zu dem sie passt (siehe
 
 Ein angelernter oder importierter Kartentyp wird gegen seine eigene leere Karte gelesen.
 
-Der Scanplatz findet Karten an ihrer schwarzen Spalte. Ein auf andere Weise eingerichteter
-Kartentyp (zum Beispiel durch Markieren seiner Ecken, wie bei manchen angelernten Kartentypen)
-wird vom Scanplatz nie ausprobiert; seine Karten können also als ein anderer Typ gelesen werden.
-Einrichtung und Kartentypen sagen das daneben: _„Die Kamera findet diesen Kartentyp nicht von
-selbst.“_ Wählen Sie **Neu einrichten** und machen Sie ein Foto einer leeren Karte (siehe
-[Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo)).
+Der Scanplatz findet Karten an ihrer schwarzen Sektionsspalte. Ein Kartentyp ohne diese Spalte wird
+vom Scanplatz nie ausprobiert; seine Karten werden über die manuelle Eingabe eingetippt. Einrichtung
+und Kartentypen sagen das daneben: _„Die Kamera findet diesen Kartentyp nicht von selbst.“_ Hat die
+Karte doch eine schwarze Spalte, wählen Sie **Neu einrichten** und machen Sie ein Foto einer leeren
+Karte (siehe [Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo)).
 
 Die Veranstaltungsdatei nennt ihre Kartentypen, enthält sie aber nicht. Bringen Sie eine
 Veranstaltung auf einen anderen Laptop, importieren Sie dort auch ihre angelernten oder
@@ -79,39 +77,57 @@ einer ausgelassenen Sektion, einem ausgerissenen Loch, einem unlesbaren Etikett 
 ## Einen Kartentyp aus einem Foto hinzufügen <a id="add-a-card-type-from-one-photo"></a>
 
 Ist die Karte Ihres Vereins nicht in tScore enthalten und hat Ihnen kein anderer Verein eine
-`.tscore-card`-Datei geschickt, richten Sie sie aus einem Foto einer leeren Karte ein. Das meiste,
-was tScore braucht, ist auf die Karte gedruckt; es liest es also aus dem Druck: die schwarze
-Sektionsspalte, wie viele Zeilen es gibt, wo die Wertungsfelder in jeder Zeile liegen, und die
-Form der Karte. Es dauert eine Minute.
+`.tscore-card`-Datei geschickt, richten Sie sie aus einem Foto einer leeren Karte ein. tScore findet
+die Karte auf dem Foto und setzt auf jede gedruckte Wertung einen Kreis. Kreise, die danebenliegen,
+ziehen Sie an die richtige Stelle. Sie müssen keine Ecken markieren und nichts mit dem Lineal messen.
 
 1. Öffnen Sie **Kartentypen** und wählen Sie **Kartentyp aus einem Foto hinzufügen …**. (Der
    Scanplatz bietet das auch an, einmal, wenn er eine Karte mit schwarzer Spalte sieht, zu der
    keiner der Kartentypen der Veranstaltung passt.)
 2. Legen Sie eine leere Karte auf die schwarze Unterlage, Kopf nach oben, und wählen Sie **Leere
-   Karte fotografieren**. Ist die Fläche um die Karte nicht die dunkle Unterlage, sagt tScore
-   **Legen Sie die Karte auf die schwarze Unterlage**; auf einem hellen Tisch oder Papier nimmt es
-   das Foto nicht, weil ein heller Hintergrund das Bild der leeren Karte verdirbt.
-3. tScore zeigt die Karte mit dem, was es gefunden hat, darauf gezeichnet (die Zeilen in Blau, ein
-   roter Kreis auf jedem Wertungsfeld, die Wertung jedes Feldes darüber) und eine Zeile wie
-   _15 Sektionen · Wertungen 0 1 | 2 3 5 · gelocht. Stimmt das?_ Vergleichen Sie mit der Karte:
+   Karte fotografieren**. Die ganze Karte muss im Bild sein. Ist die Fläche um die Karte nicht die
+   dunkle Unterlage, sagt tScore **Legen Sie die Karte auf die schwarze Unterlage**; auf einem
+   hellen Tisch oder Papier nimmt es das Foto nicht, weil ein heller Hintergrund das Bild der
+   leeren Karte verdirbt.
+3. Prüfen Sie, ob jeder rote Kreis **auf einer gedruckten Wertung** liegt, dort, wo markiert wird,
+   und nicht in einer Lücke dazwischen. Wenn nicht, ziehen Sie ihn:
+   - **Seitwärts**: Seine ganze Spalte folgt.
+   - **Nach oben oder unten in der obersten oder untersten Zeile**: Diese Zeile bewegt sich, und
+     tScore verteilt die Zeilen dazwischen gleichmäßig. Richten Sie erst die oberste Zeile, dann die
+     unterste.
+   - **Nach oben oder unten in jeder anderen Zeile**: Alle Zeilen bewegen sich zusammen.
+
+   **Heranzoomen** vergrößert das Bild. Mit der Tastatur erreichen Sie mit Tab die Zahl einer Spalte
+   oder die Lasche an der obersten oder untersten Zeile; dann bewegen die Pfeiltasten sie (mit
+   Umschalt in größeren Schritten).
+
+4. Prüfen Sie den Rest neben dem Bild:
    - **Name des Kartentyps**: Ändern Sie ihn in den Namen Ihrer Karte.
-   - **Wertungen, von links nach rechts**: tScore schlägt die Wertungen der regionalen Karte vor,
-     0 und 1 links der Spalte und 2, 3 und 5 rechts davon. Stehen die Felder Ihrer Karte für
-     andere Wertungen, tippen Sie diese ein. tScore liest die gedruckten Ziffern nicht; es sagt
-     daher, wenn die Felder nicht zur regionalen Karte passen und ihre Wertungen geraten sind.
-   - **Wie Punktrichter eine Wertung markieren** (gelochtes Loch, mit einem Stift gemachtes Loch
-     oder Tinte) und **Wie Punktrichter einen Fehler korrigieren**: je ein Klick.
-4. Wählen Sie **Ja, speichern**. Der Kartentyp steht dann unter **Auf diesem Laptop importiert**.
-   Oder wählen Sie **Nicht ganz**, um [Karte anlernen](#teach-tscore-your-card) mit allem bisher
-   Gefundenen schon ausgefüllt zu öffnen, und ändern Sie dort, was nicht stimmt.
+   - **Sektionen**: wie viele Wertungszeilen die Karte hat.
+   - **Wertungen, von links nach rechts**: wofür jede Spalte steht. tScore kann die gedruckten
+     Zahlen nicht lesen und schlägt sie daher vor. **Entfernen** nimmt eine Spalte heraus, **Spalte
+     hinzufügen** setzt eine ein; eine Karte braucht 3 bis 10.
+   - **Wie Punktrichter eine Wertung markieren** (gelocht, mit dem Stift durchstochen oder mit
+     Tinte) und **Wie Punktrichter einen Fehler korrigieren**. Wählen Sie Tinte, wenn die Zahl
+     übermalt, durchgestrichen oder eingekreist wird: tScore liest alle drei. Eine schwache
+     Markierung oder eine Zeile mit zwei Markierungen geht an eine Person, ebenso die ganze Karte,
+     wenn drei oder mehr Zeilen zwei Markierungen haben.
+5. Wählen Sie **Kartentyp speichern**. Er steht dann unter **Auf diesem Laptop importiert** und wird
+   ab jetzt in der Einrichtung angeboten.
 
-Ein Foto kann keine Millimeter messen; tScore zeigt daher die Form der Karte (wie viele Male so
-hoch wie breit) statt einer Größe. Es misst alles, was es liest, in Breiten der schwarzen Spalte
-der Karte; die Größe der Karte ändert also nie, wie Karten gelesen werden. Soll der Kartentyp die
-echte Größe der Karte enthalten, wählen Sie **Nicht ganz** und tippen Sie sie unter Karte
-anlernen ein, mit einem Lineal gemessen.
+Findet tScore die Karte, aber nicht ihre Wertungen, sagt es **Ziehen Sie die Kreise auf die
+Wertungen** und verteilt sie zu Beginn gleichmäßig über die Karte. Liegt die Karte auf dem Kopf oder
+auf der Seite, wählen Sie **Karte eine Vierteldrehung drehen**, bis sie aufrecht steht. tScore
+braucht eine Zeile je Sektion, mit den Wertungen in Spalten.
 
-tScore setzt die Zeilen auf die gedruckten Linien dazwischen; es kommt daher zurecht mit:
+**Eine Karte ohne schwarze Sektionsspalte** richten Sie genauso ein, aber die Kamera findet sie am
+Scanplatz noch nicht von selbst; ihre Karten werden daher über die manuelle Eingabe eingetippt.
+
+Ein Foto kann keine Millimeter messen, und tScore braucht sie nicht: Es misst alles am Druck der
+Karte selbst, die Größe der Karte ändert also nie, wie sie gelesen wird.
+
+Bei einer Karte mit schwarzer Sektionsspalte legt tScore die Zeilen auf die gedruckten Linien
+dazwischen und kommt daher zurecht mit:
 
 - **Sektionsnummern, die die Spalte füllen**, etwa einer zweistelligen 15 über die ganze Breite.
 - **Einer Kopfzeile, die niedriger oder höher ist als eine Wertungszeile**, von etwa 0,4 bis 1,2
@@ -136,10 +152,7 @@ Zeilen zu zählen: Bewegen Sie das Licht oder die Karte, bis die ganze Spalte du
 fotografieren Sie erneut.
 
 Zeigt das Foto keine Karte, oder ist die Karte abgeschnitten, zu klein oder zu weit gedreht, sagt
-tScore das: Machen Sie das Foto neu. Sieht tScore die Karte, kann aber ihren Aufbau nicht lesen
-(sie hat keine schwarze Spalte, oder die Zeilen oder Wertungsfelder sind nicht zu finden), öffnet
-sich Karte anlernen mit dem, was es gefunden hat. Nichts wird je gespeichert, ohne dass Sie
-Speichern wählen.
+tScore das: Machen Sie das Foto neu. Nichts wird je gespeichert, ohne dass Sie Speichern wählen.
 
 tScore behält jedes Foto, das es auf diese Weise liest, ob die Lesung geklappt hat oder nicht,
 damit ein Problem untersucht werden kann, ohne das Foto neu zu machen. Es behält die letzten 20,
@@ -148,83 +161,43 @@ was gefunden wurde. Schlägt eine Lesung fehl, speichert **Dieses Foto speichern
 einem Ort Ihrer Wahl, um es mit einer Problemmeldung zu schicken. Um alle zu schicken, haken Sie
 **Kartenfotos beifügen** unter [Problem melden](troubleshooting.md#get-help) an.
 
-## tScore Ihre Karte anlernen <a id="teach-tscore-your-card"></a>
+## An ausgefüllten Karten ausprobieren <a id="try-it-on-marked-cards"></a>
 
-**Karte anlernen** ist der Weg Schritt für Schritt, für eine Karte, die ein Foto nicht beschreiben
-kann (zum Beispiel eine Karte ohne schwarze Sektionsspalte), oder um zu ändern, was das Foto
-gefunden hat. Es dauert etwa zehn Minuten und braucht eine leere Karte, 5 bis 10 ausgefüllte
-Karten (erfundene Wertungen gehen), ein Lineal und die Dokumentenkamera auf ihrer schwarzen
-Unterlage, oder Fotos der Karten (siehe [Aus Fotos anlernen](#teach-from-photos)).
+Das können Sie überspringen. Wählen Sie vor dem Speichern eines neuen Kartentyps **An ausgefüllten
+Karten ausprobieren …**, um zu sehen, wie gut tScore ihn liest, und um die Leseeinstellungen an Ihre
+eigenen Markierungen anzupassen. Sie brauchen mindestens 3 ausgefüllte Karten; besser sind 5 bis 10,
+mit ein oder zwei korrigierten Zeilen (erfundene Wertungen genügen).
 
-Öffnen Sie **Kartentypen** und wählen Sie **Karte anlernen …**. Der Assistent hat neun kurze
-Schritte; **Vorheriger Schritt** geht jederzeit zu einem früheren zurück.
+1. Zeigen Sie tScore die ausgefüllten Karten eine nach der anderen. Es trägt ein, was es gelesen hat:
+   Vergleichen Sie jede Zeile mit der Karte und berichtigen Sie Falsches; für eine leere Zeile wählen
+   Sie **Keine Markierung**.
+2. Wählen Sie **Nächster Schritt**, um Karte für Karte zu sehen, wie viele Zeilen richtig gelesen
+   wurden, wie viele an eine Person gehen und wie viele falsch gelesen wurden. Werden nur wenige
+   richtig gelesen, liegen die Kreise wahrscheinlich nicht auf den Wertungen: Wählen Sie **Zurück zu
+   den Kreisen**, um sie zu verschieben. Ihre Karten und Antworten bleiben erhalten.
+3. Wählen Sie **Diese Einstellungen verwenden**, dann **Kartentyp speichern**.
 
-1. **Leere Karte.** Legen Sie eine leere Karte auf die Unterlage, Kopf nach oben, und wählen Sie
-   **Leere Karte fotografieren**. Markieren Sie ihre vier Ecken: Klicken Sie nacheinander auf
-   jede, oben links beginnend und im Uhrzeigersinn herum, oder bewegen Sie das Kreuz mit den
-   Pfeiltasten und drücken Sie an jeder Ecke die Eingabetaste.
-2. **Größe und Zeilen.** Tippen Sie einen Namen für den Kartentyp ein, Breite und Höhe der Karte
-   in Millimetern (mit einem Lineal gemessen) und wie viele Sektionszeilen sie hat.
-3. **Die Karte finden.** Hat die Karte eine durchgehende schwarze Spalte in der Mitte, findet
-   tScore jede Karte selbst. Sonst kann der Scanplatz sie nicht lesen, und ihre Karten werden
-   unter Manuelle Eingabe eingetippt.
-4. **Spalten.** Die leere Karte wird gerade gerückt gezeigt, mit Hilfslinien darauf: die Zeilen
-   in Blau, die Spalte jeder Wertung in Orange und der in jedem Feld gelesene Kreis in Rot. Ändern
-   Sie die Zahlen, bis die Hilfslinien auf den Zeilen und Wertungsfeldern Ihrer Karte sitzen, und
-   stellen Sie die Wertung ein, für die jede Spalte steht. Eine Karte braucht 3 bis 10
-   Wertungsspalten. Jeder rote Kreis gehört **auf eine gedruckte Wertungsziffer**, wo das Loch
-   hinkommt, nicht in die Lücke zwischen zwei Ziffern: Der Schritt zeigt ein gezeichnetes
-   Beispiel, wie es richtig aussieht, und den Fehler, den es zu vermeiden gilt.
-5. **Markieren.** Wie Punktrichter eine Wertung markieren: ein gelochtes Loch, ein mit einem Stift
-   gemachtes Loch oder Tinte. Bei Tinte vergleicht tScore jede Zahl mit derselben Zahl in den anderen Zeilen der
-   Karte, sodass auch ein dünner Strich auffällt. Eine schwache Markierung oder eine Zeile mit zwei
-   Markierungen geht an eine Person, ebenso die ganze Karte, wenn drei oder mehr Zeilen zwei
-   Markierungen haben.
-6. **Korrekturen.** Wie Punktrichter einen Fehler korrigieren: indem sie jede Wertung außer der
-   richtigen markieren, gar nicht, oder indem sie die falsche Markierung durchstreichen.
-7. **Ausgefüllte Karten.** Zeigen Sie tScore mindestens 3 ausgefüllte Karten, eine nach der
-   anderen; 5 bis 10 sind besser, mit ein oder zwei korrigierten Zeilen. tScore liest jede Karte
-   und trägt ein, was es gelesen hat: Vergleichen Sie jede Zeile mit der Karte und berichtigen Sie
-   alles Falsche; für eine leere Zeile wählen Sie **keine Markierung**.
-8. **Wie es liest.** tScore schlägt aus Ihren Karten seine Leseeinstellungen vor (die
-   **Markierungsschwelle** und den **Sicherheitsabstand**) und zeigt dann Karte für Karte, wie
-   viele Zeilen es richtig gelesen hat, wie viele es einer Person überlassen hat und wie viele es
-   falsch gelesen hat. Sie können die Einstellungen ändern und sehen, wie sich die Ergebnisse
-   ändern; **Vorschlag von tScore übernehmen** stellt sie zurück.
-9. **Speichern.** Wählen Sie **Kartentyp speichern**. Er steht dann unter **Auf diesem Laptop
-   importiert** und wird von da an in der Einrichtung angeboten.
-
-Ein Kartentyp, den Sie anlernen, wird immer mit Hilfe gelesen: tScore schlägt die Wertungen jeder
-Karte vor, und eine Person bestätigt jede Karte. Nur das Bild der leeren Karte wird mit ihm
-aufbewahrt; die ausgefüllten Karten werden nie gespeichert oder geteilt.
-
-Wählen Sie nach dem Speichern **Mit den Betreuern teilen …**, um eine `.tscore-card`-Datei zu
-speichern und an die Betreuer von tScore zu mailen, wie unter
-[Den Kartentyp Ihres Vereins teilen](#share-your-clubs-card-type), damit eine spätere Version
-Ihre Karte für jeden Verein enthält.
+Nur das Bild der leeren Karte wird beim Kartentyp behalten; die ausgefüllten Karten werden nie
+gespeichert oder geteilt.
 
 > [!TIP]
-> Um den Assistenten ohne Kamera auszuprobieren, wählen Sie **Mit einer gezeichneten Karte üben**
-> und **Gezeichnete ausgefüllte Karte hinzufügen**: tScore zeichnet die regionale Karte
-> (43 × 145 mm, 16 Zeilen) zum Anlernen.
+> Um das alles ohne Kamera auszuprobieren, wählen Sie **Mit einer gezeichneten Karte üben** und
+> **Gezeichnete ausgefüllte Karte hinzufügen**: tScore zeichnet Ihnen die regionale Karte (16 Zeilen).
 
-### Aus Fotos anlernen <a id="teach-from-photos"></a>
+## Fotos statt der Kamera verwenden <a id="use-photos-instead-of-the-camera"></a>
 
-Jeder Bildschritt bietet auch **Foto verwenden …**: Öffnen Sie ein JPEG oder PNG der Karte, statt
-mit der Kamera ein Bild zu machen. Nutzen Sie das, um die Karte einer anderen Region aus Fotos
-anzulernen, die ein Verein mailt, um tScore vor dem Kauf der Kamera mit einem Handy oder
-Flachbettscanner auszuprobieren, oder um aus denselben Bildern erneut anzulernen. Es geht ohne
-angeschlossene Kamera, und Fotos und Kamerabilder lassen sich mischen. Markieren Sie die vier
-Ecken wie bei einem Kamerabild: Das richtet auch ein schräg aufgenommenes Foto gerade. Große Fotos
-werden auf die Arbeitsgröße der Kamera verkleinert. Fotos bleiben auf diesem Laptop.
+Jeder Bildschritt bietet auch **Foto verwenden …**: Öffnen Sie ein JPEG oder PNG der Karte, statt mit
+der Kamera ein Bild zu machen. Nutzen Sie das, um die Karte einer anderen Region aus Fotos
+einzurichten, die ein Verein mailt, oder um tScore vor dem Kauf der Kamera mit einem Handy oder
+Flachbettscanner auszuprobieren. Es geht ohne angeschlossene Kamera, und Fotos und Kamerabilder
+lassen sich mischen. Fotografieren Sie die Karte auf etwas Dunklem, mit der ganzen Karte im Bild.
+Große Fotos werden auf die Arbeitsgröße der Kamera verkleinert. Fotos bleiben auf diesem Laptop.
 
-Ein Handyfoto hat anderes Licht, andere Schärfe und einen anderen Winkel als die
-Dokumentenkamera auf ihrem Ständer. Die Form der Karte überträgt sich gut, die Leseeinstellungen
-vielleicht nicht. Ein nur aus Fotos angelernter Kartentyp zeigt unter Kartentypen **Aus Fotos
-angelernt: mit Ihrer Kamera prüfen**: Scannen Sie vor der Veranstaltung ein paar ausgefüllte
-Karten damit am Scanplatz, und lernen Sie ihn mit Kamerabildern neu an, wenn viele Zeilen an eine
-Person gehen. Er wird so oder so mit Hilfe gelesen; eine leicht danebenliegende Einstellung
-bedeutet also mehr Karten zum Prüfen, nie eine gespeicherte falsche Wertung.
+Ein Handyfoto hat anderes Licht, andere Schärfe und einen anderen Winkel als die Dokumentenkamera auf
+ihrem Ständer. Ein nur aus Fotos eingerichteter Kartentyp zeigt unter Kartentypen **Aus Fotos
+angelernt: vor einer Veranstaltung mit Ihrer Kamera prüfen**: Scannen Sie ein paar ausgefüllte Karten
+damit am Scanplatz, und richten Sie ihn mit einem Kamerabild neu ein, wenn viele Zeilen an eine
+Person gehen.
 
 Kartenfotos können Namen von Fahrern zeigen. Decken Sie die Namen ab oder machen Sie sie
 unkenntlich, bevor Sie ein Foto machen oder verschicken, wo immer Sie können.

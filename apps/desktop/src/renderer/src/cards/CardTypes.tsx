@@ -27,12 +27,10 @@ import { BackButton } from '../BackButton';
  */
 export function CardTypes({
   onBack,
-  onTeach,
   onPhoto,
 }: {
   onBack: () => void;
-  onTeach: () => void;
-  /** Add a card type from one photo of a blank card (#186): the main route, the wizard its fallback. */
+  /** Add a card type from one photo of a blank card (#186). */
   onPhoto: () => void;
 }) {
   const [list, setList] = useState<CardProfileInfo[] | null>(null);
@@ -104,20 +102,6 @@ export function CardTypes({
         </Group>
         <Text size="sm" c="dimmed">
           {i18next.t('cardTypes.photoIntro')}
-        </Text>
-      </Paper>
-
-      <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="card-types-teach">
-        <Group justify="space-between" mb="sm">
-          <Title order={3} size="h4" id="card-types-teach">
-            {i18next.t('teach.title')}
-          </Title>
-          <Button variant="default" onClick={onTeach}>
-            {i18next.t('cardTypes.teach')}
-          </Button>
-        </Group>
-        <Text size="sm" c="dimmed">
-          {i18next.t('cardTypes.teachIntro')}
         </Text>
       </Paper>
 

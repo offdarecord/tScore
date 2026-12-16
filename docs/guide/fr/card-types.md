@@ -1,4 +1,4 @@
-<!-- translated-from: 40c86751 -->
+<!-- translated-from: 5ec63165 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -11,10 +11,9 @@ sur l'écran d'accueil pour voir ceux que connaît cet ordinateur.
   du Victoria) et **TAS 15 sections** (le carton à 15 lignes de Tasmanie). Si une version antérieure de tScore a importé le carton de Tasmanie sur cet
   ordinateur, le carton intégré prend sa place, et les épreuves réglées avec la copie importée
   s'ouvrent et se lisent comme avant.
-- **Ajouter un type de carton à partir d'une photo** et **Apprendre un carton** : réglez le carton
-  de votre club (voir
-  [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo) et
-  [Apprendre votre carton à tScore](#teach-tscore-your-card)).
+- **Ajouter un type de carton à partir d'une photo** : réglez le carton de votre club, quel que soit
+  son modèle (voir
+  [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo)).
 - **Importés sur cet ordinateur** : les types de carton réglés sur cet ordinateur ou venant d'un
   fichier `.tscore-card`.
 
@@ -31,11 +30,11 @@ plusieurs : le Poste de scan lit chaque carton comme le type auquel il correspon
 
 Un type de carton appris ou importé est lu par rapport à son propre carton vierge.
 
-Le Poste de scan trouve les cartons par leur colonne noire. Un type de carton réglé autrement (par
-exemple en marquant ses coins, comme certains types appris l'ont été) n'est jamais essayé par le
-poste : ses cartons peuvent donc être lus comme un autre type. Les Réglages de l'épreuve et Types
-de carton le signalent à côté : _« La caméra ne trouve pas seule ce type de carton. »_ Choisissez
-**Le configurer à nouveau** et prenez une photo d'un carton vierge (voir
+Le Poste de scan trouve les cartons par leur colonne noire des zones. Un type de carton qui n'en a pas
+n'est jamais essayé par le poste : ses cartons se tapent donc dans la saisie manuelle. Les Réglages de
+l'épreuve et Types de carton le signalent à côté : _« La caméra ne trouve pas seule ce type de
+carton. »_ Si le carton a bien une colonne noire, choisissez **Le configurer à nouveau** et prenez une
+photo d'un carton vierge (voir
 [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo)).
 
 Le fichier d'épreuve nomme ses types de carton mais ne les contient pas. Si vous passez une
@@ -78,41 +77,55 @@ correction, d'une zone oubliée, d'un trou déchiré, d'une étiquette illisible
 ## Ajouter un type de carton à partir d'une photo <a id="add-a-card-type-from-one-photo"></a>
 
 Si le carton de votre club n'est pas intégré à tScore et qu'aucun autre club ne vous a envoyé de
-fichier `.tscore-card`, réglez-le à partir d'une photo d'un carton vierge. L'essentiel de ce dont
-tScore a besoin est imprimé sur le carton : il le lit donc dans l'impression : la colonne noire
-des zones, le nombre de lignes, l'emplacement des cases de score sur chaque ligne, et la forme du
-carton. Cela prend une minute.
+fichier `.tscore-card`, réglez-le à partir d'une photo d'un carton vierge. tScore trouve le carton sur
+la photo et place un cercle sur chaque score imprimé. Vous faites glisser les cercles décalés. Il n'y a
+pas de coins à marquer ni rien à mesurer avec une règle.
 
 1. Ouvrez **Types de carton**, puis choisissez **Ajouter un type de carton à partir d'une
    photo…**. (Le Poste de scan le propose aussi, une fois, quand il voit un carton avec une
    colonne noire auquel ne correspond aucun des types de carton de l'épreuve.)
 2. Posez un carton vierge sur le tapis noir, en-tête en haut, et choisissez **Photographier le
-   carton vierge**. Si le tour du carton n'est pas le tapis sombre, tScore dit **Posez le carton
-   sur le tapis noir** ; sur une table ou un papier clairs, il n'utilise pas la photo, car un fond
-   clair gâche l'image du carton vierge.
-3. tScore montre le carton avec ce qu'il a trouvé dessiné dessus (les lignes en bleu, un cercle
-   rouge sur chaque case de score, le score de chaque case au-dessus) et une ligne comme
-   _15 zones · scores 0 1 | 2 3 5 · poinçonné. Est-ce juste ?_ Comparez avec le carton :
+   carton vierge**. Le carton entier doit être sur la photo. Si le tour du carton n'est pas le tapis
+   sombre, tScore dit **Posez le carton sur le tapis noir** ; sur une table ou un papier clairs, il
+   n'utilise pas la photo, car un fond clair gâche l'image du carton vierge.
+3. Vérifiez que chaque cercle rouge se trouve **sur un score imprimé**, là où va la marque, et pas dans
+   un espace entre deux. Sinon, faites-le glisser :
+   - **Sur le côté** : toute sa colonne suit.
+   - **Vers le haut ou le bas sur la première ou la dernière ligne** : cette ligne bouge et tScore
+     répartit également les lignes entre les deux. Placez bien celle du haut, puis celle du bas.
+   - **Vers le haut ou le bas sur une autre ligne** : toutes les lignes bougent ensemble.
+
+   **Zoom avant** agrandit l'image. Au clavier, appuyez sur Tab jusqu'au chiffre d'une colonne ou à
+   l'onglet de la première ou de la dernière ligne, puis utilisez les flèches (avec Maj pour de plus
+   grands pas).
+
+4. Vérifiez le reste à côté de l'image :
    - **Nom du type de carton** : remplacez-le par le nom de votre carton.
-   - **Scores, de gauche à droite** : tScore propose les scores du carton régional, 0 et 1 à
-     gauche de la colonne et 2, 3 et 5 à droite. Si les cases de votre carton correspondent à
-     d'autres scores, saisissez-les. tScore ne lit pas les chiffres imprimés : il signale donc
-     quand les cases ne correspondent pas au carton régional et que ses scores sont une
-     supposition.
-   - **Comment les commissaires marquent un score** (trou poinçonné, trou fait au stylo, ou
-     encre) et **Comment les commissaires corrigent une erreur** : un clic chacun.
-4. Choisissez **Oui, enregistrer**. Le type de carton apparaît sous **Importés sur cet
-   ordinateur**. Ou choisissez **Pas tout à fait** pour ouvrir
-   [Apprendre un carton](#teach-tscore-your-card) avec tout ce qui a été trouvé déjà rempli, et y
-   changer ce qui ne va pas.
+   - **Zones** : combien de lignes de scores a le carton.
+   - **Scores, de gauche à droite** : ce que vaut chaque colonne. tScore ne peut pas lire les chiffres
+     imprimés : il les propose donc. **Retirer** enlève une colonne et **Ajouter une colonne** en met
+     une ; un carton doit en avoir de 3 à 10.
+   - **Comment les commissaires marquent un score** (trou poinçonné, trou fait au stylo, ou encre) et
+     **Comment les commissaires corrigent une erreur**. Choisissez l'encre quand ils gribouillent sur
+     le chiffre, le barrent ou l'entourent : tScore lit les trois. Une marque faible, ou une ligne
+     avec deux marques, va à une personne, tout comme le carton entier quand trois lignes ou plus ont
+     deux marques.
+5. Choisissez **Enregistrer le type de carton**. Il apparaît sous **Importés sur cet ordinateur** et
+   est proposé dans les Réglages de l'épreuve dès lors.
 
-Une photo ne peut pas mesurer des millimètres : tScore montre donc la forme du carton (combien de
-fois il est plus haut que large) plutôt qu'une taille. Il mesure tout ce qu'il lit en largeurs de
-la colonne noire du carton : la taille du carton ne change donc jamais la lecture des cartons. Si
-vous voulez que le type de carton garde la taille réelle du carton, choisissez **Pas tout à
-fait** et saisissez-la dans Apprendre un carton, mesurée avec une règle.
+Quand tScore trouve le carton mais pas ses scores, il dit **Faites glisser les cercles sur les
+scores** et commence avec des cercles répartis également sur le carton. Si le carton est à l'envers ou
+sur le côté, choisissez **Tourner le carton d'un quart de tour** jusqu'à ce qu'il soit droit. tScore a
+besoin d'une ligne par zone, avec les scores en colonnes.
 
-tScore place les lignes sur les traits imprimés qui les séparent ; il s'en sort donc avec :
+**Un carton sans colonne noire des zones** se règle de la même façon, mais la caméra ne peut pas encore
+le trouver seule au Poste de scan : ses cartons se tapent donc dans la saisie manuelle.
+
+Une photo ne peut pas mesurer des millimètres, et tScore n'en a pas besoin : il mesure tout d'après
+l'impression du carton lui-même, si bien que sa taille ne change jamais la lecture.
+
+Sur un carton avec une colonne noire des zones, tScore place les lignes sur les traits imprimés entre
+elles, et s'accommode donc de :
 
 - **Des numéros de zone qui remplissent la colonne**, comme un 15 à deux chiffres d'un bord à
   l'autre.
@@ -138,10 +151,7 @@ certaines lignes : déplacez la lumière ou le carton jusqu'à ce que toute la c
 et reprenez la photo.
 
 Si la photo ne montre aucun carton, ou si le carton est coupé, trop petit ou trop tourné, tScore
-le dit : reprenez la photo. Si tScore voit le carton mais ne peut pas lire sa disposition (il n'a
-pas de colonne noire, ou les lignes ou les cases de score sont introuvables), Apprendre un carton
-s'ouvre avec ce qu'il a trouvé. Rien n'est jamais enregistré sans que vous choisissiez de
-l'enregistrer.
+le dit : reprenez la photo. Rien n'est jamais enregistré sans que vous choisissiez de l'enregistrer.
 
 tScore garde chaque photo qu'il lit de cette façon, que la lecture ait marché ou non, pour qu'un
 problème puisse être étudié sans reprendre la photo. Il garde les 20 dernières, dans le dossier
@@ -150,84 +160,43 @@ ce qui a été trouvé. Quand une lecture échoue, **Enregistrer cette photo…*
 l'endroit choisi, pour l'envoyer avec un signalement de problème. Pour les envoyer toutes, cochez
 **Inclure les photos de cartons** dans [Signaler un problème](troubleshooting.md#get-help).
 
-## Apprendre votre carton à tScore <a id="teach-tscore-your-card"></a>
+## L'essayer sur des cartons remplis <a id="try-it-on-marked-cards"></a>
 
-**Apprendre un carton** est la méthode pas à pas, pour un carton qu'une photo ne peut pas décrire
-(par exemple un carton sans colonne noire des zones), ou pour changer ce que la photo a trouvé.
-Cela prend une dizaine de minutes et demande un carton vierge, 5 à 10 cartons remplis (des scores
-inventés conviennent), une règle et la caméra de documents sur son tapis noir, ou des photos des
-cartons (voir [Apprendre à partir de photos](#teach-from-photos)).
+Vous pouvez sauter cette partie. Avant d'enregistrer un nouveau type de carton, choisissez **L'essayer
+sur des cartons remplis…** pour voir si tScore le lit bien et adapter ses réglages de lecture à vos
+propres marques. Il vous faut au moins 3 cartons remplis ; 5 à 10 c'est mieux, avec une ou deux lignes
+corrigées (des scores inventés conviennent).
 
-Ouvrez **Types de carton**, puis choisissez **Apprendre un carton…**. L'assistant compte neuf
-étapes courtes ; **Étape précédente** revient à une étape antérieure à tout moment.
+1. Montrez à tScore les cartons remplis un par un. Il note ce qu'il a lu : comparez chaque ligne avec
+   le carton et corrigez ce qui est faux, en choisissant **Aucune marque** pour une ligne vide.
+2. Choisissez **Étape suivante** pour voir, carton par carton, combien de lignes il a bien lues,
+   combien il a laissées à une personne et combien il a mal lues. Si peu de lignes sont bien lues, les
+   cercles ne sont sans doute pas sur les scores : choisissez **Revenir aux cercles** pour les
+   déplacer. Vos cartons et réponses sont gardés.
+3. Choisissez **Utiliser ces réglages**, puis **Enregistrer le type de carton**.
 
-1. **Carton vierge.** Posez un carton vierge sur le tapis, en-tête en haut, et choisissez
-   **Photographier le carton vierge**. Marquez ses quatre coins : cliquez sur chacun à tour de
-   rôle, en commençant en haut à gauche et en tournant dans le sens des aiguilles d'une montre,
-   ou déplacez la croix avec les flèches et appuyez sur Entrée à chaque coin.
-2. **Taille et lignes.** Saisissez un nom pour le type de carton, la largeur et la hauteur du
-   carton en millimètres (mesurées avec une règle) et son nombre de lignes de zone.
-3. **Trouver le carton.** Si le carton a une colonne noire pleine au milieu, tScore trouve chaque
-   carton de lui-même. Sinon, le poste de scan ne peut pas le lire, et ses cartons sont saisis
-   dans la Saisie manuelle.
-4. **Colonnes.** Le carton vierge est montré redressé, avec des repères dessinés dessus : les
-   lignes en bleu, la colonne de chaque score en orange et le cercle lu dans chaque case en rouge.
-   Changez les nombres jusqu'à ce que les repères tombent sur les lignes et les cases de score de
-   votre carton, et réglez le score de chaque colonne. Un carton demande de 3 à 10 colonnes de
-   score. Chaque cercle rouge se place **sur un chiffre de score imprimé**, là où tombe le trou,
-   pas dans l'espace entre deux chiffres : l'étape montre un exemple dessiné du bon placement, et
-   l'erreur à éviter.
-5. **Marquage.** Comment les commissaires marquent un score : un trou poinçonné, un trou fait au
-   stylo, ou de l'encre. Avec de l'encre, tScore compare chaque nombre au même nombre sur les autres
-   lignes du carton, si bien qu'un trait fin se remarque. Une marque pâle, ou une ligne avec deux
-   marques, va à une personne, tout comme le carton entier quand trois lignes ou plus ont deux
-   marques.
-6. **Corrections.** Comment les commissaires corrigent une erreur : en marquant tous les scores
-   sauf le bon, pas du tout, ou en barrant la mauvaise marque.
-7. **Cartons remplis.** Montrez à tScore au moins 3 cartons remplis, un par un ; 5 à 10 c'est
-   mieux, avec une ou deux lignes corrigées. tScore lit chaque carton et remplit ce qu'il a lu :
-   comparez chaque ligne avec le carton et corrigez ce qui est faux, en choisissant **aucune
-   marque** pour une ligne vide.
-8. **Comment il lit.** tScore propose ses réglages de lecture (le **seuil de marque** et
-   l'**écart de confiance**) d'après vos cartons, puis montre combien de lignes il a bien lues,
-   combien il a laissées à une personne et combien il a mal lues, carton par carton. Vous pouvez
-   changer les réglages et voir les résultats changer ; **Utiliser la proposition de tScore** les
-   remet.
-9. **Enregistrer.** Choisissez **Enregistrer le type de carton**. Il apparaît sous **Importés sur
-   cet ordinateur**, et est proposé dans les Réglages de l'épreuve dès lors.
-
-Un type de carton que vous apprenez est toujours lu avec aide : tScore propose les scores de
-chaque carton et une personne confirme chaque carton. Seule l'image du carton vierge est gardée
-avec lui ; les cartons remplis ne sont jamais enregistrés ni partagés.
-
-Après l'enregistrement, choisissez **Partager avec les responsables…** pour enregistrer un
-fichier `.tscore-card` et l'envoyer par e-mail aux responsables de tScore, comme dans
-[Partager le type de carton de votre club](#share-your-clubs-card-type), pour qu'une version
-ultérieure intègre votre carton pour tous les clubs.
+Seule la photo du carton vierge est gardée avec le type de carton ; les cartons remplis ne sont jamais
+enregistrés ni partagés.
 
 > [!TIP]
-> Pour essayer l'assistant sans caméra, choisissez **S'entraîner avec un carton dessiné** et
-> **Ajouter un carton rempli dessiné** : tScore dessine le carton régional (43 × 145 mm,
-> 16 lignes) pour que vous l'appreniez.
+> Pour essayer tout cela sans caméra, choisissez **S'entraîner avec un carton dessiné** et **Ajouter un
+> carton rempli dessiné** : tScore vous dessine le carton régional (16 lignes).
 
-### Apprendre à partir de photos <a id="teach-from-photos"></a>
+## Utiliser des photos à la place de la caméra <a id="use-photos-instead-of-the-camera"></a>
 
-Chaque étape avec image propose aussi **Utiliser une photo…** : ouvrez un JPEG ou un PNG du carton
-au lieu de prendre une image avec la caméra. Servez-vous-en pour apprendre le carton d'une autre
-région à partir des photos qu'un club envoie par e-mail, pour essayer tScore avec un téléphone ou
-un scanner à plat avant d'acheter la caméra, ou pour réapprendre à partir des mêmes images. Cela
-marche sans caméra branchée, et on peut mélanger photos et images de la caméra. Marquez les quatre
-coins comme pour une image de la caméra : cela redresse aussi une photo prise de biais. Les
+Chaque étape avec image propose aussi **Utiliser une photo…** : ouvrez un JPEG ou un PNG du carton au
+lieu de prendre une image avec la caméra. Servez-vous-en pour régler le carton d'une autre région à
+partir des photos qu'un club envoie par e-mail, ou pour essayer tScore avec un téléphone ou un scanner
+à plat avant d'acheter la caméra. Cela marche sans caméra branchée, et on peut mélanger photos et
+images de la caméra. Photographiez le carton sur un fond sombre, le carton entier sur la photo. Les
 grandes photos sont réduites à la taille de travail de la caméra. Les photos restent sur cet
 ordinateur.
 
 Une photo de téléphone n'a pas la même lumière, la même netteté ni le même angle que la caméra de
-documents sur son pied. La forme du carton se transpose bien, mais pas forcément les réglages de
-lecture. Un type de carton appris seulement à partir de photos indique **Appris à partir de
-photos : vérifiez-le avec votre caméra** dans Types de carton : avant l'épreuve, scannez avec lui
-quelques cartons remplis au Poste de scan, et réapprenez-le avec des images de la caméra si
-beaucoup de lignes vont à une personne. Il reste lu avec aide de toute façon : un réglage un peu
-décalé veut dire plus de cartons à vérifier, jamais un score faux enregistré.
+documents sur son pied. Un type de carton réglé seulement à partir de photos indique **Appris à partir
+de photos : vérifiez-le avec votre caméra avant une épreuve** dans Types de carton : scannez avec lui
+quelques cartons remplis au Poste de scan, et réglez-le à nouveau avec une image de la caméra si
+beaucoup de lignes vont à une personne.
 
 Les photos de cartons peuvent montrer des noms de pilotes. Masquez ou effacez les noms avant de
 prendre ou d'envoyer une photo chaque fois que c'est possible.

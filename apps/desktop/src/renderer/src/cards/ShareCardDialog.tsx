@@ -32,7 +32,7 @@ import i18next from '../i18n';
 /**
  * Share a card type with the maintainers (issue #108), so a later tScore release builds it in.
  * Shows exactly what the file holds, saves it, then opens the person's own mail app: tScore never
- * sends anything itself. The Teach a card wizard (#107) opens this too, once a card is taught.
+ * sends anything itself. Setting up a card type opens this too, once it is saved.
  */
 export function ShareCardDialog(props: {
   card: CardProfileInfo;

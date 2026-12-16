@@ -60,13 +60,16 @@ test('home', async () => {
   await looksLike('home');
 });
 
-test('card types and the Teach a card wizard', async () => {
+test('card types and adding one from a photo', async () => {
   await window.getByRole('button', { name: 'Card types', exact: true }).click();
   await expect(window.getByRole('heading', { name: 'Card types', level: 2 })).toBeVisible();
   await looksLike('card-types');
-  await window.getByRole('button', { name: 'Teach a card…' }).click();
-  await expect(window.getByRole('heading', { name: 'Teach a card', level: 2 })).toBeVisible();
-  await looksLike('teach-a-card');
+  await window.getByRole('button', { name: 'Add a card type from one photo…' }).click();
+  await window.getByRole('button', { name: 'Practise with a drawn card' }).click();
+  await expect(window.getByRole('heading', { name: /Is this right\?$/ })).toBeVisible({
+    timeout: 15_000,
+  });
+  await looksLike('card-from-photo');
 });
 
 test('event setup, riders and results of a new event', async () => {

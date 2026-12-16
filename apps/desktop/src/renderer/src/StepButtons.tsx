@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
- * The footer of every step-by-step screen (Camera setup, Teach a card): "Previous step" and
+ * The footer of every step-by-step screen (Camera setup, Try it on marked cards): "Previous step" and
  * "Next step", the same wording and look everywhere (#340). Leaving the screen altogether is
  * `BackButton`'s job, not this one's.
  *

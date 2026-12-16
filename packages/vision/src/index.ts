@@ -111,7 +111,19 @@ export {
   type BlankLayout,
   type BlankLayoutProblem,
   type BlankLayoutResult,
+  type RetakeProblem,
 } from './layout.js';
+export {
+  cellMm,
+  howItsFound,
+  setUpByOutline,
+  setUpCard,
+  turnCorners,
+  type CardSetup,
+  type CardSetupResult,
+  type SetupStart,
+} from './card-setup.js';
+export { printedScores, type PrintedScores } from './printed-scores.js';
 export {
   CARD_EVEN_LEVELS,
   CARD_EVEN_RATIO,

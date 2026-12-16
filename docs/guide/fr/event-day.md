@@ -1,4 +1,4 @@
-<!-- translated-from: afbdd9d6 -->
+<!-- translated-from: 4585e7e3 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -106,7 +106,7 @@ Si les cartons sortent sans cesse petits dans l'image, le Poste de scan propose 
 Un carton haut dans une image large n'en occupe qu'une bande étroite : choisissez **Rotation**,
 **90° à droite** (ou **90° à gauche**) sous **Caméra** pour que le carton suive le grand côté de
 l'image, ou baissez la caméra ou zoomez. tScore mémorise la rotation de chaque caméra sur cet
-ordinateur, et l'utilise aussi dans Apprendre un carton. tScore relit un petit carton dans l'image
+ordinateur, et l'utilise aussi pour régler un type de carton. tScore relit un petit carton dans l'image
 complète de la caméra, mais un carton qui remplit davantage l'image lit ses trous plus sûrement.
 
 Sous **Caméra**, tScore montre la taille d'image que la caméra envoie (par exemple
@@ -209,8 +209,8 @@ de l'épreuve est utilisé. S'il ne correspond à aucun, il n'est pas lu : saisi
 
 Chaque carton s'enregistre seul ou attend Entrée selon le réglage d'enregistrement automatique du poste, quel que soit le type sous lequel il a été lu.
 
-Un type de carton que vous avez appris ou importé est lu par rapport au carton vierge gardé avec
-lui, comme dans l'assistant Apprendre un carton.
+Un type de carton que vous avez réglé ou importé est lu par rapport au carton vierge gardé avec
+lui.
 
 ### Un type de carton absent de cet ordinateur <a id="a-card-type-that-isnt-on-this-laptop"></a>
 

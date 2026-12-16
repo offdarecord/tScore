@@ -44,6 +44,26 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await report.check('About');
     await window.keyboard.press('Escape');
 
+    await button('home.cardTypes').click();
+    await report.check('Card types');
+    await button('cardTypes.photo').click();
+    await report.check('Card from a photo (none yet)');
+    await button('photo.draw').click();
+    await expect(button('photo.tryMarked')).toBeVisible();
+    await report.check('Card from a photo (circles)');
+    await button('photo.tryMarked').click();
+    await expect(button('teach.drawMarked')).toBeVisible();
+    await report.check('Try it on marked cards (none yet)');
+    for (let n = 1; n <= 3; n += 1) {
+      if (n > 1) await button('teach.addCardOf', { n, min: 3 }).click();
+      await button('teach.drawMarked').click();
+      await expect(window.getByRole('img', { name: w('teach.readAlt', { n }) })).toBeVisible();
+    }
+    await report.check('Try it on marked cards (answers)');
+    await window.locator('[data-back-button]').click();
+    await window.locator('[data-back-button]').click();
+    await window.locator('[data-back-button]').click();
+
     await button('home.newEvent').click();
     await report.check('New event, no classes yet');
     await button('setup.addUsual').click();

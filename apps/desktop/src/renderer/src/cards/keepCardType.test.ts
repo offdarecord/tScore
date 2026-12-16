@@ -12,9 +12,9 @@ describe('keeping a new card type', () => {
   it('says what is missing, and saves nothing', async () => {
     const save = vi.fn();
     vi.stubGlobal('window', { tscore: { saveTaughtCard: save } });
-    const r = await keepCardType(null, STRAIGHT, 'cards');
+    const r = await keepCardType(null, STRAIGHT, 'columns');
     expect(r).toMatchObject({ ok: false, error: { code: 'TS-CARD-011' } });
-    if (!r.ok) expect(r.error.message).toMatch(/marked cards/);
+    if (!r.ok) expect(r.error.message).toMatch(/circles on its scores/);
     const noPicture = await keepCardType(PROFILE, null, null);
     expect(noPicture).toMatchObject({ ok: false, error: { code: 'TS-CARD-011' } });
     expect(save).not.toHaveBeenCalled();

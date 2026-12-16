@@ -56,7 +56,7 @@ async function accessible(when: string) {
 const CARD = { width_mm: 43, height_mm: 145 };
 
 /**
- * The regional card taught as if it were a club's own, as the Teach a card wizard does it: a
+ * The regional card taught as if it were a club's own, as the card setup screen does it: a
  * drawn blank card straightened from its corners, its black column found, three drawn marked
  * cards read against it, and the thresholds tScore proposes from them.
  */

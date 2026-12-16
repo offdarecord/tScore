@@ -169,13 +169,13 @@ test('a photo with no card is kept, and Save this photo… writes it where chose
   expect(readFileSync(to)).toEqual(readFileSync(join(setupDir(), png)));
 });
 
-test('a card whose layout cannot be read is kept, and Teach a card offers to save it', async () => {
+test('a card whose scores cannot be found is kept, and can be saved beside the circles to drag', async () => {
   await fakeCamera(true);
   await openOnePhoto();
   await takeWithCamera();
-  await expect(window.getByRole('heading', { name: 'Teach a card', level: 2 })).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(
+    window.getByRole('heading', { name: 'Drag the circles onto the scores' }),
+  ).toBeVisible({ timeout: 15_000 });
   expect(pngs()).toHaveLength(1);
   const [png = ''] = pngs();
   const json = record(png);
@@ -184,8 +184,8 @@ test('a card whose layout cannot be read is kept, and Teach a card offers to sav
 
   const save = window.getByRole('button', { name: 'Save this photo…' });
   await expect(save).toBeVisible();
-  await accessible('Teach a card, from a photo that could not be read');
-  const to = join(run.userData, 'teach-photo.png');
+  await accessible('One photo: circles to drag, with Save this photo…');
+  const to = join(run.userData, 'setup-photo.png');
   await stubSave(to);
   await save.click();
   await expect(window.getByText(`Saved the photo: ${to}`)).toBeVisible();

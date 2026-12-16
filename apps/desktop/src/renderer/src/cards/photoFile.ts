@@ -1,11 +1,11 @@
 /**
- * A photo file of a card (#155), for Teach a card and setting up a card type from one photo:
+ * A photo file of a card (#155), for setting up a card type:
  * a JPEG or PNG from a phone, a scanner, or a club's email. Turned as the phone says, and scaled
  * down to the working size of a camera picture.
  */
 import type { RgbaImage } from '@tscore/vision';
 
-/** The photo is read at most this long, as camera pictures are in Teach a card. */
+/** The photo is read at most this long, as camera pictures are in card setup. */
 export const PHOTO_SIDE = 1600;
 
 /** The photo types a card can be taught from. */

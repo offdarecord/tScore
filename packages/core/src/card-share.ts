@@ -5,7 +5,7 @@
  * file can never carry rider data.
  *
  * The zip itself is read and written by @tscore/store; this file holds the rules, so they're the
- * same wherever a profile arrives from (a file today, the Teach a card wizard next, #107).
+ * same wherever a profile arrives from (a file today, the card setup screen, #107).
  */
 import {
   CARD_PROFILES,

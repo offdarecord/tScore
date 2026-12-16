@@ -53,9 +53,7 @@ async function photographDrawnBlank(check = false) {
     }),
   ).toBeVisible({ timeout: 15_000 });
   await expect(
-    window.getByRole('img', {
-      name: 'The blank card with the rows and score boxes tScore found drawn on it',
-    }),
+    window.getByRole('group', { name: 'The blank card with a circle on each score' }),
   ).toBeVisible();
 }
 
@@ -63,15 +61,12 @@ async function photographDrawnBlank(check = false) {
 async function saveFromPhoto(name: string) {
   await photographDrawnBlank();
   await window.getByLabel('Card type name').fill(name);
-  await window.getByRole('button', { name: 'Yes, save it' }).click();
+  await window.getByRole('button', { name: 'Save card type' }).click();
   await expect(status()).toContainText(`Saved ${name}.`);
 }
 
 test('a card type from one photo: found, checked on one screen, saved assisted', async () => {
   await photographDrawnBlank(true);
-  await expect(
-    window.getByText(/^The card is about 3\.4 times as tall as it is wide\./),
-  ).toBeVisible();
   for (const [n, score] of [
     [1, '0'],
     [2, '1'],
@@ -79,7 +74,7 @@ test('a card type from one photo: found, checked on one screen, saved assisted',
     [4, '3'],
     [5, '5'],
   ] as const) {
-    await expect(window.getByLabel(`Score for box ${n}`)).toHaveValue(score);
+    await expect(window.getByLabel(`Score for column ${n}`)).toHaveValue(score);
   }
   await accessible('One photo: is this right?');
 
@@ -92,14 +87,18 @@ test('a card type from one photo: found, checked on one screen, saved assisted',
   await window.getByRole('radio', { name: 'No corrections' }).check();
   await expect(window.getByRole('radio', { name: 'No corrections' })).toBeChecked();
 
-  // A score corrected: two boxes the same can't be saved.
-  await window.getByLabel('Score for box 5').fill('3');
-  await expect(window.getByText(/Two boxes have the same score/)).toBeVisible();
-  await window.getByLabel('Score for box 5').fill('5');
-  await expect(window.getByText(/Two boxes have the same score/)).toHaveCount(0);
+  // A score corrected: two columns the same can't be saved.
+  await window.getByLabel('Score for column 5').fill('3');
+  await expect(
+    window.getByText('Each column needs its own score, a whole number from 0 to 99.'),
+  ).toBeVisible();
+  await window.getByLabel('Score for column 5').fill('5');
+  await expect(
+    window.getByText('Each column needs its own score, a whole number from 0 to 99.'),
+  ).toHaveCount(0);
 
   await window.getByLabel('Card type name').fill('Example photo card');
-  await window.getByRole('button', { name: 'Yes, save it' }).click();
+  await window.getByRole('button', { name: 'Save card type' }).click();
   await expect(status()).toContainText('Saved Example photo card.');
   await expect(window.getByRole('button', { name: 'Share with the maintainers…' })).toBeVisible();
   await accessible('One photo: saved');
@@ -112,31 +111,140 @@ test('a card type from one photo: found, checked on one screen, saved assisted',
   await expect(row).not.toContainText('You confirm every card');
 });
 
-test('Not quite opens Teach a card with what was found, and nothing is saved', async () => {
+const bubble = (column: number, section: number) =>
+  window.locator(`[data-bubble="${column}-${section}"]`);
+/** Where a bubble is in its picture, wherever the page has scrolled to. */
+const middleOf = async (column: number, section: number) =>
+  bubble(column, section).evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    const picture = el.closest('svg')?.getBoundingClientRect();
+    if (!picture) throw new Error('no picture');
+    return { x: b.x + b.width / 2 - picture.x, y: b.y + b.height / 2 - picture.y };
+  });
+
+/** Drag a bubble by this many pixels of the screen. */
+async function drag(column: number, section: number, dx: number, dy: number) {
+  await bubble(column, section).scrollIntoViewIfNeeded();
+  const b = await bubble(column, section).boundingBox();
+  if (!b) throw new Error(`no bubble ${column}-${section}`);
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+  await window.mouse.move(x, y);
+  await window.mouse.down();
+  await window.mouse.move(x + dx / 2, y + dy / 2, { steps: 3 });
+  await window.mouse.move(x + dx, y + dy, { steps: 3 });
+  await window.mouse.up();
+}
+
+test('a circle drags its column, and the top and bottom rows line up the rest', async () => {
+  // A small window, so the picture has to be scrolled to reach its lower rows.
+  await window.setViewportSize({ width: 1024, height: 600 });
   await photographDrawnBlank();
-  await window.getByLabel('Card type name').fill('Example club card');
-  await window.getByRole('button', { name: 'Not quite' }).click();
-  await expect(window.getByRole('heading', { name: 'Teach a card', level: 2 })).toBeVisible();
-  await expect(window.getByText('From the photo of the blank card')).toBeVisible();
-  await expect(window.getByRole('heading', { name: 'Step 4 of 9: Columns' })).toBeVisible();
-  await expect(window.getByLabel('Score for column 1')).toHaveValue('0');
-  await expect(window.getByLabel('Score for column 5')).toHaveValue('5');
-  await accessible('Teach a card, from the photo');
+  const before = {
+    first: await middleOf(1, 1),
+    lower: await middleOf(1, 9),
+    other: await middleOf(2, 1),
+  };
+  // Sideways: the whole column follows, its rows and the other columns stay.
+  await drag(1, 5, -12, 1);
+  const moved = await middleOf(1, 1);
+  expect(Math.abs(moved.x - (before.first.x - 12))).toBeLessThan(4);
+  expect(Math.abs(moved.y - before.first.y)).toBeLessThan(1);
+  expect(Math.abs((await middleOf(1, 9)).x - moved.x)).toBeLessThan(1);
+  expect(Math.abs((await middleOf(2, 1)).x - before.other.x)).toBeLessThan(1);
 
-  // Back over the earlier steps: what was found is filled in.
-  await window.getByRole('button', { name: 'Previous step', exact: true }).click();
-  await window.getByRole('button', { name: 'Previous step', exact: true }).click();
-  await expect(window.getByLabel('Card type name')).toHaveValue('Example club card');
-  await expect(window.getByLabel('Section rows')).toHaveValue('16');
-  await expect(window.getByLabel('Height (mm)')).toHaveValue('147');
+  // Up with the top row: the bottom row stays, and the middle goes up by about half.
+  const still = await middleOf(1, 16);
+  await drag(1, 1, 0, -18);
+  const top = await middleOf(1, 1);
+  expect(top.y).toBeLessThan(moved.y - 12);
+  expect(Math.abs((await middleOf(1, 16)).y - still.y)).toBeLessThan(1.5);
+  const half = before.lower.y - (await middleOf(1, 9)).y;
+  expect(half).toBeGreaterThan(4);
+  expect(half).toBeLessThan(moved.y - top.y);
+  await expect(bubble(1, 1)).toBeVisible();
+});
 
-  // Nothing was saved.
+test('the keyboard moves the circles too, and columns and sections can be changed', async () => {
+  await photographDrawnBlank();
+  const column = window.getByRole('slider', { name: 'Column 1, score 0' });
+  const at = Number(await column.getAttribute('aria-valuenow'));
+  await column.focus();
+  await window.keyboard.press('Shift+ArrowRight');
+  await window.keyboard.press('ArrowLeft');
+  await expect
+    .poll(async () => Number(await column.getAttribute('aria-valuenow')))
+    .toBeCloseTo(at + 0.9, 5);
+  const bottom = window.getByRole('slider', { name: 'Bottom row' });
+  const low = Number(await bottom.getAttribute('aria-valuenow'));
+  await bottom.focus();
+  await window.keyboard.press('Shift+ArrowUp');
+  await expect
+    .poll(async () => Number(await bottom.getAttribute('aria-valuenow')))
+    .toBeGreaterThan(low + 0.8);
+
+  // A column taken out and another put in.
+  await window.getByRole('button', { name: 'Remove column 5' }).click();
+  await expect(window.getByLabel('Score for column 5')).toHaveCount(0);
+  await window.getByRole('button', { name: 'Add a column' }).click();
+  await expect(window.getByLabel('Score for column 6')).toHaveCount(0);
+  await expect(window.getByLabel('Score for column 5')).toBeVisible();
+
+  // Fewer sections: that many rows of circles.
+  await window.getByLabel('Sections', { exact: true }).fill('12');
+  await expect(bubble(1, 12)).toHaveCount(1);
+  await expect(bubble(1, 13)).toHaveCount(0);
+  await accessible('One photo: circles moved');
+
+  // Nothing is saved until it's saved.
   await window
     .getByRole('button', { name: /Card types/ })
     .first()
     .click();
   const imported = window.getByRole('region', { name: 'Imported on this laptop' });
   await expect(imported.getByText('No card types imported on this laptop yet.')).toBeVisible();
+});
+
+test('a card with no black column is set up from its print, and typed in for now (#445)', async () => {
+  await openOnePhoto();
+  await choosePhoto(
+    window,
+    'no-strip.png',
+    syntheticCard(
+      {
+        punches: [],
+        columnShare: 1,
+        printedRings: false,
+        columnWidth: 60,
+        width: 1000,
+        height: 1400,
+      },
+      { ...REGIONAL_16, rows: 12 },
+    ),
+  );
+  await expect(
+    window.getByRole('heading', {
+      name: '12 sections · scores 0 1 2 3 5 · punched. Is this right?',
+    }),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(window.getByText(/^This card has no black section column/)).toBeVisible();
+  await accessible('One photo: no black column');
+
+  // Upside down and back again: the scores are found each way up.
+  const turn = window.getByRole('button', { name: 'Turn the card a quarter' });
+  for (let i = 0; i < 4; i++) await turn.click();
+  await expect(
+    window.getByRole('heading', { name: /^12 sections · scores 0 1 2 3 5/ }),
+  ).toBeVisible();
+
+  await window.getByLabel('Card type name').fill('Example plain card');
+  await window.getByRole('button', { name: 'Save card type' }).click();
+  await expect(status()).toContainText(
+    "Saved Example plain card. The camera can't find it by itself yet",
+  );
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect(window.getByRole('row').filter({ hasText: 'Example plain card' })).toContainText(
+    "The camera can't find this card type by itself",
+  );
 });
 
 /** A new event that accepts only the card type from the photo, with eleven riders. */

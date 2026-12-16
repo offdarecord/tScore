@@ -184,7 +184,7 @@ export class CardProfileShelf {
 
   /**
    * Keep a profile on this laptop: the one path every profile from outside tScore comes in by
-   * (a `.tscore-card` file now; the Teach a card wizard next). It's checked, made `assisted`,
+   * (a `.tscore-card` file now; the card setup screen). It's checked, made `assisted`,
    * and replaces an earlier one with the same id. A built-in id is refused.
    */
   save(data: unknown, image: BlankImage | null): { profile: CardProfile; replaced: boolean } {

@@ -74,7 +74,9 @@ export function renderGroup(data, group) {
     .filter((p) => p.group === group)
     .map((p) => {
       const s = STATUSES[p.status];
-      const link = p.asin ? `${p.name} on ${data.storeName}` : `Find it on ${data.storeName}`;
+      const link = p.asin
+        ? `${p.linkName ?? p.name} on ${data.storeName}`
+        : `Find it on ${data.storeName}`;
       const rel = tagged ? 'sponsored noopener' : 'noopener';
       const note = tagged ? ' <span>(affiliate link)</span>' : '';
       // Other countries' Amazon stores: the tag only earns on the store it was issued for.

@@ -1,5 +1,5 @@
 {
-  "$comment": "The website's Recommended hardware page (site/hardware.html) is built from this file by scripts/build-site.mjs, and scripts/check-hardware-links.mjs checks each listing is still on sale. Status: tested (tried with real cards; must match docs/guide/cameras.md), untested, needed or optional. storeName names the store in each link. asin: the exact Amazon Australia listing (from amazon.com.au/dp/<asin>); empty links to an Amazon search for `search` instead. elsewhere: the same product in other countries' Amazon stores, never tagged (a tag earns only on its own store). affiliateTag: the maintainer's Amazon Associates tracking ID; empty turns off the tag, the affiliate notes and the disclosure.",
+  "$comment": "The website's Recommended hardware page (site/hardware.html) is built from this file by scripts/build-site.mjs, and scripts/check-hardware-links.mjs checks each listing is still on sale. Status: tested (tried with real cards; must match docs/guide/cameras.md), untested, needed or optional. storeName names the store in each link; linkName, if given, names the product in its link instead of name. asin: the exact Amazon Australia listing (from amazon.com.au/dp/<asin>); empty links to an Amazon search for `search` instead. elsewhere: the same product in other countries' Amazon stores, never tagged (a tag earns only on its own store). affiliateTag: the maintainer's Amazon Associates tracking ID; empty turns off the tag, the affiliate notes and the disclosure.",
   "store": "https://www.amazon.com.au",
   "storeName": "Amazon Australia",
   "affiliateTag": "tscore-22",
@@ -10,7 +10,7 @@
       "status": "tested",
       "name": "Gawervan KB-700",
       "text": "Reads cards with tScore 0.9.3 and later. Its sturdier neck holds steadier in the wind, so it's the better pick for an open tent.",
-      "asin": "",
+      "asin": "B0DXZZ22TH",
       "search": "Gawervan KB-700 document camera"
     },
     {
@@ -19,7 +19,7 @@
       "status": "tested",
       "name": "INSWAN INS-1",
       "text": "Reads cards with tScore 0.9.3 and later, just as well as the KB-700. Its lighter neck suits a desk under cover or out of the wind.",
-      "asin": "",
+      "asin": "B07PQJZK66",
       "search": "INSWAN INS-1 document camera"
     },
     {
@@ -46,7 +46,8 @@
       "status": "needed",
       "name": "Label sheets: A4, 65 per sheet",
       "text": "Any A4 sheet of 65 labels, 5 across and 13 down, each 38.1 × 21.2 mm. tScore prints each rider's name, class, lap and QR code. One pack does many events. In Australia: Avery L7651 (laser), J8651 (inkjet), or Officeworks PPS78651, tried with tScore and sold at Officeworks, not on Amazon.",
-      "asin": "",
+      "asin": "B076J4DWCR",
+      "linkName": "Avery L7651",
       "search": "Avery L7651 labels",
       "elsewhere": [
         {

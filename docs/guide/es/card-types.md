@@ -1,4 +1,4 @@
-<!-- translated-from: 33cecc7a -->
+<!-- translated-from: aed01171 -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -16,6 +16,13 @@ inicio para ver los que conoce este portátil.
   [Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo)).
 - **Importados en este portátil**: tipos de tarjeta configurados en este portátil o desde un
   archivo `.tscore-card`.
+
+> [!IMPORTANT]
+> **Las tarjetas marcadas con bolígrafo no se leen de forma fiable.** tScore a menudo no distingue sus
+> puntuaciones y puede sugerir una en una zona que nadie marcó. Cuenta con escribir estas tarjetas en
+> **Entrada manual**. Las que tScore lee bien son las tarjetas perforadas. **ACT 10 sections**, una
+> tarjeta marcada con bolígrafo incluida en versiones anteriores, ya no se ofrece; una prueba ya
+> configurada con ella se abre y funciona como antes.
 
 Todos los tipos de tarjeta, incluidos en tScore o añadidos en este portátil, se guardan igual en la Mesa de escaneo: una persona confirma cada tarjeta, salvo que la mesa active el [guardado automático](event-day.md#automatic-saving). Lo decide la mesa, no el tipo de tarjeta.
 
@@ -136,6 +143,8 @@ separan, así que se las arregla con:
   filas de alto. En la Mesa de escaneo la etiqueta de un piloto puede tapar casi toda la
   cabecera, siempre que se vea la línea de la primera fila.
 - **Una columna negra que sale gris oscuro** en la cámara.
+- **Una columna gris claro en cartulina de color**. tScore muestra
+  como probables las puntuaciones que lee en ellas, y tú confirmas cada una.
 - **Una columna de zonas a un lado de la tarjeta**, siempre que se vea una franja de tarjeta a cada
   lado de ella. Comprueba las puntuaciones con la tarjeta.
 - **Una columna sin casilla de cabecera** encima de la zona 1.

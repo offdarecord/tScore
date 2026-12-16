@@ -993,8 +993,11 @@ function refine(
   // Compare with the paper just beside the column (never the mat beyond the card's ends).
   const besides: number[] = [];
   const insides: number[] = [];
-  for (let k = -4; k <= 4; k++) {
-    const u = (k / 10) * axis.length;
+  // A column ten rows long is looked at on every row line by ten even steps, and a line is darker
+  // than a column lifted to grey: such a column is looked at between them too.
+  const places = lifted ? 18 : 4;
+  for (let k = -places; k <= places; k++) {
+    const u = ((k / places) * 0.4 + (lifted ? 0.011 : 0)) * axis.length;
     insides.push(along(u));
     for (const v of [-0.61, 0.61]) {
       besides.push(
@@ -1333,7 +1336,7 @@ function rowLines(
     ]),
   );
   const black = inColumn[Math.floor(inColumn.length * 0.1)] ?? 0;
-  if (paper - black < 40) return null;
+  if (paper - black < leastContrast(paper)) return null;
   const least = ROW_LINE_CONTRAST * (paper - black);
   // The printed lines: the darkest place nearby, darker than the paper either side.
   const near = 8;
@@ -1529,6 +1532,25 @@ const FIND_ROWS = { min: 5, max: 40, pitch: [0.25, 1.3] } as const;
  */
 const ROW_LINE_CONTRAST = 0.08;
 
+/**
+ * The least the paper must be brighter than the section column, in grey levels, for it to be a
+ * column: 40 on bright paper with a black or dark grey column, but a pale grey column on coloured
+ * paper (the yellow Canberra card) is only about 36 darker than its paper. A share of the paper's
+ * brightness, so it is the column's shade that counts, and never so little that camera noise
+ * passes.
+ */
+function leastContrast(paper: number): number {
+  return Math.max(20, Math.min(PALE_COLUMN, 0.12 * paper));
+}
+
+/** A column less than this much darker than its paper (grey levels) is pale: see {@link leastContrast}. */
+const PALE_COLUMN = 40;
+
+/** A row read clearly, as its probable score: shown, and never saved until a person confirms it. */
+function toConfirm(row: RowReading): RowReading {
+  return row.flag || row.value === null ? row : { ...row, flag: PROBABLE };
+}
+
 /** What looking for a card's rows found, with no row count to go on (#186). */
 export type FoundRows =
   | {
@@ -1676,7 +1698,7 @@ function rowsWith(grey: GreyImage, found: FoundColumn, measure: Measure): FoundR
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
   const black = median(blacks);
   const paper = median(papers);
-  if (paper - black < 40) return { ok: false, reason: 'NO_CARD' };
+  if (paper - black < leastContrast(paper)) return { ok: false, reason: 'NO_CARD' };
   if (placed.contrast < ROW_LINE_CONTRAST * (paper - black)) return { ok: false, reason: 'UNSURE' };
   // The column's edges must be where they were measured: a column measured across its large
   // section numbers (or the small ones) is narrower or wider than its true edges. Everything
@@ -1727,16 +1749,53 @@ export function smallInFrame(pose: CardPose): boolean {
   return pose.width < SMALL_COLUMN;
 }
 
+/** Paper is coloured when its weakest colour is under this share of its strongest. */
+const COLOURED = 0.6;
+
+/** Whether the bright part of the picture, the card's paper, is coloured stock. */
+function colouredPaper(frame: RgbaImage): boolean {
+  const { data } = frame;
+  const sum = [0, 0, 0];
+  // One pixel in 16 is plenty; a pixel is paper when any of its colours is bright.
+  for (let i = 0; i < data.length; i += 64) {
+    const rgb = [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0];
+    if (Math.max(...rgb) < 120) continue;
+    rgb.forEach((x, ch) => (sum[ch] = (sum[ch] ?? 0) + x));
+  }
+  return Math.min(...sum) < COLOURED * Math.max(...sum);
+}
+
 /**
- * Read the card in a frame. The column's white section numbers can split it into pieces when
- * the card is small in the frame, so finding it is tried with a growing clean-up radius. A card
- * small in the frame is read again from the full-resolution picture, when there is one (#206).
+ * Read the card in a frame ({@link readOneChannel}). On coloured stock a pen-marked card's pale
+ * column can be as bright as its paper and differ only in colour: the yellow Canberra card's
+ * prints orange on some cameras, and shows in green alone. So a card there but not read is looked
+ * for again in green, and then a person confirms every score.
  */
 export function readCard(
   frame: RgbaImage,
   profile: ReaderProfile = REGIONAL_16,
   reference: BlankReference = blankReferenceFor(profile),
   options: ReadOptions = {},
+): ReadResult {
+  const first = readOneChannel(frame, profile, reference, options);
+  if (first.ok || !profile.penMarks || profile.channel === 'green' || !colouredPaper(frame)) {
+    return first;
+  }
+  const green = readOneChannel(frame, { ...profile, channel: 'green' }, reference, options);
+  if (!green.ok) return first;
+  return { ok: true, card: { ...green.card, rows: green.card.rows.map(toConfirm) } };
+}
+
+/**
+ * Read the card in one channel of a frame. The column's white section numbers can split it into pieces when
+ * the card is small in the frame, so finding it is tried with a growing clean-up radius. A card
+ * small in the frame is read again from the full-resolution picture, when there is one (#206).
+ */
+function readOneChannel(
+  frame: RgbaImage,
+  profile: ReaderProfile,
+  reference: BlankReference,
+  options: ReadOptions,
 ): ReadResult {
   const grey = toGrey(frame, profile.channel);
   const { result, seen } = readGrey(grey, profile, reference, options.lookFirst);
@@ -2037,7 +2096,7 @@ function readPosed(
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
   const black = median(blacks);
   const paper = median(papers);
-  if (paper - black < 40) return { ok: false, reason: 'NO_CARD' };
+  if (paper - black < leastContrast(paper)) return { ok: false, reason: 'NO_CARD' };
   // A column measured across section numbers that reach its edges is narrower than it is, and
   // every cell would be read too far out; one measured inside its numbers, or a piece of it,
   // hasn't its edges where they were measured. Refuse, so it's measured as such a column (#194).
@@ -2070,7 +2129,10 @@ function readPosed(
   const holes = rowHoles(at, profile, pitch, { paper, mat }, holeRadius(profile));
   const checked = withHolesChecked(edged, holes, profile.cellOffsets);
   // And one whole hole at one number settles a row the cells weren't sure of (#445).
-  const rows = settledByHoles(checked, holes, profile);
+  const settled = settledByHoles(checked, holes, profile);
+  // A column this little darker than its paper is new to the reader, and drawn pen marks on
+  // the yellow Canberra card were now and then read wrong: a person confirms each of its scores.
+  const rows = paper - black < PALE_COLUMN ? settled.map(toConfirm) : settled;
   const measured = roundedMeasures({
     mat,
     paper,

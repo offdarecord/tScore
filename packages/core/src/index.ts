@@ -27,6 +27,7 @@ export {
   CARD_PROFILES,
   CARD_PROFILE_ALIASES,
   canonicalCardType,
+  isRetiredCardType,
   CARD_TYPE_NAME_MAX,
   cardTypeNameProblem,
   AWAITING_REAL_RUN,

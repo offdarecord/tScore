@@ -37,7 +37,10 @@ export interface SheetCard {
 
 export interface RiderSheet {
   readonly cls: ClassResults;
-  /** The rider's entry in that class, with full names (a sheet is never published). */
+  /**
+   * The rider's entry in that class, with full names. A sheet may be published: it holds the same
+   * information as the published results.
+   */
   readonly entry: Entry;
   /** As in the results: "2nd", "3rd=", "NC", "DNF". Empty when not placed yet. */
   readonly place: string;

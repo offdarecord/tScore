@@ -2,33 +2,34 @@
 
 ## [0.9.9](https://github.com/offdarecord/tScore/compare/v0.9.8...v0.9.9) (2026-12-16)
 
-
 ### Added
 
-* change the lap with + and − on the number pad in manual entry ([#476](https://github.com/offdarecord/tScore/issues/476)) ([5e8f271](https://github.com/offdarecord/tScore/commit/5e8f271d78d304f409a12a184cdb6fa99bb8dbb4))
-* find cards with no black section column at the scan desk ([#473](https://github.com/offdarecord/tScore/issues/473)) ([6d89d37](https://github.com/offdarecord/tScore/commit/6d89d379393c02e324bc3628637fa098f1a7dfa4))
-* read a section from its hole when its number's cell isn't sure ([#466](https://github.com/offdarecord/tScore/issues/466)) ([052fa17](https://github.com/offdarecord/tScore/commit/052fa17c5086c86759474becaff74af1a69ade64))
-* read cards in the background, so the scan desk never waits for one ([#469](https://github.com/offdarecord/tScore/issues/469)) ([1be83cc](https://github.com/offdarecord/tScore/commit/1be83ccf1efde02c2a544a94057ec50e7125e31f))
-* read the printed scores when setting up a card type from one photo ([#485](https://github.com/offdarecord/tScore/issues/485)) ([93fd6d8](https://github.com/offdarecord/tScore/commit/93fd6d8119cd283bd5a7a96439d37cbcb550304b))
-* read thin pen marks by comparing each number with the card's other rows ([#470](https://github.com/offdarecord/tScore/issues/470)) ([882a077](https://github.com/offdarecord/tScore/commit/882a077d021a1e4ff4c6dbe1ad51db06084b2b77))
-* set up any card from one photo by dragging circles onto its scores ([#472](https://github.com/offdarecord/tScore/issues/472)) ([8dc164b](https://github.com/offdarecord/tScore/commit/8dc164bf54ffc2ff46ef583eb3d9432843c3a589))
-* show live scores in the tour and link the website pictures to it ([#454](https://github.com/offdarecord/tScore/issues/454)) ([e413b06](https://github.com/offdarecord/tScore/commit/e413b06855021719e2acc1dfa511e36272efe091))
-* support gate trials where each section scores the sum of its gates ([#479](https://github.com/offdarecord/tScore/issues/479)) ([f15e9b5](https://github.com/offdarecord/tScore/commit/f15e9b5a260bbe3abdf99f84e47df615d57e757e))
+* **Gate trials.** Choose Gate trial in Event setup and each section scores the sum of its gates, from 0 to 11. The highest total wins, ties go to the most 11s, then 10s and so on, and penalties take points off. A gate card always waits for a person to confirm it, even with automatic saving on ([#479](https://github.com/offdarecord/tScore/issues/479))
+* **Set up your club's card from one photo.** Photograph a blank card and tScore finds the printed scores and reads them, in any order. Drag any circle that's off, check the scores and save. This replaces the nine-step Teach a card wizard ([#472](https://github.com/offdarecord/tScore/issues/472), [#485](https://github.com/offdarecord/tScore/issues/485), [#471](https://github.com/offdarecord/tScore/issues/471))
+* **Scan cards that have no black section column.** The scan desk now finds them by their outline and printed scores. When you save the card type, tScore tells you if its cards can't be found this way and need typing in. Earlier versions of tScore can't scan these cards ([#473](https://github.com/offdarecord/tScore/issues/473))
+* Manual entry works from a number pad alone: + goes to the next lap and − goes back one ([#476](https://github.com/offdarecord/tScore/issues/476))
 
+### Changed
+
+* The scan desk reads cards in the background, so typing, buttons and the camera picture no longer wait while a hard card is read ([#469](https://github.com/offdarecord/tScore/issues/469))
+* More cards read without a person: a hole that misses its printed number, but is plainly nearest to it, now reads as that score ([#466](https://github.com/offdarecord/tScore/issues/466))
+* Thin pen marks read more often on pen-marked cards, such as the Canberra card. Anything doubtful still goes to a person ([#470](https://github.com/offdarecord/tScore/issues/470))
 
 ### Fixed
 
-* **deps:** security sweep before 0.9.9 ([#486](https://github.com/offdarecord/tScore/issues/486)) ([30ac486](https://github.com/offdarecord/tScore/commit/30ac4864e16f07ff72877d7981301eb66445008c))
-* find a card when glare hides part of its black column ([#464](https://github.com/offdarecord/tScore/issues/464)) ([b0547a3](https://github.com/offdarecord/tScore/commit/b0547a331f412b280418f97484a046a980abacda))
-* keep showing probable scores when another section is unclear ([#458](https://github.com/offdarecord/tScore/issues/458)) ([db92dab](https://github.com/offdarecord/tScore/commit/db92dabc2df718edc061a5de338eee4d5e33dd24))
-* never offer a section as missed when there's a hole in its row ([#459](https://github.com/offdarecord/tScore/issues/459)) ([f6cd1fd](https://github.com/offdarecord/tScore/commit/f6cd1fdd3067d978f3d3cab9b9bd1eb368a8d871))
-* set up a card from one photo when its section column is at the side ([#471](https://github.com/offdarecord/tScore/issues/471)) ([5d56589](https://github.com/offdarecord/tScore/commit/5d5658901d7a08e45a3a685671fbeced77bb0697))
-* turn the camera down within seconds when cards are burnt out to white ([#468](https://github.com/offdarecord/tScore/issues/468)) ([601e071](https://github.com/offdarecord/tScore/commit/601e0718bed38f0b9e20b91b28390235b8a48272))
+* A section with a hole anywhere in its row is never offered as missed ([#459](https://github.com/offdarecord/tScore/issues/459))
+* Cards are found when glare hides part of the black section column ([#464](https://github.com/offdarecord/tScore/issues/464))
+* The camera turns itself down within seconds when cards are burnt out to white ([#468](https://github.com/offdarecord/tScore/issues/468))
+* Probable scores stay visible in amber when another section on the card is unclear ([#458](https://github.com/offdarecord/tScore/issues/458))
+* Updated libraries with known security problems ([#486](https://github.com/offdarecord/tScore/issues/486))
 
+### Event files
 
-### Tests
+* Running a gate trial? Update every laptop at the desk to 0.9.9 first. Earlier versions don't add up the gates, so they would score the cards wrongly. Other events are not affected.
 
-* time the large-event backup as the best of three ([#481](https://github.com/offdarecord/tScore/issues/481)) ([3f21e7f](https://github.com/offdarecord/tScore/commit/3f21e7f46e34ed0adcc08ce65356a97890ff74a9)), refs [#461](https://github.com/offdarecord/tScore/issues/461)
+### Results format
+
+* The results JSON gains an optional `scoring.section_rule`, set to `sum_of_gates` for a gate trial. Its `score_values` then lists 0 to 11. It's left out for a normal trial; nothing that reads normal results needs to change.
 
 ## [0.9.8](https://github.com/offdarecord/tScore/compare/v0.9.7...v0.9.8) (2026-12-15)
 

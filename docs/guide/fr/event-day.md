@@ -1,4 +1,4 @@
-<!-- translated-from: c23660e4 -->
+<!-- translated-from: 1917c4ba -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -352,7 +352,7 @@ Un dépassement des 90 secondes dans une zone, c'est juste un 5 sur le carton. P
 choisissez le pilote et choisissez **Ajouter une pénalité…** : les **Points**, le **Motif**
 (temps, contestation, aide extérieure, coupe du parcours, ou autre avec une remarque qui dit
 pourquoi), et le tour s'il en concerne un. Les pénalités s'ajoutent au total du pilote dans les
-résultats. Retirez-en une depuis **Pénalités de ce pilote** ; ajout et retrait sont tous deux
+résultats (elles sont retirées, en [trial à portes](#gate-trials)). Retirez-en une depuis **Pénalités de ce pilote** ; ajout et retrait sont tous deux
 inscrits au journal.
 
 ## Trials à portes <a id="gate-trials"></a>
@@ -376,6 +376,8 @@ réunissez-les dans un [championnat](series.md).
 - **À vérifier :** chaque zone propose tous les scores de 0 à 11.
 - **Résultats :** les ex aequo sont départagés au plus grand nombre de 11, puis de 10, et ainsi
   de suite jusqu'aux 1, puis par un barrage. Les colonnes de décompte montrent les 11 jusqu'aux 1.
+- **Pénalités :** retirées du total du pilote, puisque le total le plus haut gagne. Elles
+  s'affichent comme −3 en saisie manuelle et dans la colonne **Pén.** des résultats.
 
 > [!TIP]
 > Sur un carton à portes, les contrôleurs ne corrigent pas un mauvais poinçon : chaque porte

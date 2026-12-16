@@ -9,7 +9,7 @@ import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { textWidthMm } from '../labels/text.js';
 import type { ClassResults, Entry, EntryDay, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
-import { countedScores } from '../scores.js';
+import { countedScores, penaltyEffect, type SectionRule } from '../scores.js';
 import { LINE_MARK_CSS, lineMarkHtml, lineWords } from './lines.js';
 import type { ResultsGap } from './compute.js';
 import { COUNT_BACK_MARK, countBackRiders, countBacks } from './countback.js';
@@ -96,8 +96,9 @@ export function lapTotal(e: Entry, col: LapColumn): number | null {
   return e.days?.find((d) => d.day === col.day)?.laps.find((l) => l.lap === col.lap)?.total ?? null;
 }
 
-export function penaltyPoints(e: Entry): number {
-  return (e.penalties ?? []).reduce((a, p) => a + p.points, 0);
+/** What the entry's penalties do to its total: negative in a gate trial, where they take points off. */
+export function penaltyPoints(e: Entry, rule?: SectionRule): number {
+  return (e.penalties ?? []).reduce((a, p) => a + penaltyEffect(p.points, rule), 0);
 }
 
 /** The rider's name, or "Driver & Passenger" for a sidecar. */
@@ -234,6 +235,7 @@ export function csvField(v: string | number | null | undefined): string {
  */
 export function resultsCsv(results: Results, t: Translate = english): string {
   const values = countedScores(results.event.scoring);
+  const rule = results.event.scoring.section_rule;
   const maxLaps = Math.max(0, ...results.classes.map((c) => lapColumns(c).length));
   const head = [
     t('core.csvClass', 'Class'),
@@ -271,7 +273,7 @@ export function resultsCsv(results: Results, t: Translate = english): string {
               ? t('core.csvNoCard', 'No card in yet')
               : '',
         ...laps,
-        published && penaltyPoints(e) ? penaltyPoints(e) : null,
+        published && penaltyPoints(e, rule) ? penaltyPoints(e, rule) : null,
         noCardYet(e) ? null : e.total,
         ...values.map((v) => (e.status === 'dns' ? null : (e.counts?.[String(v)] ?? 0))),
       ]);
@@ -625,7 +627,7 @@ function classHtml(
   const blocks = cls.entries.map((e, i) => {
     const noCard = noCardYet(e);
     const muted = e.competition_status !== 'competitive' || e.status !== 'finished' || noCard;
-    const pen = penaltyPoints(e);
+    const pen = penaltyPoints(e, results.event.scoring.section_rule);
     const lines = (e.days ?? []).flatMap((d: EntryDay) =>
       d.laps.map((lap, k) => ({ d, lap, firstOfDay: k === 0 })),
     );

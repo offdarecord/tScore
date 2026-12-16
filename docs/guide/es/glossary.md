@@ -1,4 +1,4 @@
-<!-- translated-from: 37c02386 -->
+<!-- translated-from: 43ba89cf -->
 
 # Glosario <a id="glossary"></a>
 
@@ -36,7 +36,7 @@ puesto) o no competitivo (solo aparece en la lista). Consulta
 y de qué vuelta, con un código QR.
 
 **Penalización.** Puntos añadidos al total de un piloto por algo que no es la puntuación de una
-zona, como atajar el recorrido.
+zona, como atajar el recorrido. En un trial de puertas se restan, porque gana el total más alto.
 
 **Pie.** Apoyar un pie. Un pie puntúa 1, dos puntúan 2, tres o más puntúan 3.
 

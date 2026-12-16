@@ -1,5 +1,6 @@
 import type { Entry, Results } from './generated/results.js';
 import { validateResultsSchema } from './generated/validators.js';
+import { penaltyEffect, type SectionRule } from './scores.js';
 import { checkSchema, type ValidationIssue, type ValidationResult } from './validation.js';
 
 /**
@@ -38,7 +39,7 @@ function checkResultsRules(results: Results): ValidationIssue[] {
         add(`${path}.number`, `rider ${entry.number} appears twice in ${cls.name}`);
       numbers.add(entry.number);
       checkPlacing(entry, path, results.status === 'provisional', add);
-      checkScores(entry, path, classDays, scoreValues, add);
+      checkScores(entry, path, classDays, scoreValues, results.event.scoring.section_rule, add);
     });
   });
 
@@ -80,6 +81,7 @@ function checkScores(
   path: string,
   classDays: Map<number, { sections: number; laps: number }>,
   scoreValues: Set<number>,
+  rule: SectionRule | undefined,
   add: (p: string, m: string) => void,
 ): void {
   if (entry.status === 'dns') {
@@ -141,7 +143,8 @@ function checkScores(
     dayTotals.push(sum(lapTotals));
   });
 
-  const penalties = sum((entry.penalties ?? []).map((p) => p.points));
+  // Penalties take points off in a gate trial, where the highest total wins (ADR 0018).
+  const penalties = sum((entry.penalties ?? []).map((p) => penaltyEffect(p.points, rule)));
   const expectedTotal = sum(dayTotals) + penalties;
   if (entry.total !== expectedTotal) {
     add(

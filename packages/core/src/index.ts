@@ -5,6 +5,7 @@ export {
   gateTieBreaks,
   missedSectionScore,
   countedScores,
+  penaltyEffect,
   type ScoreValue,
   type SectionRule,
 } from './scores.js';

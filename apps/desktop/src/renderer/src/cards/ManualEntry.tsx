@@ -600,6 +600,7 @@ export function ManualEntry({
             )}
             {riderPenalties.length > 0 && (
               <PenaltyList
+                gates={gates}
                 penalties={riderPenalties}
                 onRemoved={(next) => {
                   setDesk(next);
@@ -889,6 +890,8 @@ function PenaltyForm(props: {
 
 function PenaltyList(props: {
   penalties: readonly PenaltyRow[];
+  /** A gate trial: penalties take points off the total (ADR 0018), so they show as −3, not +3. */
+  gates: boolean;
   onRemoved: (desk: CardDesk) => void;
   onError: (e: AppError) => void;
 }) {
@@ -916,7 +919,11 @@ function PenaltyList(props: {
           }}
         >
           <span>
-            <strong>+{p.points}</strong> · {t(PENALTY_SHORT[p.reason])}
+            <strong>
+              {props.gates ? '−' : '+'}
+              {p.points}
+            </strong>{' '}
+            · {t(PENALTY_SHORT[p.reason])}
             {p.note ? ` (${p.note})` : ''} ·{' '}
             {p.lap ? t('manual.penaltyLap', { lap: p.lap }) : t('manual.penaltyNotLap')} ·{' '}
             {t('manual.penaltyAddedAt', { time: timeOf(p.createdAt) })}
@@ -932,7 +939,7 @@ function PenaltyList(props: {
         </Group>
       ))}
       <Text size="sm" c="dimmed">
-        {t('manual.penaltiesHelp')}
+        {t(props.gates ? 'manual.penaltiesHelpGates' : 'manual.penaltiesHelp')}
       </Text>
     </Stack>
   );

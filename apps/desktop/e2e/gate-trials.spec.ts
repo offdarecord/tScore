@@ -160,3 +160,36 @@ test('a gate card is typed with a . put in between sections, and results split t
   ).toBeVisible();
   await accessible('Results, a gate trial');
 });
+
+test('a penalty takes points off in a gate trial, so it shows as −5 (#475)', async () => {
+  await gateEvent();
+  await nav().getByRole('button', { name: 'Manual entry' }).click();
+  const rider = window.getByLabel('Rider: number or name');
+  const scores = window.getByLabel('Scores, section 1 onwards');
+  await rider.fill('8');
+  await rider.press('Enter');
+  await expect(scores).toBeFocused();
+  await scores.fill('6.6.6.6.6.6.6.6.6.6');
+  await scores.press('Enter');
+  await expect(window.getByText('✓ Saved rider 8 lap 1: total 60. Next card.')).toBeVisible();
+
+  await expect(rider).toHaveValue('');
+  await rider.fill('8');
+  await rider.press('Enter');
+  await window.getByRole('button', { name: 'Add penalty…' }).click();
+  const form = window.getByRole('region', { name: 'Add penalty' });
+  await form.getByLabel('Points').fill('5');
+  await form.getByLabel('Reason').selectOption('course_cutting');
+  await form.getByRole('button', { name: 'Save penalty' }).click();
+  const list = window.getByRole('region', { name: 'Penalties for this rider' });
+  await expect(list).toContainText('−5 · Course cutting');
+  await expect(list).toContainText("Taken off the rider's total on the results");
+
+  await nav().getByRole('button', { name: 'Results' }).click();
+  const row = window
+    .getByRole('table', { name: /Trial 3/ })
+    .getByRole('row')
+    .nth(1);
+  await expect(row).toContainText('-5');
+  await expect(row).toContainText('55');
+});

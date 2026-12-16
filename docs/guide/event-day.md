@@ -319,7 +319,8 @@ reopen them first (see [Results](results.md#reopen-to-correct-something)).
 A 90-second section-time breach is just a 5 on the card. For anything else, pick the rider and
 choose **Add penalty…**: the **Points**, the **Reason** (time, dissent, outside assistance,
 course cutting, or other with a note saying what for), and the lap if it belongs to one.
-Penalties are added to the rider's total on the results. Remove one from **Penalties for this
+Penalties are added to the rider's total on the results (taken off, in a
+[gate trial](#gate-trials)). Remove one from **Penalties for this
 rider**; adding and removing are both logged.
 
 ## Gate trials
@@ -341,6 +342,8 @@ normal day and a gate day, run two events and join them in a [series](series.md)
 - **Review queue:** each section offers every score from 0 to 11.
 - **Results:** ties are split by the most 11s, then the most 10s, and so on down to 1s, then a
   ride-off. The count columns show 11s down to 1s.
+- **Penalties:** taken off the rider's total, since the highest total wins. They show as −3 on
+  Manual entry and in the results' **Pen.** column.
 
 > [!TIP]
 > Observers don't correct a wrong punch on a gate card: every punched gate counts. If a card is

@@ -51,5 +51,6 @@ The owner settled the rules in [#475](https://github.com/offdarecord/tScore/issu
 - Normal trials don't change. A setup without `section_rule` reads exactly as before.
 - An event saved as a gate trial before this change becomes a sum-of-gates event when its setup is
   next saved. Its cards stay valid, since every one-value score is also a sum.
-- Penalties still add to the total, as in a normal trial. Whether a penalty in a gate trial should
-  take points off is left for the owner to decide.
+- Penalties take points off the total in a gate trial, since the highest total wins (the owner's
+  decision, 16 Dec 2026). They are still stored as positive points; `penaltyEffect` turns them
+  into what they do to the total, and the desk and results show them as negative (−3).

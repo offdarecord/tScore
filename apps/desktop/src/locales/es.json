@@ -690,7 +690,8 @@
     "penaltyAddedAt": "añadida {{time}}",
     "removePenalty": "Quitar la penalización de {{points}}",
     "remove": "Quitar",
-    "penaltiesHelp": "Se suman al total del piloto en los resultados. Añadir o quitar una queda registrado."
+    "penaltiesHelp": "Se suman al total del piloto en los resultados. Añadir o quitar una queda registrado.",
+    "penaltiesHelpGates": "Se restan del total del piloto en los resultados: en un trial de puertas gana el total más alto. Añadir o quitar una queda registrado."
   },
   "scan": {
     "start": "Elige una cámara, o practica con una tarjeta de prueba.",

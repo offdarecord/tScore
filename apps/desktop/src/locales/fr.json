@@ -690,7 +690,8 @@
     "penaltyAddedAt": "ajoutée {{time}}",
     "removePenalty": "Retirer la pénalité de {{points}}",
     "remove": "Retirer",
-    "penaltiesHelp": "Ajoutées au total du pilote dans les résultats. Chaque ajout ou retrait est noté."
+    "penaltiesHelp": "Ajoutées au total du pilote dans les résultats. Chaque ajout ou retrait est noté.",
+    "penaltiesHelpGates": "Retirées du total du pilote dans les résultats : en trial à portes, le plus haut total gagne. Chaque ajout ou retrait est noté."
   },
   "scan": {
     "start": "Choisissez une caméra, ou entraînez-vous avec un carton d'essai.",

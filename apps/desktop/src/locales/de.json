@@ -674,7 +674,8 @@
     "penaltyAddedAt": "hinzugefügt {{time}}",
     "removePenalty": "Strafe von {{points}} entfernen",
     "remove": "Entfernen",
-    "penaltiesHelp": "Werden in den Ergebnissen zur Summe des Fahrers addiert. Hinzufügen oder Entfernen wird protokolliert."
+    "penaltiesHelp": "Werden in den Ergebnissen zur Summe des Fahrers addiert. Hinzufügen oder Entfernen wird protokolliert.",
+    "penaltiesHelpGates": "Werden in den Ergebnissen von der Summe des Fahrers abgezogen: Bei einem Tor-Trial gewinnt die höchste Summe. Hinzufügen oder Entfernen wird protokolliert."
   },
   "scan": {
     "start": "Wählen Sie eine Kamera, oder üben Sie mit einer Testkarte.",

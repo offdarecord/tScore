@@ -6,6 +6,7 @@ import {
   gateTieBreaks,
   isScoreValue,
   missedSectionScore,
+  penaltyEffect,
   sectionScores,
 } from './scores.js';
 
@@ -54,6 +55,12 @@ describe('gate trials (ADR 0018)', () => {
       'most_1',
       'ride_off',
     ]);
+  });
+
+  it('a penalty adds to the total in a normal trial and takes off in a gate trial', () => {
+    expect(penaltyEffect(3)).toBe(3);
+    expect(penaltyEffect(3, 'one_value')).toBe(3);
+    expect(penaltyEffect(3, 'sum_of_gates')).toBe(-3);
   });
 
   it('a section with nothing marked may be scored 5 in a normal trial and 0 in a gate trial', () => {

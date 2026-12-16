@@ -674,7 +674,8 @@
     "penaltyAddedAt": "added {{time}}",
     "removePenalty": "Remove penalty of {{points}}",
     "remove": "Remove",
-    "penaltiesHelp": "Added to the rider's total on the results. Adding or removing one is logged."
+    "penaltiesHelp": "Added to the rider's total on the results. Adding or removing one is logged.",
+    "penaltiesHelpGates": "Taken off the rider's total on the results: in a gate trial the highest total wins. Adding or removing one is logged."
   },
   "scan": {
     "start": "Choose a camera, or practise with a test card.",

@@ -74,7 +74,8 @@ When upstream changes, the weekly `protocol-watch` workflow opens an issue. To c
   (`"12 cleans"`, or `rule: "other"` with `detail` for fewest 5s). Every rider on a shared place
   gets `tied: true`.
 - **Penalties:** the event total's `penalties`, each with tScore's reason as its `code`, the desk's
-  note as its `reason`, and `observation` = total − penalties.
+  note as its `reason`, and `observation` = total − penalties (total + penalties in a gate trial,
+  where they take points off).
 - **Uploading to Entry Place** (`PUT /api/v1/events/{id}/results`) needs `document.version` to
   rise with every upload. Final revisions do; repeated provisional uploads will need their own
   number (not built yet).

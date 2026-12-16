@@ -12,7 +12,7 @@
  */
 import type { ClassResults, Entry, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
-import { countedScores } from '../scores.js';
+import { countedScores, penaltyEffect } from '../scores.js';
 import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { LINE_MARK_CSS, lineMarkHtml, lineWords, type Line } from './lines.js';
 import { entryName, esc, logoHtml, sponsorsHtml } from './output.js';
@@ -353,7 +353,8 @@ function tableHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string 
     }
   }
   const pens = entry.penalties ?? [];
-  const penTotal = pens.reduce((a, p) => a + p.points, 0);
+  const rule = opts.results.event.scoring.section_rule;
+  const penTotal = pens.reduce((a, p) => a + penaltyEffect(p.points, rule), 0);
   if (penTotal) {
     rows.push(
       `<tr><td class="l">${esc(t('core.sheet.penalties', 'Penalties'))}</td>${blank(n)}<td class="t">${esc(penTotal)}</td>${blank(values.length)}</tr>`,

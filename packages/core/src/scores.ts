@@ -57,6 +57,15 @@ export function missedSectionScore(rule: SectionRule = 'one_value'): number {
 }
 
 /**
+ * How a penalty of `points` moves a rider's total: added in a normal trial, where the lowest total
+ * wins; taken off in a gate trial, where the highest wins (ADR 0018). Penalties are always stored
+ * as positive points.
+ */
+export function penaltyEffect(points: number, rule: SectionRule = 'one_value'): number {
+  return rule === 'sum_of_gates' ? -points : points;
+}
+
+/**
  * The section scores counted in results' columns: the card's values in a normal trial; in a gate
  * trial, the scores the tie-breaks count, in their order (11s, 10s… 1s), since twelve columns of
  * every sum don't fit a page.

@@ -18,7 +18,7 @@ import type {
   CompetitionStatus,
 } from './model.js';
 import { makeComparator, rank, type RankKey } from './ranking.js';
-import { sectionScores } from '../scores.js';
+import { penaltyEffect, sectionScores } from '../scores.js';
 
 /** Something that stops results being final: a card not in yet, or a score not decided. */
 export interface ResultsGap {
@@ -283,7 +283,9 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
         ...(p.day !== undefined && { day: p.day }),
         ...(p.lap !== undefined && { lap: p.lap }),
       }));
-    const total = sum(entryDays.map((d) => d.total)) + sum(penalties.map((p) => p.points));
+    const total =
+      sum(entryDays.map((d) => d.total)) +
+      sum(penalties.map((p) => penaltyEffect(p.points, input.scoring.sectionRule)));
     return {
       entry,
       days: entryDays,

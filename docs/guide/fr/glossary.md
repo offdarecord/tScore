@@ -1,4 +1,4 @@
-<!-- translated-from: 37c02386 -->
+<!-- translated-from: 43ba89cf -->
 
 # Glossaire <a id="glossary"></a>
 
@@ -38,7 +38,7 @@ et pour quel tour, avec un code QR.
 quand et pourquoi. Les anciens scores y sont gardés quand un carton est modifié.
 
 **Pénalité.** Des points ajoutés au total d'un pilote pour autre chose qu'un score de zone,
-comme couper le parcours.
+comme couper le parcours. En trial à portes, ils sont retirés, puisque le total le plus haut gagne.
 
 **Pied.** Poser un pied. Un pied vaut 1, deux valent 2, trois ou plus valent 3.
 

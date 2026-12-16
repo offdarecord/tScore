@@ -41,7 +41,7 @@ they retired: they can still ride the other days, but aren't placed overall.
 a prompt to look: it never marks anyone DNF.
 
 **Penalty.** Points added to a rider's total for something other than a section score, such as
-course cutting.
+course cutting. In a gate trial they are taken off instead, since the highest total wins.
 
 **Provisional results.** Results while any card is missing or any score undecided. Places may
 still change.

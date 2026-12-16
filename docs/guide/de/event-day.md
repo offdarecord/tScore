@@ -1,4 +1,4 @@
-<!-- translated-from: c23660e4 -->
+<!-- translated-from: 1917c4ba -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -358,8 +358,8 @@ Ergebnisse schon endgültig, öffnen Sie sie zuerst wieder (siehe
 Eine Überschreitung der 90-Sekunden-Sektionszeit ist einfach eine 5 auf der Karte. Für alles
 andere wählen Sie den Fahrer und dann **Strafe hinzufügen …**: die **Punkte**, den **Grund** (Zeit,
 Widerspruch, fremde Hilfe, Abkürzen der Strecke oder Sonstiges mit einer Notiz, wofür) und die
-Runde, wenn sie zu einer gehört. Strafen werden in den Ergebnissen zur Summe des Fahrers addiert.
-Entfernen Sie eine unter **Strafen dieses Fahrers**; Hinzufügen und Entfernen werden beide
+Runde, wenn sie zu einer gehört. Strafen werden in den Ergebnissen zur Summe des Fahrers addiert
+(bei einem [Tor-Trial](#gate-trials) abgezogen). Entfernen Sie eine unter **Strafen dieses Fahrers**; Hinzufügen und Entfernen werden beide
 protokolliert.
 
 ## Tor-Trials <a id="gate-trials"></a>
@@ -383,6 +383,8 @@ zwei Veranstaltungen an und fassen sie in einer [Meisterschaft](series.md) zusam
 - **Zu prüfen:** Jede Sektion bietet alle Wertungen von 0 bis 11 an.
 - **Ergebnisse:** Gleichstand wird nach den meisten 11ern getrennt, dann 10ern und so weiter bis
   zu den 1ern, dann durch ein Stechen. Die Zählspalten zeigen 11er bis 1er.
+- **Strafen:** werden von der Summe des Fahrers abgezogen, da die höchste Summe gewinnt. Sie
+  erscheinen als −3 in der manuellen Eingabe und in der Spalte **Strafe** der Ergebnisse.
 
 > [!TIP]
 > Auf einer Tor-Karte korrigieren Punktrichter kein falsches Loch: Jedes gelochte Tor zählt. Ist

@@ -1,4 +1,4 @@
-<!-- translated-from: 37c02386 -->
+<!-- translated-from: 43ba89cf -->
 
 # Glossar <a id="glossary"></a>
 
@@ -43,7 +43,8 @@ ergibt die nächste Revision.
 **Stechen.** Ein kurzer Zusatzwettbewerb, um exakt gleichauf liegende Fahrer zu trennen.
 
 **Strafe.** Punkte, die zur Summe eines Fahrers hinzukommen, für etwas anderes als eine
-Sektionswertung, etwa Abkürzen der Strecke.
+Sektionswertung, etwa Abkürzen der Strecke. Bei einem Tor-Trial werden sie abgezogen, da die
+höchste Summe gewinnt.
 
 **Tor-Trial.** Ein Trial, das nach Toren gewertet wird: Jede Sektion zählt die Summe der
 durchfahrenen Tore (0 bis 11), und die höchste Summe gewinnt. Siehe [Tor-Trials](event-day.md#gate-trials).

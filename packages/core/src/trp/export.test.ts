@@ -16,6 +16,7 @@ import {
   type EventInput,
   type ResultsOptions,
 } from '../results/model.js';
+import { gateTieBreaks } from '../scores.js';
 import { resultsFile, TSCORE_TIE_BREAKS_KEY, type TrialsResultDocument } from './export.js';
 import { importResultsFile, publishedDifferences, type ResultsFileImport } from './import.js';
 
@@ -252,6 +253,25 @@ describe('resultsFile', () => {
     ]);
     expect(total?.observation).toBe((total?.total ?? 0) - 5);
     expect(doc.entries.find((e) => e.number === 1)?.machine).toEqual({ as_printed: 'Example 300' });
+  });
+
+  it('in a gate trial, the observation is the total plus the penalties it lost (ADR 0018)', () => {
+    const doc = exported(
+      {},
+      event({
+        scoring: {
+          scoreValues: [0, 1, 2, 3, 5],
+          direction: 'high_wins',
+          tieBreaks: gateTieBreaks([0, 1, 2, 3, 5]),
+          sectionRule: 'sum_of_gates',
+        },
+      }),
+    );
+    const total = doc.entries.find((e) => e.number === 2)?.totals.find((t) => t.part === null);
+    expect(total?.penalties).toEqual([
+      { code: 'outside_assistance', value: 5, unit: 'points', reason: 'Help' },
+    ]);
+    expect(total?.observation).toBe((total?.total ?? 0) + 5);
   });
 
   it('marks No Award riders "NA" and did-not-start riders "dns"', () => {

@@ -1,4 +1,4 @@
-<!-- translated-from: c23660e4 -->
+<!-- translated-from: 1917c4ba -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -347,7 +347,8 @@ el registro de auditoría. Si los resultados ya son definitivos, reábrelos ante
 Pasarse del tiempo de 90 segundos en una zona es solo un 5 en la tarjeta. Para cualquier otra
 cosa, elige al piloto y elige **Añadir penalización…**: los **Puntos**, el **Motivo** (tiempo,
 protestas, ayuda externa, atajar el recorrido, u otro con una nota que diga por qué) y la vuelta
-si corresponde a una. Las penalizaciones se suman al total del piloto en los resultados. Quita
+si corresponde a una. Las penalizaciones se suman al total del piloto en los resultados (se restan, en un
+[trial de puertas](#gate-trials)). Quita
 una desde **Penalizaciones de este piloto**; tanto añadirlas como quitarlas queda registrado.
 
 ## Trials de puertas <a id="gate-trials"></a>
@@ -370,6 +371,8 @@ un fin de semana con un día normal y un día de puertas, crea dos pruebas y ún
 - **Cola de revisión:** cada zona ofrece todas las puntuaciones de 0 a 11.
 - **Resultados:** los empates se deshacen por más 11, después más 10, y así hasta los 1, y
   después un desempate. Las columnas de recuento muestran de los 11 a los 1.
+- **Penalizaciones:** se restan del total del piloto, porque gana el total más alto. Se ven como
+  −3 en la Entrada manual y en la columna **Pen.** de los resultados.
 
 > [!TIP]
 > En una tarjeta de puertas los comisarios no corrigen una perforación equivocada: cuenta cada

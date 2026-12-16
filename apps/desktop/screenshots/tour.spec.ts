@@ -262,6 +262,8 @@ test('screens for the README and the feature tour', async () => {
     await live.getByRole('group', { name: 'Classes' }).getByText('Trial 3').dispatchEvent('click');
     await expect(live.getByRole('heading', { name: 'Trial 3', level: 2 })).toBeVisible();
     await expect(live.getByRole('note')).toHaveClass(/live-hint-hidden/, { timeout: 10_000 });
+    // The class changes as the fade starts: wait for the fade to finish too.
+    await expect(live.getByRole('note')).toHaveCSS('opacity', '0');
     await shot('live-scores', live);
     await window.getByRole('button', { name: 'Close live scores' }).click();
     await expect(window.getByRole('button', { name: 'Show live scores' })).toBeVisible();

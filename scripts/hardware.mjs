@@ -24,10 +24,13 @@ export function loadHardware(root) {
   return data;
 }
 
+const STORE = /^https:\/\/www\.amazon\.[a-z.]+$/;
+
 export function hardwareProblems(data) {
   const problems = [];
   if (!/^https:\/\/www\.amazon\.[a-z.]+$/.test(data.store ?? ''))
     problems.push('store must be an Amazon site');
+  if (!data.storeName) problems.push('storeName is missing');
   if (typeof data.affiliateTag !== 'string') problems.push('affiliateTag must be a string');
   const ids = new Set();
   for (const p of data.products ?? []) {
@@ -42,6 +45,12 @@ export function hardwareProblems(data) {
     if (p.asin && !/^[A-Z0-9]{10}$/.test(p.asin))
       problems.push(`${where}: asin must be 10 letters or digits`);
     if (!p.asin && !p.search) problems.push(`${where}: needs an asin or a search`);
+    for (const e of p.elsewhere ?? []) {
+      if (!STORE.test(e.store ?? '')) problems.push(`${where}: ${e.region} needs an Amazon store`);
+      if (!e.region || !e.storeName || !e.text || !e.search) {
+        problems.push(`${where}: each elsewhere needs a region, storeName, text and search`);
+      }
+    }
   }
   return problems;
 }
@@ -65,17 +74,28 @@ export function renderGroup(data, group) {
     .filter((p) => p.group === group)
     .map((p) => {
       const s = STATUSES[p.status];
-      const link = p.asin ? `${p.name} on Amazon` : 'Find it on Amazon';
+      const link = p.asin ? `${p.name} on ${data.storeName}` : `Find it on ${data.storeName}`;
       const rel = tagged ? 'sponsored noopener' : 'noopener';
       const note = tagged ? ' <span>(affiliate link)</span>' : '';
+      // Other countries' Amazon stores: the tag only earns on the store it was issued for.
+      const elsewhere = (p.elsewhere ?? []).map((e) => {
+        const own = tagged && e.store === data.store;
+        const url = productUrl(e.store, e, own ? data.affiliateTag : '');
+        return `    <li><strong>${escape(e.region)}:</strong> ${escape(e.text)} <a href="${escape(url)}" rel="${own ? 'sponsored noopener' : 'noopener'}">Find it on ${escape(e.storeName)}</a>${own ? ' <span>(affiliate link)</span>' : ''}</li>`;
+      });
       return [
         `<li>`,
         `  <span class="badge ${s.className}">${s.badge}</span>`,
         `  <h3>${escape(p.name)}</h3>`,
         `  <p>${escape(p.text)}</p>`,
         `  <p class="buy"><a href="${escape(productUrl(data.store, p, data.affiliateTag))}" rel="${rel}">${escape(link)}</a>${note}</p>`,
+        ...(elsewhere.length
+          ? ['  <p>Elsewhere:</p>', '  <ul class="regions">', ...elsewhere, '  </ul>']
+          : []),
         `</li>`,
-      ].join('\n');
+      ]
+        .filter(Boolean)
+        .join('\n');
     })
     .join('\n');
 }

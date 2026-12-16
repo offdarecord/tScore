@@ -57,8 +57,13 @@ describe('Recommended hardware page', () => {
   it('marks every link and adds the disclosure once a tag is set', () => {
     const page = renderHardwarePage(template, { ...data, affiliateTag: 'tscore-22' });
     const links = page.match(/href="https:\/\/www\.amazon[^"]*"/g) ?? [];
-    expect(links).toHaveLength(data.products.length);
-    for (const l of links) expect(l).toContain('tag=tscore-22');
+    const own = links.filter((l) => l.startsWith(`href="${STORE}/`));
+    expect(own).toHaveLength(data.products.length);
+    for (const l of own) expect(l).toContain('tag=tscore-22');
+    // A tag earns only on the store that issued it: other countries' links stay plain.
+    const others = links.filter((l) => !l.startsWith(`href="${STORE}/`));
+    expect(others.length).toBeGreaterThan(0);
+    for (const l of others) expect(l).not.toContain('tag=');
     expect(page.match(/<span>\(affiliate link\)<\/span>/g)).toHaveLength(data.products.length);
     expect(page.match(/rel="sponsored noopener"/g)).toHaveLength(data.products.length);
     expect(page).toContain('As an Amazon Associate');
@@ -66,6 +71,7 @@ describe('Recommended hardware page', () => {
 
   it('refuses a typo in the product list', () => {
     const bad = { ...data, products: [{ ...data.products[0], status: 'tsted', asin: 'abc' }] };
+    expect(hardwareProblems({ ...data, storeName: '' })).toEqual(['storeName is missing']);
     expect(hardwareProblems(bad)).toEqual([
       'gawervan-kb-700: unknown status tsted',
       'gawervan-kb-700: asin must be 10 letters or digits',

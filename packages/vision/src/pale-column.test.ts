@@ -61,6 +61,28 @@ describe('a pale section column on coloured paper', () => {
     for (const row of probable) expect(row.value).toBe(scores[row.section - 1]);
   });
 
+  it('is found by its colour when it is as bright as the paper, each score to confirm', () => {
+    // The column's brightness is the paper's, less green and more red: orange on yellow.
+    const scores = [1, 5, 1, 0, 1, 0, 0, 0, 2, 3];
+    const frame = yellow({
+      punches: scores.map((s) => [s]),
+      marking: 'ink',
+      pen: 'scribble',
+      paperColour: [0.8, 0.8, 0.3],
+    });
+    for (let i = 0; i < frame.data.length; i += 4) {
+      const [red, green] = [frame.data[i] ?? 0, frame.data[i + 1] ?? 0];
+      // The drawn column is 0.82 of its paper: nothing else on the card is near that grey.
+      if (red > 150 && red < 180 && green > 150) frame.data[i] = red * 1.28;
+    }
+    const r = readCard(frame, reader, drawnBlankReference(reader, { rings: false }));
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.card.rows.every((row) => row.flag !== undefined)).toBe(true);
+    const probable = r.card.rows.filter((row) => row.flag === PROBABLE);
+    expect(probable.length).toBeGreaterThan(0);
+    for (const row of probable) expect(row.value).toBe(scores[row.section - 1]);
+  });
+
   it('is set up at its own width on a mat whose weave shows', () => {
     const r = readBlankLayout(yellow({ background: woven, shade: 0.3 }));
     if (!r.ok) throw new Error(r.problem);

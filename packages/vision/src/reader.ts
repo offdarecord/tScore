@@ -1749,16 +1749,53 @@ export function smallInFrame(pose: CardPose): boolean {
   return pose.width < SMALL_COLUMN;
 }
 
+/** Paper is coloured when its weakest colour is under this share of its strongest. */
+const COLOURED = 0.6;
+
+/** Whether the bright part of the picture, the card's paper, is coloured stock. */
+function colouredPaper(frame: RgbaImage): boolean {
+  const { data } = frame;
+  const sum = [0, 0, 0];
+  // One pixel in 16 is plenty; a pixel is paper when any of its colours is bright.
+  for (let i = 0; i < data.length; i += 64) {
+    const rgb = [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0];
+    if (Math.max(...rgb) < 120) continue;
+    rgb.forEach((x, ch) => (sum[ch] = (sum[ch] ?? 0) + x));
+  }
+  return Math.min(...sum) < COLOURED * Math.max(...sum);
+}
+
 /**
- * Read the card in a frame. The column's white section numbers can split it into pieces when
- * the card is small in the frame, so finding it is tried with a growing clean-up radius. A card
- * small in the frame is read again from the full-resolution picture, when there is one (#206).
+ * Read the card in a frame ({@link readOneChannel}). On coloured stock a pen-marked card's pale
+ * column can be as bright as its paper and differ only in colour: the yellow Canberra card's
+ * prints orange on some cameras, and shows in green alone. So a card there but not read is looked
+ * for again in green, and then a person confirms every score.
  */
 export function readCard(
   frame: RgbaImage,
   profile: ReaderProfile = REGIONAL_16,
   reference: BlankReference = blankReferenceFor(profile),
   options: ReadOptions = {},
+): ReadResult {
+  const first = readOneChannel(frame, profile, reference, options);
+  if (first.ok || !profile.penMarks || profile.channel === 'green' || !colouredPaper(frame)) {
+    return first;
+  }
+  const green = readOneChannel(frame, { ...profile, channel: 'green' }, reference, options);
+  if (!green.ok) return first;
+  return { ok: true, card: { ...green.card, rows: green.card.rows.map(toConfirm) } };
+}
+
+/**
+ * Read the card in one channel of a frame. The column's white section numbers can split it into pieces when
+ * the card is small in the frame, so finding it is tried with a growing clean-up radius. A card
+ * small in the frame is read again from the full-resolution picture, when there is one (#206).
+ */
+function readOneChannel(
+  frame: RgbaImage,
+  profile: ReaderProfile,
+  reference: BlankReference,
+  options: ReadOptions,
 ): ReadResult {
   const grey = toGrey(frame, profile.channel);
   const { result, seen } = readGrey(grey, profile, reference, options.lookFirst);

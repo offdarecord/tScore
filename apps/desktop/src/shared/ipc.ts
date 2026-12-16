@@ -720,6 +720,10 @@ export interface CardSetupReadingInfo {
     readonly card?: { readonly width_mm: number; readonly height_mm: number };
     readonly columns?: number;
     readonly pattern?: boolean;
+    /** Each column's score, which of them (by index) are only guesses, and the card's way up. */
+    readonly scores?: readonly number[];
+    readonly guessed?: readonly number[];
+    readonly upside_down?: boolean;
   };
 }
 

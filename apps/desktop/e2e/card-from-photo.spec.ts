@@ -306,6 +306,62 @@ test('a card with no black column is set up from its print, and read at the scan
   expect(JSON.stringify(saved)).toContain(JSON.stringify(scores));
 });
 
+/** The digits 0–9 in this computer's Arial, to print a drawn card's scores with. */
+async function arialDigits(): Promise<RgbaImage[]> {
+  const drawn = await window.evaluate(() =>
+    Array.from({ length: 10 }, (_, digit) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 160;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('no canvas');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, 160, 160);
+      ctx.fillStyle = '#000';
+      ctx.font = '120px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(digit), 80, 80);
+      return Array.from(ctx.getImageData(0, 0, 160, 160).data);
+    }),
+  );
+  return drawn.map((d) => ({ width: 160, height: 160, data: Uint8ClampedArray.from(d) }));
+}
+
+test('the scores are read from the print, on a card photographed upside down (#445)', async () => {
+  test.setTimeout(120_000);
+  await openOnePhoto();
+  const card = syntheticCard(
+    {
+      punches: [],
+      scoreDigits: await arialDigits(),
+      columnWidth: 60,
+      width: 1000,
+      height: 1400,
+      angle: 180,
+      at: { x: 0.5, y: 0.45 },
+    },
+    { ...REGIONAL_16, rows: 12, values: [5, 3, 2, 1, 0] },
+  );
+  await choosePhoto(window, 'other-order.png', card);
+  await expect(
+    window.getByRole('heading', {
+      name: '12 sections · scores 5 3 | 2 1 0 · punched. Is this right?',
+    }),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(status()).toHaveText(
+    'The card was upside down, so tScore turned the picture. Check the circles against it.',
+  );
+  // Every number was read, so none is called a guess.
+  await expect(window.getByText(/couldn't read the number/)).toHaveCount(0);
+  await accessible('One photo: the scores read from the print');
+
+  await window.getByLabel('Card type name').fill('Example other order');
+  await window.getByRole('button', { name: 'Save card type' }).click();
+  await expect(status()).toHaveText(
+    "Saved Example other order. It's ready to use at the scan desk.",
+  );
+});
+
 /** A new event that accepts only the card type from the photo, with eleven riders. */
 async function eventWithPhotoCard(name = 'Example photo card') {
   await window.getByRole('button', { name: 'All events', exact: true }).click();

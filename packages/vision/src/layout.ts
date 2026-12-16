@@ -1,6 +1,7 @@
 /**
  * A new card type from one photo of a blank card (#186). Most of what tScore needs is
- * printed on the card, so tScore reads it from the print's positions. No digit is read (no OCR):
+ * printed on the card, so tScore reads it from the print's positions. No digit is read here; card
+ * setup reads the scores' own numbers afterwards (`printed-digits.ts`):
  *
  * 1. Find the black section column and count the rows beside it ({@link findRows}). Its rows
  *    are placed from the printed row lines, allowing for a camera that isn't square to the card,
@@ -57,7 +58,7 @@ export const COLUMN_MM = cardProfile('regional-16')?.grid.on_card?.unit_mm ?? 9.
 export const REGIONAL_PATTERN = { left: [0, 1], right: [2, 3, 5] } as const;
 
 /** Scores proposed, left to right, for cells that don't match the regional pattern. */
-const OTHER_SCORES = [0, 1, 2, 3, 5, 10, 20, 30, 40, 50] as const;
+export const OTHER_SCORES = [0, 1, 2, 3, 5, 10, 20, 30, 40, 50] as const;
 
 export { LAYOUT_COLUMNS };
 

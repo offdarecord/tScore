@@ -1,4 +1,4 @@
-<!-- translated-from: eeffc5e0 -->
+<!-- translated-from: 33cecc7a -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -102,8 +102,9 @@ pas de coins à marquer ni rien à mesurer avec une règle.
 4. Vérifiez le reste à côté de l'image :
    - **Nom du type de carton** : remplacez-le par le nom de votre carton.
    - **Zones** : combien de lignes de scores a le carton.
-   - **Scores, de gauche à droite** : ce que vaut chaque colonne. tScore ne peut pas lire les chiffres
-     imprimés : il les propose donc. **Retirer** enlève une colonne et **Ajouter une colonne** en met
+   - **Scores, de gauche à droite** : ce que vaut chaque colonne. tScore lit les chiffres imprimés,
+     quel que soit leur ordre. S'il ne peut pas en lire un, il indique la colonne et propose un score :
+     vérifiez-le sur le carton. Les chiffres entourés d'un cercle imprimé sont souvent illisibles. **Retirer** enlève une colonne et **Ajouter une colonne** en met
      une ; un carton doit en avoir de 3 à 10.
    - **Comment les commissaires marquent un score** (trou poinçonné, trou fait au stylo, ou encre) et
      **Comment les commissaires corrigent une erreur**. Choisissez l'encre quand ils gribouillent sur
@@ -114,8 +115,8 @@ pas de coins à marquer ni rien à mesurer avec une règle.
    est proposé dans les Réglages de l'épreuve dès lors.
 
 Quand tScore trouve le carton mais pas ses scores, il dit **Faites glisser les cercles sur les
-scores** et commence avec des cercles répartis également sur le carton. Si le carton est à l'envers ou
-sur le côté, choisissez **Tourner le carton d'un quart de tour** jusqu'à ce qu'il soit droit. tScore a
+scores** et commence avec des cercles répartis également sur le carton. Si tScore voit aux chiffres que le carton était à l'envers, il
+tourne l'image et le dit. S'il est encore à l'envers ou sur le côté, choisissez **Tourner le carton d'un quart de tour** jusqu'à ce qu'il soit droit. tScore a
 besoin d'une ligne par zone, avec les scores en colonnes.
 
 **Un carton sans colonne noire des zones** se règle de la même façon. Au Poste de scan, la caméra le
@@ -137,7 +138,7 @@ elles, et s'accommode donc de :
   tant que le trait de la première ligne reste visible.
 - **Une colonne noire qui sort gris foncé** à la caméra.
 - **Une colonne des zones sur le côté du carton**, tant qu'une bande de carton se voit de chaque
-  côté. Les scores sont alors une supposition : vérifiez-les sur le carton.
+  côté. Vérifiez les scores sur le carton.
 - **Une colonne sans case d'en-tête** au-dessus de la zone 1.
 - **Une caméra qui n'est pas d'équerre avec le carton** : tScore admet des lignes qui paraissent
   jusqu'à environ un cinquième plus courtes à un bout du carton qu'à l'autre (le carton un peu

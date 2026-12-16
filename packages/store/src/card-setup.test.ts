@@ -55,6 +55,15 @@ describe('what is kept about a reading', () => {
     expect(r).not.toHaveProperty('extra');
   });
 
+  it('keeps the scores read from the print, and which were guesses (#445)', () => {
+    const found = { scores: [5, 3, 'x', 1], guessed: [1], upside_down: true };
+    expect(setupReadingOf({ ...READING, found }).found).toEqual({
+      scores: [5, 3, 1],
+      guessed: [1],
+      upside_down: true,
+    });
+  });
+
   it('makes do with nothing', () => {
     expect(setupReadingOf(null)).toEqual({
       result: 'unknown',

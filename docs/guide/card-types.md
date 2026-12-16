@@ -101,8 +101,9 @@ measure with a ruler.
 4. Check the rest beside the picture:
    - **Card type name**: change it to your card's name.
    - **Sections**: how many rows of scores the card has.
-   - **Scores, left to right**: what each column stands for. tScore can't read the printed numbers,
-     so it suggests them. **Remove** takes a column out and **Add a column** puts one in; a card
+   - **Scores, left to right**: what each column stands for. tScore reads the
+     printed numbers, whatever their order. If it can't read one, it says which column and suggests a
+     score: check it against the card. Numbers with a ring printed round them often can't be read. **Remove** takes a column out and **Add a column** puts one in; a card
      needs 3 to 10.
    - **How observers mark a score** (punched hole, hole made with a pen, or ink) and **How
      observers correct a mistake**. Choose ink when observers scribble over the number, strike
@@ -112,7 +113,8 @@ measure with a ruler.
    setup from then on.
 
 When tScore finds the card but not its scores, it says **Drag the circles onto the scores** and
-starts with them spread evenly over the card. If the card is upside down or on its side, choose
+starts with them spread evenly over the card. If tScore can read that the card was
+upside down, it turns the picture for you and says so. If it's still upside down or on its side, choose
 **Turn the card a quarter** until it's upright. tScore needs one row for each section, with the
 scores in columns.
 
@@ -132,7 +134,7 @@ it copes with:
   Scan desk a rider's label can cover most of the header, as long as the top row's line shows.
 - **A black column that prints dark grey** on camera.
 - **A section column at the side of the card**, as long as a strip of card shows on both sides of
-  it. The scores are then a guess: check them against the card.
+  it. Check the scores against the card.
 - **A column with no header cell** above section 1.
 - **A camera that isn't square to the card**: tScore allows for rows that look up to about a fifth
   shorter at one end of the card than the other (the card a little narrower at that end), as a

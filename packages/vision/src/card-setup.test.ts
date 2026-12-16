@@ -69,7 +69,7 @@ describe('setting a card type up from one photo, whatever its design (#445)', ()
   it('keeps reading a card with a black column by its column', () => {
     const r = setUpCard(syntheticCard({ punches: [] }));
     expect(r.retake).toBeNull();
-    expect(r.setup).toMatchObject({ start: 'found', byColumn: true, pattern: true, rows: 16 });
+    expect(r.setup).toMatchObject({ start: 'found', byColumn: true, guessed: [], rows: 16 });
   }, 60_000);
 
   it('starts from the column when only its scores are missing', () => {

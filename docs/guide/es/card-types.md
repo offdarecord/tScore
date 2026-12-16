@@ -1,4 +1,4 @@
-<!-- translated-from: eeffc5e0 -->
+<!-- translated-from: 33cecc7a -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -101,8 +101,10 @@ No hay esquinas que marcar ni nada que medir con una regla.
 4. Comprueba lo demás junto a la imagen:
    - **Nombre del tipo de tarjeta**: cámbialo por el nombre de tu tarjeta.
    - **Zonas**: cuántas filas de puntuaciones tiene la tarjeta.
-   - **Puntuaciones, de izquierda a derecha**: qué significa cada columna. tScore no puede leer los
-     números impresos, así que los propone. **Quitar** saca una columna y **Añadir una columna** pone
+   - **Puntuaciones, de izquierda a derecha**: qué significa cada columna. tScore lee los números
+     impresos, en el orden que sea. Si no puede leer alguno, dice en qué columna está y propone una
+     puntuación: compruébala con la tarjeta. Los números con un círculo impreso alrededor muchas
+     veces no se pueden leer. **Quitar** saca una columna y **Añadir una columna** pone
      otra; una tarjeta necesita de 3 a 10.
    - **Cómo marcan los comisarios una puntuación** (agujero perforado, agujero hecho con un
      bolígrafo, o tinta) y **Cómo corrigen los comisarios un error**. Elige tinta cuando garabatean
@@ -113,8 +115,8 @@ No hay esquinas que marcar ni nada que medir con una regla.
    Configuración desde entonces.
 
 Cuando tScore encuentra la tarjeta pero no sus puntuaciones, dice **Arrastra los círculos hasta las
-puntuaciones** y empieza con ellos repartidos por igual sobre la tarjeta. Si la tarjeta está boca
-abajo o de lado, elige **Girar la tarjeta un cuarto de vuelta** hasta que quede derecha. tScore
+puntuaciones** y empieza con ellos repartidos por igual sobre la tarjeta. Si tScore ve por los números que la tarjeta estaba boca
+abajo, gira la imagen y lo dice. Si sigue boca abajo o de lado, elige **Girar la tarjeta un cuarto de vuelta** hasta que quede derecha. tScore
 necesita una fila por zona, con las puntuaciones en columnas.
 
 **Una tarjeta sin columna negra de zonas** se configura igual. En la Mesa de escaneo la cámara la
@@ -135,7 +137,7 @@ separan, así que se las arregla con:
   cabecera, siempre que se vea la línea de la primera fila.
 - **Una columna negra que sale gris oscuro** en la cámara.
 - **Una columna de zonas a un lado de la tarjeta**, siempre que se vea una franja de tarjeta a cada
-  lado de ella. Las puntuaciones son entonces una suposición: compruébalas con la tarjeta.
+  lado de ella. Comprueba las puntuaciones con la tarjeta.
 - **Una columna sin casilla de cabecera** encima de la zona 1.
 - **Una cámara que no está a escuadra con la tarjeta**: tScore admite filas que se ven hasta una
   quinta parte más cortas en un extremo de la tarjeta que en el otro (la tarjeta un poco más

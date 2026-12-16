@@ -49,6 +49,10 @@ export interface CardSetupReading {
     readonly card?: { readonly width_mm: number; readonly height_mm: number };
     readonly columns?: number;
     readonly pattern?: boolean;
+    /** Each column's score, and which of them (by index) were only guesses (#445). */
+    readonly scores?: readonly number[];
+    readonly guessed?: readonly number[];
+    readonly upside_down?: boolean;
   };
 }
 
@@ -95,6 +99,9 @@ export function setupReadingOf(raw: unknown): CardSetupReading {
         }),
       ...(isNum(f['columns']) && { columns: f['columns'] }),
       ...(typeof f['pattern'] === 'boolean' && { pattern: f['pattern'] }),
+      ...(Array.isArray(f['scores']) && { scores: f['scores'].filter(isNum).slice(0, 10) }),
+      ...(Array.isArray(f['guessed']) && { guessed: f['guessed'].filter(isNum).slice(0, 10) }),
+      ...(typeof f['upside_down'] === 'boolean' && { upside_down: f['upside_down'] }),
     },
   };
 }

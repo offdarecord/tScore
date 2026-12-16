@@ -20,8 +20,8 @@ import {
   matAround,
   practiceCard,
   profileFromBlank,
-  setUpByOutline,
   setUpCard,
+  setUpTurned,
   turnCorners,
   type CardSetup,
   type RetakeProblem,
@@ -38,6 +38,7 @@ import { CardBubbles } from './CardPictures';
 import { keepCardType } from './keepCardType';
 import { cantFindItself } from './NotSelfFinding';
 import { keepSetupPhoto, SaveSetupPhoto, setupReading } from './setupPhoto';
+import { scoreDigits } from './scoreDigits';
 import { ShareCardDialog } from './ShareCardDialog';
 import { cardTypeId, columnProblems, idClash, picturesFrom, tunedFrom } from './teachLogic';
 import { greyUrl } from './teachPictures';
@@ -103,15 +104,17 @@ export function CardFromPhoto(props: {
   const say = useCallback((text: string) => setStatus(text), []);
 
   /** Where the bubbles start: what was found on the card. */
-  function begin(f: Found) {
+  function begin(f: Found, turned = false) {
     setFound(f);
     setPlaced({ rows: f.setup.rows, grid: f.setup.grid, columns: f.setup.columns });
     setMarked([]);
     setTuned(null);
-    setStatus(t(f.setup.start === 'found' ? 'photo.found' : 'photo.guessed'));
+    setStatus(
+      t(turned ? 'photo.turned' : f.setup.start === 'found' ? 'photo.found' : 'photo.guessed'),
+    );
   }
 
-  function picture(frame: RgbaImage, drawn: boolean, camera: string | null, fromPhoto: boolean) {
+  function picture(shot: RgbaImage, drawn: boolean, camera: string | null, fromPhoto: boolean) {
     setError(null);
     setProblem(null);
     setOffMat(null);
@@ -122,9 +125,11 @@ export function CardFromPhoto(props: {
     const n = ++taken.current;
     // Let the words show before the reading, which takes a moment.
     setTimeout(() => {
-      const { read, setup, retake } = setUpCard(frame);
+      const result = setUpCard(shot, scoreDigits());
+      // The right way up, if the card was upside down in the photo.
+      const { frame, turned, read, setup, retake } = result;
       // Every photo read is kept, whether the reading worked or not (#193).
-      const kept = keepSetupPhoto(frame, setupReading(frame, drawn, camera, read));
+      const kept = keepSetupPhoto(shot, setupReading(result, drawn, camera));
       const offerPhoto = () => void kept.then((file) => n === taken.current && setPhoto(file));
       // The area round the card must be the dark mat (#205). Too light, and the blank card's
       // picture would be spoiled: take it again.
@@ -146,14 +151,15 @@ export function CardFromPhoto(props: {
       }
       if (!read.ok) offerPhoto();
       setName(t('photo.defaultName', { rows: setup.rows }));
-      begin({ frame, drawn, fromPhoto, setup, url: greyUrl(setup.straight) });
+      begin({ frame, drawn, fromPhoto, setup, url: greyUrl(setup.straight) }, turned);
     }, 30);
   }
 
   /** The card was photographed upside down or sideways: a quarter turn, and look again. */
   function turn() {
     if (!found) return;
-    const setup = setUpByOutline(found.frame, turnCorners(found.setup.corners, 1));
+    const corners = turnCorners(found.setup.corners, 1);
+    const setup = setUpTurned(found.frame, corners, scoreDigits());
     if (setup) begin({ ...found, setup, url: greyUrl(setup.straight) });
   }
 
@@ -259,6 +265,17 @@ export function CardFromPhoto(props: {
   const setup = found?.setup;
   const bar = setup?.byColumn ? setup.grid.origin_x_mm : null;
   const inOrder = leftToRight(columns);
+  // The scores not read from the print: all of them, or which columns (while they're as found).
+  const guessed = setup?.guessed ?? [];
+  const someRead = guessed.length < columns.length && columns.length === setup?.columns.length;
+  const guess = !guessed.length
+    ? null
+    : someRead
+      ? t('photo.someGuessed', {
+          count: guessed.length,
+          columns: guessed.map((i) => i + 1).join(', '),
+        })
+      : t('photo.notPattern');
   const before = inOrder.filter((c) => bar !== null && c.x_mm < bar).map((c) => c.score);
   const after = inOrder.filter((c) => bar === null || c.x_mm >= bar).map((c) => c.score);
   // The bar stands for the section column, between the boxes: not for one at the card's side.
@@ -399,7 +416,7 @@ export function CardFromPhoto(props: {
                   </Text>
                 ))}
               </div>
-              {!setup.pattern && !saved && <Alert color="yellow">{t('photo.notPattern')}</Alert>}
+              {guess && !saved && <Alert color="yellow">{guess}</Alert>}
               <div>
                 <Text size="sm" fw={500} mb={4} id="photo-marking">
                   {t('photo.marking')}

@@ -119,8 +119,18 @@ describe('a large event (#289)', () => {
       });
     });
     expect(html.length).toBeGreaterThan(100_000);
-    // A backup, and its copy to a second place with the card photos.
-    const backup = time('backup', () => store.backup('auto'));
+    // A backup, and its copy to a second place with the card photos. The backup is timed as the
+    // best of three (#461): SQLite flushes the new file to disk (synchronous=FULL), and on a CI
+    // runner that flush can wait seconds behind the ~400 MB of photos just written, which says
+    // nothing about the backup. A real slowdown in making one slows all three.
+    const backups = [0, 1, 2].map(() => {
+      const started = performance.now();
+      const path = store.backup('auto');
+      return { path, ms: performance.now() - started };
+    });
+    took.backup = Math.round(Math.min(...backups.map((b) => b.ms)));
+    const backupTries = backups.map((b) => Math.round(b.ms));
+    const backup = backups[backups.length - 1]?.path ?? '';
     const second = join(root, 'USB stick');
     const copy = time('backupCopy', () =>
       copyBackup(second, folder, backup, { keep: 20, photos: true }),
@@ -145,7 +155,7 @@ describe('a large event (#289)', () => {
       ['review', `Loading the Review queue (${review.length} cards)`],
       ['csv', 'Results CSV and sections CSV'],
       ['pdfPage', "The results PDF's page (before Electron lays it out)"],
-      ['backup', 'A backup'],
+      ['backup', `A backup (best of three: ${backupTries.join(', ')} ms)`],
       ['backupCopy', 'Its copy to a second place, with the photos'],
     ];
     const words = [
@@ -168,7 +178,14 @@ describe('a large event (#289)', () => {
       writeFileSync(
         join(OUT, 'volume.json'),
         JSON.stringify(
-          { volume: VOLUME, cards: VOLUME_CARDS, ms: took, limits: LIMIT, bytes: sizes },
+          {
+            volume: VOLUME,
+            cards: VOLUME_CARDS,
+            ms: took,
+            backupTries,
+            limits: LIMIT,
+            bytes: sizes,
+          },
           null,
           2,
         ) + '\n',

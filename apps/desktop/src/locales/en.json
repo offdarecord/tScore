@@ -887,6 +887,10 @@
       "brightnessNote": "Camera brightness adjusted for the light ({{change}})",
       "tooBright": "Cards are coming out too bright, and tScore can't turn this camera down further. Press the camera's own brightness − button.",
       "tooDark": "Cards are coming out too dark, and tScore can't turn this camera up further. Press the camera's own brightness + button."
+    },
+    "holesFirst": {
+      "switch": "Find the holes first (on trial)",
+      "help": "A new way of reading punched cards: tScore finds every hole, then the number it's on. Off reads cards the way it always has. Pen-marked cards are read the same either way."
     }
   },
   "review": {

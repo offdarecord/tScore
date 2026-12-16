@@ -209,6 +209,8 @@ function readingAsk(v: Verdict, missedScore: number): Said {
 const SOUND_KEY = 'tscore.scan.sound';
 /** The desk's "Show stats" toggle (#230), remembered per laptop. Off unless turned on. */
 const STATS_KEY = 'tscore.scan.stats';
+/** The hole-first reader's switch (#445), remembered per laptop. Off unless turned on. */
+const HOLES_KEY = 'tscore.scan.holesFirst';
 
 function remembered(key: string, otherwise: boolean): boolean {
   try {
@@ -367,16 +369,21 @@ export function ScanDesk({
     .join(',');
   const manyTypes = (desk?.cardTypes.length ?? 0) > 1;
   const gates = desk?.sectionRule === 'sum_of_gates';
+  const [holesFirst, setHolesFirst] = useState(() => remembered(HOLES_KEY, false));
+  const holesFirstRef = useRef(holesFirst);
+  useEffect(() => {
+    holesFirstRef.current = holesFirst;
+  }, [holesFirst]);
   useEffect(() => {
     if (accepted === undefined) return;
     let stop = false;
-    void loadDeskReaders(accepted ? accepted.split(',') : [], gates).then((t) => {
+    void loadDeskReaders(accepted ? accepted.split(',') : [], gates, holesFirst).then((t) => {
       if (!stop) setTypes(t);
     });
     return () => {
       stop = true;
     };
-  }, [accepted, gates]);
+  }, [accepted, gates, holesFirst]);
   // Cards found by the desk clicking their corners (#106): always for a manual-corners card,
   // and as the fallback for any card whose profile says where its grid sits.
   const corners = DESK_CORNERS && !!types?.some((t) => t.profile.grid.on_card !== undefined);
@@ -992,6 +999,7 @@ export function ScanDesk({
               ?.deskLight?.({
                 camera: camNow.current.name,
                 adjusting: lightRef.current.on,
+                holesFirst: holesFirstRef.current,
                 ...reading,
                 pace: pace.current.take(),
               })
@@ -1915,6 +1923,15 @@ export function ScanDesk({
           </Group>
           {source?.kind === 'camera' && <CameraDelivered cam={cam} noPictureShown />}
           {source?.kind === 'camera' && <LightAdjustControls light={light} />}
+          <Switch
+            label={t('scan.holesFirst.switch')}
+            description={t('scan.holesFirst.help')}
+            checked={holesFirst}
+            onChange={(e) => {
+              setHolesFirst(e.currentTarget.checked);
+              remember(HOLES_KEY, e.currentTarget.checked);
+            }}
+          />
           {source?.kind === 'camera' && (
             <CameraSetupStatus
               show="result"

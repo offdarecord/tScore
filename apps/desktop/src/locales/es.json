@@ -913,6 +913,10 @@
       "brightnessNote": "Brillo de la cámara ajustado a la luz ({{change}})",
       "tooBright": "Las tarjetas salen demasiado claras, y tScore no puede bajar más esta cámara. Pulsa el botón de brillo − de la propia cámara.",
       "tooDark": "Las tarjetas salen demasiado oscuras, y tScore no puede subir más esta cámara. Pulsa el botón de brillo + de la propia cámara."
+    },
+    "holesFirst": {
+      "switch": "Buscar primero los agujeros (en prueba)",
+      "help": "Una forma nueva de leer las tarjetas perforadas: tScore busca cada agujero y luego el número en el que está. Desactivada, las tarjetas se leen como siempre. Las marcadas con bolígrafo se leen igual en ambos casos."
     }
   },
   "review": {

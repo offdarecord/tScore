@@ -8,6 +8,7 @@ describe("the scan desk's camera light line, for the log", () => {
         camera: 'Doc cam',
         why: 'changed',
         adjusting: true,
+        holesFirst: true,
         settings: { exposureMode: 'continuous', exposureTime: 156.25, brightness: 0, zoom: 3 },
         frames: 120,
         level: { min: 140.2, mean: 150, max: 171.5 },
@@ -27,6 +28,7 @@ describe("the scan desk's camera light line, for the log", () => {
       camera: 'Doc cam',
       why: 'changed',
       adjusting: true,
+      holesFirst: true,
       settings: { exposureMode: 'continuous', exposureTime: 156.25, brightness: 0 },
       frames: 120,
       level: { min: 140.2, mean: 150, max: 171.5 },
@@ -57,5 +59,6 @@ describe("the scan desk's camera light line, for the log", () => {
     expect(line?.settings).toEqual({});
     expect(line?.level).toBeNull();
     expect(line?.adjusting).toBe(false);
+    expect(line?.holesFirst).toBe(false);
   });
 });

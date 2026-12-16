@@ -49,6 +49,7 @@ import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './
 import { decodeRow, EDGE_DAMAGED, PROBABLE, sumRow, type RowFlag } from './row-decision.js';
 import { edgeMarks, type CardSides, type RowEdges } from './edges.js';
 import { inkRows } from './ink-rows.js';
+import { findHoles, readByHoles } from './hole-reader.js';
 import { rowHoles, settledByHoles, withHolesChecked } from './row-holes.js';
 import {
   adaptiveLimits,
@@ -118,6 +119,11 @@ export interface ReaderProfile {
    * card. Pen-marked cards always are.
    */
   readonly evenPrint?: boolean;
+  /**
+   * Find the punched holes first, then the number each is at, with the cells as the check (#445,
+   * ADR 0019). Set by the desk while it's on trial; unset: the cells first, as always.
+   */
+  readonly holesFirst?: boolean;
 }
 
 /** A punched hole's radius, from the cell's measured area (#317). */
@@ -1966,6 +1972,25 @@ function readWith(
   );
 }
 
+/** The rows with the holes themselves looked for: first of all (#445), or as a check on the cells. */
+export function withHoles(
+  rows: readonly RowReading[],
+  at: (u: number, v: number) => number,
+  profile: ReaderProfile,
+  pitch: number,
+  levels: { readonly paper: number; readonly mat: number },
+): RowReading[] {
+  const radius = holeRadius(profile);
+  if (profile.holesFirst) {
+    const found = findHoles(at, profile, pitch, levels, radius);
+    return found ? readByHoles(rows, found, profile) : [...rows];
+  }
+  // A hole anywhere in a row that the cells' reading lost sends the row to a person. And one whole
+  // hole at one number settles a row the cells weren't sure of (#445).
+  const holes = rowHoles(at, profile, pitch, levels, radius);
+  return settledByHoles(withHolesChecked(rows, holes, profile.cellOffsets), holes, profile);
+}
+
 /** The picture relative to its paper, made the first time it's wanted. */
 function relativeOnce(picture: GreyImage, light: PaperLight): (() => GreyImage) | undefined {
   if (!light.hasPaper) return undefined;
@@ -2066,11 +2091,7 @@ function readPosed(
         profile,
       )
     : cells;
-  // A hole anywhere in a row that the cells' reading lost sends the row to a person.
-  const holes = rowHoles(at, profile, pitch, { paper, mat }, holeRadius(profile));
-  const checked = withHolesChecked(edged, holes, profile.cellOffsets);
-  // And one whole hole at one number settles a row the cells weren't sure of (#445).
-  const rows = settledByHoles(checked, holes, profile);
+  const rows = withHoles(edged, at, profile, pitch, { paper, mat });
   const measured = roundedMeasures({
     mat,
     paper,

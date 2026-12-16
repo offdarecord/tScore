@@ -103,6 +103,19 @@ camera's own brightness − button.** Turning the switch off puts the camera bac
 found it, as Camera setup left it. None of this changes how a card is read: each card is still
 read against its own paper, and doubtful rows still go to the Review queue.
 
+### Finding the holes first (on trial)
+
+**Find the holes first (on trial)**, in the scan desk's Camera section, turns on a new way of
+reading punched cards. It's off until you turn it on, and each laptop remembers its own choice.
+
+With it on, tScore finds every hole in a section's row, then works out which number each one is
+on. It also reads the numbers the way it always has, as a check. If the two disagree, the section
+goes to a person. It helps most with holes punched off-centre, glare on the card, and torn holes.
+Pen-marked cards are read the same either way.
+
+Turn it off at any time to go back: the next card is read the way it always was. Scores already
+saved don't change.
+
 ## Tested cameras
 
 Tried with real punched cards on a black mat, at the scan desk.

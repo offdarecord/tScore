@@ -16,6 +16,7 @@ import { sample, toGrey, type RgbaImage } from './image.js';
 import type { SyntheticCard } from './synthetic.js';
 import {
   readCells,
+  withHoles,
   readerProfile,
   type CardPose,
   type Point,
@@ -177,7 +178,10 @@ export function readCardFromCorners(
   if (paper - black < 40) return { ok: false, reason: 'UNSURE' };
 
   const pitch = reader.pitch;
-  const rows = readCells(at, reader, reference, pitch, paper, black);
+  const cells = readCells(at, reader, reference, pitch, paper, black);
+  const rows = reader.holesFirst
+    ? withHoles(cells, at, reader, pitch, { paper, mat: black })
+    : cells;
   // The pose as the rest of the desk knows it (the label sits above the grid): measured at the
   // grid's origin, which is near enough straight under a document camera.
   const bottom = onPicture(onCard.origin_x_mm, onCard.origin_y_mm);

@@ -149,6 +149,21 @@ describe('card types at the scan desk', () => {
     }
   });
 
+  it('reads with the holes found first only when the desk has that on (#445)', () => {
+    const now = deskReader(REGIONAL, true, null);
+    const first = deskReader(REGIONAL, true, null, false, true);
+    if (!now || !first) throw new Error('no reader');
+    expect(now.reader.holesFirst).toBeUndefined();
+    expect(first.reader).toEqual({ ...now.reader, holesFirst: true });
+    const frame = syntheticCard({ ...place, punches: punches(16) });
+    const scores = [now, first].map((reader) => {
+      const r = readAsAccepted(frame, [reader]);
+      return r.ok && r.reading.card.rows.map((row) => row.value);
+    });
+    expect(scores[0]).toHaveLength(16);
+    expect(scores[1]).toEqual(scores[0]);
+  });
+
   it('never reads a card of another row count as the type (#210)', () => {
     const fifteen = deskReader(FIFTEEN, false, null);
     if (!fifteen) throw new Error('no reader');

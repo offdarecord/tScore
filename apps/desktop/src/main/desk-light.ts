@@ -44,6 +44,7 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
     camera: typeof i['camera'] === 'string' ? i['camera'].slice(0, 120) : '',
     why,
     adjusting: i['adjusting'] === true,
+    holesFirst: i['holesFirst'] === true,
     settings,
     frames: num(i['frames']) ?? 0,
     level: min !== null && mean !== null && max !== null ? { min, mean, max } : null,

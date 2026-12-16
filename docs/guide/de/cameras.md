@@ -1,4 +1,4 @@
-<!-- translated-from: 991beb42 -->
+<!-- translated-from: 0fb138c4 -->
 
 # Kameras, Unterlage und Licht <a id="cameras-mat-and-light"></a>
 
@@ -122,6 +122,21 @@ Drücken Sie die Helligkeitstaste − an der Kamera selbst.** Den Schalter auszu
 Kamera auf den Stand zurück, in dem der Scanplatz sie vorfand, so wie Kamera einrichten sie
 hinterließ. Nichts davon ändert, wie eine Karte gelesen wird: Jede Karte wird weiter gegen ihr
 eigenes Papier gelesen, und unsichere Zeilen gehen weiterhin nach Zu prüfen.
+
+### Zuerst die Löcher suchen (im Test) <a id="finding-the-holes-first-on-trial"></a>
+
+**Zuerst die Löcher suchen (im Test)**, im Bereich Kamera des Scanplatzes, schaltet eine neue Art
+ein, gelochte Karten zu lesen. Sie ist aus, bis Sie sie einschalten, und jeder Laptop merkt sich
+seine eigene Wahl.
+
+Ist sie an, sucht tScore jedes Loch in der Zeile einer Sektion und bestimmt dann, auf welcher Zahl
+es sitzt. Zur Kontrolle liest es die Zahlen auch wie bisher. Stimmen die beiden nicht überein,
+entscheidet ein Mensch über die Sektion. Am meisten hilft das bei Löchern neben der Mitte, bei
+Spiegelungen auf der Karte und bei eingerissenen Löchern. Mit Stift markierte Karten werden in
+beiden Fällen gleich gelesen.
+
+Sie können sie jederzeit ausschalten: Die nächste Karte wird dann wie bisher gelesen. Schon
+gespeicherte Wertungen ändern sich nicht.
 
 ## Getestete Kameras <a id="tested-cameras"></a>
 

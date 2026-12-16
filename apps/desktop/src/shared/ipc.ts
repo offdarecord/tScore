@@ -660,6 +660,8 @@ export interface DeskLightInfo {
   readonly why: 'start' | 'every' | 'changed';
   /** "Adjust the camera for the light" is on. */
   readonly adjusting: boolean;
+  /** Cards are read by the hole-first reader, on trial (#445). */
+  readonly holesFirst?: boolean;
   /** From the camera's track: exposure, brightness, white balance, frame rate. */
   readonly settings: Readonly<Record<string, number | string>>;
   readonly frames: number;

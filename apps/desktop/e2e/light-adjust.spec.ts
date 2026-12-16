@@ -265,3 +265,38 @@ test('a camera at the end of its range asks for its own brightness button', asyn
     .toMatch(/camera: brightness at the end of its range, asked for its button/);
   await accessible('Scan desk: the camera asks for its button');
 });
+
+test('finding the holes first is off until turned on, remembered, and reads a card right (#445)', async () => {
+  test.setTimeout(120_000);
+  await deskWithOneRider();
+  await scanDesk(syntheticLitMat({ width: 640, height: 900 }), {
+    name: 'brightness',
+    value: 0,
+    min: -64,
+    max: 64,
+    step: 1,
+    auto: false,
+  });
+  const holes = window.getByRole('switch', { name: 'Find the holes first (on trial)' });
+  await expect(holes).not.toBeChecked();
+  await holes.click({ force: true });
+  await expect(holes).toBeChecked();
+  await readCards(235, [1]);
+  const saved = await window.evaluate(async () => {
+    const r = await (window as unknown as { tscore: TscoreApi }).tscore.cardDesk();
+    if (!r.ok) throw new Error(r.error.message);
+    return r.value.cards[0]?.scores;
+  });
+  expect(saved).toEqual(Array.from({ length: sections }, (_, i) => [0, 1, 2, 3, 5][i % 5]));
+  await accessible('Scan desk: finding the holes first');
+
+  // Remembered on this laptop, and off again is one click.
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await expect(holes).toBeChecked();
+  // By keyboard: the camera's picture, coming back, moves the switch down the page.
+  await holes.press('Space');
+  await expect(holes).not.toBeChecked();
+});

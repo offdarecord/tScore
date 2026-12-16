@@ -913,6 +913,10 @@
       "brightnessNote": "Luminosité de la caméra adaptée à la lumière ({{change}})",
       "tooBright": "Les cartons sortent trop clairs, et tScore ne peut pas baisser davantage cette caméra. Appuyez sur le bouton de luminosité − de la caméra elle-même.",
       "tooDark": "Les cartons sortent trop sombres, et tScore ne peut pas monter davantage cette caméra. Appuyez sur le bouton de luminosité + de la caméra elle-même."
+    },
+    "holesFirst": {
+      "switch": "Chercher d'abord les trous (à l'essai)",
+      "help": "Une nouvelle façon de lire les cartons poinçonnés : tScore cherche chaque trou, puis le chiffre sur lequel il se trouve. Désactivée, les cartons sont lus comme avant. Les cartons marqués au stylo sont lus de la même façon dans les deux cas."
     }
   },
   "review": {

@@ -1,4 +1,4 @@
-<!-- translated-from: 991beb42 -->
+<!-- translated-from: 0fb138c4 -->
 
 # Caméras, tapis et lumière <a id="cameras-mat-and-light"></a>
 
@@ -120,6 +120,21 @@ caméra. Appuyez sur le bouton de luminosité − de la caméra elle-même.** D�
 remet la caméra comme le poste l'a trouvée, telle que l'a laissée le Réglage de la caméra. Rien
 de tout cela ne change la façon dont un carton est lu : chaque carton est toujours lu par rapport
 à son propre papier, et les lignes douteuses vont toujours dans À vérifier.
+
+### Chercher d'abord les trous (à l'essai) <a id="finding-the-holes-first-on-trial"></a>
+
+**Chercher d'abord les trous (à l'essai)**, dans la partie Caméra du poste de scan, active une
+nouvelle façon de lire les cartons poinçonnés. Elle est désactivée tant que vous ne l'activez pas,
+et chaque ordinateur retient son propre choix.
+
+Quand elle est activée, tScore cherche tous les trous de la ligne d'une zone, puis détermine sur
+quel chiffre se trouve chacun. Par contrôle, il lit aussi les chiffres comme avant. Si les deux ne
+concordent pas, une personne décide pour la zone. Elle aide surtout avec les trous décentrés, les
+reflets sur le carton et les trous déchirés. Les cartons marqués au stylo sont lus de la même
+façon dans les deux cas.
+
+Désactivez-la à tout moment pour revenir en arrière : le carton suivant est lu comme avant. Les
+scores déjà enregistrés ne changent pas.
 
 ## Caméras essayées <a id="tested-cameras"></a>
 

@@ -887,6 +887,10 @@
       "brightnessNote": "Helligkeit der Kamera an das Licht angepasst ({{change}})",
       "tooBright": "Die Karten werden zu hell, und tScore kann diese Kamera nicht weiter herunterregeln. Drücken Sie die Helligkeitstaste − an der Kamera selbst.",
       "tooDark": "Die Karten werden zu dunkel, und tScore kann diese Kamera nicht weiter hochregeln. Drücken Sie die Helligkeitstaste + an der Kamera selbst."
+    },
+    "holesFirst": {
+      "switch": "Zuerst die Löcher suchen (im Test)",
+      "help": "Eine neue Art, gelochte Karten zu lesen: tScore sucht jedes Loch und dann die Zahl, auf der es sitzt. Ausgeschaltet werden Karten wie bisher gelesen. Mit Stift markierte Karten werden in beiden Fällen gleich gelesen."
     }
   },
   "review": {

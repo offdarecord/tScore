@@ -7,6 +7,7 @@
  * also searched for anything hole-sized that shows the mat. A hole the reading lost sends the row
  * to a person, and one whole hole plainly at one number settles a row the reading was unsure of.
  */
+import { matAtEnds, patchesOf } from './hole-reader.js';
 import type { ReaderProfile, RowReading } from './reader.js';
 
 /** A hole found in a row: where its middle is across the card, in column widths. */
@@ -31,8 +32,6 @@ const PAST_NUMBERS = 0.45;
 const INSIDE_EDGE = 0.1;
 /** The printed row lines are dark: this much of the row beside each isn't searched. */
 const LINE_GAP = 0.07;
-/** Dark over this share of the row's height, at the row's end, is the mat and not a hole. */
-const MAT_TALL = 0.9;
 /** The section column's half width, and a little more: it's dark itself. */
 const COLUMN = 0.55;
 /** The mat must be this much darker than the paper for a hole to be told from print. */
@@ -75,8 +74,8 @@ export function rowHoles(
         if (Math.abs(v) >= COLUMN && at(low + (y + 0.5) / FINE, v) < cut) dark[y * w + x] = 1;
       }
     }
-    peelMat(dark, w, h);
-    return darkPatches(dark, w)
+    matAtEnds(dark, w, h);
+    return patchesOf(dark, w)
       .filter((p) => p.area >= least * LEAST_PARTIAL)
       .map((p) => ({
         across: from + (p.middle + 0.5) / FINE,
@@ -84,49 +83,6 @@ export function rowHoles(
         ...(p.area < least && { partial: true }),
       }));
   });
-}
-
-/**
- * Clears the mat beside the card from a row's picture, where the card's edge is a little further
- * in than its profile says: the outermost columns that are dark nearly all the way down the row.
- * A hole is never as tall as its row.
- */
-function peelMat(dark: Uint8Array, w: number, h: number) {
-  for (const [start, step] of [
-    [0, 1],
-    [w - 1, -1],
-  ] as const) {
-    for (let x = start; x >= 0 && x < w; x += step) {
-      let n = 0;
-      for (let y = 0; y < h; y++) n += dark[y * w + x] ?? 0;
-      if (n < MAT_TALL * h) break;
-      for (let y = 0; y < h; y++) dark[y * w + x] = 0;
-    }
-  }
-}
-
-/** The joined-up dark patches of a picture `w` wide: each one's area and middle across. */
-function darkPatches(dark: Uint8Array, w: number): { area: number; middle: number }[] {
-  const patches: { area: number; middle: number }[] = [];
-  for (let start = 0; start < dark.length; start++) {
-    if (!dark[start]) continue;
-    dark[start] = 0;
-    const open = [start];
-    let area = 0;
-    let sum = 0;
-    for (let i = open.pop(); i !== undefined; i = open.pop()) {
-      const x = i % w;
-      area++;
-      sum += x;
-      for (const next of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
-        if (!dark[next]) continue;
-        dark[next] = 0;
-        open.push(next);
-      }
-    }
-    patches.push({ area, middle: sum / area });
-  }
-  return patches;
 }
 
 /**

@@ -1,4 +1,4 @@
-<!-- translated-from: 991beb42 -->
+<!-- translated-from: 0fb138c4 -->
 
 # Cámaras, tapete y luz <a id="cameras-mat-and-light"></a>
 
@@ -120,6 +120,20 @@ botón de brillo − de la propia cámara.** Desactivar el interruptor devuelve 
 encontró la mesa, tal como la dejó el Ajuste de la cámara. Nada de esto cambia cómo se lee una
 tarjeta: cada tarjeta se sigue leyendo frente a su propio papel, y las filas dudosas siguen
 yendo a la Cola de revisión.
+
+### Buscar primero los agujeros (en prueba) <a id="finding-the-holes-first-on-trial"></a>
+
+**Buscar primero los agujeros (en prueba)**, en la sección Cámara de la mesa de escaneo, activa
+una forma nueva de leer las tarjetas perforadas. Está desactivada hasta que la actives, y cada
+portátil recuerda su propia elección.
+
+Con ella activada, tScore busca todos los agujeros de la fila de una zona y luego determina en qué
+número está cada uno. Como comprobación, también lee los números como siempre. Si no coinciden, la
+zona la decide una persona. Ayuda sobre todo con agujeros descentrados, reflejos en la tarjeta y
+agujeros rasgados. Las tarjetas marcadas con bolígrafo se leen igual en ambos casos.
+
+Desactívala cuando quieras para volver atrás: la siguiente tarjeta se lee como siempre. Las
+puntuaciones ya guardadas no cambian.
 
 ## Cámaras probadas <a id="tested-cameras"></a>
 

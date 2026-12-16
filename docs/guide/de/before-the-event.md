@@ -1,4 +1,4 @@
-<!-- translated-from: 4941b956 -->
+<!-- translated-from: aa57d53e -->
 
 <!-- translated-from: x -->
 
@@ -42,8 +42,9 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
   die Karte mit den wenigsten Zeilen begrenzt also die **Sektionen pro Runde**.
 - **Erste Startnummer**: wo die Nummerierung beim Import der Nennliste beginnt.
 - **Datum** jedes Tages und **Start Runde 1**. Fahrer mit eigener Startzeit behalten sie.
-- **Art des Trials**: ein normales Trial (niedrigste Summe gewinnt) oder ein Tor-Trial (höchste
-  Summe gewinnt).
+- **Art des Trials**: ein normales Trial (niedrigste Summe gewinnt) oder ein Tor-Trial, bei dem
+  jede Sektion die Summe der durchfahrenen Tore zählt und die höchste Summe gewinnt (siehe
+  [Tor-Trials](event-day.md#gate-trials)).
 - **Überfällig nach (Minuten)**: wie lange ein Fahrer über der durchschnittlichen Rundenzeit
   seiner Klasse liegen darf, bevor [Fortschritt](event-day.md#progress) ihn als überfällig zeigt.
   Überfällig setzt nie jemanden auf DNF.

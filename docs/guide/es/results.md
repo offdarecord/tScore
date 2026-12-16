@@ -1,4 +1,4 @@
-<!-- translated-from: a5f2f9da -->
+<!-- translated-from: b9fc4067 -->
 
 # Resultados <a id="results"></a>
 
@@ -26,7 +26,8 @@ Dentro de cada categoría:
 2. Gana el total más bajo (el más alto, en un trial de puertas). Las penalizaciones están
    incluidas en el total.
 3. Los empates se deshacen por más ceros (0), después por más 1, 2 y 3, y después por menos 5.
-   La línea bajo cada tabla indica la regla de esta prueba.
+   En un trial de puertas se deshacen por más 11, después más 10, y así hasta los 1. La línea
+   bajo cada tabla indica la regla de esta prueba.
 4. Los pilotos que siguen empatados después de todo eso comparten el puesto, salvo en el podio:
    entonces lo decide un desempate en zona (vea [Desempates en zona](#ride-offs)).
 

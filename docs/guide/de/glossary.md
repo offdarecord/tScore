@@ -1,4 +1,4 @@
-<!-- translated-from: 314d9739 -->
+<!-- translated-from: 37c02386 -->
 
 # Glossar <a id="glossary"></a>
 
@@ -45,7 +45,8 @@ ergibt die nächste Revision.
 **Strafe.** Punkte, die zur Summe eines Fahrers hinzukommen, für etwas anderes als eine
 Sektionswertung, etwa Abkürzen der Strecke.
 
-**Tor-Trial.** Ein Trial, das nach durchfahrenen Toren gewertet wird; die höchste Summe gewinnt.
+**Tor-Trial.** Ein Trial, das nach Toren gewertet wird: Jede Sektion zählt die Summe der
+durchfahrenen Tore (0 bis 11), und die höchste Summe gewinnt. Siehe [Tor-Trials](event-day.md#gate-trials).
 
 **Überfällig.** Um mehr als den in der Einrichtung festgelegten Spielraum später als die
 Durchschnittsrunde der Klasse. Nur ein Hinweis zum Nachsehen: markiert nie jemanden als DNF.

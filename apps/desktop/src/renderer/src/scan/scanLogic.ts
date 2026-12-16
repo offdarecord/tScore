@@ -14,7 +14,7 @@ import type {
   ReadResult,
   RgbaImage,
 } from '@tscore/vision';
-import { MISSED_SCORE, type CardRow, type DeskRider, type ScanRider } from '../../../shared/ipc';
+import type { CardRow, DeskRider, ScanRider } from '../../../shared/ipc';
 import { EDGE_NOTCH, PROBABLE } from '@tscore/vision';
 
 /**
@@ -636,14 +636,18 @@ export function missedSections(v: Verdict): number[] {
   return undecided.map((i) => i + 1);
 }
 
-/** A reading with its empty sections scored as missed (#291): 5, with the reason MISSED. */
+/**
+ * A reading with its empty sections scored as missed (#291), with the reason MISSED: 5, or 0 in a
+ * gate trial (ADR 0018), as `missedSectionScore` says.
+ */
 export function scoredMissed(
   v: Extract<Verdict, { kind: 'review' }>,
   missed: readonly number[],
+  score: number,
 ): { scores: number[]; reasons: (string | null)[] } {
   const isMissed = (i: number) => missed.includes(i + 1);
   return {
-    scores: v.scores.map((score, i) => (isMissed(i) ? MISSED_SCORE : (score ?? 0))),
+    scores: v.scores.map((s, i) => (isMissed(i) ? score : (s ?? 0))),
     reasons: v.reasons.map((reason, i) => (isMissed(i) ? MISSED_REASON : reason)),
   };
 }

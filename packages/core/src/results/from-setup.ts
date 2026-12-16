@@ -26,6 +26,7 @@ export function scoringFromSetup(setup: EventSetup): ScoringRules {
     scoreValues: setup.scoring?.score_values ?? DEFAULT_SCORING.scoreValues,
     direction: setup.scoring?.direction ?? DEFAULT_SCORING.direction,
     tieBreaks: setup.scoring?.tie_breaks ?? DEFAULT_SCORING.tieBreaks,
+    ...(setup.scoring?.section_rule === 'sum_of_gates' && { sectionRule: 'sum_of_gates' as const }),
   };
 }
 

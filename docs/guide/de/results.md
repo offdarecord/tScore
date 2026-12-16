@@ -1,4 +1,4 @@
-<!-- translated-from: a5f2f9da -->
+<!-- translated-from: b9fc4067 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -25,8 +25,8 @@ Innerhalb jeder Klasse:
 2. Die niedrigste Summe gewinnt (die höchste bei einem Tor-Trial). Strafpunkte sind in der Summe
    enthalten.
 3. Gleiche Summen werden nach den meisten Nullern getrennt, dann den meisten Einsern, Zweiern und
-   Dreiern, dann den wenigsten Fünfern. Die Zeile unter jeder Tabelle nennt die Regel dieser
-   Veranstaltung.
+   Dreiern, dann den wenigsten Fünfern. Bei einem Tor-Trial zählen die meisten 11er, dann 10er und
+   so weiter bis zu den 1ern. Die Zeile unter jeder Tabelle nennt die Regel dieser Veranstaltung.
 4. Fahrer, die danach immer noch gleich sind, teilen sich den Platz, außer auf dem Podium: Dann
    entscheidet ein Stechen (siehe [Stechen](#ride-offs)).
 

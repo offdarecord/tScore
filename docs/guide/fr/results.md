@@ -1,4 +1,4 @@
-<!-- translated-from: a5f2f9da -->
+<!-- translated-from: b9fc4067 -->
 
 # Résultats <a id="results"></a>
 
@@ -26,7 +26,8 @@ Dans chaque catégorie :
 2. Le plus petit total gagne (le plus grand, pour un trial à portes). Les pénalités sont
    comprises dans le total.
 3. Les ex aequo sont départagés au plus grand nombre de zéros, puis de 1, 2 et 3, puis au plus
-   petit nombre de 5. La ligne sous chaque tableau donne la règle de cette épreuve.
+   petit nombre de 5. Dans un trial à portes, ils le sont au plus grand nombre de 11, puis de 10,
+   et ainsi de suite jusqu'aux 1. La ligne sous chaque tableau donne la règle de cette épreuve.
 4. Les pilotes encore à égalité après tout cela partagent la place, sauf sur le podium : un
    barrage les départage alors (voir [Barrages](#ride-offs)).
 

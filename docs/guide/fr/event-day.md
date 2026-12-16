@@ -1,4 +1,4 @@
-<!-- translated-from: d3efac5d -->
+<!-- translated-from: c23660e4 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -354,6 +354,33 @@ choisissez le pilote et choisissez **Ajouter une pénalité…** : les **Points*
 pourquoi), et le tour s'il en concerne un. Les pénalités s'ajoutent au total du pilote dans les
 résultats. Retirez-en une depuis **Pénalités de ce pilote** ; ajout et retrait sont tous deux
 inscrits au journal.
+
+## Trials à portes <a id="gate-trials"></a>
+
+Dans un trial à portes, chaque zone a des portes qui valent 1, 2, 3 et 5, marquées sur le carton
+habituel. Le contrôleur poinçonne chaque porte franchie par le pilote, et la zone compte leur
+somme, de 0 à 11. Le total le plus haut gagne. Choisissez **Trial à portes** comme **Type de
+trial** dans les [Réglages de l'épreuve](before-the-event.md#event-setup). Toute l'épreuve est d'un
+seul type : pour un week-end avec un jour normal et un jour à portes, créez deux épreuves et
+réunissez-les dans un [championnat](series.md).
+
+- **Poste de scan :** chaque ligne se lit comme la somme de ses portes poinçonnées, par exemple
+  1 + 3 + 5 = 9. Un carton à portes attend toujours que vous le vérifiiez et appuyiez sur
+  **Entrée**, même avec l'enregistrement automatique, car un trou mal lu change la somme sans que
+  rien ne paraisse anormal. Une ligne sans poinçon propose **0** pour une zone oubliée (appuyez
+  sur **0**), jamais 5.
+- **Saisie manuelle :** tapez la somme de chaque zone. tScore ajoute le `.` entre les zones
+  pendant la frappe, comme pour une adresse IP : après 0 ou de 2 à 9, la zone est finie. Après un
+  **1**, tapez **0** ou **1** pour 10 ou 11, ou `.` pour garder le 1. Par exemple, taper 6, 0, 1 1,
+  3 affiche `6.0.11.3`. Un pavé numérique suffit.
+- **À vérifier :** chaque zone propose tous les scores de 0 à 11.
+- **Résultats :** les ex aequo sont départagés au plus grand nombre de 11, puis de 10, et ainsi
+  de suite jusqu'aux 1, puis par un barrage. Les colonnes de décompte montrent les 11 jusqu'aux 1.
+
+> [!TIP]
+> Sur un carton à portes, les contrôleurs ne corrigent pas un mauvais poinçon : chaque porte
+> poinçonnée compte. Si un carton est faux, corrigez la zone dans À vérifier ou en saisie
+> manuelle.
 
 ## Engagements tardifs <a id="late-entries"></a>
 

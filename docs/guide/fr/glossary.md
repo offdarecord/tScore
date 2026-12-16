@@ -1,4 +1,4 @@
-<!-- translated-from: 314d9739 -->
+<!-- translated-from: 37c02386 -->
 
 # Glossaire <a id="glossary"></a>
 
@@ -53,7 +53,8 @@ ou non compétitif (seulement listé). Voir [Pilotes](before-the-event.md#riders
 
 **Tour.** Un passage par toutes les zones. Chaque tour a son propre carton.
 
-**Trial à portes.** Un trial compté aux portes franchies ; le total le plus haut gagne.
+**Trial à portes.** Un trial compté aux portes : chaque zone compte la somme des portes franchies
+(de 0 à 11) et le total le plus haut gagne. Voir [Trials à portes](event-day.md#gate-trials).
 
 **Zéro.** Un score de 0 : la zone passée sans poser le pied.
 

@@ -26,6 +26,7 @@ import {
   placeLabels,
   tieBreakWords,
   type ResultsTypes,
+  countedScores,
 } from '@tscore/core';
 import { useHotkeys } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
@@ -257,7 +258,8 @@ export function Results({ event }: { readonly event: OpenEvent }) {
                     ))}
                   <ClassTable
                     cls={c}
-                    scoreValues={view.results.event.scoring.score_values}
+                    // The counts the tie-breaks use: 11s down to 1s in a gate trial (ADR 0018).
+                    scoreValues={countedScores(view.results.event.scoring)}
                     gaps={gaps}
                     rideOff={tied(c.name)}
                     onSheet={(number) => setSheets({ number })}

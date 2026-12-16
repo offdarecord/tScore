@@ -17,6 +17,13 @@ export type ScoreValues = number[];
  */
 export type Direction = 'low_wins' | 'high_wins';
 /**
+ * How a section's score is read from the card. one_value: the observer punches one score (normal trials). sum_of_gates: the observer punches every gate the rider cleared and the section scores their sum, e.g. 1 + 3 + 5 = 9 on a 0/1/2/3/5 card (Australian gate trials, ADR 0018). The whole event uses one rule.
+ *
+ * This interface was referenced by `EventSetup`'s JSON-Schema
+ * via the `definition` "SectionRule".
+ */
+export type SectionRule = 'one_value' | 'sum_of_gates';
+/**
  * Ranking order within a competition status. 'total' first; then most_N / fewest_N count section scores of value N; 'ride_off' uses a recorded ride-off position.
  *
  * @minItems 1
@@ -121,6 +128,7 @@ export interface Scoring {
   ruleset?: string;
   score_values?: ScoreValues;
   direction?: Direction;
+  section_rule?: SectionRule;
   tie_breaks?: TieBreaks;
   /**
    * What happens when an observer did not punch a section. 'flag' sends the card to review and is the only option in /1.

@@ -13,7 +13,12 @@ import {
   Title,
   VisuallyHidden,
 } from '@mantine/core';
-import { describeTypedScoreProblem, readTypedScores, singleDigitScores } from '@tscore/core';
+import {
+  describeTypedScoreProblem,
+  readTypedScores,
+  singleDigitScores,
+  typeGateScores,
+} from '@tscore/core';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type {
@@ -150,7 +155,14 @@ export function ManualEntry({
   // The card type's rows and scores: what its cards can hold.
   const scoreValues = cardType?.scoreValues ?? desk?.scoreValues ?? [0, 1, 2, 3, 5];
   const cardRows = Math.max(cardType?.rows ?? desk?.cardRows ?? 16, sections);
-  const typed = readTypedScores(text, sections, scoreValues);
+  // A gate trial (ADR 0018): each section is the sum of its gates, 0 to 11, typed with a `.`
+  // between sections that tScore puts in as the desk types.
+  const rule = desk?.sectionRule ?? 'one_value';
+  const gates = rule === 'sum_of_gates';
+  const typed = readTypedScores(text, sections, scoreValues, rule);
+  /** How a card's scores are shown as typed: digits, spaced, or a gate trial's `6.0.11.3`. */
+  const joined = (scores: readonly (number | string | null)[], values = scoreValues) =>
+    scores.map((s) => s ?? '?').join(gates ? '.' : singleDigitScores(values) ? '' : ' ');
   const cardsFor = (w: Pick<Where, 'number'>) =>
     desk?.cards.filter((c) => c.number === w.number) ?? [];
   const existing =
@@ -249,9 +261,7 @@ export function ManualEntry({
     if (type) setCardTypeId(type.id);
     const values = type?.scoreValues ?? scoreValues;
     // A card the desk couldn't read has no scores yet: typed from scratch (#207).
-    setText(
-      c.unread ? '' : c.scores.map((s) => s ?? '?').join(singleDigitScores(values) ? '' : ' '),
-    );
+    setText(c.unread ? '' : joined(c.scores, values));
     setFlash('');
     setError(null);
     setTimeout(() => scoresRef.current?.focus(), 0);
@@ -323,7 +333,7 @@ export function ManualEntry({
 
   const problem =
     rider && rides && text.trim() !== '' && typed.problem
-      ? describeTypedScoreProblem(typed.problem, scoreValues, rider.classes[0], coreT)
+      ? describeTypedScoreProblem(typed.problem, scoreValues, rider.classes[0], coreT, rule)
       : null;
   // Not finished yet isn't an error: it's shown plainly, not in red.
   const stillTyping = typed.problem?.kind === 'too_few';
@@ -496,18 +506,27 @@ export function ManualEntry({
               label={t('manual.scores')}
               required
               description={
-                singleDigitScores(scoreValues)
-                  ? t('manual.oneDigit', { values: scoreValues.join(' ') })
-                  : t('manual.spaced', { values: scoreValues.join(' ') })
+                gates
+                  ? t('manual.gateHelp')
+                  : singleDigitScores(scoreValues)
+                    ? t('manual.oneDigit', { values: scoreValues.join(' ') })
+                    : t('manual.spaced', { values: scoreValues.join(' ') })
               }
               inputMode="numeric"
               autoComplete="off"
-              placeholder={t('manual.scoresPlaceholder')}
+              placeholder={gates ? t('manual.gatePlaceholder') : t('manual.scoresPlaceholder')}
               size="lg"
               value={text}
               disabled={!rider || !rides || existing !== undefined}
               onChange={(e) => {
-                setText(e.currentTarget.value);
+                const next = e.currentTarget.value;
+                // Typing on at the end of a gate trial's scores: tScore puts in the `.`. Deleting
+                // or changing what's there is left as the desk does it.
+                setText(
+                  gates && next.length > text.length && next.startsWith(text)
+                    ? typeGateScores(next, sections)
+                    : next,
+                );
                 setFlash('');
               }}
               onKeyDown={(e) => {
@@ -635,6 +654,7 @@ export function ManualEntry({
               tokens={saved ? saved.tokens : typed.tokens}
               scores={saved && existing ? existing.scores : typed.scores}
               scoreValues={saved ? saved.values : scoreValues}
+              {...(gates && { gateHoles: [] })}
               active={rider !== null && !saved}
               total={saved ? saved.total : text.trim() ? typed.total : null}
               {...(saved && { undecided: saved.undecided })}
@@ -708,9 +728,7 @@ export function ManualEntry({
                         )}
                       </Table.Td>
                       <Table.Td ff="Consolas, monospace" style={{ letterSpacing: '0.08em' }}>
-                        {c.scores
-                          .map((s) => s ?? '?')
-                          .join(singleDigitScores(scoreValues) ? '' : ' ')}
+                        {joined(c.scores)}
                       </Table.Td>
                       <Table.Td fw={700}>
                         {c.scores.reduce<number>((a, s) => a + (s ?? 0), 0)}

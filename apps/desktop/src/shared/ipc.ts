@@ -22,6 +22,7 @@ import type {
   CompetitionStatus,
   SeriesRules,
   SeriesTally,
+  SectionRule,
   ValidationIssue,
   TestTrialCheck,
 } from '@tscore/core';
@@ -1077,6 +1078,11 @@ export interface CardDesk {
   readonly cards: readonly CardRow[];
   readonly penalties: readonly PenaltyRow[];
   readonly scoreValues: readonly number[];
+  /**
+   * A gate trial (ADR 0018): each section scores the sum of the gates punched, 0 to 11 on a
+   * 0/1/2/3/5 card. Unset: one value per section.
+   */
+  readonly sectionRule?: SectionRule;
   /** Rows on the event's default scorecard (16 on the regional card). */
   readonly cardRows: number;
   /** Every card type the event accepts (#150), the default first. */
@@ -1180,6 +1186,8 @@ export interface ReviewItem {
   /** The card type it was read as (#150): its name, and the scores its cards can hold. */
   readonly cardType: { readonly id: string; readonly name: string } | null;
   readonly scoreValues: readonly number[];
+  /** A gate trial (ADR 0018): each section is a sum of gates. Unset: one value. */
+  readonly sectionRule?: SectionRule;
   /** The undecided sections and why. */
   readonly sections: readonly { readonly section: number; readonly reason: string | null }[];
   /** A card the scan desk couldn't read (#207): every score is entered by hand. */
@@ -1204,7 +1212,7 @@ export interface DecideScores {
   readonly scores: readonly {
     readonly section: number;
     readonly value: number;
-    /** Scored as a missed section (#291): the value is MISSED_SCORE. */
+    /** Scored as a missed section (#291): the value is the event's `missedSectionScore`. */
     readonly missed?: true;
   }[];
 }
@@ -1216,9 +1224,6 @@ export interface DecideScores {
 export type UndoReview =
   | (CardKey & { readonly action: 'decided'; readonly sections: readonly number[] })
   | (CardKey & { readonly action: 'discarded' });
-
-/** What a missed section scores (MoMS 15.12.3): chosen by a person, never filled in (#291). */
-export const MISSED_SCORE = 5;
 
 export interface NewPenalty {
   readonly number: number;

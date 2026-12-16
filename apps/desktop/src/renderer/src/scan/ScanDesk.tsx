@@ -9,7 +9,7 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { qrMatrix, qrPayload } from '@tscore/core';
+import { missedSectionScore, qrMatrix, qrPayload } from '@tscore/core';
 import {
   cardLight,
   checkFrame,
@@ -169,12 +169,12 @@ interface Still {
  * What the desk is asked about a reading waiting for it: for a rider suggested from the printed
  * number (#299), whose card it is and which lap (#408); otherwise what the reading needs.
  */
-function askFor(id: Identity, v: Verdict, riders: readonly DeskRider[]): Said {
+function askFor(id: Identity, v: Verdict, riders: readonly DeskRider[], missedScore: number): Said {
   const rider =
     id.from === 'printed' && id.suggested === id.number && v.kind === 'review'
       ? riders.find((x) => x.number === id.number)
       : undefined;
-  if (!rider) return readingAsk(v);
+  if (!rider) return readingAsk(v, missedScore);
   const values = { rider: `${rider.number} · ${nameOf(rider)}`, lap: id.lap };
   // One lap that day: nothing to choose, so L isn't offered.
   if (lapChoices(rider, id.day).length < 2) return said('scan.printedAsk', values);
@@ -193,10 +193,12 @@ interface Unreadable {
  * What the desk asks of a reading waiting for a person: score missed sections (#291), check the
  * probable ones (#315), confirm it, or send it to review.
  */
-function readingAsk(v: Verdict): Said {
+function readingAsk(v: Verdict, missedScore: number): Said {
   if (v.kind !== 'review') return SAY_NOTHING;
   const missed = missedSections(v);
-  if (missed.length > 0) return said('scan.missedAsk', { count: missed.length, sections: missed });
+  if (missed.length > 0) {
+    return said('scan.missedAsk', { count: missed.length, sections: missed, score: missedScore });
+  }
   if (v.confirm && v.probable.length > 0) {
     return said('scan.probableAsk', { count: v.probable.length, sections: v.probable });
   }
@@ -364,16 +366,17 @@ export function ScanDesk({
     .map((c) => c.id)
     .join(',');
   const manyTypes = (desk?.cardTypes.length ?? 0) > 1;
+  const gates = desk?.sectionRule === 'sum_of_gates';
   useEffect(() => {
     if (accepted === undefined) return;
     let stop = false;
-    void loadDeskReaders(accepted ? accepted.split(',') : []).then((t) => {
+    void loadDeskReaders(accepted ? accepted.split(',') : [], gates).then((t) => {
       if (!stop) setTypes(t);
     });
     return () => {
       stop = true;
     };
-  }, [accepted]);
+  }, [accepted, gates]);
   // Cards found by the desk clicking their corners (#106): always for a manual-corners card,
   // and as the fallback for any card whose profile says where its grid sits.
   const corners = DESK_CORNERS && !!types?.some((t) => t.profile.grid.on_card !== undefined);
@@ -597,7 +600,10 @@ export function ScanDesk({
       saving.current = true;
       const v =
         s.verdict.kind === 'review' && missed.length > 0
-          ? { ...s.verdict, ...scoredMissed(s.verdict, missed) }
+          ? {
+              ...s.verdict,
+              ...scoredMissed(s.verdict, missed, missedSectionScore(deskRef.current?.sectionRule)),
+            }
           : s.verdict;
       let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
       try {
@@ -885,7 +891,9 @@ export function ScanDesk({
         current.riders,
         current.cards,
         type.profile,
-        current.autoSaving.on,
+        // A gate trial's card is always confirmed by a person (ADR 0018): a hole misread changes
+        // its sum without anything looking wrong.
+        current.autoSaving.on && current.sectionRule !== 'sum_of_gates',
       );
       const asSuggested = id.from === 'printed' && id.suggested === id.number;
       const v = asSuggested ? confirmed(read) : read;
@@ -925,7 +933,7 @@ export function ScanDesk({
             }
           } else {
             setShown(withImage);
-            say(askFor(id, v, current.riders));
+            say(askFor(id, v, current.riders, missedSectionScore(current.sectionRule)));
           }
         },
         'image/jpeg',
@@ -1178,7 +1186,11 @@ export function ScanDesk({
         liftRun.current = 0;
       }
       setShown({ ...s, id, verdict: v });
-      say(v.kind === 'problem' ? v.said : askFor(id, v, current.riders));
+      say(
+        v.kind === 'problem'
+          ? v.said
+          : askFor(id, v, current.riders, missedSectionScore(current.sectionRule)),
+      );
     },
     [say],
   );
@@ -1229,8 +1241,9 @@ export function ScanDesk({
       } else if (e.key === 'Escape') {
         readAgain();
       } else if (
-        // "5" scores the empty sections as missed (#291), never while typing a rider.
-        e.key === '5' &&
+        // "5" scores the empty sections as missed (#291), "0" in a gate trial (ADR 0018), never
+        // while typing a rider.
+        e.key === String(missedSectionScore(deskRef.current?.sectionRule)) &&
         !typingIn(e.target) &&
         !e.ctrlKey &&
         !e.altKey &&
@@ -1355,9 +1368,13 @@ export function ScanDesk({
     const lap = nextLap(rider, 1, d.cards);
     const sections = rider.rides[1]?.sections ?? 10;
     const values = d.scoreValues;
-    const punches = Array.from({ length: sections }, (_, i) => [
-      values[(i * 7 + lap) % values.length] ?? 0,
-    ]);
+    // A gate trial's card (ADR 0018): rows with several gates punched (1+3, 2, 1+2+3+5, 5, none).
+    const gateRows = [[1, 3], [2], [1, 2, 3, 5], [5], [0]];
+    const punches = Array.from({ length: sections }, (_, i) =>
+      d.sectionRule === 'sum_of_gates'
+        ? (gateRows[(i + lap) % gateRows.length] ?? [0])
+        : [values[(i * 7 + lap) % values.length] ?? 0],
+    );
     if (kind === 'unclear' && punches[2]) punches[2] = [values[0] ?? 0, values[1] ?? 1];
     if (kind === 'empty') for (const i of [5, 6]) if (punches[i]) punches[i] = [];
     // Drawn as the event's default card type, when it has a black column as the drawn card does.
@@ -1475,7 +1492,7 @@ export function ScanDesk({
       waitingForLift.current = true;
       liftRun.current = 0;
       setPhase('read');
-      say(readingAsk(again.verdict));
+      say(readingAsk(again.verdict, missedSectionScore(deskRef.current?.sectionRule)));
     } else {
       setLast({ kind: 'note', text: t('scan.undone', { number, lap }) });
     }

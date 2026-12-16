@@ -102,6 +102,9 @@ screens). Read it before building or restyling a screen.
 - Row decoding: 1 hole = that value; all-but-one holes = the unpunched value (`INVERSE`);
   0 holes = `NO_PUNCH`; otherwise `MULTI_PUNCH`. A missed section is always flagged, never
   auto-scored. A wrong auto-accept is the expensive error; unnecessary reviews are cheap.
+- Gate trials (ADR 0018, `section_rule: sum_of_gates`): a row scores the sum of its punched gates
+  (0 to 11 on a 0/1/2/3/5 card), with no inverse correction; highest total wins; ties by most 11s
+  down. A gate card never saves by itself, and a missed section may be scored 0, never 5.
 - Rider numbers never move once issued; withdrawn numbers are never reused.
 
 ## Lessons

@@ -378,7 +378,11 @@ export function inkRows(
     if (rest >= RIVAL * least || (least < WEAK && rest >= CLEAN)) return person('LOW_CONF');
     // A column inked on most of its rows can't show which of them aren't.
     if (hidden.some((h, i) => h && !marked[i])) return person('LOW_CONF');
-    const d = decodeRow(values, marked, { inverse: profile.inverseCorrections });
+    // A gate card's pen marks (ADR 0018): one mark is that gate; more go to a person, since a
+    // stroke and a ring round its neighbour can't be told apart well enough to add them up.
+    const d = decodeRow(values, marked, {
+      inverse: profile.inverseCorrections && !profile.sumMarks,
+    });
     if (d.kind === 'flag') return person(d.flag);
     if (clear && clear.value !== d.value) return person('LOW_CONF');
     if (!d.inverse) {

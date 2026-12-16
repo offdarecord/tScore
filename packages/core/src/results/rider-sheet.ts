@@ -12,6 +12,7 @@
  */
 import type { ClassResults, Entry, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
+import { countedScores } from '../scores.js';
 import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { LINE_MARK_CSS, lineMarkHtml, lineWords, type Line } from './lines.js';
 import { entryName, esc, logoHtml, sponsorsHtml } from './output.js';
@@ -257,6 +258,13 @@ function headerHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string
           sections,
         });
   const final = opts.results.status === 'final' && !opts.provisional;
+  // The count beside the total: cleans, or in a gate trial the top score's count (ADR 0018).
+  const scoring = opts.results.event.scoring;
+  const top = Math.max(...scoring.score_values);
+  const best =
+    scoring.section_rule === 'sum_of_gates'
+      ? { value: top, label: t('core.headCount', '{{value}}s', { value: top }) }
+      : { value: 0, label: t('core.sheet.cleans', 'Cleans') };
   const status = opts.provisional
     ? `<div class="provisional">${esc(t('core.sheet.provisional', 'PROVISIONAL: may change until results are final'))}</div>`
     : final
@@ -271,7 +279,7 @@ function headerHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string
     : '';
   const totals =
     entry.total !== null
-      ? `<div class="box"><div class="k">${esc(t('core.headTotal', 'Total'))}</div><div class="v">${esc(entry.total)}</div></div><div class="box"><div class="k">${esc(t('core.sheet.cleans', 'Cleans'))}</div><div class="v">${esc(entry.counts?.['0'] ?? 0)}</div></div>`
+      ? `<div class="box"><div class="k">${esc(t('core.headTotal', 'Total'))}</div><div class="v">${esc(entry.total)}</div></div><div class="box"><div class="k">${esc(best.label)}</div><div class="v">${esc(entry.counts?.[String(best.value)] ?? 0)}</div></div>`
       : '';
   return `<div class="top"><div class="who"><div class="num">${esc(entry.number)}</div><div><h1>${esc(entryName(entry))}</h1><div class="sub">${sub}</div></div></div>
 <div class="ev">${logosHtml(opts.logos)}<b>${esc(ev.name)}</b><br>${where}<br>${esc(shape)}</div></div>
@@ -304,7 +312,7 @@ const dayLapWords = (multiDay: boolean, day: number, lap: number, t: Translate) 
 
 function tableHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string {
   const { entry, cls, cards } = sheet;
-  const values = opts.results.event.scoring.score_values;
+  const values = countedScores(opts.results.event.scoring);
   const n = Math.max(...cls.days.map((d) => d.sections), 0);
   const multiDay = cls.days.length > 1;
   const card = (day: number, lap: number) => cards.find((c) => c.day === day && c.lap === lap);

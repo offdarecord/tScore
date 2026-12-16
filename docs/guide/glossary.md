@@ -28,7 +28,8 @@ they retired: they can still ride the other days, but aren't placed overall.
 
 **Fail.** A score of 5: for example a stop, a fall, or leaving the section's boundaries.
 
-**Gate trial.** A trial scored by gates ridden; the highest total wins.
+**Gate trial.** A trial scored by gates: each section scores the sum of the gates cleared (0 to
+11), and the highest total wins. See [Gate trials](event-day.md#gate-trials).
 
 **Lap.** One time round all the sections. Each lap has its own card.
 

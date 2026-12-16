@@ -1,6 +1,16 @@
-export { SCORE_VALUES, isScoreValue, type ScoreValue } from './scores.js';
+export {
+  SCORE_VALUES,
+  isScoreValue,
+  sectionScores,
+  gateTieBreaks,
+  missedSectionScore,
+  countedScores,
+  type ScoreValue,
+  type SectionRule,
+} from './scores.js';
 export {
   readTypedScores,
+  typeGateScores,
   describeTypedScoreProblem,
   singleDigitScores,
   type TypedScores,

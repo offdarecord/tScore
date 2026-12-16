@@ -34,7 +34,7 @@ Results
 │  ├─ id             UUID                      stable across revisions
 │  ├─ code, name, club?, venue?, permit?
 │  ├─ days[]         { day, date }
-│  └─ scoring        { score_values, direction, tie_breaks }
+│  └─ scoring        { score_values, direction, section_rule?, tie_breaks }
 └─ classes[]         in display order
    ├─ name
    ├─ days[]         { day, sections, laps, shortened_from?, skipped?[] }
@@ -75,6 +75,10 @@ Results
 - `score_values`: allowed section scores. The usual set is `[0, 1, 2, 3, 5]`: 0 clean,
   1–3 dabs, 5 fail.
 - `direction`: `low_wins` for normal trials; `high_wins` for gate trials.
+- `section_rule` (optional): `sum_of_gates` for a gate trial, where each section scores the sum of
+  the gates the rider cleared (1 + 3 + 5 = 9 on a 0/1/2/3/5 card). `score_values` then lists every
+  score a section can have, `[0, 1, …, 11]`, and `counts` covers each of them. Left out for a
+  normal trial: each section is one of `score_values`.
 - `tie_breaks`: how ties were broken, in order. `total`; then `most_0`, `most_1`, … (more of
   that score is better); `fewest_5` (fewer is better); `ride_off`.
 

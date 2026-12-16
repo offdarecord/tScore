@@ -19,7 +19,8 @@ Within each class:
    themselves, then **Non-competitive** (NC) riders, who are listed with their counts only.
 2. The lowest total wins (the highest, for a gate trial). Penalties are included in the total.
 3. Equal totals are split by the most cleans (0s), then the most 1s, 2s and 3s, then the fewest
-   5s. The line under each table says the rule for this event.
+   5s. In a gate trial they're split by the most 11s, then 10s, and so on down to 1s. The line
+   under each table says the rule for this event.
 4. Riders still level after all of that share the place, unless it's a podium place: then a
    ride-off decides it (see [Ride-offs](#ride-offs)).
 

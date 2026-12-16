@@ -9,6 +9,7 @@ import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { textWidthMm } from '../labels/text.js';
 import type { ClassResults, Entry, EntryDay, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
+import { countedScores } from '../scores.js';
 import { LINE_MARK_CSS, lineMarkHtml, lineWords } from './lines.js';
 import type { ResultsGap } from './compute.js';
 import { COUNT_BACK_MARK, countBackRiders, countBacks } from './countback.js';
@@ -232,7 +233,7 @@ export function csvField(v: string | number | null | undefined): string {
  * it as UTF-8. Headings and words in the results language (#310), English if `t` is omitted.
  */
 export function resultsCsv(results: Results, t: Translate = english): string {
-  const values = results.event.scoring.score_values;
+  const values = countedScores(results.event.scoring);
   const maxLaps = Math.max(0, ...results.classes.map((c) => lapColumns(c).length));
   const head = [
     t('core.csvClass', 'Class'),
@@ -582,7 +583,8 @@ function classHtml(
   t: Translate,
   machines: ReadonlyMap<number, string> | undefined,
 ): string {
-  const values = results.event.scoring.score_values;
+  const values = countedScores(results.event.scoring);
+  const gates = results.event.scoring.section_rule === 'sum_of_gates';
   const multiDay = cls.days.length > 1;
   const n = sectionColumns(cls);
   const w = tableLayout(n, multiDay, values.length, {
@@ -599,7 +601,7 @@ function classHtml(
   const places = placeLabels(cls.entries, t).map((p, i) =>
     marked.has(cls.entries[i]?.number ?? -1) ? `${p}${COUNT_BACK_MARK}` : p,
   );
-  const top = Math.max(...values);
+  const top = Math.max(...results.event.scoring.score_values);
   const blank = (c: string) => `<td class="${c}"></td>`;
 
   const score = (day: ClassDay, lap: number, section: number, v: number | null | undefined) => {
@@ -607,7 +609,16 @@ function classHtml(
     if (isSkipped(day, section, lap)) return `<td class="s skip">${SKIPPED}</td>`;
     // Not decided yet (provisional only).
     if (v === null || v === undefined) return `<td class="s">?</td>`;
-    const style = v === 0 ? ' clean' : v === top ? ' fail' : '';
+    // A gate trial's best section is its top score, and nothing in it is a fail (ADR 0018).
+    const style = gates
+      ? v === top
+        ? ' clean'
+        : ''
+      : v === 0
+        ? ' clean'
+        : v === top
+          ? ' fail'
+          : '';
     return `<td class="s${style}">${v}</td>`;
   };
 

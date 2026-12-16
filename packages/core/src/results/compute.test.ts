@@ -4,6 +4,7 @@ import { validateResults } from '../results-validation.js';
 import { computeResults, ResultsNotFinalError } from './compute.js';
 import { DEMO_EVENT, DEMO_OPTIONS } from './demo-event.test-fixture.js';
 import type { EntryInput, EventInput } from './model.js';
+import { gateTieBreaks } from '../scores.js';
 
 const EXAMPLE = JSON.parse(
   readFileSync(
@@ -145,6 +146,34 @@ describe('computeResults', () => {
         [2, 1],
         [1, 2],
       ]);
+    });
+
+    it('scores a gate trial section as the sum of its gates, and splits ties by most 11s down (ADR 0018)', () => {
+      const gates = {
+        scoring: {
+          scoreValues: [0, 1, 2, 3, 5],
+          direction: 'high_wins' as const,
+          tieBreaks: gateTieBreaks([0, 1, 2, 3, 5]),
+          sectionRule: 'sum_of_gates' as const,
+        },
+      };
+      // 1 and 2 are level on 18: 2 has an 11, 1 has none. 3 is lower on 15.
+      const input = small({ 1: [9, 9, 0], 2: [11, 7, 0], 3: [6, 4, 5] }, undefined, gates);
+      expect(placings(input)).toEqual([
+        [2, 1],
+        [1, 2],
+        [3, 3],
+      ]);
+      const { results } = computeResults(input, provisional);
+      expect(results.event.scoring.section_rule).toBe('sum_of_gates');
+      expect(results.event.scoring.score_values).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+      expect(results.classes[0]!.entries[0]!.counts).toMatchObject({ '11': 1, '7': 1, '0': 1 });
+      const r = validateResults(results);
+      expect(r.ok ? [] : r.issues).toEqual([]);
+      // 12 can't be made from gates 1, 2, 3 and 5.
+      expect(() => computeResults(small({ 1: [12, 0, 0] }, undefined, gates), provisional)).toThrow(
+        RangeError,
+      );
     });
 
     it('orders competitive, then No award, then Non-competitive, each with its DNF then DNS riders, whatever the scores', () => {

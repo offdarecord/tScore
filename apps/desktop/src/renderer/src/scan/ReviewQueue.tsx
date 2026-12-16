@@ -10,7 +10,7 @@ import {
   Title,
   UnstyledButton,
 } from '@mantine/core';
-import { acceptedCardTypes } from '@tscore/core';
+import { acceptedCardTypes, missedSectionScore, sectionScores } from '@tscore/core';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { riderFoundWords } from './riderFound';
@@ -23,7 +23,6 @@ import type {
 } from '../../../shared/ipc';
 import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
-import { MISSED_SCORE } from '../../../shared/ipc';
 import { WarningIcon } from './AlreadySaved';
 import { undoWords } from './LastCard';
 import {
@@ -186,7 +185,8 @@ export function ReviewQueue({
             <ReviewCard
               key={`${item.number}-${item.day}-${item.lap}`}
               item={item}
-              values={scoreValues ?? item.scoreValues}
+              // A gate section is any sum of its gates, 0 to 11 (ADR 0018).
+              values={sectionScores(scoreValues ?? item.scoreValues, item.sectionRule)}
               showType={acceptedCardTypes(event.setup.event).length > 1}
               onSaved={(next, words, what) => done(item, next, words, what)}
               onError={setError}
@@ -513,13 +513,17 @@ function ReviewCard(props: {
                   decide(
                     missed.map((section) => ({
                       section,
-                      value: MISSED_SCORE,
+                      value: missedSectionScore(item.sectionRule),
                       missed: true as const,
                     })),
                   )
                 }
               >
-                {t('review.scoreMissed', { count: missed.length, sections: sectionList(missed) })}
+                {t('review.scoreMissed', {
+                  count: missed.length,
+                  sections: sectionList(missed),
+                  score: missedSectionScore(item.sectionRule),
+                })}
               </Button>
             )}
             <DiscardButton

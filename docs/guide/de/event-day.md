@@ -1,4 +1,4 @@
-<!-- translated-from: d3efac5d -->
+<!-- translated-from: c23660e4 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -361,6 +361,32 @@ Widerspruch, fremde Hilfe, Abkürzen der Strecke oder Sonstiges mit einer Notiz,
 Runde, wenn sie zu einer gehört. Strafen werden in den Ergebnissen zur Summe des Fahrers addiert.
 Entfernen Sie eine unter **Strafen dieses Fahrers**; Hinzufügen und Entfernen werden beide
 protokolliert.
+
+## Tor-Trials <a id="gate-trials"></a>
+
+Bei einem Tor-Trial hat jede Sektion Tore mit 1, 2, 3 und 5 Punkten, markiert auf der üblichen
+Karte. Der Punktrichter locht jedes Tor, das der Fahrer durchfahren hat, und die Sektion zählt
+deren Summe, von 0 bis 11. Die höchste Summe gewinnt. Wählen Sie **Tortrial** als **Art des
+Trials** unter [Veranstaltung einrichten](before-the-event.md#event-setup). Die ganze
+Veranstaltung ist eine Art: Für ein Wochenende mit einem normalen Tag und einem Tor-Tag legen Sie
+zwei Veranstaltungen an und fassen sie in einer [Meisterschaft](series.md) zusammen.
+
+- **Scanplatz:** Jede Zeile wird als Summe ihrer gelochten Tore gelesen, etwa 1 + 3 + 5 = 9. Eine
+  Tor-Karte wartet immer darauf, dass Sie sie prüfen und **Eingabe** drücken, auch mit
+  automatischem Speichern, denn ein falsch gelesenes Loch ändert die Summe, ohne dass etwas
+  auffällt. Eine Zeile ohne Loch bietet **0** für eine ausgelassene Sektion an (**0** drücken),
+  nie 5.
+- **Manuelle Eingabe:** Tippen Sie die Summe jeder Sektion. tScore setzt den `.` zwischen den
+  Sektionen beim Tippen, wie bei einer IP-Adresse: Nach 0 oder 2 bis 9 ist die Sektion fertig.
+  Nach einer **1** tippen Sie **0** oder **1** für 10 oder 11, oder `.` für die 1. Zum Beispiel
+  ergibt 6, 0, 1 1, 3 die Anzeige `6.0.11.3`. Ein Ziffernblock reicht.
+- **Zu prüfen:** Jede Sektion bietet alle Wertungen von 0 bis 11 an.
+- **Ergebnisse:** Gleichstand wird nach den meisten 11ern getrennt, dann 10ern und so weiter bis
+  zu den 1ern, dann durch ein Stechen. Die Zählspalten zeigen 11er bis 1er.
+
+> [!TIP]
+> Auf einer Tor-Karte korrigieren Punktrichter kein falsches Loch: Jedes gelochte Tor zählt. Ist
+> eine Karte falsch, korrigieren Sie die Sektion unter „Zu prüfen“ oder in der manuellen Eingabe.
 
 ## Nachnennungen <a id="late-entries"></a>
 

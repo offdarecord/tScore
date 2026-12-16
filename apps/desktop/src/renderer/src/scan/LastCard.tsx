@@ -1,6 +1,7 @@
 import { Button, Group, Paper, Text } from '@mantine/core';
 import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
+import { missedSectionScore } from '@tscore/core';
 import type { CardKey, OpenEvent } from '../../../shared/ipc';
 import { PROBABLE } from '../cards/CardPreview';
 import { AMBER_BORDER, WarningIcon } from './AlreadySaved';
@@ -68,7 +69,7 @@ export function LastCard({
   onUndo?: () => void;
 }) {
   const { t } = useTranslation();
-  // A 5 added for a missed section (#291): a thin amber edge until the next card.
+  // A 5 (0 in a gate trial) added for a missed section (#291): a thin amber edge until the next card.
   const missed = last?.kind === 'saved' && last.missed && last.missed.length > 0;
   return (
     <Paper
@@ -106,6 +107,7 @@ export function LastCard({
               <Text fw={700} c="var(--ts-missed-fg)">
                 {t('scan.missedSaved', {
                   sections: last.missed.map((n) => t('scan.sectionShort', { n })).join(', '),
+                  score: missedSectionScore(event.setup.scoring?.section_rule),
                 })}
               </Text>
             </Group>

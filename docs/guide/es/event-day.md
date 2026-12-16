@@ -1,4 +1,4 @@
-<!-- translated-from: d3efac5d -->
+<!-- translated-from: c23660e4 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -349,6 +349,32 @@ cosa, elige al piloto y elige **Añadir penalización…**: los **Puntos**, el *
 protestas, ayuda externa, atajar el recorrido, u otro con una nota que diga por qué) y la vuelta
 si corresponde a una. Las penalizaciones se suman al total del piloto en los resultados. Quita
 una desde **Penalizaciones de este piloto**; tanto añadirlas como quitarlas queda registrado.
+
+## Trials de puertas <a id="gate-trials"></a>
+
+En un trial de puertas cada zona tiene puertas que valen 1, 2, 3 y 5, marcadas en la tarjeta de
+siempre. El comisario perfora cada puerta que superó el piloto, y la zona puntúa su suma, de 0 a 11. Gana el total más alto. Elige **Trial de puertas** como **Tipo de trial** en la
+[Configuración de la prueba](before-the-event.md#event-setup). Toda la prueba es de un tipo: para
+un fin de semana con un día normal y un día de puertas, crea dos pruebas y únelas en un
+[campeonato](series.md).
+
+- **Mesa de escaneo:** cada fila se lee como la suma de sus puertas perforadas, por ejemplo
+  1 + 3 + 5 = 9. Una tarjeta de puertas siempre espera a que la compruebes y pulses **Intro**,
+  aunque el guardado automático esté activado, porque un agujero mal leído cambia la suma sin que
+  nada parezca raro. Una fila sin perforar ofrece **0** para una zona no hecha (pulsa **0**),
+  nunca 5.
+- **Entrada manual:** escribe la suma de cada zona. tScore pone el `.` entre zonas mientras
+  escribes, como en una dirección IP: tras 0 o de 2 a 9 la zona está terminada. Tras un **1**,
+  escribe **0** o **1** para 10 u 11, o `.` para dejar el 1. Por ejemplo, al escribir 6, 0, 1 1, 3
+  se ve `6.0.11.3`. Basta con un teclado numérico.
+- **Cola de revisión:** cada zona ofrece todas las puntuaciones de 0 a 11.
+- **Resultados:** los empates se deshacen por más 11, después más 10, y así hasta los 1, y
+  después un desempate. Las columnas de recuento muestran de los 11 a los 1.
+
+> [!TIP]
+> En una tarjeta de puertas los comisarios no corrigen una perforación equivocada: cuenta cada
+> puerta perforada. Si una tarjeta está mal, corrige la zona en la Cola de revisión o en la
+> Entrada manual.
 
 ## Inscripciones tardías <a id="late-entries"></a>
 

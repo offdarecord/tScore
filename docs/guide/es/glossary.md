@@ -1,4 +1,4 @@
-<!-- translated-from: 314d9739 -->
+<!-- translated-from: 37c02386 -->
 
 # Glosario <a id="glossary"></a>
 
@@ -55,7 +55,8 @@ dorsal, para que sus puntuaciones cuenten en las dos.
 **Tarjeta.** La tarjeta de puntuación perforada que lleva un piloto en cada vuelta. Los
 comisarios perforan la puntuación de cada zona.
 
-**Trial de puertas.** Un trial puntuado por las puertas superadas; gana el total más alto.
+**Trial de puertas.** Un trial puntuado por puertas: cada zona puntúa la suma de las puertas
+superadas (de 0 a 11) y gana el total más alto. Consulta [Trials de puertas](event-day.md#gate-trials).
 
 **Vuelta.** Una pasada por todas las zonas. Cada vuelta tiene su propia tarjeta.
 

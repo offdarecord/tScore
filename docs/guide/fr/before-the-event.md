@@ -1,4 +1,4 @@
-<!-- translated-from: 4941b956 -->
+<!-- translated-from: aa57d53e -->
 
 <!-- translated-from: x -->
 
@@ -44,8 +44,9 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
   engagés.
 - **Date** de chaque jour, et **Départ du tour 1**. Les pilotes qui ont leur propre heure de
   départ la gardent.
-- **Type de trial** : un trial normal (le plus petit total gagne) ou un trial à portes (le plus
-  grand total gagne).
+- **Type de trial** : un trial normal (le plus petit total gagne) ou un trial à portes, où chaque
+  zone compte la somme des portes franchies et le plus grand total gagne (voir
+  [Trials à portes](event-day.md#gate-trials)).
 - **En retard après (minutes)** : de combien un pilote peut dépasser le tour moyen de sa
   catégorie avant que l'[Avancement](event-day.md#progress) l'indique en retard. « En retard » ne
   met jamais personne DNF.

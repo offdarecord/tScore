@@ -404,8 +404,15 @@ export function cardByEdges(frame: RgbaImage): CardCorners | null {
   const grey = toGrey(frame, 'luma');
   const scale = Math.max(1, Math.floor(Math.max(grey.width, grey.height) / 320));
   const small = shrink(grey, scale);
+  return outlineOf(small, scale, otsu(small));
+}
+
+/**
+ * The corners of the largest shape lighter than `threshold` in a picture made `scale` times
+ * smaller, in the full picture's pixels. Null when there's no such shape, or it touches the edge.
+ */
+export function outlineOf(small: GreyImage, scale: number, threshold: number): CardCorners | null {
   const { width: w, height: h, data } = small;
-  const threshold = otsu(small);
   const seen = new Uint8Array(w * h);
   let best: number[] = [];
   let touches = false;

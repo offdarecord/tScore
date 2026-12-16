@@ -1529,7 +1529,7 @@
   },
   "cardTypes": {
     "title": "Tipos de tarjeta",
-    "cantFindItself": "La cámara no puede encontrar sola este tipo de tarjeta, así que sus tarjetas se escriben en la entrada manual. Si la tarjeta tiene una columna de zonas negra, configúralo otra vez con una tarjeta en blanco.",
+    "cantFindItself": "La cámara no puede encontrar sola este tipo de tarjeta, así que sus tarjetas se escriben en la entrada manual. Para intentarlo de nuevo, configúralo con una foto nueva de una tarjeta en blanco.",
     "setUpAgain": "Configurarlo otra vez",
     "setUpAgainNamed": "Configurarlo otra vez: {{name}}",
     "intro": "Las tarjetas de puntuación que tScore sabe leer. El tipo de tarjeta propio de un club se puede importar desde un archivo .tscore-card, y compartir para que una versión posterior de tScore lo incluya.",
@@ -2397,8 +2397,8 @@
     "removeScore": "Quitar",
     "removeScoreN": "Quitar la columna {{n}}",
     "addScore": "Añadir una columna",
-    "typedIn": "Esta tarjeta no tiene una columna de zonas negra que tScore pueda leer, así que la cámara aún no puede encontrarla sola. Puedes guardar el tipo de tarjeta, y sus tarjetas se escriben en la entrada manual.",
-    "savedTypedIn": "{{name}} guardado. La cámara aún no puede encontrarlo sola: escribe sus tarjetas en la entrada manual.",
+    "byPrint": "Esta tarjeta no tiene columna negra de zonas, así que la cámara la encuentra por su forma y lo que lleva impreso. Deja toda la tarjeta dentro de la imagen, sobre el tapete negro.",
+    "savedTypedIn": "{{name}} guardado. La cámara no puede encontrarlo sola: escribe sus tarjetas en la entrada manual.",
     "tryMarked": "Probarlo con tarjetas marcadas…",
     "fitted": "Ajustes de lectura adaptados a tus tarjetas marcadas: {{right}} de {{rows}} filas leídas bien. Guarda el tipo de tarjeta para conservarlos."
   },

@@ -8,7 +8,8 @@
  *    ({@link printedScores}).
  * 3. Otherwise an even spread of scores over the card.
  */
-import type { MarkingStyle } from '@tscore/core';
+import type { CardProfile, MarkingStyle } from '@tscore/core';
+import { cardPrint, findCardByPrint, outlined } from './card-edges.js';
 import { CORNER_ORDER, type CardCorners } from './corners.js';
 import type { GreyImage, RgbaImage } from './image.js';
 import {
@@ -186,8 +187,8 @@ export function cellMm(
 
 /**
  * How the card will be found at the scan desk, once the person has put the scores in place: by
- * its black column, when it has one and the rows sit on it; otherwise tScore can't find the card
- * by itself yet. The grid is the column's own when it had to be looked for again.
+ * its black column, when it has one and the rows sit on it; otherwise by its outline and print
+ * ({@link foundByPrint} says whether that works). The grid is the column's own when it had to be looked for again.
  */
 export function howItsFound(
   frame: RgbaImage,
@@ -209,5 +210,33 @@ export function howItsFound(
   const grid = pose && gridFromColumn(pose, setup.corners, setup.card);
   return grid && onRows(grid)
     ? { locator: 'black-column', grid }
-    : { locator: 'manual-corners', grid: placed.grid };
+    : { locator: 'card-edges', grid: placed.grid };
+}
+
+/**
+ * Whether a card type with no black column can be found by its outline and print: the blank card
+ * it was set up from is, where it lies in its own photo. A card whose rows can't be told apart by
+ * its ends isn't.
+ */
+export function foundByPrint(
+  frame: RgbaImage,
+  straight: GreyImage,
+  profile: CardProfile,
+  corners: CardCorners,
+): boolean {
+  const print = cardPrint(straight, profile);
+  if (!print) return false;
+  const { grey, outlines } = outlined(frame);
+  const found = findCardByPrint(grey, outlines, print);
+  const near = print.row / 2 / profile.card.width_mm;
+  const side = Math.hypot(
+    corners.topRight.x - corners.topLeft.x,
+    corners.topRight.y - corners.topLeft.y,
+  );
+  return (
+    !!found &&
+    CORNER_ORDER.every(
+      (n) => Math.hypot(found[n].x - corners[n].x, found[n].y - corners[n].y) < near * side,
+    )
+  );
 }

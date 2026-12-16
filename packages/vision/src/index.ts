@@ -115,6 +115,7 @@ export {
 } from './layout.js';
 export {
   cellMm,
+  foundByPrint,
   howItsFound,
   setUpByOutline,
   setUpCard,
@@ -123,6 +124,14 @@ export {
   type CardSetupResult,
   type SetupStart,
 } from './card-setup.js';
+export {
+  cardPrint,
+  findCardByPrint,
+  outlined,
+  readCardByPrint,
+  type CardPrint,
+  type Outlined,
+} from './card-edges.js';
 export { printedScores, type PrintedScores } from './printed-scores.js';
 export {
   CARD_EVEN_LEVELS,

@@ -13,11 +13,14 @@ import type { CardProfile } from '@tscore/core';
 import {
   blankReferenceFromStraight,
   cardByEdges,
+  cardPrint,
   checkThresholds,
   cornersFit,
   cornersFromPose,
+  findCardByPrint,
   guidesLookOff,
   practiceCard,
+  outlined,
   proposeThresholds,
   readerProfile,
   readTeachCard,
@@ -101,7 +104,11 @@ export function TryMarkedCards(props: {
 
   const draft = useMemo(() => {
     const reader = readerProfile(profile);
-    return { reader, reference: blankReferenceFromStraight(straight, profile, reader) };
+    return {
+      reader,
+      reference: blankReferenceFromStraight(straight, profile, reader),
+      print: profile.locator === 'card-edges' ? cardPrint(straight, profile) : null,
+    };
   }, [profile, straight]);
 
   // Each marked card, read against the blank card.
@@ -161,10 +168,13 @@ export function TryMarkedCards(props: {
   const ready = taught.length >= TEACH_MIN_CARDS && taught.length === marked.length && allAnswered;
 
   function addMarked(frame: RgbaImage, drawn: boolean, _camera: string | null, photo: boolean) {
-    // A card with no black column is found by its outline on the mat.
+    // A card with no black column is found as the scan desk will find it (#130), or by its
+    // outline alone when the desk can't.
     let corners: CardCorners | undefined;
-    if (profile.locator === 'manual-corners') {
-      corners = cardByEdges(frame) ?? undefined;
+    if (profile.locator !== 'black-column') {
+      const { grey, outlines } = outlined(frame);
+      const at = draft.print ? findCardByPrint(grey, outlines, draft.print) : cardByEdges(frame);
+      corners = at ?? undefined;
       if (!corners || !cornersFit(corners, profile.card, frame)) {
         say(t('teach.cantRead.NO_CARD'));
         return;

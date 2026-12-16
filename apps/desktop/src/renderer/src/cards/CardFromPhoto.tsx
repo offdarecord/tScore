@@ -14,6 +14,7 @@ import {
 import type { CardProfile, MarkingStyle } from '@tscore/core';
 import {
   cellMm,
+  foundByPrint,
   howItsFound,
   LAYOUT_COLUMNS,
   matAround,
@@ -194,8 +195,12 @@ export function CardFromPhoto(props: {
     const tuned_from = tuned
       ? tunedFrom(tuned.check, drawn, today(), pictures)
       : { ...made.thresholds.tuned_from, ...(pictures && { pictures }) };
+    const { frame, setup } = found;
+    const findable =
+      made.locator !== 'card-edges' || foundByPrint(frame, setup.straight, made, setup.corners);
     return {
       ...made,
+      locator: findable ? made.locator : 'manual-corners',
       thresholds: {
         ...made.thresholds,
         ...(tuned && { mark: tuned.mark, confidence_gap: tuned.confidence_gap }),
@@ -430,11 +435,8 @@ export function CardFromPhoto(props: {
               {clash === 'replaces' && !saved && (
                 <Alert color="yellow">{t('teach.clashReplaces')}</Alert>
               )}
-              {setup.byColumn ? (
-                <Text size="sm">{t('teach.saveDesk')}</Text>
-              ) : (
-                !saved && <Alert color="yellow">{t('photo.typedIn')}</Alert>
-              )}
+              {!setup.byColumn && <Text size="sm">{t('photo.byPrint')}</Text>}
+              <Text size="sm">{t('teach.saveDesk')}</Text>
               {!saved ? (
                 <Group>
                   <Button

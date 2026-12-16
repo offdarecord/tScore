@@ -1,4 +1,4 @@
-<!-- translated-from: 5ec63165 -->
+<!-- translated-from: eeffc5e0 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -30,11 +30,12 @@ Scanplatz liest jede Karte als den Typ, zu dem sie passt (siehe
 
 Ein angelernter oder importierter Kartentyp wird gegen seine eigene leere Karte gelesen.
 
-Der Scanplatz findet Karten an ihrer schwarzen Sektionsspalte. Ein Kartentyp ohne diese Spalte wird
-vom Scanplatz nie ausprobiert; seine Karten werden über die manuelle Eingabe eingetippt. Einrichtung
-und Kartentypen sagen das daneben: _„Die Kamera findet diesen Kartentyp nicht von selbst.“_ Hat die
-Karte doch eine schwarze Spalte, wählen Sie **Neu einrichten** und machen Sie ein Foto einer leeren
-Karte (siehe [Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo)).
+Der Scanplatz findet eine Karte an ihrer schwarzen Sektionsspalte oder, wenn ihr Kartentyp keine hat,
+an ihrer Form und ihrem Druck. Ein Kartentyp, den die Kamera auf keine der beiden Arten findet, sagt
+das in der Einrichtung und unter Kartentypen: _„Die Kamera findet diesen Kartentyp nicht von
+selbst.“_ Seine Karten werden über die manuelle Eingabe eingetippt. Um es noch einmal zu versuchen,
+wählen Sie **Neu einrichten** und machen Sie ein neues Foto einer leeren Karte (siehe
+[Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo)).
 
 Die Veranstaltungsdatei nennt ihre Kartentypen, enthält sie aber nicht. Bringen Sie eine
 Veranstaltung auf einen anderen Laptop, importieren Sie dort auch ihre angelernten oder
@@ -120,8 +121,11 @@ Wertungen** und verteilt sie zu Beginn gleichmäßig über die Karte. Liegt die 
 auf der Seite, wählen Sie **Karte eine Vierteldrehung drehen**, bis sie aufrecht steht. tScore
 braucht eine Zeile je Sektion, mit den Wertungen in Spalten.
 
-**Eine Karte ohne schwarze Sektionsspalte** richten Sie genauso ein, aber die Kamera findet sie am
-Scanplatz noch nicht von selbst; ihre Karten werden daher über die manuelle Eingabe eingetippt.
+**Eine Karte ohne schwarze Sektionsspalte** richten Sie genauso ein. Am Scanplatz findet die Kamera sie
+an ihrer Form und ihrem Druck. Lassen Sie daher die ganze Karte im Bild, auf der schwarzen Unterlage,
+ohne dass ein Rand abgeschnitten oder verdeckt ist. Beim Speichern des Kartentyps prüft tScore, ob es
+die leere Karte so findet. Wenn nicht, sagt es das, und die Karten dieses Typs werden über die
+manuelle Eingabe eingetippt.
 
 Ein Foto kann keine Millimeter messen, und tScore braucht sie nicht: Es misst alles am Druck der
 Karte selbst, die Größe der Karte ändert also nie, wie sie gelesen wird.

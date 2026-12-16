@@ -9,13 +9,18 @@ import { canonicalCardType, type CardProfile } from '@tscore/core';
 import {
   blankReferenceFor,
   blankReferenceFromStraight,
+  cardPrint,
+  outlined,
+  readCardByPrint,
   readCard,
   readCardFromCorners,
   readerProfile,
   type BlankReference,
   type CardCorners,
+  type CardPrint,
   type CardReading,
   type GreyImage,
+  type Outlined,
   type ReaderProfile,
   type ReadOptions,
   type ReadResult,
@@ -30,6 +35,8 @@ export interface DeskReader {
   readonly builtIn: boolean;
   readonly reader: ReaderProfile;
   readonly reference: BlankReference;
+  /** A card with no black column: its print, to find it by (#130). Null when it can't be. */
+  readonly print: CardPrint | null;
 }
 
 /** A reading, and the card type it was read as. */
@@ -65,14 +72,16 @@ export function deskReader(
     return null; // A locator the camera can't use yet: Manual entry only.
   }
   let reference = blankReferenceFor(reader);
+  let print: CardPrint | null = null;
   if (blank && p.grid.on_card) {
     try {
       reference = blankReferenceFromStraight(blank, p, reader);
+      if (p.locator === 'card-edges') print = cardPrint(blank, p);
     } catch {
       // A picture that can't be used: read against plain paper, and a person confirms anyway.
     }
   }
-  return { profile: p, builtIn, reader, reference };
+  return { profile: p, builtIn, reader, reference, print };
 }
 
 /**
@@ -141,13 +150,19 @@ function pick(types: readonly DeskReader[], read: (type: DeskReader) => ReadResu
   return { ok: false, reason: worst, tried };
 }
 
-/** The card types a card can be found by itself with: those with a black section column. */
+/**
+ * The card types a card can be found by itself with: those with a black section column first,
+ * as they're quicker to look for, then those found by their outline and print (#130).
+ */
 export function selfFinding(types: readonly DeskReader[]): DeskReader[] {
-  return types.filter((t) => t.profile.locator === 'black-column');
+  return [
+    ...types.filter((t) => t.profile.locator === 'black-column'),
+    ...types.filter((t) => t.print),
+  ];
 }
 
 /**
- * Read a frame as each card type found by its black column, and keep the best fit. `options`:
+ * Read a frame as each card type the camera can find, and keep the best fit. `options`:
  * the full-resolution picture, for a card small in the frame (#206). `looks`: the way the desk
  * last found each card type's column, by type id, tried first and kept up to date (#444).
  */
@@ -157,7 +172,12 @@ export function readAsAccepted(
   options: ReadOptions = {},
   looks?: Map<string, number>,
 ): TypedResult {
+  let picture: Outlined | null = null;
   return pick(selfFinding(types), (type) => {
+    if (type.print) {
+      picture ??= outlined(frame);
+      return readCardByPrint(picture, type.print, type.profile, type.reader, type.reference);
+    }
     // The way this desk last found this card type's column, tried first (#444).
     const lookFirst = looks?.get(type.profile.id);
     const r = readCard(frame, type.reader, type.reference, {

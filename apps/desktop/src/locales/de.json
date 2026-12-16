@@ -1481,7 +1481,7 @@
   },
   "cardTypes": {
     "title": "Kartentypen",
-    "cantFindItself": "Die Kamera findet diesen Kartentyp nicht von selbst, daher werden seine Karten über die manuelle Eingabe eingetippt. Hat die Karte eine schwarze Sektionsspalte, richten Sie ihn mit einer leeren Karte neu ein.",
+    "cantFindItself": "Die Kamera findet diesen Kartentyp nicht von selbst, daher werden seine Karten über die manuelle Eingabe eingetippt. Um es noch einmal zu versuchen, richten Sie ihn mit einem neuen Foto einer leeren Karte ein.",
     "setUpAgain": "Neu einrichten",
     "setUpAgainNamed": "Neu einrichten: {{name}}",
     "intro": "Die Punktekarten, die tScore lesen kann. Der eigene Kartentyp eines Vereins lässt sich aus einer .tscore-card-Datei importieren und teilen, damit eine spätere tScore-Version ihn mitbringt.",
@@ -2328,8 +2328,8 @@
     "removeScore": "Entfernen",
     "removeScoreN": "Spalte {{n}} entfernen",
     "addScore": "Spalte hinzufügen",
-    "typedIn": "Diese Karte hat keine schwarze Sektionsspalte, die tScore lesen kann, daher findet die Kamera sie noch nicht von selbst. Sie können den Kartentyp speichern; seine Karten werden über die manuelle Eingabe eingetippt.",
-    "savedTypedIn": "{{name}} gespeichert. Die Kamera findet ihn noch nicht von selbst: tippen Sie seine Karten über die manuelle Eingabe ein.",
+    "byPrint": "Diese Karte hat keine schwarze Sektionsspalte, daher findet die Kamera sie an ihrer Form und ihrem Druck. Die ganze Karte muss im Bild sein, auf der schwarzen Unterlage.",
+    "savedTypedIn": "{{name}} gespeichert. Die Kamera findet ihn nicht von selbst: Tippen Sie seine Karten über die manuelle Eingabe ein.",
     "tryMarked": "An ausgefüllten Karten ausprobieren …",
     "fitted": "Leseeinstellungen an Ihre ausgefüllten Karten angepasst: {{right}} von {{rows}} Zeilen richtig gelesen. Speichern Sie den Kartentyp, um sie zu behalten."
   },

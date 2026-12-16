@@ -1,5 +1,6 @@
 // The website's Recommended hardware page: its product list (site/hardware.json), the Amazon
 // links, the product cards, and how an Amazon page says whether a product is still on sale.
+// Product links open in a new tab, so the page stays open for comparing.
 // Used by build-site.mjs (the page) and check-hardware-links.mjs (the release and weekly check).
 //
 // Affiliate links go on the website only, never in the user guide: the guide is built into the
@@ -83,14 +84,14 @@ export function renderGroup(data, group) {
       const elsewhere = (p.elsewhere ?? []).map((e) => {
         const own = tagged && e.store === data.store;
         const url = productUrl(e.store, e, own ? data.affiliateTag : '');
-        return `    <li><strong>${escape(e.region)}:</strong> ${escape(e.text)} <a href="${escape(url)}" rel="${own ? 'sponsored noopener' : 'noopener'}">Find it on ${escape(e.storeName)}</a>${own ? ' <span>(affiliate link)</span>' : ''}</li>`;
+        return `    <li><strong>${escape(e.region)}:</strong> ${escape(e.text)} <a href="${escape(url)}" target="_blank" rel="${own ? 'sponsored noopener' : 'noopener'}">Find it on ${escape(e.storeName)}</a>${own ? ' <span>(affiliate link)</span>' : ''}</li>`;
       });
       return [
         `<li>`,
         `  <span class="badge ${s.className}">${s.badge}</span>`,
         `  <h3>${escape(p.name)}</h3>`,
         `  <p>${escape(p.text)}</p>`,
-        `  <p class="buy"><a href="${escape(productUrl(data.store, p, data.affiliateTag))}" rel="${rel}">${escape(link)}</a>${note}</p>`,
+        `  <p class="buy"><a href="${escape(productUrl(data.store, p, data.affiliateTag))}" target="_blank" rel="${rel}">${escape(link)}</a>${note}</p>`,
         ...(elsewhere.length
           ? ['  <p>Elsewhere:</p>', '  <ul class="regions">', ...elsewhere, '  </ul>']
           : []),

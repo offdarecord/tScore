@@ -67,6 +67,8 @@ describe('Recommended hardware page', () => {
     expect(page.match(/<span>\(affiliate link\)<\/span>/g)).toHaveLength(data.products.length);
     expect(page.match(/rel="sponsored noopener"/g)).toHaveLength(data.products.length);
     expect(page).toContain('As an Amazon Associate');
+    // Every Amazon link opens in a new tab, and can't reach back into this page.
+    expect(page.match(/target="_blank" rel="[a-z ]*noopener"/g)).toHaveLength(links.length);
   });
 
   it('refuses a typo in the product list', () => {

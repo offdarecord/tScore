@@ -1,7 +1,7 @@
 {
   "$comment": "The website's Recommended hardware page (site/hardware.html) is built from this file by scripts/build-site.mjs, and scripts/check-hardware-links.mjs checks each listing is still on sale. Status: tested (tried with real cards; must match docs/guide/cameras.md), untested, needed or optional. asin: the exact Amazon Australia listing (from amazon.com.au/dp/<asin>); empty links to an Amazon search for `search` instead. affiliateTag: the maintainer's Amazon Associates tracking ID; empty turns off the tag, the affiliate notes and the disclosure.",
   "store": "https://www.amazon.com.au",
-  "affiliateTag": "",
+  "affiliateTag": "tscore-22",
   "products": [
     {
       "id": "gawervan-kb-700",

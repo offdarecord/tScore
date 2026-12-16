@@ -138,7 +138,10 @@ function copyToDocuments(store: EventStore, file: string): string | undefined {
 
 /** Back up now. `label` "auto" is pruned to the newest 20; any other label is kept. */
 export function backUp(store: EventStore, label = 'auto'): string {
+  const started = performance.now();
   const file = store.backup(label, KEEP);
+  // How long the file took, apart from its copies: it waits on the disk, which can stall (#461).
+  const ms = Math.round(performance.now() - started);
   const secondProblem = copyToSecondPlace(store, file);
   const documentsProblem = copyToDocuments(store, file);
   const problem = secondProblem ?? documentsProblem;
@@ -154,8 +157,8 @@ export function backUp(store: EventStore, label = 'auto'): string {
     ...(problem !== undefined && { problem }),
   };
   seen = { folder: store.folder, mark: store.changeMark(), at: Date.now() };
-  if (problem) log.warn('backup made, but not copied everywhere', { label });
-  else log.info('backup made', { label, secondCopy: last.secondCopy });
+  if (problem) log.warn('backup made, but not copied everywhere', { label, ms });
+  else log.info('backup made', { label, ms, secondCopy: last.secondCopy });
   return file;
 }
 

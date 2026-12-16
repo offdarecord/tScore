@@ -1,4 +1,4 @@
-<!-- translated-from: 8cb6f06d -->
+<!-- translated-from: 24fe4152 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -69,14 +69,15 @@ Der Scanplatz kostet etwa **150–220 A$** zusätzlich zum Laptop. Die Kamera is
 
 ### Eine Dokumentenkamera auswählen <a id="choosing-a-document-camera"></a>
 
-Wir probieren Kameras noch bei echten Veranstaltungen aus, bevor wir bestimmte Modelle empfehlen.
-Vorerst sollte jede Kamera funktionieren, die Folgendes erfüllt:
+Zwei Kameras sind getestet und empfohlen (siehe unten). Jede andere Kamera, die Folgendes erfüllt,
+sollte funktionieren:
 
 - **Plug and Play über USB:** sie erscheint in der Windows-Kamera-App ohne Treiber, App, Konto
   oder Internet.
 - **Auf einem festen Ständer**, senkrecht nach unten aus etwa 25–40 cm, mindestens eine ganze
-  Karte mit Rand im Bild (etwa 10 × 18 cm). Handkameras, Klemm- und Schwanenhalskameras wackeln
-  und taugen nicht.
+  Karte mit Rand im Bild (etwa 10 × 18 cm). Handkameras und Klemmkameras wackeln und taugen
+  nicht, ebenso ein dünner Hals, der schwankt; ein stabiler Hals, der seine Stellung hält, ist in
+  Ordnung.
 - **Full-HD-Video (1920 × 1080) oder besser**, mit 15 Bildern pro Sekunde oder mehr.
   8-MP-Modelle geben zusätzlichen Spielraum.
 - **Eine eingebaute, regelbare LED-Leuchte**, oder eine kleine USB-LED-Leiste daneben: Zelte
@@ -87,10 +88,11 @@ Vorerst sollte jede Kamera funktionieren, die Folgendes erfüllt:
 Meiden Sie Einzugsscanner (nasse, schlammige, gelochte Karten verklemmen sie), WLAN- oder
 Handy-App-Kameras und reine HDMI-Visualizer.
 
-Getestet und Karten lesend mit tScore 0.9.3: **Gawervan KB-700** und **INSWAN INS-1** (eingebaute
-Leuchte; die Helligkeitstaste − an der Kamera drücken). Siehe
-[Kameras, Unterlage und Licht](cameras.md) für die bisher probierten Kameras,
-die passende Unterlage und Beleuchtung und worauf man beim Kauf achtet.
+Getestet und Karten lesend mit tScore 0.9.3: **Gawervan KB-700** und **INSWAN INS-1** (beide haben
+eine eingebaute Leuchte und oben eine Helligkeitstaste, die Sie beim Anschließen drücken). Siehe
+[Kameras, Unterlage und Licht](cameras.md) für die bisher probierten Kameras, die passende
+Unterlage und Beleuchtung und worauf man beim Kauf achtet. Wo Sie sie, die Etiketten und die
+Unterlage kaufen: [Empfohlene Hardware](https://offdarecord.github.io/tScore/hardware.html) auf der tScore-Website (Englisch).
 
 ### Wenn die Kamera kommt: eine 15-Minuten-Prüfung <a id="when-the-camera-arrives-a-15-minute-check"></a>
 

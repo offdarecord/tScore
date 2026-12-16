@@ -1,0 +1,55 @@
+name: Hardware watch
+
+# Checks once a week that the website's Recommended hardware page (site/hardware.json) still
+# links to products on sale: scripts/check-hardware-links.mjs. Keeps one open issue, updated in
+# place, and closes it when every listing is fine. Amazon's robot checks are listed as "couldn't
+# check", never as problems. /cut-release runs the same check before each release.
+on:
+  schedule:
+    - cron: '41 21 * * 0' # Mondays 08:41 Melbourne time (AEDT)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  hardware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check the hardware listings
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          node scripts/check-hardware-links.mjs --report > hardware.json
+          cat hardware.json
+          title="Hardware watch: a recommended product needs a new link"
+          open=$(gh issue list --state open --search "\"Hardware watch\" in:title" --json number --jq '.[0].number // empty')
+          count=$(node -e 'console.log(require("./hardware.json").findings.length)')
+          if [ "$count" = "0" ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "Every recommended product links to a listing that's on sale. Nothing left to do."
+            fi
+            exit 0
+          fi
+          node -e '
+            const r = require("./hardware.json");
+            require("fs").writeFileSync("body.md", [
+              "The website'\''s [Recommended hardware](https://offdarecord.github.io/tScore/hardware.html) page needs a change in `site/hardware.json`:",
+              "",
+              ...r.findings.map((f) => `- ${f.text}`),
+              ...(r.unchecked.length ? ["", "Amazon asked for a robot check on these, so they weren'\''t checked: open them in a browser.", "", ...r.unchecked.map((u) => `- ${u.text}`)] : []),
+              "",
+              "_Checked by the weekly Hardware watch. This issue is updated in place and closed when nothing is left to do._",
+            ].join("\n"));
+          '
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --title "$title" --body-file body.md
+          else
+            gh issue create --title "$title" --label documentation --body-file body.md
+          fi

@@ -1,19 +1,28 @@
 // Builds the project website (GitHub Pages) into _site/: the page in site/, the README and
 // tour pictures from docs/media/, the guide's card exceptions picture, the banner, and the icons
-// from the app icon. The Pages workflow runs it; locally:
+// from the app icon, and the Recommended hardware page's product cards from site/hardware.json. The Pages workflow runs it; locally:
 //
 //   npm run site      then open _site/index.html
 
-import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadHardware, renderHardwarePage } from './hardware.mjs';
 import { writeSiteIcons } from './site-icons.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '_site');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'media'), { recursive: true });
-cpSync(join(root, 'site'), out, { recursive: true });
+cpSync(join(root, 'site'), out, {
+  recursive: true,
+  filter: (src) => !src.endsWith('hardware.json'),
+});
+// Recommended hardware: product cards and Amazon links from site/hardware.json.
+writeFileSync(
+  join(out, 'hardware.html'),
+  renderHardwarePage(readFileSync(join(root, 'site/hardware.html'), 'utf8'), loadHardware(root)),
+);
 for (const f of readdirSync(join(root, 'docs/media')).filter((f) => f.endsWith('.png'))) {
   cpSync(join(root, 'docs/media', f), join(out, 'media', f));
 }

@@ -62,13 +62,13 @@ The scan desk comes to about **A$150–220** on top of the laptop. The camera is
 
 ### Choosing a document camera
 
-We're still trying cameras at real events before recommending particular models. For now, any
-camera that meets these needs should work:
+Two cameras are tested and recommended (below). Any other camera that meets these needs should
+work:
 
 - **Plug and play over USB:** it shows up in the Windows Camera app with no driver, app, account
   or internet.
 - **On a rigid stand**, looking straight down from about 25–40 cm, seeing at least one whole card
-  plus a margin (about 10 × 18 cm). Handheld, clip-on and gooseneck cameras wobble and don't work.
+  plus a margin (about 10 × 18 cm). Handheld and clip-on cameras wobble and don't work, and so does a thin neck that sways; a sturdy neck that holds its place is fine.
 - **Full HD (1920 × 1080) video or better**, at 15 frames per second or more. 8 MP models give
   extra margin.
 - **A built-in adjustable LED light**, or a small USB LED bar beside it: tents are dim or patchy.
@@ -78,9 +78,11 @@ camera that meets these needs should work:
 Avoid sheet-feed scanners (wet, muddy, punched cards jam them), Wi-Fi or phone-app cameras, and
 HDMI-only presenters.
 
-Tested and reading cards with tScore 0.9.3: **Gawervan KB-700** and **INSWAN INS-1** (built-in
-light; press the camera's own brightness − button). See [Cameras, mat and light](cameras.md)
-for the cameras tried so far, the mat and light to use, and what to look for when buying.
+Tested and reading cards with tScore 0.9.3: **Gawervan KB-700** and **INSWAN INS-1** (both have a
+built-in light, and a brightness button on top to press when you plug them in). See
+[Cameras, mat and light](cameras.md) for the cameras tried so far, the mat and light to use, and
+what to look for when buying. Where to buy them, the labels and the mat:
+[Recommended hardware](https://offdarecord.github.io/tScore/hardware.html) on the tScore website.
 
 ### When the camera arrives: a 15-minute check
 

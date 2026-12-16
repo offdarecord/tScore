@@ -1,4 +1,4 @@
-<!-- translated-from: f94c2cdc -->
+<!-- translated-from: 991beb42 -->
 
 # Kameras, Unterlage und Licht <a id="cameras-mat-and-light"></a>
 
@@ -131,13 +131,21 @@ Ausprobiert mit echten gelochten Karten auf einer schwarzen Unterlage, am Scanpl
 | --------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
 | INSWAN INS-1    | 0.9.0  | **Liest.** Die schwarze Spalte erscheint dunkel (etwa ein Viertel so hell wie das Papier).                                                                                                                                                                                                                                                                                                             | Keine                          |
 | Gawervan KB-700 | 0.9.0  | **Liest nicht: keine Karten gefunden.** Sie zeigt die schwarze Spalte braungrau (etwa 0,6-mal so hell wie das Papier) und fügt eine feine Wabenstruktur hinzu. tScore findet die Spalte nicht.                                                                                                                                                                                                         | Noch keine gefunden            |
-| Gawervan KB-700 | 0.9.3  | **Liest.** Ausprobiert mit echten gelochten Karten.                                                                                                                                                                                                                                                                                                                                                    | Keine                          |
+| Gawervan KB-700 | 0.9.3  | **Liest.** Ausprobiert mit echten gelochten Karten.                                                                                                                                                                                                                                                                                                                                                    | Ihre eigene Helligkeitstaste − |
 | INSWAN INS-1    | 0.9.3  | **Liest, nachdem die Helligkeitstaste − an der Kamera selbst gedrückt wurde.** Sie hat zwei Helligkeitsregler, die sich addieren: ihre eigenen Tasten (tScore und Windows können sie weder sehen noch einstellen) und den Helligkeitsregler von Windows, den tScore einstellt. Kamera einrichten ließ die Windows-Helligkeit am unteren Ende ihres Bereichs; nur die Tasten konnten sie weiter senken. | Ihre eigene Helligkeitstaste − |
 
 Eine Kamera, die nicht liest, gibt nie falsche Wertungen: Karten bleiben ungelesen, und Sie
 tippen sie unter **Manuelle Eingabe** ein. Ab tScore 0.9.1 beurteilt der Leser die Spalte gegen
 das eigene Papier der Karte ([#275](https://github.com/offdarecord/tScore/issues/275)); Kameras,
 die sie grau zeigen, lesen also: Die KB-700 liest mit tScore 0.9.3.
+
+Beide getesteten Kameras sind eine gute Wahl. Jede hat oben eine **Helligkeitstaste** und eine
+**LED-Leuchte**, die anfangs aus ist. Drücken Sie beim Anschließen die Helligkeitstaste, bis die
+Karten nicht mehr überbelichtet sind: **Kamera einrichten** zeigt, wann es passt. Schalten Sie die
+Leuchte bei schwachem oder ungleichmäßigem Licht ein; beide lesen Karten mit Leuchte an oder aus.
+Der stabilere Hals der KB-700 hält bei Wind ruhiger; die INS-1 passt für einen Tisch unter Dach.
+Wo Sie sie kaufen, und Kameras, die funktionieren sollten, aber noch nicht probiert wurden:
+[Empfohlene Hardware](https://offdarecord.github.io/tScore/hardware.html) auf der tScore-Website (Englisch).
 
 > [!TIP]
 > Eine andere Kamera ausprobiert? Sagen Sie uns, wie es lief

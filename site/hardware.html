@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="icon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <title>Recommended hardware · tScore</title>
+    <meta
+      name="description"
+      content="The document cameras, card labels and mat that work with tScore, the free scoring app for motorcycle trials, and what to look for when buying a camera."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- The product cards are filled in from hardware.json by scripts/build-site.mjs. -->
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="brand" href="./">tScore</a>
+        <nav aria-label="Site">
+          <a href="./#features">Features</a>
+          <a href="hardware.html" aria-current="page">Hardware</a>
+          <a href="./#download">Download</a>
+          <a href="https://github.com/offdarecord/tScore/blob/main/docs/guide/README.md"
+            >User guide</a
+          >
+          <a href="https://github.com/offdarecord/tScore">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <h1>Recommended hardware</h1>
+      <p class="lead">
+        Everything a scan desk needs on top of the club's laptop, about A$150–220 all up. tScore
+        runs without a camera too: cards can be typed in on <strong>Manual entry</strong>.
+      </p>
+      <!-- hardware:disclosure -->
+
+      <section aria-labelledby="camera-h">
+        <h2 id="camera-h">Document camera</h2>
+        <p>
+          A USB document camera on a stand, looking straight down at the black mat. Both of these
+          have been tested at the scan desk with real punched cards, and we're happy to recommend
+          either.
+        </p>
+        <ul class="kit">
+          <!-- hardware:cameras -->
+        </ul>
+        <p class="note">
+          <strong>When you plug either camera in:</strong> press the brightness button on top of the
+          camera until cards aren't over-exposed (<strong>Camera setup</strong> in tScore shows when
+          it's right). Each has an LED light that starts off: switch it on if the light is dim or
+          patchy. Both read cards with the light on or off.
+        </p>
+
+        <h3 class="sub" id="buying">What to look for when buying</h3>
+        <p>Buying a camera that isn't listed above? Check it has all of these:</p>
+        <ul class="checks">
+          <li>
+            <strong>Plug and play over USB.</strong> It shows up in the Windows Camera app with no
+            driver, app, account or internet, and runs off the laptop's USB.
+          </li>
+          <li>
+            <strong>A steady stand</strong> looking straight down from about 25–40 cm, seeing a
+            whole card with a margin. Handheld and clip-on cameras wobble.
+          </li>
+          <li>
+            <strong>Full HD (1920 × 1080) or better</strong>, at 15 frames a second or more. 8 MP
+            gives extra margin.
+          </li>
+          <li>
+            <strong>Blacks that look black</strong> in the seller's photos, and HDR or WDR you can
+            turn off (it greys the card's black column).
+          </li>
+          <li>
+            <strong>A built-in LED light</strong> that spreads its light, not a bare bright spot.
+          </li>
+          <li>
+            <strong>Focus that settles</strong> within about a second and doesn't keep hunting.
+          </li>
+        </ul>
+        <p class="avoid">
+          <strong>Avoid:</strong> sheet-feed scanners (muddy, punched cards jam them), Wi-Fi or
+          phone-app cameras, and HDMI-only presenters.
+        </p>
+        <p class="small">
+          When it arrives, run <strong>Camera setup</strong> in tScore: it checks the camera in
+          about a minute. More detail:
+          <a href="https://github.com/offdarecord/tScore/blob/main/docs/guide/cameras.md"
+            >Cameras, mat and light</a
+          >
+          in the user guide.
+        </p>
+
+        <h3 class="sub">Should work, not yet tested</h3>
+        <p>
+          Cameras sold as the same design, or from the same maker. We expect them to read cards but
+          haven't tried them. Run <strong>Camera setup</strong> when it arrives, and
+          <a href="https://github.com/offdarecord/tScore/issues/new">tell us how it went</a> so we
+          can move it up.
+        </p>
+        <ul class="kit">
+          <!-- hardware:cameras-untested -->
+        </ul>
+      </section>
+
+      <section aria-labelledby="labels-h">
+        <h2 id="labels-h">Card labels</h2>
+        <ul class="kit">
+          <!-- hardware:labels -->
+        </ul>
+      </section>
+
+      <section aria-labelledby="mat-h">
+        <h2 id="mat-h">Mat and light</h2>
+        <ul class="kit">
+          <!-- hardware:mat-light -->
+        </ul>
+      </section>
+
+      <section aria-labelledby="other-h">
+        <h2 id="other-h">Other useful kit</h2>
+        <ul class="kit">
+          <!-- hardware:other -->
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <!-- hardware:footer -->
+        <p>
+          tScore is free and open source under the
+          <a href="https://github.com/offdarecord/tScore/blob/main/LICENSE">Apache License 2.0</a>.
+          The tScore name, logo and banner artwork are all rights reserved.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

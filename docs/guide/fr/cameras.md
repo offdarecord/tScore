@@ -1,4 +1,4 @@
-<!-- translated-from: f94c2cdc -->
+<!-- translated-from: 991beb42 -->
 
 # Caméras, tapis et lumière <a id="cameras-mat-and-light"></a>
 
@@ -129,7 +129,7 @@ Essayées avec de vrais cartons poinçonnés sur un tapis noir, au poste de scan
 | --------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | INSWAN INS-1    | 0.9.0  | **Lit.** La colonne noire apparaît sombre (environ un quart de la luminosité du papier).                                                                                                                                                                                                                                                                                                                       | Aucun                             |
 | Gawervan KB-700 | 0.9.0  | **Ne lit pas : aucun carton trouvé.** Elle montre la colonne noire en gris brunâtre (environ 0,6 fois la luminosité du papier) et ajoute une fine texture en nid d'abeille. tScore ne trouve pas la colonne.                                                                                                                                                                                                   | Aucun trouvé pour l'instant       |
-| Gawervan KB-700 | 0.9.3  | **Lit.** Essayée avec de vrais cartons poinçonnés.                                                                                                                                                                                                                                                                                                                                                             | Aucun                             |
+| Gawervan KB-700 | 0.9.3  | **Lit.** Essayée avec de vrais cartons poinçonnés.                                                                                                                                                                                                                                                                                                                                                             | Son propre bouton de luminosité − |
 | INSWAN INS-1    | 0.9.3  | **Lit, après avoir appuyé sur le bouton de luminosité − de la caméra elle-même.** Elle a deux réglages de luminosité qui s'additionnent : ses propres boutons (tScore et Windows ne peuvent ni les voir ni les régler) et le curseur Luminosité de Windows, que règle tScore. Le Réglage de la caméra a laissé la luminosité de Windows au bas de sa plage : seuls les boutons pouvaient la baisser davantage. | Son propre bouton de luminosité − |
 
 Une caméra qui ne lit pas ne donne jamais de scores faux : les cartons restent non lus, et vous
@@ -137,6 +137,14 @@ les saisissez dans la **Saisie manuelle**. Depuis tScore 0.9.1, le lecteur juge 
 rapport au papier du carton lui-même
 ([#275](https://github.com/offdarecord/tScore/issues/275)) : les caméras qui la montrent grise
 lisent ; la KB-700 lit avec tScore 0.9.3.
+
+Les deux caméras testées sont un bon achat. Chacune a un **bouton luminosité** sur le dessus et une
+**lumière LED** éteinte au départ. Au branchement, appuyez sur le bouton luminosité jusqu'à ce que
+les cartons ne soient plus surexposés : le **Réglage de la caméra** indique quand c'est bon. Allumez
+la lumière si l'éclairage est faible ou inégal ; les deux lisent les cartons lumière allumée ou
+éteinte. Le col plus solide de la KB-700 tient mieux au vent ; l'INS-1 convient à une table à
+l'abri. Où les acheter, et les caméras qui devraient fonctionner mais n'ont pas encore été
+essayées : [Matériel recommandé](https://offdarecord.github.io/tScore/hardware.html) sur le site de tScore (en anglais).
 
 > [!TIP]
 > Vous avez essayé une autre caméra ? Dites-nous comment ça s'est passé

@@ -14,7 +14,9 @@ import {
   VisuallyHidden,
 } from '@mantine/core';
 import {
+  acceptedCardTypes,
   CARD_PROFILES,
+  isRetiredCardType,
   CLASS_CATALOGUE,
   classLine,
   commonClasses,
@@ -309,6 +311,7 @@ export function SetupForm({
         <CardTypesField
           draft={draft}
           shelf={shelf}
+          saved={acceptedCardTypes(base.event)}
           error={errorFor('event.card_profiles')}
           onChange={(cardTypes, defaultCardType) => update({ cardTypes, defaultCardType })}
           {...(onSetUpCard && { onSetUp: onSetUpCard })}
@@ -646,6 +649,8 @@ export function SetupForm({
 function CardTypesField(props: {
   draft: Draft;
   shelf: readonly CardProfileInfo[] | null;
+  /** The card types the event was saved with: one tScore no longer offers is listed only here. */
+  saved: readonly string[];
   error: string | undefined;
   onChange: (cardTypes: string[], defaultCardType: string) => void;
   onSetUp?: () => void;
@@ -653,7 +658,9 @@ function CardTypesField(props: {
   const { t } = useTranslation();
   const { draft, shelf } = props;
   if (!shelf) return null;
-  const here = shelf;
+  const here = shelf.filter(
+    ({ profile: { id } }) => !isRetiredCardType(id) || props.saved.includes(id),
+  );
   const options = [
     ...here.map((k) => ({
       id: k.profile.id,

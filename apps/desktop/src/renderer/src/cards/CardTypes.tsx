@@ -9,6 +9,7 @@ import {
   Title,
   VisuallyHidden,
 } from '@mantine/core';
+import { isRetiredCardType } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
@@ -60,7 +61,7 @@ export function CardTypes({
     await refresh();
   }
 
-  const builtIn = list?.filter((c) => c.builtIn) ?? [];
+  const builtIn = list?.filter((c) => c.builtIn && !isRetiredCardType(c.profile.id)) ?? [];
   const imported = list?.filter((c) => !c.builtIn) ?? [];
 
   return (

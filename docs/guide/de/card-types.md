@@ -1,4 +1,4 @@
-<!-- translated-from: c1b00117 -->
+<!-- translated-from: aed01171 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -20,8 +20,9 @@ Startseite, um die Typen zu sehen, die dieser Laptop kennt.
 > [!IMPORTANT]
 > **Mit Stift markierte Karten werden nicht zuverlässig gelesen.** tScore erkennt die Wertungen darauf
 > oft nicht und kann eine für eine Sektion vorschlagen, die niemand markiert hat. Planen Sie ein, diese
-> Karten unter **Manuelle Eingabe** einzutippen. Das gilt auch für die Karte des Trials Club of
-> Canberra. Gut liest tScore gelochte Karten.
+> Karten unter **Manuelle Eingabe** einzutippen. Gut liest tScore gelochte Karten.
+> **ACT 10 sections**, eine mit Stift markierte Karte aus früheren Versionen, wird nicht mehr angeboten;
+> eine damit eingerichtete Veranstaltung öffnet und funktioniert wie bisher.
 
 Jeder Kartentyp, ob in tScore enthalten oder auf diesem Laptop hinzugefügt, wird am Scanplatz gleich gespeichert: Eine Person bestätigt jede Karte, außer der Scanplatz schaltet das [automatische Speichern](event-day.md#automatic-saving) ein. Das entscheidet der Scanplatz, nicht der Kartentyp.
 
@@ -146,7 +147,7 @@ dazwischen und kommt daher zurecht mit:
   Zeilen Höhe. Am Scanplatz darf das Etikett eines Fahrers den größten Teil des Kopfes verdecken,
   solange die Linie der obersten Zeile sichtbar ist.
 - **Einer schwarzen Spalte, die in der Kamera dunkelgrau herauskommt**.
-- **Einer hellgrauen Spalte auf farbigem Karton**, wie bei der gelben Canberra-Karte. tScore zeigt die
+- **Einer hellgrauen Spalte auf farbigem Karton**. tScore zeigt die
   dort gelesenen Wertungen als wahrscheinlich an, und Sie bestätigen jede einzelne.
 - **Einer Sektionsspalte am Rand der Karte**, solange auf beiden Seiten davon ein Streifen Karte zu
   sehen ist. Prüfen Sie die Wertungen an der Karte.

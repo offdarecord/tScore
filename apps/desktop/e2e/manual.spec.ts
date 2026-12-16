@@ -132,9 +132,13 @@ test('a card is typed in from a number pad alone, with + and − to change the l
   await window.keyboard.press('NumpadEnter');
   await expect(window.getByText('✓ Saved rider 23 lap 2: total 1. Next card.')).toBeVisible();
 
-  await rider.pressSequentially('23');
+  // Saving puts the cursor back in the rider box, empty, for the next card.
+  await expect(rider).toBeFocused();
+  await expect(rider).toHaveValue('');
+  await rider.fill('23');
   await window.keyboard.press('NumpadEnter');
   await expect(lap).toHaveValue('1');
+  await expect(scores).toBeFocused();
   await window.keyboard.press('NumpadSubtract');
   await expect(lap).toHaveValue('4');
   await accessible('Manual entry after changing the lap from the number pad');

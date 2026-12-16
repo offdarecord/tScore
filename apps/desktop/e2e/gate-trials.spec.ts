@@ -142,8 +142,10 @@ test('a gate card is typed with a . put in between sections, and results split t
   await expect(window.getByText('✓ Saved rider 8 lap 1: total 60. Next card.')).toBeVisible();
 
   // Rider 7: the same total, with fewer 11s, so 8 is ahead on count-back.
+  await expect(rider).toHaveValue('');
   await rider.fill('7');
   await rider.press('Enter');
+  await expect(scores).toBeFocused();
   await scores.fill('9.9.9.9.9.9.6.0.0.0');
   await scores.press('Enter');
   await expect(window.getByText('✓ Saved rider 7 lap 1: total 60. Next card.')).toBeVisible();

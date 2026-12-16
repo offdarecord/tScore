@@ -43,7 +43,7 @@ jobs:
               "The website'\''s [Recommended hardware](https://offdarecord.github.io/tScore/hardware.html) page needs a change in `site/hardware.json`:",
               "",
               ...r.findings.map((f) => `- ${f.text}`),
-              ...(r.unchecked.length ? ["", "Amazon asked for a robot check on these, so they weren'\''t checked: open them in a browser.", "", ...r.unchecked.map((u) => `- ${u.text}`)] : []),
+              ...(r.unchecked.length ? ["", "Amazon couldn'\''t be reached or asked for a robot check on these, so they weren'\''t checked: open them in a browser.", "", ...r.unchecked.map((u) => `- ${u.text}`)] : []),
               "",
               "_Checked by the weekly Hardware watch. This issue is updated in place and closed when nothing is left to do._",
             ].join("\n"));

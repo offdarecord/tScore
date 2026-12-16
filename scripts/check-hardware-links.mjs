@@ -67,7 +67,7 @@ if (process.argv.includes('--report')) {
   for (const f of findings) console.log(`WARN  ${f.text.replace(/\*\*/g, '').replace(/`/g, '')}`);
   for (const u of unchecked)
     console.log(
-      `?     couldn't check ${u.text}: Amazon asked for a robot check; open it in a browser`,
+      `?     couldn't check ${u.text}: Amazon couldn't be reached or asked for a robot check; open it in a browser`,
     );
   if (findings.length === 0 && unchecked.length === 0)
     console.log('Every hardware listing is on sale.');

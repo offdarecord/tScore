@@ -234,6 +234,17 @@ export interface LapChange {
   readonly cardsIn: boolean;
   /** Cards for the laps taken away, by rider and lap: kept, not counted. */
   readonly setAside: readonly { readonly number: number; readonly lap: number }[];
+  /** Penalties given on the laps taken away, which still count until the desk moves them. */
+  readonly penalties: readonly LapPenalty[];
+}
+
+/** A penalty given on one lap, as the desk is asked about it when that lap is cut. */
+export interface LapPenalty {
+  readonly id: string;
+  readonly number: number;
+  readonly lap: number;
+  readonly points: number;
+  readonly reason: PenaltyInput['reason'];
 }
 
 /** Why the laps are being lowered after cards are in (#164). */
@@ -242,6 +253,8 @@ export interface ShortenDecision {
   readonly calledEarly: boolean;
   /** Optional, e.g. "weather"; printed in the note. */
   readonly reason?: string;
+  /** Move penalties on the laps taken away to the last lap left that day. */
+  readonly movePenalties?: boolean;
 }
 
 /** A change to a class's note on the results (#165). */
@@ -585,6 +598,10 @@ export class EventStore {
           this.#db.prepare('DELETE FROM class_note WHERE class_name = ?').run(name);
         }
       }
+      if (decision?.movePenalties) {
+        for (const c of changes.filter((x) => x.toLaps > 0))
+          for (const p of c.penalties) this.#movePenalty(p.id, c.toLaps);
+      }
       if (changes.length > 0) {
         this.#audit('laps.shorten', this.eventId, {
           ...(asked.length > 0 && { calledEarly: decision?.calledEarly === true }),
@@ -619,11 +636,14 @@ export class EventStore {
     const after = new Map(classesFromSetup(next).map((c) => [c.name, c]));
     const entries = this.entries();
     const cards = this.cards();
+    const penalties = this.penaltyList();
     const out: LapChange[] = [];
     for (const cls of classesFromSetup(this.#setup)) {
       const numbers = new Set(
         entries.filter((e) => e.classes.includes(cls.name)).map((e) => e.number),
       );
+      // A rider's first class decides the laps they ride, so each penalty is listed once.
+      const first = new Set(entries.filter((e) => e.classes[0] === cls.name).map((e) => e.number));
       for (const d of cls.days) {
         const toLaps = after.get(cls.name)?.days.find((x) => x.day === d.day)?.laps ?? 0;
         if (toLaps >= d.laps) continue;
@@ -638,6 +658,11 @@ export class EventStore {
             .filter((c) => c.lap > toLaps)
             .map((c) => ({ number: c.number, lap: c.lap }))
             .sort((a, b) => a.number - b.number || a.lap - b.lap),
+          penalties: penalties.flatMap(({ id, number, day, lap, points, reason }) =>
+            first.has(number) && day === d.day && lap !== undefined && lap > toLaps
+              ? [{ id, number, lap, points, reason }]
+              : [],
+          ),
         });
       }
     }
@@ -1191,7 +1216,8 @@ export class EventStore {
 
   /**
    * Scanned cards waiting for a person: any section still undecided (null). Oldest first, with
-   * the photo and, for each undecided section, why the reader couldn't decide.
+   * the photo and, for each undecided section, why the reader couldn't decide. A section the
+   * class no longer rides is never asked for (#497).
    */
   reviewCards(): ReviewCard[] {
     const rows = this.#db
@@ -1217,7 +1243,9 @@ export class EventStore {
       string,
       ReviewCard & { sections: { section: number; reason: string | null }[] }
     >();
+    const ridden = this.#sectionsRidden();
     for (const r of rows) {
+      if (r.section > ridden(r.number, r.day)) continue;
       const key = `${r.number}/${r.day}/${r.lap}`;
       let c = out.get(key);
       if (!c) {
@@ -1275,8 +1303,8 @@ export class EventStore {
 
   /**
    * Replace a card's scores in one go (editing a card on Manual entry), in one transaction.
-   * Only sections whose score changes get a new version; the old ones are kept. Returns how
-   * many sections changed.
+   * Only sections whose score changes get a new version; the old ones are kept. A section added to
+   * the class since the card came in gets its first (#497). Returns how many sections changed.
    */
   amendCard(change: AmendCard): number {
     this.#assertOpen();
@@ -1307,14 +1335,18 @@ export class EventStore {
     const bySection = new Map(current.map((r) => [r.section, r]));
     const changes = change.scores
       .map((value, i) => ({ section: i + 1, value, was: bySection.get(i + 1) }))
-      .filter((c) => c.was !== undefined && c.was.value !== c.value);
+      .filter((c) => c.was?.value !== c.value);
     if (changes.length === 0) return 0;
     this.#tx(() => {
       for (const c of changes) {
-        if (c.was) this.#supersede(card, c.section, c.was.id, c.value, change.source);
+        this.#supersede(card, c.section, c.was?.id ?? null, c.value, change.source);
       }
       this.#audit('card.amend', `rider ${change.number} day ${change.day} lap ${change.lap}`, {
-        changes: changes.map((c) => ({ section: c.section, from: c.was?.value, to: c.value })),
+        changes: changes.map((c) => ({
+          section: c.section,
+          from: c.was?.value ?? null,
+          to: c.value,
+        })),
         source: change.source,
       });
     });
@@ -1539,6 +1571,7 @@ export class EventStore {
       reason: string | null;
       superseded_by: string | null;
     }[];
+    const ridden = this.#sectionsRidden();
     // Rows arrive grouped by card (newest card first); Map keeps that order.
     const byCard = new Map<
       string,
@@ -1569,6 +1602,8 @@ export class EventStore {
       }
       if (r.version < c.oldest.version) c.oldest = r;
       if (r.superseded_by === null) {
+        // Not a section the class no longer rides (#497).
+        if (r.section > ridden(r.number, r.day)) continue;
         c.scores[r.section - 1] = r.value;
         if (r.value !== null || r.reason !== UNREAD_REASON) c.unread = false;
         if (r.value !== null || r.reason !== DISCARDED_REASON) c.discarded = false;
@@ -1615,15 +1650,17 @@ export class EventStore {
     return this.#allSections(number, day, lap, DISCARDED_REASON);
   }
 
-  /** Whether a card is in and every section of it is undecided for this reason. */
+  /** Whether a card is in and every section it still has is undecided for this reason. */
   #allSections(number: number, day: number, lap: number, reason: string): boolean {
-    const rows = this.#db
+    const current = this.#db
       .prepare(
-        `SELECT s.value, s.reason FROM card c
+        `SELECT s.section, s.value, s.reason FROM card c
            JOIN score_version s ON s.card_id = c.id AND s.superseded_by IS NULL
           WHERE c.number = ? AND c.day = ? AND c.lap = ?`,
       )
-      .all(number, day, lap) as { value: number | null; reason: string | null }[];
+      .all(number, day, lap) as { section: number; value: number | null; reason: string | null }[];
+    const ridden = this.#sectionsRidden()(number, day);
+    const rows = current.filter((r) => r.section <= ridden);
     return rows.length > 0 && rows.every((r) => r.value === null && r.reason === reason);
   }
 
@@ -1642,7 +1679,8 @@ export class EventStore {
           WHERE card_id = ? AND superseded_by IS NULL ORDER BY section`,
       )
       .all(cardId) as { id: string; section: number; value: number | null; reason: string }[];
-    if (!current.some((c) => c.value === null)) {
+    const ridden = this.#sectionsRidden()(number, day);
+    if (!current.some((c) => c.value === null && c.section <= ridden)) {
       throw new StoreError(
         'STORE_NOT_IN_REVIEW',
         `The card for rider ${number}, day ${day} lap ${lap} isn't waiting in the Review queue, so it can't be discarded. Change it on Manual entry.`,
@@ -1835,7 +1873,11 @@ export class EventStore {
     this.#replaceCard(card, 'card.rescan');
   }
 
-  /** Replace every section of a card in one go, with the new photo and card type. */
+  /**
+   * Replace every section of a card in one go, with the new photo and card type. The class may
+   * ride more or fewer sections than when the card first came in (#497): a section added since
+   * gets its first version, and one taken away is left undecided, should it come back.
+   */
   #replaceCard(card: RecordCard, kind: string): void {
     const cardId = this.#cardId(card.number, card.day, card.lap);
     const sections = this.#sectionsFor(card.number, card.day, card.lap);
@@ -1859,12 +1901,16 @@ export class EventStore {
     const current = this.#db
       .prepare('SELECT id, section FROM score_version WHERE card_id = ? AND superseded_by IS NULL')
       .all(cardId) as { id: string; section: number }[];
+    const was = new Map(current.map((c) => [c.section, c.id]));
+    const all = new Set([...was.keys(), ...card.scores.map((_, i) => i + 1)]);
     const now = stamp(this.#ctx);
     this.#tx(() => {
-      for (const c of current) {
-        const i = c.section - 1;
+      for (const section of all) {
+        const i = section - 1;
         const id = newId(this.#ctx);
-        this.#db.prepare('UPDATE score_version SET superseded_by = ? WHERE id = ?').run(id, c.id);
+        const old = was.get(section);
+        if (old !== undefined)
+          this.#db.prepare('UPDATE score_version SET superseded_by = ? WHERE id = ?').run(id, old);
         this.#db
           .prepare(
             `INSERT INTO score_version (id, card_id, section, value, source, confidence, reason,
@@ -1873,7 +1919,7 @@ export class EventStore {
           .run(
             id,
             cardId,
-            c.section,
+            section,
             card.scores[i] ?? null,
             card.source,
             card.confidence?.[i] ?? null,
@@ -1978,13 +2024,14 @@ export class EventStore {
         c.firstDecided.set(r.section, r.value);
       if (r.superseded_by === null) c.current.set(r.section, { value: r.value, reason: r.reason });
     }
+    const ridden = this.#sectionsRidden();
     return [...cards.values()]
       .filter((c) => ![...c.current.values()].every((v) => v.reason === DISCARDED_REASON))
       .map(({ card, firstDecided, current }) => ({
         ...card,
         changes: [...firstDecided].flatMap(([section, from]) => {
           const now = current.get(section);
-          return now && now.value !== from
+          return now && now.value !== from && section <= ridden(number, card.day)
             ? [{ section, from, to: now.value, reason: now.reason }]
             : [];
         }),
@@ -2079,6 +2126,35 @@ export class EventStore {
       ...(r.lap !== null && { lap: r.lap }),
       ...(r.classes_json !== null && { classes: JSON.parse(r.classes_json) as string[] }),
     }));
+  }
+
+  /**
+   * Move a penalty to another lap of its day: the old one is kept as removed, and a copy, given at
+   * the same time, takes its place. The audit log records `penalty.move`.
+   */
+  #movePenalty(id: string, lap: number): void {
+    const was = this.#db.prepare('SELECT number, day, lap FROM penalty WHERE id = ?').get(id) as {
+      number: number;
+      day: number | null;
+      lap: number;
+    };
+    const next = newId(this.#ctx);
+    this.#db
+      .prepare(
+        `INSERT INTO penalty (id, number, points, reason, note, day, lap, classes_json,
+           station_id, operator, created_at)
+         SELECT ?, number, points, reason, note, day, ?, classes_json, ?, ?, created_at
+           FROM penalty WHERE id = ?`,
+      )
+      .run(next, lap, this.#ctx.stationId, this.#ctx.operator ?? null, id);
+    this.#db.prepare('UPDATE penalty SET removed_at = ? WHERE id = ?').run(stamp(this.#ctx), id);
+    this.#audit('penalty.move', `rider ${was.number}`, {
+      from: id,
+      id: next,
+      day: was.day,
+      fromLap: was.lap,
+      toLap: lap,
+    });
   }
 
   removePenalty(id: string): void {
@@ -2427,14 +2503,18 @@ export class EventStore {
   #supersede(
     cardId: string,
     section: number,
-    currentId: string,
+    /** The current version; null for a section the card hasn't had until now (#497). */
+    currentId: string | null,
     value: number | null,
     source: ScoreSource,
     reason?: string,
   ): void {
     const id = newId(this.#ctx);
     // Retire the current version, then add the new one (the link is checked at commit).
-    this.#db.prepare('UPDATE score_version SET superseded_by = ? WHERE id = ?').run(id, currentId);
+    if (currentId !== null)
+      this.#db
+        .prepare('UPDATE score_version SET superseded_by = ? WHERE id = ?')
+        .run(id, currentId);
     this.#db
       .prepare(
         `INSERT INTO score_version (id, card_id, section, value, source, confidence, reason,
@@ -2484,11 +2564,14 @@ export class EventStore {
       }
     }
     const byNumber = new Map(entries.map((e) => [e.number, e]));
+    const ridden = this.#sectionsRidden();
     for (const card of this.cards()) {
       const cls = classes.get(byNumber.get(card.number)?.classes[0] ?? '');
       const d = cls?.days.find((x) => x.day === card.day);
       // A lap or day taken away: the card is kept, not counted (#164).
       if (!d || card.lap > d.laps) continue;
+      // No fewer sections than now: scores past the last one were there already (#497).
+      if (d.sections >= ridden(card.number, card.day)) continue;
       const scoredTo = card.scores.reduce<number>((n, s, i) => (s === null ? n : i + 1), 0);
       if (scoredTo > d.sections) {
         throw new StoreError(
@@ -2522,6 +2605,19 @@ export class EventStore {
           values: { name: c },
         });
     }
+  }
+
+  /**
+   * How many sections each rider's class rides on a day, as the event is set up now. A card that
+   * came in before the number changed can hold more: those are kept, but not read (#497). No
+   * limit when the class doesn't ride that day: there's nothing to compare the card with.
+   */
+  #sectionsRidden(): (number: number, day: number) => number {
+    const classes = this.#classes();
+    const firstClass = new Map(this.entries().map((e) => [e.number, e.classes[0] ?? '']));
+    return (number, day) =>
+      classes.get(firstClass.get(number) ?? '')?.days.find((d) => d.day === day)?.sections ??
+      Infinity;
   }
 
   /** Sections on the rider's card for that day and lap (their first class decides). */

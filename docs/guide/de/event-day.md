@@ -1,4 +1,4 @@
-<!-- translated-from: 447a5aa7 -->
+<!-- translated-from: 771734a9 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -304,6 +304,11 @@ Prüfprotokoll vermerkt das Verwerfen), die Karte verlässt die Liste, und ihr F
 Scannen Sie sie dann am Scanplatz erneut, der sie als neue Karte nimmt. Nur Karten, die noch in der
 Liste sind, lassen sich verwerfen; eine erledigte Karte wird unter Manuelle Eingabe geändert.
 
+Wenn Sie ändern, wie viele **Sektionen pro Runde** eine Klasse fährt, nachdem Karten eingegangen
+sind, fragt die Liste nie nach einer Sektion, die die Klasse nicht mehr fährt. Für eine
+hinzugefügte Sektion wählen Sie unter Manuelle Eingabe neben der Karte **Bearbeiten** und geben
+alle Wertungen neu ein.
+
 **Rückgängig (Strg+Z)**, neben der letzten Meldung, nimmt das letzte Speichern, die letzte
 Wertung als ausgelassen oder das letzte Verwerfen zurück und sagt genau, was es zurücknimmt, zum
 Beispiel **Rückgängig: Fahrer 19, Runde 3 gespeichert 14:32**. Die Karte kommt so, wie sie
@@ -442,6 +447,10 @@ Wort: Die Ergebnisse nutzen nur die Runden, die die Einrichtung angibt.
   dass die Runde gestrichen wurde. Heben Sie die Papierkarte für den Fahrtleiter auf.
 - Einen ganzen Tag wegzunehmen funktioniert genauso: Die Karten dieses Tages werden behalten, aber
   nicht gezählt.
+- Eine Strafe für eine Runde, die Sie streichen, zählt weiter. tScore listet sie auf und bietet an,
+  sie **für Sie zu verschieben**, auf die letzte verbleibende Runde des Tages. Oder wählen Sie
+  **Ich mache es selbst** und ändern sie unter Manuelle Eingabe, wo jede markiert ist, bis sie
+  verschoben ist. Entfällt der ganze Tag, können nur Sie das tun.
 
 Sie können die Notiz ändern oder zwischen „vorzeitig beendet“ und „Einrichtungsfehler“ wechseln,
 unter [Ergebnisse](results.md#notes-on-the-results). Jede Änderung steht im Protokoll der

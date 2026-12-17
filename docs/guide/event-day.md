@@ -272,6 +272,10 @@ set aside (kept in the card's history, and the audit log records the discard), t
 the queue, and its photo is kept. Then scan it again on the Scan desk, which takes it as a new
 card. Only cards still in the queue can be discarded; a settled card is changed on Manual entry.
 
+If you change how many **Sections per lap** a class rides after cards are in, the queue never asks
+for a section the class no longer rides. For a section you add, choose **Edit** beside the card on
+Manual entry and type all its scores again.
+
 **Undo (Ctrl+Z)**, beside the last message, takes back the queue's last save, missed score or
 discard, and says exactly what it will undo, for example **Undo: rider 19, lap 3 saved 14:32**.
 The card comes back to the queue as it was read, to decide again; press it again for the one
@@ -392,6 +396,9 @@ only the laps Event setup says.
 - A card scanned for a cancelled lap isn't saved: the desk is told the lap was cancelled. Keep the
   paper card for the clerk.
 - Taking a whole day away works the same way: that day's cards are kept but not counted.
+- A penalty given on a lap you take away still counts. tScore lists them and offers to **move them
+  for you** to the last lap left that day, or choose **I'll do it myself** and change them on
+  Manual entry, which marks each one until it's moved. With the whole day gone, only you can.
 
 You can change the note, or switch between "called early" and "setup mistake", on
 [Results](results.md#notes-on-the-results). Every change is in the event log.

@@ -1,4 +1,4 @@
-<!-- translated-from: 447a5aa7 -->
+<!-- translated-from: 771734a9 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -295,6 +295,10 @@ Después escanéala otra vez en la Mesa de escaneo, que la toma como una tarjeta
 pueden descartar las tarjetas que siguen en la cola; una tarjeta cerrada se cambia en Entrada
 manual.
 
+Si cambias cuántas **Zonas por vuelta** hace una clase cuando ya hay tarjetas entregadas, la cola
+nunca pregunta por una zona que la clase ya no hace. Para una zona que añadas, elige **Editar**
+junto a la tarjeta en Entrada manual y escribe de nuevo todas sus puntuaciones.
+
 **Deshacer (Ctrl+Z)**, junto al último mensaje, retira lo último que se guardó, se puntuó como
 no hecho o se descartó en la cola, y dice exactamente qué deshará, por ejemplo **Deshacer:
 piloto 19, vuelta 3 guardada 14:32**. La tarjeta vuelve a la cola tal como se leyó, para decidir
@@ -427,6 +431,10 @@ palabra: los resultados usan solo las vueltas que dice Configuración.
 - Una tarjeta escaneada de una vuelta anulada no se guarda: a la mesa se le dice que la vuelta se
   anuló. Guarda la tarjeta de papel para el director de carrera.
 - Quitar un día entero funciona igual: las tarjetas de ese día se conservan pero no cuentan.
+- Una penalización puesta en una vuelta que quitas sigue contando. tScore las enumera y ofrece
+  **moverlas por ti** a la última vuelta que queda ese día; o elige **Lo haré yo** y cámbialas en
+  Entrada manual, que marca cada una hasta que se mueve. Si se quita el día entero, solo puedes
+  hacerlo tú.
 
 Puedes cambiar la nota, o pasar de «terminada antes» a «error de configuración», en
 [Resultados](results.md#notes-on-the-results). Cada cambio queda en el registro de la prueba.

@@ -1172,6 +1172,107 @@ describe('a review-queue card discarded to be scanned again (#228)', () => {
   });
 });
 
+describe('a card entered again after its class changed how many sections it rides (#497)', () => {
+  const withSections = (sections: number) => ({
+    ...SETUP,
+    classes: SETUP.classes.map((c) => ({ ...c, days: { '1': { sections, laps: 2 } } })),
+  });
+  const at = { number: 1, day: 1, lap: 1 };
+  const scanned = (sections: number) => ({
+    ...at,
+    scores: [null, ...Array<number>(sections - 1).fill(2)],
+    source: 'scan' as const,
+    reasons: ['NO_PUNCH', ...Array<null>(sections - 1).fill(null)],
+  });
+  const discarded = (from: number, to: number) => {
+    const store = track(EventStore.create(tempFolder(), withSections(from), testContext()));
+    store.addEntry(rider(1));
+    store.recordCard(scanned(from));
+    store.discardCard(1, 1, 1);
+    store.updateSetup(withSections(to));
+    return store;
+  };
+
+  it('fewer: a typed card is settled, and never asks for a section that is gone', () => {
+    const store = discarded(6, 4);
+    store.recordCard({ ...at, scores: [0, 1, 2, 3], source: 'manual' });
+    expect(store.reviewCards()).toEqual([]);
+    expect(store.cardLog()).toMatchObject([{ scores: [0, 1, 2, 3] }]);
+    expect(code(() => store.discardCard(1, 1, 1))).toBe('STORE_NOT_IN_REVIEW');
+    // Put back by the desk: the two sections have no score, so they're asked for.
+    store.updateSetup(withSections(6));
+    expect(store.reviewCards()).toMatchObject([{ sections: [{ section: 5 }, { section: 6 }] }]);
+  });
+
+  it('fewer: scores past the last section are not read, and stop only a lower number', () => {
+    const store = discarded(6, 4);
+    store.recordCard({ ...at, scores: [0, 1, 2, 3], source: 'manual' });
+    // Decided in the Review queue before this was fixed, to clear it.
+    for (const section of [5, 6])
+      store.correctScore({ ...at, section, value: 0, source: 'review' });
+    expect(store.cardLog()).toMatchObject([{ scores: [0, 1, 2, 3] }]);
+    store.updateSetup(withSections(4));
+    expect(code(() => store.updateSetup(withSections(3)))).toBe('STORE_CARD_IN_USE');
+    // With the sections back, so are their scores.
+    store.updateSetup(withSections(6));
+    expect(store.cardLog()).toMatchObject([{ scores: [0, 1, 2, 3, 0, 0] }]);
+  });
+
+  it('fewer: a card still not read can be replaced again', () => {
+    const store = discarded(6, 4);
+    store.recordCard({
+      ...at,
+      scores: Array<null>(4).fill(null),
+      source: 'scan',
+      reasons: Array<string>(4).fill(UNREAD_REASON),
+    });
+    expect(store.isUnreadCard(1, 1, 1)).toBe(true);
+    expect(store.cardLog()).toMatchObject([{ unread: true }]);
+    store.rescanCard({ ...at, scores: [0, 1, 2, 3], source: 'scan' });
+    expect(store.cardLog()).toMatchObject([{ scores: [0, 1, 2, 3] }]);
+  });
+
+  it("fewer: a section that is gone isn't a change on the rider's score sheet", () => {
+    const store = discarded(6, 4);
+    store.recordCard({ ...at, scores: [0, 2, 2, 2], source: 'manual' });
+    expect(store.riderCards(1)).toMatchObject([{ changes: [] }]);
+  });
+
+  it('more: every score of the new card is kept', () => {
+    const store = discarded(4, 6);
+    store.recordCard({ ...at, scores: [0, 1, 2, 3, 5, 1], source: 'manual' });
+    expect(store.cardLog()).toMatchObject([{ scores: [0, 1, 2, 3, 5, 1] }]);
+    expect(store.reviewCards()).toEqual([]);
+    // Scanned again instead, an added section it couldn't read goes to the queue.
+    const again = discarded(4, 6);
+    again.recordCard({
+      ...at,
+      scores: [0, 1, 2, 3, 5, null],
+      source: 'scan',
+      reasons: [null, null, null, null, null, 'NO_PUNCH'],
+    });
+    expect(again.reviewCards()).toMatchObject([{ sections: [{ section: 6, reason: 'NO_PUNCH' }] }]);
+  });
+
+  it('more: editing a card adds the scores it never had', () => {
+    const store = track(EventStore.create(tempFolder(), withSections(4), testContext()));
+    store.addEntry(rider(1));
+    store.recordCard({ ...at, scores: [0, 1, 2, 3], source: 'manual' });
+    store.updateSetup(withSections(6));
+    expect(store.amendCard({ ...at, scores: [0, 1, 2, 3, 5, 1], source: 'amend' })).toBe(2);
+    expect(store.cardLog()).toMatchObject([{ scores: [0, 1, 2, 3, 5, 1] }]);
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'card.amend',
+      detail: {
+        changes: [
+          { section: 5, from: null, to: 5 },
+          { section: 6, from: null, to: 1 },
+        ],
+      },
+    });
+  });
+});
+
 describe('undo in the Review queue', () => {
   const partial = {
     number: 1,

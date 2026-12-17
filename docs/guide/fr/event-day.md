@@ -1,4 +1,4 @@
-<!-- translated-from: 447a5aa7 -->
+<!-- translated-from: 771734a9 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -299,6 +299,10 @@ carton quitte la liste, et sa photo est gardée. Rescannez-le ensuite au Poste d
 prend comme un nouveau carton. Seuls les cartons encore dans la liste peuvent être écartés ; un
 carton réglé se modifie dans la Saisie manuelle.
 
+Si vous changez le nombre de **Zones par tour** d'une classe alors que des cartons sont déjà
+rentrés, la liste ne demande jamais une zone que la classe ne fait plus. Pour une zone ajoutée,
+choisissez **Modifier** à côté du carton dans la Saisie manuelle et retapez toutes ses notes.
+
 **Annuler (Ctrl+Z)**, à côté du dernier message, reprend le dernier enregistrement, la dernière
 note « oubliée » ou le dernier carton écarté, et dit exactement ce qu'il annulera, par exemple
 **Annuler : pilote 19, tour 3 enregistré 14:32**. Le carton revient à vérifier tel qu'il a été
@@ -434,6 +438,10 @@ dernier mot : les résultats n'utilisent que les tours qu'indiquent les Réglage
   été annulé. Gardez le carton papier pour le directeur de course.
 - Supprimer un jour entier marche de la même façon : les cartons de ce jour sont gardés mais pas
   comptés.
+- Une pénalité donnée sur un tour que vous supprimez compte toujours. tScore les énumère et propose
+  de **les déplacer pour vous** au dernier tour qui reste ce jour-là ; ou choisissez **Je le ferai
+  moi-même** et changez-les dans la Saisie manuelle, qui signale chacune tant qu'elle n'est pas
+  déplacée. Si le jour entier est supprimé, vous seul pouvez le faire.
 
 Vous pouvez changer la remarque, ou passer de « arrêtée plus tôt » à « erreur de réglage », dans
 [Résultats](results.md#notes-on-the-results). Chaque changement figure dans le journal de

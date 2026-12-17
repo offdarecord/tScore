@@ -450,12 +450,22 @@ export interface LapChangeInfo {
   readonly cardsIn: boolean;
   /** Cards for the laps taken away: kept, not counted. */
   readonly setAside: readonly { readonly number: number; readonly lap: number }[];
+  /** Penalties given on the laps taken away: they still count until the desk moves them. */
+  readonly penalties: readonly {
+    readonly id: string;
+    readonly number: number;
+    readonly lap: number;
+    readonly points: number;
+    readonly reason: PenaltyReason;
+  }[];
 }
 
 /** Why laps are lowered after cards are in (#164). */
 export interface ShortenChoice {
   readonly calledEarly: boolean;
   readonly reason?: string;
+  /** Move penalties on the laps taken away to the last lap left that day. */
+  readonly movePenalties?: boolean;
 }
 
 /** A change to a class's note (#165): text null goes back to tScore's suggested text. */

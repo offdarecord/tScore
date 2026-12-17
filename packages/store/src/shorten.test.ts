@@ -106,13 +106,30 @@ describe('lowering laps after cards are in (#164)', () => {
           { number: 1, lap: 4 },
           { number: 49, lap: 4 },
         ],
+        penalties: [],
       },
-      { className: 'Juniors', day: 1, fromLaps: 4, toLaps: 3, cardsIn: true, setAside: [] },
+      {
+        className: 'Juniors',
+        day: 1,
+        fromLaps: 4,
+        toLaps: 3,
+        cardsIn: true,
+        setAside: [],
+        penalties: [],
+      },
     ]);
     expect(store.setup.classes[0]!.days['1']!.laps).toBe(4);
     // Day 2 has no cards: lowering it is ordinary setup, nothing to ask.
     expect(store.setupChanges(setupWith({ t1d2: 3 }))).toEqual([
-      { className: 'Trial 1', day: 2, fromLaps: 4, toLaps: 3, cardsIn: false, setAside: [] },
+      {
+        className: 'Trial 1',
+        day: 2,
+        fromLaps: 4,
+        toLaps: 3,
+        cardsIn: false,
+        setAside: [],
+        penalties: [],
+      },
     ]);
   });
 
@@ -360,5 +377,50 @@ describe('the results for a class called early (#164, #165)', () => {
     expect(code(() => store.setCalledEarly('Trial 1', false))).toBe('STORE_RESULTS_FINAL');
     const frozen = store.finalResults(1) as typeof final;
     expect(frozen.classes[0]!.note).toMatch(/^Day 1 shortened/);
+  });
+});
+
+describe('penalties on a lap taken away', () => {
+  const cut = { calledEarly: true };
+  const withPenalty = (lap = 4, day = 1) => {
+    const store = event();
+    const id = store.addPenalty(1, { points: 10, reason: 'time', note: 'late', day, lap });
+    return { store, id };
+  };
+
+  it('are listed once, for the laps that go', () => {
+    const { store, id } = withPenalty();
+    store.addPenalty(1, { points: 5, reason: 'dissent', day: 1, lap: 2 });
+    store.addPenalty(1, { points: 5, reason: 'dissent' });
+    expect(store.setupChanges(setupWith({ t1: 3 }))).toMatchObject([
+      { className: 'Trial 1', penalties: [{ id, number: 1, lap: 4, points: 10, reason: 'time' }] },
+    ]);
+  });
+
+  it('move to the last lap left when the desk asks, keeping the total, time and note', () => {
+    const { store, id } = withPenalty();
+    const [was] = store.penaltyList();
+    const total = () => trial1(store).entries.find((e) => e.number === 1)!.total;
+    store.updateSetup(setupWith({ t1: 2 }), { ...cut, movePenalties: true });
+    const now = store.penaltyList();
+    expect(now).toEqual([{ ...was, id: now[0]!.id, lap: 2 }]);
+    expect(now[0]!.id).not.toBe(id);
+    expect(total()).toBe(2 + 10);
+    expect(store.auditLog().find((a) => a.kind === 'penalty.move')).toMatchObject({
+      subject: 'rider 1',
+      detail: { from: id, id: now[0]!.id, day: 1, fromLap: 4, toLap: 2 },
+    });
+  });
+
+  it('stay, and still count, when the desk will do it, or the whole day goes', () => {
+    const { store, id } = withPenalty();
+    store.updateSetup(setupWith({ t1: 3 }), cut);
+    expect(store.penaltyList()).toMatchObject([{ id, lap: 4 }]);
+    // Still listed if the laps are cut again.
+    expect(store.setupChanges(setupWith({ t1: 2 }))).toMatchObject([{ penalties: [{ id }] }]);
+
+    const day2 = withPenalty(1, 2);
+    day2.store.updateSetup(setupWith({ t1d2: 0 }), { ...cut, movePenalties: true });
+    expect(day2.store.penaltyList()).toMatchObject([{ id: day2.id, day: 2, lap: 1 }]);
   });
 });

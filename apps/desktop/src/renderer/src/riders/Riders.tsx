@@ -25,6 +25,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
   AppError,
+  ClassChangeDayInfo,
   EntryListFile,
   NewRider,
   OpenEvent,
@@ -32,6 +33,8 @@ import type {
   RiderInfo,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { canMove, PenaltyMove, type PenaltyChoice } from '../PenaltyMove';
+import { andList } from '../setup/ShortenDialog';
 import { EntryPlaceDialog } from './EntryPlaceDialog';
 import { dayToday, formatDate } from '../format';
 import { StatusBadge, statusBar, statusRow } from './RiderStatus';
@@ -358,6 +361,34 @@ function RiderDialog(props: {
     chosenDays.join(',') !== (rider.status === 'dnf' ? (rider.dnfDays ?? []).join(',') : '');
   const noDays = multiDay && status === 'dnf' && chosenDays.length === 0;
   const [error, setError] = useState<AppError | null>(null);
+  // Scores and laps the new class doesn't ride, shown before saving (#501).
+  const [stops, setStops] = useState<{
+    readonly className: string;
+    readonly days: readonly ClassChangeDayInfo[];
+  } | null>(null);
+  const [penalties, setPenalties] = useState<PenaltyChoice>('move');
+  const newClass = first !== rider.classes[0];
+  useEffect(() => {
+    if (!newClass) return;
+    let stop = false;
+    void window.tscore.classChange(rider.number, [first]).then((r) => {
+      if (stop) return;
+      if (r.ok) setStops({ className: first, days: r.value });
+      else setError(r.error);
+    });
+    return () => {
+      stop = true;
+    };
+  }, [newClass, first, rider.number]);
+  const checking = newClass && stops?.className !== first;
+  const stopDays = newClass && !checking ? (stops?.days ?? []) : [];
+  const stranded = stopDays.flatMap((d) =>
+    d.penalties.map((p) => ({ ...p, day: d.day, toLaps: d.toLaps })),
+  );
+  const lapsText = (laps: readonly number[]) =>
+    laps.length === 1
+      ? t('shorten.lap', { lap: laps[0] })
+      : t('shorten.laps', { laps: andList(laps) });
 
   const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
   const tidyNames = names.map((p) => ({
@@ -375,6 +406,7 @@ function RiderDialog(props: {
     ...(tidy(club) !== (rider.club ?? '') ? { club: tidy(club) || null } : {}),
     ...(tidy(machine) !== (rider.machine ?? '') ? { machine: tidy(machine) || null } : {}),
     ...(classes.join('\n') !== rider.classes.join('\n') ? { classes } : {}),
+    ...(canMove(stranded) && penalties === 'move' ? { movePenalties: true } : {}),
     ...(competitionStatus !== rider.competitionStatus ? { competitionStatus } : {}),
     ...(status !== rider.status || daysChanged
       ? { status, ...(multiDay && status === 'dnf' && { dnfDays: chosenDays }) }
@@ -454,6 +486,35 @@ function RiderDialog(props: {
           onChange={(e) => setFirst(e.currentTarget.value)}
           data={props.classes.map((c) => c)}
         />
+        {stopDays.some((d) => d.laps.length + d.cutLaps.length > 0) && (
+          <Alert color="yellow" role="status" title={t('riders.stopsTitle')}>
+            <ul style={{ margin: 0, paddingLeft: 20 }}>
+              {stopDays.flatMap((d) => [
+                d.laps.length > 0 && (
+                  <li key={`${d.day}-laps`}>
+                    {t('riders.stopsLaps', {
+                      day: d.day,
+                      laps: lapsText(d.laps),
+                      name: first,
+                    })}
+                  </li>
+                ),
+                d.cutLaps.length > 0 && (
+                  <li key={`${d.day}-sections`}>
+                    {t('riders.stopsSections', {
+                      day: d.day,
+                      laps: lapsText(d.cutLaps),
+                      section: d.toSections,
+                      name: first,
+                    })}
+                  </li>
+                ),
+              ])}
+            </ul>
+            <Text mt="xs">{t('riders.stopsKept')}</Text>
+          </Alert>
+        )}
+        <PenaltyMove penalties={stranded} value={penalties} onChange={setPenalties} />
         <NativeSelect
           label={t('riders.secondClass')}
           description={t('riders.secondClassHelp')}
@@ -510,7 +571,7 @@ function RiderDialog(props: {
           <Button variant="default" onClick={props.onClose}>
             {t('riders.cancel')}
           </Button>
-          <Button disabled={!changed || nameless || noDays} onClick={() => void save()}>
+          <Button disabled={!changed || nameless || noDays || checking} onClick={() => void save()}>
             {t('riders.save')}
           </Button>
         </Group>

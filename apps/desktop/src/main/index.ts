@@ -409,6 +409,9 @@ function registerIpc(): void {
     (_e, number: number, change: Parameters<typeof eventHandlers.updateRider>[1]) =>
       eventHandlers.updateRider(number, change),
   );
+  handle(IPC.classChange, (_e, number: number, classes: readonly string[]) =>
+    eventHandlers.classChange(number, classes),
+  );
   handle(IPC.addLateEntry, (_e, rider: Parameters<typeof eventHandlers.addLateEntry>[0]) =>
     eventHandlers.addLateEntry(rider),
   );

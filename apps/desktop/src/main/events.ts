@@ -79,6 +79,7 @@ import type {
   CourseView,
   ExportKind,
   ResultsExportKind,
+  ClassChangeDayInfo,
   LapChangeInfo,
   LabelOffset,
   NewRider,
@@ -888,6 +889,20 @@ export const eventHandlers = {
     return store ? ridersOf(store) : [];
   },
 
+  classChange(number: number, classes: readonly string[]): Outcome<ClassChangeDayInfo[]> {
+    return attempt('checking a change of class', () => {
+      if (!isWhole(number, 1))
+        throw new StoreError('APP_BAD_REQUEST', 'No such rider.', {
+          key: 'errors.APP_BAD_REQUEST_4',
+        });
+      if (!Array.isArray(classes) || !classes.every((c) => typeof c === 'string'))
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a class.', {
+          key: 'errors.APP_BAD_REQUEST_8',
+        });
+      return openStore().classChange(number, classes);
+    });
+  },
+
   updateRider(number: number, change: RiderChange): Outcome<RiderInfo[]> {
     return attempt('changing a rider', () => {
       const store = openStore();
@@ -926,7 +941,9 @@ export const eventHandlers = {
           throw new StoreError('APP_BAD_REQUEST', 'Choose a class.', {
             key: 'errors.APP_BAD_REQUEST_8',
           });
-        store.changeClasses(number, change.classes);
+        store.changeClasses(number, change.classes, {
+          movePenalties: change.movePenalties === true,
+        });
       }
       if (change.competitionStatus !== undefined) {
         if (!COMPETITION_STATUSES.includes(change.competitionStatus))

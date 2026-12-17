@@ -41,20 +41,21 @@ does the job, and use it. Don't write your own button, header, alert or wizard f
 If nothing fits, make it shared (renderer root, documented here and in
 `docs/design-system.md`) rather than local to one screen. Lint enforces some of this (see Lessons).
 
-| Need                                                   | Use                                              |
-| ------------------------------------------------------ | ------------------------------------------------ |
-| Leave a screen ("← All events", "← Card types")        | `BackButton` (`to` names a sub-screen's parent)  |
-| Previous / next step in a wizard                       | `StepButtons`                                    |
-| A feature not built yet                                | `ComingSoonButton`                               |
-| Show an `AppError` to the user                         | `ErrorAlert`                                     |
-| Mark a required box with no field label (table header) | `RequiredMark`                                   |
-| Warn before leaving with unsaved changes               | `useUnsavedChanges` / `useLeave` (`unsaved.tsx`) |
-| Help button or link to a guide page                    | `HelpButton` / `HelpLink` (`help/Help.tsx`)      |
-| Event screen frame and sidebar                         | `EventNav` / `EventMain` (`EventShell.tsx`)      |
-| Show a date                                            | `formatDate` (`format.ts`)                       |
-| Show a class's line colour (green line, white line…)   | `LineSwatch`, beside words naming the colour     |
-| Words on screen                                        | `t('…')` with a key in `locales/en.json`         |
-| Sizes, colours, radius, fonts                          | Mantine props and tokens in `theme.ts`           |
+| Need                                                              | Use                                              |
+| ----------------------------------------------------------------- | ------------------------------------------------ |
+| Leave a screen ("← All events", "← Card types")                   | `BackButton` (`to` names a sub-screen's parent)  |
+| Previous / next step in a wizard                                  | `StepButtons`                                    |
+| A feature not built yet                                           | `ComingSoonButton`                               |
+| Show an `AppError` to the user                                    | `ErrorAlert`                                     |
+| Mark a required box with no field label (table header)            | `RequiredMark`                                   |
+| Warn before leaving with unsaved changes                          | `useUnsavedChanges` / `useLeave` (`unsaved.tsx`) |
+| Help button or link to a guide page                               | `HelpButton` / `HelpLink` (`help/Help.tsx`)      |
+| Penalties on laps that stop counting: move them, or the desk does | `PenaltyMove`                                    |
+| Event screen frame and sidebar                                    | `EventNav` / `EventMain` (`EventShell.tsx`)      |
+| Show a date                                                       | `formatDate` (`format.ts`)                       |
+| Show a class's line colour (green line, white line…)              | `LineSwatch`, beside words naming the colour     |
+| Words on screen                                                   | `t('…')` with a key in `locales/en.json`         |
+| Sizes, colours, radius, fonts                                     | Mantine props and tokens in `theme.ts`           |
 
 The page `docs/design-system.md` describes how screens look (layout, spacing, wording, reference
 screens). Read it before building or restyling a screen.

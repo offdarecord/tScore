@@ -164,6 +164,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Save **Event setup** again and answer the question about the laps.
 
+### TS-SET-009
+
+**The type of trial can't change now.** Cards are already in. The same holes in a card mean different scores in a normal trial and a gate trial, so changing the type would change every result.
+
+**What to do:** Put **Type of trial** back as it was, then save. If the type really is wrong, make a new event with the right one and enter the cards again.
+
 ## Riders
 
 ### TS-RID-001

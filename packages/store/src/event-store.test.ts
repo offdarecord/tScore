@@ -1577,3 +1577,95 @@ describe('ride-offs (#437)', () => {
     ).toBe('STORE_RESULTS_FINAL');
   });
 });
+
+describe('changes after cards are in (#501 to #504)', () => {
+  // Trial 1 rides 6 sections and 3 laps; Juniors 4 sections and 2 laps, on day 1 only.
+  const base = (juniorLaps = 2, t1Laps = 3, t1Sections = 6) => ({
+    ...SETUP,
+    classes: [
+      { name: 'Trial 1', order: 10, days: { '1': { sections: t1Sections, laps: t1Laps } } },
+      { name: 'Juniors', order: 20, days: { '1': { sections: 4, laps: juniorLaps } } },
+    ],
+  });
+  const event = () => {
+    const store = track(EventStore.create(tempFolder(), base(), testContext()));
+    store.addEntry({ ...rider(1), classes: ['Trial 1'] });
+    const card = (lap: number, scores: (number | null)[]) =>
+      store.recordCard({
+        number: 1,
+        day: 1,
+        lap,
+        scores,
+        source: 'scan',
+        reasons: scores.map((s) => (s === null ? 'NO_PUNCH' : null)),
+      });
+    card(1, [0, 0, 0, 0, 0, 3]);
+    card(2, [0, 0, 0, 0, null, null]);
+    card(3, [1, 1, 1, 1, 1, null]);
+    return store;
+  };
+
+  it('a change of class says what stops counting, saving nothing (#501)', () => {
+    const store = event();
+    const id = store.addPenalty(1, { points: 10, reason: 'time', day: 1, lap: 3 });
+    expect(store.classChange(1, ['Juniors'])).toEqual([
+      {
+        day: 1,
+        toLaps: 2,
+        toSections: 4,
+        laps: [3],
+        cutLaps: [1],
+        penalties: [{ id, number: 1, lap: 3, points: 10, reason: 'time' }],
+      },
+    ]);
+    expect(store.classChange(1, ['Trial 1', 'Juniors'])).toEqual([]);
+    expect(store.entry(1).classes).toEqual(['Trial 1']);
+  });
+
+  it('a change of class moves the penalty only when asked to (#501)', () => {
+    const left = event();
+    left.addPenalty(1, { points: 10, reason: 'time', day: 1, lap: 3 });
+    left.changeClasses(1, ['Juniors']);
+    expect(left.penaltyList()).toMatchObject([{ lap: 3 }]);
+
+    const moved = event();
+    moved.addPenalty(1, { points: 10, reason: 'time', day: 1, lap: 3 });
+    moved.changeClasses(1, ['Juniors'], { movePenalties: true });
+    expect(moved.penaltyList()).toMatchObject([{ lap: 2, points: 10 }]);
+    expect(moved.auditLog().map((a) => a.kind)).toEqual(
+      expect.arrayContaining(['entry.classes', 'penalty.move']),
+    );
+  });
+
+  it('the type of trial is locked once a card is in (#502)', () => {
+    const gate = { ...base(), scoring: { direction: 'high_wins', section_rule: 'sum_of_gates' } };
+    const store = event();
+    expect(code(() => store.updateSetup(gate))).toBe('STORE_TRIAL_TYPE_LOCKED');
+    // The same type, spelled out, is no change.
+    store.updateSetup({ ...base(), scoring: { direction: 'low_wins' } });
+
+    const empty = track(EventStore.create(tempFolder(), base(), testContext()));
+    empty.updateSetup(gate);
+    expect(empty.setup.scoring?.direction).toBe('high_wins');
+  });
+
+  it('the Review queue leaves out laps that do not count, until they do again (#503)', () => {
+    const store = event();
+    const laps = () => store.reviewCards().map((c) => c.lap);
+    expect(laps()).toEqual([2, 3]);
+    store.updateSetup(base(2, 2), { calledEarly: true });
+    expect(laps()).toEqual([2]);
+    store.updateSetup(base());
+    expect(laps()).toEqual([2, 3]);
+    // Juniors ride 2 laps and 4 sections: nothing left to decide.
+    store.changeClasses(1, ['Juniors']);
+    expect(laps()).toEqual([]);
+  });
+
+  it('a section added after a card came in has no score yet (#504)', () => {
+    const store = event();
+    store.updateSetup(base(2, 3, 8));
+    const lap1 = store.cardLog().find((c) => c.lap === 1);
+    expect(lap1?.scores).toEqual([0, 0, 0, 0, 0, 3, null, null]);
+  });
+});

@@ -68,6 +68,7 @@ const api: TscoreApi = {
   closeEvent: call(IPC.closeEvent),
   riders: call(IPC.riders),
   updateRider: call(IPC.updateRider),
+  classChange: call(IPC.classChange),
   addLateEntry: call(IPC.addLateEntry),
   chooseEntryList: call(IPC.chooseEntryList),
   entryPlaceState: call(IPC.entryPlaceState),

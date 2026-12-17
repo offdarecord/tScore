@@ -162,6 +162,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Speichern Sie die **Einrichtung** erneut und beantworten Sie die Frage zu den Runden.
 
+### TS-SET-009
+
+**Die Art des Trials lässt sich jetzt nicht ändern.** Es sind schon Karten da. Dieselben Löcher in einer Karte bedeuten in einem normalen Trial und einem Tortrial verschiedene Wertungen; eine Änderung würde daher jedes Ergebnis ändern.
+
+**Was tun:** Stellen Sie **Art des Trials** wieder zurück und speichern Sie. Ist die Art wirklich falsch, legen Sie eine neue Veranstaltung mit der richtigen an und geben Sie die Karten neu ein.
+
 ## Fahrer <a id="riders"></a>
 
 ### TS-RID-001

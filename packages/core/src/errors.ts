@@ -242,6 +242,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Save **Event setup** again and answer the question about the laps.',
     internal: ['STORE_SHORTEN_UNCONFIRMED'],
   },
+  {
+    code: 'TS-SET-009',
+    title: "The type of trial can't change now",
+    meaning:
+      'Cards are already in. The same holes in a card mean different scores in a normal trial and a gate trial, so changing the type would change every result.',
+    fix: 'Put **Type of trial** back as it was, then save. If the type really is wrong, make a new event with the right one and enter the cards again.',
+    internal: ['STORE_TRIAL_TYPE_LOCKED'],
+  },
 
   // Riders
   {

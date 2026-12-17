@@ -162,6 +162,12 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Enregistrez de nouveau les **Réglages de l'épreuve** et répondez à la question sur les tours.
 
+### TS-SET-009
+
+**Le type de trial ne peut plus changer.** Des cartons sont déjà rendus. Les mêmes trous d'un carton donnent des scores différents dans un trial classique et dans un trial à portes : changer le type changerait tous les résultats.
+
+**Que faire:** Remettez **Type de trial** comme avant, puis enregistrez. Si le type est vraiment faux, créez une nouvelle épreuve avec le bon et saisissez de nouveau les cartons.
+
 ## Pilotes <a id="riders"></a>
 
 ### TS-RID-001

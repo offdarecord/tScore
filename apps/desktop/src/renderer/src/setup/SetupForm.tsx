@@ -105,6 +105,18 @@ export function SetupForm({
   // A new event's form as it first showed: typed into since then, it has unsaved changes (#152).
   const [pristine, setPristine] = useState<Draft>(draft);
   const summaryRef = useRef<HTMLDivElement>(null);
+  // Once a card is in, the type of trial is settled: the same holes score differently (#502).
+  const [cardsIn, setCardsIn] = useState(false);
+  useEffect(() => {
+    if (mode !== 'edit') return;
+    let stop = false;
+    void window.tscore.currentEvent().then((e) => {
+      if (!stop) setCardsIn((e?.cards ?? 0) > 0);
+    });
+    return () => {
+      stop = true;
+    };
+  }, [mode]);
   // The card types on this laptop: built in, taught and imported (#150).
   const [shelf, setShelf] = useState<readonly CardProfileInfo[] | null>(null);
   useEffect(() => {
@@ -348,7 +360,14 @@ export function SetupForm({
         ))}
         <NativeSelect
           label={t('setup.type')}
-          description={draft.direction === 'low_wins' ? t('setup.lowHelp') : t('setup.highHelp')}
+          description={
+            cardsIn
+              ? t('setup.typeLocked')
+              : draft.direction === 'low_wins'
+                ? t('setup.lowHelp')
+                : t('setup.highHelp')
+          }
+          disabled={cardsIn}
           value={draft.direction}
           data={[
             { value: 'low_wins', label: t('setup.low') },

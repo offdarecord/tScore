@@ -1,4 +1,4 @@
-<!-- translated-from: 771734a9 -->
+<!-- translated-from: 5578b0c4 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -300,8 +300,10 @@ prend comme un nouveau carton. Seuls les cartons encore dans la liste peuvent ê
 carton réglé se modifie dans la Saisie manuelle.
 
 Si vous changez le nombre de **Zones par tour** d'une classe alors que des cartons sont déjà
-rentrés, la liste ne demande jamais une zone que la classe ne fait plus. Pour une zone ajoutée,
-choisissez **Modifier** à côté du carton dans la Saisie manuelle et retapez toutes ses notes.
+rentrés, la liste ne demande jamais une zone que la classe ne fait plus, ni un carton pour un tour
+ou un jour qui ne compte plus. Remettez le tour ou le jour et elle redemande. Pour une zone ajoutée,
+choisissez **Modifier** à côté du carton dans la Saisie manuelle et retapez toutes ses notes ;
+d'ici là, l'Avancement affiche **…** pour ce tour.
 
 **Annuler (Ctrl+Z)**, à côté du dernier message, reprend le dernier enregistrement, la dernière
 note « oubliée » ou le dernier carton écarté, et dit exactement ce qu'il annulera, par exemple
@@ -456,7 +458,7 @@ de carton et toutes les 30 secondes.
   DNS**.
 - Affichez **Tous les pilotes**, seulement les **Tours manquants**, ou seulement les pilotes **En
   retard**.
-- Chaque tour affiche son total dès que le carton est rendu. **Retard** veut dire en retard : le
+- Chaque tour affiche son total dès que le carton est rendu, ou **…** tant qu'il manque un score. **Retard** veut dire en retard : le
   pilote a dépassé le tour moyen de sa catégorie de plus que la marge réglée dans les Réglages de
   l'épreuve. Les pilotes en retard sont listés avec **Marquer DNF…**, mais tScore ne marque jamais
   personne DNF de lui-même : c'est le secrétariat qui décide.

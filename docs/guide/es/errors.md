@@ -162,6 +162,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Vuelve a guardar **Configuración** y responde a la pregunta sobre las vueltas.
 
+### TS-SET-009
+
+**El tipo de trial ya no se puede cambiar.** Ya hay tarjetas recibidas. Los mismos agujeros de una tarjeta significan puntuaciones distintas en un trial normal y en un trial de puertas, así que cambiar el tipo cambiaría todos los resultados.
+
+**Qué hacer:** Vuelve a poner **Tipo de trial** como estaba y guarda. Si el tipo está realmente mal, crea una prueba nueva con el correcto y vuelve a introducir las tarjetas.
+
 ## Pilotos <a id="riders"></a>
 
 ### TS-RID-001

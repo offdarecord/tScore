@@ -1,4 +1,4 @@
-<!-- translated-from: 771734a9 -->
+<!-- translated-from: 5578b0c4 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -305,9 +305,11 @@ Scannen Sie sie dann am Scanplatz erneut, der sie als neue Karte nimmt. Nur Kart
 Liste sind, lassen sich verwerfen; eine erledigte Karte wird unter Manuelle Eingabe geändert.
 
 Wenn Sie ändern, wie viele **Sektionen pro Runde** eine Klasse fährt, nachdem Karten eingegangen
-sind, fragt die Liste nie nach einer Sektion, die die Klasse nicht mehr fährt. Für eine
-hinzugefügte Sektion wählen Sie unter Manuelle Eingabe neben der Karte **Bearbeiten** und geben
-alle Wertungen neu ein.
+sind, fragt die Liste nie nach einer Sektion, die die Klasse nicht mehr fährt, und auch nicht nach
+einer Karte für eine Runde oder einen Tag, der nicht mehr zählt. Setzen Sie die Runde oder den Tag
+zurück, fragt sie wieder. Für eine hinzugefügte Sektion wählen Sie unter Manuelle Eingabe neben der
+Karte **Bearbeiten** und geben alle Wertungen neu ein; bis dahin zeigt Fortschritt für diese Runde
+**…**.
 
 **Rückgängig (Strg+Z)**, neben der letzten Meldung, nimmt das letzte Speichern, die letzte
 Wertung als ausgelassen oder das letzte Verwerfen zurück und sagt genau, was es zurücknimmt, zum
@@ -464,7 +466,7 @@ alle 30 Sekunden.
 - Die Zahlen oben: **Abgegebene Karten**, **Überfällig**, **Noch auf der Strecke** und **DNF /
   DNS**.
 - Zeigen Sie **Alle Fahrer**, nur **Fehlende Runden** oder nur **Überfällig**e Fahrer.
-- Jede Runde zeigt ihre Summe, sobald die Karte da ist. **Spät** heißt überfällig: Der Fahrer ist
+- Jede Runde zeigt ihre Summe, sobald die Karte da ist, oder **…**, solange Wertungen fehlen. **Spät** heißt überfällig: Der Fahrer ist
   um mehr als den in der Einrichtung festgelegten Spielraum später als die durchschnittliche Runde
   seiner Klasse. Überfällige Fahrer stehen mit **Als DNF markieren …** in der Liste, aber tScore
   markiert nie jemanden selbst als DNF: Die Auswertung entscheidet.

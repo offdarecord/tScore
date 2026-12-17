@@ -1,4 +1,4 @@
-<!-- translated-from: c460f712 -->
+<!-- translated-from: 771734a9 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -431,6 +431,10 @@ palabra: los resultados usan solo las vueltas que dice Configuración.
 - Una tarjeta escaneada de una vuelta anulada no se guarda: a la mesa se le dice que la vuelta se
   anuló. Guarda la tarjeta de papel para el director de carrera.
 - Quitar un día entero funciona igual: las tarjetas de ese día se conservan pero no cuentan.
+- Una penalización puesta en una vuelta que quitas sigue contando. tScore las enumera y ofrece
+  **moverlas por ti** a la última vuelta que queda ese día; o elige **Lo haré yo** y cámbialas en
+  Entrada manual, que marca cada una hasta que se mueve. Si se quita el día entero, solo puedes
+  hacerlo tú.
 
 Puedes cambiar la nota, o pasar de «terminada antes» a «error de configuración», en
 [Resultados](results.md#notes-on-the-results). Cada cambio queda en el registro de la prueba.

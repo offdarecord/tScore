@@ -212,6 +212,7 @@ test('Card types lists the ways to add one before imports, and renames a card ty
   await expect(window.getByText('Every card is read by the camera.')).toBeVisible();
   // A card type tScore no longer offers isn't listed, here or for a new event.
   await expect(window.getByRole('row', { name: /TAS 15 sections/ })).toBeVisible();
+  await expect(window.getByRole('row', { name: /NZ South Island 15 sections/ })).toBeVisible();
   await expect(window.getByText('ACT 10 sections')).toHaveCount(0);
   // Saving is set at the scan desk, not shown under each card type (#314).
   await expect(window.getByText('Saves clear cards automatically')).toHaveCount(0);

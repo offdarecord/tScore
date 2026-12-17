@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.10](https://github.com/offdarecord/tScore/compare/v0.9.9...v0.9.10) (2026-12-17)
+
+### Changed
+
+* The pen-marked Canberra card (ACT 10 sections) is no longer offered, because tScore can't read pen marks reliably. Type these cards in on Manual entry. An event already set up with this card still opens and works ([#488](https://github.com/offdarecord/tScore/issues/488))
+
+### Fixed
+
+* Setting up a card type from one photo measures the card's width correctly when the mat has a visible weave. If you set up a card type in 0.9.9 and its cards aren't found, set it up again ([#488](https://github.com/offdarecord/tScore/issues/488))
+* Cards with a pale grey section column on coloured card are found more often. Scores read from them wait for a person to confirm ([#488](https://github.com/offdarecord/tScore/issues/488))
+
 ## [0.9.9](https://github.com/offdarecord/tScore/compare/v0.9.8...v0.9.9) (2026-12-16)
 
 ### Added

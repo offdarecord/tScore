@@ -278,6 +278,49 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
   ).toContainText('0102530015');
 });
 
+test('a discarded card typed in after the sections change is settled, with every score (#497)', async () => {
+  await eventAtManualEntry();
+  const sections = async (n: string) => {
+    await nav().getByRole('button', { name: 'Event setup' }).click();
+    await window.getByLabel('Sections per lap for Trial 3').fill(n);
+    await window.getByRole('button', { name: 'Save changes' }).click();
+    await expect(window.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+  };
+  // Rider 17's lap 1 is scanned with 10 sections, one unclear, then discarded.
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
+  await expect(window.getByRole('status').first()).toContainText('Needs a look', {
+    timeout: 10_000,
+  });
+  await window.keyboard.press('Enter');
+  await nav().getByRole('button', { name: 'Review queue, 1 waiting' }).click();
+  await window.getByRole('button', { name: 'Discard and re-scan' }).click();
+  await window.getByRole('button', { name: 'Discard it' }).click();
+  await expect(window.getByText('Nothing to review.')).toBeVisible();
+
+  // The class now rides 8: the typed card has 8 scores, and nothing waits for a person.
+  await sections('8');
+  await nav().getByRole('button', { name: 'Manual entry' }).click();
+  await window.getByLabel('Rider: number or name').fill('17');
+  await window.getByLabel('Rider: number or name').press('Enter');
+  await window.getByLabel('Scores, section 1 onwards').fill('15003123');
+  await window.getByLabel('Scores, section 1 onwards').press('Enter');
+  await expect(window.getByText('✓ Saved rider 17 lap 1: total 15. Next card.')).toBeVisible();
+  await nav().getByRole('button', { name: 'Review queue', exact: true }).click();
+  await expect(window.getByText('Nothing to review.')).toBeVisible();
+
+  // Then 9: the card is edited to add the score it never had.
+  await sections('9');
+  await nav().getByRole('button', { name: 'Manual entry' }).click();
+  await window.getByRole('button', { name: 'Edit rider 17 lap 1' }).click();
+  await window.getByLabel('Scores, section 1 onwards').fill('150031232');
+  await window.getByLabel('Scores, section 1 onwards').press('Enter');
+  await expect(
+    window.getByRole('region', { name: 'Earlier cards' }).getByRole('row').nth(1),
+  ).toContainText('150031232');
+  await accessible('Manual entry after the sections change');
+});
+
 test('a penalty is added and removed on Manual entry', async () => {
   await eventAtManualEntry();
   await window.getByLabel('Rider: number or name').fill('21');

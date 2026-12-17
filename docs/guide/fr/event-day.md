@@ -1,4 +1,4 @@
-<!-- translated-from: 447a5aa7 -->
+<!-- translated-from: c460f712 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -298,6 +298,10 @@ est mis de côté (gardé dans l'historique du carton, et le journal d'audit ins
 carton quitte la liste, et sa photo est gardée. Rescannez-le ensuite au Poste de scan, qui le
 prend comme un nouveau carton. Seuls les cartons encore dans la liste peuvent être écartés ; un
 carton réglé se modifie dans la Saisie manuelle.
+
+Si vous changez le nombre de **Zones par tour** d'une classe alors que des cartons sont déjà
+rentrés, la liste ne demande jamais une zone que la classe ne fait plus. Pour une zone ajoutée,
+choisissez **Modifier** à côté du carton dans la Saisie manuelle et retapez toutes ses notes.
 
 **Annuler (Ctrl+Z)**, à côté du dernier message, reprend le dernier enregistrement, la dernière
 note « oubliée » ou le dernier carton écarté, et dit exactement ce qu'il annulera, par exemple

@@ -1,4 +1,4 @@
-<!-- translated-from: 1917c4ba -->
+<!-- translated-from: 447a5aa7 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -319,6 +319,10 @@ Saisissez un carton à la main. C'est rapide au clavier seul :
    reste dans les scores et la lettre n'est pas tapée. Sur un pavé numérique, **+** fait de même et
    **−** revient au tour précédent. **Carton rendu à** est l'heure de l'ordinateur : ne la
    changez que pour un carton rendu plus tôt.
+   Si ce tour est déjà saisi, la case des scores est fermée et le curseur passe à **Modifier
+   plutôt ce carton** : appuyez sur **Entrée** pour modifier ce carton, ou sur **L** (ou **+** et
+   **−**) pour aller à un autre tour. C'est ce qui arrive quand tous les cartons d'un pilote sont
+   rendus.
 3. Tapez les **scores**, à partir de la zone 1. Avec des scores à un chiffre, tapez un chiffre par
    zone (`0010352000`) ; les espaces sont ignorés. Le total du tour et l'**Aperçu du carton** se
    remplissent pendant la saisie : tenez l'aperçu contre le carton que vous avez en main, et les

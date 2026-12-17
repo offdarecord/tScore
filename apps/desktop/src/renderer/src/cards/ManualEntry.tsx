@@ -136,6 +136,17 @@ export function ManualEntry({
   const riderRef = useRef<HTMLInputElement>(null);
   const scoresRef = useRef<HTMLInputElement>(null);
   const lapRef = useRef<HTMLSelectElement>(null);
+  const editRef = useRef<HTMLButtonElement>(null);
+  /**
+   * The cursor goes to the scores box, or, when that lap is already in and the box is shut, to
+   * "Edit that card instead" (#491). Never left in the rider box, where L, + and − are typed.
+   */
+  const toScores = () =>
+    setTimeout(() => {
+      const box = scoresRef.current;
+      if (box && !box.disabled) box.focus();
+      else editRef.current?.focus();
+    }, 0);
   // Said to a screen reader when L changes the lap.
   const [lapSaid, setLapSaid] = useState('');
   // The photo of the card opened from the Review queue (#207), while it's being typed in.
@@ -174,21 +185,27 @@ export function ManualEntry({
 
   // L steps the lap, as on the Scan desk (#408), for cards handed in out of order; + and − do the
   // same from a number pad (#60), forwards and back. They work from the scores box too, since a
-  // letter or sign is never a score, but not while typing a rider's name.
+  // letter or sign is never a score, but not while typing a rider's name. The number pad's own
+  // + and − also work from the rider box once a rider is picked (#491): a name can hold an L or a
+  // hyphen, but never a key from the number pad.
   useEffect(() => {
     if (!rider || editing || laps < 2) return;
     const keys = (e: globalThis.KeyboardEvent) => {
       const back = e.key === '-';
       if (!['l', 'L', '+'].includes(e.key) && !back) return;
       if (e.ctrlKey || e.altKey || e.metaKey) return;
-      const own = e.target === scoresRef.current || e.target === lapRef.current;
+      const pad = e.code === 'NumpadAdd' || e.code === 'NumpadSubtract';
+      const own =
+        e.target === scoresRef.current ||
+        e.target === lapRef.current ||
+        (pad && e.target === riderRef.current);
       if (!own && typingIn(e.target)) return;
       e.preventDefault();
       const next = back ? stepLapBack(lap, laps) : stepLap(lap, laps);
       setLap(next);
       setLapSaid(t('manual.lapNow', { lap: next, laps }));
-      // Back to the scores, unless that lap is already in (then the box is shut).
-      setTimeout(() => scoresRef.current?.focus(), 0);
+      // Back to the scores, unless that lap is already in (then to edit that card).
+      toScores();
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
@@ -245,7 +262,8 @@ export function ManualEntry({
     setLapSaid('');
     setFlash('');
     setError(null);
-    setTimeout(() => scoresRef.current?.focus(), 0);
+    // Every lap in: it lands on the last, already in, so the cursor goes to edit it (#491).
+    toScores();
   }
 
   function edit(c: CardRow, d = desk) {
@@ -494,7 +512,12 @@ export function ManualEntry({
               <Alert color="orange" role="alert">
                 <Group justify="space-between" wrap="wrap" gap="sm">
                   <span>{t('manual.alreadyIn', { lap, number: existing.number })}</span>
-                  <Button variant="default" onClick={() => edit(existing)}>
+                  <Button
+                    ref={editRef}
+                    variant="default"
+                    onClick={() => edit(existing)}
+                    rightSection={<Kbd>Enter</Kbd>}
+                  >
                     {t('manual.editInstead')}
                   </Button>
                 </Group>

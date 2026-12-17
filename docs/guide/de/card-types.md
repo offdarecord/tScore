@@ -1,4 +1,4 @@
-<!-- translated-from: 40ddcb3a -->
+<!-- translated-from: e3d28c2e -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -223,8 +223,13 @@ angelernt: vor einer Veranstaltung mit Ihrer Kamera prüfen**: Scannen Sie ein p
 damit am Scanplatz, und richten Sie ihn mit einem Kamerabild neu ein, wenn viele Zeilen an eine
 Person gehen.
 
-Kartenfotos können Namen von Fahrern zeigen. Decken Sie die Namen ab oder machen Sie sie
-unkenntlich, bevor Sie ein Foto machen oder verschicken, wo immer Sie können.
+Wie gute Fotos gelingen, zeigt [Your club's card](https://offdarecord.github.io/tScore/cards.html) (auf Englisch) auf der tScore-Website:
+ein einseitiges Blatt zum Ausdrucken oder Weitergeben, mit einem guten Foto neben den häufigen
+Fehlern.
+
+Kartenfotos können Namen von Fahrern zeigen. Fotos, die Sie den tScore-Betreuern mailen, bleiben
+privat und werden nie weitergegeben oder veröffentlicht. Stellen Sie sie nirgends öffentlich ein,
+etwa in ein GitHub-Issue.
 
 ## Einen Kartentyp importieren <a id="import-a-card-type"></a>
 
@@ -274,7 +279,8 @@ von tScore, damit eine spätere Version ihn für jeden Verein enthält.
 tScore sendet nie selbst etwas; Sie können die Datei also am Veranstaltungsort speichern und
 später von zu Hause mailen. Nutzen Sie Webmail, wählen Sie **Adresse kopieren** und fügen Sie sie
 in eine neue E-Mail ein. Haben Sie ein GitHub-Konto, können Sie stattdessen das Formular **New
-card type** (auf Englisch) nutzen.
+card type** (auf Englisch) nutzen. Kein tScore oder keine Kamera zur Hand? Schicken Sie stattdessen
+Fotos der Karte (siehe [Your club's card](https://offdarecord.github.io/tScore/cards.html)).
 
 > [!TIP]
 > Bis eine Version Ihren Kartentyp enthält, geben Sie die `.tscore-card`-Datei direkt an andere

@@ -208,8 +208,12 @@ type set up only from photos says **Taught from photos: check it with your camer
 on Card types: scan a few marked cards with it at the Scan desk, and set it up again with a camera
 picture if many rows go to a person.
 
-Card photos can show riders' names. Cover or blank the names before taking or sending a photo
-where you can.
+For how to take good photos, see [Your club's card](https://offdarecord.github.io/tScore/cards.html)
+on the tScore website: a one-page sheet you can print or pass on, with a good photo beside the
+common mistakes.
+
+Card photos can show riders' names. Photos emailed to the tScore maintainers stay private and are
+never shared or published. Don't post them anywhere public, such as a GitHub issue.
 
 ## Import a card type
 
@@ -251,7 +255,8 @@ later release builds it in for every club.
 
 tScore never sends anything itself, so you can save the file at the venue and email it later
 from home. If you use webmail, choose **Copy address** and paste it into a new email. If you have
-a GitHub account, you can use the **New card type** form instead.
+a GitHub account, you can use the **New card type** form instead. No tScore or camera to hand? Send
+photos of the card instead (see [Your club's card](https://offdarecord.github.io/tScore/cards.html)).
 
 > [!TIP]
 > Until a release builds your card type in, pass the `.tscore-card` file straight to other clubs:

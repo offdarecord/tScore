@@ -6,7 +6,8 @@ body:
     attributes:
       value: |
         tScore reads cards using a **card profile** (a data file). A maintainer turns this request into a profile with the `/add-card-profile` workflow.
-        **Photos must not show rider names.** Cover or remove any label, or use unlabelled cards.
+        How to take the photos: [Your club's card](https://offdarecord.github.io/tScore/cards.html) (a one-page sheet you can download).
+        **GitHub issues are public.** Attach only photos of a **blank** card here. Email photos of used cards, which can show riders' names, to **tscoreapp@outlook.com**: they stay private and are never shared or published.
   - type: input
     id: where
     attributes:
@@ -19,33 +20,22 @@ body:
     attributes:
       label: Card size (width × height, mm)
       placeholder: e.g. 43 × 145
-    validations:
-      required: true
   - type: input
-    id: rows
+    id: marking
     attributes:
-      label: Number of section rows
-      placeholder: e.g. 16
-    validations:
-      required: true
-  - type: input
-    id: values
-    attributes:
-      label: Score values, left to right as printed
-      placeholder: e.g. 0 1 | section number | 2 3 5
-    validations:
-      required: true
+      label: How are scores marked?
+      placeholder: e.g. punched holes, pen, clip
   - type: textarea
     id: photos
     attributes:
-      label: Photos
+      label: Photo of a blank card, or the .tscore-card file
       description: |
-        One photo of a **blank** card, and at least 10 **punched** cards, taken flat from above on a dark background.
-        For each punched card, list the true scores (e.g. "card 1: 0 0 1 5 3 0 2 0 0 1").
+        A photo of one unused card, flat, from straight above, on something dark, with no flash (and one of the back if it's printed). Or attach the `.tscore-card` file from tScore's **Card types → Share…**.
+        Used cards go by email to tscoreapp@outlook.com, not here.
     validations:
       required: true
   - type: textarea
     id: notes
     attributes:
       label: Anything else?
-      description: Where the rider label goes, how observers correct mistakes, anything unusual.
+      description: How many section rows, where the rider label goes, how observers correct mistakes, anything unusual.

@@ -81,13 +81,24 @@ export const MARKING_STYLE_THRESHOLDS: Readonly<
  * Built-in profiles; the first is the default. VIC 16 sections (`regional-16`) and, from 0.9.0
  * (#241), TAS 15 sections (`tas-15`), trusted since 0.9.5 on its record of 123 real cards with
  * no wrong score (#338). ACT 10 sections (`cbr-v1`), the Trials Club of Canberra's pen-marked
- * card (#398), set up from its white blank card; assisted until it's tested on real cards.
+ * card (#398), is retired (see {@link isRetiredCardType}).
  */
 export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15, cbrV1].map(
   checkCardProfile,
 );
 
 export const DEFAULT_CARD_PROFILE = 'regional-16';
+
+/**
+ * Built-in card types tScore no longer offers: pen marks on the Canberra card aren't read reliably
+ * enough. They stay built in, so an event already set up with one still opens and works.
+ */
+const RETIRED_CARD_TYPES: readonly string[] = ['cbr-v1'];
+
+/** Whether a card type is kept only for the events that already use it, and not offered. */
+export function isRetiredCardType(id: string): boolean {
+  return RETIRED_CARD_TYPES.includes(canonicalCardType(id));
+}
 
 /**
  * Ids a built-in card type had before it came with tScore (#241): events and cards saved with

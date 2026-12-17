@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { strToU8, unzipSync, zipSync } from 'fflate';
+import type { TscoreApi } from '../src/shared/ipc';
 import { launchApp, type Launched } from './app';
 
 // An invented club card, shared as a club would share it (issue #108).
@@ -209,6 +210,9 @@ test('Card types lists the ways to add one before imports, and renames a card ty
   await window.keyboard.press('Tab');
   await expect(window.getByRole('button', { name: 'Import card type…' })).toBeFocused();
   await expect(window.getByText('Every card is read by the camera.')).toBeVisible();
+  // A card type tScore no longer offers isn't listed, here or for a new event.
+  await expect(window.getByRole('row', { name: /TAS 15 sections/ })).toBeVisible();
+  await expect(window.getByText('ACT 10 sections')).toHaveCount(0);
   // Saving is set at the scan desk, not shown under each card type (#314).
   await expect(window.getByText('Saves clear cards automatically')).toHaveCount(0);
 
@@ -253,4 +257,40 @@ test('Card types lists the ways to add one before imports, and renames a card ty
   const types = window.getByRole('group', { name: /Card types/ });
   await expect(types.getByRole('checkbox', { name: 'Example club, Saturday stock' })).toBeChecked();
   await expect(types.getByRole('checkbox', { name: /^VIC 16 sections/ })).toBeVisible();
+  await expect(types.getByRole('checkbox', { name: /^ACT 10 sections/ })).toHaveCount(0);
+});
+
+test('an event already using a card type tScore no longer offers still opens with it', async () => {
+  const { window } = await launch();
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  // As an earlier version saved it: set up with ACT 10 sections.
+  const saved = await window.evaluate(async () => {
+    const { tscore } = globalThis as unknown as { tscore: TscoreApi };
+    const open = await tscore.currentEvent();
+    if (!open) return 'no event is open';
+    const { setup } = open;
+    const r = await tscore.updateSetup({
+      ...setup,
+      event: { ...setup.event, card_profile: 'cbr-v1' },
+    });
+    return r.ok ? 'saved' : r.error.message;
+  });
+  expect(saved).toBe('saved');
+  await window.getByRole('button', { name: 'All events', exact: true }).click();
+  await window
+    .getByRole('button', { name: /Example Club Trial/ })
+    .first()
+    .click();
+  await window.getByRole('button', { name: 'Event setup' }).click();
+  const types = window.getByRole('group', { name: /Card types/ });
+  const act = types.getByRole('checkbox', { name: 'ACT 10 sections' });
+  await expect(act).toBeChecked();
+  // Still listed after it's unticked, so it can be ticked again before saving.
+  await act.uncheck();
+  await expect(act).toBeVisible();
 });

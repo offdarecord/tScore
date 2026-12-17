@@ -1,4 +1,4 @@
-<!-- translated-from: 33cecc7a -->
+<!-- translated-from: aed01171 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -16,6 +16,13 @@ sur l'écran d'accueil pour voir ceux que connaît cet ordinateur.
   [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo)).
 - **Importés sur cet ordinateur** : les types de carton réglés sur cet ordinateur ou venant d'un
   fichier `.tscore-card`.
+
+> [!IMPORTANT]
+> **Les cartons marqués au stylo ne sont pas lus de façon fiable.** Souvent, tScore n'y reconnaît pas les
+> scores, et il peut en proposer un pour une zone que personne n'a marquée. Prévoyez de taper ces cartons
+> dans **Saisie manuelle**. Ce que tScore lit bien, ce sont les cartons poinçonnés. **ACT 10 sections**, un
+> carton marqué au stylo intégré aux versions précédentes, n'est plus proposé ; une épreuve déjà réglée
+> avec lui s'ouvre et fonctionne comme avant.
 
 Tous les types de carton, intégrés à tScore ou ajoutés sur cet ordinateur, s'enregistrent de la même façon au Poste de scan : une personne confirme chaque carton, sauf si le poste active l'[enregistrement automatique](event-day.md#automatic-saving). C'est le poste qui décide, pas le type de carton.
 
@@ -137,6 +144,8 @@ elles, et s'accommode donc de :
   ligne de haut. Au Poste de scan, l'étiquette d'un pilote peut couvrir presque tout l'en-tête,
   tant que le trait de la première ligne reste visible.
 - **Une colonne noire qui sort gris foncé** à la caméra.
+- **Une colonne gris clair sur du carton de couleur**. tScore affiche
+  comme probables les scores qu’il y lit, et vous confirmez chacun.
 - **Une colonne des zones sur le côté du carton**, tant qu'une bande de carton se voit de chaque
   côté. Vérifiez les scores sur le carton.
 - **Une colonne sans case d'en-tête** au-dessus de la zone 1.

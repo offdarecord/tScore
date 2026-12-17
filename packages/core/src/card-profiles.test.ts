@@ -8,6 +8,7 @@ import {
   trustFromRecord,
   CARD_PROFILES,
   canonicalCardType,
+  isRetiredCardType,
   cardProfile,
   cardTypeNameProblem,
   checkCardProfile,
@@ -129,7 +130,11 @@ describe('card profiles', () => {
     expectBlankPicture(tas);
   });
 
-  it('ships ACT 10 sections, the Canberra pen-marked card, assisted (#398)', () => {
+  it('no longer offers ACT 10 sections, but still knows it for events that use it', () => {
+    expect(CARD_PROFILES.filter((p) => isRetiredCardType(p.id)).map((p) => p.id)).toEqual([
+      'cbr-v1',
+    ]);
+    expect(isRetiredCardType(DEFAULT_CARD_PROFILE)).toBe(false);
     const act = cardProfile('cbr-v1') as CardProfile;
     expect(act).toMatchObject({
       rows: 10,

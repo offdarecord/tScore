@@ -5,13 +5,18 @@ tScore reads observers' punched scorecards with the document camera. Each scorec
 how tScore reads it. Open **Card types** on the home screen to see the ones this laptop knows.
 
 - **Built into tScore**: card types that come with tScore: **VIC 16 sections** (the Victorian
-  card), **TAS 15 sections** (the Tasmanian 15-row card) and **ACT 10 sections** (the Trials
-  Club of Canberra's 10-row card, marked with a pen). If an earlier tScore imported the Tasmanian card
+  card) and **TAS 15 sections** (the Tasmanian 15-row card). If an earlier tScore imported the Tasmanian card
   on this laptop, the built-in one takes its place, and events set up with the imported copy open
   and read as before.
 - **Add a card type from one photo**: set up your club's own card, whatever its design (see
   [Add a card type from one photo](#add-a-card-type-from-one-photo)).
 - **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
+
+> [!IMPORTANT]
+> **Cards marked with a pen aren't read reliably.** tScore often can't tell the scores on them, and
+> can suggest one for a section nobody marked. Plan to type these cards in on **Manual entry**. Punched
+> cards are what tScore reads well. **ACT 10 sections**, a pen-marked card built into earlier versions,
+> is no longer offered; an event already set up with it still opens and works as before.
 
 Every card type, built in or added on this laptop, is saved the same way at the Scan desk: a
 person confirms each card unless the desk switches on
@@ -21,7 +26,7 @@ person confirms each card unless the desk switches on
 
 Every card type on this laptop is offered in [Event setup](before-the-event.md#event-setup)
 under **Card types**. A new event accepts VIC 16 sections and every card type set up or
-imported on this laptop to start with; tick **TAS 15 sections** or **ACT 10 sections** for an
+imported on this laptop to start with; tick **TAS 15 sections** for an
 event that uses it. An event can accept more
 than one: the Scan desk reads each card as the type it fits (see
 [Events with more than one card type](event-day.md#events-with-more-than-one-card-type)).
@@ -133,6 +138,8 @@ it copes with:
 - **A header row shorter or taller than a score row**, from about 0.4 to 1.2 rows high. At the
   Scan desk a rider's label can cover most of the header, as long as the top row's line shows.
 - **A black column that prints dark grey** on camera.
+- **A pale grey column on coloured card**. tScore shows the scores it
+  reads on these as probable, and you confirm each one.
 - **A section column at the side of the card**, as long as a strip of card shows on both sides of
   it. Check the scores against the card.
 - **A column with no header cell** above section 1.

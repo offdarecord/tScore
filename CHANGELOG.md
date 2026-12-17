@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.12](https://github.com/offdarecord/tScore/compare/v0.9.11...v0.9.12) (2026-12-17)
+
+### Added
+
+* **NZ South Island 15 sections** is a built-in card type. It's the first built-in card with no black section column: the camera finds it by its outline and printed scores. New events offer it, but it isn't ticked until you choose it ([#508](https://github.com/offdarecord/tScore/issues/508))
+* When cutting laps in Event setup would leave a penalty on a lap that no longer counts, tScore offers to move it to the last lap left that day, keeping the rider's total the same. Or choose to move it yourself, and Manual entry marks it until you do. Changing a rider to a class with fewer laps offers the same choice ([#500](https://github.com/offdarecord/tScore/issues/500), [#505](https://github.com/offdarecord/tScore/issues/505))
+* Setting up a card type from one photo shows what to drag: section numbers beside every row, big handles for the first and last rows, and a short animation that shows how. It plays the first time you set up a card, and **Show me how** plays it again ([#509](https://github.com/offdarecord/tScore/issues/509))
+
+### Fixed
+
+* Changing how many sections a class rides after cards are in no longer loses or asks for scores. A card typed again writes every section the class rides now, editing a card adds the new sections, and the Review queue and Progress ignore sections past the last one. Nothing is deleted: put the sections back and their scores count again ([#499](https://github.com/offdarecord/tScore/issues/499))
+* Changing things after cards are in keeps every screen in step. Changing a rider's class says first which laps and scores will stop counting. The type of trial can't be changed once a card is in. The Review queue leaves out laps and days that no longer count, and Progress shows "…" for a lap whose class gained sections after its card came in ([#505](https://github.com/offdarecord/tScore/issues/505))
+* The promo video on the tScore website starts with captions off ([#506](https://github.com/offdarecord/tScore/issues/506))
+
 ## [0.9.11](https://github.com/offdarecord/tScore/compare/v0.9.10...v0.9.11) (2026-12-17)
 
 ### Fixed

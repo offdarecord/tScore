@@ -1,4 +1,4 @@
-<!-- translated-from: 333f30e2 -->
+<!-- translated-from: 771734a9 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -294,6 +294,10 @@ registro de auditoría anota el descarte), la tarjeta sale de la cola y su foto 
 Después escanéala otra vez en la Mesa de escaneo, que la toma como una tarjeta nueva. Solo se
 pueden descartar las tarjetas que siguen en la cola; una tarjeta cerrada se cambia en Entrada
 manual.
+
+Si cambias cuántas **Zonas por vuelta** hace una clase cuando ya hay tarjetas entregadas, la cola
+nunca pregunta por una zona que la clase ya no hace. Para una zona que añadas, elige **Editar**
+junto a la tarjeta en Entrada manual y escribe de nuevo todas sus puntuaciones.
 
 **Deshacer (Ctrl+Z)**, junto al último mensaje, retira lo último que se guardó, se puntuó como
 no hecho o se descartó en la cola, y dice exactamente qué deshará, por ejemplo **Deshacer:

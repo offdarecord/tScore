@@ -1,0 +1,40 @@
+{
+  "schema": "tscore.card_profile/1",
+  "id": "nz-south-15",
+  "name": "NZ South Island 15 sections",
+  "card": { "width_mm": 43, "height_mm": 136 },
+  "rows": 15,
+  "grid": {
+    "unit": "column-width",
+    "row_pitch": 0.5005,
+    "cell_radius": 0.15,
+    "on_card": { "unit_mm": 10, "origin_x_mm": 0, "origin_y_mm": 10.11 }
+  },
+  "columns": [
+    { "score": 0, "across": 0.37 },
+    { "score": 1, "across": 1.13 },
+    { "score": 2, "across": 2.41 },
+    { "score": 3, "across": 3.19 },
+    { "score": 5, "across": 3.96 }
+  ],
+  "locator": "card-edges",
+  "marking_style": "punch",
+  "correction_rules": "inverse-all-but-one",
+  "thresholds": {
+    "mark": 0.55,
+    "confidence_gap": 0.2,
+    "colour_channel": "luma",
+    "tuned_from": {
+      "source": "real",
+      "cards": 0,
+      "rows": 0,
+      "rows_read": 0,
+      "wrong_auto_accepts": 0,
+      "pictures": "photo",
+      "date": "2026-12-17"
+    }
+  },
+  "trust": "assisted",
+  "credit": { "state": "South Island, New Zealand" },
+  "blank_image": "nz-south-15.blank.png"
+}

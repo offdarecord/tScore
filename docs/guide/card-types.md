@@ -5,9 +5,10 @@ tScore reads observers' punched scorecards with the document camera. Each scorec
 how tScore reads it. Open **Card types** on the home screen to see the ones this laptop knows.
 
 - **Built into tScore**: card types that come with tScore: **VIC 16 sections** (the Victorian
-  card) and **TAS 15 sections** (the Tasmanian 15-row card). If an earlier tScore imported the Tasmanian card
-  on this laptop, the built-in one takes its place, and events set up with the imported copy open
-  and read as before.
+  card), **TAS 15 sections** (the Tasmanian 15-row card) and **NZ South Island 15 sections** (a
+  punched card with no black column, found by its shape and printing). If an earlier tScore imported
+  the Tasmanian card, or you set up the NZ card from one photo, on this laptop, the built-in one takes
+  its place, and events set up with your copy open and read as before.
 - **Add a card type from one photo**: set up your club's own card, whatever its design (see
   [Add a card type from one photo](#add-a-card-type-from-one-photo)).
 - **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
@@ -26,8 +27,8 @@ person confirms each card unless the desk switches on
 
 Every card type on this laptop is offered in [Event setup](before-the-event.md#event-setup)
 under **Card types**. A new event accepts VIC 16 sections and every card type set up or
-imported on this laptop to start with; tick **TAS 15 sections** for an
-event that uses it. An event can accept more
+imported on this laptop to start with; tick **TAS 15 sections** or **NZ South Island 15 sections**
+for an event that uses it. An event can accept more
 than one: the Scan desk reads each card as the type it fits (see
 [Events with more than one card type](event-day.md#events-with-more-than-one-card-type)).
 

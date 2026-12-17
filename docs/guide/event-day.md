@@ -272,6 +272,10 @@ set aside (kept in the card's history, and the audit log records the discard), t
 the queue, and its photo is kept. Then scan it again on the Scan desk, which takes it as a new
 card. Only cards still in the queue can be discarded; a settled card is changed on Manual entry.
 
+If you change how many **Sections per lap** a class rides after cards are in, the queue never asks
+for a section the class no longer rides. For a section you add, choose **Edit** beside the card on
+Manual entry and type all its scores again.
+
 **Undo (Ctrl+Z)**, beside the last message, takes back the queue's last save, missed score or
 discard, and says exactly what it will undo, for example **Undo: rider 19, lap 3 saved 14:32**.
 The card comes back to the queue as it was read, to decide again; press it again for the one

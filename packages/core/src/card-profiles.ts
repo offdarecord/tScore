@@ -3,6 +3,7 @@
  * scorecard design as data, checked against its schema when loaded.
  */
 import cbrV1 from '../../../presets/card-profiles/cbr-v1.json';
+import nzSouth15 from '../../../presets/card-profiles/nz-south-15.json';
 import regional16 from '../../../presets/card-profiles/regional-16.json';
 import tas15 from '../../../presets/card-profiles/tas-15.json';
 import type { CardProfile, Thresholds } from './generated/card-profile.js';
@@ -81,9 +82,11 @@ export const MARKING_STYLE_THRESHOLDS: Readonly<
  * Built-in profiles; the first is the default. VIC 16 sections (`regional-16`) and, from 0.9.0
  * (#241), TAS 15 sections (`tas-15`), trusted since 0.9.5 on its record of 123 real cards with
  * no wrong score (#338). ACT 10 sections (`cbr-v1`), the Trials Club of Canberra's pen-marked
- * card (#398), is retired (see {@link isRetiredCardType}).
+ * card (#398), is retired (see {@link isRetiredCardType}). NZ South Island 15 sections
+ * (`nz-south-15`, 0.9.12) is a punched card with no black column, found by its outline and print
+ * (#130); assisted until it has a record on real cards.
  */
-export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15, cbrV1].map(
+export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15, cbrV1, nzSouth15].map(
   checkCardProfile,
 );
 
@@ -106,6 +109,8 @@ export function isRetiredCardType(id: string): boolean {
  */
 export const CARD_PROFILE_ALIASES: Readonly<Record<string, string>> = {
   'tmtc-15-sections-take-2': 'tas-15',
+  // Set up from one photo before it came built in (17 Dec 2026).
+  'nz-south-15-sections': 'nz-south-15',
 };
 
 /** The id a card type goes by now: a built-in's old id (see {@link CARD_PROFILE_ALIASES}) is its own. */

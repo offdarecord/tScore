@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.10](https://github.com/offdarecord/tScore/compare/v0.9.9...v0.9.10) (2026-12-17)
+
+
+### Fixed
+
+* stop offering the Canberra pen-marked card, and measure pale cards correctly ([#488](https://github.com/offdarecord/tScore/issues/488)) ([3b46b1f](https://github.com/offdarecord/tScore/commit/3b46b1f6a67799596c27648a27f92843a7f1693f))
+
 ## [0.9.9](https://github.com/offdarecord/tScore/compare/v0.9.8...v0.9.9) (2026-12-16)
 
 ### Added

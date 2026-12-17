@@ -2336,11 +2336,17 @@ function penMarkReader(profile: ReaderProfile, reference: BlankReference) {
  * for a person to confirm. A row with another mark as well, or a half-moon on both edges, goes
  * to a person. Damage beside a row sends it to a person too (EDGE_DAMAGED). A row read clearly
  * with the edge's own cell marked is left as read: the bite is that hole.
+ *
+ * A pen can't bite a card's edge, but ink that reaches it looks the same. So on a pen-marked card
+ * an edge never adds a mark: it only leaves a clear score for a person to confirm.
  */
 export function withEdges(
   rows: readonly RowReading[],
   edges: readonly RowEdges[],
-  profile: Pick<ReaderProfile, 'values' | 'cellOffsets' | 'markThreshold' | 'adaptive'>,
+  profile: Pick<
+    ReaderProfile,
+    'values' | 'cellOffsets' | 'markThreshold' | 'adaptive' | 'penMarks'
+  >,
 ): RowReading[] {
   const offsets = profile.cellOffsets;
   const cellOf = {
@@ -2351,6 +2357,7 @@ export function withEdges(
   return rows.map((row, k) => {
     const e = edges[k];
     if (!e || (!e.left && !e.right)) return row;
+    if (profile.penMarks) return toConfirm(row);
     const unclear = (flag: NonNullable<RowReading['flag']>): RowReading => ({
       section: row.section,
       darkness: row.darkness,

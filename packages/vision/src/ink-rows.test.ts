@@ -77,6 +77,20 @@ describe('reading pen marks against the card itself (#398)', () => {
     expect(rows[6]?.value).toBeNull();
   });
 
+  it('suggests the same number marked in most rows, for a person to confirm', () => {
+    // A clean ride: one 5, the rest 0s, and the last two sections not ridden.
+    const ride = [0, 0, 0, 5, 0, 0, 0, 0].map((v) => [v]);
+    let suggested = 0;
+    for (let seed = 1; seed <= 4; seed++) {
+      const card = { pen: 'scribble', seed, noise: seed * 4, columnWidth: 40 + seed * 8 } as const;
+      const rows = read([...ride, [], []], card);
+      ride.forEach((p, i) => expect([p[0], null]).toContain(rows[i]?.value));
+      expect(rows.slice(8).map((r) => r.value)).toEqual([null, null]);
+      suggested += rows.filter((r) => r.flag === 'PROBABLE').length;
+    }
+    expect(suggested).toBeGreaterThan(0);
+  });
+
   it('reads a correction: every number marked but one', () => {
     const rows = read(single.map((p, i) => (i === 2 ? [0, 1, 3, 5] : p)));
     expect(rows[2]).toMatchObject({ value: 2, inverse: true });

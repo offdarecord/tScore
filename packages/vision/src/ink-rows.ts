@@ -9,8 +9,12 @@
  *
  * A wide ring misses its own number's cell and shows in the next one's. So a line most of the way
  * round another number, or ink on one side of the marked number only, also goes to a person.
+ *
+ * A camera's grain leaves a little false ink at every printed number, which is enough to doubt a
+ * row. Where one number still stands well clear of the rest, its score is suggested: shown for a
+ * person to confirm, never read outright.
  */
-import { decodeRow } from './row-decision.js';
+import { decodeRow, PROBABLE } from './row-decision.js';
 import type { BlankReference } from './blank-reference.js';
 import type { ReaderProfile, RowReading } from './reader.js';
 
@@ -66,6 +70,11 @@ const PRINTED_IN = 0.7;
 const PRINTED_ROUND = 0.6;
 /** Ink over this share of a cell beside the marked one could be a second mark. */
 const LINE = 0.03;
+
+/** A suggested score's cell has at least this much ink, twice what makes a mark. */
+const STANDS_OUT = 0.1;
+/** And every other cell in its row has less than this share of it. */
+const FAR_BEHIND = 0.5;
 
 type PointAt = (u: number, v: number) => number;
 
@@ -308,6 +317,19 @@ function inkInPrint(
   return { area: ink / points.length, darker: darker / points.length };
 }
 
+/**
+ * The number that stands well clear of the rest of its row, or -1. Ink in most of a column's rows
+ * passes for its print, so there the comparison with the blank card names it instead, as long as
+ * no other number has a mark's worth of ink.
+ */
+function standsOut(cells: readonly number[], hidden: readonly boolean[], clear: number): number {
+  const most = Math.max(...cells);
+  const mark = cells.indexOf(most);
+  const behind = cells.every((x, i) => i === mark || x < FAR_BEHIND * most);
+  if (most >= STANDS_OUT && behind) return clear === -1 || clear === mark ? mark : -1;
+  return hidden[clear] && cells.every((x, i) => i === clear || x < STANDS_OUT) ? clear : -1;
+}
+
 /** Every row's reading of a pen-marked card, index 0 = section 1. `at` as for the cells. */
 export function inkRows(
   at: PointAt,
@@ -344,6 +366,9 @@ export function inkRows(
   );
   const printed = printedWays(looks);
   let wideRings = 0;
+  /** Whether a row's mark could be the edge of a ring round another number, or in the next row. */
+  const couldBeAnothers = (k: number, mark: number, share: number) =>
+    looks[k]?.some((w, i) => i !== mark && couldBeRinged(w, printed[i] ?? [], share)) === true;
   const read = ink.map((cells, k): RowReading => {
     const drawn = maps[k] ?? [];
     const marked = cells.map((x) => x >= MARK);
@@ -359,14 +384,17 @@ export function inkRows(
         : Math.max(0, 1 - most / MARK),
       threshold: { source: 'fixed' as const, value: MARK * SCALE },
     };
-    const person = (flag: NonNullable<RowReading['flag']>): RowReading => ({
-      ...base,
-      value: null,
-      inverse: false,
-      flag,
-    });
     const other = plain[k];
     const clear = other && !other.flag && other.value !== null ? other : null;
+    const person = (flag: NonNullable<RowReading['flag']>): RowReading => {
+      const unread = { ...base, value: null, inverse: false, flag };
+      if (clear?.inverse || other?.flag === 'MULTI_PUNCH') return unread;
+      const mark = standsOut(cells, hidden, clear ? values.indexOf(clear.value as number) : -1);
+      if (mark === -1 || couldBeAnothers(k, mark, HALF_RINGED)) return unread;
+      // Where its ink passes for print, what's left of the mark can't show which side it's on.
+      if (!hidden[mark] && oneSided(drawn[mark] ?? new Uint8Array(1))) return unread;
+      return { ...unread, value: values[mark] ?? null, flag: PROBABLE };
+    };
     if (marks.length === 0) {
       const at = clear && !clear.inverse ? values.indexOf(clear.value as number) : -1;
       if (clear && at >= 0 && cells.every((x, i) => i === at || (x < CLEAN && !hidden[i])))
@@ -390,10 +418,7 @@ export function inkRows(
       if (cells.some((x, i) => i !== mark && x >= LINE)) return person('LOW_CONF');
       // The mark could be the edge of a ring round another number, or in the row above or below.
       const share = (cells[mark] ?? 0) < WEAK ? HALF_RINGED : RINGED;
-      const ring = looks[k]?.some(
-        (w, i) => i !== mark && couldBeRinged(w, printed[i] ?? [], share),
-      );
-      if (ring || oneSided(drawn[mark] ?? new Uint8Array(1))) {
+      if (couldBeAnothers(k, mark, share) || oneSided(drawn[mark] ?? new Uint8Array(1))) {
         wideRings++;
         return person('LOW_CONF');
       }
@@ -405,6 +430,8 @@ export function inkRows(
   const doubled = read.filter((row) => row.flag === 'MULTI_PUNCH').length;
   if (doubled < DOUBLED && wideRings < DOUBLED) return read;
   return read.map((row) =>
-    row.flag ? row : { ...row, value: null, inverse: false, flag: 'LOW_CONF' },
+    row.flag && row.flag !== PROBABLE
+      ? row
+      : { ...row, value: null, inverse: false, flag: 'LOW_CONF' },
   );
 }

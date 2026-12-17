@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.12](https://github.com/offdarecord/tScore/compare/v0.9.11...v0.9.12) (2026-12-17)
+
+
+### Added
+
+* build in the NZ South Island 15 sections card profile ([#508](https://github.com/offdarecord/tScore/issues/508)) ([91e48d5](https://github.com/offdarecord/tScore/commit/91e48d51b5f78c38886f3c14104bd0d7c629bcbd))
+* offer to move a penalty when its lap is cut ([#500](https://github.com/offdarecord/tScore/issues/500)) ([271cf27](https://github.com/offdarecord/tScore/commit/271cf273277a18379e8d228b8b99d572cdde6512))
+* show what to drag when placing a card's circles ([#509](https://github.com/offdarecord/tScore/issues/509)) ([e18438a](https://github.com/offdarecord/tScore/commit/e18438afe04ec785f64fa43dacaea50a7c5650ec))
+
+
+### Fixed
+
+* keep every score, and ask for no more, when a class's sections change ([#499](https://github.com/offdarecord/tScore/issues/499)) ([e88a8cd](https://github.com/offdarecord/tScore/commit/e88a8cd8f6ac5fc1a453038ff437e245238c60b6))
+* keep scores, Review and Progress right when setup changes after cards are in ([#505](https://github.com/offdarecord/tScore/issues/505)) ([2bb6164](https://github.com/offdarecord/tScore/commit/2bb61643d74ef87fdeaf62906b47fa379715de1e))
+* start the website's promo video with YouTube captions off ([#506](https://github.com/offdarecord/tScore/issues/506)) ([f00aa0f](https://github.com/offdarecord/tScore/commit/f00aa0fff94217e893aac79943b13f5ee6c0b4e7))
+
 ## [0.9.11](https://github.com/offdarecord/tScore/compare/v0.9.10...v0.9.11) (2026-12-17)
 
 ### Fixed

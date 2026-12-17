@@ -1,4 +1,4 @@
-<!-- translated-from: 1917c4ba -->
+<!-- translated-from: 447a5aa7 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -315,6 +315,9 @@ Escribe una tarjeta a mano. Es rápido solo con el teclado:
    puntuaciones y la letra no se escribe. En un teclado numérico, **+** hace lo mismo y **−**
    vuelve a la vuelta anterior. **Tarjeta entregada a las** es la hora del portátil:
    cámbiala solo para una tarjeta que llegó antes.
+   Si esa vuelta ya está, el cuadro de puntuaciones se bloquea y el cursor pasa a **Editar esa
+   tarjeta**: pulsa **Intro** para cambiar esa tarjeta, o **L** (o **+** y **−**) para ir a otra
+   vuelta. Es lo que pasa cuando ya están todas las tarjetas de un piloto.
 3. Escribe las **puntuaciones**, de la zona 1 en adelante. Con puntuaciones de una cifra, escribe
    una cifra por zona (`0010352000`); los espacios se ignoran. El total de la vuelta y la **Vista
    previa de la tarjeta** se rellenan mientras escribes: pon la vista previa junto a la tarjeta

@@ -1,4 +1,4 @@
-<!-- translated-from: 447a5aa7 -->
+<!-- translated-from: c460f712 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -303,6 +303,11 @@ gelesen) ist oft am schnellsten neu gescannt: Wählen Sie **Verwerfen und neu sc
 Prüfprotokoll vermerkt das Verwerfen), die Karte verlässt die Liste, und ihr Foto bleibt erhalten.
 Scannen Sie sie dann am Scanplatz erneut, der sie als neue Karte nimmt. Nur Karten, die noch in der
 Liste sind, lassen sich verwerfen; eine erledigte Karte wird unter Manuelle Eingabe geändert.
+
+Wenn Sie ändern, wie viele **Sektionen pro Runde** eine Klasse fährt, nachdem Karten eingegangen
+sind, fragt die Liste nie nach einer Sektion, die die Klasse nicht mehr fährt. Für eine
+hinzugefügte Sektion wählen Sie unter Manuelle Eingabe neben der Karte **Bearbeiten** und geben
+alle Wertungen neu ein.
 
 **Rückgängig (Strg+Z)**, neben der letzten Meldung, nimmt das letzte Speichern, die letzte
 Wertung als ausgelassen oder das letzte Verwerfen zurück und sagt genau, was es zurücknimmt, zum

@@ -1,4 +1,4 @@
-<!-- translated-from: de854821 -->
+<!-- translated-from: 40ddcb3a -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -99,15 +99,25 @@ pas de coins à marquer ni rien à mesurer avec une règle.
    sombre, tScore dit **Posez le carton sur le tapis noir** ; sur une table ou un papier clairs, il
    n'utilise pas la photo, car un fond clair gâche l'image du carton vierge.
 3. Vérifiez que chaque cercle rouge se trouve **sur un score imprimé**, là où va la marque, et pas dans
-   un espace entre deux. Sinon, faites-le glisser :
-   - **Sur le côté** : toute sa colonne suit.
-   - **Vers le haut ou le bas sur la première ou la dernière ligne** : cette ligne bouge et tScore
-     répartit également les lignes entre les deux. Placez bien celle du haut, puis celle du bas.
-   - **Vers le haut ou le bas sur une autre ligne** : toutes les lignes bougent ensemble.
+   un espace entre deux. Le numéro de zone de chaque ligne s'affiche à côté d'elle : une ligne qui
+   commence au mauvais endroit se voit tout de suite. Si les cercles sont décalés :
+   - **Chiffres orange**, au-dessus des colonnes : faites glisser chacun sur le côté jusqu'à son
+     score imprimé. Toute sa colonne suit. Glisser un chiffre vers le haut ou le bas déplace la ligne
+     du haut.
+   - **Poignée bleue Zone 1**, à côté de la ligne du haut : faites glisser la ligne du haut sur la
+     zone 1.
+   - **Poignée bleue de la dernière zone**, à côté de la ligne du bas : faites glisser la ligne du
+     bas sur la dernière zone. tScore répartit également les lignes entre les deux.
 
+   Quand vous pointez une poignée, la ligne ou la colonne qu'elle déplace s'éclaire. Vous pouvez
+   aussi faire glisser n'importe quel cercle rouge : sur le côté, il déplace sa colonne ; vers le
+   haut ou le bas sur la première ou la dernière ligne, cette ligne ; sur une autre ligne, toutes
+   les lignes ensemble.
+
+   **Comment placer les cercles** s'ouvre tout seul la première fois que vous réglez un carton sur
+   un ordinateur : une courte animation d'une main qui fait ces étapes. **Montrez-moi** la rejoue.
    **Zoom avant** agrandit l'image. Au clavier, appuyez sur Tab jusqu'au chiffre d'une colonne ou à
-   l'onglet de la première ou de la dernière ligne, puis utilisez les flèches (avec Maj pour de plus
-   grands pas).
+   la poignée d'une ligne, puis utilisez les flèches (avec Maj pour de plus grands pas).
 
 4. Vérifiez le reste à côté de l'image :
    - **Nom du type de carton** : remplacez-le par le nom de votre carton.

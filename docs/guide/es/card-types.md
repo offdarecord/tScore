@@ -1,4 +1,4 @@
-<!-- translated-from: de854821 -->
+<!-- translated-from: 40ddcb3a -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -99,14 +99,23 @@ No hay esquinas que marcar ni nada que medir con una regla.
    no es el tapete oscuro, tScore dice **Pon la tarjeta sobre el tapete negro**; sobre una mesa o un
    papel claros no usa la foto, porque un fondo claro estropea la imagen de la tarjeta en blanco.
 3. Comprueba que cada círculo rojo está **sobre una puntuación impresa**, donde va la marca, y no en
-   un hueco entre dos. Si no, arrástralo:
-   - **Hacia los lados**: lo sigue toda su columna.
-   - **Arriba o abajo en la primera o la última fila**: se mueve esa fila y tScore reparte por igual
-     las filas intermedias. Coloca bien la fila de arriba y luego la de abajo.
-   - **Arriba o abajo en cualquier otra fila**: se mueven todas las filas juntas.
+   un hueco entre dos. Junto a cada fila se ve su número de zona, así que una fila que empieza en
+   mal sitio salta a la vista. Si los círculos no están bien:
+   - **Números naranjas**, encima de las columnas: arrastra cada uno hacia los lados hasta su
+     puntuación impresa. Lo sigue toda su columna. Arrastrar un número arriba o abajo mueve la fila
+     de arriba.
+   - **Asa azul Zona 1**, junto a la fila de arriba: arrastra la fila de arriba hasta la zona 1.
+   - **Asa azul de la última zona**, junto a la fila de abajo: arrastra la fila de abajo hasta la
+     última zona. tScore reparte por igual las filas intermedias.
 
-   **Acercar** agranda la imagen. Con el teclado, pulsa Tab hasta el número de una columna o la
-   pestaña de la primera o la última fila, y usa las flechas (con Mayús, pasos más grandes).
+   Al señalar un asa se ilumina la fila o la columna que mueve. También puedes arrastrar cualquier
+   círculo rojo: hacia los lados mueve su columna; arriba o abajo en la primera o la última fila
+   mueve esa fila, y en cualquier otra fila mueve todas las filas juntas.
+
+   **Cómo colocar los círculos** se abre sola la primera vez que configuras una tarjeta en un
+   portátil: una animación corta de una mano haciendo estos pasos. **Enséñame cómo** la vuelve a
+   mostrar. **Acercar** agranda la imagen. Con el teclado, pulsa Tab hasta el número de una columna
+   o el asa de una fila, y usa las flechas (con Mayús, pasos más grandes).
 
 4. Comprueba lo demás junto a la imagen:
    - **Nombre del tipo de tarjeta**: cámbialo por el nombre de tu tarjeta.

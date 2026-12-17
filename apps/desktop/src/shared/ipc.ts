@@ -32,6 +32,7 @@ export const IPC = {
   welcomeState: 'welcome:state',
   closeWelcome: 'welcome:close',
   stopTestTrialReminder: 'welcome:no-reminder',
+  closePlaceHowTo: 'welcome:place-how-to',
   languageChoice: 'language:choice',
   chooseLanguage: 'language:choose',
   openPlace: 'app:open-place',
@@ -807,6 +808,8 @@ export interface WelcomeState {
   readonly welcome: boolean;
   /** Remind Event setup of a real event to run a test trial first. */
   readonly remindTestTrial: boolean;
+  /** Show "How to place the circles" by itself the next time a card is set up from a photo. */
+  readonly placeHowTo: boolean;
 }
 
 export interface AppInfo {
@@ -1269,6 +1272,8 @@ export interface TscoreApi {
   closeWelcome(): Promise<void>;
   /** "Don't remind me": the test-trial reminder never shows again on this laptop. */
   stopTestTrialReminder(): Promise<void>;
+  /** "How to place the circles" was closed: it doesn't open by itself again on this laptop. */
+  closePlaceHowTo(): Promise<void>;
   /** The screens' language: chosen on this laptop, or the laptop's own (#310). */
   languageChoice(): Promise<LanguageChoice>;
   /** Choose the screens' language on this laptop (null: match the laptop's). */

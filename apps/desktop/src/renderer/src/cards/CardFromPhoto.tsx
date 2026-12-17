@@ -36,6 +36,7 @@ import { leftToRight, withColumn, withRows, type Placed } from './bubbles';
 import { CardCapture } from './CardCapture';
 import { CardBubbles } from './CardPictures';
 import { keepCardType } from './keepCardType';
+import { PlaceHowTo, PlaceSteps } from './PlaceHowTo';
 import { cantFindItself } from './NotSelfFinding';
 import { keepSetupPhoto, SaveSetupPhoto, setupReading } from './setupPhoto';
 import { scoreDigits } from './scoreDigits';
@@ -96,6 +97,20 @@ export function CardFromPhoto(props: {
   const [trying, setTrying] = useState<CardProfile | null>(null);
   /** Counts pictures, so a photo kept late never shows against a newer one. */
   const taken = useRef(0);
+  /** "How to place the circles": opens by itself the first time on this laptop. */
+  const [howTo, setHowTo] = useState(false);
+  const [howToFirst, setHowToFirst] = useState(false);
+  useEffect(() => {
+    void window.tscore.welcomeState().then((w) => setHowToFirst(w.placeHowTo));
+  }, []);
+  const howToOpen = howTo || (howToFirst && !!placed && !saved);
+  function closeHowTo() {
+    setHowTo(false);
+    if (howToFirst) {
+      setHowToFirst(false);
+      void window.tscore.closePlaceHowTo();
+    }
+  }
 
   useEffect(() => {
     void window.tscore.cardProfiles().then((r) => r.ok && setKnown(r.value));
@@ -337,7 +352,17 @@ export function CardFromPhoto(props: {
                     })
                   : t('photo.place')}
               </Title>
-              {!saved && <Text size="sm">{t('photo.dragHelp')}</Text>}
+              {!saved && (
+                <Stack gap={6}>
+                  <Text size="sm">{t('photo.dragHelp')}</Text>
+                  <PlaceSteps rows={placed.rows} />
+                  <Group>
+                    <Button variant="default" size="xs" onClick={() => setHowTo(true)}>
+                      {t('photo.showMeHow')}
+                    </Button>
+                  </Group>
+                </Stack>
+              )}
               {!setup.byColumn && !saved && (
                 <Group>
                   <Button variant="default" size="xs" onClick={turn}>
@@ -490,6 +515,7 @@ export function CardFromPhoto(props: {
       {saved && sharing && (
         <ShareCardDialog card={saved} opened onClose={() => setSharing(false)} />
       )}
+      <PlaceHowTo opened={howToOpen} onClose={closeHowTo} />
     </Stack>
   );
 }

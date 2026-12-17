@@ -150,6 +150,8 @@ test('a photo with no card is kept, and Save this photo… writes it where chose
   await expect(save).toBeVisible();
   await accessible('One photo: no card, with Save this photo…');
 
+  // The photo is kept in the background, so it can land just after the screen shows.
+  await expect.poll(() => kept().length).toBe(2);
   expect(pngs()).toHaveLength(1);
   const [png = ''] = pngs();
   expect(record(png)).toMatchObject({
@@ -176,6 +178,8 @@ test('a card whose scores cannot be found is kept, and can be saved beside the c
   await expect(
     window.getByRole('heading', { name: 'Drag the circles onto the scores' }),
   ).toBeVisible({ timeout: 15_000 });
+  // The photo is kept in the background, so it can land just after the screen shows.
+  await expect.poll(() => kept().length).toBe(2);
   expect(pngs()).toHaveLength(1);
   const [png = ''] = pngs();
   const json = record(png);

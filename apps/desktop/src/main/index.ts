@@ -40,7 +40,7 @@ import { cardSetupHandlers } from './card-setup';
 import { manageHandlers } from './manage';
 import { saveSampleRiderList } from './rider-list-sample';
 import { checkForUpdates, restartToUpdate, startUpdates, updateStatus } from './updates';
-import { closeWelcome, stopTestTrialReminder, welcomeState } from './welcome';
+import { closePlaceHowTo, closeWelcome, stopTestTrialReminder, welcomeState } from './welcome';
 import { prepareHiddenWindows, showWindow, testWindowOptions } from './test-windows';
 
 // Automated tests run the app with its own data folder, so they never touch (or get blocked by)
@@ -147,6 +147,7 @@ function registerIpc(): void {
   handle(IPC.welcomeState, () => welcomeState(eventHandlers.hasEvents));
   handle(IPC.closeWelcome, () => closeWelcome());
   handle(IPC.stopTestTrialReminder, () => stopTestTrialReminder());
+  handle(IPC.closePlaceHowTo, () => closePlaceHowTo());
   handle(IPC.languageChoice, () => languageChoice());
   handle(IPC.chooseLanguage, (_e, language: unknown) => {
     if (language !== null && (typeof language !== 'string' || !isChoosable(language))) {

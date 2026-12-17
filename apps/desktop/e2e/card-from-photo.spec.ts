@@ -137,7 +137,7 @@ async function drag(column: number, section: number, dx: number, dy: number) {
   await window.mouse.up();
 }
 
-test('a circle drags its column, and the top and bottom rows line up the rest', async () => {
+test('a circle or a column’s number drags its column, and the top and bottom rows line up the rest', async () => {
   // A small window, so the picture has to be scrolled to reach its lower rows.
   await window.setViewportSize({ width: 1024, height: 600 });
   await photographDrawnBlank();
@@ -164,6 +164,66 @@ test('a circle drags its column, and the top and bottom rows line up the rest', 
   expect(half).toBeGreaterThan(4);
   expect(half).toBeLessThan(moved.y - top.y);
   await expect(bubble(1, 1)).toBeVisible();
+
+  // The orange number above a column drags like its top circle: down moves the top row down,
+  // the bottom row staying, and sideways its column. People reach for the numbers first.
+  const number = window.getByRole('slider', { name: 'Column 2, score 1' });
+  await number.scrollIntoViewIfNeeded();
+  const head = await number.boundingBox();
+  if (!head) throw new Error('no column number');
+  const [hx, hy] = [head.x + head.width / 2, head.y + head.height / 2];
+  const second = await middleOf(2, 1);
+  await window.mouse.move(hx, hy);
+  await window.mouse.down();
+  await window.mouse.move(hx + 4, hy + 10, { steps: 3 });
+  await window.mouse.move(hx + 8, hy + 20, { steps: 3 });
+  await window.mouse.up();
+  const lowered = await middleOf(2, 1);
+  expect(lowered.y).toBeGreaterThan(second.y + 12);
+  expect(lowered.x).toBeGreaterThan(second.x + 4);
+  expect(Math.abs((await middleOf(1, 16)).y - still.y)).toBeLessThan(1.5);
+});
+
+test('the steps, the handles and How to place the circles show what to drag (#445)', async () => {
+  // A laptop where it's never been shown: it opens by itself, once.
+  await run.app.close();
+  run = await launchApp(undefined, { TSCORE_TEST_WELCOME: '1' });
+  ({ window } = run);
+  // The first-run welcome comes first.
+  await expect(window.getByRole('dialog', { name: 'Welcome to tScore' })).toBeVisible();
+  await window.keyboard.press('Escape');
+  await window.getByRole('button', { name: 'Card types' }).click();
+  await window.getByRole('button', { name: 'Add a card type from one photo…' }).click();
+  await window.getByRole('button', { name: 'Practise with a drawn card' }).click();
+  const howTo = window.getByRole('dialog', { name: 'How to place the circles' });
+  await expect(howTo).toBeVisible({ timeout: 15_000 });
+  await expect(howTo.getByText('Orange numbers:')).toBeVisible();
+  await expect(howTo.getByText('drag the top row onto section 1.')).toBeVisible();
+  await accessible('How to place the circles');
+  // Got it has the focus: Enter closes it, and it doesn't come back by itself.
+  await window.keyboard.press('Enter');
+  await expect(howTo).toBeHidden();
+
+  // Beside the picture: the three steps, each naming the handle it uses.
+  await expect(window.getByText('drag each one sideways onto its printed score.')).toBeVisible();
+  await expect(window.getByText('Blue Sect 16 handle:')).toBeVisible();
+  // The row handles say which section they move.
+  const picture = window.getByRole('group', { name: 'The blank card with a circle on each score' });
+  await expect(picture.getByText('Sect 1', { exact: true })).toBeVisible();
+  await expect(picture.getByText('Sect 16', { exact: true })).toBeVisible();
+
+  // Show me how plays it again; the animation moves the circles on its own card.
+  await window.getByRole('button', { name: 'Show me how' }).click();
+  await expect(howTo).toBeVisible();
+  await expect(howTo.getByText('Rows on sections 1 to 15')).toBeVisible({ timeout: 15_000 });
+  await howTo.getByRole('button', { name: 'Got it (Enter)' }).click();
+  await expect(howTo).toBeHidden();
+
+  // Another card type set up on this laptop: not shown by itself again.
+  await window.getByRole('button', { name: 'Practise with a drawn card' }).click();
+  await expect(picture).toBeVisible({ timeout: 15_000 });
+  await window.waitForTimeout(500);
+  await expect(howTo).toBeHidden();
 });
 
 test('the keyboard moves the circles too, and columns and sections can be changed', async () => {

@@ -1,8 +1,9 @@
 /**
  * The first-run welcome and the test-trial reminder (#156): tScore is new, so before a real event
  * the desk is asked to rehearse with the Test trial kit. Remembered per laptop in welcome.json
- * (not per update). Automated tests don't see either unless TSCORE_TEST_WELCOME is set, so they
- * never get in the way of other tests.
+ * (not per update). Also the "How to place the circles" pop-up, shown the first time a card type
+ * is set up from a photo. Automated tests don't see any of them unless TSCORE_TEST_WELCOME is set,
+ * so they never get in the way of other tests.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,6 +18,8 @@ interface Saved {
   testTrialPassed?: boolean;
   /** "Don't remind me" on the reminder. */
   noReminder?: boolean;
+  /** "How to place the circles" was shown and closed. */
+  placeHowTo?: boolean;
 }
 
 const file = () => join(app.getPath('userData'), 'welcome.json');
@@ -28,6 +31,7 @@ function read(): Saved {
       ...(data['welcomed'] === true && { welcomed: true }),
       ...(data['testTrialPassed'] === true && { testTrialPassed: true }),
       ...(data['noReminder'] === true && { noReminder: true }),
+      ...(data['placeHowTo'] === true && { placeHowTo: true }),
     };
   } catch {
     return {};
@@ -53,17 +57,24 @@ function quietTest(): boolean {
  * welcome existed (an update), and the welcome isn't shown.
  */
 export function welcomeState(hasEvents: () => boolean): WelcomeState {
-  if (quietTest()) return { welcome: false, remindTestTrial: false };
+  if (quietTest()) return { welcome: false, remindTestTrial: false, placeHowTo: false };
   const saved = read();
   return {
     welcome: !saved.welcomed && !hasEvents(),
     remindTestTrial: !saved.testTrialPassed && !saved.noReminder,
+    placeHowTo: !saved.placeHowTo,
   };
 }
 
 export function closeWelcome(): void {
   save({ welcomed: true });
   log.info('welcome closed');
+}
+
+/** "How to place the circles" was closed: it isn't shown by itself again on this laptop. */
+export function closePlaceHowTo(): void {
+  save({ placeHowTo: true });
+  log.info('place how-to closed');
 }
 
 export function stopTestTrialReminder(): void {

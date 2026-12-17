@@ -95,14 +95,22 @@ measure with a ruler.
    tScore says **Put the card on the black mat**; on a light table or paper it doesn't use the
    photo, as a light background spoils the blank card's picture.
 3. Check that each red circle sits **on a printed score**, where the mark goes, not in a gap
-   between two. If one doesn't, drag it:
-   - **Sideways**: its whole column follows.
-   - **Up or down in the top or bottom row**: that row moves, and tScore spreads the rows between
-     evenly. Put the top row right, then the bottom one.
-   - **Up or down in any other row**: all the rows move together.
+   between two. Each row's section number is shown beside it, so a row that starts in the wrong
+   place is easy to see. If the circles are off:
+   - **Orange numbers**, above the columns: drag each one sideways onto its printed score. Its
+     whole column follows. Dragging a number up or down moves the top row.
+   - **Blue Sect 1 handle**, beside the top row: drag the top row onto section 1.
+   - **Blue handle of the last section**, beside the bottom row: drag the bottom row onto the last
+     section. tScore spreads the rows between evenly.
 
-   **Zoom in** makes the picture larger. With the keyboard, press Tab to reach a column's number or
-   the tab on the top or bottom row, then use the arrow keys (with Shift for bigger steps).
+   A handle lights up the row or column it moves when you point at it. You can also drag any red
+   circle: sideways moves its column, up or down in the top or bottom row moves that row, and in
+   any other row all the rows move together.
+
+   **How to place the circles** opens by itself the first time you set up a card on a laptop: a
+   short animation of a hand doing these steps. **Show me how** plays it again. **Zoom in** makes
+   the picture larger. With the keyboard, press Tab to reach a column's number or a row's handle,
+   then use the arrow keys (with Shift for bigger steps).
 
 4. Check the rest beside the picture:
    - **Card type name**: change it to your card's name.

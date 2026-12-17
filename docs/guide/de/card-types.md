@@ -1,4 +1,4 @@
-<!-- translated-from: de854821 -->
+<!-- translated-from: 40ddcb3a -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -100,16 +100,23 @@ ziehen Sie an die richtige Stelle. Sie müssen keine Ecken markieren und nichts 
    hellen Tisch oder Papier nimmt es das Foto nicht, weil ein heller Hintergrund das Bild der
    leeren Karte verdirbt.
 3. Prüfen Sie, ob jeder rote Kreis **auf einer gedruckten Wertung** liegt, dort, wo markiert wird,
-   und nicht in einer Lücke dazwischen. Wenn nicht, ziehen Sie ihn:
-   - **Seitwärts**: Seine ganze Spalte folgt.
-   - **Nach oben oder unten in der obersten oder untersten Zeile**: Diese Zeile bewegt sich, und
-     tScore verteilt die Zeilen dazwischen gleichmäßig. Richten Sie erst die oberste Zeile, dann die
-     unterste.
-   - **Nach oben oder unten in jeder anderen Zeile**: Alle Zeilen bewegen sich zusammen.
+   und nicht in einer Lücke dazwischen. Neben jeder Zeile steht ihre Sektionsnummer, so fällt eine
+   Zeile, die an der falschen Stelle beginnt, sofort auf. Liegen die Kreise daneben:
+   - **Orange Zahlen** über den Spalten: Ziehen Sie jede seitwärts auf ihre gedruckte Wertung. Ihre
+     ganze Spalte folgt. Nach oben oder unten gezogen, verschiebt eine Zahl die oberste Zeile.
+   - **Blauer Griff Sek. 1** neben der obersten Zeile: Ziehen Sie die oberste Zeile auf Sektion 1.
+   - **Blauer Griff der letzten Sektion** neben der untersten Zeile: Ziehen Sie die unterste Zeile
+     auf die letzte Sektion. tScore verteilt die Zeilen dazwischen gleichmäßig.
 
-   **Heranzoomen** vergrößert das Bild. Mit der Tastatur erreichen Sie mit Tab die Zahl einer Spalte
-   oder die Lasche an der obersten oder untersten Zeile; dann bewegen die Pfeiltasten sie (mit
-   Umschalt in größeren Schritten).
+   Zeigen Sie auf einen Griff, leuchtet die Zeile oder Spalte auf, die er bewegt. Sie können auch
+   jeden roten Kreis ziehen: seitwärts verschiebt seine Spalte, nach oben oder unten in der obersten
+   oder untersten Zeile diese Zeile, in jeder anderen Zeile alle Zeilen zusammen.
+
+   **So platzieren Sie die Kreise** öffnet sich beim ersten Einrichten einer Karte auf einem Laptop
+   von selbst: eine kurze Animation, in der eine Hand diese Schritte zeigt. **Zeig mir, wie** spielt
+   sie erneut ab. **Heranzoomen** vergrößert das Bild. Mit der Tastatur erreichen Sie mit Tab die
+   Zahl einer Spalte oder den Griff einer Zeile; dann bewegen die Pfeiltasten sie (mit Umschalt in
+   größeren Schritten).
 
 4. Prüfen Sie den Rest neben dem Bild:
    - **Name des Kartentyps**: Ändern Sie ihn in den Namen Ihrer Karte.

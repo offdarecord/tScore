@@ -539,3 +539,76 @@ h3.sub {
 .kit .regions span {
   font-size: 14px;
 }
+
+/* The promo video in the hero: a picture with a play button until pressed (site/video.js). */
+.promo {
+  margin-top: 32px;
+  max-width: 880px;
+}
+
+.promo h2 {
+  margin: 0 0 12px;
+}
+
+.promo-play,
+.promo-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  margin-bottom: 8px;
+}
+
+.promo-play img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.promo-play:hover img,
+.promo-play:focus-visible img {
+  opacity: 0.4;
+}
+
+.promo-play:focus-visible {
+  outline: 3px solid #ffd43b;
+  outline-offset: 3px;
+}
+
+.promo-button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 14px 24px;
+  border-radius: 999px;
+  background: #4dabf7;
+  color: #0b1d2e;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.promo-icon {
+  font-size: 0.9em;
+}
+
+@media (max-width: 520px) {
+  .promo-button {
+    font-size: 16px;
+    padding: 10px 16px;
+  }
+}

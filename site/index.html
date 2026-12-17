@@ -86,6 +86,27 @@
               >opening it the first time</a
             >
           </p>
+          <section class="promo" aria-labelledby="promo-h">
+            <h2 id="promo-h">See it in a minute</h2>
+            <!-- A picture until the visitor presses play (video.js), so nothing loads from YouTube
+                 before then. Without JavaScript the link opens the video on YouTube. -->
+            <a
+              class="promo-play"
+              id="promo-play"
+              href="https://www.youtube.com/watch?v=RqRmO-n4hHg"
+              data-video="RqRmO-n4hHg"
+              data-title="tScore: from punch to podium (promo video)"
+              aria-label="Play the video: tScore, from punch to podium"
+            >
+              <img src="media/scan-desk.png" width="1280" height="800" loading="lazy" alt="" />
+              <span class="promo-button"
+                ><span class="promo-icon" aria-hidden="true">▶</span> Play the video</span
+              >
+            </a>
+            <p class="small">
+              Plays from YouTube, with captions. Nothing loads from YouTube until you press play.
+            </p>
+          </section>
         </div>
       </section>
 
@@ -537,7 +558,11 @@
           newer version exists, and downloads it if so. tScore never sends event data, rider data or
           files anywhere.
         </p>
-        <p>This website uses no cookies and no tracking.</p>
+        <p>
+          This website uses no cookies and no tracking. The video at the top comes from YouTube only
+          when you press play, in YouTube's privacy-enhanced mode; from then on, YouTube's own
+          privacy policy applies to it.
+        </p>
       </section>
 
       <section class="wrap" aria-labelledby="help-h">
@@ -564,5 +589,6 @@
     </footer>
 
     <script src="download.js" defer></script>
+    <script src="video.js" defer></script>
   </body>
 </html>

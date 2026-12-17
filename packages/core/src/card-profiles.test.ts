@@ -109,7 +109,12 @@ describe('card profiles', () => {
       thresholds: { mark: 0.55, confidence_gap: 0.2, colour_channel: 'luma' },
       trust: 'trusted',
     });
-    expect(CARD_PROFILE_ROWS).toEqual({ 'regional-16': 16, 'tas-15': 15, 'cbr-v1': 10 });
+    expect(CARD_PROFILE_ROWS).toEqual({
+      'regional-16': 16,
+      'tas-15': 15,
+      'cbr-v1': 10,
+      'nz-south-15': 15,
+    });
     // The real card is 147 mm long, and its blank card is shipped beside it.
     expect(regional.card).toEqual({ width_mm: 43, height_mm: 147 });
     expectBlankPicture(regional);
@@ -120,6 +125,7 @@ describe('card profiles', () => {
       ['regional-16', 'VIC 16 sections', 'trusted'],
       ['tas-15', 'TAS 15 sections', 'trusted'],
       ['cbr-v1', 'ACT 10 sections', 'assisted'],
+      ['nz-south-15', 'NZ South Island 15 sections', 'assisted'],
     ]);
     const tas = cardProfile('tas-15') as CardProfile;
     expect(tas).toMatchObject({ rows: 15, locator: 'black-column', marking_style: 'punch' });
@@ -128,6 +134,24 @@ describe('card profiles', () => {
     expect(tas.grid.on_card?.unit_mm).toBeCloseTo(7.32, 2);
     // Its blank card is shipped beside it, a PNG the shape of the card.
     expectBlankPicture(tas);
+  });
+
+  it('ships NZ South Island 15 sections: punched, found by its print, assisted', () => {
+    const nz = cardProfile('nz-south-15') as CardProfile;
+    expect(nz).toMatchObject({
+      rows: 15,
+      locator: 'card-edges',
+      marking_style: 'punch',
+      correction_rules: 'inverse-all-but-one',
+      trust: 'assisted',
+      credit: { state: 'South Island, New Zealand' },
+    });
+    expect(nz.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
+    expect(isRetiredCardType('nz-south-15')).toBe(false);
+    // The copy set up from one photo before it came built in is read as the built-in one.
+    expect(cardProfile('nz-south-15-sections')).toBe(nz);
+    // Found by its outline and print, so its blank card must ship with it.
+    expectBlankPicture(nz);
   });
 
   it('no longer offers ACT 10 sections, but still knows it for events that use it', () => {

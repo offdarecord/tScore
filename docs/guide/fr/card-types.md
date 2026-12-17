@@ -1,4 +1,4 @@
-<!-- translated-from: aed01171 -->
+<!-- translated-from: de854821 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -8,9 +8,11 @@ colonne qui correspond à chaque score, et la façon dont tScore le lit. Ouvrez 
 sur l'écran d'accueil pour voir ceux que connaît cet ordinateur.
 
 - **Intégrés à tScore** : les types de carton fournis avec tScore : **VIC 16 sections** (le carton
-  du Victoria) et **TAS 15 sections** (le carton à 15 lignes de Tasmanie). Si une version antérieure de tScore a importé le carton de Tasmanie sur cet
-  ordinateur, le carton intégré prend sa place, et les épreuves réglées avec la copie importée
-  s'ouvrent et se lisent comme avant.
+  du Victoria), **TAS 15 sections** (le carton à 15 lignes de Tasmanie) et **NZ South Island 15
+  sections** (un carton poinçonné sans colonne noire, trouvé par sa forme et son impression). Si une
+  version antérieure de tScore a importé le carton de Tasmanie, ou si vous avez réglé le carton
+  néo-zélandais à partir d'une photo, sur cet ordinateur, le carton intégré prend sa place, et les
+  épreuves réglées avec votre copie s'ouvrent et se lisent comme avant.
 - **Ajouter un type de carton à partir d'une photo** : réglez le carton de votre club, quel que soit
   son modèle (voir
   [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo)).
@@ -31,7 +33,8 @@ Tous les types de carton, intégrés à tScore ou ajoutés sur cet ordinateur, s
 Chaque type de carton de cet ordinateur est proposé dans les
 [Réglages de l'épreuve](before-the-event.md#event-setup), sous **Types de carton**. Une nouvelle
 épreuve accepte d'office VIC 16 sections et tous les types de carton réglés ou importés sur cet
-ordinateur ; cochez **TAS 15 sections** pour une épreuve qui l'utilise. Une épreuve peut en accepter
+ordinateur ; cochez **TAS 15 sections** ou **NZ South Island 15 sections** pour une épreuve qui
+l'utilise. Une épreuve peut en accepter
 plusieurs : le Poste de scan lit chaque carton comme le type auquel il correspond (voir
 [Épreuves avec plusieurs types de carton](event-day.md#events-with-more-than-one-card-type)).
 

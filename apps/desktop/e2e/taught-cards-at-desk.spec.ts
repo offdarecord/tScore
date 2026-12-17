@@ -163,6 +163,9 @@ async function eventWithTaughtCard() {
   await expect(taught).toBeChecked();
   await expect(regional).toBeChecked();
   await expect(types.getByRole('checkbox', { name: /^TAS 15 sections/ })).not.toBeChecked();
+  await expect(
+    types.getByRole('checkbox', { name: /^NZ South Island 15 sections/ }),
+  ).not.toBeChecked();
   await expect(types.getByText('You confirm every card')).toHaveCount(0);
   await expect(window.getByLabel('Default card type')).toBeVisible();
   await accessible('Card types in Event setup');

@@ -162,3 +162,55 @@ test('cancelling the question leaves the laps as they were', async () => {
   await expect(window.getByRole('button', { name: 'Save changes' })).toBeEnabled();
   await expect(window.getByRole('status').filter({ hasText: 'Saved' })).toHaveCount(0);
 });
+
+test('a penalty on a lap taken away is moved for the desk, or left for them to move', async () => {
+  await eventWithCards();
+  // Rider 1 gets 10 points on lap 4.
+  const pickRider1 = async () => {
+    await nav().getByRole('button', { name: 'Manual entry' }).click();
+    await window.getByLabel('Rider: number or name').fill('1');
+    await window.getByLabel('Rider: number or name').press('Enter');
+  };
+  await pickRider1();
+  await window.getByRole('button', { name: 'Add penalty…' }).click();
+  const form = window.getByRole('region', { name: 'Add penalty' });
+  await form.getByLabel('Points').fill('10');
+  await form.getByRole('button', { name: 'Save penalty' }).click();
+  const penalties = window.getByRole('region', { name: 'Penalties for this rider' });
+  await expect(penalties).toContainText('+10 · Time · lap 4');
+
+  const cutTo = async (laps: string) => {
+    await nav().getByRole('button', { name: 'Event setup' }).click();
+    await window.getByLabel('Laps for Trial 3').fill(laps);
+    await window.getByRole('button', { name: 'Save changes' }).click();
+    const dialog = window.getByRole('dialog', { name: /Shorten Trial 3/ });
+    await expect(dialog).toContainText('Rider 1: 10 points, Time, day 1 lap 4');
+    await dialog.getByLabel('The event was called early').check();
+    return dialog;
+  };
+
+  // They'll do it: the penalty stays on lap 4, and Manual entry says so.
+  let dialog = await cutTo('3');
+  await expect(dialog.getByLabel('Move for me')).toBeChecked();
+  await dialog.getByLabel("I'll do it myself").check();
+  await waitForModal();
+  const axe = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .include('.mantine-Modal-content')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  await dialog.getByRole('button', { name: 'Shorten to 3 laps' }).click();
+  await expect(dialog).toBeHidden();
+  await pickRider1();
+  await expect(penalties).toContainText('This lap no longer counts, but the penalty does.');
+
+  // Cut again, and tScore moves it.
+  dialog = await cutTo('2');
+  await expect(dialog).toContainText('Day 1: to lap 2, the last lap left.');
+  await dialog.getByRole('button', { name: 'Shorten to 2 laps' }).click();
+  await expect(dialog).toBeHidden();
+  await pickRider1();
+  await expect(penalties).toContainText('+10 · Time · lap 2');
+  await expect(penalties).not.toContainText('no longer counts');
+});

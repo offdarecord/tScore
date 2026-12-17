@@ -1,4 +1,4 @@
-<!-- translated-from: 447a5aa7 -->
+<!-- translated-from: 333f30e2 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -434,6 +434,10 @@ dernier mot : les résultats n'utilisent que les tours qu'indiquent les Réglage
   été annulé. Gardez le carton papier pour le directeur de course.
 - Supprimer un jour entier marche de la même façon : les cartons de ce jour sont gardés mais pas
   comptés.
+- Une pénalité donnée sur un tour que vous supprimez compte toujours. tScore les énumère et propose
+  de **les déplacer pour vous** au dernier tour qui reste ce jour-là ; ou choisissez **Je le ferai
+  moi-même** et changez-les dans la Saisie manuelle, qui signale chacune tant qu'elle n'est pas
+  déplacée. Si le jour entier est supprimé, vous seul pouvez le faire.
 
 Vous pouvez changer la remarque, ou passer de « arrêtée plus tôt » à « erreur de réglage », dans
 [Résultats](results.md#notes-on-the-results). Chaque changement figure dans le journal de

@@ -48,7 +48,7 @@ export const PENALTY_LABEL = {
 } as const satisfies Record<PenaltyReason, string>;
 
 /** The reason as it reads in a list (no explanation in brackets). */
-const PENALTY_SHORT = { ...PENALTY_LABEL, time: 'penalty.timeShort' } as const;
+export const PENALTY_SHORT = { ...PENALTY_LABEL, time: 'penalty.timeShort' } as const;
 
 const HOW: Record<
   string,
@@ -624,6 +624,7 @@ export function ManualEntry({
             {riderPenalties.length > 0 && (
               <PenaltyList
                 gates={gates}
+                rider={rider}
                 penalties={riderPenalties}
                 onRemoved={(next) => {
                   setDesk(next);
@@ -913,6 +914,8 @@ function PenaltyForm(props: {
 
 function PenaltyList(props: {
   penalties: readonly PenaltyRow[];
+  /** The rider, for the laps they ride: a penalty on a lap since cut says so. */
+  rider: DeskRider | null;
   /** A gate trial: penalties take points off the total (ADR 0018), so they show as −3, not +3. */
   gates: boolean;
   onRemoved: (desk: CardDesk) => void;
@@ -950,6 +953,11 @@ function PenaltyList(props: {
             {p.note ? ` (${p.note})` : ''} ·{' '}
             {p.lap ? t('manual.penaltyLap', { lap: p.lap }) : t('manual.penaltyNotLap')} ·{' '}
             {t('manual.penaltyAddedAt', { time: timeOf(p.createdAt) })}
+            {props.rider &&
+              p.lap !== undefined &&
+              p.lap > (props.rider.rides[p.day ?? 1]?.laps ?? 0) && (
+                <strong style={{ display: 'block' }}>{t('manual.penaltyLapCut')}</strong>
+              )}
           </span>
           <Button
             variant="default"

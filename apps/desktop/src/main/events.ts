@@ -859,10 +859,14 @@ export const eventHandlers = {
           ? {
               calledEarly: shorten.calledEarly === true,
               ...(typeof shorten.reason === 'string' && { reason: shorten.reason.slice(0, 200) }),
+              ...(shorten.movePenalties === true && { movePenalties: true }),
             }
           : undefined;
       const store = events().updateSetup(setup, decision);
-      log.info('event setup saved', { eventId: store.eventId });
+      log.info('event setup saved', {
+        eventId: store.eventId,
+        ...(decision?.movePenalties && { movePenalties: true }),
+      });
       rememberClubLogo(store);
       return describe(store);
     });

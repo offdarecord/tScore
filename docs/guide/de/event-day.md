@@ -1,4 +1,4 @@
-<!-- translated-from: 1917c4ba -->
+<!-- translated-from: 447a5aa7 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -326,6 +326,10 @@ Tippen Sie eine Karte von Hand ein. Mit der Tastatur allein geht das schnell:
    Feld für die Wertungen, und der Buchstabe wird nicht eingetippt. Am Ziffernblock macht **+**
    dasselbe, und **−** geht eine Runde zurück. **Karte abgegeben um** ist die Uhrzeit des Laptops: Ändern Sie
    sie nur für eine Karte, die früher abgegeben wurde.
+   Ist diese Runde schon da, ist das Feld für die Wertungen gesperrt, und der Cursor springt auf
+   **Stattdessen diese Karte bearbeiten**: Drücken Sie **Enter**, um diese Karte zu ändern, oder
+   **L** (oder **+** und **−**) für eine andere Runde. So ist es, wenn alle Karten eines Fahrers
+   schon da sind.
 3. Tippen Sie die **Wertungen**, ab Sektion 1. Bei einstelligen Wertungen tippen Sie eine Ziffer
    pro Sektion (`0010352000`); Leerzeichen werden ignoriert. Rundensumme und **Kartenvorschau**
    füllen sich beim Tippen: Halten Sie die Vorschau gegen die Karte in Ihrer Hand, und die Löcher

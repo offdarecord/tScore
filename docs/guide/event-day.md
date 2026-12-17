@@ -290,6 +290,9 @@ Type a card in by hand. It's quick with the keyboard alone:
    to the next lap (after the last lap it goes back to lap 1); the cursor stays in the scores box,
    and the letter isn't typed. On a number pad, **+** does the same and **−** steps back a lap.
    **Card in at** is the laptop's time: change it only for a card that came in earlier.
+   If that lap is already in, the scores box is shut and the cursor goes to **Edit that card
+   instead**: press **Enter** to change that card, or **L** (or **+** and **−**) to go to another
+   lap. This is what happens when all of a rider's cards are in.
 3. Type the **scores**, section 1 onwards. With single-digit scores, type one digit per section
    (`0010352000`); spaces are ignored. The lap total and the **Card preview** fill in as you
    type: hold the preview against the card in your hand, and the punches should sit in the same

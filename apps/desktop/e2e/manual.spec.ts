@@ -144,6 +144,67 @@ test('a card is typed in from a number pad alone, with + and − to change the l
   await accessible('Manual entry after changing the lap from the number pad');
 });
 
+test('a rider with every lap in: Enter goes to edit the card, and L, + and − still work (#491)', async () => {
+  await eventAtManualEntry();
+  const rider = window.getByLabel('Rider: number or name');
+  const scores = window.getByLabel('Scores, section 1 onwards');
+  const lap = window.getByLabel('Lap (L)');
+  const editInstead = window.getByRole('button', { name: /Edit that card instead/ });
+
+  // All four of rider 21's laps in.
+  for (const n of [1, 2, 3, 4]) {
+    await rider.fill('21');
+    await rider.press('Enter');
+    await expect(lap).toHaveValue(String(n));
+    await scores.fill('0000000000');
+    await scores.press('Enter');
+    await expect(window.getByText(`✓ Saved rider 21 lap ${n}: total 0. Next card.`)).toBeVisible();
+  }
+
+  // Number, Enter: it lands on the last lap, already in. The scores box is shut, so the cursor
+  // goes to "Edit that card instead", not left in the rider box where L would be typed.
+  await rider.fill('21');
+  await rider.press('Enter');
+  await expect(lap).toHaveValue('4');
+  await expect(window.getByText('Lap 4 for rider 21 is already in.')).toBeVisible();
+  await expect(scores).toBeDisabled();
+  await expect(editInstead).toBeFocused();
+  await accessible('Manual entry with every lap in');
+
+  // L and the number pad's + and − change the lap from there.
+  await window.keyboard.press('l');
+  await expect(lap).toHaveValue('1');
+  await expect(editInstead).toBeFocused();
+  await window.keyboard.press('NumpadAdd');
+  await expect(lap).toHaveValue('2');
+  await window.keyboard.press('NumpadSubtract');
+  await window.keyboard.press('NumpadSubtract');
+  await expect(lap).toHaveValue('4');
+  await expect(rider).toHaveValue(/^21 /);
+
+  // In the rider box, the number pad's − still changes the lap, but a hyphen is typed (a name
+  // can have one).
+  await rider.focus();
+  await window.keyboard.press('NumpadSubtract');
+  await expect(lap).toHaveValue('3');
+  await expect(rider).toHaveValue(/^21 [^-]*$/);
+  await window.keyboard.press('Minus');
+  await expect(rider).toHaveValue(/-$/);
+
+  // Enter on "Edit that card instead" opens that card, with the cursor in its scores.
+  await rider.fill('21');
+  await rider.press('Enter');
+  await window.keyboard.press('NumpadSubtract');
+  await expect(lap).toHaveValue('3');
+  await expect(editInstead).toBeFocused();
+  await window.keyboard.press('Enter');
+  await expect(
+    window.getByText('Editing an earlier card: rider 21, lap 3.', { exact: false }),
+  ).toBeVisible();
+  await expect(scores).toBeFocused();
+  await expect(scores).toHaveValue('0000000000');
+});
+
 test('a card is typed in with the keyboard alone, checked as it is typed, and saved', async () => {
   await eventAtManualEntry();
   const rider = window.getByLabel('Rider: number or name');

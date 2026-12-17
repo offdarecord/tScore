@@ -188,6 +188,10 @@ test('a rider with every lap in: Enter goes to edit the card, and L, + and − s
   await window.keyboard.press('NumpadSubtract');
   await expect(lap).toHaveValue('3');
   await expect(rider).toHaveValue(/^21 [^-]*$/);
+  // That lap is in too, so the cursor has gone to "Edit that card instead": back to the rider box.
+  await expect(editInstead).toBeFocused();
+  await rider.focus();
+  await window.keyboard.press('End');
   await window.keyboard.press('Minus');
   await expect(rider).toHaveValue(/-$/);
 

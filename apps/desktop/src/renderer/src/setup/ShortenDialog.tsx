@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Radio, Stack, Text, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import type { LapChangeInfo, ShortenChoice } from '../../../shared/ipc';
+import { PENALTY_SHORT } from '../cards/ManualEntry';
 import i18next from '../i18n';
 
 /** "1", "1 and 49", "1, 2 and 49". */
@@ -12,13 +13,14 @@ export function andList(items: readonly (string | number)[]): string {
 
 /** The changes Event setup needs to ask about: laps lowered where cards are already in. */
 export function needsAsking(changes: readonly LapChangeInfo[]): LapChangeInfo[] {
-  return changes.filter((c) => c.cardsIn || c.setAside.length > 0);
+  return changes.filter((c) => c.cardsIn || c.setAside.length > 0 || c.penalties.length > 0);
 }
 
 /**
  * Before saving a setup that lowers laps after cards are in (#164): which classes and days,
  * which riders' cards are kept but not counted, and (once a class and day has a card) whether
- * the event was called early or the setup was wrong. Resolves with the choice, or null on Cancel.
+ * the event was called early or the setup was wrong. A penalty on a lap taken away still counts, so
+ * the desk chooses: tScore moves it to the last lap left, or they do it themselves. Resolves with the choice, or null on Cancel.
  */
 export function ShortenDialog(props: {
   readonly changes: readonly LapChangeInfo[];
@@ -27,6 +29,7 @@ export function ShortenDialog(props: {
   const { changes } = props;
   const [why, setWhy] = useState<'early' | 'mistake' | null>(null);
   const [reason, setReason] = useState('');
+  const [penalties, setPenalties] = useState<'move' | 'self'>('move');
   const shortened = changes.filter((c) => c.toLaps > 0);
   const ask = shortened.some((c) => c.cardsIn);
 
@@ -47,6 +50,8 @@ export function ShortenDialog(props: {
   const setAside = changes.flatMap((c) => c.setAside);
   const riders = [...new Set(setAside.map((s) => s.number))].sort((a, b) => a - b);
   const laps = [...new Set(setAside.map((s) => s.lap))].sort((a, b) => a - b);
+  const onCutLaps = changes.flatMap((c) => c.penalties.map((p) => ({ ...p, ...c, id: p.id })));
+  const movable = onCutLaps.filter((p) => p.toLaps > 0);
   const button = same
     ? i18next.t('shorten.confirm', { count: first.toLaps })
     : i18next.t('shorten.confirmMany');
@@ -119,6 +124,49 @@ export function ShortenDialog(props: {
             onChange={(e) => setReason(e.currentTarget.value)}
           />
         )}
+        {onCutLaps.length > 0 && (
+          <div>
+            <Text>{i18next.t('shorten.penalties', { count: onCutLaps.length })}</Text>
+            <ul style={{ margin: 0, paddingLeft: 20 }}>
+              {onCutLaps.map((p) => (
+                <li key={p.id}>
+                  {i18next.t('shorten.penalty', {
+                    number: p.number,
+                    points: p.points,
+                    reason: i18next.t(PENALTY_SHORT[p.reason]),
+                    day: p.day,
+                    lap: p.lap,
+                  })}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {movable.length > 0 ? (
+          <Radio.Group
+            label={i18next.t('shorten.penaltiesWhat')}
+            value={penalties}
+            onChange={(v) => setPenalties(v as 'move' | 'self')}
+          >
+            <Stack gap="xs" mt={6}>
+              <Radio
+                value="move"
+                label={i18next.t('shorten.penaltiesMove')}
+                description={[...new Set(movable.map((p) => `${p.day}/${p.toLaps}`))]
+                  .map((k) => k.split('/'))
+                  .map(([day, lap]) => i18next.t('shorten.penaltiesMoveHelp', { day, lap }))
+                  .join(' ')}
+              />
+              <Radio
+                value="self"
+                label={i18next.t('shorten.penaltiesSelf')}
+                description={i18next.t('shorten.penaltiesSelfHelp')}
+              />
+            </Stack>
+          </Radio.Group>
+        ) : (
+          onCutLaps.length > 0 && <Text>{i18next.t('shorten.penaltiesSelfHelp')}</Text>
+        )}
         <Group justify="flex-end">
           <Button variant="default" onClick={() => props.onDone(null)}>
             {i18next.t('shorten.cancel')}
@@ -129,6 +177,7 @@ export function ShortenDialog(props: {
               props.onDone({
                 calledEarly: why === 'early',
                 ...(why === 'early' && reason.trim() && { reason: reason.trim() }),
+                ...(movable.length > 0 && penalties === 'move' && { movePenalties: true }),
               })
             }
           >

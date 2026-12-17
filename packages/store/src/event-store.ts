@@ -234,6 +234,17 @@ export interface LapChange {
   readonly cardsIn: boolean;
   /** Cards for the laps taken away, by rider and lap: kept, not counted. */
   readonly setAside: readonly { readonly number: number; readonly lap: number }[];
+  /** Penalties given on the laps taken away, which still count until the desk moves them. */
+  readonly penalties: readonly LapPenalty[];
+}
+
+/** A penalty given on one lap, as the desk is asked about it when that lap is cut. */
+export interface LapPenalty {
+  readonly id: string;
+  readonly number: number;
+  readonly lap: number;
+  readonly points: number;
+  readonly reason: PenaltyInput['reason'];
 }
 
 /** Why the laps are being lowered after cards are in (#164). */
@@ -242,6 +253,8 @@ export interface ShortenDecision {
   readonly calledEarly: boolean;
   /** Optional, e.g. "weather"; printed in the note. */
   readonly reason?: string;
+  /** Move penalties on the laps taken away to the last lap left that day. */
+  readonly movePenalties?: boolean;
 }
 
 /** A change to a class's note on the results (#165). */
@@ -585,6 +598,10 @@ export class EventStore {
           this.#db.prepare('DELETE FROM class_note WHERE class_name = ?').run(name);
         }
       }
+      if (decision?.movePenalties) {
+        for (const c of changes.filter((x) => x.toLaps > 0))
+          for (const p of c.penalties) this.#movePenalty(p.id, c.toLaps);
+      }
       if (changes.length > 0) {
         this.#audit('laps.shorten', this.eventId, {
           ...(asked.length > 0 && { calledEarly: decision?.calledEarly === true }),
@@ -619,11 +636,14 @@ export class EventStore {
     const after = new Map(classesFromSetup(next).map((c) => [c.name, c]));
     const entries = this.entries();
     const cards = this.cards();
+    const penalties = this.penaltyList();
     const out: LapChange[] = [];
     for (const cls of classesFromSetup(this.#setup)) {
       const numbers = new Set(
         entries.filter((e) => e.classes.includes(cls.name)).map((e) => e.number),
       );
+      // A rider's first class decides the laps they ride, so each penalty is listed once.
+      const first = new Set(entries.filter((e) => e.classes[0] === cls.name).map((e) => e.number));
       for (const d of cls.days) {
         const toLaps = after.get(cls.name)?.days.find((x) => x.day === d.day)?.laps ?? 0;
         if (toLaps >= d.laps) continue;
@@ -638,6 +658,11 @@ export class EventStore {
             .filter((c) => c.lap > toLaps)
             .map((c) => ({ number: c.number, lap: c.lap }))
             .sort((a, b) => a.number - b.number || a.lap - b.lap),
+          penalties: penalties.flatMap(({ id, number, day, lap, points, reason }) =>
+            first.has(number) && day === d.day && lap !== undefined && lap > toLaps
+              ? [{ id, number, lap, points, reason }]
+              : [],
+          ),
         });
       }
     }
@@ -2101,6 +2126,35 @@ export class EventStore {
       ...(r.lap !== null && { lap: r.lap }),
       ...(r.classes_json !== null && { classes: JSON.parse(r.classes_json) as string[] }),
     }));
+  }
+
+  /**
+   * Move a penalty to another lap of its day: the old one is kept as removed, and a copy, given at
+   * the same time, takes its place. The audit log records `penalty.move`.
+   */
+  #movePenalty(id: string, lap: number): void {
+    const was = this.#db.prepare('SELECT number, day, lap FROM penalty WHERE id = ?').get(id) as {
+      number: number;
+      day: number | null;
+      lap: number;
+    };
+    const next = newId(this.#ctx);
+    this.#db
+      .prepare(
+        `INSERT INTO penalty (id, number, points, reason, note, day, lap, classes_json,
+           station_id, operator, created_at)
+         SELECT ?, number, points, reason, note, day, ?, classes_json, ?, ?, created_at
+           FROM penalty WHERE id = ?`,
+      )
+      .run(next, lap, this.#ctx.stationId, this.#ctx.operator ?? null, id);
+    this.#db.prepare('UPDATE penalty SET removed_at = ? WHERE id = ?').run(stamp(this.#ctx), id);
+    this.#audit('penalty.move', `rider ${was.number}`, {
+      from: id,
+      id: next,
+      day: was.day,
+      fromLap: was.lap,
+      toLap: lap,
+    });
   }
 
   removePenalty(id: string): void {

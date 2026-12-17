@@ -396,6 +396,9 @@ only the laps Event setup says.
 - A card scanned for a cancelled lap isn't saved: the desk is told the lap was cancelled. Keep the
   paper card for the clerk.
 - Taking a whole day away works the same way: that day's cards are kept but not counted.
+- A penalty given on a lap you take away still counts. tScore lists them and offers to **move them
+  for you** to the last lap left that day, or choose **I'll do it myself** and change them on
+  Manual entry, which marks each one until it's moved. With the whole day gone, only you can.
 
 You can change the note, or switch between "called early" and "setup mistake", on
 [Results](results.md#notes-on-the-results). Every change is in the event log.

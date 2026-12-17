@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.11](https://github.com/offdarecord/tScore/compare/v0.9.10...v0.9.11) (2026-12-17)
+
+### Fixed
+
+* Pen-marked cards get more suggested scores. Where one mark clearly stands out, tScore now suggests that score in amber for you to confirm. It still can't read every pen-marked card, so plan to type some in on Manual entry. Punched cards read as before ([#493](https://github.com/offdarecord/tScore/issues/493))
+* On Manual entry, when the rider's lap is already in, L, + and − change the lap again instead of being typed into the rider box. Enter then Enter again opens that card to edit ([#492](https://github.com/offdarecord/tScore/issues/492))
+
 ## [0.9.10](https://github.com/offdarecord/tScore/compare/v0.9.9...v0.9.10) (2026-12-17)
 
 ### Changed

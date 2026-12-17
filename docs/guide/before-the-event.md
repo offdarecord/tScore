@@ -36,7 +36,7 @@ results or on the labels.
 - **Date** of each day, and when **Lap 1 starts**. Riders with their own start time keep it.
 - **Type of trial**: a normal trial (lowest total wins) or a gate trial, where each section
   scores the sum of the gates cleared and the highest total wins (see
-  [Gate trials](event-day.md#gate-trials)).
+  [Gate trials](event-day.md#gate-trials)). Once a card is in, the type can't be changed.
 - **Overdue after (minutes)**: how long past their class's average lap a rider can be before
   [Progress](event-day.md#progress) shows them as overdue. Overdue never marks anyone DNF.
 - **Results language**: the language of the results PDF and CSV, the live scores big screen
@@ -204,6 +204,10 @@ on GitHub has the details.
 
 - **Change** a rider's name, club, machine, class, **Second class**, **Competition status** or
   **Riding status** (DNS or DNF). Every change is logged.
+- If a rider with cards in changes to a class with fewer laps or sections, tScore says which laps
+  and scores will stop counting before you save. The cards are kept, and count again if you change
+  the class back. A penalty on one of those laps still counts: tScore can move it to the last lap
+  left, or you can do it yourself on Manual entry.
 - **Late entry…** adds a rider. They get the next free number; numbers already given never
   change, and numbers of riders who withdraw are never reused.
 - If a rider rides a second class, use **Change** and set **Second class**: they keep one

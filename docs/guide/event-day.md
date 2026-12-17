@@ -273,8 +273,9 @@ the queue, and its photo is kept. Then scan it again on the Scan desk, which tak
 card. Only cards still in the queue can be discarded; a settled card is changed on Manual entry.
 
 If you change how many **Sections per lap** a class rides after cards are in, the queue never asks
-for a section the class no longer rides. For a section you add, choose **Edit** beside the card on
-Manual entry and type all its scores again.
+for a section the class no longer rides, or about a card for a lap or day that no longer counts. Put
+the lap or day back and it asks again. For a section you add, choose **Edit** beside the card on
+Manual entry and type all its scores again; until then Progress shows **…** for that lap.
 
 **Undo (Ctrl+Z)**, beside the last message, takes back the queue's last save, missed score or
 discard, and says exactly what it will undo, for example **Undo: rider 19, lap 3 saved 14:32**.
@@ -409,7 +410,7 @@ Which cards are in, for every rider and lap, updated as cards are saved and ever
 
 - The counts across the top: **Cards in**, **Overdue**, **Still on course**, and **DNF / DNS**.
 - Show **All riders**, only **Missing laps**, or only **Overdue** riders.
-- Each lap shows its total once the card is in. **Late** means overdue: the rider is later than
+- Each lap shows its total once the card is in, or **…** while any of its scores are missing. **Late** means overdue: the rider is later than
   their class's average lap by more than the margin set in Event setup. Overdue riders are
   listed with **Mark DNF**, but tScore never marks anyone DNF by itself: the desk decides.
 

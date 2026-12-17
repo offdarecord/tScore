@@ -1,6 +1,4 @@
-<!-- translated-from: aa57d53e -->
-
-<!-- translated-from: x -->
+<!-- translated-from: de17d640 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -46,7 +44,8 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
   départ la gardent.
 - **Type de trial** : un trial normal (le plus petit total gagne) ou un trial à portes, où chaque
   zone compte la somme des portes franchies et le plus grand total gagne (voir
-  [Trials à portes](event-day.md#gate-trials)).
+  [Trials à portes](event-day.md#gate-trials)). Dès qu'un carton est rendu, le type ne peut plus
+  être changé.
 - **En retard après (minutes)** : de combien un pilote peut dépasser le tour moyen de sa
   catégorie avant que l'[Avancement](event-day.md#progress) l'indique en retard. « En retard » ne
   met jamais personne DNF.
@@ -228,6 +227,11 @@ sur GitHub (en anglais) donne les détails.
 - **Modifier** le nom, le club, la moto, la catégorie, la **Deuxième catégorie**, le **Statut de
   compétition** ou l'**État en course** (DNS ou DNF) d'un pilote. Chaque modification est
   journalisée.
+- Si un pilote dont des cartons sont déjà rendus passe dans une catégorie avec moins de tours ou de
+  zones, tScore dit avant l'enregistrement quels tours et quels scores ne compteront plus. Les
+  cartons sont gardés et compteront à nouveau si vous remettez l'ancienne catégorie. Une pénalité
+  sur l'un de ces tours compte toujours : tScore peut la déplacer au dernier tour qui reste, ou
+  vous pouvez le faire vous-même dans la Saisie manuelle.
 - **Engagement tardif…** ajoute un pilote. Il reçoit le prochain numéro libre ; les numéros déjà
   attribués ne changent jamais, et les numéros des pilotes qui se retirent ne sont jamais
   réutilisés.

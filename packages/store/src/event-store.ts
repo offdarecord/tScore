@@ -247,6 +247,20 @@ export interface LapPenalty {
   readonly reason: PenaltyInput['reason'];
 }
 
+/** What stops counting on one day when a rider changes class (#501). */
+export interface ClassChangeDay {
+  readonly day: number;
+  /** The new class's laps and sections that day; 0 when it doesn't ride that day. */
+  readonly toLaps: number;
+  readonly toSections: number;
+  /** Laps with a card in that the new class doesn't ride. */
+  readonly laps: readonly number[];
+  /** Laps that still count, but whose card has scores past the new class's last section. */
+  readonly cutLaps: readonly number[];
+  /** Penalties on laps the new class doesn't ride: they still count until they are moved. */
+  readonly penalties: readonly LapPenalty[];
+}
+
 /** Why the laps are being lowered after cards are in (#164). */
 export interface ShortenDecision {
   /** The event was called early (true), or the setup was wrong (false). */
@@ -994,16 +1008,66 @@ export class EventStore {
   }
 
   /** Move a rider to another class (or classes), e.g. from Trial 4 Plus to Trial 4 on the day. */
-  changeClasses(number: number, classes: readonly string[]): void {
+  changeClasses(
+    number: number,
+    classes: readonly string[],
+    opts: { readonly movePenalties?: boolean } = {},
+  ): void {
     this.#assertOpen();
     this.#checkClasses(number, classes);
-    this.#updateEntry(
-      number,
-      'entry.classes',
-      'classes_json',
-      JSON.stringify(classes),
-      (e) => e.classes,
-    );
+    const stops = this.classChange(number, classes);
+    this.#tx(() => {
+      this.#setEntry(
+        number,
+        'entry.classes',
+        'classes_json',
+        JSON.stringify(classes),
+        (e) => e.classes,
+      );
+      if (opts.movePenalties) {
+        for (const d of stops.filter((x) => x.toLaps > 0))
+          for (const p of d.penalties) this.#movePenalty(p.id, d.toLaps);
+      }
+    });
+  }
+
+  /**
+   * What a change of class would stop counting (#501): a rider rides the laps and sections of
+   * their first class. Days that lose nothing are left out. Nothing is saved.
+   */
+  classChange(number: number, classes: readonly string[]): ClassChangeDay[] {
+    const all = this.#classes();
+    const from = all.get(this.entry(number).classes[0] ?? '');
+    const to = all.get(classes[0] ?? '');
+    const cards = this.cards().filter((c) => c.number === number);
+    const penalties = this.penaltyList().filter((p) => p.number === number);
+    const out: ClassChangeDay[] = [];
+    for (const was of from?.days ?? []) {
+      const now = to?.days.find((d) => d.day === was.day);
+      const toLaps = now?.laps ?? 0;
+      const toSections = now?.sections ?? 0;
+      const counted = cards.filter((c) => c.day === was.day && c.lap <= was.laps);
+      const day: ClassChangeDay = {
+        day: was.day,
+        toLaps,
+        toSections,
+        laps: counted.filter((c) => c.lap > toLaps).map((c) => c.lap),
+        cutLaps: counted
+          .filter(
+            (c) =>
+              c.lap <= toLaps &&
+              c.scores.slice(toSections, was.sections).some((s) => typeof s === 'number'),
+          )
+          .map((c) => c.lap),
+        penalties: penalties.flatMap(({ id, day: d, lap, points, reason }) =>
+          d === was.day && lap !== undefined && lap > toLaps
+            ? [{ id, number, lap, points, reason }]
+            : [],
+        ),
+      };
+      if (day.laps.length + day.cutLaps.length + day.penalties.length > 0) out.push(day);
+    }
+    return out;
   }
 
   /** Mark a rider DNF or DNS, or back to riding. */
@@ -1244,8 +1308,10 @@ export class EventStore {
       ReviewCard & { sections: { section: number; reason: string | null }[] }
     >();
     const ridden = this.#sectionsRidden();
+    const counted = this.#lapCounts();
     for (const r of rows) {
-      if (r.section > ridden(r.number, r.day)) continue;
+      // A lap or day that doesn't count needs no decision; it's asked for again if it's put back.
+      if (r.section > ridden(r.number, r.day) || !counted(r.number, r.day, r.lap)) continue;
       const key = `${r.number}/${r.day}/${r.lap}`;
       let c = out.get(key);
       if (!c) {
@@ -1610,12 +1676,13 @@ export class EventStore {
         if (r.source !== 'scan') c.asScanned = false;
       } else c.edited = true;
     }
-    const classes = this.#classes();
-    const firstClass = new Map(this.entries().map((e) => [e.number, e.classes[0] ?? '']));
-    const counted = (number: number, day: number, lap: number) => {
-      const laps = classes.get(firstClass.get(number) ?? '')?.days.find((d) => d.day === day)?.laps;
-      return laps !== undefined && lap <= laps;
-    };
+    const counted = this.#lapCounts();
+    // A section added since the card came in has no score yet (#504).
+    for (const { first, scores } of byCard.values()) {
+      const sections = ridden(first.number, first.day);
+      if (!counted(first.number, first.day, first.lap) || sections === Infinity) continue;
+      for (let i = 0; i < sections; i++) scores[i] ??= null;
+    }
     // A card discarded to be scanned again (#228) isn't in.
     const kept = [...byCard.values()].filter((c) => !c.discarded);
     const found = this.#lastScans();
@@ -2540,13 +2607,22 @@ export class EventStore {
     value: string | null,
     read: (e: EntryInput) => unknown,
   ): void {
+    this.#tx(() => this.#setEntry(number, kind, column, value, read));
+  }
+
+  /** `#updateEntry`, for a change that saves more than the entry. Call inside a transaction. */
+  #setEntry(
+    number: number,
+    kind: string,
+    column: 'classes_json' | 'competition_status' | 'riders_json' | 'club' | 'machine',
+    value: string | null,
+    read: (e: EntryInput) => unknown,
+  ): void {
     const before = read(this.entry(number));
-    this.#tx(() => {
-      this.#db
-        .prepare(`UPDATE entry SET ${column} = ?, updated_at = ? WHERE number = ?`)
-        .run(value, stamp(this.#ctx), number);
-      this.#audit(kind, `rider ${number}`, { from: before, to: read(this.entry(number)) });
-    });
+    this.#db
+      .prepare(`UPDATE entry SET ${column} = ?, updated_at = ? WHERE number = ?`)
+      .run(value, stamp(this.#ctx), number);
+    this.#audit(kind, `rider ${number}`, { from: before, to: read(this.entry(number)) });
   }
 
   #checkSetupChange(next: EventSetup): void {
@@ -2565,7 +2641,18 @@ export class EventStore {
     }
     const byNumber = new Map(entries.map((e) => [e.number, e]));
     const ridden = this.#sectionsRidden();
-    for (const card of this.cards()) {
+    const cards = this.cards();
+    // The same holes mean different scores in a gate trial (#502).
+    const gates = (s: EventSetup) =>
+      `${s.scoring?.direction ?? 'low_wins'} ${s.scoring?.section_rule ?? ''}`;
+    if (cards.length > 0 && gates(next) !== gates(this.#setup)) {
+      throw new StoreError(
+        'STORE_TRIAL_TYPE_LOCKED',
+        "Cards are already in, so the type of trial can't be changed.",
+        { key: 'errors.STORE_TRIAL_TYPE_LOCKED' },
+      );
+    }
+    for (const card of cards) {
       const cls = classes.get(byNumber.get(card.number)?.classes[0] ?? '');
       const d = cls?.days.find((x) => x.day === card.day);
       // A lap or day taken away: the card is kept, not counted (#164).
@@ -2613,11 +2700,25 @@ export class EventStore {
    * limit when the class doesn't ride that day: there's nothing to compare the card with.
    */
   #sectionsRidden(): (number: number, day: number) => number {
+    const rides = this.#rides();
+    return (number, day) => rides(number, day)?.sections ?? Infinity;
+  }
+
+  /** Whether a rider's lap counts, as the event is set up now: their class rides it (#164). */
+  #lapCounts(): (number: number, day: number, lap: number) => boolean {
+    const rides = this.#rides();
+    return (number, day, lap) => lap <= (rides(number, day)?.laps ?? 0);
+  }
+
+  /** The laps and sections each rider's class rides on a day, as the event is set up now. */
+  #rides(): (
+    number: number,
+    day: number,
+  ) => { readonly laps: number; readonly sections: number } | undefined {
     const classes = this.#classes();
     const firstClass = new Map(this.entries().map((e) => [e.number, e.classes[0] ?? '']));
     return (number, day) =>
-      classes.get(firstClass.get(number) ?? '')?.days.find((d) => d.day === day)?.sections ??
-      Infinity;
+      classes.get(firstClass.get(number) ?? '')?.days.find((d) => d.day === day);
   }
 
   /** Sections on the rider's card for that day and lap (their first class decides). */

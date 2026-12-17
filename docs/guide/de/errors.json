@@ -167,6 +167,12 @@
       "fix": "Speichern Sie die **Einrichtung** erneut und beantworten Sie die Frage zu den Runden.",
       "from": "d72419de"
     },
+    "TS-SET-009": {
+      "title": "Die Art des Trials lässt sich jetzt nicht ändern",
+      "meaning": "Es sind schon Karten da. Dieselben Löcher in einer Karte bedeuten in einem normalen Trial und einem Tortrial verschiedene Wertungen; eine Änderung würde daher jedes Ergebnis ändern.",
+      "fix": "Stellen Sie **Art des Trials** wieder zurück und speichern Sie. Ist die Art wirklich falsch, legen Sie eine neue Veranstaltung mit der richtigen an und geben Sie die Karten neu ein.",
+      "from": "fe5809c6"
+    },
     "TS-RID-001": {
       "title": "Diese Startnummer ist vergeben",
       "meaning": "Jede Nummer gehört für die ganze Veranstaltung einem Fahrer, und diese ist schon vergeben.",

@@ -89,6 +89,7 @@ export const IPC = {
   closeEvent: 'event:close',
   riders: 'event:riders',
   updateRider: 'event:update-rider',
+  classChange: 'event:class-change',
   addLateEntry: 'event:add-late-entry',
   saveSampleRiderList: 'riders:save-sample',
   chooseEntryList: 'import:choose-file',
@@ -450,13 +451,30 @@ export interface LapChangeInfo {
   /** Cards for the laps taken away: kept, not counted. */
   readonly setAside: readonly { readonly number: number; readonly lap: number }[];
   /** Penalties given on the laps taken away: they still count until the desk moves them. */
-  readonly penalties: readonly {
-    readonly id: string;
-    readonly number: number;
-    readonly lap: number;
-    readonly points: number;
-    readonly reason: PenaltyReason;
-  }[];
+  readonly penalties: readonly LapPenaltyInfo[];
+}
+
+/** A penalty given on one lap. */
+export interface LapPenaltyInfo {
+  readonly id: string;
+  readonly number: number;
+  readonly lap: number;
+  readonly points: number;
+  readonly reason: PenaltyReason;
+}
+
+/** What stops counting on one day when a rider changes class (#501). */
+export interface ClassChangeDayInfo {
+  readonly day: number;
+  /** The new class's laps and sections that day; 0 when it doesn't ride that day. */
+  readonly toLaps: number;
+  readonly toSections: number;
+  /** Laps with a card in that the new class doesn't ride. */
+  readonly laps: readonly number[];
+  /** Laps that still count, but whose card has scores past the new class's last section. */
+  readonly cutLaps: readonly number[];
+  /** Penalties on laps the new class doesn't ride: they still count until they are moved. */
+  readonly penalties: readonly LapPenaltyInfo[];
 }
 
 /** Why laps are lowered after cards are in (#164). */
@@ -953,6 +971,8 @@ export interface RiderChange {
   /** null or "" clears it. */
   readonly machine?: string | null;
   readonly classes?: readonly string[];
+  /** With `classes`: move penalties on laps the new class doesn't ride to its last lap (#501). */
+  readonly movePenalties?: boolean;
   readonly competitionStatus?: CompetitionStatus;
   readonly status?: EntryStatus;
   /**
@@ -1405,6 +1425,8 @@ export interface TscoreApi {
   closeEvent(): Promise<void>;
   riders(): Promise<RiderInfo[]>;
   updateRider(number: number, change: RiderChange): Promise<Outcome<RiderInfo[]>>;
+  /** What changing a rider's classes would stop counting (#501). Nothing is saved. */
+  classChange(number: number, classes: readonly string[]): Promise<Outcome<ClassChangeDayInfo[]>>;
   /** Add a rider on the day. Returns the number given and the updated list. */
   addLateEntry(
     rider: NewRider,

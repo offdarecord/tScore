@@ -14,6 +14,7 @@ export {
   AUTO_SAVING_OFF,
   type CardSummary,
   type ClassNoteChange,
+  type ClassChangeDay,
   type LapChange,
   type ShortenDecision,
   type CorrectScore,

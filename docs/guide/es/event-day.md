@@ -1,4 +1,4 @@
-<!-- translated-from: 771734a9 -->
+<!-- translated-from: 5578b0c4 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -296,8 +296,10 @@ pueden descartar las tarjetas que siguen en la cola; una tarjeta cerrada se camb
 manual.
 
 Si cambias cuántas **Zonas por vuelta** hace una clase cuando ya hay tarjetas entregadas, la cola
-nunca pregunta por una zona que la clase ya no hace. Para una zona que añadas, elige **Editar**
-junto a la tarjeta en Entrada manual y escribe de nuevo todas sus puntuaciones.
+nunca pregunta por una zona que la clase ya no hace, ni por una tarjeta de una vuelta o un día que
+ya no cuenta. Si vuelves a poner la vuelta o el día, pregunta de nuevo. Para una zona que añadas,
+elige **Editar** junto a la tarjeta en Entrada manual y escribe de nuevo todas sus puntuaciones;
+hasta entonces, Progreso muestra **…** en esa vuelta.
 
 **Deshacer (Ctrl+Z)**, junto al último mensaje, retira lo último que se guardó, se puntuó como
 no hecho o se descartó en la cola, y dice exactamente qué deshará, por ejemplo **Deshacer:
@@ -448,7 +450,7 @@ cada 30 segundos.
   **DNF / DNS**.
 - Muestra **Todos los pilotos**, solo las **Vueltas que faltan**, o solo los pilotos **Con
   retraso**.
-- Cada vuelta muestra su total en cuanto se entrega la tarjeta. **Retraso** significa con
+- Cada vuelta muestra su total en cuanto se entrega la tarjeta, o **…** mientras falte alguna puntuación. **Retraso** significa con
   retraso: el piloto va más tarde que la vuelta media de su categoría en más del margen fijado en
   Configuración. Los pilotos con retraso aparecen con **Marcar DNF…**, pero tScore nunca marca a
   nadie como DNF por su cuenta: decide la mesa.

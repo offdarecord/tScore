@@ -1,6 +1,4 @@
-<!-- translated-from: aa57d53e -->
-
-<!-- translated-from: x -->
+<!-- translated-from: de17d640 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -44,7 +42,8 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
 - **Datum** jedes Tages und **Start Runde 1**. Fahrer mit eigener Startzeit behalten sie.
 - **Art des Trials**: ein normales Trial (niedrigste Summe gewinnt) oder ein Tor-Trial, bei dem
   jede Sektion die Summe der durchfahrenen Tore zählt und die höchste Summe gewinnt (siehe
-  [Tor-Trials](event-day.md#gate-trials)).
+  [Tor-Trials](event-day.md#gate-trials)). Sobald eine Karte da ist, lässt sich die Art nicht mehr
+  ändern.
 - **Überfällig nach (Minuten)**: wie lange ein Fahrer über der durchschnittlichen Rundenzeit
   seiner Klasse liegen darf, bevor [Fortschritt](event-day.md#progress) ihn als überfällig zeigt.
   Überfällig setzt nie jemanden auf DNF.
@@ -225,6 +224,11 @@ auf GitHub (auf Englisch) hat die Einzelheiten.
 
 - **Ändern** Sie Name, Verein, Motorrad, Klasse, **Zweite Klasse**, **Wertungsstatus** oder
   **Fahrstatus** (DNS oder DNF) eines Fahrers. Jede Änderung wird protokolliert.
+- Wechselt ein Fahrer, von dem schon Karten da sind, in eine Klasse mit weniger Runden oder
+  Sektionen, sagt tScore vor dem Speichern, welche Runden und Wertungen nicht mehr zählen. Die
+  Karten bleiben erhalten und zählen wieder, wenn Sie die Klasse zurückstellen. Eine Strafe auf
+  einer dieser Runden zählt weiter: tScore kann sie auf die letzte verbleibende Runde verschieben,
+  oder Sie machen es selbst unter Manuelle Eingabe.
 - **Nachnennung …** fügt einen Fahrer hinzu. Er bekommt die nächste freie Nummer; vergebene
   Nummern ändern sich nie, und Nummern von Fahrern, die zurückziehen, werden nie wieder vergeben.
 - Fährt ein Fahrer eine zweite Klasse, nutzen Sie **Ändern** und setzen die **Zweite Klasse**: Er

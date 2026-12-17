@@ -167,6 +167,12 @@
       "fix": "Vuelve a guardar **Configuración** y responde a la pregunta sobre las vueltas.",
       "from": "d72419de"
     },
+    "TS-SET-009": {
+      "title": "El tipo de trial ya no se puede cambiar",
+      "meaning": "Ya hay tarjetas recibidas. Los mismos agujeros de una tarjeta significan puntuaciones distintas en un trial normal y en un trial de puertas, así que cambiar el tipo cambiaría todos los resultados.",
+      "fix": "Vuelve a poner **Tipo de trial** como estaba y guarda. Si el tipo está realmente mal, crea una prueba nueva con el correcto y vuelve a introducir las tarjetas.",
+      "from": "fe5809c6"
+    },
     "TS-RID-001": {
       "title": "Ese dorsal ya está ocupado",
       "meaning": "Cada número pertenece a un piloto durante toda la prueba, y este ya está en uso.",

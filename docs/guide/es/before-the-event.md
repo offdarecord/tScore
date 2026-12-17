@@ -1,6 +1,4 @@
-<!-- translated-from: aa57d53e -->
-
-<!-- translated-from: x -->
+<!-- translated-from: de17d640 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -43,7 +41,8 @@ categoría sin usar en los resultados ni en las etiquetas.
   conservan.
 - **Tipo de trial**: un trial normal (gana el total más bajo) o un trial de puertas, donde cada
   zona puntúa la suma de las puertas superadas y gana el total más alto (consulta
-  [Trials de puertas](event-day.md#gate-trials)).
+  [Trials de puertas](event-day.md#gate-trials)). Cuando ya hay una tarjeta, el tipo no se puede
+  cambiar.
 - **Con retraso tras (minutos)**: cuánto puede pasar un piloto de la vuelta media de su categoría
   antes de que [Progreso](event-day.md#progress) lo muestre con retraso. Con retraso nunca marca
   a nadie como DNF.
@@ -216,6 +215,11 @@ en GitHub (en inglés) tiene los detalles.
 
 - **Cambiar** el nombre, club, moto, categoría, **Segunda categoría**, **Situación de
   competición** o **Estado en carrera** (DNS o DNF) de un piloto. Cada cambio queda registrado.
+- Si un piloto con tarjetas entregadas pasa a una categoría con menos vueltas o zonas, tScore dice
+  antes de guardar qué vueltas y puntuaciones dejarán de contar. Las tarjetas se guardan y vuelven a
+  contar si vuelves a poner la categoría anterior. Una penalización en una de esas vueltas sigue
+  contando: tScore puede moverla a la última vuelta que queda, o puedes hacerlo tú en Entrada
+  manual.
 - **Inscripción tardía…** añade un piloto. Recibe el siguiente número libre; los números ya dados
   nunca cambian, y los números de los pilotos que se retiran nunca se reutilizan.
 - Si un piloto corre una segunda categoría, usa **Cambiar** y pon la **Segunda categoría**:

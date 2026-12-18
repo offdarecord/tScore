@@ -6,6 +6,7 @@ import {
   List,
   NativeSelect,
   Paper,
+  Radio,
   Stack,
   Table,
   Text,
@@ -49,6 +50,8 @@ import {
   MAX_DAYS,
   isJunior,
   labelsFor,
+  lap2Asked,
+  smallestCard,
   newClass,
   problems as findProblems,
   toDraft,
@@ -525,7 +528,9 @@ export function SetupForm({
                       )}
                       {anyRiders && <Table.Td>{classRiders}</Table.Td>}
                       {anyRiders && (
-                        <Table.Td>{labelsFor(c, classRiders) || t('setup.notScored')}</Table.Td>
+                        <Table.Td>
+                          {labelsFor(c, classRiders, draft.twoLapsOnCard) || t('setup.notScored')}
+                        </Table.Td>
                       )}
                       <Table.Td>
                         <Button
@@ -593,13 +598,21 @@ export function SetupForm({
           {anyRiders
             ? t('setup.total', {
                 labels: draft.classes.reduce(
-                  (n, c) => n + labelsFor(c, ridersByClass[c.original?.name ?? ''] ?? 0),
+                  (n, c) =>
+                    n +
+                    labelsFor(c, ridersByClass[c.original?.name ?? ''] ?? 0, draft.twoLapsOnCard),
                   0,
                 ),
                 riders,
               })
             : t('setup.ridersLater')}
         </Text>
+        <TwoLapsField
+          draft={draft}
+          rows={smallestCard(draft.cardTypes, laptop)?.rows ?? 16}
+          error={errorFor('event.lap2_start')}
+          onChange={update}
+        />
         <Checkbox
           label={t('setup.linesOnResults')}
           description={t('setup.linesOnResultsHelp')}
@@ -746,6 +759,54 @@ function CardTypesField(props: {
           onChange={(e) => props.onChange(draft.cardTypes, e.currentTarget.value)}
           maw={520}
         />
+      )}
+    </Stack>
+  );
+}
+
+/**
+ * Two laps on one card (#513): off by default, so card reading is as it always was. When on and a
+ * lap is shorter than half the card, where lap 2's section 1 is punched is asked, never assumed.
+ */
+function TwoLapsField(props: {
+  draft: Draft;
+  rows: number;
+  error: string | undefined;
+  onChange: (change: Partial<Draft>) => void;
+}) {
+  const { t } = useTranslation();
+  const { draft, rows } = props;
+  const sections = draft.twoLapsOnCard ? lap2Asked(draft, rows) : null;
+  return (
+    <Stack gap="xs">
+      <Checkbox
+        label={t('setup.twoLapsOnCard')}
+        description={t('setup.twoLapsOnCardHelp')}
+        checked={draft.twoLapsOnCard}
+        onChange={(e) => props.onChange({ twoLapsOnCard: e.currentTarget.checked })}
+        size="md"
+      />
+      {sections !== null && (
+        <Radio.Group
+          label={t('setup.lap2Start')}
+          description={t('setup.lap2StartHelp', { sections, rows })}
+          required
+          data-field="event.lap2_start"
+          value={draft.lap2Start}
+          error={props.error}
+          onChange={(v) =>
+            props.onChange({ lap2Start: v === 'half_card' ? 'half_card' : 'next_row' })
+          }
+          ml="xl"
+        >
+          <Stack gap={6} mt={6}>
+            <Radio value="next_row" label={t('setup.lap2NextRow', { row: sections + 1 })} />
+            <Radio
+              value="half_card"
+              label={t('setup.lap2HalfCard', { row: Math.floor(rows / 2) + 1 })}
+            />
+          </Stack>
+        </Radio.Group>
       )}
     </Stack>
   );

@@ -1,4 +1,4 @@
-<!-- translated-from: 6df63773 -->
+<!-- translated-from: 4e042927 -->
 
 # Cas particuliers des cartons <a id="card-exceptions"></a>
 
@@ -54,6 +54,10 @@ tScore en tire :
 | H   | Un trou, et à côté une marque légère ou à moitié faite                                              | **Pas net** : une personne décide. Une tache très légère est ignorée, car chaque case est comparée au carton vierge.                                                                                                                                                                                                                                                                                                              |
 | I   | Une demi-lune poinçonnée au bord du carton (0 à gauche, 5 à droite), sans autre marque sur la ligne | **Probable** : une personne le confirme. Le poste dit aussi **Lu sur une demi-lune au bord du carton**.                                                                                                                                                                                                                                                                                                                           |
 | J   | Le bord du carton déchiré, mâchonné ou plié à côté d'une ligne                                      | **Bord du carton abîmé** : une personne décide. Un dommage n'est jamais lu comme un score.                                                                                                                                                                                                                                                                                                                                        |
+
+Lors d'une épreuve avec [deux tours sur un carton](event-day.md#two-laps-on-one-card), une ligne
+du tour 1 avec deux poinçons et la ligne de la même zone au tour 2 sans aucun sont lues comme le
+poinçon du tour 2 sur la ligne du tour 1 : une personne décide les deux d'après le carton.
 
 Sur un carton VIC 16, les commissaires poinçonnent souvent un 1 ou un 2 tout contre la colonne
 noire des zones. tScore y cherche aussi le trou et le lit comme ce score quand c'est le seul trou de

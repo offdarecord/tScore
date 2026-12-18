@@ -1,4 +1,4 @@
-<!-- translated-from: 6df63773 -->
+<!-- translated-from: 4e042927 -->
 
 # Sonderfälle bei Karten <a id="card-exceptions"></a>
 
@@ -55,6 +55,10 @@ macht:
 | H   | Ein Loch und daneben eine schwache oder halbe Markierung                                                     | **Unklar**: ein Mensch entscheidet. Ein ganz leichter Fleck wird übergangen, weil jedes Feld mit der leeren Karte verglichen wird.                                                                                                                                                                                                                                                                                                                                                               |
 | I   | Ein Halbmond am Kartenrand gelocht (0 links, 5 rechts), sonst keine Markierung in der Zeile                  | **Wahrscheinlich**: ein Mensch bestätigt sie. Der Scanplatz sagt außerdem **Aus einem Halbmond am Kartenrand gelesen**.                                                                                                                                                                                                                                                                                                                                                                          |
 | J   | Der Kartenrand neben einer Zeile eingerissen, angekaut oder geknickt                                         | **Kartenrand beschädigt**: ein Mensch entscheidet. Ein Schaden wird nie als Wertung gelesen.                                                                                                                                                                                                                                                                                                                                                                                                     |
+
+Bei einer Veranstaltung mit [zwei Runden auf einer Karte](event-day.md#two-laps-on-one-card)
+wird eine Zeile in Runde 1 mit zwei Löchern, deren Sektion in Runde 2 kein Loch hat, als Loch
+von Runde 2 in der Zeile von Runde 1 gelesen: Eine Person entscheidet beides anhand der Karte.
 
 Auf einer VIC-16-Karte lochen Punktrichter eine 1 oder 2 oft direkt an der schwarzen
 Sektionsspalte. tScore sucht das Loch auch dort und liest es als diese Wertung, wenn es das einzige

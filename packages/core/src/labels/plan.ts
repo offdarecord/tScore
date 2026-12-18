@@ -1,8 +1,9 @@
 /**
  * Which card labels to print, and in what order on the sheets (architecture §8.1, decisions
  * 26 and 27). One label per rider, per day, per lap that the rider's class rides; nothing is
- * typed in separately.
+ * typed in separately. With two laps on one card (#513), one label per card: "LAPS 1–2".
  */
+import { cardsOfDay, lapsOnCard } from '../card-laps.js';
 import type { EventSetup } from '../generated/event-setup.js';
 import type { LabelTemplate } from '../generated/label-template.js';
 import type { EntryInput, CompetitionStatus } from '../results/model.js';
@@ -49,13 +50,19 @@ export const CLASS_PT = 6;
 export interface CardLabel {
   readonly number: number;
   readonly day: number;
+  /** The card's first lap. */
   readonly lap: number;
-  /** "LAP 3", or "D2·LAP 3" at a multi-day event. */
+  /** The card's last lap, when it holds two (#513). */
+  readonly lastLap?: number;
+  /** "LAP 3", "D2·LAP 3" at a multi-day event, or "LAPS 1–2" on a card holding two laps. */
   readonly lapText: FittedText;
   readonly name: FittedText;
   /** The class, with "· NC" or "· NA" for non-competitive and No award riders. */
   readonly classText: FittedText;
-  /** What the QR code holds (architecture §7): `TS1;E=code;R=number;D=day;L=lap`. */
+  /**
+   * What the QR code holds (architecture §7): `TS1;E=code;R=number;D=day;L=lap`, or `L=1-2` for
+   * a card holding two laps (#513).
+   */
   readonly qr: string;
 }
 
@@ -86,7 +93,7 @@ export interface LabelOptions {
   readonly t?: Translate;
 }
 
-/** Identifies one label: a rider's card for one lap of one day. */
+/** Identifies one label: a rider's card for one lap (its first lap) of one day. */
 export function labelKey(number: number, day: number, lap: number): string {
   return `${number}/${day}/${lap}`;
 }
@@ -115,8 +122,15 @@ function competitionStatusMark(status: CompetitionStatus, t: Translate): string 
   return '';
 }
 
-export function qrPayload(code: string, number: number, day: number, lap: number): string {
-  return `TS1;E=${code};R=${number};D=${day};L=${lap}`;
+export function qrPayload(
+  code: string,
+  number: number,
+  day: number,
+  lap: number,
+  lastLap?: number,
+): string {
+  const laps = lastLap !== undefined && lastLap > lap ? `${lap}-${lastLap}` : String(lap);
+  return `TS1;E=${code};R=${number};D=${day};L=${laps}`;
 }
 
 /** Laps a class rides on a day (0 when it doesn't ride that day). */
@@ -179,60 +193,68 @@ export function planLabels(
     else riders.push({ entry, className });
   }
 
+  // A card per lap, or one per two laps (#513): the cards each rider rides each day.
+  const perCard = lapsOnCard(setup.event);
+  const cardsFor = (className: string, day: number) =>
+    cardsOfDay(lapsFor(setup, className, day), perCard);
   const mostLaps = Math.max(
     0,
-    ...riders.flatMap((r) => days.map((d) => lapsFor(setup, r.className, d))),
+    ...riders.flatMap((r) => days.map((d) => cardsFor(r.className, d).length)),
   );
   const choice = options.layout ?? setup.labels?.layout ?? 'auto';
   const layout: LabelLayout =
     choice === 'auto' ? (mostLaps <= template.columns ? 'row-per-rider' : 'packed') : choice;
 
-  const label = (r: Rider, day: number, lap: number): CardLabel => {
+  const label = (r: Rider, day: number, laps: readonly number[]): CardLabel => {
     const { entry } = r;
     const person = entry.riders[0];
     const mark = competitionStatusMark(entry.competitionStatus, t);
+    const lap = laps[0] ?? 1;
+    const last = laps.length > 1 ? laps[laps.length - 1] : undefined;
     const lapText =
-      dayCount > 1
-        ? t('core.labelDayLap', 'D{{day}}·LAP {{lap}}', { day, lap })
-        : t('core.labelLap', 'LAP {{lap}}', { lap });
+      last !== undefined
+        ? dayCount > 1
+          ? t('core.labelDayLaps', 'D{{day}}·LAPS {{first}}–{{last}}', { day, first: lap, last })
+          : t('core.labelLaps', 'LAPS {{first}}–{{last}}', { first: lap, last })
+        : dayCount > 1
+          ? t('core.labelDayLap', 'D{{day}}·LAP {{lap}}', { day, lap })
+          : t('core.labelLap', 'LAP {{lap}}', { lap });
     const classLine = mark ? `${r.className} · ${mark}` : r.className;
     return {
       number: entry.number,
       day,
       lap,
+      ...(last !== undefined && { lastLap: last }),
       lapText: fitLap(lapText, entry.number, width),
       name: fitName(person?.givenName ?? '', person?.familyName ?? '', width),
       classText: { text: cutToFit(classLine, width, CLASS_PT), pt: CLASS_PT },
-      qr: qrPayload(setup.event.code, entry.number, day, lap),
+      qr: qrPayload(setup.event.code, entry.number, day, lap, last),
     };
   };
 
-  const wanted = (r: Rider, day: number, lap: number) =>
-    lap <= lapsFor(setup, r.className, day) &&
-    !options.exclude?.has(labelKey(r.entry.number, day, lap));
+  const wanted = (r: Rider, day: number, laps: readonly number[]) =>
+    !options.exclude?.has(labelKey(r.entry.number, day, laps[0] ?? 1));
 
   const slots: LabelSlot[] = Array.from({ length: start - 1 }, () => null);
   if (layout === 'by-lap') {
     for (const day of days) {
-      for (let lap = 1; lap <= mostLaps; lap++) {
+      for (let card = 0; card < mostLaps; card++) {
         for (const r of riders) {
-          if (wanted(r, day, lap)) slots.push(label(r, day, lap));
+          const laps = cardsFor(r.className, day)[card];
+          if (laps && wanted(r, day, laps)) slots.push(label(r, day, laps));
         }
       }
     }
   } else {
     for (const r of riders) {
       for (const day of days) {
-        const laps = lapsFor(setup, r.className, day);
-        const todo = Array.from({ length: laps }, (_, i) => i + 1).filter((lap) =>
-          wanted(r, day, lap),
-        );
+        const todo = cardsFor(r.className, day).filter((laps) => wanted(r, day, laps));
         if (todo.length === 0) continue;
         // One rider per row: each rider (and each day) starts a fresh row.
         if (layout === 'row-per-rider') {
           while (slots.length % template.columns !== 0) slots.push(null);
         }
-        for (const lap of todo) slots.push(label(r, day, lap));
+        for (const laps of todo) slots.push(label(r, day, laps));
       }
     }
   }

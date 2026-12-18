@@ -5,7 +5,8 @@
  */
 import i18next from '../i18n';
 import type { ParseKeys } from 'i18next';
-import type { CardProfile } from '@tscore/core';
+import { cardFirstLap, lapFirstRows, lapsOfCard } from '@tscore/core';
+import type { CardProfile, Lap2Start } from '@tscore/core';
 import type {
   CardReading,
   CardShape,
@@ -14,7 +15,7 @@ import type {
   ReadResult,
   RgbaImage,
 } from '@tscore/vision';
-import type { CardRow, DeskRider, ScanRider } from '../../../shared/ipc';
+import type { CardDesk, CardRow, DeskRider, ScanRider } from '../../../shared/ipc';
 import { EDGE_NOTCH, PROBABLE } from '@tscore/vision';
 
 /**
@@ -376,13 +377,85 @@ export interface Identity {
   readonly lapFrom?: 'printed' | 'next' | 'chosen';
 }
 
-/** The lap to expect from a rider on a day: the first lap not in yet (or the last lap). */
-export function nextLap(rider: DeskRider, day: number, cards: readonly CardRow[]): number {
+/** The event's laps on one card (#513), as the desk has them: 1 lap a card, or 2. */
+export interface CardLaps {
+  readonly perCard: number;
+  /** Where lap 2's section 1 is, when a lap is shorter than half the card. */
+  readonly lap2Start?: Lap2Start;
+}
+
+/** The event's laps on one card (#513), from what the desk has. */
+export function cardLapsOf(desk: Pick<CardDesk, 'lapsOnCard' | 'lap2Start'>): CardLaps {
+  return {
+    perCard: desk.lapsOnCard,
+    ...(desk.lap2Start !== undefined && { lap2Start: desk.lap2Start }),
+  };
+}
+
+/** One lap on a card (#513): the lap, and the card's rows its sections are on (0 = row 1). */
+export interface LapOnCard {
+  readonly lap: number;
+  readonly rows: readonly number[];
+}
+
+/**
+ * The laps on the card whose first lap is `id.lap`, and where each lap's sections are on it
+ * (#513). One lap, on the card's first rows, unless the event has two laps on one card and the
+ * rider's class rides another lap on this card.
+ */
+export function lapsOnThisCard(
+  id: Pick<Identity, 'number' | 'day' | 'lap'>,
+  riders: readonly DeskRider[],
+  laps: CardLaps,
+  cardRows: number,
+): LapOnCard[] {
+  const ride = riders.find((r) => r.number === id.number)?.rides[id.day];
+  const sections = ride?.sections ?? 0;
+  const here = ride && laps.perCard > 1 ? lapsOfCard(id.lap, ride.laps, laps.perCard) : [id.lap];
+  const firsts = lapFirstRows(here.length, sections, cardRows, laps.lap2Start);
+  return here.map((lap, k) => ({
+    lap,
+    rows: Array.from({ length: sections }, (_, i) => (firsts[k] ?? 0) + i),
+  }));
+}
+
+/**
+ * A card holding two laps (#513) with its rows in lap order: lap 1's sections, then lap 2's,
+ * numbered on (1 to 20 for two 10-section laps), then the rows no lap uses, so a punch there is
+ * still a punch past the class's sections. A card with one lap is as read.
+ */
+export function rowsInLapOrder(card: CardReading, onCard: readonly LapOnCard[]): CardReading {
+  if (onCard.length < 2) return card;
+  const used = new Set<number>();
+  const rows: Row[] = [];
+  for (const l of onCard) {
+    for (const i of l.rows) {
+      used.add(i);
+      const row = card.rows[i];
+      // A card with fewer rows than the laps need (#186): the rest are left to a person.
+      if (row && rows.length === used.size - 1) rows.push(row);
+    }
+  }
+  card.rows.forEach((row, i) => {
+    if (!used.has(i)) rows.push(row);
+  });
+  return { ...card, rows: rows.map((row, i) => ({ ...row, section: i + 1 })) };
+}
+
+/** The card's laps to expect from a rider on a day: the first card not all in yet (or the last). */
+export function nextLap(
+  rider: DeskRider,
+  day: number,
+  cards: readonly CardRow[],
+  perCard = 1,
+): number {
   const laps = rider.rides[day]?.laps ?? 1;
   for (let lap = 1; lap <= laps; lap++) {
-    if (!cards.some((c) => c.number === rider.number && c.day === day && c.lap === lap)) return lap;
+    if (!cards.some((c) => c.number === rider.number && c.day === day && c.lap === lap)) {
+      return cardFirstLap(lap, perCard);
+    }
   }
-  return laps;
+  return cardFirstLap(laps, perCard);
 }
 
 /**
@@ -395,34 +468,63 @@ export function lapFor(
   day: number,
   cards: readonly CardRow[],
   printed: number | null,
+  perCard = 1,
 ): Pick<Identity, 'lap' | 'lapFrom'> {
   const laps = rider.rides[day]?.laps ?? 1;
   if (printed !== null && printed >= 1 && printed <= laps) {
-    return { lap: printed, lapFrom: 'printed' };
+    // "LAPS 1–2" may read as either lap (#513): its card is the same.
+    return { lap: cardFirstLap(printed, perCard), lapFrom: 'printed' };
   }
-  return { lap: nextLap(rider, day, cards), lapFrom: 'next' };
+  return { lap: nextLap(rider, day, cards, perCard), lapFrom: 'next' };
 }
 
-/** The laps a rider rides on a day, for the desk to choose from (#408): 1 to the class's laps. */
-export function lapChoices(rider: DeskRider | undefined, day: number): number[] {
-  const laps = rider?.rides[day]?.laps ?? 0;
-  return Array.from({ length: laps }, (_, i) => i + 1);
+/**
+ * The laps a rider rides on a day, for the desk to choose from (#408): 1 to the class's laps, or
+ * with two laps on one card (#513), each card's first lap (1, 3 …).
+ */
+export function lapChoices(rider: DeskRider | undefined, day: number, perCard = 1): number[] {
+  return cardStarts(rider?.rides[day]?.laps ?? 0, perCard);
+}
+
+/** Each card's first lap, for a class riding `laps` laps: 1, 2, 3 …, or 1, 3 … (#513). */
+function cardStarts(laps: number, perCard: number): number[] {
+  const step = Math.max(1, perCard);
+  return Array.from({ length: Math.ceil(Math.max(0, laps) / step) }, (_, i) => i * step + 1);
+}
+
+/** A lap choice's words: "2", or "1–2" for a card holding two laps (#513). */
+export function lapChoiceText(lap: number, laps: number, perCard = 1): string {
+  const here = lapsOfCard(lap, laps, perCard);
+  const last = here[here.length - 1] ?? lap;
+  return last > lap ? `${lap}–${last}` : String(lap);
 }
 
 /** The lap after `lap`, back to 1 after the last: what L steps the lap to (#408). */
-export function stepLap(lap: number, laps: number): number {
-  return laps < 1 ? lap : (lap % laps) + 1;
+export function stepLap(lap: number, laps: number, perCard = 1): number {
+  const choices = cardStarts(laps, perCard);
+  const i = choices.indexOf(cardFirstLap(lap, perCard));
+  return choices[(i + 1) % choices.length] ?? lap;
 }
 
 /** The lap before this one, going round from lap 1 to the last (#60). */
-export function stepLapBack(lap: number, laps: number): number {
-  return laps < 1 ? lap : ((lap + laps - 2) % laps) + 1;
+export function stepLapBack(lap: number, laps: number, perCard = 1): number {
+  const choices = cardStarts(laps, perCard);
+  const i = choices.indexOf(cardFirstLap(lap, perCard));
+  return choices[(i + choices.length - 1) % choices.length] ?? lap;
 }
 
-/** Identity from a label, if it's for this event. */
-export function fromLabel(label: LabelId | null, eventCode: string): Identity | null {
+/**
+ * Identity from a label, if it's for this event. With two laps on one card (#513) it's the card's
+ * first lap, whatever the label says (a label printed before the event chose two laps a card).
+ */
+export function fromLabel(label: LabelId | null, eventCode: string, perCard = 1): Identity | null {
   if (!label || label.event !== eventCode) return null;
-  return { number: label.number, day: label.day, lap: label.lap, from: 'label' };
+  return {
+    number: label.number,
+    day: label.day,
+    lap: cardFirstLap(label.lap, perCard),
+    from: 'label',
+  };
 }
 
 /** How the desk found a card's rider (#313), as it keeps it with the card. */
@@ -448,6 +550,7 @@ export function confirmed(v: Verdict): Verdict {
     extraRows: [],
     confirm: true,
     probable: [],
+    ...(v.laps !== undefined && { laps: v.laps }),
   };
 }
 
@@ -457,6 +560,8 @@ export type Verdict =
       readonly scores: readonly number[];
       readonly confidence: readonly number[];
       readonly inverse: readonly number[];
+      /** The laps on the card the scores are for, in order (#513); one lap when not said. */
+      readonly laps?: number;
     }
   | {
       readonly kind: 'review';
@@ -476,6 +581,20 @@ export type Verdict =
        * but their `scores` are null: they go to the Review queue undecided.
        */
       readonly probable: readonly number[];
+      /** The laps on the card the scores are for, in order (#513); one lap when not said. */
+      readonly laps?: number;
+      /**
+       * A card holding two laps whose lap 2 rows have no punch at all (#513): only lap 1 is read,
+       * for a person to save; lap 2 stays due.
+       */
+      readonly lap2Empty?: true;
+      /**
+       * Lap 1's sections whose row has two punches while lap 2's row for the same section has
+       * none (#513): lap 2's punch is probably on lap 1's row. Both are left to a person.
+       */
+      readonly wrongRow?: readonly number[];
+      /** The card's second lap (#513), for words about it: set with `lap2Empty` or `wrongRow`. */
+      readonly secondLap?: number;
     }
   | { readonly kind: 'problem'; readonly said: Said };
 
@@ -532,6 +651,8 @@ export function identityProblem(
   id: Identity,
   riders: readonly DeskRider[],
   cards: readonly CardRow[],
+  /** The laps on this card (#513), when it holds more than its first. */
+  onCard?: readonly LapOnCard[],
 ): Said | null {
   const rider = riders.find((r) => r.number === id.number);
   if (!rider) return said('scan.notListed', { number: id.number });
@@ -541,16 +662,25 @@ export function identityProblem(
   if (id.lap < 1 || id.lap > ride.laps) {
     return said('scan.laps', { number: id.number, laps: ride.laps, day: id.day });
   }
-  if (
-    cards.some((c) => c.number === id.number && c.day === id.day && c.lap === id.lap && !c.unread)
-  ) {
-    return said('scan.alreadyIn', { number: id.number, lap: id.lap });
+  for (const lap of onCard?.map((l) => l.lap) ?? [id.lap]) {
+    if (
+      cards.some((c) => c.number === id.number && c.day === id.day && c.lap === lap && !c.unread)
+    ) {
+      return said('scan.alreadyIn', { number: id.number, lap });
+    }
   }
   return null;
 }
 
 /** The reason given for a section the card has no row for. */
 export const NO_ROW = 'NO_ROW';
+
+/**
+ * The reason given to a section of lap 1 whose row has two punches, and to the same section of
+ * lap 2 whose row has none, on a card holding two laps (#513): lap 2's punch is probably on lap
+ * 1's row. Never scored by itself, and never offered as missed.
+ */
+export const LAP2_ON_LAP1 = 'LAP2_ON_LAP1';
 
 /**
  * What to do with a steady reading for a rider. By default a person confirms every card (#314):
@@ -567,19 +697,45 @@ export function verdict(
   cards: readonly CardRow[],
   profile: Partial<Pick<CardProfile, 'rows'>>,
   autoSaving = false,
+  /**
+   * The laps on this card and their rows (#513), from `lapsOnThisCard`. Omit for a card holding
+   * one lap on its first rows.
+   */
+  onCard?: readonly LapOnCard[],
 ): Verdict {
-  const problem = identityProblem(id, riders, cards);
+  const problem = identityProblem(id, riders, cards, onCard);
   if (problem !== null) return { kind: 'problem', said: problem };
   const ride = riders.find((r) => r.number === id.number)?.rides[id.day];
   if (!ride) return { kind: 'problem', said: SAY_NOTHING };
-  const active = card.rows.slice(0, ride.sections);
-  const extraRows = card.rows
-    .slice(ride.sections)
+  const laps = onCard && onCard.length > 1 ? onCard.length : 1;
+  const read = laps > 1 && onCard ? rowsInLapOrder(card, onCard) : card;
+  const sections = ride.sections * laps;
+  // Lap 2's rows all empty (#513): the card came in after lap 1 (a rider who retired, say). Only
+  // lap 1 is read, and a person saves it; lap 2 stays due. Never scored as missed by itself.
+  const lap2 = read.rows.slice(ride.sections, sections);
+  if (laps > 1 && onCard && lap2.length > 0 && lap2.every((r) => !r.punched.some(Boolean))) {
+    const one = verdict(card, id, riders, cards, profile, false, onCard.slice(0, 1));
+    if (one.kind !== 'review') return one;
+    return { ...one, laps: 1, lap2Empty: true, secondLap: onCard[1]?.lap ?? id.lap + 1 };
+  }
+  const active = read.rows.slice(0, sections);
+  // Lap 2's punch on lap 1's row (#513): lap 1's row has two punches and lap 2's row none.
+  const wrongRow =
+    laps > 1
+      ? active.slice(0, ride.sections).flatMap((r, i) => {
+          const other = active[ride.sections + i];
+          return r.flag === 'MULTI_PUNCH' && other && !other.punched.some(Boolean) ? [i] : [];
+        })
+      : [];
+  const isWrongRow = (position: number) =>
+    wrongRow.includes(position % ride.sections) && position < sections;
+  const extraRows = read.rows
+    .slice(sections)
     .filter((r) => r.punched.some(Boolean))
     .map((r) => r.section);
   // A card with fewer rows than the class rides (#186): the sections it hasn't got are left to
   // a person, never scored.
-  const missing = Math.max(0, ride.sections - active.length);
+  const missing = Math.max(0, sections - active.length);
   const clear = missing === 0 && active.every((r) => r.value !== null && !r.flag);
   // Every section read, some only as probable (#315): a person confirms it, never saved by itself.
   const isProbable = (r: (typeof active)[number]) => r.flag === PROBABLE && r.value !== null;
@@ -593,21 +749,25 @@ export function verdict(
   const kept = (r: (typeof active)[number]) =>
     confirmable && isProbable(r) ? r.value : r.flag ? null : r.value;
   const why = (r: (typeof active)[number]) =>
-    isProbable(r)
-      ? confirmable
-        ? r.edge
-          ? EDGE_NOTCH
-          : PROBABLE
-        : 'LOW_CONF'
-      : (r.flag ?? null);
+    isWrongRow(r.section - 1)
+      ? LAP2_ON_LAP1
+      : isProbable(r)
+        ? confirmable
+          ? r.edge
+            ? EDGE_NOTCH
+            : PROBABLE
+          : 'LOW_CONF'
+        : (r.flag ?? null);
   // A card read with another row count than its profile's (#186) is always confirmed.
   const sameRows = profile.rows === undefined || card.rows.length === profile.rows;
+  const forLaps = laps > 1 ? { laps } : {};
   if (autoSaving && clear && extraRows.length === 0 && sameRows) {
     return {
       kind: 'save',
       scores: active.map((r) => r.value ?? 0),
       confidence: active.map((r) => r.margin),
       inverse: active.filter((r) => r.inverse).map((r) => r.section),
+      ...forLaps,
     };
   }
   const none = Array.from({ length: missing }, () => null);
@@ -619,6 +779,11 @@ export function verdict(
     extraRows,
     confirm: confirmable,
     probable,
+    ...forLaps,
+    ...(wrongRow.length > 0 && {
+      wrongRow: wrongRow.map((i) => i + 1),
+      secondLap: onCard?.[1]?.lap ?? id.lap + 1,
+    }),
   };
 }
 

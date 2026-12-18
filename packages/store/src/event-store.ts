@@ -118,6 +118,13 @@ export const DISCARDED_REASON = 'DISCARDED';
  */
 export const MISSED_REASON = 'MISSED';
 
+/**
+ * The reason on a section of lap 1 whose row has two punches, and on the same section of lap 2
+ * whose row has none, on a card holding two laps (#513): lap 2's punch is probably on lap 1's
+ * row. A person decides both from the photo.
+ */
+export const LAP2_ON_LAP1_REASON = 'LAP2_ON_LAP1';
+
 /** How the scan desk found a scanned card's rider (#313). */
 export type RiderSource = 'qr' | 'printed-number' | 'typed';
 
@@ -2560,6 +2567,15 @@ export class EventStore {
 
   #tx<T>(fn: () => T): T {
     return transaction(this.#db, fn);
+  }
+
+  /**
+   * Run several saves as one (#513): every lap on a card holding two laps is saved, or none is,
+   * even if tScore is stopped part way.
+   */
+  together<T>(fn: () => T): T {
+    this.#assertOpen();
+    return this.#tx(fn);
   }
 
   #audit(kind: string, subject: string | null, detail: unknown): void {

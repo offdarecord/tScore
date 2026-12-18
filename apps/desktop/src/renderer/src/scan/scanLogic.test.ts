@@ -56,6 +56,10 @@ import {
   UNREAD_FRAMES,
   UnreadWatch,
   verdict,
+  lapsOnThisCard,
+  lapChoiceText,
+  LAP2_ON_LAP1,
+  rowsInLapOrder,
   type Unread,
 } from './scanLogic';
 
@@ -1135,5 +1139,125 @@ describe('probable readings (#315)', () => {
       if (got) break;
     }
     expect(got?.rows[1]?.flag).toBeUndefined();
+  });
+});
+
+describe('two laps on one card (#513)', () => {
+  // Two 8-section laps on the 16-row regional card: lap 2's section 1 is row 9. Trial 1 rides 3
+  // laps, so its second card holds lap 3 alone.
+  const twoLaps: DeskRider = { ...rider, rides: { 1: { sections: 8, laps: 3 } } };
+  const TWO = { perCard: 2 };
+  const id = (lap: number) => ({ number: 12, day: 1, lap, from: 'label' as const });
+  const onCard = (lap: number) => lapsOnThisCard(id(lap), [twoLaps], TWO, 16);
+  const lap1 = [[0], [1], [2], [3], [5], [0], [1], [2]];
+  const lap2 = [[1], [1], [0], [0], [3], [2], [1], [0]];
+  const judge = (punches: number[][], autoSaving = false, cards: CardRow[] = []) =>
+    verdict(reading(punches), id(1), [twoLaps], cards, REGIONAL, autoSaving, onCard(1));
+
+  it('finds the laps on each card and the rows each is on', () => {
+    expect(onCard(1)).toEqual([
+      { lap: 1, rows: [0, 1, 2, 3, 4, 5, 6, 7] },
+      { lap: 2, rows: [8, 9, 10, 11, 12, 13, 14, 15] },
+    ]);
+    expect(onCard(3)).toEqual([{ lap: 3, rows: [0, 1, 2, 3, 4, 5, 6, 7] }]);
+    // One lap a card: as before.
+    expect(lapsOnThisCard(id(2), [twoLaps], { perCard: 1 }, 16)).toEqual([
+      { lap: 2, rows: [0, 1, 2, 3, 4, 5, 6, 7] },
+    ]);
+    // Lap 2 on the card's second half (the event's choice): row 9 of 16 is its middle anyway,
+    // but six sections a lap start lap 2 on row 9, not row 7.
+    const six: DeskRider = { ...rider, rides: { 1: { sections: 6, laps: 2 } } };
+    const half = lapsOnThisCard(id(1), [six], { perCard: 2, lap2Start: 'half_card' }, 16);
+    expect(half[1]?.rows).toEqual([8, 9, 10, 11, 12, 13]);
+    const next = lapsOnThisCard(id(1), [six], { perCard: 2, lap2Start: 'next_row' }, 16);
+    expect(next[1]?.rows).toEqual([6, 7, 8, 9, 10, 11]);
+  });
+
+  it('saves a clear card as both laps, never one alone', () => {
+    const v = judge([...lap1, ...lap2], true);
+    expect(v).toMatchObject({
+      kind: 'save',
+      laps: 2,
+      scores: [0, 1, 2, 3, 5, 0, 1, 2, 1, 1, 0, 0, 3, 2, 1, 0],
+    });
+  });
+
+  it("flags lap 2's punch on lap 1's row, for a person, and never offers it as missed", () => {
+    const punches = [...lap1, ...lap2];
+    punches[2] = [2, 0]; // lap 1's 2 and lap 2's 0, both on row 3
+    punches[10] = []; // nothing on row 11, lap 2's section 3
+    const v = judge(punches, true);
+    expect(v.kind).toBe('review');
+    if (v.kind !== 'review') return;
+    expect(v.wrongRow).toEqual([3]);
+    expect(v.secondLap).toBe(2);
+    expect(v.reasons[2]).toBe(LAP2_ON_LAP1);
+    expect(v.reasons[10]).toBe(LAP2_ON_LAP1);
+    expect(v.scores[2]).toBeNull();
+    expect(v.scores[10]).toBeNull();
+    expect(v.confirm).toBe(false);
+    expect(missedSections(v)).toEqual([]);
+  });
+
+  it('reads lap 1 alone for a person to save when lap 2 has no punches', () => {
+    const v = judge([...lap1, ...lap1.map(() => [])], true);
+    expect(v).toMatchObject({
+      kind: 'review',
+      laps: 1,
+      lap2Empty: true,
+      secondLap: 2,
+      confirm: true,
+      scores: [0, 1, 2, 3, 5, 0, 1, 2],
+    });
+    if (v.kind === 'review') expect(missedSections(v)).toEqual([]);
+  });
+
+  it('still asks about a missing section of lap 2 when the rest of lap 2 is punched', () => {
+    const punches = [...lap1, ...lap2];
+    punches[14] = [];
+    const v = judge(punches);
+    if (v.kind !== 'review') throw new Error(v.kind);
+    expect(v.reasons[14]).toBe('NO_PUNCH');
+    expect(missedSections(v)).toEqual([15]);
+  });
+
+  it('reads the last card of a class riding an odd number of laps as one lap', () => {
+    const v = verdict(reading(lap1), id(3), [twoLaps], [], REGIONAL, true, onCard(3));
+    expect(v).toMatchObject({ kind: 'save', scores: [0, 1, 2, 3, 5, 0, 1, 2] });
+    expect(v.kind === 'save' && v.laps).toBeFalsy();
+    // Lap 3's card with punches past its 8 sections: a person looks.
+    const extra = verdict(reading([...lap1, [1]]), id(3), [twoLaps], [], REGIONAL, true, onCard(3));
+    expect(extra).toMatchObject({ kind: 'review', extraRows: [9] });
+  });
+
+  it('says a card is in when either of its laps is', () => {
+    expect(identityProblem(id(1), [twoLaps], [card(2)], onCard(1))).toEqual(
+      said('scan.alreadyIn', { number: 12, lap: 2 }),
+    );
+    expect(identityProblem(id(1), [twoLaps], [card(2)])).toBeNull();
+  });
+
+  it('takes any lap on a card as the card, from its label or the desk', () => {
+    expect(fromLabel({ event: 'DEMO1', number: 12, day: 1, lap: 2 }, 'DEMO1', 2)?.lap).toBe(1);
+    expect(fromLabel({ event: 'DEMO1', number: 12, day: 1, lap: 2 }, 'DEMO1')?.lap).toBe(2);
+    expect(nextLap(twoLaps, 1, [], 2)).toBe(1);
+    expect(nextLap(twoLaps, 1, [card(1), card(2)], 2)).toBe(3);
+    expect(lapFor(twoLaps, 1, [], 2, 2)).toEqual({ lap: 1, lapFrom: 'printed' });
+    expect(lapChoices(twoLaps, 1, 2)).toEqual([1, 3]);
+    expect(lapChoiceText(1, 3, 2)).toBe('1–2');
+    expect(lapChoiceText(3, 3, 2)).toBe('3');
+    expect(stepLap(1, 3, 2)).toBe(3);
+    expect(stepLap(3, 3, 2)).toBe(1);
+    expect(stepLapBack(1, 3, 2)).toBe(3);
+  });
+
+  it('numbers the rows through both laps, the rows no lap uses after them', () => {
+    const six: DeskRider = { ...rider, rides: { 1: { sections: 6, laps: 2 } } };
+    const laps = lapsOnThisCard(id(1), [six], { perCard: 2, lap2Start: 'half_card' }, 16);
+    const punches = Array.from({ length: 16 }, (_, i) => [i % 2 === 0 ? 0 : 1]);
+    const ordered = rowsInLapOrder(reading(punches), laps);
+    expect(ordered.rows.map((r) => r.section)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+    // Rows 7 and 8, between the laps, come last.
+    expect(ordered.rows.slice(12).map((r) => r.value)).toEqual([0, 1, 0, 1]);
   });
 });

@@ -14,7 +14,10 @@
  *   since their last card (or the start). Two cards handed in together mean the rider is
  *   carrying laps, so the next card isn't due for two laps' time. Overdue never marks anyone
  *   DNF by itself.
+ * - With two laps on one card (#513), a card is due once the laps on it have had time: two
+ *   laps' time for a card holding two, one lap's for a class's last card holding one.
  */
+import { lapsOfCard, lapsOnCard } from './card-laps.js';
 import type { EventSetup } from './generated/event-setup.js';
 import { isDnfOn, type EntryInput } from './results/model.js';
 
@@ -109,6 +112,7 @@ export function courseReport(
   const { day, now, start } = options;
   const margin = options.marginMinutes ?? DEFAULT_OVERDUE_MARGIN_MINUTES;
   const scored = (name: string) => setup.classes.find((c) => c.name === name)?.scored !== false;
+  const perCard = lapsOnCard(setup.event);
 
   const byRider = new Map<number, CourseCard[]>();
   for (const c of cards) {
@@ -193,7 +197,10 @@ export function courseReport(
         break;
       }
     }
-    const allowance = average === undefined ? undefined : average * Math.max(1, carrying) + margin;
+    // The laps due on the next card (#513): with two laps on one card, the laps that card holds,
+    // however many laps the last card brought.
+    const lapsDue = perCard > 1 ? lapsOfCard(nextLap, laps, perCard).length : Math.max(1, carrying);
+    const allowance = average === undefined ? undefined : average * lapsDue + margin;
     const overdue =
       state === 'out' && minutesOut !== undefined && allowance !== undefined
         ? minutesOut > allowance
@@ -224,7 +231,8 @@ export function courseReport(
         minutesOut !== undefined && {
           overdue: { lap: nextLap, minutes: Math.floor(minutesOut), averageLap: average },
         }),
-      ...(carrying > 1 && { carrying }),
+      // Laps handed in together are the card itself with two laps on one card (#513).
+      ...(carrying > 1 && perCard === 1 && { carrying }),
     });
   }
 

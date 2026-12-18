@@ -108,6 +108,14 @@ export interface Event {
    */
   results_language?: string;
   /**
+   * How many laps each rider's card holds (#513, ADR 0019). 1: a card per lap (the usual). 2: one card holds two laps in a row, the second lap punched on the rows after the first (lap 2's section 1 on row 11 of a 20-row card with 10-section laps). Every class, every day; a class riding an odd number of laps gets a last card holding one lap.
+   */
+  laps_on_card?: 1 | 2;
+  /**
+   * With two laps on a card and a lap shorter than half the card: the row lap 2's section 1 is punched on. next_row: straight after lap 1's last section (row 9 for 8 sections). half_card: the first row of the card's second half (row 11 of 20). Asked in Event setup, never assumed.
+   */
+  lap2_start?: 'next_row' | 'half_card';
+  /**
    * Every card type this event accepts (card profile ids), when observers may use more than one card stock. The scan desk reads each card as the accepted type its layout matches. Omit to accept only card_profile, which must be one of these when both are given.
    *
    * @minItems 1

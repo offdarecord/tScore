@@ -1,4 +1,4 @@
-<!-- translated-from: 6df63773 -->
+<!-- translated-from: 4e042927 -->
 
 # Excepciones de tarjeta <a id="card-exceptions"></a>
 
@@ -54,6 +54,11 @@ saca de cada una:
 | H   | Una perforación y, a su lado, una marca débil o a medio hacer                                                    | **No clara**: decide una persona. Una mancha muy leve se ignora, porque cada casilla se compara con la tarjeta en blanco.                                                                                                                                                                                                                                                                                                                    |
 | I   | Una media luna perforada en el borde de la tarjeta (0 a la izquierda, 5 a la derecha), sin otra marca en la fila | **Probable**: una persona la confirma. La mesa también dice **Leída de una media luna en el borde de la tarjeta**.                                                                                                                                                                                                                                                                                                                           |
 | J   | El borde de la tarjeta roto, mordido o doblado junto a una fila                                                  | **Borde de la tarjeta dañado**: decide una persona. Un daño nunca se lee como puntuación.                                                                                                                                                                                                                                                                                                                                                    |
+
+En una prueba con [dos vueltas en una tarjeta](event-day.md#two-laps-on-one-card), una fila de la
+vuelta 1 con dos perforaciones y la fila de la misma zona en la vuelta 2 sin ninguna se lee como
+la perforación de la vuelta 2 en la fila de la vuelta 1: una persona decide las dos mirando la
+tarjeta.
 
 En una tarjeta VIC 16, los comisarios suelen perforar un 1 o un 2 pegado a la columna negra de
 zonas. tScore busca la perforación también ahí y la lee como esa puntuación cuando es la única de la

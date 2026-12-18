@@ -1,5 +1,5 @@
 import { Alert, Button, Group, Text } from '@mantine/core';
-import type { CardProfile } from '@tscore/core';
+import { readByCamera, type CardProfile } from '@tscore/core';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -11,14 +11,33 @@ export function cantFindItself(profile: Pick<CardProfile, 'locator'>): boolean {
   return profile.locator !== 'black-column' && profile.locator !== 'card-edges';
 }
 
-/** Says so beside the card type, and offers the one-photo setup (#186) to make it again. */
-export function NotSelfFinding({ name, onSetUp }: { name: string; onSetUp?: () => void }) {
+/**
+ * A card type the scan desk never reads with the camera: one marked with a pen (ADR 0019), kept
+ * from an earlier version for its events, or one it can't find by itself.
+ */
+export function notReadByCamera(profile: Pick<CardProfile, 'locator' | 'marking_style'>): boolean {
+  return !readByCamera(profile) || cantFindItself(profile);
+}
+
+/**
+ * Says so beside the card type. One the camera can't find is offered the one-photo setup (#186)
+ * to make it again; one marked with a pen can't be made again, as tScore reads punched cards only.
+ */
+export function NotSelfFinding({
+  profile,
+  onSetUp,
+}: {
+  profile: Pick<CardProfile, 'name' | 'locator' | 'marking_style'>;
+  onSetUp?: (() => void) | undefined;
+}) {
   const { t } = useTranslation();
+  const pen = !readByCamera(profile);
+  const name = profile.name;
   return (
     <Alert color="orange" p="xs" mt={4}>
       <Group gap="sm" justify="space-between" wrap="wrap">
-        <Text size="sm">{t('cardTypes.cantFindItself')}</Text>
-        {onSetUp && (
+        <Text size="sm">{t(pen ? 'cardTypes.penMarked' : 'cardTypes.cantFindItself')}</Text>
+        {onSetUp && !pen && (
           <Button
             size="xs"
             variant="default"

@@ -170,15 +170,4 @@ describe('withEdges', () => {
     expect(withEdges([five], edges, P)[0]).toBe(five);
     expect(withEdges([two], edges, P)[0]).toMatchObject({ value: null, flag: EDGE_DAMAGED });
   });
-
-  it('never takes an edge for a mark on a pen-marked card, only for a doubt', () => {
-    const pen = { ...P, penMarks: true };
-    for (const left of ['notch', 'damaged'] as const) {
-      const edges = [{ left, right: null }];
-      const two = clearRow([0, 0, 1, 0, 0], 2);
-      expect(withEdges([two], edges, pen)[0]).toMatchObject({ value: 2, flag: 'PROBABLE' });
-      const none = row([0, 0, 0, 0, 0], { flag: 'LOW_CONF' });
-      expect(withEdges([none], edges, pen)[0]).toBe(none);
-    }
-  });
 });

@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import i18next from '../i18n';
-import { cantFindItself, NotSelfFinding } from './NotSelfFinding';
+import { notReadByCamera, NotSelfFinding } from './NotSelfFinding';
 import { RenameCardDialog } from './RenameCardDialog';
 import { ShareCardDialog } from './ShareCardDialog';
 import { taughtFromPhotos } from './teachLogic';
@@ -180,8 +180,8 @@ function CardTable(props: {
           <Table.Tr key={profile.id}>
             <Table.Td>
               {profile.name}
-              {cantFindItself(profile) && (
-                <NotSelfFinding name={profile.name} onSetUp={props.onSetUp} />
+              {notReadByCamera(profile) && (
+                <NotSelfFinding profile={profile} onSetUp={props.onSetUp} />
               )}
               {taughtFromPhotos(profile) && (
                 <Text size="sm" c="dimmed">

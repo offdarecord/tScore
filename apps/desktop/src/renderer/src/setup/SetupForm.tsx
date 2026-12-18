@@ -18,6 +18,7 @@ import {
   acceptedCardTypes,
   CARD_PROFILES,
   isRetiredCardType,
+  readByCamera,
   CLASS_CATALOGUE,
   classLine,
   commonClasses,
@@ -36,7 +37,7 @@ import type {
   Outcome,
   ShortenChoice,
 } from '../../../shared/ipc';
-import { cantFindItself, NotSelfFinding } from '../cards/NotSelfFinding';
+import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
@@ -128,10 +129,12 @@ export function SetupForm({
       if (stop || !r.ok) return;
       setShelf(r.value);
       // A new event accepts the default card type and every one added on this laptop until the
-      // desk says otherwise. Other built-in types (TAS 15 sections, #241) are offered, not ticked.
+      // desk says otherwise. Other built-in types (TAS 15 sections, #241) are offered, not ticked,
+      // and one marked with a pen (ADR 0019) is neither.
       if (mode === 'new') {
         const cardTypes = r.value
           .filter((k) => !k.builtIn || k.profile.id === DEFAULT_CARD_PROFILE)
+          .filter((k) => readByCamera(k.profile))
           .map((k) => k.profile.id);
         setDraft((d) => ({ ...d, cardTypes }));
         setPristine((d) => ({ ...d, cardTypes }));
@@ -690,8 +693,11 @@ function CardTypesField(props: {
   const { t } = useTranslation();
   const { draft, shelf } = props;
   if (!shelf) return null;
+  // A card type tScore no longer offers (retired, or marked with a pen: ADR 0019) is listed only
+  // for an event already saved with it.
   const here = shelf.filter(
-    ({ profile: { id } }) => !isRetiredCardType(id) || props.saved.includes(id),
+    ({ profile }) =>
+      (!isRetiredCardType(profile.id) && readByCamera(profile)) || props.saved.includes(profile.id),
   );
   const options = [
     ...here.map((k) => ({
@@ -699,7 +705,7 @@ function CardTypesField(props: {
       // Each card type's own name, as Card types shows it (#153).
       name: k.profile.name,
       help: null,
-      cantFind: cantFindItself(k.profile),
+      profile: notReadByCamera(k.profile) ? k.profile : null,
     })),
     ...draft.cardTypes
       .filter((id) => !here.some((k) => k.profile.id === id))
@@ -707,7 +713,7 @@ function CardTypesField(props: {
         id,
         name: id,
         help: t('setup.notOnLaptop') as string | null,
-        cantFind: false,
+        profile: null,
       })),
   ];
   const chosen = options.filter((o) => draft.cardTypes.includes(o.id));
@@ -737,8 +743,8 @@ function CardTypesField(props: {
             <Fragment key={o.id}>
               <Checkbox value={o.id} label={o.name} description={o.help ?? undefined} />
               {/* An accepted type the desk would never try: its cards are read as another (#204). */}
-              {o.cantFind && draft.cardTypes.includes(o.id) && (
-                <NotSelfFinding name={o.name} {...(props.onSetUp && { onSetUp: props.onSetUp })} />
+              {o.profile && draft.cardTypes.includes(o.id) && (
+                <NotSelfFinding profile={o.profile} onSetUp={props.onSetUp} />
               )}
             </Fragment>
           ))}

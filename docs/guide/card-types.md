@@ -14,10 +14,11 @@ how tScore reads it. Open **Card types** on the home screen to see the ones this
 - **Imported on this laptop**: card types set up on this laptop or from a `.tscore-card` file.
 
 > [!IMPORTANT]
-> **Cards marked with a pen aren't read reliably.** tScore often can't tell the scores on them, and
-> can suggest one for a section nobody marked. Plan to type these cards in on **Manual entry**. Punched
-> cards are what tScore reads well. **ACT 10 sections**, a pen-marked card built into earlier versions,
-> is no longer offered; an event already set up with it still opens and works as before.
+> **tScore reads punched cards only.** Cards marked with a pen (a hole made with a pen, ink over a
+> number, a ring round it or a stroke across it) aren't read with the camera: type them in on
+> **Manual entry**. A card type set up for pen marks in an earlier version, such as **ACT 10
+> sections**, stays on the laptop so an event already set up with it still opens. It isn't offered
+> for new events, it can't be imported again, and the Scan desk says to use Manual entry.
 
 Every card type, built in or added on this laptop, is saved the same way at the Scan desk: a
 person confirms each card unless the desk switches on
@@ -119,10 +120,8 @@ measure with a ruler.
      printed numbers, whatever their order. If it can't read one, it says which column and suggests a
      score: check it against the card. Numbers with a ring printed round them often can't be read. **Remove** takes a column out and **Add a column** puts one in; a card
      needs 3 to 10.
-   - **How observers mark a score** (punched hole, hole made with a pen, or ink) and **How
-     observers correct a mistake**. Choose ink when observers scribble over the number, strike
-     through it or draw a ring round it: tScore reads all three. A faint mark, or a row with two
-     marks, goes to a person, and so does the whole card when three or more rows have two marks.
+   - **How observers correct a mistake**. A faint hole, or a row with two holes, goes to a person,
+     and so does the whole card when three or more rows have two holes.
 5. Choose **Save card type**. It's listed under **Imported on this laptop** and offered in Event
    setup from then on.
 

@@ -10,12 +10,9 @@ import { PRINT, printedCell } from './blank-reference.js';
 import type { RgbaImage } from './image.js';
 import { REGIONAL_16, type ReaderProfile } from './reader.js';
 
-/** How the scores are marked: punched, poked with a pen, or inked over the digit (#104). */
-export type SyntheticMarking = 'punch' | 'pen-hole' | 'ink';
-
 /**
- * The Canberra card's five stocks (#398), as shares of light reflected (red, green, blue). Drawn
- * from the description; real cards will set them right.
+ * Coloured card stocks, as shares of light reflected (red, green, blue): some clubs print each
+ * class on its own colour.
  */
 export const CARD_STOCKS = {
   white: [1, 1, 1],
@@ -26,28 +23,11 @@ export const CARD_STOCKS = {
 } as const satisfies Record<string, readonly [number, number, number]>;
 export type CardStock = keyof typeof CARD_STOCKS;
 
-/** Ink colours, as red, green, blue (how much of each the ink lets through, 0–255). */
-export const INK_COLOURS = {
-  black: [40, 40, 46],
-  blue: [40, 70, 165],
-  red: [190, 40, 45],
-} as const;
-export type InkColour = keyof typeof INK_COLOURS;
-
 export interface SyntheticCard {
   /** Per section (index 0 = section 1): the values punched. Missing = none. */
   readonly punches: readonly (readonly number[])[];
   /** Per section: values whose hole is torn, only partly open. */
   readonly torn?: readonly (readonly number[])[];
-  /** How the `punches` are made (default: punched holes). */
-  readonly marking?: SyntheticMarking;
-  /** The ink's colour, for ink marks (default: black). */
-  readonly ink?: InkColour;
-  /**
-   * How ink marks are drawn (#398): scribbled over the number (default), one thin stroke across
-   * it, or a ring round it. A ring's radius is in column widths (default: 0.2).
-   */
-  readonly pen?: 'scribble' | 'stroke' | { readonly ring: number };
   /**
    * Whether a ring is printed round each score, as on the regional card (default), or only the
    * number, as on the Canberra card (#398).
@@ -392,9 +372,6 @@ export const REGIONAL_EDGES: CardEdges = edgesOf(cardProfile('regional-16') as C
 
 const { mat: MAT, ink: INK, line: LINE } = PRINT;
 
-/** Ink over the paper: a share (0–1) of light let through, per colour; 1 = no ink. */
-type Tint = readonly [number, number, number];
-
 /** A small, repeatable random number generator (mulberry32). */
 function random(seed: number): () => number {
   let a = seed >>> 0;
@@ -414,7 +391,6 @@ function cardAt(
   card: SyntheticCard,
   profile: ReaderProfile,
   paper: number,
-  tint: { value: Tint | null },
 ): number {
   const p = profile.pitch;
   const gridTop = (profile.rows + (card.header ?? 1)) * p; // the rows plus the header row
@@ -480,21 +456,15 @@ function cardAt(
       const r2 = hx * hx + hy * hy;
       const punched = card.punches[k]?.includes(value);
       const torn = card.torn?.[k]?.includes(value);
-      const marking = card.marking ?? 'punch';
       const hole = card.holeRadius ?? 0.2;
-      if (punched && marking === 'punch' && r2 < hole * hole) return mat;
+      if (punched && r2 < hole * hole) return mat;
       // A torn hole: only a sliver is open.
       if (torn && r2 < 0.2 * 0.2 && dx > 0.06) return mat;
-      if (punched && marking === 'pen-hole' && penHole(dx, dy, k * 7 + c)) return mat;
       const printed = card.scoreDigits
         ? pictured(card.scoreDigits, value, dx / 0.3, dy / 0.3)
           ? PRINT.ink
           : null
         : printedCell(dx, dy, card.printedRings ?? true);
-      if (punched && marking === 'ink' && penMark(card.pen ?? 'scribble', dx, dy, k * 7 + c)) {
-        const [r, g, b] = INK_COLOURS[card.ink ?? 'black'];
-        tint.value = [r / 255, g / 255, b / 255];
-      }
       if (printed !== null) return printed;
     }
   }
@@ -691,56 +661,6 @@ function sectionNumber(
   return false;
 }
 
-/** A pen poked through the digit: a small ragged hole, a little off the cell's centre. */
-function penHole(dx: number, dy: number, cell: number): boolean {
-  const cx = Math.sin(cell * 12.9898) * 0.04;
-  const cy = Math.cos(cell * 78.233) * 0.04;
-  const x = dx - cx;
-  const y = dy - cy;
-  const angle = Math.atan2(y, x);
-  const ragged = 0.085 + 0.015 * Math.sin(angle * 5 + cell);
-  return x * x + y * y < ragged * ragged;
-}
-
-/** Ink scribbled over the digit: slanted strokes across a rough disc. */
-function inked(dx: number, dy: number, cell: number): boolean {
-  const r = Math.sqrt(dx * dx + dy * dy);
-  const angle = Math.atan2(dy, dx);
-  if (r > 0.18 + 0.02 * Math.sin(angle * 3 + cell)) return false;
-  const stroke = (dx + dy * 0.6 + cell * 0.013) / 0.05;
-  return stroke - Math.floor(stroke) < 0.75;
-}
-
-/** An ink mark drawn the given way (#398). */
-function penMark(pen: NonNullable<SyntheticCard['pen']>, dx: number, dy: number, cell: number) {
-  if (pen === 'scribble') return inked(dx, dy, cell);
-  if (pen === 'stroke') return stroke(dx, dy, cell);
-  return ring(dx, dy, cell, pen.ring);
-}
-
-/** One thin pen line across the number, slanting a different way in each cell. */
-function stroke(dx: number, dy: number, cell: number): boolean {
-  const angle = 0.6 + 0.5 * Math.sin(cell * 3.7);
-  const along = dx * Math.cos(angle) + dy * Math.sin(angle);
-  const across = -dx * Math.sin(angle) + dy * Math.cos(angle);
-  return Math.abs(along) < 0.2 && Math.abs(across) < 0.018;
-}
-
-/**
- * A ring drawn round the number by hand: a little off round and off centre, its ends not quite
- * meeting.
- */
-function ring(dx: number, dy: number, cell: number, radius: number): boolean {
-  const x = dx - 0.015 * Math.sin(cell * 5.1);
-  const y = dy - 0.015 * Math.cos(cell * 2.3);
-  const a = Math.atan2(y, x);
-  const gapAt = cell * 1.9;
-  const fromGap = Math.abs(Math.atan2(Math.sin(a - gapAt), Math.cos(a - gapAt)));
-  if (fromGap < 0.35) return false;
-  const r = radius * (1 + 0.06 * Math.sin(a * 2 + cell));
-  return Math.abs(Math.hypot(x, y) - r) < 0.016;
-}
-
 /** A honeycomb pattern about 4 pixels across, from -1 to 1. */
 function cells(x: number, y: number): number {
   const k = (2 * Math.PI) / 4;
@@ -790,14 +710,13 @@ export function syntheticCard(
         const scale = 1 - lean * along;
         const u = along / scale;
         const v = (dx * right.x + dy * right.y) / W / scale;
-        const tint: { value: Tint | null } = { value: null };
         const mat = card.mat ?? MAT;
-        const g = scale > 0 ? cardAt(u, v, card, profile, paper, tint) : mat;
+        const g = scale > 0 ? cardAt(u, v, card, profile, paper) : mat;
         const under = g === mat && card.background ? card.background(x + ox, y + oy) : null;
         const lit = card.light ? card.light(u, v) : 1;
         const stock = g === mat ? undefined : card.paperColour;
         for (let ch = 0; ch < 3; ch++) {
-          const seen = g * (tint.value?.[ch] ?? 1) * (stock?.[ch] ?? 1);
+          const seen = g * (stock?.[ch] ?? 1);
           sum[ch] = (sum[ch] ?? 0) + lit * (under ? (under[ch] ?? 0) : seen);
         }
       }

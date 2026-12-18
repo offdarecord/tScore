@@ -215,6 +215,21 @@ describe('card profiles on this laptop', () => {
     expect(code(() => shelf.importFile(file))).toBe('CARD_SHARE_BUILT_IN');
   });
 
+  it('refuses a card type marked with a pen, but keeps one from an earlier version (ADR 0019)', () => {
+    const { settings, shelf } = laptop();
+    const ink = { ...CLUB_CARD, id: 'club-ink', marking_style: 'ink' as const };
+    const file = join(settings, 'ink.tscore-card');
+    writeFileSync(file, packCardShare(ink, null));
+    expect(code(() => shelf.importFile(file))).toBe('CARD_SHARE_PEN_MARKED');
+    expect(code(() => shelf.save(ink, null))).toBe('CARD_SHARE_PEN_MARKED');
+    expect(shelf.get('club-ink')).toBeUndefined();
+    // Kept by an earlier version: still listed, so events set up with it open.
+    const dir = join(settings, 'card-profiles');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'club-ink.json'), JSON.stringify(ink));
+    expect(new CardProfileShelf(settings).get('club-ink')?.profile.marking_style).toBe('ink');
+  });
+
   it('leaves out a kept profile that no longer checks out, rather than stopping', () => {
     const { settings, shelf } = laptop();
     shelf.save(CLUB_CARD, null);

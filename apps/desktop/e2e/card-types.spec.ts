@@ -292,6 +292,55 @@ test('an event already using a card type tScore no longer offers still opens wit
   const act = types.getByRole('checkbox', { name: 'ACT 10 sections' });
   await expect(act).toBeChecked();
   // Still listed after it's unticked, so it can be ticked again before saving.
+  // Marked with a pen: its cards are typed in (ADR 0019).
+  await expect(types).toContainText('Marked with a pen');
   await act.uncheck();
   await expect(act).toBeVisible();
+});
+
+test('a card type marked with a pen is refused, and one kept from before is typed in (ADR 0019)', async () => {
+  const ink = { ...PROFILE, id: 'example-ink-10', name: 'Example ink card', marking_style: 'ink' };
+  // Kept on this laptop by an earlier version, before tScore read punched cards only.
+  const userData = mkdtempSync(join(tmpdir(), 'tscore-e2e-'));
+  const kept = join(userData, 'card-profiles');
+  mkdirSync(kept, { recursive: true });
+  writeFileSync(
+    join(kept, 'example-ink-10.json'),
+    JSON.stringify({ ...ink, trust: 'assisted', blank_image: undefined }),
+  );
+  const run = await launchApp({ userData, eventsDir: join(userData, 'events') });
+  runs.push(run);
+  const { window } = run;
+  await openCardTypes(window);
+  const row = window.getByRole('row', { name: /Example ink card/ });
+  await expect(row).toContainText('Marked with a pen');
+  await expect(row.getByRole('button', { name: /Set up again/ })).toHaveCount(0);
+  await noAxeViolations(window);
+
+  // Another pen-marked card type can't be added from a file.
+  const dir = mkdtempSync(join(tmpdir(), 'tscore-card-'));
+  const file = join(dir, 'other-ink.tscore-card');
+  const other = { ...ink, id: 'other-ink-10', name: 'Other ink card' };
+  writeFileSync(
+    file,
+    zipSync({ 'profile.json': strToU8(JSON.stringify(other)), 'blank.png': PNG }),
+  );
+  await pick(run, file);
+  await window.getByRole('button', { name: 'Import card type…' }).click();
+  await expect(window.getByRole('alert').filter({ hasText: 'TS-CARD-018' })).toBeVisible();
+  await expect(window.getByRole('row', { name: /Other ink card/ })).toHaveCount(0);
+
+  // Not offered for a new event.
+  await window
+    .getByRole('button', { name: /All events|Back/ })
+    .first()
+    .click();
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const types = window.getByRole('group', { name: /Card types/ });
+  await expect(types.getByRole('checkbox', { name: 'VIC 16 sections' })).toBeVisible();
+  await expect(types.getByRole('checkbox', { name: 'Example ink card' })).toHaveCount(0);
 });

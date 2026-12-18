@@ -637,6 +637,7 @@
     "savedImported": "Saved card: imported {{time}}",
     "viewOnly": "View only",
     "scores": "Scores, section 1 onwards",
+    "cameraRead": "The camera read <scores>{{scores}}</scores>. Type the whole card in.",
     "oneDigit": "One digit per section ({{values}}). Spaces are ignored.",
     "spaced": "Separate the scores with spaces ({{values}}).",
     "scoresPlaceholder": "e.g. 0102530010",
@@ -769,7 +770,7 @@
     "confirm": "Check the reading against the card. Press Enter to save it, or Esc to read it again.",
     "lap2EmptyAsk": "Lap {{lap}} has no punches. Check lap {{first}} against the card, then press Enter to save lap {{first}} only (lap {{lap}} stays due), or Esc to read it again.",
     "lap2EmptyLook": "Lap {{lap}} has no punches. Press Enter to send lap {{first}} to the Review queue (lap {{lap}} stays due), or Esc to read it again.",
-    "cantReadCard": "tScore can't read this event's scorecards with the camera yet. Type them in on Manual entry.",
+    "cantReadCard": "tScore can't read this event's scorecards with the camera. Type them in on Manual entry.",
     "title": "Scan desk",
     "camera": "Camera",
     "chooseCamera": "Choose a camera…",
@@ -1516,6 +1517,7 @@
   "cardTypes": {
     "title": "Card types",
     "cantFindItself": "The camera can't find this card type by itself, so its cards are typed in on Manual entry. To try again, set it up from a new photo of a blank card.",
+    "penMarked": "Marked with a pen, which tScore doesn't read, so its cards are typed in on Manual entry. tScore reads punched cards only.",
     "setUpAgain": "Set it up again",
     "setUpAgainNamed": "Set it up again: {{name}}",
     "intro": "The scorecards tScore can read. A club's own card type can be imported from a .tscore-card file, and shared so a later tScore release builds it in.",
@@ -1576,11 +1578,6 @@
       "samePlace": "Two columns are on top of each other: move them apart.",
       "offCard": "A column is off the card: move it inside the card's width.",
       "grid": "The rows don't fit on the card: drag the top and bottom rows into place."
-    },
-    "style": {
-      "punch": "Punched hole",
-      "pen-hole": "Hole made with a pen",
-      "ink": "Ink mark"
     },
     "rule": {
       "inverse-all-but-one": "Mark every score but the right one",
@@ -2100,6 +2097,7 @@
     "APP_SAVE_FAILED": "Couldn't save the file: {{problem}}",
     "CARD_SHARE_BAD_FILE": "That isn't a card profile tScore can use: {{detail}}. Nothing was changed.",
     "CARD_SHARE_BUILT_IN": "\"{{name}}\" is already built into tScore, so it can't be replaced by a file. Nothing was changed.",
+    "CARD_SHARE_PEN_MARKED": "\"{{name}}\" is marked with a pen, and tScore reads punched cards only. Nothing was changed.",
     "STORE_NEWER_FILE": "This event was saved by a newer version of tScore (file version {{fileVersion}}; this version reads up to {{supportedVersion}}). Update tScore to open it.",
     "STORE_DAMAGED": "The event file failed its integrity check ({{detail}}). Restore it from a backup.",
     "STORE_MOVE_WHILE_OPEN": "Close the event first, then move the events.",
@@ -2325,12 +2323,7 @@
     "draw": "Practise with a drawn card",
     "reading": "Reading the card's layout…",
     "found": "tScore found the card's scores. Check the circles against the picture.",
-    "summary": "{{rows}} sections · scores {{scores}} · {{style}}. Is this right?",
-    "styleWord": {
-      "punch": "punched",
-      "pen-hole": "pen holes",
-      "ink": "inked"
-    },
+    "summary": "{{rows}} sections · scores {{scores}}. Is this right?",
     "pictureAlt": "The blank card with a circle on each score",
     "name": "Card type name",
     "defaultName": "Club card, {{rows}} sections",
@@ -2340,7 +2333,6 @@
     "someGuessed_one": "tScore couldn't read the number printed in column {{columns}}, so its score is a guess. Check it.",
     "someGuessed_other": "tScore couldn't read the numbers printed in columns {{columns}}, so their scores are a guess. Check them.",
     "turned": "The card was upside down, so tScore turned the picture. Check the circles against it.",
-    "marking": "How observers mark a score",
     "corrections": "How observers correct a mistake",
     "again": "Take another picture",
     "noName": "Type a name for the card type.",

@@ -1,4 +1,4 @@
-<!-- translated-from: e3cdb05f -->
+<!-- translated-from: 8ff9047c -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -345,14 +345,13 @@ para cambiarla.
 
 ### Corregir una tarjeta <a id="correct-a-card"></a>
 
-Las tarjetas anteriores aparecen junto al formulario (todas las vueltas del piloto una vez
-elegido un piloto). **Editar** carga una tarjeta en el formulario; cambia las puntuaciones y
-pulsa **Intro** (**Guardar el cambio**), o **Esc** para dejarla como estaba. En los dos casos el
-cursor vuelve a la casilla del piloto, listo para la siguiente tarjeta. Si la tarjeta aún tiene
-secciones que esperan a una persona (**?**), sus puntuaciones aparecen seleccionadas al abrirla, así
-que lo que escribas sustituye la tarjeta entera; pulsa antes una flecha para cambiar solo una
-sección. Las puntuaciones antiguas, quién las cambió y cuándo se guardan en
-el registro de auditoría. Si los resultados ya son definitivos, reábrelos antes (consulta
+Las tarjetas anteriores aparecen junto al formulario (todas las vueltas del piloto una vez elegido
+un piloto). **Editar** carga una tarjeta en el formulario; cambia las puntuaciones y pulsa **Intro**
+(**Guardar el cambio**), o **Esc** para dejarla como estaba. En los dos casos el cursor vuelve a la
+casilla del piloto, listo para la siguiente tarjeta. Una tarjeta con zonas que aún esperan a una
+persona (**?**) se abre con la casilla de puntuaciones vacía, lista para la tarjeta entera, y debajo
+lo que leyó la cámara. Las puntuaciones antiguas, quién las cambió y cuándo se guardan en el
+registro de auditoría. Si los resultados ya son definitivos, reábrelos antes (consulta
 [Resultados](results.md#reopen-to-correct-something)).
 
 ### Penalizaciones <a id="penalties"></a>

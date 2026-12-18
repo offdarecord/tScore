@@ -316,20 +316,21 @@ test('a discarded card typed in after the sections change is settled, with every
   });
   await window.keyboard.press('Enter');
 
-  // Edited on Manual entry, its scores are selected: the first key types the card in afresh, with
-  // no ? to delete first. Esc leaves it waiting for review.
+  // Edited on Manual entry, it opens with an empty scores box for the whole card, and what the
+  // camera read under it: no ? to delete first. Esc leaves it waiting for review.
   await nav().getByRole('button', { name: 'Manual entry' }).click();
   await window.getByRole('button', { name: 'Edit rider 17 lap 1' }).click();
   const scores = window.getByLabel('Scores, section 1 onwards');
   await expect(scores).toBeFocused();
-  await expect(scores).toHaveValue(/\?/);
-  const selected = await scores.evaluate(
-    (box: HTMLInputElement) => box.selectionStart === 0 && box.selectionEnd === box.value.length,
-  );
-  expect(selected).toBe(true);
+  await expect(scores).toHaveValue('');
+  await expect(
+    window.getByText(/^The camera read [\d ?]*\?[\d ?]*\. Type the whole card in\.$/),
+  ).toBeVisible();
+  await accessible('Manual entry editing a card with ?');
   await window.keyboard.type('1500');
   await expect(scores).toHaveValue('1500');
   await window.keyboard.press('Escape');
+  await expect(window.getByText(/^The camera read/)).toHaveCount(0);
 
   await nav().getByRole('button', { name: 'Review queue, 1 waiting' }).click();
   await window.getByRole('button', { name: 'Discard and re-scan' }).click();

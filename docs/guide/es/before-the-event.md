@@ -1,4 +1,4 @@
-<!-- translated-from: de17d640 -->
+<!-- translated-from: 534e4001 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -36,6 +36,17 @@ categoría sin usar en los resultados ni en las etiquetas.
   predeterminado**: tScore lo usa cuando una tarjeta encaja igual de bien en dos tipos, y
   Entrada manual empieza con él. Cada tipo marcado debe tener una fila por zona, así que la
   tarjeta con menos filas limita las **Zonas por vuelta**.
+- **Dos vueltas en una tarjeta**: márcalo solo cuando la tarjeta de cada piloto lleve dos
+  vueltas, con la vuelta 2 perforada en las filas que siguen a la vuelta 1 (en una tarjeta de 20
+  filas con vueltas de 10 zonas, la zona 1 de la vuelta 2 es la fila 11). Déjalo sin marcar para
+  una tarjeta por vuelta, como en la mayoría de las pruebas. Vale para todas las categorías y
+  todos los días, y cada tarjeta lleva una etiqueta. Una categoría que corre un número impar de
+  vueltas, como Trial 1 con 3 vueltas mientras las demás corren 4, recibe una última tarjeta solo
+  con la vuelta 3. Las dos vueltas tienen que caber en la tarjeta. Si una vuelta ocupa menos de la
+  mitad de la tarjeta, tScore pregunta dónde se perfora la zona 1 de la vuelta 2: justo después
+  de la vuelta 1, o en la primera fila de la segunda mitad de la tarjeta. Pregunta al club cuál
+  usan sus comisarios. Consulta
+  [Dos vueltas en una tarjeta](event-day.md#two-laps-on-one-card).
 - **Primer dorsal**: dónde empieza la numeración al importar la lista de inscritos.
 - **Fecha** de cada día, e **Inicio de la vuelta 1**. Los pilotos con su propia hora de salida la
   conservan.
@@ -239,7 +250,9 @@ reimprimir.
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
 Una etiqueta adhesiva por piloto para cada vuelta que corre su categoría. Va en la cabecera de la
-tarjeta, encima de la cuadrícula, para que la mesa vea de quién es la tarjeta y de qué vuelta.
+tarjeta, encima de la cuadrícula, para que la mesa vea de quién es la tarjeta y de qué vuelta. Con
+[Dos vueltas en una tarjeta](#event-setup) marcado, es una etiqueta por tarjeta, que dice
+**VTAS 1–2**.
 
 1. Elige **Qué etiquetas**: **Todos los pilotos**, **Solo etiquetas aún sin imprimir**
    (inscripciones tardías y vueltas añadidas desde la última impresión) o **Un piloto

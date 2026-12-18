@@ -17,7 +17,16 @@ import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
 import { AlreadySaved, WarningIcon } from './AlreadySaved';
 import { savedCard } from './savedAgain';
 import type { DeskReader } from './deskCardTypes';
-import { lapChoices, missedSections, sectionList, type Identity, type Verdict } from './scanLogic';
+import {
+  lapChoices,
+  lapChoiceText,
+  missedSections,
+  rowsInLapOrder,
+  sectionList,
+  type Identity,
+  type LapOnCard,
+  type Verdict,
+} from './scanLogic';
 
 /** A section the desk may score as missed (#291): amber, "you decide", not red "can't tell". */
 const MISSED_RING = 'var(--ts-missed-ring)';
@@ -35,6 +44,8 @@ export interface Shown {
   readonly view?: CardPhotoView | null;
   /** A shadow on the card's paper (#271). */
   readonly shadow?: boolean;
+  /** The laps on the card and their rows (#513), when it may hold two. */
+  readonly onCard?: readonly LapOnCard[];
 }
 
 /** How the reading box shows a reading (#234): the row of boxes, the card drawn, or both. */
@@ -83,7 +94,9 @@ export function LapChoice({
 }) {
   const { t } = useTranslation();
   const rider = desk?.riders.find((r) => r.number === shown.id.number);
-  const laps = lapChoices(rider, shown.id.day);
+  const perCard = desk?.lapsOnCard ?? 1;
+  const laps = lapChoices(rider, shown.id.day, perCard);
+  const classLaps = rider?.rides[shown.id.day]?.laps ?? 0;
   if (!onLap || shown.id.from === 'label' || laps.length < 2) return null;
   return (
     <Group gap="xs" mt="xs" align="center">
@@ -95,7 +108,10 @@ export function LapChoice({
         aria-keyshortcuts="L"
         value={String(shown.id.lap)}
         onChange={(v) => onLap(Number(v))}
-        data={laps.map((l) => ({ value: String(l), label: String(l) }))}
+        data={laps.map((l) => ({
+          value: String(l),
+          label: lapChoiceText(l, classLaps, perCard),
+        }))}
       />
     </Group>
   );
@@ -107,8 +123,12 @@ export function LapChoice({
  */
 function readingRows(shown: Shown, desk: CardDesk | null, canScoreMissed: boolean) {
   const rider = desk?.riders.find((r) => r.number === shown.id.number);
+  // A card holding two laps (#513): its rows in lap order, as many laps as the reading is for.
+  const laps = shown.verdict.kind === 'problem' ? 1 : (shown.verdict.laps ?? 1);
+  const card = laps > 1 && shown.onCard ? rowsInLapOrder(shown.card, shown.onCard) : shown.card;
   // Only the sections this rider rides on this day (#234).
-  const rows = shown.card.rows.slice(0, rider?.rides[shown.id.day]?.sections ?? 0);
+  const perLap = rider?.rides[shown.id.day]?.sections ?? 0;
+  const rows = card.rows.slice(0, perLap * laps);
   // Every unread row is empty: the desk may score them as missed (#291).
   const missed = canScoreMissed ? missedSections(shown.verdict) : [];
   const isMissed = (section: number) => missed.includes(section);
@@ -122,7 +142,24 @@ function readingRows(shown: Shown, desk: CardDesk | null, canScoreMissed: boolea
   // A gate trial (ADR 0018): a missed section may be scored 0, and each row is its gates' sum.
   const gates = desk?.sectionRule === 'sum_of_gates';
   const missedScore = missedSectionScore(desk?.sectionRule);
-  return { rider, rows, missed, isMissed, probable, isProbable, scoreValues, gates, missedScore };
+  return {
+    rider,
+    rows,
+    laps,
+    perLap,
+    missed,
+    isMissed,
+    probable,
+    isProbable,
+    scoreValues,
+    gates,
+    missedScore,
+  };
+}
+
+/** The laps a reading is for, as words: "1", or "1–2" for a card holding two (#513). */
+function lapsText(shown: Shown, laps: number): string {
+  return laps > 1 ? `${shown.id.lap}–${shown.id.lap + laps - 1}` : String(shown.id.lap);
 }
 
 /**
@@ -141,8 +178,18 @@ export function ReadingCard({
   fitHeight?: string;
 }) {
   const { t } = useTranslation();
-  const { rider, rows, missed, isMissed, probable, isProbable, scoreValues, gates, missedScore } =
-    readingRows(shown, desk, canScoreMissed);
+  const {
+    rider,
+    rows,
+    laps,
+    missed,
+    isMissed,
+    probable,
+    isProbable,
+    scoreValues,
+    gates,
+    missedScore,
+  } = readingRows(shown, desk, canScoreMissed);
   return (
     <CardPreview
       rows={rows.length}
@@ -173,7 +220,7 @@ export function ReadingCard({
         detail: rider
           ? t('manual.previewDetail', {
               class: rider.classes[0] ?? '',
-              lap: shown.id.lap,
+              lap: lapsText(shown, laps),
               laps: rider.rides[shown.id.day]?.laps ?? 0,
             })
           : '',
@@ -244,15 +291,30 @@ export function ReadingBox({
       />
     );
   }
-  const { rows, missed, isMissed, probable, isProbable, gates, missedScore, scoreValues } =
-    readingRows(shown, desk, onScoreMissed !== undefined);
+  const {
+    rows,
+    laps,
+    perLap,
+    missed,
+    isMissed,
+    probable,
+    isProbable,
+    gates,
+    missedScore,
+    scoreValues,
+  } = readingRows(shown, desk, onScoreMissed !== undefined);
+  // A card holding two laps (#513): each lap's scores apart, under its lap.
+  const lapRows = Array.from({ length: laps }, (_, k) =>
+    laps > 1 ? rows.slice(k * perLap, (k + 1) * perLap) : rows,
+  );
+  const wrongRow = shown.verdict.kind === 'review' ? (shown.verdict.wrongRow ?? []) : [];
+  const lap2Empty = shown.verdict.kind === 'review' && shown.verdict.lap2Empty === true;
+  const secondLap = shown.verdict.kind === 'review' ? (shown.verdict.secondLap ?? 2) : 2;
   // A gate row's gates, for checking it against the card (ADR 0018): "1 + 3 + 5".
   const gatesOf = (r: (typeof rows)[number]) =>
     scoreValues.filter((v, i) => v > 0 && r.punched[i]).join(' + ');
   // Of those, read from a half-moon punched over the card's edge (#317).
-  const fromEdge = shown.card.rows
-    .filter((r) => r.edge && isProbable(r.section))
-    .map((r) => r.section);
+  const fromEdge = rows.filter((r) => r.edge && isProbable(r.section)).map((r) => r.section);
   return (
     <Paper withBorder radius="md" p="md" component="section" aria-label={t('scan.cardRead')}>
       {/* The view on the number's line, beside the number: the buttons below keep their room,
@@ -274,7 +336,10 @@ export function ReadingBox({
         />
       </Group>
       <Text fz="lg">
-        {t('scan.lapLine', { name: riderName(desk, shown.id.number), lap: shown.id.lap })}
+        {t('scan.lapLine', {
+          name: riderName(desk, shown.id.number),
+          lap: lapsText(shown, laps),
+        })}
         {shown.id.from === 'typed' ? t('scan.typed') : ''}
       </Text>
       {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
@@ -345,55 +410,61 @@ export function ReadingBox({
       {/* The scores narrow with the column (#373), so they never decide how wide it is: the
           buttons above do, and the camera gives way to them (#310). */}
       <Group gap="lg" mt="sm" align="flex-start" style={{ contain: 'inline-size' }}>
-        {view !== 'card' && (
-          <Group gap={cardBeside ? 4 : 6}>
-            {rows.map((r) => (
-              <Text
-                key={r.section}
-                span
-                // Smaller beside the drawn card, which has the scores too: fewer lines (#305).
-                fz={cardBeside ? 22 : 28}
-                fw={800}
-                px={cardBeside ? 6 : 8}
-                style={{
-                  borderRadius: 6,
-                  border: '2px solid',
-                  borderColor: isMissed(r.section)
-                    ? MISSED_RING
+        {view !== 'card' &&
+          lapRows.map((one, k) => (
+            <Group key={k} gap={cardBeside ? 4 : 6}>
+              {laps > 1 && (
+                <Text fw={700} w="100%">
+                  {t('scan.lapHeading', { lap: shown.id.lap + k })}
+                </Text>
+              )}
+              {one.map((r) => (
+                <Text
+                  key={r.section}
+                  span
+                  // Smaller beside the drawn card, which has the scores too: fewer lines (#305).
+                  fz={cardBeside ? 22 : 28}
+                  fw={800}
+                  px={cardBeside ? 6 : 8}
+                  style={{
+                    borderRadius: 6,
+                    border: '2px solid',
+                    borderColor: isMissed(r.section)
+                      ? MISSED_RING
+                      : isProbable(r.section)
+                        ? PROBABLE.ring
+                        : r.flag
+                          ? 'var(--ts-error-ring)'
+                          : 'var(--mantine-color-default-border)',
+                    borderStyle: isProbable(r.section) ? 'dashed' : 'solid',
+                    background: isProbable(r.section) ? PROBABLE.bg : undefined,
+                    color: isMissed(r.section)
+                      ? MISSED_TEXT
+                      : isProbable(r.section)
+                        ? PROBABLE.text
+                        : r.flag
+                          ? 'var(--ts-error-fg)'
+                          : undefined,
+                  }}
+                  title={
+                    isMissed(r.section)
+                      ? t('scan.missedRow')
+                      : isProbable(r.section)
+                        ? t(r.edge ? 'scan.edgeNotchRow' : 'scan.probableRow')
+                        : gates && !r.flag && r.value !== null
+                          ? gatesOf(r)
+                          : (r.flag ?? '')
+                  }
+                >
+                  {isMissed(r.section)
+                    ? `${missedScore}?`
                     : isProbable(r.section)
-                      ? PROBABLE.ring
-                      : r.flag
-                        ? 'var(--ts-error-ring)'
-                        : 'var(--mantine-color-default-border)',
-                  borderStyle: isProbable(r.section) ? 'dashed' : 'solid',
-                  background: isProbable(r.section) ? PROBABLE.bg : undefined,
-                  color: isMissed(r.section)
-                    ? MISSED_TEXT
-                    : isProbable(r.section)
-                      ? PROBABLE.text
-                      : r.flag
-                        ? 'var(--ts-error-fg)'
-                        : undefined,
-                }}
-                title={
-                  isMissed(r.section)
-                    ? t('scan.missedRow')
-                    : isProbable(r.section)
-                      ? t(r.edge ? 'scan.edgeNotchRow' : 'scan.probableRow')
-                      : gates && !r.flag && r.value !== null
-                        ? gatesOf(r)
-                        : (r.flag ?? '')
-                }
-              >
-                {isMissed(r.section)
-                  ? `${missedScore}?`
-                  : isProbable(r.section)
-                    ? r.value
-                    : (r.value ?? '?')}
-              </Text>
-            ))}
-          </Group>
-        )}
+                      ? r.value
+                      : (r.value ?? '?')}
+                </Text>
+              ))}
+            </Group>
+          ))}
         {view === 'card' && (
           <VisuallyHidden>
             {rows
@@ -430,6 +501,23 @@ export function ReadingBox({
       {fromEdge.length > 0 && (
         <Text c={PROBABLE.text}>
           {t('scan.edgeNotchLine', { count: fromEdge.length, sections: sectionList(fromEdge) })}
+        </Text>
+      )}
+      {/* A card holding two laps (#513): lap 2's punch on lap 1's row, or lap 2 not punched. */}
+      {wrongRow.length > 0 && (
+        <Text mt="sm" fw={700} c="var(--ts-error-fg)">
+          {t('scan.wrongRowLine', {
+            count: wrongRow.length,
+            sections: sectionList(wrongRow),
+            row: (shown.onCard?.[1]?.rows[0] ?? perLap) + 1,
+            lap: secondLap,
+            first: secondLap - 1,
+          })}
+        </Text>
+      )}
+      {lap2Empty && (
+        <Text mt="sm" fw={700} c={MISSED_TEXT}>
+          {t('scan.lap2EmptyLine', { lap: secondLap, first: secondLap - 1 })}
         </Text>
       )}
       {shown.verdict.kind === 'review' && shown.verdict.extraRows.length > 0 && (

@@ -77,9 +77,17 @@ export function backupTo(db: DatabaseSync, path: string): void {
   db.prepare('VACUUM INTO ?').run(path);
 }
 
-/** Run `fn` in a transaction: all of it is saved, or none of it. */
+/** Databases inside a `transaction` now: one run inside another joins it (#513). */
+const inTransaction = new WeakSet<DatabaseSync>();
+
+/**
+ * Run `fn` in a transaction: all of it is saved, or none of it. Run inside another transaction,
+ * it's part of that one (two laps saved from one card, #513), saved or undone with it.
+ */
 export function transaction<T>(db: DatabaseSync, fn: () => T): T {
+  if (inTransaction.has(db)) return fn();
   db.exec('BEGIN IMMEDIATE');
+  inTransaction.add(db);
   try {
     const result = fn();
     db.exec('COMMIT');
@@ -87,5 +95,7 @@ export function transaction<T>(db: DatabaseSync, fn: () => T): T {
   } catch (err) {
     db.exec('ROLLBACK');
     throw err;
+  } finally {
+    inTransaction.delete(db);
   }
 }

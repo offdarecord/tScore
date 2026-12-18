@@ -1,4 +1,4 @@
-<!-- translated-from: 5184b50f -->
+<!-- translated-from: e39ebe11 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -396,6 +396,39 @@ réunissez-les dans un [championnat](series.md).
 > Sur un carton à portes, les contrôleurs ne corrigent pas un mauvais poinçon : chaque porte
 > poinçonnée compte. Si un carton est faux, corrigez la zone dans À vérifier ou en saisie
 > manuelle.
+
+## Deux tours sur un carton <a id="two-laps-on-one-card"></a>
+
+Certains clubs donnent à chaque pilote un carton pour deux tours : le tour 1 est poinçonné sur
+les premières lignes du carton, et le tour 2, qui reprend les mêmes zones, sur les lignes
+suivantes. Sur un carton de 20 lignes avec des tours de 10 zones, la zone 3 du tour 2 est la
+ligne 13. Cochez **Deux tours sur un carton** dans les
+[Réglages de l'épreuve](before-the-event.md#event-setup) ; décoché, tScore lit les cartons comme
+toujours.
+
+- **Étiquettes :** une par carton, qui indique **TRS 1–2**. Une catégorie qui roule 3 tours
+  quand les autres en roulent 4 reçoit un second carton pour le tour 3 seul, poinçonné sur ses
+  premières lignes.
+- **Poste de scan :** un seul scan lit les deux tours et les enregistre ensemble, ou aucun. La
+  lecture montre **Tour 1** et **Tour 2** séparément, et la ligne du dernier carton indique
+  **Tour 1–2**, avec les scores de chaque tour de part et d'autre d'une **|**. L'enregistrement
+  automatique n'enregistre un carton que si les deux tours sont nets. Annuler retire les deux
+  tours.
+- **Le poinçon du tour 2 sur la ligne du tour 1 :** quand la ligne d'une zone au tour 1 a deux
+  poinçons et que la ligne de la même zone au tour 2 n'en a aucun, le commissaire a sans doute
+  poinçonné le tour 2 sur la ligne du tour 1. Le poste le dit, et Entrée envoie le carton dans
+  [À vérifier](#review-queue), où vous décidez les scores des deux tours pour cette zone d'après
+  le carton. tScore ne le corrige jamais tout seul.
+- **Le tour 2 sans aucun poinçon**, par exemple un pilote qui a abandonné après le tour 1 : seul
+  le tour 1 est lu. Vérifiez-le et appuyez sur **Entrée** pour n'enregistrer que le tour 1 ; le
+  tour 2 reste attendu. tScore ne note jamais le tour 2 comme manqué tout seul.
+- Le carton arrive une seule fois, après les deux tours. Scanné à nouveau, il apparaît comme déjà
+  rendu. Pour changer un score, utilisez la Saisie manuelle ou À vérifier, comme pour tout
+  carton.
+- **Saisie manuelle :** tapez chaque tour comme d'habitude.
+- **Avancement :** le premier carton d'un pilote est attendu après le temps de deux tours, et non
+  d'un seul.
+- **Feuilles de score par pilote :** la photo du carton apparaît avec chaque tour qu'il porte.
 
 ## Engagements tardifs <a id="late-entries"></a>
 

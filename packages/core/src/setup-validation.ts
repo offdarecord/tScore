@@ -6,6 +6,7 @@ import {
   DEFAULT_CARD_PROFILE,
   type CardProfile,
 } from './card-profiles.js';
+import { lapsOnCard, rowsForTwoLaps, setupAsksLap2Start } from './card-laps.js';
 import type { EventSetup } from './generated/event-setup.js';
 import { validateEventSetupSchema } from './generated/validators.js';
 import { sectionScores } from './scores.js';
@@ -164,6 +165,28 @@ function checkSetupRules(setup: EventSetup, laptop?: readonly CardProfile[]): Va
     }
   });
   if (!anyLapsRidden) add('classes', 'no class rides any laps');
+
+  // Two laps on one card (#513): both laps must fit the card, and where lap 2 starts is asked,
+  // never assumed, when a lap is shorter than half the card.
+  if (lapsOnCard(setup.event) === 2 && cardRows !== undefined) {
+    const rows = cardRows;
+    setup.classes.forEach((c, i) => {
+      if (c.scored === false) return;
+      for (const [dayKey, cd] of Object.entries(c.days)) {
+        if (cd.laps < 2 || cd.sections < 1 || cd.sections > rows) continue;
+        const needed = rowsForTwoLaps(cd.sections, rows, setup.event.lap2_start);
+        if (needed > rows) {
+          add(
+            joinPath(`classes[${i}].days.${dayKey}`, 'sections'),
+            `two laps of class "${c.name}" on day ${dayKey} need ${needed} rows, but the ${profile} card has only ${rows}`,
+          );
+        }
+      }
+    });
+    if (setup.event.lap2_start === undefined && setupAsksLap2Start(setup, rows)) {
+      add('event.lap2_start', 'choose the row where lap 2 starts on the card');
+    }
+  }
 
   // Skipped sections must point at a real day, class, section and lap.
   (setup.skipped_sections ?? []).forEach((s, i) => {

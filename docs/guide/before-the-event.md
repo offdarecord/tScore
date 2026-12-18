@@ -32,6 +32,15 @@ results or on the labels.
   type**: tScore uses it when a card fits two types equally, and Manual entry starts with it.
   Every type ticked must have a row for each section, so the card with the fewest rows limits
   **Sections per lap**.
+- **Two laps on one card**: tick this only when each rider's card holds two laps, with lap 2
+  punched on the rows after lap 1 (on a 20-row card with 10-section laps, lap 2's section 1 is
+  row 11). Leave it unticked for a card per lap, as most events run. It applies to every class
+  on every day, and each card gets one label. A class riding an odd number of laps, such as
+  Trial 1 riding 3 laps while the rest ride 4, gets a last card holding lap 3 alone. Two laps
+  must fit on the card. If a lap is shorter than half the card, tScore asks where lap 2's
+  section 1 is punched: straight after lap 1, or on the first row of the card's second half.
+  Ask the club which their observers use. See
+  [Two laps on one card](event-day.md#two-laps-on-one-card).
 - **First rider number**: where numbering starts when the entry list is imported.
 - **Date** of each day, and when **Lap 1 starts**. Riders with their own start time keep it.
 - **Type of trial**: a normal trial (lowest total wins) or a gate trial, where each section
@@ -226,7 +235,8 @@ After a name change or late entry, tScore says which labels to print or reprint.
 ## Card labels
 
 One sticky label per rider for each lap their class rides. It goes on the card's header, above
-the grid, so the desk can see whose card it is and which lap.
+the grid, so the desk can see whose card it is and which lap. With
+[Two laps on one card](#event-setup) ticked, it's one label per card, saying **LAPS 1–2**.
 
 1. Choose **Which labels**: **Every rider**, **Only labels not printed yet** (late entries and
    laps added since the last print), or **One rider (reprint)**.

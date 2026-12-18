@@ -23,6 +23,7 @@ import type {
   SeriesRules,
   SeriesTally,
   SectionRule,
+  Lap2Start,
   ValidationIssue,
   TestTrialCheck,
 } from '@tscore/core';
@@ -1127,6 +1128,10 @@ export interface CardDesk {
   readonly days: readonly { readonly day: number; readonly date?: string }[];
   /** The scan desk's automatic saving for this event (#314): off until the desk switches it on. */
   readonly autoSaving: AutoSavingSetting;
+  /** Laps each card holds (#513): 1, or 2 when one card holds two laps. */
+  readonly lapsOnCard: 1 | 2;
+  /** With two laps on one card and a lap shorter than half the card: where lap 2 starts. */
+  readonly lap2Start?: Lap2Start;
 }
 
 /** Automatic saving at the scan desk (#314): clear cards of every card type save after a delay. */
@@ -1165,6 +1170,12 @@ export interface SaveScan {
   readonly shadow?: boolean;
   /** How the card's rider was found (#313). */
   readonly rider?: ScanRider;
+  /**
+   * A card holding two laps (#513): for each lap on it, from `lap` on, the card's rows (0 = row 1)
+   * its sections are on. The scores, confidence and reasons run through the laps in this order.
+   * Omit for a card holding one lap.
+   */
+  readonly lapRows?: readonly (readonly number[])[];
 }
 
 /**

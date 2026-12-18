@@ -13,6 +13,16 @@ describe('the rider label', () => {
       lap: 3,
     });
     expect(parseLabel('https://example.com')).toBeNull();
+    // A card holding two laps (#513): its first and last lap.
+    expect(parseLabel('TS1;E=WR1;R=17;D=1;L=1-2')).toEqual({
+      event: 'WR1',
+      number: 17,
+      day: 1,
+      lap: 1,
+      lastLap: 2,
+    });
+    expect(parseLabel('TS1;E=WR1;R=17;D=1;L=2-1')).toBeNull();
+    expect(parseLabel('TS1;E=WR1;R=17;D=1;L=2-2')).toBeNull();
     expect(parseLabel('TS1;E=wr1;R=17;D=1;L=3')).toBeNull();
   });
 

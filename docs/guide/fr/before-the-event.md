@@ -1,4 +1,4 @@
-<!-- translated-from: de17d640 -->
+<!-- translated-from: 534e4001 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -38,6 +38,16 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
   défaut** : tScore l'utilise quand un carton correspond aussi bien à deux types, et la Saisie
   manuelle commence avec lui. Chaque type coché doit avoir une ligne par zone : le carton qui a
   le moins de lignes limite donc les **Zones par tour**.
+- **Deux tours sur un carton** : cochez seulement quand le carton de chaque pilote porte deux
+  tours, le tour 2 poinçonné sur les lignes qui suivent le tour 1 (sur un carton de 20 lignes
+  avec des tours de 10 zones, la zone 1 du tour 2 est la ligne 11). Laissez décoché pour un
+  carton par tour, comme pour la plupart des épreuves. Cela vaut pour toutes les catégories et
+  tous les jours, et chaque carton reçoit une étiquette. Une catégorie qui roule un nombre impair
+  de tours, comme Trial 1 sur 3 tours quand les autres en roulent 4, reçoit un dernier carton
+  pour le tour 3 seul. Deux tours doivent tenir sur le carton. Si un tour fait moins de la
+  moitié du carton, tScore demande où la zone 1 du tour 2 est poinçonnée : juste après le
+  tour 1, ou sur la première ligne de la seconde moitié du carton. Demandez au club ce que font
+  ses commissaires. Voir [Deux tours sur un carton](event-day.md#two-laps-on-one-card).
 - **Premier numéro de pilote** : le point de départ de la numérotation à l'import de la liste des
   engagés.
 - **Date** de chaque jour, et **Départ du tour 1**. Les pilotes qui ont leur propre heure de
@@ -253,7 +263,9 @@ réimprimer.
 
 Une étiquette autocollante par pilote pour chaque tour que roule sa catégorie. Elle se colle sur
 l'en-tête du carton, au-dessus de la grille, pour que le secrétariat voie à qui est le carton et
-de quel tour il s'agit.
+de quel tour il s'agit. Avec
+[Deux tours sur un carton](#event-setup) coché, c'est une étiquette par carton, qui indique
+**TRS 1–2**.
 
 1. Choisissez **Quelles étiquettes** : **Tous les pilotes**, **Seulement les étiquettes pas
    encore imprimées** (engagements tardifs et tours ajoutés depuis la dernière impression) ou

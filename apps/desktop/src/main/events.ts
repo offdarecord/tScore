@@ -6,6 +6,8 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import {
   acceptedCardTypes,
+  lapsOfCard,
+  lapsOnCard,
   canonicalCardType,
   cardProfile,
   cardScoreValues,
@@ -49,6 +51,7 @@ import {
   MISSED_REASON,
   PROBABLE_REASON,
   EDGE_NOTCH_REASON,
+  LAP2_ON_LAP1_REASON,
   UnreadCards,
   unreadReadingOf,
   type EventStore,
@@ -232,7 +235,38 @@ function cardDesk(store: EventStore): CardDesk {
     cardTypes,
     days: store.setup.days.map((d) => ({ day: d.day, ...(d.date ? { date: d.date } : {}) })),
     autoSaving: store.autoSaving(),
+    lapsOnCard: lapsOnCard(store.setup.event),
+    ...(store.setup.event.lap2_start !== undefined && { lap2Start: store.setup.event.lap2_start }),
   };
+}
+
+/**
+ * The laps a scanned card holds (#513) and the card's rows each lap's sections are on, checked
+ * against the event: consecutive laps from `lap`, all on one card, each with one row per section
+ * the class rides. One lap on the card's first rows when the scan doesn't say.
+ */
+function lapsOfScan(store: EventStore, scan: SaveScan): { lap: number; rows: number[] }[] | null {
+  const lapRows: unknown = scan.lapRows;
+  if (lapRows === undefined) return [{ lap: scan.lap, rows: [] }];
+  const entry = store.entries().find((e) => e.number === scan.number);
+  const ride = classesFromSetup(store.setup)
+    .find((c) => c.name === entry?.classes[0])
+    ?.days.find((d) => d.day === scan.day);
+  if (!ride || !Array.isArray(lapRows) || lapRows.length < 1) return null;
+  const onCard = lapsOfCard(scan.lap, ride.laps, lapsOnCard(store.setup.event));
+  if (onCard[0] !== scan.lap || lapRows.length > onCard.length) return null;
+  const out: { lap: number; rows: number[] }[] = [];
+  for (const [k, rows] of (lapRows as unknown[]).entries()) {
+    if (
+      !Array.isArray(rows) ||
+      rows.length !== ride.sections ||
+      !rows.every((r) => isWhole(r, 0) && r < 60)
+    ) {
+      return null;
+    }
+    out.push({ lap: scan.lap + k, rows: rows as number[] });
+  }
+  return out;
 }
 
 let library: EventLibrary | null = null;
@@ -1227,6 +1261,14 @@ export const eventHandlers = {
           key: 'errors.APP_BAD_REQUEST_17',
         });
       }
+      // A card holding two laps (#513): its scores run through both laps.
+      const laps = lapsOfScan(store, scan);
+      const perLap = laps && laps.length > 1 ? scan.scores.length / laps.length : 0;
+      if (!laps || (laps.length > 1 && laps.some((l) => l.rows.length !== perLap))) {
+        throw new StoreError('APP_BAD_REQUEST', 'That scan is incomplete.', {
+          key: 'errors.APP_BAD_REQUEST_17',
+        });
+      }
       const words = (xs: unknown) =>
         Array.isArray(xs) ? xs.map((x) => (typeof x === 'string' ? x.slice(0, 20) : null)) : [];
       // A section scored as missed (#291) is scored 5 (0 in a gate trial), never anything else.
@@ -1257,35 +1299,67 @@ export const eventHandlers = {
           : undefined;
       const rider = scanRiderOf(scan.rider);
       const stampNow = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
-      const name = `${scan.number}-${scan.day}-${scan.lap}-${stampNow}.jpg`;
-      const imagePath = `cards/${name}`;
-      writeFileSync(join(store.folder, 'cards', name), image);
       // Where the card lies in the photo, for the Review queue (#227).
       const view = photoViewOf(scan.view);
-      if (view) keepPhotoView(store.folder, imagePath, view);
-      // A card in as one the desk couldn't read is replaced by this scan (#207).
-      const rescan = store.isUnreadCard(scan.number, scan.day, scan.lap);
-      (rescan ? store.rescanCard.bind(store) : store.recordCard.bind(store))({
-        number: scan.number,
-        day: scan.day,
-        lap: scan.lap,
-        scores: scan.scores,
-        source: 'scan',
-        confidence: nums(scan.confidence),
-        reasons: words(scan.reasons),
-        imagePath,
-        ...(cardType !== undefined && { cardProfile: cardType }),
-        ...(scan.shadow === true && { shadow: true }),
-        ...(rider && { rider }),
+      const confidence = nums(scan.confidence);
+      const reasons = words(scan.reasons);
+      // Every lap on the card is saved, or none (#513). Each lap keeps the card's photo, with its
+      // own rows marked, so the Review queue and rider sheets show that lap's rows.
+      const rescan = laps.some(({ lap }) => store.isUnreadCard(scan.number, scan.day, lap));
+      store.together(() => {
+        laps.forEach(({ lap, rows }, k) => {
+          const part = <T>(xs: readonly T[]) =>
+            laps.length > 1 ? xs.slice(k * perLap, (k + 1) * perLap) : [...xs];
+          const name = `${scan.number}-${scan.day}-${lap}-${stampNow}.jpg`;
+          const imagePath = `cards/${name}`;
+          writeFileSync(join(store.folder, 'cards', name), image);
+          if (view) {
+            const lapView =
+              laps.length > 1
+                ? {
+                    ...view,
+                    rows: rows.flatMap((r) => (view.rows[r] ? [view.rows[r]] : [])),
+                    ...(view.reading && {
+                      reading: rows.flatMap((r) => (view.reading?.[r] ? [view.reading[r]] : [])),
+                    }),
+                  }
+                : view;
+            keepPhotoView(store.folder, imagePath, lapView);
+          }
+          // A card in as one the desk couldn't read is replaced by this scan (#207).
+          const again = store.isUnreadCard(scan.number, scan.day, lap);
+          (again ? store.rescanCard.bind(store) : store.recordCard.bind(store))({
+            number: scan.number,
+            day: scan.day,
+            lap,
+            scores: part(scan.scores),
+            source: 'scan',
+            confidence: part(confidence),
+            reasons: part(reasons),
+            imagePath,
+            ...(cardType !== undefined && { cardProfile: cardType }),
+            ...(scan.shadow === true && { shadow: true }),
+            ...(rider && { rider }),
+          });
+        });
       });
       const undecided = scan.scores.filter((s) => s === null).length;
-      const unread =
-        scan.scores.length > 0 && words(scan.reasons).every((r) => r === UNREAD_REASON);
+      const unread = scan.scores.length > 0 && reasons.every((r) => r === UNREAD_REASON);
+      // Lap 2's punches on lap 1's rows (#513), by lap 1's section.
+      const wrongRow =
+        laps.length > 1
+          ? reasons.flatMap((r, i) => (r === LAP2_ON_LAP1_REASON && i < perLap ? [i + 1] : []))
+          : [];
       log.info(unread ? 'card not read: sent to review' : 'card scanned', {
         eventId: store.eventId,
         number: scan.number,
         day: scan.day,
         lap: scan.lap,
+        ...(laps.length > 1 && {
+          laps: laps.map((l) => l.lap),
+          rows: laps.map((l) => `${(l.rows[0] ?? 0) + 1}-${(l.rows.at(-1) ?? 0) + 1}`),
+        }),
+        ...(wrongRow.length > 0 && { wrongRow }),
         undecided,
         ...(rescan && { replaced: 'unread' }),
         ...(scan.shadow === true && { shadow: true }),

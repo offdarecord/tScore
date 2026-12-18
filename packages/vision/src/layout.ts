@@ -20,12 +20,7 @@
  * reads is measured in column widths, so a different column never changes how cards are read;
  * the size isn't shown as measured, only the card's shape (#194).
  */
-import {
-  cardProfile,
-  MARKING_STYLE_THRESHOLDS,
-  type CardProfile,
-  type MarkingStyle,
-} from '@tscore/core';
+import { cardProfile, PUNCH_THRESHOLDS, type CardProfile } from '@tscore/core';
 import type { CardCorners } from './corners.js';
 import { otsu, sample, shrink, toGrey, type GreyImage, type RgbaImage } from './image.js';
 import { LAYOUT_COLUMNS } from './layout-limits.js';
@@ -39,7 +34,7 @@ import {
   type Point,
 } from './reader.js';
 import {
-  CELL_MM,
+  PUNCH_CELL_MM,
   straightenCard,
   taughtProfile,
   type CardSize,
@@ -599,17 +594,16 @@ export interface BlankChoice {
   readonly id: string;
   readonly name: string;
   readonly columns: readonly TeachColumn[];
-  readonly marking_style: MarkingStyle;
   readonly correction_rules: CardProfile['correction_rules'];
   /** How the card is found at the scan desk. Unset: by its black column. */
   readonly locator?: TeachLayout['locator'];
-  /** The radius of the area read in each cell. Unset: the marking style's own. */
+  /** The radius of the area read in each cell. Unset: a punched hole's. */
   readonly cell_mm?: number;
 }
 
 /**
- * The card profile a blank card's layout makes: read by its black column, with the marking
- * style's starting thresholds, tuned on no marked cards yet. Always `assisted`: a person
+ * The card profile a blank card's layout makes: read by its black column, with a punched card's
+ * starting thresholds, tuned on no marked cards yet. Always `assisted`: a person
  * confirms every card it reads.
  */
 export function profileFromBlank(
@@ -617,7 +611,7 @@ export function profileFromBlank(
   choice: BlankChoice,
   tuned: { readonly drawn: boolean; readonly date?: string },
 ): CardProfile {
-  const start = MARKING_STYLE_THRESHOLDS[choice.marking_style];
+  const start = PUNCH_THRESHOLDS;
   return taughtProfile(
     {
       id: choice.id,
@@ -627,8 +621,7 @@ export function profileFromBlank(
       locator: choice.locator ?? 'black-column',
       grid: layout.grid,
       columns: [...choice.columns],
-      cell_mm: choice.cell_mm ?? CELL_MM[choice.marking_style],
-      marking_style: choice.marking_style,
+      cell_mm: choice.cell_mm ?? PUNCH_CELL_MM,
       correction_rules: choice.correction_rules,
     },
     {

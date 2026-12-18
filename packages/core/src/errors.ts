@@ -568,6 +568,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Choose a delay from 0 to 10 seconds under **Automatic saving** on the Scan desk.',
     internal: ['STORE_BAD_AUTO_SAVING'],
   },
+  {
+    code: 'TS-CARD-018',
+    title: 'tScore reads punched cards only',
+    meaning:
+      "The card type is marked with a pen (a hole made with a pen, or an ink mark). The scan desk can't read pen marks reliably, so tScore no longer adds such card types. Nothing was imported.",
+    fix: "Type these cards in on **Manual entry**. If the club's observers can punch their cards instead, set the card type up again from a blank card.",
+    internal: ['CARD_SHARE_PEN_MARKED'],
+  },
 
   // Results and penalties
   {

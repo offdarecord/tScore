@@ -181,7 +181,6 @@ export {
 } from './row-decision.js';
 export { edgeMarks, roundNotch, type CardSides, type EdgeMark, type RowEdges } from './edges.js';
 export {
-  INK_COLOURS,
   lightAlong,
   lightAt,
   roundShadow,
@@ -193,18 +192,16 @@ export {
   syntheticMat,
   syntheticLitMat,
   withHand,
-  type InkColour,
   type SyntheticCard,
   type EdgeCut,
   type SyntheticHand,
   type SyntheticLitMat,
   type SyntheticShadow,
-  type SyntheticMarking,
   type SyntheticMat,
 } from './synthetic.js';
 export {
   blankReferenceFromStraight,
-  CELL_MM,
+  PUNCH_CELL_MM,
   checkThresholds,
   cornersFromPose,
   evenColumns,

@@ -420,6 +420,12 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Choisissez un délai de 0 à 10 secondes sous **Enregistrement automatique**, au Poste de scan.
 
+### TS-CARD-018
+
+**tScore ne lit que les cartons poinçonnés.** Ce type de carton se marque au stylo (un trou fait au stylo ou une marque d'encre). Le poste de scan ne peut pas lire les marques de stylo de façon fiable ; tScore n'ajoute donc plus ces types de carton. Rien n'a été importé.
+
+**Que faire:** Saisissez ces cartons en **Saisie manuelle**. Si les commissaires du club peuvent perforer leurs cartons, configurez de nouveau le type de carton à partir d'un carton vierge.
+
 ## Résultats et pénalités <a id="results-and-penalties"></a>
 
 ### TS-RES-001

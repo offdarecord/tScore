@@ -1,7 +1,7 @@
 /**
  * What each cell of a card looks like blank (#104), so a cell is read as change from its blank
  * self instead of plain darkness. The printed digit, ring or box is in the reference, so it
- * never counts as a mark; that makes ink readable, and small pen holes stand out.
+ * never counts as a mark.
  *
  * A reference holds, for each cell, the blank card's brightness at the points the reader
  * measures, on a 0–1 scale: 0 = as dark as the card's reference black, 1 = the card's paper.
@@ -40,67 +40,8 @@ export interface BlankReference {
    * `levels`. Unset: the profile doesn't look beside the column.
    */
   readonly besideLevels?: Float32Array;
-  /**
-   * For pen-marked cards (#398): a finer grid over each cell's disc, where a thin stroke across
-   * the number is looked for, and the band round each cell, where a ring drawn round it lies, with
-   * the blank card's brightness at each point, indexed as `levels`. Unset: neither is read.
-   */
-  readonly pen?: {
-    readonly fine: readonly CellPoint[];
-    readonly fineLevels: Float32Array;
-    /** 1 where a fine point is clear paper on the blank card, with no print near it. */
-    readonly fineClear: Uint8Array;
-    readonly ring: readonly RingPoint[];
-    readonly ringLevels: Float32Array;
-    /** 1 where a band point is clear paper on the blank card, with no print near it. */
-    readonly ringClear: Uint8Array;
-  };
   /** Plain paper, not a blank card: the printed digit isn't in it ({@link paperReference}). */
   readonly plain?: boolean;
-}
-
-/** A point in the band round a cell: its place, as a {@link CellPoint}, and which sector it's in. */
-export interface RingPoint extends CellPoint {
-  /** Which of {@link RING_SECTORS} equal slices of the band, going round from the right. */
-  readonly sector: number;
-}
-
-/** How many slices the band round a cell is cut into: a ring shows in most, a stray stroke in few. */
-export const RING_SECTORS = 12;
-
-/**
- * The band round a cell where a ring drawn round its number lies (#398), in column widths from
- * the cell's centre: from just outside the measured disc to a little short of halfway to the
- * nearest cell, across or up and down, so a ring is never measured in its neighbour's band all
- * round.
- */
-export function ringBand(profile: Pick<ReaderProfile, 'cellOffsets' | 'cellRadius' | 'pitch'>): {
-  inner: number;
-  outer: number;
-} {
-  const offsets = [...profile.cellOffsets].sort((a, b) => a - b);
-  let gap = profile.pitch;
-  for (let i = 1; i < offsets.length; i++) {
-    gap = Math.min(gap, (offsets[i] ?? 0) - (offsets[i - 1] ?? 0));
-  }
-  const inner = profile.cellRadius * 1.15;
-  return { inner, outer: Math.max(inner + 0.02, gap * 0.45) };
-}
-
-/** The points measured in the band round a cell: three circles, four points to each sector. */
-export function ringPoints(
-  profile: Pick<ReaderProfile, 'cellOffsets' | 'cellRadius' | 'pitch'>,
-): RingPoint[] {
-  const { inner, outer } = ringBand(profile);
-  const steps = RING_SECTORS * 4;
-  const points: RingPoint[] = [];
-  for (const r of [inner, (inner + outer) / 2, outer]) {
-    for (let k = 0; k < steps; k++) {
-      const a = ((k + 0.5) / steps) * 2 * Math.PI;
-      points.push({ du: r * Math.sin(a), dv: r * Math.cos(a), sector: Math.floor(k / 4) });
-    }
-  }
-  return points;
 }
 
 /**
@@ -117,19 +58,6 @@ export function cellPoints(radius: number, steps = 3): CellPoint[] {
   }
   return points;
 }
-
-/** Steps either side of a cell's centre on the fine grid a thin stroke is looked for on (#398). */
-export const FINE_STEPS = 7;
-
-/**
- * How far from any print, in column widths, a point must be to count as clear paper for pen
- * marks (#398): a picture a little off, or more blurred than the blank card's, never shows the
- * edge of a printed number or line as ink.
- */
-export const CLEAR_OF_PRINT = 0.06;
-
-/** Blank brightness at or above which a point is paper. */
-const PAPER = 0.85;
 
 /** The centre of a cell, in column widths up from the grid's bottom and across from its column. */
 export function cellCentre(
@@ -150,66 +78,34 @@ export function blankReferenceFrom(
   blankAt: (u: number, v: number) => number,
 ): BlankReference {
   const points = cellPoints(profile.cellRadius);
-  const fine = cellPoints(profile.cellRadius, FINE_STEPS);
-  const ring = ringPoints(profile);
   const columns = profile.cellOffsets.length;
   const cells = profile.rows * columns;
   const levels = new Float32Array(cells * points.length);
-  const fineLevels = new Float32Array(cells * fine.length);
-  const ringLevels = new Float32Array(cells * ring.length);
-  const fineClear = new Uint8Array(cells * fine.length);
   const beside = profile.besideColumn ? new Float32Array(cells * points.length) : null;
-  const ringClear = new Uint8Array(cells * ring.length);
-  const around: CellPoint[] = [{ du: 0, dv: 0 }];
-  for (const r of [CLEAR_OF_PRINT / 2, CLEAR_OF_PRINT]) {
-    for (let k = 0; k < 8; k++) {
-      around.push({ du: r * Math.sin((k * Math.PI) / 4), dv: r * Math.cos((k * Math.PI) / 4) });
-    }
-  }
+  const level = (u: number, v: number) => Math.min(1, Math.max(0, blankAt(u, v)));
   for (let row = 0; row < profile.rows; row++) {
     for (let c = 0; c < columns; c++) {
       const { u, v } = cellCentre(profile, profile.pitch, row + 1, c);
       const cell = row * columns + c;
-      const fill = (at: readonly CellPoint[], into: Float32Array, clear?: Uint8Array) =>
-        at.forEach((p, k) => {
-          into[cell * at.length + k] = Math.min(1, Math.max(0, blankAt(u + p.du, v + p.dv)));
-          if (clear) {
-            const paper = around.every((q) => blankAt(u + p.du + q.du, v + p.dv + q.dv) >= PAPER);
-            clear[cell * at.length + k] = paper ? 1 : 0;
-          }
-        });
-      fill(points, levels);
-      if (beside) {
-        const shift = besideShift(profile, c);
-        points.forEach((p, k) => {
-          beside[cell * points.length + k] = Math.min(
-            1,
-            Math.max(0, blankAt(u + p.du, v + shift + p.dv)),
-          );
-        });
-      }
-      fill(fine, fineLevels, fineClear);
-      fill(ring, ringLevels, ringClear);
+      const shift = beside ? besideShift(profile, c) : 0;
+      points.forEach((p, k) => {
+        levels[cell * points.length + k] = level(u + p.du, v + p.dv);
+        if (beside) beside[cell * points.length + k] = level(u + p.du, v + shift + p.dv);
+      });
     }
   }
   // Every row prints the same numbers: a blank card's picture with a glare band over some rows
   // shows their print fainter, and a real card's crisp print there would read as part-marked. So
-  // on a card that prints evenly (#442), or is pen-marked (#398), each point takes the darker
-  // rows' print.
-  if ((profile.penMarks || profile.evenPrint) && profile.rows >= 4) {
-    const sets: [number, Float32Array, Uint8Array | null][] = [[points.length, levels, null]];
-    if (beside) sets.push([points.length, beside, null]);
-    if (profile.penMarks) {
-      sets.push([fine.length, fineLevels, fineClear], [ring.length, ringLevels, ringClear]);
-    }
-    for (const [n, into, clear] of sets) sameDownColumns(into, clear, profile.rows, columns, n);
+  // on a card that prints evenly (#442), each point takes the darker rows' print.
+  if (profile.evenPrint && profile.rows >= 4) {
+    sameDownColumns(levels, profile.rows, columns, points.length);
+    if (beside) sameDownColumns(beside, profile.rows, columns, points.length);
   }
   return {
     profile: profile.id,
     points,
     levels,
     ...(beside && { besideLevels: beside }),
-    pen: { fine, fineLevels, fineClear, ring, ringLevels, ringClear },
   };
 }
 
@@ -234,38 +130,24 @@ export function besideShift(
 /**
  * Every row of a card prints the same numbers, but a blank card's picture can show some
  * rows' print fainter than others (worn print, glare): a real card's bold number in such a row
- * would read as ink (#398). So each point takes the print of the darker rows at that point down
- * its column, and counts as clear paper only where it is in most rows.
+ * would read as a mark. So each point takes the print of the darker rows at that point down its
+ * column.
  */
-function sameDownColumns(
-  into: Float32Array,
-  clear: Uint8Array | null,
-  rows: number,
-  columns: number,
-  n: number,
-): void {
+function sameDownColumns(into: Float32Array, rows: number, columns: number, n: number): void {
   const darker = Math.floor(rows * DARKER_ROWS);
-  const clearIn = Math.ceil(rows * CLEAR_IN_ROWS);
   for (let c = 0; c < columns; c++) {
     for (let k = 0; k < n; k++) {
       const at = (row: number) => (row * columns + c) * n + k;
       const level = Array.from({ length: rows }, (_, row) => into[at(row)] ?? 1).sort(
         (a, b) => a - b,
       )[darker];
-      let clearRows = 0;
-      for (let row = 0; row < rows; row++) clearRows += clear?.[at(row)] ?? 0;
-      for (let row = 0; row < rows; row++) {
-        into[at(row)] = level ?? 1;
-        if (clear) clear[at(row)] = clearRows >= clearIn ? 1 : 0;
-      }
+      for (let row = 0; row < rows; row++) into[at(row)] = level ?? 1;
     }
   }
 }
 
 /** The share of a column's rows darker than the level each point takes ({@link sameDownColumns}). */
 const DARKER_ROWS = 0.25;
-/** The share of a column's rows a point must be clear paper in to count as clear. */
-const CLEAR_IN_ROWS = 0.75;
 
 /** Plain paper everywhere: reading against it measures darkness, as the reader always did. */
 export function paperReference(profile: ReaderProfile): BlankReference {

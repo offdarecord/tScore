@@ -118,24 +118,19 @@ describe('reading a card from the corners the desk clicks', () => {
     expect(wrong).toBe(0);
   }, 60_000);
 
-  it('reads a card with fewer rows, marked in ink, whose profile is read by corners', () => {
+  it('reads a card with fewer rows whose profile is read by corners', () => {
     const rows = 14;
     const units = 1.32 + (rows + 1) * 0.675 + 2.79;
     const profile = checkCardProfile({
       ...regional,
-      id: 'example-14-ink',
+      id: 'example-14',
       rows,
       card: { width_mm: 43, height_mm: Number((units * 9.307).toFixed(2)) },
       locator: 'manual-corners',
-      marking_style: 'ink',
-      thresholds: { ...regional.thresholds, mark: 0.35, confidence_gap: 0.12 },
       trust: 'assisted',
     });
     const truth = scores.slice(0, rows);
-    const { result } = fromCorners(
-      { punches: truth.map((s) => [s]), marking: 'ink', ink: 'blue', angle: -8 },
-      profile,
-    );
+    const { result } = fromCorners({ punches: truth.map((s) => [s]), angle: -8 }, profile);
     expect(result.ok && values(result.card)).toEqual(truth);
   });
 

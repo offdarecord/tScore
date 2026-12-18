@@ -1,5 +1,5 @@
 /**
- * Two laps on one card (#513, ADR 0019). Some clubs hand each rider one card that holds two laps:
+ * Two laps on one card (#513, ADR 0020). Some clubs hand each rider one card that holds two laps:
  * lap 1 is punched on the card's first rows, and lap 2, riding the same sections again, on the
  * rows after them (section 3 of lap 2 is row 13 on a 20-row card with 10-section laps).
  *

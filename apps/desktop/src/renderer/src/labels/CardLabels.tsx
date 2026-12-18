@@ -125,7 +125,9 @@ export function CardLabels({ event }: { readonly event: OpenEvent }) {
     <Stack gap="lg" maw={1300}>
       <div>
         <Title order={2}>{i18next.t('labels.title')}</Title>
-        <Text c="dimmed">{i18next.t('labels.intro')}</Text>
+        <Text c="dimmed">
+          {i18next.t(event.setup.event.laps_on_card === 2 ? 'labels.introTwoLaps' : 'labels.intro')}
+        </Text>
       </div>
 
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}

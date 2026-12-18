@@ -1,4 +1,4 @@
-<!-- translated-from: fbbdc059 -->
+<!-- translated-from: 5184b50f -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -197,9 +197,10 @@ Ist der Schalter an, kann sich jeder Kartentyp selbst speichern: Das entscheidet
 das in einer Tabelle.
 
 tScore vergleicht jedes Feld damit, wie die Karte leer aussieht; die gedruckte Zahl wird also nie
-für eine Markierung gehalten. Es liest nur gelochte Karten: Eine Veranstaltung, deren Kartentyp mit
-einem Stift markiert wird, wird unter **Manuelle Eingabe** eingegeben, und der Scanplatz sagt das
-(siehe [Kartentypen](card-types.md)).
+für eine Markierung gehalten. So kann es Karten lesen, die mit einem durch die Zahl gestochenen
+Stift oder mit Tinte darüber markiert sind, ebenso wie gelochte. Bei einem mit Tinte markierten
+Kartentyp liest tScore auch einen um eine Zahl gezogenen Kreis und einen dünnen Strich quer
+darüber. Ein unklarer Kreis, oder einer um zwei Zahlen, geht an eine Person.
 
 ### Veranstaltungen mit mehr als einem Kartentyp <a id="events-with-more-than-one-card-type"></a>
 
@@ -358,9 +359,12 @@ Karte bearbeiten**, um sie zu ändern.
 ### Eine Karte korrigieren <a id="correct-a-card"></a>
 
 Frühere Karten stehen neben dem Formular (alle Runden des Fahrers, sobald ein Fahrer gewählt ist).
-**Bearbeiten** lädt eine Karte ins Formular; ändern Sie die Wertungen und wählen Sie **Änderung
-speichern**. Die alten Wertungen, wer sie geändert hat und wann, bleiben im Prüfprotokoll. Sind die
-Ergebnisse schon endgültig, öffnen Sie sie zuerst wieder (siehe
+**Bearbeiten** lädt eine Karte ins Formular; ändern Sie die Wertungen und drücken Sie **Enter**
+(**Änderung speichern**) oder **Esc**, um sie unverändert zu lassen. In beiden Fällen springt der
+Cursor zurück ins Fahrerfeld, bereit für die nächste Karte. Eine Karte, deren Sektionen noch auf
+eine Person warten (**?**), öffnet mit leerem Wertungsfeld für die ganze Karte; darunter steht, was
+die Kamera gelesen hat. Die alten Wertungen, wer sie geändert hat und wann, bleiben im
+Prüfprotokoll. Sind die Ergebnisse schon endgültig, öffnen Sie sie zuerst wieder (siehe
 [Ergebnisse](results.md#reopen-to-correct-something)).
 
 ### Strafen <a id="penalties"></a>

@@ -629,6 +629,7 @@
     "savedImported": "Gespeicherte Karte: importiert {{time}}",
     "viewOnly": "Nur ansehen",
     "scores": "Wertungen, ab Sektion 1",
+    "cameraRead": "Die Kamera hat <scores>{{scores}}</scores> gelesen. Tippen Sie die ganze Karte ein.",
     "oneDigit": "Eine Ziffer pro Sektion ({{values}}). Leerzeichen werden ignoriert.",
     "spaced": "Wertungen mit Leerzeichen trennen ({{values}}).",
     "scoresPlaceholder": "z. B. 0102530010",

@@ -1,4 +1,4 @@
-<!-- translated-from: fbbdc059 -->
+<!-- translated-from: 5184b50f -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -191,9 +191,10 @@ Une fois l'interrupteur activé, tous les types de carton peuvent s'enregistrer 
 présente dans un tableau.
 
 tScore compare chaque case avec l'aspect du carton vierge : le chiffre imprimé n'est donc jamais
-pris pour une marque. Il ne lit que les cartons poinçonnés : une épreuve dont le type de carton se
-marque au stylo se saisit dans **Saisie manuelle**, et le poste de scan l'indique (voir
-[Types de carton](card-types.md)).
+pris pour une marque. Cela lui permet de lire des cartons marqués d'un stylo enfoncé à travers le
+chiffre, ou d'encre par-dessus, aussi bien que des cartons poinçonnés. Sur un type de carton
+marqué à l'encre, tScore lit aussi un cercle tracé autour d'un chiffre et un trait fin qui le
+barre. Un cercle peu net, ou qui entoure deux chiffres, va à une personne.
 
 ### Épreuves avec plusieurs types de carton <a id="events-with-more-than-one-card-type"></a>
 
@@ -349,9 +350,12 @@ pour le changer.
 
 ### Corriger un carton <a id="correct-a-card"></a>
 
-Les cartons précédents sont listés à côté du formulaire (tous les tours du pilote une fois un
-pilote choisi). **Modifier** charge un carton dans le formulaire ; changez les scores et
-choisissez **Enregistrer la modification**. Les anciens scores, qui les a changés et quand sont
+Les cartons précédents sont listés à côté du formulaire (tous les tours du pilote une fois un pilote
+choisi). **Modifier** charge un carton dans le formulaire ; changez les scores et appuyez sur
+**Entrée** (**Enregistrer la modification**), ou sur **Échap** pour le laisser tel quel. Dans les
+deux cas, le curseur revient dans la case du pilote, prêt pour le carton suivant. Un carton dont des
+zones attendent encore une personne (**?**) s'ouvre avec la case des scores vide, prête pour tout le
+carton, et ce que la caméra a lu en dessous. Les anciens scores, qui les a changés et quand sont
 gardés dans le journal d'audit. Si les résultats sont déjà définitifs, rouvrez-les d'abord (voir
 [Résultats](results.md#reopen-to-correct-something)).
 

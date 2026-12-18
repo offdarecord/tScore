@@ -1,4 +1,4 @@
-<!-- translated-from: fbbdc059 -->
+<!-- translated-from: 5184b50f -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -187,9 +187,10 @@ Con el interruptor activado, todos los tipos de tarjeta pueden guardarse solos: 
 resume en una tabla.
 
 tScore compara cada casilla con cómo se ve la tarjeta en blanco, así que el número impreso nunca
-se toma por una marca. Solo lee tarjetas perforadas: una prueba cuyo tipo de tarjeta se marca con
-bolígrafo se teclea en **Entrada manual**, y el puesto de escaneo lo indica (consulta
-[Tipos de tarjeta](card-types.md)).
+se toma por una marca. Eso le permite leer tarjetas marcadas con un bolígrafo clavado a través
+del número, o con tinta encima, además de las perforadas. En un tipo de tarjeta marcada con
+tinta, tScore también lee un círculo dibujado alrededor de un número y un trazo fino que lo
+cruza. Un círculo que no está claro, o que rodea dos números, pasa a una persona.
 
 ### Pruebas con más de un tipo de tarjeta <a id="events-with-more-than-one-card-type"></a>
 
@@ -344,10 +345,13 @@ para cambiarla.
 
 ### Corregir una tarjeta <a id="correct-a-card"></a>
 
-Las tarjetas anteriores aparecen junto al formulario (todas las vueltas del piloto una vez
-elegido un piloto). **Editar** carga una tarjeta en el formulario; cambia las puntuaciones y
-elige **Guardar el cambio**. Las puntuaciones antiguas, quién las cambió y cuándo se guardan en
-el registro de auditoría. Si los resultados ya son definitivos, reábrelos antes (consulta
+Las tarjetas anteriores aparecen junto al formulario (todas las vueltas del piloto una vez elegido
+un piloto). **Editar** carga una tarjeta en el formulario; cambia las puntuaciones y pulsa **Intro**
+(**Guardar el cambio**), o **Esc** para dejarla como estaba. En los dos casos el cursor vuelve a la
+casilla del piloto, listo para la siguiente tarjeta. Una tarjeta con zonas que aún esperan a una
+persona (**?**) se abre con la casilla de puntuaciones vacía, lista para la tarjeta entera, y debajo
+lo que leyó la cámara. Las puntuaciones antiguas, quién las cambió y cuándo se guardan en el
+registro de auditoría. Si los resultados ya son definitivos, reábrelos antes (consulta
 [Resultados](results.md#reopen-to-correct-something)).
 
 ### Penalizaciones <a id="penalties"></a>

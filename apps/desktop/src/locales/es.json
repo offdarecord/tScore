@@ -2183,7 +2183,11 @@
     "STORE_RIDE_OFF_BAD": "Ese desempate en zona no corresponde a pilotos empatados en esta categoría.",
     "STORE_RIDE_OFF_REASON": "Indique cómo se decidió el desempate en zona.",
     "STORE_RIDE_OFF_REASON_SHARED": "Indique por qué se comparte el puesto.",
-    "APP_BAD_REQUEST_RIDE_OFF": "Ese desempate en zona está incompleto."
+    "APP_BAD_REQUEST_RIDE_OFF": "Ese desempate en zona está incompleto.",
+    "STORE_NEED_REMOVE_REASON": "Di por qué se quita la tarjeta.",
+    "STORE_NOT_REMOVED": "La tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}, no está quitada, así que no se puede reponer. Cámbiala en Entrada manual.",
+    "APP_BAD_REQUEST_REMOVE": "Elige una tarjeta para quitar y el motivo.",
+    "APP_BAD_REQUEST_RESTORE": "Elige una tarjeta para reponer."
   },
   "camera": {
     "rotate": "Girar",
@@ -2514,5 +2518,50 @@
     "fileAll": "{{code}} hojas de piloto",
     "footer": "tScore {{version}}, impreso {{when}}",
     "none": "Aquí ningún piloto ha entregado aún una tarjeta, así que no hay hojas que imprimir."
+  },
+  "removeCard": {
+    "open": "Quitar esta tarjeta…",
+    "openHelp": "Para una tarjeta introducida con el piloto, la vuelta o el día equivocados, o introducida dos veces.",
+    "title": "Quitar la tarjeta de {{where}}",
+    "where": "la vuelta {{lap}} del piloto {{number}}",
+    "whereDay": "el día {{day}} vuelta {{lap}} del piloto {{number}}",
+    "how": "{{how}} {{time}}",
+    "total": "Total {{total}}",
+    "what": "Después, la tarjeta de {{where}} no está: Progreso la muestra como pendiente hasta que se escanee o se teclee de nuevo. Las puntuaciones quedan en el historial de la tarjeta y puedes volver a ponerlas.",
+    "why": "¿Por qué se quita?",
+    "whyHelp": "Se guarda en el historial de la tarjeta, para que quien revise los resultados después vea el motivo.",
+    "reason": {
+      "wrong_rider": "Introducida con el piloto equivocado",
+      "wrong_lap": "Introducida con la vuelta o el día equivocados",
+      "twice": "Introducida dos veces",
+      "other": "Otra cosa"
+    },
+    "short": {
+      "wrong_rider": "Piloto equivocado",
+      "wrong_lap": "Vuelta o día equivocados",
+      "twice": "Introducida dos veces",
+      "other": "Otra cosa"
+    },
+    "whatHappened": "¿Qué pasó?",
+    "penaltyTitle_one": "También se quita la penalización de esta vuelta ({{points}} puntos)",
+    "penaltyTitle_many": "También se quitan las {{count}} penalizaciones de esta vuelta ({{points}} puntos)",
+    "penaltyTitle_other": "También se quitan las {{count}} penalizaciones de esta vuelta ({{points}} puntos)",
+    "penaltyBody_one": "Si el piloto aún la merece, añádela de nuevo a otra vuelta con Añadir penalización.",
+    "penaltyBody_many": "Si el piloto aún las merece, añádelas de nuevo a otra vuelta con Añadir penalización.",
+    "penaltyBody_other": "Si el piloto aún las merece, añádelas de nuevo a otra vuelta con Añadir penalización.",
+    "keep": "Conservar la tarjeta",
+    "remove": "Quitar tarjeta",
+    "done": "Tarjeta de la vuelta {{lap}} del piloto {{number}} quitada. Queda en el historial de la tarjeta.",
+    "undo": "Deshacer (Ctrl+Z)",
+    "putBackDone": "Tarjeta de la vuelta {{lap}} del piloto {{number}} repuesta.",
+    "listTitle": "Tarjetas quitadas",
+    "removedCol": "Quitada",
+    "removedAt": "Quitada {{time}}",
+    "withPenalty_one": "también su penalización",
+    "withPenalty_many": "también sus {{count}} penalizaciones",
+    "withPenalty_other": "también sus {{count}} penalizaciones",
+    "putBack": "Reponer",
+    "putBackLabel": "Reponer piloto {{number}} vuelta {{lap}}",
+    "listHelp": "Las tarjetas quitadas no cuentan. Reponer devuelve las puntuaciones y cualquier penalización que se fue con ellas, mientras esa vuelta siga vacía."
   }
 }

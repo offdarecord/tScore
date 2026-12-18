@@ -414,6 +414,18 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Ouvrez le carton dans la **Saisie manuelle** et modifiez-le là.
 
+### TS-CARD-019
+
+**Dites pourquoi le carton est retiré.** Retirer un carton dans **Saisie manuelle** demande une raison (mauvais pilote, mauvais tour ou jour, saisi deux fois, ou autre chose), pour que l'historique montre pourquoi il est parti. Avec « Autre chose », dites quoi.
+
+**Que faire:** Choisissez une raison, puis choisissez de nouveau **Retirer le carton**.
+
+### TS-CARD-020
+
+**Ce carton ne peut pas être remis.** **Remettre** ne rend un carton retiré que tant que son tour est encore vide. Un carton pour ce tour a été scanné ou saisi depuis, donc le carton retiré reste dehors.
+
+**Que faire:** Comparez les deux dans **Saisie manuelle** et modifiez le carton enregistré si besoin.
+
 ### TS-CARD-016
 
 **L'enregistrement automatique n'a pas pu être modifié.** L'enregistrement automatique au poste de scan est activé ou désactivé, avec un délai de 0 à 10 secondes entières. Le réglage demandé sortait de ces limites : il est resté tel quel.

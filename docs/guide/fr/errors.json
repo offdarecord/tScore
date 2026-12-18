@@ -425,6 +425,18 @@
       "fix": "Saisissez ces cartons en **Saisie manuelle**. Si les commissaires du club peuvent perforer leurs cartons, configurez de nouveau le type de carton à partir d'un carton vierge.",
       "from": "2ce96f05"
     },
+    "TS-CARD-019": {
+      "title": "Dites pourquoi le carton est retiré",
+      "meaning": "Retirer un carton dans **Saisie manuelle** demande une raison (mauvais pilote, mauvais tour ou jour, saisi deux fois, ou autre chose), pour que l'historique montre pourquoi il est parti. Avec « Autre chose », dites quoi.",
+      "fix": "Choisissez une raison, puis choisissez de nouveau **Retirer le carton**.",
+      "from": "236caab2"
+    },
+    "TS-CARD-020": {
+      "title": "Ce carton ne peut pas être remis",
+      "meaning": "**Remettre** ne rend un carton retiré que tant que son tour est encore vide. Un carton pour ce tour a été scanné ou saisi depuis, donc le carton retiré reste dehors.",
+      "fix": "Comparez les deux dans **Saisie manuelle** et modifiez le carton enregistré si besoin.",
+      "from": "3549854c"
+    },
     "TS-RES-001": {
       "title": "Les résultats sont définitifs",
       "meaning": "Les résultats ont été marqués définitifs : rien de ce qui les modifierait ne peut être enregistré.",

@@ -157,4 +157,10 @@ test('one scan saves both laps on a card; a lap 2 punch on lap 1’s row and an 
     "Section 3: Two laps on one card: the second lap's punch may be on the first lap's row",
   );
   await accessible('Review queue, two laps on one card');
+
+  // Card labels: one per card, and the screen says so.
+  await nav().getByRole('button', { name: 'Card labels' }).click();
+  await expect(
+    window.getByText('One sticky label per card: each card holds two laps'),
+  ).toBeVisible();
 });

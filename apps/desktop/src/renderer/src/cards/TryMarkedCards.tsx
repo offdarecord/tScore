@@ -154,11 +154,8 @@ export function TryMarkedCards(props: {
   });
   const allAnswered = answered.every(Boolean);
   const proposal = useMemo(
-    () =>
-      taught.length >= TEACH_MIN_CARDS
-        ? proposeThresholds(taught, draft.reader, profile.marking_style)
-        : null,
-    [draft, profile, taught],
+    () => (taught.length >= TEACH_MIN_CARDS ? proposeThresholds(taught, draft.reader) : null),
+    [draft, taught],
   );
   const check = proposal && checkThresholds(taught, draft.reader, proposal);
   // Too few rows read right even with the best thresholds: the bubbles probably don't sit on
@@ -304,7 +301,6 @@ export function TryMarkedCards(props: {
                   draw={() =>
                     practiceCard(
                       marked.length + 1,
-                      profile.marking_style,
                       profile.correction_rules === 'inverse-all-but-one',
                     ).frame
                   }

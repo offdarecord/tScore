@@ -24,7 +24,6 @@ const LAYOUT: TeachLayout = {
     { score: 5, x_mm: 50 },
   ],
   cell_mm: 1.5,
-  marking_style: 'ink',
   correction_rules: 'none',
 };
 

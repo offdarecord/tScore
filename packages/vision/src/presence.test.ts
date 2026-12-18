@@ -123,16 +123,6 @@ describe('a card on the mat (#272)', () => {
     expect(lookOnMat(card({ at: { x: 0.5, y: 0.08 } })).card).toBeNull();
     expect(lookOnMat(card({ angle: 90, at: { x: 0.05, y: 0.5 } })).card).toBeNull();
   });
-
-  it('marked in red ink is no hand', () => {
-    const inked = card({
-      punches: Array.from({ length: 10 }, () => [2]),
-      marking: 'ink',
-      ink: 'red',
-      columnWidth: 40,
-    });
-    expect(lookOnMat(inked).hand).toBe(false);
-  });
 });
 
 describe('a hand in view (#272)', () => {

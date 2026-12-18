@@ -422,6 +422,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Choose a delay from 0 to 10 seconds under **Automatic saving** on the Scan desk.
 
+### TS-CARD-018
+
+**tScore reads punched cards only.** The card type is marked with a pen (a hole made with a pen, or an ink mark). The scan desk can't read pen marks reliably, so tScore no longer adds such card types. Nothing was imported.
+
+**What to do:** Type these cards in on **Manual entry**. If the club's observers can punch their cards instead, set the card type up again from a blank card.
+
 ## Results and penalties
 
 ### TS-RES-001

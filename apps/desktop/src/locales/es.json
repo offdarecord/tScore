@@ -780,7 +780,7 @@
     "undone": "Tarjeta del piloto {{number}}, vuelta {{lap}} deshecha. Escanéala otra vez o entrala a mano.",
     "undoneChoose": "Tarjeta del piloto {{number}}, vuelta {{lap}} deshecha: elige otra vez.",
     "confirm": "Compara la lectura con la tarjeta. Pulsa Intro para guardarla, o Esc para leerla otra vez.",
-    "cantReadCard": "tScore aún no puede leer con la cámara las tarjetas de esta prueba. Tecléalas en Entrada manual.",
+    "cantReadCard": "tScore no puede leer con la cámara las tarjetas de esta prueba. Tecléalas en Entrada manual.",
     "title": "Mesa de escaneo",
     "camera": "Cámara",
     "chooseCamera": "Elige una cámara…",
@@ -1549,6 +1549,7 @@
   "cardTypes": {
     "title": "Tipos de tarjeta",
     "cantFindItself": "La cámara no puede encontrar sola este tipo de tarjeta, así que sus tarjetas se escriben en la entrada manual. Para intentarlo de nuevo, configúralo con una foto nueva de una tarjeta en blanco.",
+    "penMarked": "Se marca con bolígrafo, que tScore no lee, así que sus tarjetas se teclean en Entrada manual. tScore solo lee tarjetas perforadas.",
     "setUpAgain": "Configurarlo otra vez",
     "setUpAgainNamed": "Configurarlo otra vez: {{name}}",
     "intro": "Las tarjetas de puntuación que tScore sabe leer. El tipo de tarjeta propio de un club se puede importar desde un archivo .tscore-card, y compartir para que una versión posterior de tScore lo incluya.",
@@ -1611,11 +1612,6 @@
       "samePlace": "Hay dos columnas una encima de otra: sepáralas.",
       "offCard": "Una columna está fuera de la tarjeta: muévela dentro del ancho de la tarjeta.",
       "grid": "Las filas no caben en la tarjeta: arrastra la fila de arriba y la de abajo a su sitio."
-    },
-    "style": {
-      "punch": "Agujero de perforadora",
-      "pen-hole": "Agujero hecho con un bolígrafo",
-      "ink": "Marca de tinta"
     },
     "rule": {
       "inverse-all-but-one": "Marcar todas las puntuaciones menos la correcta",
@@ -2152,6 +2148,7 @@
     "APP_SAVE_FAILED": "No se pudo guardar el archivo: {{problem}}",
     "CARD_SHARE_BAD_FILE": "Eso no es un perfil de tarjeta que tScore pueda usar: {{detail}}. No se cambió nada.",
     "CARD_SHARE_BUILT_IN": "\"{{name}}\" ya viene incluido en tScore, así que no se puede sustituir con un archivo. No se cambió nada.",
+    "CARD_SHARE_PEN_MARKED": "\"{{name}}\" se marca con bolígrafo, y tScore solo lee tarjetas perforadas. No se cambió nada.",
     "STORE_NEWER_FILE": "Esta prueba la guardó una versión más nueva de tScore (versión de archivo {{fileVersion}}; esta versión lee hasta la {{supportedVersion}}). Actualiza tScore para abrirla.",
     "STORE_DAMAGED": "El archivo de prueba no pasó la comprobación de integridad ({{detail}}). Restáuralo desde una copia de seguridad.",
     "STORE_MOVE_WHILE_OPEN": "Cierra primero la prueba y luego mueve las pruebas.",
@@ -2377,12 +2374,7 @@
     "draw": "Practicar con una tarjeta dibujada",
     "reading": "Leyendo el diseño de la tarjeta…",
     "found": "tScore encontró las puntuaciones de la tarjeta. Comprueba los círculos con la imagen.",
-    "summary": "{{rows}} zonas · puntuaciones {{scores}} · {{style}}. ¿Es correcto?",
-    "styleWord": {
-      "punch": "perforada",
-      "pen-hole": "agujeros de bolígrafo",
-      "ink": "con tinta"
-    },
+    "summary": "{{rows}} zonas · puntuaciones {{scores}}. ¿Es correcto?",
     "pictureAlt": "La tarjeta en blanco con un círculo en cada puntuación",
     "name": "Nombre del tipo de tarjeta",
     "defaultName": "Tarjeta del club, {{rows}} zonas",
@@ -2393,7 +2385,6 @@
     "someGuessed_many": "tScore no pudo leer los números impresos en las columnas {{columns}}, así que sus puntuaciones son una suposición. Revísalas.",
     "someGuessed_other": "tScore no pudo leer los números impresos en las columnas {{columns}}, así que sus puntuaciones son una suposición. Revísalas.",
     "turned": "La tarjeta estaba boca abajo, así que tScore giró la imagen. Comprueba los círculos con ella.",
-    "marking": "Cómo marcan los comisarios una puntuación",
     "corrections": "Cómo corrigen los comisarios un error",
     "again": "Hacer otra foto",
     "noName": "Escribe un nombre para el tipo de tarjeta.",

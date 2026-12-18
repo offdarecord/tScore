@@ -22,7 +22,7 @@
  * Assumes the card is roughly upright (the header at the top, within about 45°), as the rough
  * guide on the mat keeps it.
  */
-import { cardProfile, type CardProfile } from '@tscore/core';
+import { cardProfile, readByCamera, type CardProfile } from '@tscore/core';
 import {
   otsu,
   sample,
@@ -32,12 +32,7 @@ import {
   type GreyImage,
   type RgbaImage,
 } from './image.js';
-import {
-  besideShift,
-  blankReferenceFor,
-  RING_SECTORS,
-  type BlankReference,
-} from './blank-reference.js';
+import { besideShift, blankReferenceFor, type BlankReference } from './blank-reference.js';
 import {
   evenLight,
   matLevelAround,
@@ -48,7 +43,6 @@ import {
 import { cardSize, edgeSharpness, roundedMeasures, type FrameMeasures } from './measure.js';
 import { decodeRow, EDGE_DAMAGED, PROBABLE, sumRow, type RowFlag } from './row-decision.js';
 import { edgeMarks, type CardSides, type RowEdges } from './edges.js';
-import { inkRows } from './ink-rows.js';
 import { rowHoles, settledByHoles, withHolesChecked } from './row-holes.js';
 import {
   adaptiveLimits,
@@ -97,11 +91,6 @@ export interface ReaderProfile {
    */
   readonly sides?: CardSides | null;
   /**
-   * Pen-marked cards (#398): a thin stroke across a number, or a ring drawn round it, counts as a
-   * mark as well as ink over it. Unset or false: a cell is its disc's average change only.
-   */
-  readonly penMarks?: boolean;
-  /**
    * How much of the column sits above the top row line, in rows: 1, a header cell (the regional
    * card); 0, a column whose colour starts at the first row (the Canberra card). Unset: 1.
    */
@@ -115,7 +104,7 @@ export interface ReaderProfile {
   /**
    * Whether the blank card's picture is read as printing every row alike (#442): each point
    * takes the darker rows' print, so glare over some of its rows isn't read as marks on a real
-   * card. Pen-marked cards always are.
+   * card.
    */
   readonly evenPrint?: boolean;
 }
@@ -138,12 +127,16 @@ function sidesOf(profile: CardProfile): CardSides | null {
 /**
  * The reader's view of a card profile. Only cards this reader can find are accepted: by their
  * black section column, by their outline and print (`readCardByPrint`), or by the four corners the
- * desk clicks (`readCardFromCorners`). Punched, pen-hole and ink marks are all read as change from the
- * blank card, with the profile's thresholds and colour.
+ * desk clicks (`readCardFromCorners`). A punched hole is read as change from the blank card, with the
+ * profile's thresholds and colour. tScore reads punched cards only (ADR 0019): a card type marked
+ * with a pen can't be read, and its cards are typed in on Manual entry.
  */
 export function readerProfile(profile: CardProfile): ReaderProfile {
   if (profile.locator === 'corner-markers') {
     throw new Error(`Card profile ${profile.id}: ${profile.locator} cards can't be read yet.`);
+  }
+  if (!readByCamera(profile)) {
+    throw new Error(`Card profile ${profile.id}: ${profile.marking_style} marks aren't read.`);
   }
   return {
     id: profile.id,
@@ -158,7 +151,6 @@ export function readerProfile(profile: CardProfile): ReaderProfile {
     channel: profile.thresholds.colour_channel,
     inverseCorrections: profile.correction_rules === 'inverse-all-but-one',
     sides: sidesOf(profile),
-    penMarks: profile.marking_style === 'ink',
     headerRows: profile.grid.header_rows ?? 1,
     ...(profile.grid.beside_column && { besideColumn: profile.grid.beside_column }),
     ...(profile.grid.even_print && { evenPrint: true }),
@@ -1749,53 +1741,16 @@ export function smallInFrame(pose: CardPose): boolean {
   return pose.width < SMALL_COLUMN;
 }
 
-/** Paper is coloured when its weakest colour is under this share of its strongest. */
-const COLOURED = 0.6;
-
-/** Whether the bright part of the picture, the card's paper, is coloured stock. */
-function colouredPaper(frame: RgbaImage): boolean {
-  const { data } = frame;
-  const sum = [0, 0, 0];
-  // One pixel in 16 is plenty; a pixel is paper when any of its colours is bright.
-  for (let i = 0; i < data.length; i += 64) {
-    const rgb = [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0];
-    if (Math.max(...rgb) < 120) continue;
-    rgb.forEach((x, ch) => (sum[ch] = (sum[ch] ?? 0) + x));
-  }
-  return Math.min(...sum) < COLOURED * Math.max(...sum);
-}
-
 /**
- * Read the card in a frame ({@link readOneChannel}). On coloured stock a pen-marked card's pale
- * column can be as bright as its paper and differ only in colour: the yellow Canberra card's
- * prints orange on some cameras, and shows in green alone. So a card there but not read is looked
- * for again in green, and then a person confirms every score.
+ * Read the card in a frame. The column's white section numbers can split it into pieces when
+ * the card is small in the frame, so finding it is tried with a growing clean-up radius. A card
+ * small in the frame is read again from the full-resolution picture, when there is one (#206).
  */
 export function readCard(
   frame: RgbaImage,
   profile: ReaderProfile = REGIONAL_16,
   reference: BlankReference = blankReferenceFor(profile),
   options: ReadOptions = {},
-): ReadResult {
-  const first = readOneChannel(frame, profile, reference, options);
-  if (first.ok || !profile.penMarks || profile.channel === 'green' || !colouredPaper(frame)) {
-    return first;
-  }
-  const green = readOneChannel(frame, { ...profile, channel: 'green' }, reference, options);
-  if (!green.ok) return first;
-  return { ok: true, card: { ...green.card, rows: green.card.rows.map(toConfirm) } };
-}
-
-/**
- * Read the card in one channel of a frame. The column's white section numbers can split it into pieces when
- * the card is small in the frame, so finding it is tried with a growing clean-up radius. A card
- * small in the frame is read again from the full-resolution picture, when there is one (#206).
- */
-function readOneChannel(
-  frame: RgbaImage,
-  profile: ReaderProfile,
-  reference: BlankReference,
-  options: ReadOptions,
 ): ReadResult {
   const grey = toGrey(frame, profile.channel);
   const { result, seen } = readGrey(grey, profile, reference, options.lookFirst);
@@ -2130,8 +2085,8 @@ function readPosed(
   const checked = withHolesChecked(edged, holes, profile.cellOffsets);
   // And one whole hole at one number settles a row the cells weren't sure of (#445).
   const settled = settledByHoles(checked, holes, profile);
-  // A column this little darker than its paper is new to the reader, and drawn pen marks on
-  // the yellow Canberra card were now and then read wrong: a person confirms each of its scores.
+  // A column this little darker than its paper is new to the reader, and marks on such a pale
+  // card were now and then read wrong: a person confirms each of its scores.
   const rows = paper - black < PALE_COLUMN ? settled.map(toConfirm) : settled;
   const measured = roundedMeasures({
     mat,
@@ -2168,7 +2123,6 @@ export function readCells(
   black: number,
 ): RowReading[] {
   const points = reference.points;
-  const pen = profile.penMarks && !reference.plain ? penMarkReader(profile, reference) : null;
   const cells: number[][] = [];
   for (let k = 0; k < profile.rows; k++) {
     const section = k + 1;
@@ -2192,142 +2146,13 @@ export function readCells(
       // A hole punched hard against the column (#442): the darker of the cell's own disc and
       // one moved towards the column.
       const shift = reference.besideLevels ? besideShift(profile, c) : 0;
-      const average =
-        shift !== 0 && reference.besideLevels
-          ? Math.max(own, discAt(reference.besideLevels, v + shift))
-          : own;
-      if (!pen) return average;
-      const marks = pen(cell, (du, dv) => at(u + du, v + dv), paper, black);
-      return Math.max(average, marks.stroke, marks.ring);
+      return shift !== 0 && reference.besideLevels
+        ? Math.max(own, discAt(reference.besideLevels, v + shift))
+        : own;
     });
     cells.push(darkness);
   }
-  const decided = decideCard(cells, profile);
-  // A pen-marked card is read against its own other rows (#398), with this as its check.
-  return pen ? inkRows(at, profile, reference, pitch, black, decided) : decided;
-}
-
-/** How much a single point must darken, from its blank self towards black, to be ink (#398). */
-export const PEN_INK = 0.35;
-/** The share of a cell's clear paper that a stroke across its number covers, to read fully marked. */
-export const STROKE_FULL = 0.12;
-/** How far, in column widths, a cell's printed number is looked for round where it should be. */
-export const MAX_SHIFT = 0.09;
-const SHIFT_STEPS = 3;
-/** The share of the band's sectors with ink at which a ring starts to count, and fully counts. */
-export const RING_FROM = 0.5;
-export const RING_FULL = 0.9;
-
-type PointAt = (du: number, dv: number) => number;
-
-/**
- * Reading a pen-marked cell (#398) beyond its average change, both from 0 (nothing) to 1:
- *
- * - `stroke`: how much of the cell's clear paper has turned to ink, on a fine grid so a thin
- *   line isn't missed between points. Only points that are paper on the blank card, with paper
- *   all round them, count, so a picture a little off the printed number never reads its edge as
- *   ink.
- * - `ring`: how far round the band outside the number ink goes. A ring drawn round a number goes
- *   most of the way round; a stroke from the next cell, or a printed line, only touches one side,
- *   and scores 0.
- *
- * Ink is measured against the paper right round the cell, not the card's paper as a whole, so a
- * shadow or uneven light over part of the card is never read as ink.
- */
-function penMarkReader(profile: ReaderProfile, reference: BlankReference) {
-  const pen = reference.pen;
-  if (!pen) return null;
-  const { fine, fineLevels, fineClear, ring, ringLevels, ringClear } = pen;
-  const disc = reference.points;
-  const cells = profile.rows * profile.cellOffsets.length;
-  const clearIn = (n: number, flags: Uint8Array) => {
-    const out: number[][] = [];
-    for (let cell = 0; cell < cells; cell++) {
-      const mine: number[] = [];
-      for (let k = 0; k < n; k++) if (flags[cell * n + k]) mine.push(k);
-      out.push(mine);
-    }
-    return out;
-  };
-  // For each cell, the fine points and band points that are clear paper on the blank card.
-  const clear = clearIn(fine.length, fineClear);
-  const paperRing = clearIn(ring.length, ringClear);
-  // The paper's brightness round a cell as this picture shows it: most of the band is clear.
-  const localPaper = (cell: number, at: PointAt, paper: number): number => {
-    const seen = (paperRing[cell] ?? []).map((k) => {
-      const p = ring[k];
-      return p ? at(p.du, p.dv) : paper;
-    });
-    if (seen.length < 8) return paper;
-    seen.sort((a, b) => a - b);
-    return seen[Math.floor(seen.length * 0.8)] ?? paper;
-  };
-  const inkAt = (level: number, seen: number, paper: number, black: number) => {
-    const blank = black + level * (paper - black);
-    return (blank - seen) / Math.max(blank - black, 1e-9);
-  };
-  // Where the printed number really is in this picture: a row's place can be a little off,
-  // most at the far end of a long card, and the number's edge must never read as a stroke.
-  const shifts: { du: number; dv: number }[] = [];
-  for (let i = -SHIFT_STEPS; i <= SHIFT_STEPS; i++) {
-    for (let j = -SHIFT_STEPS; j <= SHIFT_STEPS; j++) {
-      shifts.push({ du: (i * MAX_SHIFT) / SHIFT_STEPS, dv: (j * MAX_SHIFT) / SHIFT_STEPS });
-    }
-  }
-  const aligned = (cell: number, at: PointAt, paper: number, black: number): PointAt => {
-    const base = cell * disc.length;
-    let best = { du: 0, dv: 0 };
-    let bestMiss = Infinity;
-    for (const s of shifts) {
-      let miss = 0;
-      disc.forEach((p, i) => {
-        const blank = black + (reference.levels[base + i] ?? 1) * (paper - black);
-        miss += Math.abs(blank - at(p.du + s.du, p.dv + s.dv));
-      });
-      // Prefer no shift when it fits as well.
-      miss += Math.hypot(s.du, s.dv) * 1e-6;
-      if (miss < bestMiss) {
-        bestMiss = miss;
-        best = s;
-      }
-    }
-    return (du, dv) => at(du + best.du, dv + best.dv);
-  };
-  return (cell: number, seenAt: PointAt, cardPaper: number, black: number) => {
-    const roughPaper = Math.min(cardPaper, localPaper(cell, seenAt, cardPaper));
-    const at = aligned(cell, seenAt, roughPaper, black);
-    const paper = Math.min(cardPaper, localPaper(cell, at, cardPaper));
-    let stroke = 0;
-    const mine = clear[cell] ?? [];
-    if (mine.length >= 12) {
-      let inked = 0;
-      for (const k of mine) {
-        const p = fine[k];
-        if (
-          p &&
-          inkAt(fineLevels[cell * fine.length + k] ?? 1, at(p.du, p.dv), paper, black) >= PEN_INK
-        ) {
-          inked++;
-        }
-      }
-      stroke = Math.min(1, inked / mine.length / STROKE_FULL);
-    }
-    // Sectors with clear paper to look at, and those with ink there.
-    const seen = new Set<number>();
-    const sectors = new Set<number>();
-    for (const k of paperRing[cell] ?? []) {
-      const p = ring[k];
-      if (!p) continue;
-      seen.add(p.sector);
-      if (sectors.has(p.sector)) continue;
-      if (inkAt(ringLevels[cell * ring.length + k] ?? 1, at(p.du, p.dv), paper, black) >= PEN_INK) {
-        sectors.add(p.sector);
-      }
-    }
-    const share = seen.size >= RING_SECTORS * 0.75 ? sectors.size / seen.size : 0;
-    const round = Math.min(1, Math.max(0, (share - RING_FROM) / (RING_FULL - RING_FROM)));
-    return { stroke, ring: round };
-  };
+  return decideCard(cells, profile);
 }
 
 /**
@@ -2336,17 +2161,11 @@ function penMarkReader(profile: ReaderProfile, reference: BlankReference) {
  * for a person to confirm. A row with another mark as well, or a half-moon on both edges, goes
  * to a person. Damage beside a row sends it to a person too (EDGE_DAMAGED). A row read clearly
  * with the edge's own cell marked is left as read: the bite is that hole.
- *
- * A pen can't bite a card's edge, but ink that reaches it looks the same. So on a pen-marked card
- * an edge never adds a mark: it only leaves a clear score for a person to confirm.
  */
 export function withEdges(
   rows: readonly RowReading[],
   edges: readonly RowEdges[],
-  profile: Pick<
-    ReaderProfile,
-    'values' | 'cellOffsets' | 'markThreshold' | 'adaptive' | 'penMarks'
-  >,
+  profile: Pick<ReaderProfile, 'values' | 'cellOffsets' | 'markThreshold' | 'adaptive'>,
 ): RowReading[] {
   const offsets = profile.cellOffsets;
   const cellOf = {
@@ -2357,7 +2176,6 @@ export function withEdges(
   return rows.map((row, k) => {
     const e = edges[k];
     if (!e || (!e.left && !e.right)) return row;
-    if (profile.penMarks) return toConfirm(row);
     const unclear = (flag: NonNullable<RowReading['flag']>): RowReading => ({
       section: row.section,
       darkness: row.darkness,

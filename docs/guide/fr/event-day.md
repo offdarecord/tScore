@@ -1,4 +1,4 @@
-<!-- translated-from: 8ff9047c -->
+<!-- translated-from: 5184b50f -->
 
 # Le jour J <a id="event-day"></a>
 

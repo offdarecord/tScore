@@ -11,7 +11,7 @@
  * The scores found are then read from their print ({@link readPrintedScores}), when the app gives
  * some fonts' digits to read them by. What can't be read is a guess, and is said to be.
  */
-import type { CardProfile, MarkingStyle } from '@tscore/core';
+import type { CardProfile } from '@tscore/core';
 import { cardPrint, findCardByPrint, outlined } from './card-edges.js';
 import { CORNER_ORDER, type CardCorners } from './corners.js';
 import type { GreyImage, RgbaImage } from './image.js';
@@ -27,7 +27,7 @@ import { readPrintedScores } from './printed-digits.js';
 import type { DigitTemplate } from './printed-number.js';
 import { printedScores } from './printed-scores.js';
 import {
-  CELL_MM,
+  PUNCH_CELL_MM,
   evenColumns,
   gridFromColumn,
   lookForColumnOnBlank,
@@ -269,17 +269,17 @@ function setUpAsItLies(frame: RgbaImage): CardSetupResult {
 }
 
 /**
- * The area read in each cell, for a way of marking: never so large that it reaches the next
+ * The area read in each cell, about a punched hole: never so large that it reaches the next
  * score or row on a card printed small.
  */
-export function cellMm(
-  style: MarkingStyle,
-  layout: { readonly grid: TeachGrid; readonly columns: readonly TeachColumn[] },
-): number {
+export function cellMm(layout: {
+  readonly grid: TeachGrid;
+  readonly columns: readonly TeachColumn[];
+}): number {
   const across = layout.columns.map((c) => c.x_mm).sort((a, b) => a - b);
   const gaps = across.slice(1).map((x, i) => x - (across[i] ?? 0));
   const room = Math.min(layout.grid.row_mm, ...gaps.filter((g) => g > 0));
-  return round(Math.min(CELL_MM[style], room * 0.45), 2);
+  return round(Math.min(PUNCH_CELL_MM, room * 0.45), 2);
 }
 
 /**

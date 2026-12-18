@@ -780,7 +780,7 @@
     "undone": "Carton du pilote {{number}}, tour {{lap}} annulé. Scannez-le à nouveau ou saisissez-le à la main.",
     "undoneChoose": "Carton du pilote {{number}}, tour {{lap}} annulé : choisissez à nouveau.",
     "confirm": "Comparez la lecture au carton. Appuyez sur Entrée pour l'enregistrer, ou sur Échap pour le relire.",
-    "cantReadCard": "tScore ne sait pas encore lire les cartons de cette épreuve avec la caméra. Saisissez-les en Saisie manuelle.",
+    "cantReadCard": "tScore ne sait pas lire les cartons de cette épreuve avec la caméra. Saisissez-les en Saisie manuelle.",
     "title": "Poste de scan",
     "camera": "Caméra",
     "chooseCamera": "Choisir une caméra…",
@@ -1549,6 +1549,7 @@
   "cardTypes": {
     "title": "Types de carton",
     "cantFindItself": "La caméra ne trouve pas seule ce type de carton, ses cartons se tapent donc dans la saisie manuelle. Pour réessayer, configurez-le à partir d'une nouvelle photo d'un carton vierge.",
+    "penMarked": "Se marque au stylo, que tScore ne lit pas : ses cartons se saisissent donc en Saisie manuelle. tScore ne lit que les cartons poinçonnés.",
     "setUpAgain": "Le configurer à nouveau",
     "setUpAgainNamed": "Le configurer à nouveau : {{name}}",
     "intro": "Les cartons de pointage que tScore sait lire. Le type de carton d'un club peut être importé depuis un fichier .tscore-card, et partagé pour qu'une prochaine version de tScore l'intègre.",
@@ -1611,11 +1612,6 @@
       "samePlace": "Deux colonnes sont l'une sur l'autre : écartez-les.",
       "offCard": "Une colonne est hors du carton : ramenez-la dans la largeur du carton.",
       "grid": "Les lignes ne tiennent pas sur le carton : faites glisser celles du haut et du bas à leur place."
-    },
-    "style": {
-      "punch": "Trou de poinçon",
-      "pen-hole": "Trou fait au stylo",
-      "ink": "Marque à l'encre"
     },
     "rule": {
       "inverse-all-but-one": "Marquer tous les scores sauf le bon",
@@ -2152,6 +2148,7 @@
     "APP_SAVE_FAILED": "Impossible d'enregistrer le fichier : {{problem}}",
     "CARD_SHARE_BAD_FILE": "Ce n'est pas un profil de carton utilisable par tScore : {{detail}}. Rien n'a été changé.",
     "CARD_SHARE_BUILT_IN": "\"{{name}}\" est déjà intégré à tScore, il ne peut donc pas être remplacé par un fichier. Rien n'a été changé.",
+    "CARD_SHARE_PEN_MARKED": "\"{{name}}\" se marque au stylo, et tScore ne lit que les cartons poinçonnés. Rien n'a été changé.",
     "STORE_NEWER_FILE": "Cette épreuve a été enregistrée par une version plus récente de tScore (version de fichier {{fileVersion}} ; cette version lit jusqu'à {{supportedVersion}}). Mettez tScore à jour pour l'ouvrir.",
     "STORE_DAMAGED": "Le fichier d'épreuve a échoué à son contrôle d'intégrité ({{detail}}). Restaurez-le depuis une sauvegarde.",
     "STORE_MOVE_WHILE_OPEN": "Fermez d'abord l'épreuve, puis déplacez les épreuves.",
@@ -2377,12 +2374,7 @@
     "draw": "S'entraîner avec un carton dessiné",
     "reading": "Lecture de la mise en page du carton…",
     "found": "tScore a trouvé les scores du carton. Comparez les cercles avec l'image.",
-    "summary": "{{rows}} zones · scores {{scores}} · {{style}}. Est-ce juste ?",
-    "styleWord": {
-      "punch": "poinçonné",
-      "pen-hole": "trous au stylo",
-      "ink": "à l'encre"
-    },
+    "summary": "{{rows}} zones · scores {{scores}}. Est-ce juste ?",
     "pictureAlt": "Le carton vierge avec un cercle sur chaque score",
     "name": "Nom du type de carton",
     "defaultName": "Carton du club, {{rows}} zones",
@@ -2393,7 +2385,6 @@
     "someGuessed_many": "tScore n'a pas pu lire les chiffres imprimés dans les colonnes {{columns}}, leurs scores sont donc devinés. Vérifiez-les.",
     "someGuessed_other": "tScore n'a pas pu lire les chiffres imprimés dans les colonnes {{columns}}, leurs scores sont donc devinés. Vérifiez-les.",
     "turned": "Le carton était à l'envers, tScore a donc tourné l'image. Comparez-y les cercles.",
-    "marking": "Comment les commissaires marquent un score",
     "corrections": "Comment les commissaires corrigent une erreur",
     "again": "Reprendre une photo",
     "noName": "Tapez un nom pour le type de carton.",

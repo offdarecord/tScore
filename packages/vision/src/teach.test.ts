@@ -1,17 +1,11 @@
-import {
-  cardProfile,
-  checkCardProfile,
-  MARKING_STYLE_THRESHOLDS,
-  type CardProfile,
-  type MarkingStyle,
-} from '@tscore/core';
+import { cardProfile, checkCardProfile, PUNCH_THRESHOLDS, type CardProfile } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import { readerProfile, REGIONAL_16 } from './reader.js';
 import { syntheticCard } from './synthetic.js';
 import {
   blankReferenceFromStraight,
   checkThresholds,
-  CELL_MM,
+  PUNCH_CELL_MM,
   cornersFromPose,
   findColumnOnBlank,
   gridFromColumn,
@@ -38,11 +32,10 @@ const ON_CARD = REGIONAL.grid.on_card!;
 
 /** Teach the drawn card; `off` moves the guides (columns across, rows up) by that many mm. */
 function teach(
-  style: MarkingStyle,
   locator: TeachLayout['locator'] = 'black-column',
   off: { x_mm?: number; y_mm?: number } = {},
 ) {
-  const blank = practiceCard(0, style);
+  const blank = practiceCard(0);
   const pose = findColumnOnBlank(blank.frame, 16);
   expect(pose).not.toBeNull();
   const grid = gridFromColumn(pose!, blank.corners, CARD);
@@ -57,11 +50,10 @@ function teach(
     locator,
     grid: { ...grid!, origin_y_mm: grid!.origin_y_mm + (off.y_mm ?? 0) },
     columns: startingColumns(grid!).map((c) => ({ ...c, x_mm: c.x_mm + (off.x_mm ?? 0) })),
-    cell_mm: CELL_MM[style],
-    marking_style: style,
+    cell_mm: PUNCH_CELL_MM,
     correction_rules: 'inverse-all-but-one',
   };
-  const start = MARKING_STYLE_THRESHOLDS[style];
+  const start = PUNCH_THRESHOLDS;
   const draft = taughtProfile(layout, {
     ...start,
     tuned_from: { source: 'synthetic', cards: 0, rows: 0, rows_read: 0, wrong_auto_accepts: 0 },
@@ -69,7 +61,7 @@ function teach(
   const reference = blankReferenceFromStraight(straight!, draft);
   const cards: TaughtCard[] = [];
   for (let seed = 1; seed <= 5; seed++) {
-    const c = practiceCard(seed, style);
+    const c = practiceCard(seed);
     const r = readTeachCard(
       c.frame,
       draft,
@@ -84,7 +76,7 @@ function teach(
 
 describe('teach a card', () => {
   it('finds the black column on the blank card, where the regional card has it', () => {
-    const { grid } = teach('punch');
+    const { grid } = teach();
     expect(grid.origin_x_mm).toBeCloseTo(ON_CARD.origin_x_mm, 0);
     expect(grid.origin_y_mm).toBeCloseTo(ON_CARD.origin_y_mm, 0);
     expect(grid.unit_mm).toBeGreaterThan(8.85);
@@ -109,35 +101,31 @@ describe('teach a card', () => {
   }, 60_000);
 
   it('says when a dark column was there but could not be measured', () => {
-    const blank = practiceCard(0, 'punch').frame;
+    const blank = practiceCard(0).frame;
     // The column is there, but it can't span 6 rows and a header.
     expect(lookForColumnOnBlank(blank, 6)).toEqual({ pose: null, seen: true });
     const empty = syntheticCard({ punches: [], at: { x: 5, y: 5 } });
     expect(lookForColumnOnBlank(empty, 16)).toEqual({ pose: null, seen: false });
   }, 60_000);
 
-  for (const style of ['punch', 'pen-hole', 'ink'] as const) {
-    it(`proposes thresholds that read every ${style} card right`, () => {
-      const { cards, reader } = teach(style);
-      const p = proposeThresholds(cards, reader, style);
-      expect(p.check.wrong).toBe(0);
-      expect(p.check.right).toBe(p.check.rows);
-      expect(p.check.rows).toBe(5 * 16);
-      expect(p.confidence_gap).toBeGreaterThanOrEqual(
-        MARKING_STYLE_THRESHOLDS[style].confidence_gap / 2,
-      );
-    });
-  }
+  it('proposes thresholds that read every punched card right', () => {
+    const { cards, reader } = teach();
+    const p = proposeThresholds(cards, reader);
+    expect(p.check.wrong).toBe(0);
+    expect(p.check.right).toBe(p.check.rows);
+    expect(p.check.rows).toBe(5 * 16);
+    expect(p.confidence_gap).toBeGreaterThanOrEqual(PUNCH_THRESHOLDS.confidence_gap / 2);
+  });
 
   it('reads from the corners marked on each card', () => {
-    const { cards, reader } = teach('punch', 'manual-corners');
-    const p = proposeThresholds(cards, reader, 'punch');
+    const { cards, reader } = teach('manual-corners');
+    const p = proposeThresholds(cards, reader);
     expect(p.check.wrong).toBe(0);
     expect(p.check.right).toBe(p.check.rows);
   });
 
   it('counts a row the club corrected as wrong, so the profile shows it', () => {
-    const { cards, reader } = teach('punch');
+    const { cards, reader } = teach();
     const first = cards[0]!;
     const changed: TaughtCard = {
       ...first,
@@ -152,20 +140,20 @@ describe('teach a card', () => {
   });
 
   it("doesn't send most rows to a person over one mistyped answer", () => {
-    const { cards, reader } = teach('punch');
+    const { cards, reader } = teach();
     const first = cards[0]!;
     const typo: TaughtCard = {
       ...first,
       answers: first.answers.map((a, k) => (k === 0 ? (a === 5 ? 0 : 5) : a)),
     };
     // Three cards, as few as the wizard takes: a typo there once dragged the mark to 0.08.
-    const p = proposeThresholds([typo, ...cards.slice(1, 3)], reader, 'punch');
+    const p = proposeThresholds([typo, ...cards.slice(1, 3)], reader);
     expect(p.check.right).toBe(p.check.rows - 1);
     expect(p.check.readings[0]?.[0]?.verdict).not.toBe('right');
   });
 
   it('makes a profile that passes the profile rules, always assisted', () => {
-    const { draft } = teach('ink');
+    const { draft } = teach();
     const profile = checkCardProfile(draft);
     expect(profile.trust).toBe('assisted');
     expect(profile.grid.on_card).toBeDefined();
@@ -190,26 +178,26 @@ describe('teach a card', () => {
     /** Whether tScore warns, with thresholds proposed from the drawn cards' real answers. */
     const warns = (...args: Parameters<typeof teach>) => {
       const { cards, reader } = teach(...args);
-      return guidesLookOff(proposeThresholds(cards, reader, args[0]).check);
+      return guidesLookOff(proposeThresholds(cards, reader).check);
     };
 
     it("doesn't warn when the guides sit on the card", () => {
-      expect(warns('punch', 'black-column')).toBe(false);
-      expect(warns('punch', 'manual-corners')).toBe(false);
+      expect(warns('black-column')).toBe(false);
+      expect(warns('manual-corners')).toBe(false);
     }, 30_000);
 
     for (const locator of ['black-column', 'manual-corners'] as const) {
       for (const way of [1, -1]) {
         it(`warns when the columns are half a cell ${way > 0 ? 'right' : 'left'}, read by ${locator}`, () => {
           // Half a cell: half the gap between the 0 and 1 columns, about 2.5 mm on this card.
-          expect(warns('punch', locator, { x_mm: way * GAP_MM * 0.5 })).toBe(true);
+          expect(warns(locator, { x_mm: way * GAP_MM * 0.5 })).toBe(true);
         }, 30_000);
       }
     }
 
     it('warns when the rows are half a row off on a card read from its corners', () => {
       // A row on the drawn card is about 6.6 mm.
-      expect(warns('punch', 'manual-corners', { y_mm: 3.3 })).toBe(true);
+      expect(warns('manual-corners', { y_mm: 3.3 })).toBe(true);
     }, 30_000);
 
     it('warns at exactly the share it says', () => {
@@ -219,7 +207,7 @@ describe('teach a card', () => {
     });
 
     it('places a read card and its rows where the reader looked', () => {
-      const { draft } = teach('punch');
+      const { draft } = teach();
       const c = practiceCard(1);
       const r = readTeachCard(
         c.frame,

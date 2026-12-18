@@ -420,6 +420,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Wählen Sie am Scanplatz unter **Automatisches Speichern** eine Wartezeit von 0 bis 10 Sekunden.
 
+### TS-CARD-018
+
+**tScore liest nur gelochte Karten.** Der Kartentyp wird mit einem Stift markiert (ein mit dem Stift gestochenes Loch oder eine Tintenmarkierung). Der Scanplatz kann Stiftmarkierungen nicht zuverlässig lesen; daher fügt tScore solche Kartentypen nicht mehr hinzu. Nichts wurde importiert.
+
+**Was tun:** Geben Sie diese Karten unter **Manuelle Eingabe** ein. Wenn die Punktrichter des Clubs ihre Karten stattdessen lochen können, richten Sie den Kartentyp neu von einer leeren Karte aus ein.
+
 ## Ergebnisse und Strafpunkte <a id="results-and-penalties"></a>
 
 ### TS-RES-001

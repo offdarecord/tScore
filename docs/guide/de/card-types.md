@@ -1,4 +1,4 @@
-<!-- translated-from: e3d28c2e -->
+<!-- translated-from: abceae00 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -20,11 +20,12 @@ Startseite, um die Typen zu sehen, die dieser Laptop kennt.
   `.tscore-card`-Datei eingerichtet wurden.
 
 > [!IMPORTANT]
-> **Mit Stift markierte Karten werden nicht zuverlässig gelesen.** tScore erkennt die Wertungen darauf
-> oft nicht und kann eine für eine Sektion vorschlagen, die niemand markiert hat. Planen Sie ein, diese
-> Karten unter **Manuelle Eingabe** einzutippen. Gut liest tScore gelochte Karten.
-> **ACT 10 sections**, eine mit Stift markierte Karte aus früheren Versionen, wird nicht mehr angeboten;
-> eine damit eingerichtete Veranstaltung öffnet und funktioniert wie bisher.
+> **tScore liest nur gelochte Karten.** Mit Stift markierte Karten (ein mit dem Stift gestochenes
+> Loch, Tinte über einer Zahl, ein Kreis darum oder ein Strich hindurch) werden nicht mit der Kamera
+> gelesen: Geben Sie sie unter **Manuelle Eingabe** ein. Ein in einer früheren Version für
+> Stiftmarkierungen eingerichteter Kartentyp, etwa **ACT 10 sections**, bleibt auf dem Laptop, damit
+> eine damit eingerichtete Veranstaltung weiter öffnet. Er wird für neue Veranstaltungen nicht
+> angeboten, lässt sich nicht erneut importieren, und der Scanplatz verweist auf die Manuelle Eingabe.
 
 Jeder Kartentyp, ob in tScore enthalten oder auf diesem Laptop hinzugefügt, wird am Scanplatz gleich gespeichert: Eine Person bestätigt jede Karte, außer der Scanplatz schaltet das [automatische Speichern](event-day.md#automatic-saving) ein. Das entscheidet der Scanplatz, nicht der Kartentyp.
 
@@ -126,11 +127,9 @@ ziehen Sie an die richtige Stelle. Sie müssen keine Ecken markieren und nichts 
      Wertung vor: Prüfen Sie sie an der Karte. Zahlen mit einem gedruckten Ring lassen sich oft nicht
      lesen. **Entfernen** nimmt eine Spalte heraus, **Spalte
      hinzufügen** setzt eine ein; eine Karte braucht 3 bis 10.
-   - **Wie Punktrichter eine Wertung markieren** (gelocht, mit dem Stift durchstochen oder mit
-     Tinte) und **Wie Punktrichter einen Fehler korrigieren**. Wählen Sie Tinte, wenn die Zahl
-     übermalt, durchgestrichen oder eingekreist wird: tScore liest alle drei. Eine schwache
-     Markierung oder eine Zeile mit zwei Markierungen geht an eine Person, ebenso die ganze Karte,
-     wenn drei oder mehr Zeilen zwei Markierungen haben.
+   - **Wie Punktrichter einen Fehler korrigieren**. Ein schwaches Loch oder eine Zeile mit zwei
+     Löchern geht an eine Person, ebenso die ganze Karte, wenn drei oder mehr Zeilen zwei Löcher
+     haben.
 5. Wählen Sie **Kartentyp speichern**. Er steht dann unter **Auf diesem Laptop importiert** und wird
    ab jetzt in der Einrichtung angeboten.
 

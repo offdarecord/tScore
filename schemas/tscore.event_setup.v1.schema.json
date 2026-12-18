@@ -121,7 +121,7 @@
           "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
         },
         "laps_on_card": {
-          "description": "How many laps each rider's card holds (#513, ADR 0019). 1: a card per lap (the usual). 2: one card holds two laps in a row, the second lap punched on the rows after the first (lap 2's section 1 on row 11 of a 20-row card with 10-section laps). Every class, every day; a class riding an odd number of laps gets a last card holding one lap.",
+          "description": "How many laps each rider's card holds (#513, ADR 0020). 1: a card per lap (the usual). 2: one card holds two laps in a row, the second lap punched on the rows after the first (lap 2's section 1 on row 11 of a 20-row card with 10-section laps). Every class, every day; a class riding an odd number of laps gets a last card holding one lap.",
           "type": "integer",
           "enum": [1, 2],
           "default": 1

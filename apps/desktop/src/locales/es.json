@@ -1389,6 +1389,7 @@
     "testSaved": "Página de prueba de alineación guardada en {{path}}",
     "title": "Etiquetas de tarjeta",
     "intro": "Una etiqueta adhesiva por piloto para cada vuelta que hace su categoría. Pégala en la cabecera de la tarjeta, encima de la cuadrícula.",
+    "introTwoLaps": "Una etiqueta adhesiva por tarjeta: cada tarjeta lleva dos vueltas, así que es una etiqueta por cada dos vueltas que hace su categoría. Pégala en la cabecera de la tarjeta, encima de la cuadrícula.",
     "openWord": "Abrir en Word",
     "whatToPrint": "Qué imprimir",
     "sheets": "Hojas de etiquetas",

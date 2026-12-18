@@ -1389,6 +1389,7 @@
     "testSaved": "Page de test d'alignement enregistrée dans {{path}}",
     "title": "Étiquettes de carton",
     "intro": "Une étiquette autocollante par pilote pour chaque tour de sa catégorie. Collez-la en tête du carton, au-dessus de la grille.",
+    "introTwoLaps": "Une étiquette autocollante par carton : chaque carton porte deux tours, donc une étiquette pour deux tours de sa catégorie. Collez-la en tête du carton, au-dessus de la grille.",
     "openWord": "Ouvrir dans Word",
     "whatToPrint": "Quoi imprimer",
     "sheets": "Planches d'étiquettes",

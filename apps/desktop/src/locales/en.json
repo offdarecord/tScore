@@ -1347,6 +1347,7 @@
     "testSaved": "Alignment test page saved to {{path}}",
     "title": "Card labels",
     "intro": "One sticky label per rider for each lap their class rides. Stick it on the card's header, above the grid.",
+    "introTwoLaps": "One sticky label per card: each card holds two laps, so it's one label for every two laps their class rides. Stick it on the card's header, above the grid.",
     "openWord": "Open in Word",
     "whatToPrint": "What to print",
     "sheets": "Label sheets",

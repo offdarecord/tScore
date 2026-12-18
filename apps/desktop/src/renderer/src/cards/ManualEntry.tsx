@@ -130,6 +130,9 @@ export function ManualEntry({
   const [text, setText] = useState('');
   const [editing, setEditing] = useState<Where | null>(null);
   const [flash, setFlash] = useState('');
+  // What the camera read on a card opened with sections still waiting for a person (?), shown
+  // under the empty scores box while the whole card is typed in.
+  const [readAs, setReadAs] = useState('');
   const [error, setError] = useState<AppError | null>(null);
   const [penaltyOpen, setPenaltyOpen] = useState(false);
   // The emergency remove (wrong rider, lap or day, or typed twice): its dialog, then its Undo.
@@ -158,13 +161,23 @@ export function ManualEntry({
   const [photo, setPhoto] = useState<{ where: Where; url: string } | null>(null);
 
   const rider = desk?.riders.find((r) => r.number === sel) ?? null;
-  // The scores box is to have the cursor once the rider is in and it's enabled (#158).
+  // The scores box is to have the cursor once the rider is in and it's enabled (#158). Done after
+  // the render, when the box is open and holds the card's scores.
   const scoresNext = useRef(false);
   useEffect(() => {
-    if (!rider || !scoresNext.current) return;
+    const box = scoresRef.current;
+    if (!rider || !scoresNext.current || !box || box.disabled) return;
     scoresNext.current = false;
-    scoresRef.current?.focus();
-  }, [rider]);
+    box.focus();
+  });
+  // The rider box is to have the cursor once a card is saved or cleared. While an earlier card
+  // is being edited the box is shut, so it waits until the edit has closed and the box is open.
+  const riderNext = useRef(false);
+  useEffect(() => {
+    if (!riderNext.current || editing) return;
+    riderNext.current = false;
+    riderRef.current?.focus();
+  });
   const rides = rider?.rides[day];
   const sections = rides?.sections ?? 0;
   const cardType = desk?.cardTypes.find((c) => c.id === cardTypeId) ?? desk?.cardTypes[0];
@@ -246,12 +259,13 @@ export function ManualEntry({
     setSel(null);
     setText('');
     setEditing(null);
+    setReadAs('');
     setPenaltyOpen(false);
     setError(null);
     setLapSaid('');
     setFlash(message);
     setInAt(nowHHMM());
-    riderRef.current?.focus();
+    riderNext.current = true;
   }
 
   function pick(r: DeskRider) {
@@ -289,11 +303,15 @@ export function ManualEntry({
     const type = d?.cardTypes.find((x) => x.id === c.cardType);
     if (type) setCardTypeId(type.id);
     const values = type?.scoreValues ?? scoreValues;
-    // A card the desk couldn't read has no scores yet: typed from scratch (#207).
-    setText(c.unread ? '' : joined(c.scores, values));
+    // A card the desk couldn't read has no scores yet: typed from scratch (#207). One with
+    // sections still waiting for a person (?) is typed in whole too, from an empty box, with what
+    // the camera read shown under it: no ? to delete first.
+    const waiting = !c.unread && c.scores.some((v) => v === null);
+    setText(c.unread || waiting ? '' : joined(c.scores, values));
+    setReadAs(waiting ? c.scores.map((v) => v ?? '?').join(gates ? '.' : ' ') : '');
     setFlash('');
     setError(null);
-    setTimeout(() => scoresRef.current?.focus(), 0);
+    scoresNext.current = true;
   }
 
   // The cards; then the card asked for, opened for typing in with its photo (#207).
@@ -586,6 +604,15 @@ export function ManualEntry({
                 error: { color: 'var(--ts-error-fg)', fontSize: 15, fontWeight: 600 },
               }}
             />
+            {editing && readAs && (
+              <Text mt={-8}>
+                <Trans
+                  i18nKey="manual.cameraRead"
+                  values={{ scores: readAs }}
+                  components={{ scores: <Text span ff="monospace" fw={700} /> }}
+                />
+              </Text>
+            )}
             {problem && stillTyping && (
               <Text size="sm" mt={-8}>
                 {problem}

@@ -207,6 +207,24 @@ test('a rider with every lap in: Enter goes to edit the card, and L, + and − s
   ).toBeVisible();
   await expect(scores).toBeFocused();
   await expect(scores).toHaveValue('0000000000');
+
+  // Saving the change puts the cursor back in the rider box, ready for the next card: the box was
+  // shut while editing, and the keyboard alone carries on.
+  await scores.fill('0000000001');
+  await scores.press('Enter');
+  await expect(window.getByText('✓ Changed rider 21 lap 3: total now 1.')).toBeVisible();
+  await expect(rider).toBeEnabled();
+  await expect(rider).toBeFocused();
+
+  // So does Esc, leaving an edit without saving.
+  await rider.fill('21');
+  await rider.press('Enter');
+  await expect(editInstead).toBeFocused();
+  await window.keyboard.press('Enter');
+  await expect(scores).toBeFocused();
+  await window.keyboard.press('Escape');
+  await expect(rider).toBeEnabled();
+  await expect(rider).toBeFocused();
 });
 
 test('a card is typed in with the keyboard alone, checked as it is typed, and saved', async () => {
@@ -297,6 +315,23 @@ test('a discarded card typed in after the sections change is settled, with every
     timeout: 10_000,
   });
   await window.keyboard.press('Enter');
+
+  // Edited on Manual entry, it opens with an empty scores box for the whole card, and what the
+  // camera read under it: no ? to delete first. Esc leaves it waiting for review.
+  await nav().getByRole('button', { name: 'Manual entry' }).click();
+  await window.getByRole('button', { name: 'Edit rider 17 lap 1' }).click();
+  const scores = window.getByLabel('Scores, section 1 onwards');
+  await expect(scores).toBeFocused();
+  await expect(scores).toHaveValue('');
+  await expect(
+    window.getByText(/^The camera read [\d ?]*\?[\d ?]*\. Type the whole card in\.$/),
+  ).toBeVisible();
+  await accessible('Manual entry editing a card with ?');
+  await window.keyboard.type('1500');
+  await expect(scores).toHaveValue('1500');
+  await window.keyboard.press('Escape');
+  await expect(window.getByText(/^The camera read/)).toHaveCount(0);
+
   await nav().getByRole('button', { name: 'Review queue, 1 waiting' }).click();
   await window.getByRole('button', { name: 'Discard and re-scan' }).click();
   await window.getByRole('button', { name: 'Discard it' }).click();

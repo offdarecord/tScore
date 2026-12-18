@@ -645,6 +645,7 @@
     "savedImported": "Carton enregistré : importé {{time}}",
     "viewOnly": "Lecture seule",
     "scores": "Scores, à partir de la zone 1",
+    "cameraRead": "La caméra a lu <scores>{{scores}}</scores>. Tapez tout le carton.",
     "oneDigit": "Un chiffre par zone ({{values}}). Les espaces sont ignorés.",
     "spaced": "Séparez les scores par des espaces ({{values}}).",
     "scoresPlaceholder": "p. ex. 0102530010",

@@ -645,6 +645,7 @@
     "savedImported": "Tarjeta guardada: importada {{time}}",
     "viewOnly": "Solo lectura",
     "scores": "Puntuaciones, desde la zona 1",
+    "cameraRead": "La cámara leyó <scores>{{scores}}</scores>. Escribe la tarjeta entera.",
     "oneDigit": "Una cifra por zona ({{values}}). Los espacios no cuentan.",
     "spaced": "Separa las puntuaciones con espacios ({{values}}).",
     "scoresPlaceholder": "p. ej. 0102530010",

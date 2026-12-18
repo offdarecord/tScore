@@ -1,4 +1,4 @@
-<!-- translated-from: 7e5e34df -->
+<!-- translated-from: f532e507 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -350,9 +350,12 @@ pour le changer.
 
 ### Corriger un carton <a id="correct-a-card"></a>
 
-Les cartons précédents sont listés à côté du formulaire (tous les tours du pilote une fois un
-pilote choisi). **Modifier** charge un carton dans le formulaire ; changez les scores et
-choisissez **Enregistrer la modification**. Les anciens scores, qui les a changés et quand sont
+Les cartons précédents sont listés à côté du formulaire (tous les tours du pilote une fois un pilote
+choisi). **Modifier** charge un carton dans le formulaire ; changez les scores et appuyez sur
+**Entrée** (**Enregistrer la modification**), ou sur **Échap** pour le laisser tel quel. Dans les
+deux cas, le curseur revient dans la case du pilote, prêt pour le carton suivant. Un carton dont des
+zones attendent encore une personne (**?**) s'ouvre avec la case des scores vide, prête pour tout le
+carton, et ce que la caméra a lu en dessous. Les anciens scores, qui les a changés et quand sont
 gardés dans le journal d'audit. Si les résultats sont déjà définitifs, rouvrez-les d'abord (voir
 [Résultats](results.md#reopen-to-correct-something)).
 

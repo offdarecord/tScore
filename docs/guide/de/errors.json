@@ -425,6 +425,18 @@
       "fix": "Geben Sie diese Karten unter **Manuelle Eingabe** ein. Wenn die Punktrichter des Clubs ihre Karten stattdessen lochen können, richten Sie den Kartentyp neu von einer leeren Karte aus ein.",
       "from": "2ce96f05"
     },
+    "TS-CARD-019": {
+      "title": "Geben Sie an, warum die Karte entfernt wird",
+      "meaning": "Das Entfernen einer Karte unter **Manuelle Eingabe** braucht einen Grund (falscher Fahrer, falsche Runde oder falscher Tag, doppelt eingegeben oder etwas anderes), damit das Protokoll zeigt, warum sie entfernt wurde. Bei „Etwas anderes“ sagen Sie, was.",
+      "fix": "Wählen Sie einen Grund und dann erneut **Karte entfernen**.",
+      "from": "236caab2"
+    },
+    "TS-CARD-020": {
+      "title": "Diese Karte kann nicht zurückgeholt werden",
+      "meaning": "**Zurückholen** bringt eine entfernte Karte nur zurück, solange ihre Runde noch leer ist. Seitdem wurde für diese Runde eine Karte gescannt oder eingetippt, daher bleibt die entfernte draußen.",
+      "fix": "Vergleichen Sie beide unter **Manuelle Eingabe** und bearbeiten Sie bei Bedarf die vorhandene Karte.",
+      "from": "3549854c"
+    },
     "TS-RES-001": {
       "title": "Die Ergebnisse sind endgültig",
       "meaning": "Die Ergebnisse wurden als endgültig markiert; daher kann nichts gespeichert werden, was sie ändert.",

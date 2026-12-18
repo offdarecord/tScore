@@ -404,3 +404,66 @@ test('the Manual entry screen meets WCAG 2.2 AA (automated check)', async () => 
     ),
   ).toEqual([]);
 });
+
+test('a card typed against the wrong rider is removed, with its penalty, and put back', async () => {
+  await eventAtManualEntry();
+  const riderBox = window.getByLabel('Rider: number or name');
+  const scores = window.getByLabel('Scores, section 1 onwards');
+  // On autopilot: rider 21's lap 1 gets someone else's scores, and a penalty on that lap.
+  await riderBox.fill('21');
+  await riderBox.press('Enter');
+  await scores.fill('0100300105');
+  await scores.press('Enter');
+  await expect(window.getByText('✓ Saved rider 21 lap 1: total 10. Next card.')).toBeVisible();
+  await riderBox.fill('21');
+  await riderBox.press('Enter');
+  await window.getByRole('button', { name: 'Add penalty…' }).click();
+  const form = window.getByRole('region', { name: 'Add penalty' });
+  await form.getByLabel('Points').fill('5');
+  await form.getByLabel('Lap', { exact: true }).selectOption('1');
+  await form.getByRole('button', { name: 'Save penalty' }).click();
+  await expect(window.getByText('✓ Penalty of 5 added for rider 21.')).toBeVisible();
+
+  // Only while editing a card, and the reason is the friction: Remove stays off until chosen.
+  await expect(window.getByRole('button', { name: 'Remove this card…' })).toHaveCount(0);
+  await window.getByRole('button', { name: 'Edit rider 21 lap 1' }).click();
+  await window.getByRole('button', { name: 'Remove this card…' }).click();
+  const dialog = window.getByRole('dialog', { name: "Remove rider 21's lap 1 card" });
+  await expect(dialog).toContainText('0100300105');
+  await expect(dialog).toContainText('The penalty on this lap (5 points) is removed too');
+  await expect(dialog.getByRole('button', { name: 'Remove card' })).toBeDisabled();
+  await dialog.getByLabel('Something else').check();
+  await expect(dialog.getByRole('button', { name: 'Remove card' })).toBeDisabled();
+  await dialog.getByLabel('Entered against the wrong rider').check();
+  await accessible('the Remove card dialog');
+  await dialog.getByRole('button', { name: 'Remove card' }).click();
+
+  // Out: the lap is open again, the penalty went too, and Undo puts both back.
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    window.getByText("Rider 21's lap 1 card removed. Kept in the card's history."),
+  ).toBeVisible();
+  const removed = window.getByRole('region', { name: 'Removed cards' });
+  await expect(removed).toContainText('Wrong rider · its penalty too');
+  await accessible('Manual entry after removing a card');
+  await expect(window.getByRole('button', { name: 'Undo (Ctrl+Z)' })).toBeFocused();
+  await window.keyboard.press('Control+z');
+  await expect(window.getByText("✓ Rider 21's lap 1 card put back.")).toBeVisible();
+  await expect(removed).toHaveCount(0);
+  await riderBox.fill('21');
+  await riderBox.press('Enter');
+  await expect(window.getByRole('region', { name: 'Penalties for this rider' })).toContainText(
+    '+5',
+  );
+
+  // Removed again, then put back from the list.
+  await window.getByRole('button', { name: 'Edit rider 21 lap 1' }).click();
+  await window.getByRole('button', { name: 'Remove this card…' }).click();
+  await dialog.getByLabel('Entered twice').check();
+  await dialog.getByRole('button', { name: 'Remove card' }).click();
+  await removed.getByRole('button', { name: 'Put back rider 21 lap 1' }).click();
+  await expect(window.getByText("✓ Rider 21's lap 1 card put back.")).toBeVisible();
+  await expect(
+    window.getByRole('region', { name: 'Earlier cards' }).getByRole('row').nth(1),
+  ).toContainText('0100300105');
+});

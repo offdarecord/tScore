@@ -112,6 +112,8 @@ export const IPC = {
   decideScores: 'scan:decide',
   discardCard: 'scan:discard',
   undoScan: 'scan:undo',
+  removeCard: 'cards:remove',
+  restoreCard: 'cards:restore',
   undoReview: 'scan:undo-review',
   setAutoSaving: 'scan:auto-saving',
   addPenalty: 'penalties:add',
@@ -1128,10 +1130,33 @@ export interface CardDesk {
   readonly days: readonly { readonly day: number; readonly date?: string }[];
   /** The scan desk's automatic saving for this event (#314): off until the desk switches it on. */
   readonly autoSaving: AutoSavingSetting;
+  /** Cards taken out on Manual entry and still out, newest first: they can be put back. */
+  readonly removed: readonly RemovedRow[];
   /** Laps each card holds (#513): 1, or 2 when one card holds two laps. */
   readonly lapsOnCard: 1 | 2;
   /** With two laps on one card and a lap shorter than half the card: where lap 2 starts. */
   readonly lap2Start?: Lap2Start;
+}
+
+/** Why a card is taken out on Manual entry. */
+export type RemoveReason = 'wrong_rider' | 'wrong_lap' | 'twice' | 'other';
+
+/** Take a card out on Manual entry (an emergency remove): audited, and it can be put back. */
+export interface RemoveCard extends CardKey {
+  readonly reason: RemoveReason;
+  /** Required for `other`. */
+  readonly note?: string;
+}
+
+/** A card taken out on Manual entry and still out. */
+export interface RemovedRow extends CardKey {
+  readonly scores: readonly (number | null)[];
+  /** ISO 8601. */
+  readonly removedAt: string;
+  readonly reason: RemoveReason;
+  readonly note?: string;
+  /** Penalties on that lap that went with it. */
+  readonly penalties: number;
 }
 
 /** Automatic saving at the scan desk (#314): clear cards of every card type save after a delay. */
@@ -1497,6 +1522,13 @@ export interface TscoreApi {
   discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
   /** Undo a card the scan desk saved, still as it saved it (#292). */
   undoScan(card: CardKey): Promise<Outcome<CardDesk>>;
+  /**
+   * Take a card out on Manual entry: entered against the wrong rider, lap or day, or twice. The
+   * lap is then not in; penalties on it go too. Kept in the history and audited.
+   */
+  removeCard(card: RemoveCard): Promise<Outcome<CardDesk>>;
+  /** Put back a card taken out on Manual entry, with its penalties, while its lap is empty. */
+  restoreCard(card: CardKey): Promise<Outcome<CardDesk>>;
   /** Undo the Review queue's last action on a card, if nothing has changed it since. The queue. */
   undoReview(undo: UndoReview): Promise<Outcome<ReviewItem[]>>;
   /** Switch automatic saving on or off for the open event, or change its delay (#314); audited. */

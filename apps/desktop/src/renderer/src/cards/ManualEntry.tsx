@@ -376,6 +376,10 @@ export function ManualEntry({
     clear(t('removeCard.putBackDone', { number: removedNow.number, lap: removedNow.lap }));
   }
   useUndoKey(() => void undoRemove());
+  // The cursor goes to Undo once the card is out, so Ctrl+Z (or Enter) takes it straight back.
+  useEffect(() => {
+    if (removedNow) undoRemoveRef.current?.focus();
+  }, [removedNow]);
 
   function onKey(e: KeyboardEvent<HTMLElement>) {
     if (e.key === 'Escape') {
@@ -684,7 +688,6 @@ export function ManualEntry({
                   setDesk(next);
                   clear();
                   setRemovedNow(gone);
-                  setTimeout(() => undoRemoveRef.current?.focus(), 0);
                 }}
               />
             )}

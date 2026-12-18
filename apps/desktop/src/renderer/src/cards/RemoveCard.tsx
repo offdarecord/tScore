@@ -88,6 +88,8 @@ export function RemoveCardDialog(props: {
     <Modal
       opened
       size="lg"
+      // The button that opened it is gone once the card is out: the screen moves the cursor.
+      returnFocus={false}
       onClose={props.onClose}
       closeButtonProps={{ 'aria-label': t('removeCard.keep') }}
       title={

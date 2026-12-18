@@ -446,6 +446,7 @@ test('a card typed against the wrong rider is removed, with its penalty, and put
   const removed = window.getByRole('region', { name: 'Removed cards' });
   await expect(removed).toContainText('Wrong rider · its penalty too');
   await accessible('Manual entry after removing a card');
+  await expect(window.getByRole('button', { name: 'Undo (Ctrl+Z)' })).toBeFocused();
   await window.keyboard.press('Control+z');
   await expect(window.getByText("✓ Rider 21's lap 1 card put back.")).toBeVisible();
   await expect(removed).toHaveCount(0);

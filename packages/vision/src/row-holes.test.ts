@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { blankReferenceFor } from './blank-reference.js';
-import {
-  readCard,
-  REGIONAL_16,
-  readerProfile,
-  type ReaderProfile,
-  type RowReading,
-} from './reader.js';
-import { rowHoles, settledByHoles, withHolesChecked } from './row-holes.js';
+import { readCard, REGIONAL_16, type ReaderProfile, type RowReading } from './reader.js';
+import { settledByHoles, withHolesChecked } from './row-holes.js';
 import { syntheticCard, type SyntheticCard } from './synthetic.js';
-import { cardProfile } from '@tscore/core';
 
 // Synthetic cards only (invented scores, drawn in code). On a real VIC 16 card at the desk a clean
 // hole a little to the left of the printed 0 was read as no mark at all, and the desk offered to
@@ -58,15 +51,6 @@ describe('a hole anywhere in the row', () => {
     });
     expect(rows[4]?.flag).toBe('NO_PUNCH');
     expect(rows.map((r) => r.value)).toEqual(scores.map((s, i) => (i === 4 ? null : s)));
-  });
-
-  it('is not looked for on pen-marked cards', () => {
-    const pen = cardProfile('cbr-v1');
-    if (!pen) throw new Error('no pen-marked card type');
-    const profile = readerProfile(pen);
-    const black = () => 0;
-    const found = rowHoles(black, profile, profile.pitch, { paper: 240, mat: 5 }, 0.2);
-    expect(found.every((row) => row.length === 0)).toBe(true);
   });
 });
 

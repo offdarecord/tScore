@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: 2e8907e2 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -347,7 +347,8 @@ para cambiarla.
 
 Las tarjetas anteriores aparecen junto al formulario (todas las vueltas del piloto una vez
 elegido un piloto). **Editar** carga una tarjeta en el formulario; cambia las puntuaciones y
-elige **Guardar el cambio**. Las puntuaciones antiguas, quién las cambió y cuándo se guardan en
+pulsa **Intro** (**Guardar el cambio**), o **Esc** para dejarla como estaba. En los dos casos el
+cursor vuelve a la casilla del piloto, listo para la siguiente tarjeta. Las puntuaciones antiguas, quién las cambió y cuándo se guardan en
 el registro de auditoría. Si los resultados ya son definitivos, reábrelos antes (consulta
 [Resultados](results.md#reopen-to-correct-something)).
 

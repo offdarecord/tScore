@@ -160,6 +160,14 @@ export function ManualEntry({
     scoresNext.current = false;
     scoresRef.current?.focus();
   }, [rider]);
+  // The rider box is to have the cursor once a card is saved or cleared. While an earlier card
+  // is being edited the box is shut, so it waits until the edit has closed and the box is open.
+  const riderNext = useRef(false);
+  useEffect(() => {
+    if (!riderNext.current || editing) return;
+    riderNext.current = false;
+    riderRef.current?.focus();
+  });
   const rides = rider?.rides[day];
   const sections = rides?.sections ?? 0;
   const cardType = desk?.cardTypes.find((c) => c.id === cardTypeId) ?? desk?.cardTypes[0];
@@ -240,7 +248,7 @@ export function ManualEntry({
     setLapSaid('');
     setFlash(message);
     setInAt(nowHHMM());
-    riderRef.current?.focus();
+    riderNext.current = true;
   }
 
   function pick(r: DeskRider) {

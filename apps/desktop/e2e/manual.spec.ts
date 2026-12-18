@@ -207,6 +207,24 @@ test('a rider with every lap in: Enter goes to edit the card, and L, + and − s
   ).toBeVisible();
   await expect(scores).toBeFocused();
   await expect(scores).toHaveValue('0000000000');
+
+  // Saving the change puts the cursor back in the rider box, ready for the next card: the box was
+  // shut while editing, and the keyboard alone carries on.
+  await scores.fill('0000000001');
+  await scores.press('Enter');
+  await expect(window.getByText('✓ Changed rider 21 lap 3: total now 1.')).toBeVisible();
+  await expect(rider).toBeEnabled();
+  await expect(rider).toBeFocused();
+
+  // So does Esc, leaving an edit without saving.
+  await rider.fill('21');
+  await rider.press('Enter');
+  await expect(editInstead).toBeFocused();
+  await window.keyboard.press('Enter');
+  await expect(scores).toBeFocused();
+  await window.keyboard.press('Escape');
+  await expect(rider).toBeEnabled();
+  await expect(rider).toBeFocused();
 });
 
 test('a card is typed in with the keyboard alone, checked as it is typed, and saved', async () => {

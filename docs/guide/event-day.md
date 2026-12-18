@@ -318,8 +318,9 @@ show **?** in amber). Choose **Edit that card instead** to change it.
 ### Correct a card
 
 Earlier cards are listed beside the form (all of the rider's laps once a rider is chosen).
-**Edit** loads a card into the form; change the scores and choose **Save change**. The old
-scores, who changed them and when are kept in the audit log. If results are already final,
+**Edit** loads a card into the form; change the scores and press **Enter** (**Save change**),
+or **Esc** to leave it unchanged. Either way the cursor goes back to the rider box, ready for the
+next card. The old scores, who changed them and when are kept in the audit log. If results are already final,
 reopen them first (see [Results](results.md#reopen-to-correct-something)).
 
 ### Penalties

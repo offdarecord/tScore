@@ -322,6 +322,27 @@ Earlier cards are listed beside the form (all of the rider's laps once a rider i
 scores, who changed them and when are kept in the audit log. If results are already final,
 reopen them first (see [Results](results.md#reopen-to-correct-something)).
 
+### Remove a card entered by mistake
+
+Typing on autopilot, it's easy to put a score in the rider box: type `5`, press **Enter**, and
+the next rider's scores go onto rider 5. When a card is on the wrong rider, lap or day, or is in
+twice, take it out:
+
+1. **Edit** the card, then choose **Remove this card…**.
+2. Choose why it's coming out: **Entered against the wrong rider**, **Entered against the wrong
+   lap or day**, **Entered twice**, or **Something else** (say what). **Remove card** stays
+   greyed out until you choose.
+3. If that lap has a penalty, the dialog says it goes too. If the rider still deserves it, add
+   it again to another lap with **Add penalty…**.
+
+That lap is then not in: Progress shows it as missing until the right card is scanned or typed.
+Then type the scores you removed against the right rider. **Undo (Ctrl+Z)** puts the card back
+straight away. Later, **Removed cards** under the cards list shows each one with when and why,
+and **Put back** returns its scores and penalties while that lap is still empty.
+
+Nothing is deleted: the scores stay in the card's history, and the audit log records who
+removed it, when and why, and any putting back.
+
 ### Penalties
 
 A 90-second section-time breach is just a 5 on the card. For anything else, pick the rider and

@@ -2093,7 +2093,11 @@
     "STORE_RIDE_OFF_BAD": "That ride-off doesn't match riders who are level in this class.",
     "STORE_RIDE_OFF_REASON": "Say how the ride-off was decided.",
     "STORE_RIDE_OFF_REASON_SHARED": "Say why the place is shared.",
-    "APP_BAD_REQUEST_RIDE_OFF": "That ride-off is incomplete."
+    "APP_BAD_REQUEST_RIDE_OFF": "That ride-off is incomplete.",
+    "STORE_NEED_REMOVE_REASON": "Say why the card is coming out.",
+    "STORE_NOT_REMOVED": "The card for rider {{number}}, day {{day}} lap {{lap}} isn't out, so it can't be put back. Change it on Manual entry.",
+    "APP_BAD_REQUEST_REMOVE": "Choose a card to remove, and why.",
+    "APP_BAD_REQUEST_RESTORE": "Choose a card to put back."
   },
   "camera": {
     "rotate": "Rotate",
@@ -2423,5 +2427,47 @@
     "fileAll": "{{code}} rider score sheets",
     "footer": "tScore {{version}}, printed {{when}}",
     "none": "No rider here has a card in yet, so there are no sheets to print."
+  },
+  "removeCard": {
+    "open": "Remove this card…",
+    "openHelp": "For a card entered against the wrong rider, lap or day, or entered twice.",
+    "title": "Remove {{where}} card",
+    "where": "rider {{number}}'s lap {{lap}}",
+    "whereDay": "rider {{number}}'s day {{day}} lap {{lap}}",
+    "how": "{{how}} {{time}}",
+    "total": "Total {{total}}",
+    "what": "Then {{where}} card is not in: Progress shows it as missing until it's scanned or typed again. The scores stay in the card's history, and you can put them back.",
+    "why": "Why is it coming out?",
+    "whyHelp": "Saved with the card's history, so anyone checking the results later can see why.",
+    "reason": {
+      "wrong_rider": "Entered against the wrong rider",
+      "wrong_lap": "Entered against the wrong lap or day",
+      "twice": "Entered twice",
+      "other": "Something else"
+    },
+    "short": {
+      "wrong_rider": "Wrong rider",
+      "wrong_lap": "Wrong lap or day",
+      "twice": "Entered twice",
+      "other": "Something else"
+    },
+    "whatHappened": "What happened?",
+    "penaltyTitle_one": "The penalty on this lap ({{points}} points) is removed too",
+    "penaltyTitle_other": "The {{count}} penalties on this lap ({{points}} points) are removed too",
+    "penaltyBody_one": "If the rider still deserves it, add it again to another lap with Add penalty.",
+    "penaltyBody_other": "If the rider still deserves them, add them again to another lap with Add penalty.",
+    "keep": "Keep the card",
+    "remove": "Remove card",
+    "done": "Rider {{number}}'s lap {{lap}} card removed. Kept in the card's history.",
+    "undo": "Undo (Ctrl+Z)",
+    "putBackDone": "Rider {{number}}'s lap {{lap}} card put back.",
+    "listTitle": "Removed cards",
+    "removedCol": "Removed",
+    "removedAt": "Removed {{time}}",
+    "withPenalty_one": "its penalty too",
+    "withPenalty_other": "its {{count}} penalties too",
+    "putBack": "Put back",
+    "putBackLabel": "Put back rider {{number}} lap {{lap}}",
+    "listHelp": "Removed cards aren't counted. Put back returns the scores and any penalty that went with them, while that lap is still empty."
   }
 }

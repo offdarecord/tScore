@@ -45,6 +45,7 @@ import {
   SERIES_DIR,
   SetupError,
   StoreError,
+  REMOVE_REASONS,
   UNREAD_REASON,
   MISSED_REASON,
   PROBABLE_REASON,
@@ -65,6 +66,7 @@ import type {
   ScanStats,
   DeskCardType,
   CardKey,
+  RemoveCard,
   UndoReview,
   DecideScores,
   ReviewItem,
@@ -232,6 +234,7 @@ function cardDesk(store: EventStore): CardDesk {
     cardTypes,
     days: store.setup.days.map((d) => ({ day: d.day, ...(d.date ? { date: d.date } : {}) })),
     autoSaving: store.autoSaving(),
+    removed: store.removedCards(),
   };
 }
 
@@ -1455,6 +1458,55 @@ export const eventHandlers = {
       }
       store.undoScan(c.number, c.day, c.lap);
       log.info('card undone at the scan desk', {
+        eventId: store.eventId,
+        number: c.number,
+        day: c.day,
+        lap: c.lap,
+      });
+      return cardDesk(store);
+    });
+  },
+
+  /** Take a card out on Manual entry (wrong rider, lap or day, or twice), with a reason. */
+  removeCard(c: RemoveCard): Outcome<CardDesk> {
+    return attempt('removing a card on Manual entry', () => {
+      const store = openStore();
+      if (
+        typeof c !== 'object' ||
+        !isWhole(c.number) ||
+        !isWhole(c.day) ||
+        !isWhole(c.lap) ||
+        !REMOVE_REASONS.includes(c.reason) ||
+        (c.note !== undefined && typeof c.note !== 'string')
+      ) {
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to remove, and why.', {
+          key: 'errors.APP_BAD_REQUEST_REMOVE',
+        });
+      }
+      const { penalties } = store.removeCard(c.number, c.day, c.lap, c.reason, c.note);
+      log.info('card removed on Manual entry', {
+        eventId: store.eventId,
+        number: c.number,
+        day: c.day,
+        lap: c.lap,
+        reason: c.reason,
+        penalties,
+      });
+      return cardDesk(store);
+    });
+  },
+
+  /** Put back a card taken out on Manual entry, while its lap is still empty. */
+  restoreCard(c: CardKey): Outcome<CardDesk> {
+    return attempt('putting back a removed card', () => {
+      const store = openStore();
+      if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to put back.', {
+          key: 'errors.APP_BAD_REQUEST_RESTORE',
+        });
+      }
+      store.restoreCard(c.number, c.day, c.lap);
+      log.info('removed card put back', {
         eventId: store.eventId,
         number: c.number,
         day: c.day,

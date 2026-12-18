@@ -2093,7 +2093,11 @@
     "STORE_RIDE_OFF_BAD": "Dieses Stechen passt nicht zu gleichstehenden Fahrern in dieser Klasse.",
     "STORE_RIDE_OFF_REASON": "Geben Sie an, wie das Stechen entschieden wurde.",
     "STORE_RIDE_OFF_REASON_SHARED": "Geben Sie an, warum der Platz geteilt wird.",
-    "APP_BAD_REQUEST_RIDE_OFF": "Dieses Stechen ist unvollständig."
+    "APP_BAD_REQUEST_RIDE_OFF": "Dieses Stechen ist unvollständig.",
+    "STORE_NEED_REMOVE_REASON": "Geben Sie an, warum die Karte entfernt wird.",
+    "STORE_NOT_REMOVED": "Die Karte von Fahrer {{number}}, Tag {{day}} Runde {{lap}}, ist nicht entfernt und kann daher nicht zurückgeholt werden. Ändern Sie sie unter Manuelle Eingabe.",
+    "APP_BAD_REQUEST_REMOVE": "Wählen Sie eine Karte zum Entfernen und den Grund.",
+    "APP_BAD_REQUEST_RESTORE": "Wählen Sie eine Karte zum Zurückholen."
   },
   "camera": {
     "rotate": "Drehen",
@@ -2423,5 +2427,47 @@
     "fileAll": "{{code}} Fahrerblätter",
     "footer": "tScore {{version}}, gedruckt {{when}}",
     "none": "Hier hat noch kein Fahrer eine Karte abgegeben, also gibt es keine Blätter zu drucken."
+  },
+  "removeCard": {
+    "open": "Diese Karte entfernen …",
+    "openHelp": "Für eine Karte, die beim falschen Fahrer, in der falschen Runde oder am falschen Tag oder doppelt eingegeben wurde.",
+    "title": "Karte {{where}} entfernen",
+    "where": "von Fahrer {{number}}, Runde {{lap}}",
+    "whereDay": "von Fahrer {{number}}, Tag {{day}} Runde {{lap}}",
+    "how": "{{how}} {{time}}",
+    "total": "Summe {{total}}",
+    "what": "Danach fehlt die Karte {{where}}: Fortschritt zeigt sie als fehlend, bis sie erneut gescannt oder eingetippt wird. Die Wertungen bleiben im Verlauf der Karte, und Sie können sie zurückholen.",
+    "why": "Warum wird sie entfernt?",
+    "whyHelp": "Wird im Verlauf der Karte gespeichert, damit später jeder bei der Prüfung der Ergebnisse den Grund sieht.",
+    "reason": {
+      "wrong_rider": "Beim falschen Fahrer eingegeben",
+      "wrong_lap": "In der falschen Runde oder am falschen Tag eingegeben",
+      "twice": "Doppelt eingegeben",
+      "other": "Etwas anderes"
+    },
+    "short": {
+      "wrong_rider": "Falscher Fahrer",
+      "wrong_lap": "Falsche Runde oder Tag",
+      "twice": "Doppelt eingegeben",
+      "other": "Etwas anderes"
+    },
+    "whatHappened": "Was ist passiert?",
+    "penaltyTitle_one": "Die Strafe in dieser Runde ({{points}} Punkte) wird ebenfalls entfernt",
+    "penaltyTitle_other": "Die {{count}} Strafen in dieser Runde ({{points}} Punkte) werden ebenfalls entfernt",
+    "penaltyBody_one": "Wenn der Fahrer sie weiterhin verdient, fügen Sie sie mit Strafe hinzufügen einer anderen Runde hinzu.",
+    "penaltyBody_other": "Wenn der Fahrer sie weiterhin verdient, fügen Sie sie mit Strafe hinzufügen einer anderen Runde hinzu.",
+    "keep": "Karte behalten",
+    "remove": "Karte entfernen",
+    "done": "Karte von Fahrer {{number}}, Runde {{lap}}, entfernt. Bleibt im Verlauf der Karte.",
+    "undo": "Rückgängig (Strg+Z)",
+    "putBackDone": "Karte von Fahrer {{number}}, Runde {{lap}}, zurückgeholt.",
+    "listTitle": "Entfernte Karten",
+    "removedCol": "Entfernt",
+    "removedAt": "Entfernt {{time}}",
+    "withPenalty_one": "auch ihre Strafe",
+    "withPenalty_other": "auch ihre {{count}} Strafen",
+    "putBack": "Zurückholen",
+    "putBackLabel": "Fahrer {{number}} Runde {{lap}} zurückholen",
+    "listHelp": "Entfernte Karten zählen nicht. Zurückholen bringt die Wertungen und jede mit ihnen entfernte Strafe zurück, solange diese Runde noch leer ist."
   }
 }

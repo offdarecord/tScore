@@ -2163,7 +2163,11 @@
     "STORE_RIDE_OFF_BAD": "Ce barrage ne correspond pas à des pilotes à égalité dans cette catégorie.",
     "STORE_RIDE_OFF_REASON": "Indiquez comment le barrage a été décidé.",
     "STORE_RIDE_OFF_REASON_SHARED": "Indiquez pourquoi la place est partagée.",
-    "APP_BAD_REQUEST_RIDE_OFF": "Ce barrage est incomplet."
+    "APP_BAD_REQUEST_RIDE_OFF": "Ce barrage est incomplet.",
+    "STORE_NEED_REMOVE_REASON": "Dites pourquoi le carton est retiré.",
+    "STORE_NOT_REMOVED": "Le carton du pilote {{number}}, jour {{day}} tour {{lap}}, n'est pas retiré, il ne peut donc pas être remis. Modifiez-le dans Saisie manuelle.",
+    "APP_BAD_REQUEST_REMOVE": "Choisissez un carton à retirer, et pourquoi.",
+    "APP_BAD_REQUEST_RESTORE": "Choisissez un carton à remettre."
   },
   "camera": {
     "rotate": "Rotation",
@@ -2500,5 +2504,50 @@
     "fileAll": "{{code}} fiches pilote",
     "footer": "tScore {{version}}, imprimé le {{when}}",
     "none": "Ici, aucun pilote n’a encore rendu de carton : il n’y a donc aucune fiche à imprimer."
+  },
+  "removeCard": {
+    "open": "Retirer ce carton…",
+    "openHelp": "Pour un carton saisi au mauvais pilote, tour ou jour, ou saisi deux fois.",
+    "title": "Retirer le carton {{where}}",
+    "where": "du tour {{lap}} du pilote {{number}}",
+    "whereDay": "du jour {{day}} tour {{lap}} du pilote {{number}}",
+    "how": "{{how}} {{time}}",
+    "total": "Total {{total}}",
+    "what": "Ensuite, le carton {{where}} n'est plus là : Avancement l'affiche comme manquant jusqu'à ce qu'il soit scanné ou saisi à nouveau. Les scores restent dans l'historique du carton, et vous pouvez les remettre.",
+    "why": "Pourquoi le retirer ?",
+    "whyHelp": "Enregistré dans l'historique du carton, pour que quiconque vérifie les résultats plus tard voie pourquoi.",
+    "reason": {
+      "wrong_rider": "Saisi au mauvais pilote",
+      "wrong_lap": "Saisi au mauvais tour ou jour",
+      "twice": "Saisi deux fois",
+      "other": "Autre chose"
+    },
+    "short": {
+      "wrong_rider": "Mauvais pilote",
+      "wrong_lap": "Mauvais tour ou jour",
+      "twice": "Saisi deux fois",
+      "other": "Autre chose"
+    },
+    "whatHappened": "Que s'est-il passé ?",
+    "penaltyTitle_one": "La pénalité de ce tour ({{points}} points) est retirée aussi",
+    "penaltyTitle_many": "Les {{count}} pénalités de ce tour ({{points}} points) sont retirées aussi",
+    "penaltyTitle_other": "Les {{count}} pénalités de ce tour ({{points}} points) sont retirées aussi",
+    "penaltyBody_one": "Si le pilote la mérite toujours, ajoutez-la de nouveau à un autre tour avec Ajouter une pénalité.",
+    "penaltyBody_many": "Si le pilote les mérite toujours, ajoutez-les de nouveau à un autre tour avec Ajouter une pénalité.",
+    "penaltyBody_other": "Si le pilote les mérite toujours, ajoutez-les de nouveau à un autre tour avec Ajouter une pénalité.",
+    "keep": "Garder le carton",
+    "remove": "Retirer le carton",
+    "done": "Carton du tour {{lap}} du pilote {{number}} retiré. Gardé dans l'historique du carton.",
+    "undo": "Annuler (Ctrl+Z)",
+    "putBackDone": "Carton du tour {{lap}} du pilote {{number}} remis.",
+    "listTitle": "Cartons retirés",
+    "removedCol": "Retiré",
+    "removedAt": "Retiré {{time}}",
+    "withPenalty_one": "sa pénalité aussi",
+    "withPenalty_many": "ses {{count}} pénalités aussi",
+    "withPenalty_other": "ses {{count}} pénalités aussi",
+    "putBack": "Remettre",
+    "putBackLabel": "Remettre pilote {{number}} tour {{lap}}",
+    "listHelp": "Les cartons retirés ne comptent pas. Remettre rend les scores et toute pénalité partie avec eux, tant que ce tour est encore vide."
   }
 }

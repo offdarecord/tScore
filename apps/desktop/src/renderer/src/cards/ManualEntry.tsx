@@ -35,7 +35,8 @@ import { riderName } from '../riders/Riders';
 import { CardPreview } from './CardPreview';
 import { riderFoundWords } from '../scan/riderFound';
 import { stepLap, stepLapBack } from '../scan/scanLogic';
-import { typingIn } from '../scan/undoKey';
+import { typingIn, useUndoKey } from '../scan/undoKey';
+import { RemoveCardDialog, RemovedCards } from './RemoveCard';
 import { ErrorAlert } from '../ErrorAlert';
 import { coreT } from '../i18n';
 
@@ -131,6 +132,10 @@ export function ManualEntry({
   const [flash, setFlash] = useState('');
   const [error, setError] = useState<AppError | null>(null);
   const [penaltyOpen, setPenaltyOpen] = useState(false);
+  // The emergency remove (wrong rider, lap or day, or typed twice): its dialog, then its Undo.
+  const [removing, setRemoving] = useState(false);
+  const [removedNow, setRemovedNow] = useState<Where | null>(null);
+  const undoRemoveRef = useRef<HTMLButtonElement>(null);
   // The card type in hand, when the event accepts more than one (#150); null = the default.
   const [cardTypeId, setCardTypeId] = useState<string | null>(null);
   const riderRef = useRef<HTMLInputElement>(null);
@@ -181,6 +186,11 @@ export function ManualEntry({
       ? desk?.cards.find((c) => c.number === rider.number && c.day === day && c.lap === lap)
       : undefined;
   const multiDay = (desk?.days.length ?? 1) > 1;
+  const editingCard = editing
+    ? desk?.cards.find(
+        (c) => c.number === editing.number && c.day === editing.day && c.lap === editing.lap,
+      )
+    : undefined;
   const laps = rides?.laps ?? 1;
 
   // L steps the lap, as on the Scan desk (#408), for cards handed in out of order; + and − do the
@@ -231,6 +241,7 @@ export function ManualEntry({
     : null;
 
   function clear(message = '') {
+    setRemovedNow(null);
     setQuery('');
     setSel(null);
     setText('');
@@ -337,6 +348,16 @@ export function ManualEntry({
         : t('manual.saved', { number: rider.number, lap, total: typed.total }),
     );
   }
+
+  /** Undo the remove just made: the card and its penalties are put back. */
+  async function undoRemove() {
+    if (!removedNow) return;
+    const r = await window.tscore.restoreCard(removedNow);
+    if (!r.ok) return setError(r.error);
+    setDesk(r.value);
+    clear(t('removeCard.putBackDone', { number: removedNow.number, lap: removedNow.lap }));
+  }
+  useUndoKey(() => void undoRemove());
 
   function onKey(e: KeyboardEvent<HTMLElement>) {
     if (e.key === 'Escape') {
@@ -599,6 +620,64 @@ export function ManualEntry({
               </Button>
             </Group>
 
+            {editing && editingCard && (
+              <Stack gap={4} align="flex-end">
+                <Button variant="light" color="red" onClick={() => setRemoving(true)}>
+                  {t('removeCard.open')}
+                </Button>
+                <Text size="sm" c="dimmed">
+                  {t('removeCard.openHelp')}
+                </Text>
+              </Stack>
+            )}
+            {removing && editing && editingCard && rider && (
+              <RemoveCardDialog
+                card={editing}
+                name={riderName(rider)}
+                scores={joined(editingCard.scores)}
+                total={editingCard.scores.reduce<number>((n, v) => n + (v ?? 0), 0)}
+                how={t('removeCard.how', {
+                  how: t(
+                    HOW[editingCard.edited ? 'edited' : editingCard.source]?.label ??
+                      'manual.typed',
+                  ),
+                  time: timeOf(editingCard.receivedAt),
+                })}
+                multiDay={multiDay}
+                penalties={desk.penalties.filter(
+                  (p) =>
+                    p.number === editing.number &&
+                    p.lap === editing.lap &&
+                    (p.day ?? 1) === editing.day,
+                )}
+                onClose={() => setRemoving(false)}
+                onRemoved={(next) => {
+                  const gone = editing;
+                  setRemoving(false);
+                  setDesk(next);
+                  clear();
+                  setRemovedNow(gone);
+                  setTimeout(() => undoRemoveRef.current?.focus(), 0);
+                }}
+              />
+            )}
+            {removedNow && (
+              <Alert color="gray" role="status" fz="lg">
+                <Group justify="space-between" wrap="wrap" gap="sm">
+                  <span>
+                    {t('removeCard.done', { number: removedNow.number, lap: removedNow.lap })}
+                  </span>
+                  <Button
+                    ref={undoRemoveRef}
+                    variant="default"
+                    onClick={() => void undoRemove()}
+                    aria-keyshortcuts="Control+Z"
+                  >
+                    {t('removeCard.undo')}
+                  </Button>
+                </Group>
+              </Alert>
+            )}
             {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
             {flash && (
               <Alert color="green" role="status" fz="lg">
@@ -799,6 +878,18 @@ export function ManualEntry({
           {t('manual.editHelp')}
         </Text>
       </Paper>
+
+      <RemovedCards
+        removed={desk.removed}
+        multiDay={multiDay}
+        scoresText={(scores) => joined(scores)}
+        timeOf={timeOf}
+        onRestored={(next, c) => {
+          setDesk(next);
+          clear(t('removeCard.putBackDone', { number: c.number, lap: c.lap }));
+        }}
+        onError={setError}
+      />
     </Stack>
   );
 }

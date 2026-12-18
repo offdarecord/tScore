@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: 7e5e34df -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -350,6 +350,28 @@ elegido un piloto). **Editar** carga una tarjeta en el formulario; cambia las pu
 elige **Guardar el cambio**. Las puntuaciones antiguas, quién las cambió y cuándo se guardan en
 el registro de auditoría. Si los resultados ya son definitivos, reábrelos antes (consulta
 [Resultados](results.md#reopen-to-correct-something)).
+
+### Quitar una tarjeta introducida por error <a id="remove-a-card-entered-by-mistake"></a>
+
+Tecleando en piloto automático, es fácil poner una puntuación en la casilla del piloto: tecleas
+`5`, pulsas **Enter** y las puntuaciones del siguiente piloto van al piloto 5. Cuando una tarjeta
+está en el piloto, la vuelta o el día equivocados, o está dos veces, quítala:
+
+1. **Edita** la tarjeta y elige **Quitar esta tarjeta…**.
+2. Elige por qué se quita: **Introducida con el piloto equivocado**, **Introducida con la vuelta
+   o el día equivocados**, **Introducida dos veces** u **Otra cosa** (di qué). **Quitar tarjeta**
+   sigue en gris hasta que eliges.
+3. Si esa vuelta tiene una penalización, el diálogo dice que también se quita. Si el piloto aún
+   la merece, añádela de nuevo a otra vuelta con **Añadir penalización…**.
+
+Esa vuelta deja de estar: Progreso la muestra como pendiente hasta que se escanee o teclee la
+tarjeta correcta. Después teclea las puntuaciones quitadas en el piloto correcto. **Deshacer
+(Ctrl+Z)** repone la tarjeta al momento. Más tarde, **Tarjetas quitadas**, bajo la lista de
+tarjetas, muestra cada una con cuándo y por qué, y **Reponer** devuelve sus puntuaciones y
+penalizaciones mientras esa vuelta siga vacía.
+
+No se borra nada: las puntuaciones quedan en el historial de la tarjeta, y el registro de cambios
+anota quién la quitó, cuándo y por qué, y si se repuso.
 
 ### Penalizaciones <a id="penalties"></a>
 

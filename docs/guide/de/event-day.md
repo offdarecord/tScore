@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: 7e5e34df -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -363,6 +363,29 @@ Frühere Karten stehen neben dem Formular (alle Runden des Fahrers, sobald ein F
 speichern**. Die alten Wertungen, wer sie geändert hat und wann, bleiben im Prüfprotokoll. Sind die
 Ergebnisse schon endgültig, öffnen Sie sie zuerst wieder (siehe
 [Ergebnisse](results.md#reopen-to-correct-something)).
+
+### Eine versehentlich eingegebene Karte entfernen <a id="remove-a-card-entered-by-mistake"></a>
+
+Beim Tippen im Autopilot landet schnell eine Wertung im Fahrerfeld: Sie tippen `5`, drücken
+**Enter**, und die Wertungen des nächsten Fahrers landen bei Fahrer 5. Ist eine Karte beim
+falschen Fahrer, in der falschen Runde oder am falschen Tag oder doppelt eingegeben, entfernen Sie
+sie:
+
+1. **Bearbeiten** Sie die Karte und wählen Sie **Diese Karte entfernen …**.
+2. Wählen Sie den Grund: **Beim falschen Fahrer eingegeben**, **In der falschen Runde oder am
+   falschen Tag eingegeben**, **Doppelt eingegeben** oder **Etwas anderes** (mit Angabe, was).
+   **Karte entfernen** bleibt grau, bis Sie gewählt haben.
+3. Hat diese Runde eine Strafe, sagt der Dialog, dass sie mit entfernt wird. Verdient der Fahrer
+   sie weiterhin, fügen Sie sie mit **Strafe hinzufügen …** einer anderen Runde hinzu.
+
+Danach fehlt diese Runde: Fortschritt zeigt sie als fehlend, bis die richtige Karte gescannt oder
+eingetippt ist. Tippen Sie dann die entfernten Wertungen beim richtigen Fahrer ein.
+**Rückgängig (Strg+Z)** holt die Karte sofort zurück. Später zeigt **Entfernte Karten** unter der
+Kartenliste jede mit Zeitpunkt und Grund, und **Zurückholen** bringt ihre Wertungen und Strafen
+zurück, solange diese Runde noch leer ist.
+
+Nichts wird gelöscht: Die Wertungen bleiben im Verlauf der Karte, und das Änderungsprotokoll
+hält fest, wer sie wann und warum entfernt hat und ob sie zurückgeholt wurde.
 
 ### Strafen <a id="penalties"></a>
 

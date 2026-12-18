@@ -419,6 +419,18 @@
       "fix": "Ouvrez le carton dans la **Saisie manuelle** et modifiez-le là.",
       "from": "7c45bd6e"
     },
+    "TS-CARD-018": {
+      "title": "Dites pourquoi le carton est retiré",
+      "meaning": "Retirer un carton dans **Saisie manuelle** demande une raison (mauvais pilote, mauvais tour ou jour, saisi deux fois, ou autre chose), pour que l'historique montre pourquoi il est parti. Avec « Autre chose », dites quoi.",
+      "fix": "Choisissez une raison, puis choisissez de nouveau **Retirer le carton**.",
+      "from": "236caab2"
+    },
+    "TS-CARD-019": {
+      "title": "Ce carton ne peut pas être remis",
+      "meaning": "**Remettre** ne rend un carton retiré que tant que son tour est encore vide. Un carton pour ce tour a été scanné ou saisi depuis, donc le carton retiré reste dehors.",
+      "fix": "Comparez les deux dans **Saisie manuelle** et modifiez le carton enregistré si besoin.",
+      "from": "3549854c"
+    },
     "TS-RES-001": {
       "title": "Les résultats sont définitifs",
       "meaning": "Les résultats ont été marqués définitifs : rien de ce qui les modifierait ne peut être enregistré.",

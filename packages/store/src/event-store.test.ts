@@ -657,6 +657,77 @@ describe('cards and scores', () => {
     expect(code(() => store.undoScan(2, 1, 1))).toBe('STORE_NOT_AS_SCANNED');
   });
 
+  it('removes a card entered against the wrong rider, with its penalties, and puts it back', () => {
+    const store = withRider();
+    store.addEntry(rider(2));
+    store.recordCard({ number: 1, day: 1, lap: 1, scores: [0, 1, 0, 3], source: 'manual' });
+    store.recordCard({ number: 2, day: 1, lap: 1, scores: [0, 0, 0, 0], source: 'manual' });
+    const onLap = store.addPenalty(1, { points: 5, reason: 'time', day: 1, lap: 1 });
+    store.addPenalty(1, { points: 2, reason: 'dissent' });
+
+    // A reason is needed, and "something else" needs words.
+    expect(code(() => store.removeCard(1, 1, 1, 'other'))).toBe('STORE_NEED_REMOVE_REASON');
+    expect(code(() => store.removeCard(1, 1, 1, 'bad' as 'other', 'x'))).toBe(
+      'STORE_NEED_REMOVE_REASON',
+    );
+
+    expect(store.removeCard(1, 1, 1, 'wrong_rider')).toEqual({ penalties: 1 });
+    // The lap is not in; the other rider's card and the penalty on no lap stay.
+    expect(store.cardLog().map((c) => c.number)).toEqual([2]);
+    expect(store.penaltyList().map((p) => p.points)).toEqual([2]);
+    expect(store.scoreHistory(1, 1, 1, 4).map((v) => v.value)).toEqual([3, null]);
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'card.remove',
+      subject: 'rider 1 day 1 lap 1',
+      detail: { reason: 'wrong_rider', scores: [0, 1, 0, 3], penalties: [onLap] },
+    });
+    expect(store.removedCards()).toMatchObject([
+      { number: 1, day: 1, lap: 1, scores: [0, 1, 0, 3], reason: 'wrong_rider', penalties: 1 },
+    ]);
+    // Out already: it can't be removed again.
+    expect(code(() => store.removeCard(1, 1, 1, 'twice'))).toBe('STORE_NO_CARD');
+
+    // Put back: scores and the penalty return, as new versions.
+    store.restoreCard(1, 1, 1);
+    expect(store.cardLog().find((c) => c.number === 1)).toMatchObject({
+      scores: [0, 1, 0, 3],
+      source: 'manual',
+    });
+    expect(store.penaltyList().map((p) => [p.points, p.lap])).toEqual([
+      [5, 1],
+      [2, undefined],
+    ]);
+    expect(store.removedCards()).toEqual([]);
+    expect(store.auditLog().at(-1)).toMatchObject({ kind: 'card.restore' });
+    expect(code(() => store.restoreCard(1, 1, 1))).toBe('STORE_NOT_REMOVED');
+
+    // Removed, then the real card typed in: the removed one can't come back over it.
+    store.removeCard(1, 1, 1, 'other', 'Typed the 5 into the number box');
+    expect(store.removedCards()[0]?.note).toBe('Typed the 5 into the number box');
+    store.recordCard({ number: 1, day: 1, lap: 1, scores: [1, 1, 1, 1], source: 'manual' });
+    expect(store.removedCards()).toEqual([]);
+    expect(code(() => store.restoreCard(1, 1, 1))).toBe('STORE_NOT_REMOVED');
+    expect(store.cardLog().find((c) => c.number === 1)?.scores).toEqual([1, 1, 1, 1]);
+  });
+
+  it('removes a scanned card, which the scan desk then takes as a new card', () => {
+    const store = withRider();
+    store.recordCard({
+      number: 1,
+      day: 1,
+      lap: 1,
+      scores: [0, 0, 0, 0],
+      source: 'scan',
+      imagePath: 'cards/a.jpg',
+    });
+    store.removeCard(1, 1, 1, 'twice');
+    expect(store.auditLog().at(-1)?.detail).toMatchObject({ imagePath: 'cards/a.jpg' });
+    // A removed card isn't a Review queue discard: that Undo doesn't touch it.
+    expect(code(() => store.undoDiscard(1, 1, 1))).toBe('STORE_NOT_AS_REVIEWED');
+    store.restoreCard(1, 1, 1);
+    expect(store.cardLog()[0]).toMatchObject({ source: 'scan', scores: [0, 0, 0, 0] });
+  });
+
   it('does nothing when a correction does not change the score', () => {
     const store = withRider();
     store.recordCard({ number: 1, day: 1, lap: 1, scores: [0, 0, 0, 0], source: 'scan' });

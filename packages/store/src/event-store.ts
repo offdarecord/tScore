@@ -193,6 +193,25 @@ export interface AmendCard {
   readonly source: ScoreSource;
 }
 
+/** Why a card was taken out on Manual entry (an emergency remove). */
+export const REMOVE_REASONS = ['wrong_rider', 'wrong_lap', 'twice', 'other'] as const;
+export type RemoveReason = (typeof REMOVE_REASONS)[number];
+
+/** A card taken out on Manual entry that is still out, so it can be put back. */
+export interface RemovedCard {
+  readonly number: number;
+  readonly day: number;
+  readonly lap: number;
+  /** The scores it had when it was taken out. */
+  readonly scores: readonly (number | null)[];
+  /** ISO 8601. */
+  readonly removedAt: string;
+  readonly reason: RemoveReason;
+  readonly note?: string;
+  /** Penalties on that lap that went with it, put back with it. */
+  readonly penalties: number;
+}
+
 /** A card as the desk lists it: current scores, when it came in and how it was entered. */
 export interface CardSummary {
   readonly number: number;
@@ -1811,6 +1830,186 @@ export class EventStore {
         imagePath: photo.image_path,
       });
     });
+  }
+
+  /**
+   * Take out a card entered against the wrong rider, lap or day, or twice (an emergency remove on
+   * Manual entry). Nothing is deleted: every section gets a new, discarded version, so the lap is
+   * not in, and the history keeps what it had. Penalties on that lap go with it (the desk is told
+   * first). The audit log records `card.remove` with the reason. `restoreCard` puts it back.
+   */
+  removeCard(
+    number: number,
+    day: number,
+    lap: number,
+    reason: RemoveReason,
+    note?: string,
+  ): { readonly penalties: number } {
+    this.#assertOpen();
+    if (!REMOVE_REASONS.includes(reason) || (reason === 'other' && !note?.trim())) {
+      throw new StoreError('STORE_NEED_REMOVE_REASON', 'Say why the card is coming out.', {
+        key: 'errors.STORE_NEED_REMOVE_REASON',
+      });
+    }
+    const cardId = this.#liveCardId(number, day, lap);
+    const current = this.#db
+      .prepare(
+        `SELECT id, section, value, source, reason FROM score_version
+          WHERE card_id = ? AND superseded_by IS NULL ORDER BY section`,
+      )
+      .all(cardId) as {
+      id: string;
+      section: number;
+      value: number | null;
+      source: ScoreSource;
+      reason: string | null;
+    }[];
+    const photo = this.#db.prepare('SELECT image_path FROM card WHERE id = ?').get(cardId) as {
+      image_path: string | null;
+    };
+    const penalties = this.penaltyList().filter(
+      (p) => p.number === number && p.lap === lap && (p.day ?? 1) === day,
+    );
+    return this.#tx(() => {
+      for (const c of current) {
+        this.#supersede(cardId, c.section, c.id, null, 'manual', DISCARDED_REASON);
+      }
+      const at = stamp(this.#ctx);
+      const gone = this.#db.prepare('UPDATE penalty SET removed_at = ? WHERE id = ?');
+      for (const p of penalties) gone.run(at, p.id);
+      this.#audit('card.remove', `rider ${number} day ${day} lap ${lap}`, {
+        number,
+        day,
+        lap,
+        reason,
+        ...(note?.trim() && { note: note.trim() }),
+        scores: current.map((c) => c.value),
+        sources: current.map((c) => c.source),
+        reasons: current.map((c) => c.reason),
+        imagePath: photo.image_path,
+        penalties: penalties.map((p) => p.id),
+      });
+      return { penalties: penalties.length };
+    });
+  }
+
+  /**
+   * Put back a card taken out with `removeCard`: every section gets back the score it had, as a
+   * new version, and the penalties that went with it are given again. The audit log records
+   * `card.restore`. Throws unless the lap is still out (not scanned or typed again since).
+   */
+  restoreCard(number: number, day: number, lap: number): void {
+    this.#assertOpen();
+    const out = this.#removal(number, day, lap);
+    if (!out) {
+      throw new StoreError(
+        'STORE_NOT_REMOVED',
+        `The card for rider ${number}, day ${day} lap ${lap} isn't out, so it can't be put back. Change it on Manual entry.`,
+        { key: 'errors.STORE_NOT_REMOVED', values: { number, day, lap } },
+      );
+    }
+    const cardId = this.#cardId(number, day, lap);
+    const rows = this.#db
+      .prepare(
+        `SELECT s.id, s.section, b.value, b.source, b.reason
+           FROM score_version s JOIN score_version b ON b.superseded_by = s.id
+          WHERE s.card_id = ? AND s.superseded_by IS NULL ORDER BY s.section`,
+      )
+      .all(cardId) as {
+      id: string;
+      section: number;
+      value: number | null;
+      source: ScoreSource;
+      reason: string | null;
+    }[];
+    this.#tx(() => {
+      for (const r of rows) {
+        this.#supersede(cardId, r.section, r.id, r.value, r.source, r.reason ?? undefined);
+      }
+      const again: string[] = [];
+      for (const from of out.penaltyIds) {
+        const id = newId(this.#ctx);
+        const r = this.#db
+          .prepare(
+            `INSERT INTO penalty (id, number, points, reason, note, day, lap, classes_json,
+               station_id, operator, created_at)
+             SELECT ?, number, points, reason, note, day, lap, classes_json, ?, ?, created_at
+               FROM penalty WHERE id = ?`,
+          )
+          .run(id, this.#ctx.stationId, this.#ctx.operator ?? null, from);
+        if (r.changes > 0) again.push(id);
+      }
+      this.#audit('card.restore', `rider ${number} day ${day} lap ${lap}`, {
+        scores: rows.map((r) => r.value),
+        penalties: again,
+      });
+    });
+  }
+
+  /** Cards taken out on Manual entry and still out, newest first. */
+  removedCards(): RemovedCard[] {
+    const subjects = this.#db
+      .prepare(
+        `SELECT DISTINCT subject FROM audit_event WHERE kind = 'card.remove' ORDER BY seq DESC`,
+      )
+      .all() as { subject: string }[];
+    const out: RemovedCard[] = [];
+    for (const { subject } of subjects) {
+      const m = /^rider (\d+) day (\d+) lap (\d+)$/.exec(subject);
+      if (!m) continue;
+      const r = this.#removal(Number(m[1]), Number(m[2]), Number(m[3]));
+      if (r) out.push(r.card);
+    }
+    return out.sort((a, b) => (a.removedAt < b.removedAt ? 1 : -1));
+  }
+
+  /**
+   * The last `card.remove` of a card, while the card is still out from it: discarded, with
+   * nothing scanned, typed or put back since.
+   */
+  #removal(
+    number: number,
+    day: number,
+    lap: number,
+  ): { card: RemovedCard; penaltyIds: string[] } | null {
+    if (!this.isDiscardedCard(number, day, lap)) return null;
+    // Only a remove leaves a card discarded from Manual entry; anything since replaces it.
+    const sources = this.#db
+      .prepare(
+        `SELECT DISTINCT s.source FROM card c
+           JOIN score_version s ON s.card_id = c.id AND s.superseded_by IS NULL
+          WHERE c.number = ? AND c.day = ? AND c.lap = ?`,
+      )
+      .all(number, day, lap) as { source: ScoreSource }[];
+    if (sources.length !== 1 || sources[0]?.source !== 'manual') return null;
+    const last = this.#db
+      .prepare(
+        `SELECT kind, at, detail_json FROM audit_event
+          WHERE subject = ? AND kind = 'card.remove' ORDER BY seq DESC LIMIT 1`,
+      )
+      .get(`rider ${number} day ${day} lap ${lap}`) as
+      { kind: string; at: string; detail_json: string } | undefined;
+    if (!last) return null;
+    const d = JSON.parse(last.detail_json) as {
+      reason: RemoveReason;
+      note?: string;
+      scores: (number | null)[];
+      penalties?: string[];
+    };
+    const penaltyIds = d.penalties ?? [];
+    return {
+      card: {
+        number,
+        day,
+        lap,
+        scores: d.scores,
+        removedAt: last.at,
+        reason: d.reason,
+        ...(d.note !== undefined && { note: d.note }),
+        penalties: penaltyIds.length,
+      },
+      penaltyIds,
+    };
   }
 
   /**

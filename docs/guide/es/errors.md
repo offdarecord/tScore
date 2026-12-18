@@ -414,6 +414,18 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Abre la tarjeta en **Entrada manual** y cámbiala allí.
 
+### TS-CARD-018
+
+**Di por qué se quita la tarjeta.** Quitar una tarjeta en **Entrada manual** necesita un motivo (piloto equivocado, vuelta o día equivocados, introducida dos veces u otra cosa), para que el registro muestre por qué se quitó. Con "Otra cosa", di qué.
+
+**Qué hacer:** Elige un motivo y vuelve a elegir **Quitar tarjeta**.
+
+### TS-CARD-019
+
+**Esa tarjeta no se puede reponer.** **Reponer** solo devuelve una tarjeta quitada mientras su vuelta sigue vacía. Desde entonces se ha escaneado o tecleado una tarjeta para esa vuelta, así que la quitada se queda fuera.
+
+**Qué hacer:** Compara las dos en **Entrada manual** y edita la tarjeta que está, si hace falta.
+
 ### TS-CARD-016
 
 **No se pudo cambiar el guardado automático.** El guardado automático en la mesa de escaneo está activado o desactivado, con una espera de 0 a 10 segundos enteros. El ajuste pedido estaba fuera de eso, así que se dejó como estaba.

@@ -419,6 +419,18 @@
       "fix": "Abre la tarjeta en **Entrada manual** y cámbiala allí.",
       "from": "7c45bd6e"
     },
+    "TS-CARD-018": {
+      "title": "Di por qué se quita la tarjeta",
+      "meaning": "Quitar una tarjeta en **Entrada manual** necesita un motivo (piloto equivocado, vuelta o día equivocados, introducida dos veces u otra cosa), para que el registro muestre por qué se quitó. Con \"Otra cosa\", di qué.",
+      "fix": "Elige un motivo y vuelve a elegir **Quitar tarjeta**.",
+      "from": "236caab2"
+    },
+    "TS-CARD-019": {
+      "title": "Esa tarjeta no se puede reponer",
+      "meaning": "**Reponer** solo devuelve una tarjeta quitada mientras su vuelta sigue vacía. Desde entonces se ha escaneado o tecleado una tarjeta para esa vuelta, así que la quitada se queda fuera.",
+      "fix": "Compara las dos en **Entrada manual** y edita la tarjeta que está, si hace falta.",
+      "from": "3549854c"
+    },
     "TS-RES-001": {
       "title": "Los resultados son definitivos",
       "meaning": "Los resultados se han marcado como definitivos, así que no se puede guardar nada que los cambie.",

@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: 7e5e34df -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -355,6 +355,28 @@ pilote choisi). **Modifier** charge un carton dans le formulaire ; changez les s
 choisissez **Enregistrer la modification**. Les anciens scores, qui les a changés et quand sont
 gardés dans le journal d'audit. Si les résultats sont déjà définitifs, rouvrez-les d'abord (voir
 [Résultats](results.md#reopen-to-correct-something)).
+
+### Retirer un carton saisi par erreur <a id="remove-a-card-entered-by-mistake"></a>
+
+En saisissant machinalement, il est facile de taper un score dans la case du pilote : vous tapez
+`5`, appuyez sur **Entrée**, et les scores du pilote suivant vont au pilote 5. Quand un carton est
+au mauvais pilote, tour ou jour, ou est saisi deux fois, retirez-le :
+
+1. **Modifiez** le carton, puis choisissez **Retirer ce carton…**.
+2. Choisissez pourquoi il est retiré : **Saisi au mauvais pilote**, **Saisi au mauvais tour ou
+   jour**, **Saisi deux fois** ou **Autre chose** (dites quoi). **Retirer le carton** reste grisé
+   tant que vous n'avez pas choisi.
+3. Si ce tour a une pénalité, la fenêtre indique qu'elle est retirée aussi. Si le pilote la
+   mérite toujours, ajoutez-la de nouveau à un autre tour avec **Ajouter une pénalité…**.
+
+Ce tour n'est alors plus là : Avancement l'affiche comme manquant jusqu'à ce que le bon carton
+soit scanné ou saisi. Saisissez ensuite les scores retirés au bon pilote. **Annuler (Ctrl+Z)**
+remet le carton tout de suite. Plus tard, **Cartons retirés**, sous la liste des cartons, montre
+chacun avec quand et pourquoi, et **Remettre** rend ses scores et pénalités tant que ce tour est
+encore vide.
+
+Rien n'est effacé : les scores restent dans l'historique du carton, et le journal note qui l'a
+retiré, quand et pourquoi, et s'il a été remis.
 
 ### Pénalités <a id="penalties"></a>
 

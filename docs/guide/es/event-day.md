@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: 1a9ccd22 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -387,6 +387,39 @@ un fin de semana con un día normal y un día de puertas, crea dos pruebas y ún
 > En una tarjeta de puertas los comisarios no corrigen una perforación equivocada: cuenta cada
 > puerta perforada. Si una tarjeta está mal, corrige la zona en la Cola de revisión o en la
 > Entrada manual.
+
+## Dos vueltas en una tarjeta <a id="two-laps-on-one-card"></a>
+
+Algunos clubes dan a cada piloto una tarjeta para dos vueltas: la vuelta 1 se perfora en las
+primeras filas de la tarjeta, y la vuelta 2, que repite las mismas zonas, en las filas
+siguientes. En una tarjeta de 20 filas con vueltas de 10 zonas, la zona 3 de la vuelta 2 es la
+fila 13. Marca **Dos vueltas en una tarjeta** en la
+[Configuración de la prueba](before-the-event.md#event-setup); sin marcar, tScore lee las
+tarjetas como siempre.
+
+- **Etiquetas:** una por tarjeta, que dice **VTAS 1–2**. Una categoría que corre 3 vueltas
+  mientras las demás corren 4 recibe una segunda tarjeta solo para la vuelta 3, perforada en sus
+  primeras filas.
+- **Mesa de escaneo:** un escaneo lee las dos vueltas y las guarda juntas, o ninguna. La lectura
+  muestra **Vuelta 1** y **Vuelta 2** por separado, y la línea de la última tarjeta dice
+  **Vuelta 1–2**, con las puntuaciones de cada vuelta a cada lado de una **|**. El guardado
+  automático solo guarda una tarjeta cuando las dos vueltas están claras. Deshacer quita las dos
+  vueltas.
+- **La perforación de la vuelta 2 en la fila de la vuelta 1:** cuando la fila de una zona en la
+  vuelta 1 tiene dos perforaciones y la fila de la misma zona en la vuelta 2 no tiene ninguna,
+  seguramente el comisario perforó la vuelta 2 en la fila de la vuelta 1. La mesa lo dice, e
+  Intro envía la tarjeta a la [Cola de revisión](#review-queue), donde decides las puntuaciones
+  de las dos vueltas para esa zona mirando la tarjeta. tScore nunca lo corrige solo.
+- **La vuelta 2 sin ninguna perforación**, como un piloto que se retiró después de la vuelta 1:
+  solo se lee la vuelta 1. Compruébala y pulsa **Intro** para guardar solo la vuelta 1; la vuelta
+  2 queda pendiente. tScore nunca puntúa la vuelta 2 como no hecha por sí solo.
+- La tarjeta llega una sola vez, después de las dos vueltas. Si se escanea otra vez, aparece como
+  ya entregada. Para cambiar una puntuación, usa Entrada manual o la Cola de revisión, como con
+  cualquier tarjeta.
+- **Entrada manual:** escribe cada vuelta como siempre.
+- **Progreso:** la primera tarjeta de un piloto se espera tras el tiempo de dos vueltas, no de
+  una.
+- **Hojas de puntuación por piloto:** la foto de la tarjeta aparece con cada vuelta que lleva.
 
 ## Inscripciones tardías <a id="late-entries"></a>
 

@@ -207,3 +207,29 @@ describe('a rider who did not finish one day of a multi-day event (#416)', () =>
     expect(onDay(2, entries).riders[0]?.state).toBe('dnf');
   });
 });
+
+describe('two laps on one card (#513)', () => {
+  const two: EventSetup = { ...setup, event: { ...setup.event, laps_on_card: 2 } };
+  const twoReport = (entries: EntryInput[], cards: CourseCard[], nowMinutes: number) =>
+    courseReport(two, entries, cards, { day: 1, now: at(nowMinutes), start: START });
+  // Riders 1 and 2 hand in laps 1 and 2 on one card at 80 minutes: 40-minute laps.
+  const others = [card(1, 1, 80), card(1, 2, 80), card(2, 1, 80), card(2, 2, 80)];
+
+  it('gives the first card two laps of time, not one', () => {
+    const entries = [rider(1), rider(2), rider(3)];
+    expect(twoReport(entries, others, 100).averageLap['Trial 2']).toBe(40);
+    expect(find(twoReport(entries, others, 105), 3)?.overdue).toBeUndefined(); // 40 × 2 + 30
+    expect(find(twoReport(entries, others, 111), 3)?.overdue?.lap).toBe(1);
+  });
+
+  it("gives a class's last card holding one lap one lap of time", () => {
+    // Trial 2 rides 3 laps: its second card holds lap 3 alone.
+    const cards = [...others, card(3, 1, 80), card(3, 2, 80)];
+    const entries = [rider(1), rider(2), rider(3)];
+    expect(find(twoReport(entries, cards, 80 + 70), 3)?.overdue).toBeUndefined();
+    const late = find(twoReport(entries, cards, 80 + 71), 3);
+    expect(late?.overdue?.lap).toBe(3);
+    // Two laps handed in together are the card itself, not laps carried.
+    expect(late?.carrying).toBeUndefined();
+  });
+});

@@ -53,6 +53,10 @@ Each row of the card is read on its own. The picture shows synthetic rows of a V
 | J   | The card's edge torn, chewed or folded beside a row                                                    | **Card edge damaged**: a person decides. Damage is never read as a score.                                                                                                                                                                                                                                                                                                                        |
 | K   | A pen-marked card: ink over a score, a ring round it, a stroke across it, or a pen poked through it    | Read the same way as a punched card. A ring that isn't clear, or that runs round two scores, goes to a person.                                                                                                                                                                                                                                                                                   |
 
+At an event with [two laps on one card](event-day.md#two-laps-on-one-card), a row in lap 1
+with two punches and the same section's row in lap 2 with none is read as lap 2's punch on lap
+1's row: a person decides both, from the card.
+
 On a VIC 16 card, observers often punch a 1 or a 2 hard against the black section column. tScore
 looks for the hole there too, so it reads as that score when it's the only hole in the row. A row
 with another hole as well still goes to a person.

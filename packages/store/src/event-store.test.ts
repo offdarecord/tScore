@@ -340,6 +340,27 @@ describe('cards and scores', () => {
     expect(store.cards()).toHaveLength(1);
   });
 
+  it('saves the laps of one card together, or none of them (#513)', () => {
+    const store = withRider();
+    const lap = (n: number, scores: number[]) =>
+      ({ number: 1, day: 1, lap: n, scores, source: 'scan' }) as const;
+    // Lap 2's score isn't one the event allows: lap 1 isn't kept either.
+    expect(
+      code(() =>
+        store.together(() => {
+          store.recordCard(lap(1, [0, 1, 2, 3]));
+          store.recordCard(lap(2, [0, 4, 0, 0]));
+        }),
+      ),
+    ).toBe('STORE_BAD_SCORE');
+    expect(store.cards()).toEqual([]);
+    store.together(() => {
+      store.recordCard(lap(1, [0, 1, 2, 3]));
+      store.recordCard(lap(2, [5, 0, 0, 1]));
+    });
+    expect(store.cards().map((c) => c.lap)).toEqual([1, 2]);
+  });
+
   it('takes a gate trial section as any sum of its gates, 0 to 11 (ADR 0018)', () => {
     const gates = { direction: 'high_wins', section_rule: 'sum_of_gates' } as const;
     const store = track(

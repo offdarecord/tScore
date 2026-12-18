@@ -5,7 +5,9 @@
  */
 import {
   acceptedCardTypes,
+  asksLap2Start,
   CARD_PROFILES,
+  cardsOfDay,
   cardProfile,
   classDefaults,
   compareClassNames,
@@ -18,7 +20,9 @@ import {
   type CardProfile,
   type EventSetup,
   type EventSetupTypes,
+  type Lap2Start,
   type ValidationIssue,
+  rowsForTwoLaps,
   gateTieBreaks,
 } from '@tscore/core';
 import i18next from '../i18n';
@@ -90,6 +94,10 @@ export interface Draft {
   defaultCardType: string;
   /** The language the event publishes in (#310); '' for the screens' language. */
   resultsLanguage: string;
+  /** Two laps on one card (#513): on, or off for a card per lap (the usual). */
+  twoLapsOnCard: boolean;
+  /** With two laps on one card: where lap 2's section 1 is punched; '' until it's chosen. */
+  lap2Start: Lap2Start | '';
 }
 
 export const MAX_DAYS = 3;
@@ -135,6 +143,8 @@ export function toDraft(setup: EventSetup): Draft {
     cardTypes: acceptedCardTypes(setup.event),
     defaultCardType: defaultCardType(setup.event),
     resultsLanguage: setup.event.results_language ?? '',
+    twoLapsOnCard: setup.event.laps_on_card === 2,
+    lap2Start: setup.event.lap2_start ?? '',
   };
 }
 
@@ -259,6 +269,11 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
   }
   if (draft.cardTypes.length > 1) event.card_profiles = [...draft.cardTypes];
   else delete event.card_profiles;
+  // Two laps on one card (#513): off leaves the event as it always was.
+  if (draft.twoLapsOnCard) event.laps_on_card = 2;
+  else delete event.laps_on_card;
+  if (draft.twoLapsOnCard && draft.lap2Start) event.lap2_start = draft.lap2Start;
+  else delete event.lap2_start;
 
   const scoring: NonNullable<EventSetup['scoring']> = { ...base.scoring };
   // A gate trial (ADR 0018): highest total wins, each section is the sum of the gates punched,
@@ -380,12 +395,11 @@ export function problems(
   });
   if (draft.cardTypes.length === 0) add('event.card_profiles', t('setupProblems.noCardType'));
   // Every card type the event accepts must have a row for each section: the smallest decides.
-  let smallest: CardProfile | undefined;
-  for (const id of draft.cardTypes) {
-    const p = cardProfile(id, laptop);
-    if (p && (!smallest || p.rows < smallest.rows)) smallest = p;
-  }
+  const smallest = smallestCard(draft.cardTypes, laptop);
   const rows = smallest?.rows ?? 16;
+  // Two laps on one card (#513): where lap 2 starts is asked when a lap is shorter than half.
+  if (draft.twoLapsOnCard && !draft.lap2Start && lap2Asked(draft, rows))
+    add('event.lap2_start', t('setupProblems.lap2Start'));
   const card =
     !smallest || smallest.id === DEFAULT_CARD_PROFILE
       ? t('setupProblems.regionalCard')
@@ -415,6 +429,22 @@ export function problems(
           `classes[${i}].days.${j + 1}.sections`,
           t('setupProblems.tooMany', { label, sections, day, card, rows }),
         );
+      else if (
+        draft.twoLapsOnCard &&
+        laps >= 2 &&
+        rowsForTwoLaps(sections, rows, draft.lap2Start || undefined) > rows
+      )
+        add(
+          `classes[${i}].days.${j + 1}.sections`,
+          t('setupProblems.twoLapsTooMany', {
+            label,
+            sections,
+            day,
+            card,
+            rows,
+            needed: rowsForTwoLaps(sections, rows, draft.lap2Start || undefined),
+          }),
+        );
     });
   });
   draft.officials.forEach((o, i) => {
@@ -432,12 +462,46 @@ export function problems(
     : r.issues.map((i: ValidationIssue) => ({ field: i.path, message: sentence(i.message) }));
 }
 
+/** The accepted card type with the fewest rows: it decides how many sections fit. */
+export function smallestCard(
+  cardTypes: readonly string[],
+  laptop: readonly CardProfile[] = CARD_PROFILES,
+): CardProfile | undefined {
+  let smallest: CardProfile | undefined;
+  for (const id of cardTypes) {
+    const p = cardProfile(id, laptop);
+    if (p && (!smallest || p.rows < smallest.rows)) smallest = p;
+  }
+  return smallest;
+}
+
 function sentence(s: string): string {
   const t = s.charAt(0).toUpperCase() + s.slice(1);
   return /[.!?]$/.test(t) ? t : `${t}.`;
 }
 
-/** Labels the event needs for this class: riders × laps over all days. */
-export function labelsFor(c: DraftClass, riders: number): number {
-  return riders * c.days.reduce((n, d) => n + (whole(d.laps) || 0), 0);
+/**
+ * Labels the event needs for this class: riders × cards over all days, a card being a lap, or
+ * two laps with two laps on one card (#513).
+ */
+export function labelsFor(c: DraftClass, riders: number, twoLapsOnCard = false): number {
+  return (
+    riders *
+    c.days.reduce((n, d) => n + cardsOfDay(whole(d.laps) || 0, twoLapsOnCard ? 2 : 1).length, 0)
+  );
+}
+
+/**
+ * With two laps on one card (#513): a class riding two or more laps whose lap is shorter than
+ * half the card, so lap 2 could start on either of two rows. The first such class's sections, or
+ * null when there's nothing to ask.
+ */
+export function lap2Asked(draft: Draft, rows: number): number | null {
+  for (const c of draft.classes) {
+    for (const d of c.days) {
+      const sections = whole(d.sections);
+      if (whole(d.laps) >= 2 && asksLap2Start(sections, rows)) return sections;
+    }
+  }
+  return null;
 }

@@ -185,3 +185,33 @@ describe('acceptedCardTypes', () => {
     expect(cardScoreValues(undefined, [0, 1, 2, 3, 5])).toEqual([0, 1, 2, 3, 5]);
   });
 });
+
+describe('two laps on one card (#513)', () => {
+  const setup = (sections: number, event: Record<string, unknown> = {}) => ({
+    schema: 'tscore.event_setup/1',
+    event: { name: 'Example', code: 'DEMO1', laps_on_card: 2, ...event },
+    days: [{ day: 1 }],
+    classes: [
+      { name: 'Trial 1', days: { '1': { sections, laps: 3 } } },
+      { name: 'Trial 2', days: { '1': { sections, laps: 4 } } },
+    ],
+  });
+
+  it('takes two 8-section laps on the 16-row card', () => {
+    expect(messages(setup(8))).toEqual([]);
+  });
+
+  it('refuses two laps that need more rows than the card has', () => {
+    expect(messages(setup(10)).join('\n')).toMatch(/two laps of class "Trial 1".*need 20 rows/);
+  });
+
+  it('asks where lap 2 starts when a lap is shorter than half the card', () => {
+    expect(messages(setup(6)).join('\n')).toMatch(/where lap 2 starts/);
+    expect(messages(setup(6, { lap2_start: 'half_card' }))).toEqual([]);
+    expect(messages(setup(6, { lap2_start: 'next_row' }))).toEqual([]);
+  });
+
+  it('allows only one or two laps on a card', () => {
+    expect(messages(setup(8, { laps_on_card: 3 })).length).toBeGreaterThan(0);
+  });
+});

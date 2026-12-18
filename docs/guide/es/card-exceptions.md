@@ -57,6 +57,11 @@ saca de cada una:
 | J   | El borde de la tarjeta roto, mordido o doblado junto a una fila                                                                                 | **Borde de la tarjeta dañado**: decide una persona. Un daño nunca se lee como puntuación.                                                                                                                                                                                                                                                                                                                                                    |
 | K   | Una tarjeta marcada con bolígrafo: tinta sobre una puntuación, un círculo alrededor, un trazo que la cruza, o un agujero hecho con el bolígrafo | Se lee igual que una tarjeta perforada. Un círculo poco claro, o que rodea dos puntuaciones, va a una persona.                                                                                                                                                                                                                                                                                                                               |
 
+En una prueba con [dos vueltas en una tarjeta](event-day.md#two-laps-on-one-card), una fila de la
+vuelta 1 con dos perforaciones y la fila de la misma zona en la vuelta 2 sin ninguna se lee como
+la perforación de la vuelta 2 en la fila de la vuelta 1: una persona decide las dos mirando la
+tarjeta.
+
 En una tarjeta VIC 16, los comisarios suelen perforar un 1 o un 2 pegado a la columna negra de
 zonas. tScore busca la perforación también ahí y la lee como esa puntuación cuando es la única de la
 fila. Una fila con otra perforación sigue pasando a una persona.

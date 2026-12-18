@@ -357,6 +357,33 @@ normal day and a gate day, run two events and join them in a [series](series.md)
 > Observers don't correct a wrong punch on a gate card: every punched gate counts. If a card is
 > wrong, fix the section in the Review queue or on Manual entry.
 
+## Two laps on one card
+
+Some clubs give each rider one card for two laps: lap 1 is punched on the card's first rows,
+and lap 2, riding the same sections again, on the rows after them. On a 20-row card with
+10-section laps, lap 2's section 3 is row 13. Tick **Two laps on one card** in
+[Event setup](before-the-event.md#event-setup); with it unticked, tScore reads cards as it
+always has.
+
+- **Labels:** one per card, saying **LAPS 1–2**. A class riding 3 laps while the others ride 4
+  gets a second card for lap 3 alone, punched on its first rows.
+- **Scan desk:** one scan reads both laps and saves them together, or not at all. The reading
+  shows **Lap 1** and **Lap 2** apart, and the last card line says **Lap 1–2**, with each lap's
+  scores either side of a **|**. Automatic saving saves a card only when both laps are clear.
+  Undo takes back both laps.
+- **Lap 2's punch on lap 1's row:** when a section's row in lap 1 has two punches and the same
+  section's row in lap 2 has none, the observer probably punched lap 2 on lap 1's row. The desk
+  says so, and Enter sends the card to the [Review queue](#review-queue), where you decide both
+  laps' scores for that section from the card. tScore never fixes it by itself.
+- **Lap 2 not punched at all**, such as a rider who retired after lap 1: only lap 1 is read.
+  Check it and press **Enter** to save lap 1 alone; lap 2 stays due. tScore never scores lap 2
+  as missed by itself.
+- The card comes in once, after both laps. Scanned again, it shows as already in. To change a
+  score, use Manual entry or the Review queue, as for any card.
+- **Manual entry:** type each lap as usual.
+- **Progress:** a rider's first card is due after two laps' time, not one.
+- **Rider score sheets:** the card's photo shows with each lap it holds.
+
 ## Late entries
 
 Add a rider who turns up on the day with **Late entry…** on **Riders** (see

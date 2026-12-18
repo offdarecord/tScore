@@ -1,4 +1,4 @@
-<!-- translated-from: de17d640 -->
+<!-- translated-from: 534e4001 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -38,6 +38,16 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
   **Standard-Kartentyp**: tScore nimmt ihn, wenn eine Karte gleich gut zu zwei Typen passt, und
   die Manuelle Eingabe beginnt mit ihm. Jeder angekreuzte Typ braucht eine Zeile pro Sektion;
   die Karte mit den wenigsten Zeilen begrenzt also die **Sektionen pro Runde**.
+- **Zwei Runden auf einer Karte**: Nur ankreuzen, wenn die Karte jedes Fahrers zwei Runden
+  trägt und Runde 2 in den Zeilen nach Runde 1 gelocht wird (auf einer 20-zeiligen Karte bei
+  Runden mit 10 Sektionen ist Sektion 1 von Runde 2 Zeile 11). Nicht ankreuzen für eine Karte
+  pro Runde, wie bei den meisten Veranstaltungen. Es gilt für jede Klasse an jedem Tag, und jede
+  Karte bekommt ein Etikett. Eine Klasse mit einer ungeraden Zahl von Runden, etwa Trial 1 mit
+  3 Runden, während die anderen 4 fahren, bekommt eine letzte Karte nur für Runde 3. Zwei Runden
+  müssen auf die Karte passen. Ist eine Runde kürzer als die halbe Karte, fragt tScore, wo
+  Sektion 1 von Runde 2 gelocht wird: direkt nach Runde 1 oder in der ersten Zeile der zweiten
+  Kartenhälfte. Fragen Sie den Club, wie es seine Punktrichter machen. Siehe
+  [Zwei Runden auf einer Karte](event-day.md#two-laps-on-one-card).
 - **Erste Startnummer**: wo die Nummerierung beim Import der Nennliste beginnt.
 - **Datum** jedes Tages und **Start Runde 1**. Fahrer mit eigener Startzeit behalten sie.
 - **Art des Trials**: ein normales Trial (niedrigste Summe gewinnt) oder ein Tor-Trial, bei dem
@@ -248,7 +258,9 @@ nachzudrucken sind.
 ## Kartenetiketten <a id="card-labels"></a>
 
 Ein Klebeetikett pro Fahrer für jede Runde, die seine Klasse fährt. Es kommt auf den Kopf der
-Karte, über das Raster, damit die Auswertung sieht, wessen Karte es ist und welche Runde.
+Karte, über das Raster, damit die Auswertung sieht, wessen Karte es ist und welche Runde. Mit
+angekreuztem [Zwei Runden auf einer Karte](#event-setup) gibt es ein Etikett pro Karte, mit
+**RDN 1–2**.
 
 1. Wählen Sie **Welche Etiketten**: **Alle Fahrer**, **Nur noch nicht gedruckte Etiketten**
    (Nachnennungen und seit dem letzten Druck hinzugekommene Runden) oder **Ein Fahrer

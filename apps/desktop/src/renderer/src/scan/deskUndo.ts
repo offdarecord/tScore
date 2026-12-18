@@ -13,6 +13,8 @@ export interface UndoEntry {
   readonly number: number;
   readonly day: number;
   readonly lap: number;
+  /** Laps saved from the one card, from `lap` on (#513); one when not said. */
+  readonly laps?: number;
   readonly action: DeskAction;
   /** When, in milliseconds since 1970. */
   readonly at: number;
@@ -50,10 +52,13 @@ export function undoOffer(
   const recent = entries.filter((e) => now - e.at <= UNDO_MINUTES * 60_000).slice(-UNDO_MOST);
   const entry = recent[recent.length - 1];
   if (!entry) return null;
-  const card = cards.find(
-    (c) => c.number === entry.number && c.day === entry.day && c.lap === entry.lap,
+  // Every lap saved from the card is still as saved (#513).
+  const asScanned = Array.from({ length: entry.laps ?? 1 }, (_, k) => entry.lap + k).every(
+    (lap) =>
+      cards.find((c) => c.number === entry.number && c.day === entry.day && c.lap === lap)
+        ?.asScanned,
   );
-  return card?.asScanned ? { kind: 'undo', entry } : { kind: 'changed', entry };
+  return asScanned ? { kind: 'undo', entry } : { kind: 'changed', entry };
 }
 
 /** The desk's actions for each event, by its folder, for as long as tScore is open. */

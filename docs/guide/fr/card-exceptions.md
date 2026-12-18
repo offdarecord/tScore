@@ -57,6 +57,10 @@ tScore en tire :
 | J   | Le bord du carton déchiré, mâchonné ou plié à côté d'une ligne                                                       | **Bord du carton abîmé** : une personne décide. Un dommage n'est jamais lu comme un score.                                                                                                                                                                                                                                                                                                                                        |
 | K   | Un carton marqué au stylo : de l'encre sur un score, un cercle autour, un trait en travers, ou un trou fait au stylo | Lu comme un carton poinçonné. Un cercle pas net, ou qui entoure deux scores, va à une personne.                                                                                                                                                                                                                                                                                                                                   |
 
+Lors d'une épreuve avec [deux tours sur un carton](event-day.md#two-laps-on-one-card), une ligne
+du tour 1 avec deux poinçons et la ligne de la même zone au tour 2 sans aucun sont lues comme le
+poinçon du tour 2 sur la ligne du tour 1 : une personne décide les deux d'après le carton.
+
 Sur un carton VIC 16, les commissaires poinçonnent souvent un 1 ou un 2 tout contre la colonne
 noire des zones. tScore y cherche aussi le trou et le lit comme ce score quand c'est le seul trou de
 la ligne. Une ligne avec un autre trou va quand même à une personne.

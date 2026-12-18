@@ -131,6 +131,48 @@ describe('planLabels', () => {
   });
 });
 
+describe('two laps on one card (#513)', () => {
+  const two = (days = 1): EventSetup => {
+    const s = setup(days);
+    return { ...s, event: { ...s.event, laps_on_card: 2 } };
+  };
+
+  it('prints one label per card, a class riding an odd number of laps getting a one-lap card', () => {
+    // Trial 2 rides 4 laps, Juniors 3.
+    const plan = planLabels(two(), [rider(1, 'Trial 2'), rider(2, 'Juniors')], L7651);
+    expect(plan.slots.map((s) => s && `${s.number}/${s.lap}-${s.lastLap ?? s.lap}`)).toEqual([
+      '1/1-2', '1/3-4', null, null, null, '2/1-2', '2/3-3',
+    ]); // prettier-ignore
+    const [first, , , , , , last] = plan.slots;
+    expect(first?.lapText.text).toBe('LAPS 1–2');
+    expect(first?.qr).toBe('TS1;E=DEMO1;R=1;D=1;L=1-2');
+    expect(last?.lapText.text).toBe('LAP 3');
+    expect(last?.qr).toBe('TS1;E=DEMO1;R=2;D=1;L=3');
+  });
+
+  it('says the day on a two-day event, and groups by card', () => {
+    const plan = planLabels(two(2), [rider(1, 'Trial 2')], L7651, { layout: 'by-lap' });
+    expect(labels(plan.slots).map((s) => s.lapText.text)).toEqual([
+      'D1·LAPS 1–2',
+      'D1·LAPS 3–4',
+      'D2·LAPS 1–2',
+      'D2·LAPS 3–4',
+    ]);
+  });
+
+  it('leaves out cards already printed, by their first lap', () => {
+    const plan = planLabels(two(), [rider(1, 'Trial 2')], L7651, {
+      exclude: new Set(['1/1/1']),
+    });
+    expect(labels(plan.slots).map((s) => s.lap)).toEqual([3]);
+  });
+
+  it('writes a one-lap QR code as before', () => {
+    expect(qrPayload('DEMO1', 7, 1, 2)).toBe('TS1;E=DEMO1;R=7;D=1;L=2');
+    expect(qrPayload('DEMO1', 7, 1, 2, 2)).toBe('TS1;E=DEMO1;R=7;D=1;L=2');
+  });
+});
+
 describe('fitName', () => {
   const width = 21.7;
   it('keeps a name that fits', () => {

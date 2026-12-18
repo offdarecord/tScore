@@ -15,7 +15,8 @@ export interface LastWho {
   readonly name: string;
   /** Null on a one-day event. */
   readonly day: number | null;
-  readonly lap: number;
+  /** The lap, or "1–2" for a card holding two laps (#513). */
+  readonly lap: number | string;
 }
 
 /** What happened to the last card dealt with at the Scan desk (#236). */
@@ -152,10 +153,12 @@ export function LastCard({
 }
 
 /** "rider 12, lap 1", with the day on an event of more than one day. No name (#292). */
-function undoWho(e: CardKey, oneDay: boolean): string {
+function undoWho(e: CardKey & { readonly laps?: number }, oneDay: boolean): string {
+  // A card holding two laps (#513): "lap 1–2".
+  const lap = (e.laps ?? 1) > 1 ? `${e.lap}–${e.lap + (e.laps ?? 1) - 1}` : e.lap;
   return oneDay
-    ? i18next.t('scan.undoWho', { number: e.number, lap: e.lap })
-    : i18next.t('scan.undoWhoDay', { number: e.number, day: e.day, lap: e.lap });
+    ? i18next.t('scan.undoWho', { number: e.number, lap })
+    : i18next.t('scan.undoWhoDay', { number: e.number, day: e.day, lap });
 }
 
 /** "Undo: rider 12, lap 1 saved 14:32": exactly what Undo will take back. */

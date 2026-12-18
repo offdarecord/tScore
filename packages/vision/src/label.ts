@@ -1,6 +1,6 @@
 /**
  * The rider label's QR code (card labels, architecture §8.1): `TS1;E=<event code>;R=<number>;
- * D=<day>;L=<lap>`. It gives identity only; the grid comes from the card itself, because labels
+ * D=<day>;L=<lap>`, or `L=<first>-<last>` on a card holding two laps (#513). It gives identity only; the grid comes from the card itself, because labels
  * are stuck on by hand a few millimetres differently every time.
  */
 import jsQR, { type QRCode } from 'jsqr';
@@ -11,16 +11,23 @@ export interface LabelId {
   readonly event: string;
   readonly number: number;
   readonly day: number;
+  /** The card's first lap. */
   readonly lap: number;
+  /** The card's last lap, on a card holding two laps (#513). */
+  readonly lastLap?: number;
 }
 
 /** Parse a label's QR text, or null if it isn't one of ours. */
 export function parseLabel(text: string): LabelId | null {
-  const m = /^TS1;E=([A-Z0-9][A-Z0-9-]{0,15});R=(\d{1,5});D=(\d{1,2});L=(\d{1,2})$/.exec(
-    text.trim(),
-  );
+  const m =
+    /^TS1;E=([A-Z0-9][A-Z0-9-]{0,15});R=(\d{1,5});D=(\d{1,2});L=(\d{1,2})(?:-(\d{1,2}))?$/.exec(
+      text.trim(),
+    );
   if (!m) return null;
-  return { event: m[1] ?? '', number: Number(m[2]), day: Number(m[3]), lap: Number(m[4]) };
+  const id = { event: m[1] ?? '', number: Number(m[2]), day: Number(m[3]), lap: Number(m[4]) };
+  if (m[5] === undefined) return id;
+  const lastLap = Number(m[5]);
+  return lastLap > id.lap ? { ...id, lastLap } : null;
 }
 
 /**

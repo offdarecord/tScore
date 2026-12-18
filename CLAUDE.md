@@ -106,6 +106,9 @@ screens). Read it before building or restyling a screen.
 - Gate trials (ADR 0018, `section_rule: sum_of_gates`): a row scores the sum of its punched gates
   (0 to 11 on a 0/1/2/3/5 card), with no inverse correction; highest total wins; ties by most 11s
   down. A gate card never saves by itself, and a missed section may be scored 0, never 5.
+- Two laps on one card (ADR 0019, `event.laps_on_card: 2`, off by default): lap 2 is punched on
+  the rows after lap 1; each lap is still stored as its own card, both saved in one transaction.
+  A lap 2 punch on lap 1's row, or an empty lap 2, always goes to a person.
 - Rider numbers never move once issued; withdrawn numbers are never reused.
 
 ## Lessons

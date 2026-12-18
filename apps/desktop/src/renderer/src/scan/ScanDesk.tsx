@@ -112,6 +112,8 @@ import {
   nextLap,
   lapFor,
   lapChoices,
+  lapsOnThisCard,
+  cardLapsOf,
   stepLap,
   CUT_OFF_LOG_FRAMES,
   notReadSays,
@@ -169,7 +171,13 @@ interface Still {
  * What the desk is asked about a reading waiting for it: for a rider suggested from the printed
  * number (#299), whose card it is and which lap (#408); otherwise what the reading needs.
  */
-function askFor(id: Identity, v: Verdict, riders: readonly DeskRider[], missedScore: number): Said {
+function askFor(
+  id: Identity,
+  v: Verdict,
+  riders: readonly DeskRider[],
+  missedScore: number,
+  perCard = 1,
+): Said {
   const rider =
     id.from === 'printed' && id.suggested === id.number && v.kind === 'review'
       ? riders.find((x) => x.number === id.number)
@@ -177,7 +185,7 @@ function askFor(id: Identity, v: Verdict, riders: readonly DeskRider[], missedSc
   if (!rider) return readingAsk(v, missedScore);
   const values = { rider: `${rider.number} · ${nameOf(rider)}`, lap: id.lap };
   // One lap that day: nothing to choose, so L isn't offered.
-  if (lapChoices(rider, id.day).length < 2) return said('scan.printedAsk', values);
+  if (lapChoices(rider, id.day, perCard).length < 2) return said('scan.printedAsk', values);
   if (id.lapFrom === 'printed') return said('scan.printedAskLap', values);
   if (id.lapFrom === 'next') return said('scan.printedAskNext', values);
   return said('scan.printedAskChosen', values);
@@ -195,6 +203,12 @@ interface Unreadable {
  */
 function readingAsk(v: Verdict, missedScore: number): Said {
   if (v.kind !== 'review') return SAY_NOTHING;
+  // A card holding two laps (#513): lap 2's punch on lap 1's row, or lap 2 not punched at all.
+  const laps = { lap: v.secondLap ?? 2, first: (v.secondLap ?? 2) - 1 };
+  if (v.wrongRow && v.wrongRow.length > 0) {
+    return said('scan.wrongRowAsk', { count: v.wrongRow.length, sections: v.wrongRow, ...laps });
+  }
+  if (v.lap2Empty) return said(v.confirm ? 'scan.lap2EmptyAsk' : 'scan.lap2EmptyLook', laps);
   const missed = missedSections(v);
   if (missed.length > 0) {
     return said('scan.missedAsk', { count: missed.length, sections: missed, score: missedScore });
@@ -621,6 +635,9 @@ export function ScanDesk({
           ...(s.view && { view: s.view }),
           ...(s.shadow && { shadow: true }),
           rider: riderFound(s.id),
+          // A card holding two laps (#513): the rows of each lap the scores are for.
+          ...(s.onCard &&
+            (v.laps ?? 1) > 1 && { lapRows: s.onCard.slice(0, v.laps).map((l) => l.rows) }),
         });
         if (r.ok) pace.current.saved(performance.now() - saveStart);
       } finally {
@@ -633,7 +650,8 @@ export function ScanDesk({
       }
       setDesk(r.value);
       const undecided = v.scores.filter((x) => x === null).length;
-      const who = lastWho(r.value, s.id);
+      const laps = v.laps ?? 1;
+      const who = lastWho(r.value, s.id, laps);
       // With more than one card type, say which this card was read as.
       const readAs = r.value.cardTypes.length > 1 ? s.type.profile.name : null;
       const shadow = s.shadow === true;
@@ -642,6 +660,7 @@ export function ScanDesk({
         number: s.id.number,
         day: s.id.day,
         lap: s.id.lap,
+        ...(laps > 1 && { laps }),
         action: missed.length > 0 ? 'missed' : undecided ? 'review' : 'saved',
         at: Date.now(),
         ...(missed.length > 0 && { missed }),
@@ -654,7 +673,7 @@ export function ScanDesk({
           : {
               kind: 'saved',
               ...who,
-              scores: v.scores.join(' '),
+              scores: byLap(v.scores, laps),
               readAs,
               shadow,
               ...(missed.length > 0 && { missed }),
@@ -680,8 +699,11 @@ export function ScanDesk({
     async (id: Identity, jpeg: Uint8Array) => {
       const current = deskRef.current;
       if (!current || saving.current) return;
-      const problem = identityProblem(id, current.riders, current.cards);
-      const sections = current.riders.find((r) => r.number === id.number)?.rides[id.day]?.sections;
+      // A card holding two laps (#513): both go to the Review queue, to be entered by hand.
+      const onCard = lapsOnThisCard(id, current.riders, cardLapsOf(current), current.cardRows);
+      const problem = identityProblem(id, current.riders, current.cards, onCard);
+      const perLap = current.riders.find((r) => r.number === id.number)?.rides[id.day]?.sections;
+      const sections = perLap ? perLap * onCard.length : 0;
       if (problem !== null || !sections) {
         say(problem ?? SAY_NOTHING);
         beep(false);
@@ -699,6 +721,7 @@ export function ScanDesk({
           reasons: Array.from({ length: sections }, () => UNREAD_REASON),
           image: jpeg,
           rider: riderFound(id),
+          ...(onCard.length > 1 && { lapRows: onCard.map((l) => l.rows) }),
         });
       } finally {
         saving.current = false;
@@ -712,7 +735,7 @@ export function ScanDesk({
       setUnreadable(null);
       setQuery('');
       setPicked(null);
-      setLast({ kind: 'unread', ...lastWho(r.value, id) });
+      setLast({ kind: 'unread', ...lastWho(r.value, id, onCard.length) });
       beep(false);
     },
     [say],
@@ -740,7 +763,12 @@ export function ScanDesk({
     if (!current || !rider || !unreadable) return;
     const day = current.days.length > 1 ? dayToday(current.days) : 1;
     void sendUnread(
-      { number: n, day, lap: nextLap(rider, day, current.cards), from: 'typed' },
+      {
+        number: n,
+        day,
+        lap: nextLap(rider, day, current.cards, current.lapsOnCard),
+        from: 'typed',
+      },
       unreadable.jpeg,
     );
   }
@@ -797,7 +825,7 @@ export function ScanDesk({
         });
         // Its label read: it goes to the Review queue to be entered by hand (#207). If not,
         // the desk offers to send it for a rider typed.
-        const id = fromLabel(label, event.setup.event.code);
+        const id = fromLabel(label, event.setup.event.code, deskRef.current?.lapsOnCard);
         if (id) await sendUnread(id, small);
         else setUnreadable({ jpeg: small });
       })();
@@ -833,7 +861,7 @@ export function ScanDesk({
         return;
       }
       oneCardSaid.current = false;
-      let id = fromLabel(framed.label, event.setup.event.code);
+      let id = fromLabel(framed.label, event.setup.event.code, current.lapsOnCard);
       if (id) {
         noLabelRun.current = 0;
         suggestedRef.current = null;
@@ -859,7 +887,7 @@ export function ScanDesk({
           id = {
             number: n,
             day,
-            lap: nextLap(rider, day, current.cards),
+            lap: nextLap(rider, day, current.cards, current.lapsOnCard),
             lapFrom: 'next',
             ...(was !== null && was !== n
               ? { from: 'printed' as const, suggested: was }
@@ -870,7 +898,7 @@ export function ScanDesk({
           id = {
             number: suggested.number,
             day,
-            ...lapFor(suggested, day, current.cards, printed?.lap ?? null),
+            ...lapFor(suggested, day, current.cards, printed?.lap ?? null, current.lapsOnCard),
             from: 'printed',
             suggested: suggested.number,
           };
@@ -885,6 +913,8 @@ export function ScanDesk({
       }
       // Saved by itself only with automatic saving on (#314), the desk's choice for every card
       // type. A rider suggested from the printed number (#299) is always confirmed by a person.
+      // The laps on this card (#513): two on one card when the event says so.
+      const onCard = lapsOnThisCard(id, current.riders, cardLapsOf(current), type.profile.rows);
       const read = verdict(
         card,
         id,
@@ -894,6 +924,7 @@ export function ScanDesk({
         // A gate trial's card is always confirmed by a person (ADR 0018): a hole misread changes
         // its sum without anything looking wrong.
         current.autoSaving.on && current.sectionRule !== 'sum_of_gates',
+        onCard,
       );
       const asSuggested = id.from === 'printed' && id.suggested === id.number;
       const v = asSuggested ? confirmed(read) : read;
@@ -901,7 +932,7 @@ export function ScanDesk({
       const c = cornersFromPose(card.pose, type.profile);
       const shadow =
         !!c && !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]).even;
-      const shownNow: Shown = { id, card, type, verdict: v, image: null, shadow };
+      const shownNow: Shown = { id, card, type, verdict: v, image: null, shadow, onCard };
       lightRef.current.add(card.measured);
       if (v.kind === 'problem') {
         setShown(shownNow);
@@ -933,7 +964,15 @@ export function ScanDesk({
             }
           } else {
             setShown(withImage);
-            say(askFor(id, v, current.riders, missedSectionScore(current.sectionRule)));
+            say(
+              askFor(
+                id,
+                v,
+                current.riders,
+                missedSectionScore(current.sectionRule),
+                current.lapsOnCard,
+              ),
+            );
           }
         },
         'image/jpeg',
@@ -1161,7 +1200,15 @@ export function ScanDesk({
     (s: Shown) => {
       const current = deskRef.current;
       if (!current) return;
-      const v = verdict(s.card, s.id, current.riders, current.cards, s.type.profile, false);
+      const v = verdict(
+        s.card,
+        s.id,
+        current.riders,
+        current.cards,
+        s.type.profile,
+        false,
+        s.onCard,
+      );
       setShown({ ...s, verdict: v });
       say(said('scan.confirm'));
     },
@@ -1177,7 +1224,16 @@ export function ScanDesk({
       const current = deskRef.current;
       if (!current || s.id.from === 'label' || lap === s.id.lap) return;
       const id: Identity = { ...s.id, lap, lapFrom: 'chosen' };
-      const read = verdict(s.card, id, current.riders, current.cards, s.type.profile, false);
+      const onCard = lapsOnThisCard(id, current.riders, cardLapsOf(current), s.type.profile.rows);
+      const read = verdict(
+        s.card,
+        id,
+        current.riders,
+        current.cards,
+        s.type.profile,
+        false,
+        onCard,
+      );
       const v = id.from === 'printed' && id.suggested === id.number ? confirmed(read) : read;
       // A lap already in waits for the card to be lifted, as when it's first read, so the card
       // still on the mat isn't read again over the desk's choice.
@@ -1185,11 +1241,17 @@ export function ScanDesk({
         waitingForLift.current = true;
         liftRun.current = 0;
       }
-      setShown({ ...s, id, verdict: v });
+      setShown({ ...s, id, verdict: v, onCard });
       say(
         v.kind === 'problem'
           ? v.said
-          : askFor(id, v, current.riders, missedSectionScore(current.sectionRule)),
+          : askFor(
+              id,
+              v,
+              current.riders,
+              missedSectionScore(current.sectionRule),
+              current.lapsOnCard,
+            ),
       );
     },
     [say],
@@ -1198,16 +1260,15 @@ export function ScanDesk({
   // L steps the lap of a card whose lap didn't come from its QR code (#408), never while typing.
   useEffect(() => {
     if (!shown || shown.id.from === 'label' || shown.verdict.kind === 'save') return;
-    const laps = lapChoices(
-      deskRef.current?.riders.find((r) => r.number === shown.id.number),
-      shown.id.day,
-    ).length;
-    if (laps < 2) return;
+    const rider = deskRef.current?.riders.find((r) => r.number === shown.id.number);
+    const perCard = deskRef.current?.lapsOnCard ?? 1;
+    if (lapChoices(rider, shown.id.day, perCard).length < 2) return;
+    const laps = rider?.rides[shown.id.day]?.laps ?? 0;
     const keys = (e: KeyboardEvent) => {
       if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.altKey && !e.metaKey) {
         if (typingIn(e.target)) return;
         e.preventDefault();
-        changeLap(shown, stepLap(shown.id.lap, laps));
+        changeLap(shown, stepLap(shown.id.lap, laps, perCard));
       }
     };
     window.addEventListener('keydown', keys);
@@ -1350,7 +1411,8 @@ export function ScanDesk({
 
   /**
    * Draw a practice card: every row clear; section 3 with two holes (unclear); or sections 6
-   * and 7 with no punch (empty, #291).
+   * and 7 with no punch (empty, #291). At an event with two laps on one card (#513) it holds both
+   * laps: unclear has lap 2's section 3 punched on lap 1's row, and empty has lap 2 not punched.
    */
   function startPractice(kind: 'clear' | 'unclear' | 'empty' | 'printed', byCorners = false) {
     const d = deskRef.current;
@@ -1361,32 +1423,61 @@ export function ScanDesk({
       riding.find(
         (r) =>
           !d?.cards.some(
-            (c) => c.number === r.number && c.day === 1 && c.lap === nextLap(r, 1, d.cards),
+            (c) =>
+              c.number === r.number &&
+              c.day === 1 &&
+              c.lap === nextLap(r, 1, d.cards, d.lapsOnCard),
           ),
       ) ?? riding[0];
     if (!d || !rider) return;
-    const lap = nextLap(rider, 1, d.cards);
+    const lap = nextLap(rider, 1, d.cards, d.lapsOnCard);
     const sections = rider.rides[1]?.sections ?? 10;
     const values = d.scoreValues;
-    // A gate trial's card (ADR 0018): rows with several gates punched (1+3, 2, 1+2+3+5, 5, none).
-    const gateRows = [[1, 3], [2], [1, 2, 3, 5], [5], [0]];
-    const punches = Array.from({ length: sections }, (_, i) =>
-      d.sectionRule === 'sum_of_gates'
-        ? (gateRows[(i + lap) % gateRows.length] ?? [0])
-        : [values[(i * 7 + lap) % values.length] ?? 0],
-    );
-    if (kind === 'unclear' && punches[2]) punches[2] = [values[0] ?? 0, values[1] ?? 1];
-    if (kind === 'empty') for (const i of [5, 6]) if (punches[i]) punches[i] = [];
     // Drawn as the event's default card type, when it has a black column as the drawn card does.
     const first = types?.[0];
     const reader = first?.profile.locator === 'black-column' ? first.reader : REGIONAL_16;
+    // The laps on the card (#513), and the rows each is punched on.
+    const onCard = lapsOnThisCard(
+      { number: rider.number, day: 1, lap },
+      d.riders,
+      cardLapsOf(d),
+      first?.profile.rows ?? reader.rows,
+    );
+    const lastLap = onCard[onCard.length - 1]?.lap ?? lap;
+    // A gate trial's card (ADR 0018): rows with several gates punched (1+3, 2, 1+2+3+5, 5, none).
+    const gateRows = [[1, 3], [2], [1, 2, 3, 5], [5], [0]];
+    const lapPunches = (n: number) =>
+      Array.from({ length: sections }, (_, i) =>
+        d.sectionRule === 'sum_of_gates'
+          ? (gateRows[(i + n) % gateRows.length] ?? [0])
+          : [values[(i * 7 + n) % values.length] ?? 0],
+      );
+    const punches: number[][] = [];
+    for (const l of onCard) {
+      const these = lapPunches(l.lap);
+      l.rows.forEach((row, i) => {
+        while (punches.length < row) punches.push([]);
+        punches[row] = these[i] ?? [];
+      });
+    }
+    const two = onCard.length > 1;
+    const lap2Row = onCard[1]?.rows[2];
+    if (kind === 'unclear' && two && lap2Row !== undefined && punches[2] && punches[lap2Row]) {
+      // Lap 2's section 3 punched on lap 1's row (#513).
+      const lap1 = punches[2][0] ?? 0;
+      const lap2 = values.find((x) => x !== lap1) ?? 0;
+      punches[2] = [lap1, lap2];
+      punches[lap2Row] = [];
+    } else if (kind === 'unclear' && punches[2]) punches[2] = [values[0] ?? 0, values[1] ?? 1];
+    if (kind === 'empty' && two) for (const row of onCard[1]?.rows ?? []) punches[row] = [];
+    else if (kind === 'empty') for (const i of [5, 6]) if (punches[i]) punches[i] = [];
     const look = { width: 640, height: 900, columnWidth: 36, angle: 4 };
     const drawn = syntheticCard(
       {
         punches,
         // A label whose QR code doesn't read: only its printed number (#299).
         ...(kind !== 'printed' && {
-          label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap)),
+          label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap, lastLap)),
         }),
         ...look,
       },
@@ -1470,12 +1561,18 @@ export function ScanDesk({
     if (offer?.kind !== 'undo' || undoing.current) return;
     const { number, day, lap, shown: again } = offer.entry;
     undoing.current = true;
-    let r: Awaited<ReturnType<typeof window.tscore.undoScan>>;
+    let r: Awaited<ReturnType<typeof window.tscore.undoScan>> | undefined;
     try {
-      r = await window.tscore.undoScan({ number, day, lap });
+      // A card holding two laps (#513): both laps come out, the last first.
+      const laps = offer.entry.laps ?? 1;
+      for (let k = laps - 1; k >= 0; k--) {
+        r = await window.tscore.undoScan({ number, day, lap: lap + k });
+        if (!r.ok) break;
+      }
     } finally {
       undoing.current = false;
     }
+    if (!r) return;
     if (!r.ok) {
       setError(r.error);
       beep(false);
@@ -1931,13 +2028,22 @@ export function ScanDesk({
 }
 
 /** Whose card the last one was, for the line under the reading (#236). */
-function lastWho(desk: CardDesk, id: Identity) {
+function lastWho(desk: CardDesk, id: Identity, laps = 1) {
   return {
     number: id.number,
     name: riderName(desk, id.number),
     day: desk.days.length > 1 ? id.day : null,
-    lap: id.lap,
+    // A card holding two laps (#513): "1–2".
+    lap: laps > 1 ? `${id.lap}–${id.lap + laps - 1}` : id.lap,
   };
+}
+
+/** Scores, spaced; on a card holding two laps (#513), each lap's apart: "0 1 2 | 0 0 3". */
+function byLap(scores: readonly (number | null)[], laps: number): string {
+  const each = Math.ceil(scores.length / Math.max(1, laps));
+  return Array.from({ length: Math.max(1, laps) }, (_, k) =>
+    scores.slice(k * each, (k + 1) * each).join(' '),
+  ).join(' | ');
 }
 
 /**

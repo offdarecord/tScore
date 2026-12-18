@@ -7,6 +7,7 @@ import {
 } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import {
+  labelsFor,
   newOfficial,
   problems,
   sectionsOnDay,
@@ -227,5 +228,58 @@ describe('a gate trial (ADR 0018)', () => {
     expect(normal.scoring ?? {}).not.toHaveProperty('direction');
     expect(normal.scoring ?? {}).not.toHaveProperty('section_rule');
     expect(normal.scoring ?? {}).not.toHaveProperty('tie_breaks');
+  });
+});
+
+describe('two laps on one card in Event setup (#513)', () => {
+  /** Every class rides `laps` laps of `sections` sections. */
+  const draftWith = (sections: number, laps: number) => {
+    const draft = toDraft(base);
+    draft.classes = draft.classes.map((c) => ({
+      ...c,
+      days: c.days.map((d) => ({ ...d, sections: String(sections), laps: String(laps) })),
+    }));
+    return draft;
+  };
+
+  it('is off unless ticked, and leaves the setup as it was', () => {
+    const draft = toDraft(base);
+    expect(draft.twoLapsOnCard).toBe(false);
+    const setup = toSetup(draft, base);
+    expect(setup.event.laps_on_card).toBeUndefined();
+    expect(setup.event.lap2_start).toBeUndefined();
+  });
+
+  it('saves the choice and reads it back', () => {
+    const draft = { ...draftWith(6, 2), twoLapsOnCard: true, lap2Start: 'half_card' as const };
+    const setup = toSetup(draft, base);
+    expect(setup.event.laps_on_card).toBe(2);
+    expect(setup.event.lap2_start).toBe('half_card');
+    expect(toDraft(setup)).toMatchObject({ twoLapsOnCard: true, lap2Start: 'half_card' });
+    // Unticked: both go.
+    const off = toSetup({ ...draft, twoLapsOnCard: false }, setup);
+    expect(off.event.laps_on_card).toBeUndefined();
+    expect(off.event.lap2_start).toBeUndefined();
+  });
+
+  it('asks where lap 2 starts only when a lap is shorter than half the card', () => {
+    // The 16-row regional card: 8 sections fill half, 6 don't.
+    expect(problems({ ...draftWith(8, 2), twoLapsOnCard: true }, base)).toEqual([]);
+    const short = { ...draftWith(6, 2), twoLapsOnCard: true };
+    expect(problems(short, base).map((p) => p.field)).toEqual(['event.lap2_start']);
+    expect(problems({ ...short, lap2Start: 'next_row' as const }, base)).toEqual([]);
+  });
+
+  it('says when two laps need more rows than the card has', () => {
+    const found = problems({ ...draftWith(10, 2), twoLapsOnCard: true }, base);
+    expect(found.map((p) => p.field)).toContain('classes[0].days.1.sections');
+    expect(found[0]?.message).toMatch(/20 rows/);
+  });
+
+  it('counts a label per card', () => {
+    const draft = draftWith(8, 3);
+    const cls = draft.classes[0]!;
+    expect(labelsFor(cls, 10)).toBe(30);
+    expect(labelsFor(cls, 10, true)).toBe(20);
   });
 });

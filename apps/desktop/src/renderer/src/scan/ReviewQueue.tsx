@@ -49,12 +49,18 @@ const cardId = (c: { number: number; day: number; lap: number }) =>
 
 const REASONS: Record<
   string,
-  'review.noPunch' | 'review.multiPunch' | 'review.lowConf' | 'review.edgeDamaged'
+  | 'review.noPunch'
+  | 'review.multiPunch'
+  | 'review.lowConf'
+  | 'review.edgeDamaged'
+  | 'review.lap2OnLap1'
 > = {
   NO_PUNCH: 'review.noPunch',
   MULTI_PUNCH: 'review.multiPunch',
   LOW_CONF: 'review.lowConf',
   EDGE_DAMAGED: 'review.edgeDamaged',
+  // Two laps on one card (#513): lap 2's punch is probably on lap 1's row.
+  LAP2_ON_LAP1: 'review.lap2OnLap1',
 };
 
 /**

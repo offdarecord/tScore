@@ -52,6 +52,10 @@ Each row of the card is read on its own. The picture shows synthetic rows of a V
 | I   | A half-moon punched over the card's edge (0 on the left, 5 on the right), and no other mark in the row | **Probable**: a person confirms it. The desk also says **Read from a half-moon on the card's edge**.                                                                                                                                                                                                                                                                                             |
 | J   | The card's edge torn, chewed or folded beside a row                                                    | **Card edge damaged**: a person decides. Damage is never read as a score.                                                                                                                                                                                                                                                                                                                        |
 
+At an event with [two laps on one card](event-day.md#two-laps-on-one-card), a row in lap 1
+with two punches and the same section's row in lap 2 with none is read as lap 2's punch on lap
+1's row: a person decides both, from the card.
+
 On a VIC 16 card, observers often punch a 1 or a 2 hard against the black section column. tScore
 looks for the hole there too, so it reads as that score when it's the only hole in the row. A row
 with another hole as well still goes to a person.

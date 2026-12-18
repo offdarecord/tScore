@@ -1,4 +1,4 @@
-<!-- translated-from: 7a2f036c -->
+<!-- translated-from: ccce6cca -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -426,6 +426,36 @@ zwei Veranstaltungen an und fassen sie in einer [Meisterschaft](series.md) zusam
 > [!TIP]
 > Auf einer Tor-Karte korrigieren Punktrichter kein falsches Loch: Jedes gelochte Tor zählt. Ist
 > eine Karte falsch, korrigieren Sie die Sektion unter „Zu prüfen“ oder in der manuellen Eingabe.
+
+## Zwei Runden auf einer Karte <a id="two-laps-on-one-card"></a>
+
+Manche Clubs geben jedem Fahrer eine Karte für zwei Runden: Runde 1 wird in den ersten Zeilen
+der Karte gelocht, Runde 2, die dieselben Sektionen noch einmal fährt, in den Zeilen danach. Auf
+einer 20-zeiligen Karte bei Runden mit 10 Sektionen ist Sektion 3 von Runde 2 Zeile 13. Kreuzen
+Sie **Zwei Runden auf einer Karte** unter
+[Veranstaltung einrichten](before-the-event.md#event-setup) an; ohne Häkchen liest tScore die
+Karten wie immer.
+
+- **Etiketten:** eines pro Karte, mit **RDN 1–2**. Eine Klasse mit 3 Runden, während die anderen
+  4 fahren, bekommt eine zweite Karte nur für Runde 3, in ihren ersten Zeilen gelocht.
+- **Scanplatz:** Ein Scan liest beide Runden und speichert sie zusammen oder gar nicht. Die
+  Lesung zeigt **Runde 1** und **Runde 2** getrennt, und die Zeile der letzten Karte zeigt
+  **Runde 1–2**, mit den Werten jeder Runde zu beiden Seiten eines **|**. Automatisches Speichern
+  speichert eine Karte nur, wenn beide Runden klar sind. Rückgängig nimmt beide Runden zurück.
+- **Das Loch von Runde 2 in der Zeile von Runde 1:** Hat die Zeile einer Sektion in Runde 1 zwei
+  Löcher und die Zeile derselben Sektion in Runde 2 keins, hat der Punktrichter Runde 2
+  wahrscheinlich in der Zeile von Runde 1 gelocht. Der Scanplatz sagt es, und Eingabe schickt die
+  Karte nach [Zu prüfen](#review-queue), wo Sie die Werte beider Runden für diese Sektion anhand
+  der Karte festlegen. tScore korrigiert das nie von selbst.
+- **Runde 2 gar nicht gelocht**, etwa bei einem Fahrer, der nach Runde 1 aufgegeben hat: Nur
+  Runde 1 wird gelesen. Prüfen Sie sie und drücken Sie **Eingabe**, um nur Runde 1 zu speichern;
+  Runde 2 bleibt offen. tScore wertet Runde 2 nie von selbst als ausgelassen.
+- Die Karte kommt einmal, nach beiden Runden. Erneut gescannt, erscheint sie als schon da. Um
+  einen Wert zu ändern, nutzen Sie die Manuelle Eingabe oder Zu prüfen, wie bei jeder Karte.
+- **Manuelle Eingabe:** Jede Runde wie gewohnt eintippen.
+- **Fortschritt:** Die erste Karte eines Fahrers wird nach der Zeit von zwei Runden erwartet,
+  nicht von einer.
+- **Wertungsblätter pro Fahrer:** Das Foto der Karte erscheint bei jeder Runde, die sie trägt.
 
 ## Nachnennungen <a id="late-entries"></a>
 

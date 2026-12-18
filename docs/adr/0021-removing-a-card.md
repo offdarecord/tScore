@@ -1,4 +1,4 @@
-# 0019. Removing a card entered by mistake
+# 0021. Removing a card entered by mistake
 
 - **Status:** Accepted
 - **Date:** 2026-12-18

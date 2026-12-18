@@ -37,6 +37,7 @@ export {
   MISSED_REASON,
   PROBABLE_REASON,
   EDGE_NOTCH_REASON,
+  LAP2_ON_LAP1_REASON,
 } from './event-store.js';
 export {
   StoreError,

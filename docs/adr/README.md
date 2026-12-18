@@ -26,4 +26,5 @@ Template: [`0000-template.md`](0000-template.md).
 | [0016](0016-user-guide-built-into-the-app.md)              | User guide built into the app, from the same Markdown as GitHub      | Accepted |
 | [0017](0017-connect-to-entry-place-api.md)                 | Connect to Entry Place over its API (OAuth, offline first)           | Accepted |
 | [0018](0018-gate-trials.md)                                | Gate trials: a section scores the sum of its gates                   | Accepted |
-| [0019](0019-removing-a-card.md)                            | Removing a card entered by mistake                                   | Accepted |
+| [0019](0019-two-laps-on-one-card.md)                       | Two laps on one card: each lap still kept as its own lap             | Accepted |
+| [0021](0021-removing-a-card.md)                            | Removing a card entered by mistake                                   | Accepted |

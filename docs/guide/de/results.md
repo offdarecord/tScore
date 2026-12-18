@@ -1,4 +1,4 @@
-<!-- translated-from: b9fc4067 -->
+<!-- translated-from: 7e02c938 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -40,7 +40,9 @@ Solange die Ergebnisse vorläufig sind, stehen Fahrer mit allen Karten vorn. Es 
 einem Teil ihrer Karten, gereiht nach abgegebenen Runden (mehr Runden vorn), dann nach Summe und
 denselben Trennregeln. Fahrer, von denen noch keine Karte da ist, bekommen keinen Platz: Sie stehen
 nach Startnummer hinter allen mit Wertung, mit **Noch keine Karte**. Danach Fahrer mit DNF (nicht
-beendet) und DNS (nicht gestartet). Bei einer mehrtägigen Veranstaltung steht ein Fahrer, der an
+beendet): Wer mindestens eine Runde gefahren ist, steht vor denen ohne Karte, und jede Gruppe ist
+nach den meisten Nullen, dann 1ern, 2ern und 3ern, dann den wenigsten 5ern gereiht (nicht nach
+Summe, da sie nicht jede Runde gefahren sind). Fahrer mit DNS (nicht gestartet) stehen am Ende. Bei einer mehrtägigen Veranstaltung steht ein Fahrer, der an
 einem Tag ausgefallen ist, bei den DNF-Fahrern und wird in der Gesamtwertung nicht platziert, aber
 seine Wertungen aller Tage bleiben sichtbar (siehe [DNF und DNS](event-day.md#dnf-and-dns)); die
 Tabelle nennt die Tage, z. B. „DNF Tag 1“.

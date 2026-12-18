@@ -1,4 +1,4 @@
-<!-- translated-from: b9fc4067 -->
+<!-- translated-from: 7e02c938 -->
 
 # Résultats <a id="results"></a>
 
@@ -41,7 +41,10 @@ Tant que les résultats sont provisoires, les pilotes dont tous les cartons sont
 premier. Viennent ensuite les pilotes avec une partie de leurs cartons, classés par nombre de tours
 rendus (plus de tours devant), puis par total et avec les mêmes règles de départage. Les pilotes
 sans aucun carton rendu n'ont pas de place : ils sont listés par numéro après tous ceux qui ont un
-score, avec **Pas encore de carton**. Puis les pilotes DNF (abandon) et DNS (non partant). Sur une
+score, avec **Pas encore de carton**. Puis les pilotes DNF (abandon) : ceux qui ont fait au moins un tour passent avant
+ceux sans aucun carton, et chaque groupe est classé par le plus de zéros, puis de 1, 2 et 3, puis
+le moins de 5 (pas par total, puisqu'ils n'ont pas fait tous les tours). Les pilotes DNS (non
+partant) viennent en dernier. Sur une
 épreuve de plusieurs jours, un pilote qui a abandonné un jour est listé avec les pilotes DNF et
 n'est pas classé au général, mais ses scores de tous les jours restent affichés (voir [DNF et
 DNS](event-day.md#dnf-and-dns)) ; le tableau indique quels jours, par ex. « DNF jour 1 ».

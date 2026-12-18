@@ -72,12 +72,18 @@ const cardKey = (number: number, day: number, lap: number) => `${number}:${day}:
 export function computeResults(input: EventInput, options: ResultsOptions): ResultsReport {
   checkInput(input);
   const compare = makeComparator(input.scoring.tieBreaks, input.scoring.direction);
-  // DNF riders didn't ride every lap, so their totals aren't comparable: they're ordered by the
-  // remaining tie-breaks (most cleans first), as club scoring has always done.
-  const compareDnf = makeComparator(
+  // DNF riders didn't ride every lap, so their totals aren't comparable. Those with any lap in
+  // come first, so a rider who rode is never below one with no card in (whose empty counts would
+  // otherwise win on "fewest 5s"). Then they're ordered by the remaining tie-breaks (most cleans
+  // first), as club scoring has always done, not by laps in: past events put a 1-lap DNF with
+  // more cleans above a 2-lap DNF with fewer.
+  const compareDnfCounts = makeComparator(
     input.scoring.tieBreaks.filter((t) => t !== 'total'),
     input.scoring.direction,
   );
+  const rodeALap = (s: Scored) => (s.lapsIn > 0 ? 1 : 0);
+  const compareDnf = (a: Scored, b: Scored) =>
+    rodeALap(b) - rodeALap(a) || compareDnfCounts(a.key, b.key);
   // Riders with a card missing (provisional results only) are ranked by laps in first, more
   // laps ahead, then on what's in so far (#161): a rider with 1 lap in for 5 doesn't lead one
   // with 4 laps in for 10.
@@ -139,8 +145,8 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
     //      (provisional results only), ranked by laps in (more first), then by the full
     //      tie-breaks on what's in so far (#161);
     //   3. riders still in with no card in yet (provisional only): no place, by number (#161);
-    //   4. DNF riders, ranked by the tie-breaks without the total (most cleans first), since
-    //      they didn't ride every lap. On a multi-day event that's a rider who didn't finish any
+    //   4. DNF riders: those with a lap in first, then those with none, each ranked by the
+    //      tie-breaks without the total (most cleans first), since they didn't ride every lap. On a multi-day event that's a rider who didn't finish any
     //      one day: their other days' scores still show, but they're unplaced overall (#416);
     //   5. DNS riders, by number.
     const out: Entry[] = [];
@@ -180,7 +186,7 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
         out.push(entryOut(s, cls, noPlace));
       }
       const dnf = inCompetitionStatus(competitionStatus, (s) => s.entry.status === 'dnf');
-      for (const p of rank(dnf, (s) => s.key, compareDnf, byNumber)) {
+      for (const p of rank(dnf, (s) => s, compareDnf, byNumber)) {
         out.push(entryOut(p.item, cls, noPlace));
       }
       members

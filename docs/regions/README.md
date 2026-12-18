@@ -4,7 +4,7 @@ tScore is a free, open-source Windows app for scoring motorcycle trials. It impo
 
 This pack lists what to send. It takes about an hour to gather, most of it photographing cards. Example files showing the shape of each item are in the `examples/` folder that comes with this pack.
 
-**Your files stay private.** They are used only to set tScore up for your region. Only anonymised test copies (names removed) ever go into the public project. Please only send files you are allowed to share. If you can, cover or blank rider names on card photos; we remove them again anyway.
+**Your files stay private.** They are used only to set tScore up for your region. Only anonymised test copies (names removed) ever go into the public project. Please only send files you are allowed to share. Card photos can show riders' names: there's no need to cover them, as the photos are never shared or published.
 
 **How to reply:** email **tscoreapp@outlook.com**. Answer the questionnaire however is easiest: type answers in the email, or print this, write on it and photograph it. Large files can go by any file-sharing link.
 
@@ -28,7 +28,7 @@ This pack lists what to send. It takes about an hour to gather, most of it photo
 
 ## Card photo protocol
 
-So we can teach tScore to read your cards:
+So we can teach tScore to read your cards (the one-page sheet at [Your club's card](https://offdarecord.github.io/tScore/cards.html) shows each step):
 
 1. **Lay each card on something matte black** (black card, cloth or a mouse mat). Holes then read black.
 2. **Photograph from straight above**, in even light, no flash glare. Phone is fine. The whole card in frame, filling most of it.

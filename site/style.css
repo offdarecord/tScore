@@ -612,3 +612,21 @@ h3.sub {
     padding: 10px 16px;
   }
 }
+
+/* Your club's card page: instructions beside the photo sheet. */
+.photo-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.photo-guide .checks {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 760px) {
+  .photo-guide {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,4 +1,4 @@
-<!-- translated-from: 40ddcb3a -->
+<!-- translated-from: e3d28c2e -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -220,8 +220,13 @@ cámara antes de una prueba** en Tipos de tarjeta: escanea con él unas cuantas 
 Mesa de escaneo, y vuelve a configurarlo con una imagen de la cámara si muchas filas van a una
 persona.
 
-Las fotos de tarjetas pueden mostrar nombres de pilotos. Tapa o borra los nombres antes de hacer
-o enviar una foto siempre que puedas.
+Para hacer buenas fotos, consulta [Your club's card](https://offdarecord.github.io/tScore/cards.html) (en inglés) en el sitio web de
+tScore: una hoja de una página para imprimir o pasar a otros, con una foto buena junto a los
+errores habituales.
+
+Las fotos de tarjetas pueden mostrar nombres de pilotos. Las fotos que envíes por correo a los
+responsables de tScore son privadas y nunca se comparten ni se publican. No las publiques en
+ningún sitio público, como una incidencia de GitHub.
 
 ## Importar un tipo de tarjeta <a id="import-a-card-type"></a>
 
@@ -268,7 +273,8 @@ de tScore para que una versión posterior lo incluya para todos los clubes.
 tScore nunca envía nada por sí mismo, así que puedes guardar el archivo en el lugar de la prueba
 y enviarlo más tarde desde casa. Si usas correo web, elige **Copiar dirección** y pégala en un
 mensaje nuevo. Si tienes cuenta de GitHub, puedes usar en su lugar el formulario **New card
-type** (en inglés).
+type** (en inglés). ¿No tienes tScore ni cámara a mano? Envía fotos de la tarjeta en su lugar (consulta
+[Your club's card](https://offdarecord.github.io/tScore/cards.html)).
 
 > [!TIP]
 > Hasta que una versión incluya tu tipo de tarjeta, pasa el archivo `.tscore-card` directamente a

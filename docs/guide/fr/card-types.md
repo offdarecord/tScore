@@ -1,4 +1,4 @@
-<!-- translated-from: 40ddcb3a -->
+<!-- translated-from: e3d28c2e -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -224,8 +224,13 @@ de photos : vérifiez-le avec votre caméra avant une épreuve** dans Types de c
 quelques cartons remplis au Poste de scan, et réglez-le à nouveau avec une image de la caméra si
 beaucoup de lignes vont à une personne.
 
-Les photos de cartons peuvent montrer des noms de pilotes. Masquez ou effacez les noms avant de
-prendre ou d'envoyer une photo chaque fois que c'est possible.
+Pour prendre de bonnes photos, voyez [Your club's card](https://offdarecord.github.io/tScore/cards.html) (en anglais) sur le site de
+tScore : une feuille d'une page à imprimer ou à transmettre, avec une bonne photo à côté des
+erreurs courantes.
+
+Les photos de cartons peuvent montrer des noms de pilotes. Les photos envoyées par e-mail aux
+responsables de tScore restent privées et ne sont jamais partagées ni publiées. Ne les publiez
+nulle part en public, par exemple dans un ticket GitHub.
 
 ## Importer un type de carton <a id="import-a-card-type"></a>
 
@@ -272,7 +277,9 @@ responsables de tScore pour qu'une version ultérieure l'intègre pour tous les 
 tScore n'envoie jamais rien de lui-même : vous pouvez donc enregistrer le fichier sur le lieu de
 l'épreuve et l'envoyer plus tard de chez vous. Si vous utilisez une messagerie en ligne,
 choisissez **Copier l'adresse** et collez-la dans un nouvel e-mail. Si vous avez un compte
-GitHub, vous pouvez utiliser à la place le formulaire **New card type** (en anglais).
+GitHub, vous pouvez utiliser à la place le formulaire **New card type** (en anglais). Pas de tScore
+ni de caméra sous la main ? Envoyez plutôt des photos du carton (voir
+[Your club's card](https://offdarecord.github.io/tScore/cards.html)).
 
 > [!TIP]
 > En attendant qu'une version intègre votre type de carton, passez le fichier `.tscore-card`

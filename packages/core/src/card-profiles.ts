@@ -40,15 +40,10 @@ export function checkCardProfile(data: unknown): CardProfile {
       `Card profile ${p.id}: its thresholds read a wrong score, so it can only be assisted.`,
     );
   }
-  // Pen and ink marks are tuned on drawn cards only until real ones arrive (#129): a person
-  // confirms every card read with them.
-  if (
-    p.trust === 'trusted' &&
-    p.marking_style !== 'punch' &&
-    p.thresholds.tuned_from.source !== 'real'
-  ) {
+  // A card type marked with a pen isn't read by the camera (ADR 0019), so it's never trusted.
+  if (p.trust === 'trusted' && !readByCamera(p)) {
     throw new Error(
-      `Card profile ${p.id}: ${p.marking_style} marks aren't tuned on real cards yet, so it can only be assisted.`,
+      `Card profile ${p.id}: its ${p.marking_style} marks aren't read, so it can't be trusted.`,
     );
   }
   return p;
@@ -57,26 +52,23 @@ export function checkCardProfile(data: unknown): CardProfile {
 export type MarkingStyle = CardProfile['marking_style'];
 
 /**
- * Starting thresholds for each way observers mark a card (#104), for a new profile. A cell is
- * read as change from the blank card (0 = as blank, 1 = black right across it), so the printed
- * digit doesn't count.
- *
- * - punch: a hole shows the black backing across the whole cell; the regional card's tuned
- *   values (presets/card-profiles/regional-16.json).
- * - pen-hole: a small, ragged hole covers part of the cell, so less change counts as a mark.
- *   Give the profile a cell radius about the size of a pen hole.
- * - ink: ink is never as dark as the backing. Brightness (luma) sees black, blue and red ink;
- *   a profile can choose one colour instead (red sees blue ink most strongly, but not red ink).
- *
- * Pen-hole and ink values are tuned on drawn cards only; real cards tune them in #129.
+ * Whether the scan desk reads a card type with the camera: punched cards only (ADR 0019). A card
+ * type marked with a pen (`pen-hole` or `ink`, from earlier versions) is kept, so events set up
+ * with it still open, but its cards are typed in on Manual entry.
  */
-export const MARKING_STYLE_THRESHOLDS: Readonly<
-  Record<MarkingStyle, Readonly<Pick<Thresholds, 'mark' | 'confidence_gap' | 'colour_channel'>>>
-> = {
-  punch: { mark: 0.55, confidence_gap: 0.2, colour_channel: 'luma' },
-  'pen-hole': { mark: 0.25, confidence_gap: 0.1, colour_channel: 'luma' },
-  ink: { mark: 0.35, confidence_gap: 0.12, colour_channel: 'luma' },
-};
+export function readByCamera(profile: Pick<CardProfile, 'marking_style'>): boolean {
+  return profile.marking_style === 'punch';
+}
+
+/**
+ * Starting thresholds for a new card type (#104): a cell is read as change from the blank card
+ * (0 = as blank, 1 = black right across it), so the printed digit doesn't count. A punched hole
+ * shows the black backing across the whole cell: the regional card's tuned values
+ * (presets/card-profiles/regional-16.json).
+ */
+export const PUNCH_THRESHOLDS: Readonly<
+  Pick<Thresholds, 'mark' | 'confidence_gap' | 'colour_channel'>
+> = { mark: 0.55, confidence_gap: 0.2, colour_channel: 'luma' };
 
 /**
  * Built-in profiles; the first is the default. VIC 16 sections (`regional-16`) and, from 0.9.0
@@ -93,8 +85,8 @@ export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15, cbrV1, 
 export const DEFAULT_CARD_PROFILE = 'regional-16';
 
 /**
- * Built-in card types tScore no longer offers: pen marks on the Canberra card aren't read reliably
- * enough. They stay built in, so an event already set up with one still opens and works.
+ * Built-in card types tScore no longer offers: the Canberra card is marked with a pen, which isn't
+ * read (ADR 0019). They stay built in, so an event already set up with one still opens and works.
  */
 const RETIRED_CARD_TYPES: readonly string[] = ['cbr-v1'];
 

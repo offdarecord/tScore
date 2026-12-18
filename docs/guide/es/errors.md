@@ -414,13 +414,13 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Abre la tarjeta en **Entrada manual** y cámbiala allí.
 
-### TS-CARD-018
+### TS-CARD-019
 
 **Di por qué se quita la tarjeta.** Quitar una tarjeta en **Entrada manual** necesita un motivo (piloto equivocado, vuelta o día equivocados, introducida dos veces u otra cosa), para que el registro muestre por qué se quitó. Con "Otra cosa", di qué.
 
 **Qué hacer:** Elige un motivo y vuelve a elegir **Quitar tarjeta**.
 
-### TS-CARD-019
+### TS-CARD-020
 
 **Esa tarjeta no se puede reponer.** **Reponer** solo devuelve una tarjeta quitada mientras su vuelta sigue vacía. Desde entonces se ha escaneado o tecleado una tarjeta para esa vuelta, así que la quitada se queda fuera.
 
@@ -431,6 +431,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 **No se pudo cambiar el guardado automático.** El guardado automático en la mesa de escaneo está activado o desactivado, con una espera de 0 a 10 segundos enteros. El ajuste pedido estaba fuera de eso, así que se dejó como estaba.
 
 **Qué hacer:** Elige una espera de 0 a 10 segundos en **Guardado automático**, en la Mesa de escaneo.
+
+### TS-CARD-018
+
+**tScore solo lee tarjetas perforadas.** El tipo de tarjeta se marca con bolígrafo (un agujero hecho con bolígrafo o una marca de tinta). El puesto de escaneo no puede leer las marcas de bolígrafo de forma fiable, así que tScore ya no añade esos tipos de tarjeta. No se importó nada.
+
+**Qué hacer:** Teclea estas tarjetas en **Entrada manual**. Si los comisarios del club pueden perforar sus tarjetas, configura el tipo de tarjeta de nuevo a partir de una tarjeta en blanco.
 
 ## Resultados y penalizaciones <a id="results-and-penalties"></a>
 

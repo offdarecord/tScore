@@ -416,13 +416,13 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Open the card on **Manual entry** and change it there.
 
-### TS-CARD-018
+### TS-CARD-019
 
 **Say why the card is coming out.** Removing a card on **Manual entry** needs a reason (wrong rider, wrong lap or day, entered twice, or something else), so the record shows why it went. With "Something else", say what.
 
 **What to do:** Choose a reason, then choose **Remove card** again.
 
-### TS-CARD-019
+### TS-CARD-020
 
 **That card can't be put back.** **Put back** only returns a removed card while its lap is still empty. A card for that lap has been scanned or typed since, so the removed one stays out.
 
@@ -433,6 +433,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 **Automatic saving couldn't be changed.** Automatic saving at the scan desk is either on or off, with a delay of 0 to 10 whole seconds. The setting asked for was outside that, so it was left as it was.
 
 **What to do:** Choose a delay from 0 to 10 seconds under **Automatic saving** on the Scan desk.
+
+### TS-CARD-018
+
+**tScore reads punched cards only.** The card type is marked with a pen (a hole made with a pen, or an ink mark). The scan desk can't read pen marks reliably, so tScore no longer adds such card types. Nothing was imported.
+
+**What to do:** Type these cards in on **Manual entry**. If the club's observers can punch their cards instead, set the card type up again from a blank card.
 
 ## Results and penalties
 

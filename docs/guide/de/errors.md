@@ -414,13 +414,13 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Öffnen Sie die Karte unter **Manuelle Eingabe** und ändern Sie sie dort.
 
-### TS-CARD-018
+### TS-CARD-019
 
 **Geben Sie an, warum die Karte entfernt wird.** Das Entfernen einer Karte unter **Manuelle Eingabe** braucht einen Grund (falscher Fahrer, falsche Runde oder falscher Tag, doppelt eingegeben oder etwas anderes), damit das Protokoll zeigt, warum sie entfernt wurde. Bei „Etwas anderes“ sagen Sie, was.
 
 **Was tun:** Wählen Sie einen Grund und dann erneut **Karte entfernen**.
 
-### TS-CARD-019
+### TS-CARD-020
 
 **Diese Karte kann nicht zurückgeholt werden.** **Zurückholen** bringt eine entfernte Karte nur zurück, solange ihre Runde noch leer ist. Seitdem wurde für diese Runde eine Karte gescannt oder eingetippt, daher bleibt die entfernte draußen.
 
@@ -431,6 +431,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 **Automatisches Speichern ließ sich nicht ändern.** Automatisches Speichern am Scanplatz ist an oder aus, mit einer Wartezeit von 0 bis 10 ganzen Sekunden. Die gewünschte Einstellung lag außerhalb davon; daher blieb sie, wie sie war.
 
 **Was tun:** Wählen Sie am Scanplatz unter **Automatisches Speichern** eine Wartezeit von 0 bis 10 Sekunden.
+
+### TS-CARD-018
+
+**tScore liest nur gelochte Karten.** Der Kartentyp wird mit einem Stift markiert (ein mit dem Stift gestochenes Loch oder eine Tintenmarkierung). Der Scanplatz kann Stiftmarkierungen nicht zuverlässig lesen; daher fügt tScore solche Kartentypen nicht mehr hinzu. Nichts wurde importiert.
+
+**Was tun:** Geben Sie diese Karten unter **Manuelle Eingabe** ein. Wenn die Punktrichter des Clubs ihre Karten stattdessen lochen können, richten Sie den Kartentyp neu von einer leeren Karte aus ein.
 
 ## Ergebnisse und Strafpunkte <a id="results-and-penalties"></a>
 

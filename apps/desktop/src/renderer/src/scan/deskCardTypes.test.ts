@@ -49,7 +49,6 @@ function taught(): { profile: CardProfile; blank: ReturnType<typeof straightenCa
       grid,
       columns: startingColumns(grid),
       cell_mm: 1.5,
-      marking_style: 'punch',
       correction_rules: 'inverse-all-but-one',
     },
     {
@@ -170,12 +169,22 @@ describe('card types at the scan desk', () => {
     });
   });
 
+  it('never reads a card type marked with a pen: its cards are typed in (ADR 0019)', () => {
+    expect(
+      deskReader({ ...REGIONAL, id: 'club-ink', marking_style: 'ink' }, false, null),
+    ).toBeNull();
+    expect(
+      deskReader({ ...REGIONAL, id: 'club-pen', marking_style: 'pen-hole' }, false, null),
+    ).toBeNull();
+    expect(deskReader(REGIONAL, true, null)).not.toBeNull();
+  });
+
   it('reads a taught card against its blank card, and saves it by itself only when the desk says so', () => {
     const { profile, blank } = taught();
     // A taught card type is "assisted" in its file: that no longer decides how its cards save.
     const type = deskReader({ ...profile, trust: 'assisted' }, false, blank);
     if (!type) throw new Error('no reader');
-    const marked = practiceCard(1, 'punch', false);
+    const marked = practiceCard(1, false);
     const r = readAsAccepted(marked.frame, [type]);
     if (!r.ok) throw new Error(r.reason);
     expect(r.reading.type.profile.id).toBe('example-club-card');

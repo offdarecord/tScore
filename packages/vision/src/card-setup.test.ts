@@ -112,8 +112,8 @@ describe('setting a card type up from one photo, whatever its design (#445)', ()
   it('never reads an area so large that it reaches the next score', () => {
     const grid = { origin_x_mm: 0, origin_y_mm: 5, unit_mm: 10, row_mm: 6 };
     const at = (...xs: number[]) => xs.map((x_mm, score) => ({ score, x_mm }));
-    expect(cellMm('punch', { grid, columns: at(5, 12, 20) })).toBe(1.5);
-    expect(cellMm('punch', { grid, columns: at(5, 7, 9) })).toBe(0.9);
+    expect(cellMm({ grid, columns: at(5, 12, 20) })).toBe(1.5);
+    expect(cellMm({ grid, columns: at(5, 7, 9) })).toBe(0.9);
   });
 
   it('finds a card by its column only while the rows sit on it', () => {
@@ -135,10 +135,9 @@ describe('setting a card type up from one photo, whatever its design (#445)', ()
         id: 'no-strip',
         name: 'No strip',
         columns: s.columns,
-        marking_style: 'punch',
         correction_rules: 'inverse-all-but-one',
         locator: 'manual-corners',
-        cell_mm: cellMm('punch', s),
+        cell_mm: cellMm(s),
       },
       { drawn: true },
     );

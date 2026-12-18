@@ -51,7 +51,7 @@ async function photographDrawnBlank(check = false) {
   await window.getByRole('button', { name: 'Practise with a drawn card' }).click();
   await expect(
     window.getByRole('heading', {
-      name: '16 sections · scores 0 1 | 2 3 5 · punched. Is this right?',
+      name: '16 sections · scores 0 1 | 2 3 5. Is this right?',
     }),
   ).toBeVisible({ timeout: 15_000 });
   await expect(
@@ -80,12 +80,9 @@ test('a card type from one photo: found, checked on one screen, saved assisted',
   }
   await accessible('One photo: is this right?');
 
-  // Marking style and correction rule: one click each, and the question follows.
-  await window.getByText('Hole made with a pen', { exact: true }).click();
-  await expect(
-    window.getByRole('heading', { name: /scores 0 1 \| 2 3 5 · pen holes\. Is this right\?/ }),
-  ).toBeVisible();
-  await window.getByText('Punched hole', { exact: true }).click();
+  // Punched cards only (ADR 0019): no question about how observers mark. The correction rule is
+  // one click.
+  await expect(window.getByText('How observers mark a score')).toHaveCount(0);
   await window.getByRole('radio', { name: 'No corrections' }).check();
   await expect(window.getByRole('radio', { name: 'No corrections' })).toBeChecked();
 
@@ -316,7 +313,7 @@ test('a card with no black column is set up from its print, and read at the scan
   await choosePhoto(window, 'no-strip.png', plainCard());
   await expect(
     window.getByRole('heading', {
-      name: '12 sections · scores 0 1 2 3 5 · punched. Is this right?',
+      name: '12 sections · scores 0 1 2 3 5. Is this right?',
     }),
   ).toBeVisible({ timeout: 15_000 });
   await expect(window.getByText(/^This card has no black section column/)).toBeVisible();
@@ -405,7 +402,7 @@ test('the scores are read from the print, on a card photographed upside down (#4
   await choosePhoto(window, 'other-order.png', card);
   await expect(
     window.getByRole('heading', {
-      name: '12 sections · scores 5 3 | 2 1 0 · punched. Is this right?',
+      name: '12 sections · scores 5 3 | 2 1 0. Is this right?',
     }),
   ).toBeVisible({ timeout: 15_000 });
   await expect(status()).toHaveText(
@@ -519,7 +516,7 @@ test('a card with its section column at the left is set up from one photo (#445)
   );
   await expect(
     window.getByRole('heading', {
-      name: '10 sections · scores 0 1 2 3 5 · punched. Is this right?',
+      name: '10 sections · scores 0 1 2 3 5. Is this right?',
     }),
   ).toBeVisible({ timeout: 15_000 });
   await accessible('One photo: a column at the left');

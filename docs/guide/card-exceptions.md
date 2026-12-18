@@ -21,7 +21,7 @@ A card saves itself only when all of these are true:
 - the card has as many rows as its card type;
 - the rider was found from the label's QR code, or typed in.
 
-This is the same for every card type: built in, taught or imported, punched or pen-marked.
+This is the same for every card type: built in, taught or imported.
 Anything else waits for a person, whatever the setting.
 
 ## Reading a row
@@ -51,7 +51,6 @@ Each row of the card is read on its own. The picture shows synthetic rows of a V
 | H   | A hole, and a faint or part-made mark beside it                                                        | **Not clear**: a person decides. A very light smudge is ignored, because each box is compared with how the card looks blank.                                                                                                                                                                                                                                                                     |
 | I   | A half-moon punched over the card's edge (0 on the left, 5 on the right), and no other mark in the row | **Probable**: a person confirms it. The desk also says **Read from a half-moon on the card's edge**.                                                                                                                                                                                                                                                                                             |
 | J   | The card's edge torn, chewed or folded beside a row                                                    | **Card edge damaged**: a person decides. Damage is never read as a score.                                                                                                                                                                                                                                                                                                                        |
-| K   | A pen-marked card: ink over a score, a ring round it, a stroke across it, or a pen poked through it    | Read the same way as a punched card. A ring that isn't clear, or that runs round two scores, goes to a person.                                                                                                                                                                                                                                                                                   |
 
 On a VIC 16 card, observers often punch a 1 or a 2 hard against the black section column. tScore
 looks for the hole there too, so it reads as that score when it's the only hole in the row. A row

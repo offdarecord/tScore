@@ -41,19 +41,18 @@ const LEAST_CONTRAST = 60;
 /**
  * The holes in each row, index 0 = section 1. `at(u, v)` is the picture's brightness at a point
  * on the card (u up from the grid's bottom, v across from the column's centre line, in column
- * widths). Empty rows when the mat can't be told from the card's print, and for pen-marked cards,
- * whose marks don't show the mat.
+ * widths). Empty rows when the mat can't be told from the card's print.
  */
 export function rowHoles(
   at: (u: number, v: number) => number,
-  profile: Pick<ReaderProfile, 'rows' | 'cellOffsets' | 'sides' | 'penMarks'>,
+  profile: Pick<ReaderProfile, 'rows' | 'cellOffsets' | 'sides'>,
   pitch: number,
   levels: { readonly paper: number; readonly mat: number },
   radius: number,
 ): RowHole[][] {
   const { rows, cellOffsets, sides } = profile;
   const none = Array.from({ length: rows }, (): RowHole[] => []);
-  if (profile.penMarks || levels.paper - levels.mat < LEAST_CONTRAST) return none;
+  if (levels.paper - levels.mat < LEAST_CONTRAST) return none;
   const cut = levels.mat + MAT_SHARE * (levels.paper - levels.mat);
   const from = Math.max(
     Math.min(...cellOffsets) - PAST_NUMBERS,

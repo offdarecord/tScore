@@ -13,13 +13,7 @@
  *
  * A taught profile is always `assisted`: a person confirms every card it reads.
  */
-import {
-  cardProfile,
-  MARKING_STYLE_THRESHOLDS,
-  type CardProfile,
-  type CardThresholds,
-  type MarkingStyle,
-} from '@tscore/core';
+import { cardProfile, PUNCH_THRESHOLDS, type CardProfile, type CardThresholds } from '@tscore/core';
 import { blankReferenceFrom, type BlankReference } from './blank-reference.js';
 import {
   CORNER_ORDER,
@@ -225,7 +219,6 @@ export interface TeachLayout {
   readonly columns: readonly TeachColumn[];
   /** The radius of the mark-sized area read in each cell. */
   readonly cell_mm: number;
-  readonly marking_style: MarkingStyle;
   readonly correction_rules: CardProfile['correction_rules'];
 }
 
@@ -251,12 +244,8 @@ export function evenColumns(card: CardSize): TeachColumn[] {
   return scores.map((score, i) => ({ score, x_mm: round(step * (i + 1), 1) }));
 }
 
-/** A cell radius suited to each marking style: a punched hole, a pen hole, an inked digit. */
-export const CELL_MM: Readonly<Record<MarkingStyle, number>> = {
-  punch: 1.5,
-  'pen-hole': 1,
-  ink: 1.6,
-};
+/** The radius, in mm, of the area read in each cell: about a punched hole's. */
+export const PUNCH_CELL_MM = 1.5;
 
 function round(x: number, places: number): number {
   const f = 10 ** places;
@@ -363,15 +352,14 @@ const STEADY_MARKS = 2;
  * Propose the thresholds that read the taught cards best: as many rows read right as possible,
  * each row read wrong counting against that as {@link WRONG_COST} rows, with the mark threshold in the middle of the
  * widest range that does so (the furthest from both a faint mark and a dirty blank). The
- * confidence gap starts at the marking style's and is only lowered (at most to half) when it
+ * confidence gap starts at a punched card's and is only lowered (at most to half) when it
  * would send rows that read right to a person.
  */
 export function proposeThresholds(
   cards: readonly TaughtCard[],
   reader: Decider,
-  style: MarkingStyle,
 ): ProposedThresholds {
-  const start = MARKING_STYLE_THRESHOLDS[style];
+  const start = PUNCH_THRESHOLDS;
   // Each mark is judged with the least gap tScore would propose, so a mark that only reads
   // because nothing has to be clear is never chosen.
   const floor = start.confidence_gap / 2;
@@ -452,12 +440,12 @@ export function taughtProfile(
       across: round((c.x_mm - g.origin_x_mm) / unit, 3),
     })),
     locator: layout.locator,
-    marking_style: layout.marking_style,
+    marking_style: 'punch',
     correction_rules: layout.correction_rules,
     thresholds: {
       mark: thresholds.mark,
       confidence_gap: thresholds.confidence_gap,
-      colour_channel: MARKING_STYLE_THRESHOLDS[layout.marking_style].colour_channel,
+      colour_channel: PUNCH_THRESHOLDS.colour_channel,
       tuned_from: thresholds.tuned_from,
     },
     trust: 'assisted',
@@ -583,11 +571,7 @@ function random(seed: number): () => number {
  * cards have a score in most rows, some rows left empty, and (when the card's rule allows) an
  * all-but-one correction.
  */
-export function practiceCard(
-  seed: number,
-  marking: MarkingStyle = 'punch',
-  inverse = true,
-): PracticeCard {
+export function practiceCard(seed: number, inverse = true): PracticeCard {
   const rand = random(seed * 7919 + 13);
   const values = REGIONAL_16.values;
   const answers: TeachAnswer[] = [];
@@ -609,7 +593,7 @@ export function practiceCard(
     seed: seed + 1,
     noise: 4,
   };
-  const frame = syntheticCard({ ...placed, punches, marking });
+  const frame = syntheticCard({ ...placed, punches });
   const regional = cardProfile('regional-16');
   if (!regional) throw new Error('The regional card profile is missing.');
   return { frame, answers, corners: syntheticCorners(regional, placed) };

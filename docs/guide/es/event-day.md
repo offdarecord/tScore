@@ -1,4 +1,4 @@
-<!-- translated-from: f532e507 -->
+<!-- translated-from: 7a2f036c -->
 
 # El día de la prueba <a id="event-day"></a>
 

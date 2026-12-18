@@ -5,13 +5,12 @@ import {
   NumberInput,
   Paper,
   Radio,
-  SegmentedControl,
   Stack,
   Text,
   TextInput,
   Title,
 } from '@mantine/core';
-import type { CardProfile, MarkingStyle } from '@tscore/core';
+import type { CardProfile } from '@tscore/core';
 import {
   cellMm,
   foundByPrint,
@@ -47,7 +46,6 @@ import { TryMarkedCards, type Marked, type Tuned } from './TryMarkedCards';
 
 type Rule = CardProfile['correction_rules'];
 
-const STYLES: readonly MarkingStyle[] = ['punch', 'pen-hole', 'ink'];
 const RULES: readonly Rule[] = ['inverse-all-but-one', 'none', 'crossed-out'];
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -82,7 +80,6 @@ export function CardFromPhoto(props: {
   const [found, setFound] = useState<Found | null>(null);
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [name, setName] = useState('');
-  const [style, setStyle] = useState<MarkingStyle>('punch');
   const [rule, setRule] = useState<Rule>('inverse-all-but-one');
   const [error, setError] = useState<AppError | null>(null);
   const [known, setKnown] = useState<CardProfileInfo[]>([]);
@@ -187,7 +184,7 @@ export function CardFromPhoto(props: {
   const id = cardTypeId(name);
   const clash = idClash(id, known);
   const columns = placed?.columns ?? [];
-  const cell = placed ? cellMm(style, placed) : 0;
+  const cell = placed ? cellMm(placed) : 0;
 
   const problems =
     found && placed ? columnProblems({ ...placed, card: found.setup.card, cell_mm: cell }) : [];
@@ -202,7 +199,6 @@ export function CardFromPhoto(props: {
         id,
         name: name.trim() || id,
         columns: leftToRight(placed.columns),
-        marking_style: style,
         correction_rules: rule,
         locator: at.locator,
         cell_mm: cell,
@@ -348,7 +344,6 @@ export function CardFromPhoto(props: {
                   ? t('photo.summary', {
                       rows: placed.rows,
                       scores: scoreWords,
-                      style: t(`photo.styleWord.${style}`),
                     })
                   : t('photo.place')}
               </Title>
@@ -442,21 +437,6 @@ export function CardFromPhoto(props: {
                 ))}
               </div>
               {guess && !saved && <Alert color="yellow">{guess}</Alert>}
-              <div>
-                <Text size="sm" fw={500} mb={4} id="photo-marking">
-                  {t('photo.marking')}
-                </Text>
-                <SegmentedControl
-                  aria-labelledby="photo-marking"
-                  value={style}
-                  disabled={!!saved}
-                  onChange={(v) => {
-                    setStyle(v as MarkingStyle);
-                    setTuned(null);
-                  }}
-                  data={STYLES.map((s) => ({ value: s, label: t(`teach.style.${s}`) }))}
-                />
-              </div>
               <Radio.Group
                 label={t('photo.corrections')}
                 value={rule}

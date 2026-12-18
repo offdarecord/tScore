@@ -1,4 +1,4 @@
-<!-- translated-from: e3d28c2e -->
+<!-- translated-from: abceae00 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -20,11 +20,12 @@ sur l'écran d'accueil pour voir ceux que connaît cet ordinateur.
   fichier `.tscore-card`.
 
 > [!IMPORTANT]
-> **Les cartons marqués au stylo ne sont pas lus de façon fiable.** Souvent, tScore n'y reconnaît pas les
-> scores, et il peut en proposer un pour une zone que personne n'a marquée. Prévoyez de taper ces cartons
-> dans **Saisie manuelle**. Ce que tScore lit bien, ce sont les cartons poinçonnés. **ACT 10 sections**, un
-> carton marqué au stylo intégré aux versions précédentes, n'est plus proposé ; une épreuve déjà réglée
-> avec lui s'ouvre et fonctionne comme avant.
+> **tScore ne lit que les cartons poinçonnés.** Les cartons marqués au stylo (un trou fait au stylo,
+> de l'encre sur un chiffre, un cercle autour ou un trait en travers) ne sont pas lus par la caméra :
+> saisissez-les dans **Saisie manuelle**. Un type de carton réglé pour les marques au stylo dans une
+> version précédente, comme **ACT 10 sections**, reste sur l'ordinateur pour qu'une épreuve déjà
+> réglée avec lui s'ouvre encore. Il n'est pas proposé pour les nouvelles épreuves, ne peut pas être
+> importé de nouveau, et le poste de scan indique d'utiliser la Saisie manuelle.
 
 Tous les types de carton, intégrés à tScore ou ajoutés sur cet ordinateur, s'enregistrent de la même façon au Poste de scan : une personne confirme chaque carton, sauf si le poste active l'[enregistrement automatique](event-day.md#automatic-saving). C'est le poste qui décide, pas le type de carton.
 
@@ -126,11 +127,8 @@ pas de coins à marquer ni rien à mesurer avec une règle.
      quel que soit leur ordre. S'il ne peut pas en lire un, il indique la colonne et propose un score :
      vérifiez-le sur le carton. Les chiffres entourés d'un cercle imprimé sont souvent illisibles. **Retirer** enlève une colonne et **Ajouter une colonne** en met
      une ; un carton doit en avoir de 3 à 10.
-   - **Comment les commissaires marquent un score** (trou poinçonné, trou fait au stylo, ou encre) et
-     **Comment les commissaires corrigent une erreur**. Choisissez l'encre quand ils gribouillent sur
-     le chiffre, le barrent ou l'entourent : tScore lit les trois. Une marque faible, ou une ligne
-     avec deux marques, va à une personne, tout comme le carton entier quand trois lignes ou plus ont
-     deux marques.
+   - **Comment les commissaires corrigent une erreur**. Un trou faible, ou une ligne avec deux trous,
+     va à une personne, tout comme le carton entier quand trois lignes ou plus ont deux trous.
 5. Choisissez **Enregistrer le type de carton**. Il apparaît sous **Importés sur cet ordinateur** et
    est proposé dans les Réglages de l'épreuve dès lors.
 

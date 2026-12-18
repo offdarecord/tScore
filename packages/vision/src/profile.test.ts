@@ -28,7 +28,6 @@ describe('reading from a card profile', () => {
       // The card's edges, from its grid on the card (#317).
       sides: { left: expect.closeTo(2.12, 2), right: expect.closeTo(2.55, 2) },
       // Punched: rings and strokes aren't looked for (#398).
-      penMarks: false,
       // A header cell above the rows (#398).
       headerRows: 1,
       // Holes punched hard against the column, and a blank picture with glare (#442).

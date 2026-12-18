@@ -561,6 +561,22 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     internal: ['STORE_NOT_AS_REVIEWED'],
   },
   {
+    code: 'TS-CARD-019',
+    title: 'Say why the card is coming out',
+    meaning:
+      'Removing a card on **Manual entry** needs a reason (wrong rider, wrong lap or day, entered twice, or something else), so the record shows why it went. With "Something else", say what.',
+    fix: 'Choose a reason, then choose **Remove card** again.',
+    internal: ['STORE_NEED_REMOVE_REASON'],
+  },
+  {
+    code: 'TS-CARD-020',
+    title: "That card can't be put back",
+    meaning:
+      '**Put back** only returns a removed card while its lap is still empty. A card for that lap has been scanned or typed since, so the removed one stays out.',
+    fix: 'Compare the two on **Manual entry** and edit the card that is in, if it needs it.',
+    internal: ['STORE_NOT_REMOVED'],
+  },
+  {
     code: 'TS-CARD-016',
     title: "Automatic saving couldn't be changed",
     meaning:

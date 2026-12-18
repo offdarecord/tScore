@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: 8ff9047c -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -359,9 +359,12 @@ Karte bearbeiten**, um sie zu ändern.
 ### Eine Karte korrigieren <a id="correct-a-card"></a>
 
 Frühere Karten stehen neben dem Formular (alle Runden des Fahrers, sobald ein Fahrer gewählt ist).
-**Bearbeiten** lädt eine Karte ins Formular; ändern Sie die Wertungen und wählen Sie **Änderung
-speichern**. Die alten Wertungen, wer sie geändert hat und wann, bleiben im Prüfprotokoll. Sind die
-Ergebnisse schon endgültig, öffnen Sie sie zuerst wieder (siehe
+**Bearbeiten** lädt eine Karte ins Formular; ändern Sie die Wertungen und drücken Sie **Enter**
+(**Änderung speichern**) oder **Esc**, um sie unverändert zu lassen. In beiden Fällen springt der
+Cursor zurück ins Fahrerfeld, bereit für die nächste Karte. Eine Karte, deren Sektionen noch auf
+eine Person warten (**?**), öffnet mit leerem Wertungsfeld für die ganze Karte; darunter steht, was
+die Kamera gelesen hat. Die alten Wertungen, wer sie geändert hat und wann, bleiben im
+Prüfprotokoll. Sind die Ergebnisse schon endgültig, öffnen Sie sie zuerst wieder (siehe
 [Ergebnisse](results.md#reopen-to-correct-something)).
 
 ### Strafen <a id="penalties"></a>

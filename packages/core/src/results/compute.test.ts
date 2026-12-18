@@ -276,6 +276,27 @@ describe('computeResults', () => {
       expect(results.classes[0]!.entries.map((e) => e.number)).toEqual([2, 1, 3]);
     });
 
+    it('puts a DNF rider who rode a lap above one with no card in, whatever their 5s', () => {
+      const input: EventInput = {
+        ...small({}),
+        classes: [
+          { name: 'Open', order: 1, scored: true, days: [{ day: 1, sections: 2, laps: 2 }] },
+        ],
+        entries: [
+          rider(1, { status: 'dnf' }),
+          rider(2, { status: 'dnf' }),
+          rider(3, { status: 'dnf' }),
+        ],
+        cards: [
+          // Rider 1: no card in. Rider 2: one lap of fives. Rider 3: one lap with a dab.
+          { number: 2, day: 1, lap: 1, scores: [5, 5] },
+          { number: 3, day: 1, lap: 1, scores: [1, 5] },
+        ],
+      };
+      const { results } = computeResults(input, provisional);
+      expect(results.classes[0]!.entries.map((e) => e.number)).toEqual([3, 2, 1]);
+    });
+
     it('lists riders with a card missing after those with every card in (provisional)', () => {
       const input: EventInput = {
         ...small({}),

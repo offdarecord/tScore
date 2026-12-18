@@ -108,7 +108,7 @@ export interface Event {
    */
   results_language?: string;
   /**
-   * How many laps each rider's card holds (#513, ADR 0019). 1: a card per lap (the usual). 2: one card holds two laps in a row, the second lap punched on the rows after the first (lap 2's section 1 on row 11 of a 20-row card with 10-section laps). Every class, every day; a class riding an odd number of laps gets a last card holding one lap.
+   * How many laps each rider's card holds (#513, ADR 0020). 1: a card per lap (the usual). 2: one card holds two laps in a row, the second lap punched on the rows after the first (lap 2's section 1 on row 11 of a 20-row card with 10-section laps). Every class, every day; a class riding an odd number of laps gets a last card holding one lap.
    */
   laps_on_card?: 1 | 2;
   /**

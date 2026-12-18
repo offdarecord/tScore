@@ -1,4 +1,4 @@
-# 0019. Two laps on one card: one card holds two laps, each still kept as its own lap
+# 0020. Two laps on one card: one card holds two laps, each still kept as its own lap
 
 - **Status:** Accepted
 - **Date:** 2026-12-18

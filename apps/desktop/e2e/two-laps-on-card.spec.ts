@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { launchApp, type Launched } from './app';
 
-// Two laps on one card (#513, ADR 0019): lap 2 is punched on the card's rows after lap 1's, and
+// Two laps on one card (#513, ADR 0020): lap 2 is punched on the card's rows after lap 1's, and
 // one scan saves both laps. Trial 1 rides 3 laps and everyone else 4, so Trial 1's second card
 // holds lap 3 alone. Invented riders only. Practice cards stand in for the camera.
 

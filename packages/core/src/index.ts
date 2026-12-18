@@ -98,7 +98,7 @@ export * from './suggestion.js';
 // The error catalogue (ADR 0012; docs/guide/errors.md).
 export * from './errors.js';
 
-// Two laps on one card (#513, ADR 0019).
+// Two laps on one card (#513, ADR 0020).
 export * from './card-laps.js';
 // Progress and still on course (architecture §9).
 export * from './course.js';

@@ -153,13 +153,16 @@ export function ManualEntry({
   const [photo, setPhoto] = useState<{ where: Where; url: string } | null>(null);
 
   const rider = desk?.riders.find((r) => r.number === sel) ?? null;
-  // The scores box is to have the cursor once the rider is in and it's enabled (#158).
-  const scoresNext = useRef(false);
+  // The scores box is to have the cursor once the rider is in and it's enabled (#158), with what's
+  // in it selected when asked for. Done after the render, when the box holds the card's scores.
+  const scoresNext = useRef<'focus' | 'select' | null>(null);
   useEffect(() => {
-    if (!rider || !scoresNext.current) return;
-    scoresNext.current = false;
-    scoresRef.current?.focus();
-  }, [rider]);
+    const box = scoresRef.current;
+    if (!rider || !scoresNext.current || !box || box.disabled) return;
+    box.focus();
+    if (scoresNext.current === 'select') box.select();
+    scoresNext.current = null;
+  });
   // The rider box is to have the cursor once a card is saved or cleared. While an earlier card
   // is being edited the box is shut, so it waits until the edit has closed and the box is open.
   const riderNext = useRef(false);
@@ -290,7 +293,10 @@ export function ManualEntry({
     setText(c.unread ? '' : joined(c.scores, values));
     setFlash('');
     setError(null);
-    setTimeout(() => scoresRef.current?.focus(), 0);
+    // A card with sections still waiting for a person (?) is usually typed in whole: its scores
+    // are selected, so the first key replaces them all and there's no ? to delete. The arrow keys
+    // keep them, to change one section.
+    scoresNext.current = c.scores.some((v) => v === null) ? 'select' : 'focus';
   }
 
   // The cards; then the card asked for, opened for typing in with its photo (#207).
@@ -311,7 +317,7 @@ export function ManualEntry({
           setQuery(pickedText(who));
           setDay(open.day);
           setLap(open.lap);
-          scoresNext.current = true;
+          scoresNext.current = 'focus';
         }
       }
       if (open.imagePath) {

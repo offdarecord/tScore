@@ -1,4 +1,4 @@
-<!-- translated-from: 2e8907e2 -->
+<!-- translated-from: e3cdb05f -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -361,7 +361,10 @@ Karte bearbeiten**, um sie zu ändern.
 Frühere Karten stehen neben dem Formular (alle Runden des Fahrers, sobald ein Fahrer gewählt ist).
 **Bearbeiten** lädt eine Karte ins Formular; ändern Sie die Wertungen und drücken Sie **Enter**
 (**Änderung speichern**) oder **Esc**, um sie unverändert zu lassen. In beiden Fällen springt der
-Cursor zurück ins Fahrerfeld, bereit für die nächste Karte. Die alten Wertungen, wer sie geändert hat und wann, bleiben im Prüfprotokoll. Sind die
+Cursor zurück ins Fahrerfeld, bereit für die nächste Karte. Hat die Karte noch Abschnitte, die auf
+eine Person warten (**?**), sind ihre Wertungen beim Öffnen markiert, sodass Tippen die ganze Karte
+ersetzt; drücken Sie zuerst eine Pfeiltaste, um nur einen Abschnitt zu ändern. Die alten Wertungen,
+wer sie geändert hat und wann, bleiben im Prüfprotokoll. Sind die
 Ergebnisse schon endgültig, öffnen Sie sie zuerst wieder (siehe
 [Ergebnisse](results.md#reopen-to-correct-something)).
 

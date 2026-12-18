@@ -32,7 +32,9 @@ table the PDF says how each count-back was decided, for example "2nd and 3rd wer
 While results are provisional, riders with every card in come first. Riders with some cards in
 follow, ranked by laps in (more laps ahead), then by total and the same tie-breaks. Riders with
 no card in yet take no place: they're listed by number after everyone with scores, marked
-**No card in yet**. Then DNF and DNS riders. On a multi-day event, a rider who didn't finish any
+**No card in yet**. Then DNF riders: those who rode at least one lap come before those with no
+card in, and each group is ranked by the most cleans, then 1s, 2s and 3s, then the fewest 5s (not
+by total, since they didn't ride every lap). DNS riders come last. On a multi-day event, a rider who didn't finish any
 one day is listed with the DNF riders and isn't placed overall, but their scores for every day
 still show (see [DNF and DNS](event-day.md#dnf-and-dns)); the table notes which days, e.g. "DNF
 day 1".

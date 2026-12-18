@@ -1,4 +1,4 @@
-<!-- translated-from: b9fc4067 -->
+<!-- translated-from: 7e02c938 -->
 
 # Resultados <a id="results"></a>
 
@@ -41,7 +41,10 @@ Mientras los resultados son provisionales, primero van los pilotos con todas las
 siguen los pilotos con algunas tarjetas, ordenados por vueltas recibidas (más vueltas delante),
 después por total y por los mismos desempates. Los pilotos que aún no tienen ninguna tarjeta no
 ocupan puesto: aparecen por dorsal después de todos los que tienen puntuación, marcados **Aún sin
-tarjeta**. Después, los pilotos DNF (no terminó) y DNS (no salió). En una prueba de varios días, un
+tarjeta**. Después, los pilotos DNF (no terminó): los que dieron al menos una vuelta van antes
+que los que no tienen ninguna tarjeta, y cada grupo se ordena por más ceros, luego más 1, 2 y 3,
+luego menos 5 (no por total, porque no dieron todas las vueltas). Los pilotos DNS (no salió) van al
+final. En una prueba de varios días, un
 piloto que no terminó algún día aparece con los pilotos DNF y no tiene puesto en la general, pero
 sus puntuaciones de todos los días se siguen mostrando (ver [DNF y DNS](event-day.md#dnf-and-dns));
 la tabla indica qué días, p. ej. "DNF día 1".

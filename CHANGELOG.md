@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.9.13](https://github.com/offdarecord/tScore/compare/v0.9.12...v0.9.13) (2026-12-18)
+
+
+### Added
+
+* read punched cards only at the scan desk ([#518](https://github.com/offdarecord/tScore/issues/518)) ([2e29bde](https://github.com/offdarecord/tScore/commit/2e29bdeadd0fadf634c8fb1959af543a896db574))
+* remove a card entered against the wrong rider on manual entry ([#521](https://github.com/offdarecord/tScore/issues/521)) ([c6a1b3e](https://github.com/offdarecord/tScore/commit/c6a1b3e289089c6bbfc17b40d5e26976e5b1e28b))
+* support two laps on one card ([#522](https://github.com/offdarecord/tScore/issues/522)) ([ad8424b](https://github.com/offdarecord/tScore/commit/ad8424b2da419150c6c347a1b87d401a3b56e4d4))
+
+
+### Fixed
+
+* keep Manual entry keyboard-only when changing a card ([#517](https://github.com/offdarecord/tScore/issues/517)) ([9733dc1](https://github.com/offdarecord/tScore/commit/9733dc19f78587820f060eb730e1bca5bf7cc124))
+* make the remove card button pass contrast on macOS ([#525](https://github.com/offdarecord/tScore/issues/525)) ([17706f2](https://github.com/offdarecord/tScore/commit/17706f25ba19db2e4977044a2b615299d0301ee9))
+* rank a DNF rider who rode a lap above one with no card in ([#519](https://github.com/offdarecord/tScore/issues/519)) ([42a07de](https://github.com/offdarecord/tScore/commit/42a07def0eb8e84788ce30d8a37a80551a299e96))
+* say one label per card on Card labels when two laps share a card ([#524](https://github.com/offdarecord/tScore/issues/524)) ([bdfd77e](https://github.com/offdarecord/tScore/commit/bdfd77eb3801d9091312ff40048ca387239dae51))
+
 ## [0.9.12](https://github.com/offdarecord/tScore/compare/v0.9.11...v0.9.12) (2026-12-17)
 
 ### Added

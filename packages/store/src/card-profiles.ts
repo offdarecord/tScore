@@ -28,6 +28,8 @@ import {
   canonicalCardType,
   cardTypeNameProblem,
   importedCardProfile,
+  penMarkedCard,
+  readByCamera,
   sharedCardProfile,
   type BlankImageType,
   type CardCredit,
@@ -185,10 +187,12 @@ export class CardProfileShelf {
   /**
    * Keep a profile on this laptop: the one path every profile from outside tScore comes in by
    * (a `.tscore-card` file now; the card setup screen). It's checked, made `assisted`,
-   * and replaces an earlier one with the same id. A built-in id is refused.
+   * and replaces an earlier one with the same id. A built-in id is refused, and so is a card
+   * marked with a pen (ADR 0019): one kept from an earlier version stays, for its events.
    */
   save(data: unknown, image: BlankImage | null): { profile: CardProfile; replaced: boolean } {
     const checked = importedCardProfile(data, this.#builtIn);
+    if (!readByCamera(checked)) throw penMarkedCard(checked);
     if (
       image &&
       (image.bytes.length > BLANK_IMAGE_MAX_BYTES || blankImageType(image.bytes) !== image.type)

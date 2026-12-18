@@ -420,6 +420,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Elige una espera de 0 a 10 segundos en **Guardado automático**, en la Mesa de escaneo.
 
+### TS-CARD-018
+
+**tScore solo lee tarjetas perforadas.** El tipo de tarjeta se marca con bolígrafo (un agujero hecho con bolígrafo o una marca de tinta). El puesto de escaneo no puede leer las marcas de bolígrafo de forma fiable, así que tScore ya no añade esos tipos de tarjeta. No se importó nada.
+
+**Qué hacer:** Teclea estas tarjetas en **Entrada manual**. Si los comisarios del club pueden perforar sus tarjetas, configura el tipo de tarjeta de nuevo a partir de una tarjeta en blanco.
+
 ## Resultados y penalizaciones <a id="results-and-penalties"></a>
 
 ### TS-RES-001

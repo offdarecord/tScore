@@ -76,7 +76,7 @@ export interface CardProfile {
    */
   locator: 'black-column' | 'card-edges' | 'corner-markers' | 'manual-corners';
   /**
-   * How observers mark a score. punch: a hole punched through the card. pen-hole: a hole made with a pen. ink: a mark in ink. Each is read as change from the blank card, so the printed digit never counts as a mark; each has its own starting thresholds.
+   * How observers mark a score. punch: a hole punched through the card, read as change from the blank card, so the printed digit never counts as a mark. pen-hole (a hole made with a pen) and ink (a mark in ink) come from earlier versions: such a card type still loads, so its events open, but the camera never reads it and a new one can't be added (ADR 0019).
    */
   marking_style: 'punch' | 'pen-hole' | 'ink';
   /**

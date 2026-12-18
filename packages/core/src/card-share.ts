@@ -39,7 +39,7 @@ export class CardShareError extends Error {
   readonly code: string;
   readonly words: CardShareWords;
   constructor(
-    code: 'CARD_SHARE_BAD_FILE' | 'CARD_SHARE_BUILT_IN',
+    code: 'CARD_SHARE_BAD_FILE' | 'CARD_SHARE_BUILT_IN' | 'CARD_SHARE_PEN_MARKED',
     message: string,
     words: CardShareWords,
   ) {
@@ -100,6 +100,18 @@ export function importedCardProfile(
     );
   }
   return profile;
+}
+
+/**
+ * Refuse a new card type marked with a pen (ADR 0019): the scan desk reads punched cards only, so
+ * one can't be added from a file. One kept from an earlier version stays, for its events.
+ */
+export function penMarkedCard(profile: Pick<CardProfile, 'name'>): CardShareError {
+  return new CardShareError(
+    'CARD_SHARE_PEN_MARKED',
+    `"${profile.name}" is marked with a pen, and tScore reads punched cards only. Nothing was changed.`,
+    { key: 'errors.CARD_SHARE_PEN_MARKED', values: { name: profile.name } },
+  );
 }
 
 /** Who described the card, typed in when sharing it. Empty parts are left out. */

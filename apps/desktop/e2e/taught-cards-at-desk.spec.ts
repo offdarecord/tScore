@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import {
   blankReferenceFromStraight,
-  CELL_MM,
+  PUNCH_CELL_MM,
   findColumnOnBlank,
   gridFromColumn,
   practiceCard,
@@ -74,8 +74,7 @@ function teachOnDrawnCards() {
     locator: 'black-column',
     grid,
     columns: startingColumns(grid),
-    cell_mm: CELL_MM.punch,
-    marking_style: 'punch',
+    cell_mm: PUNCH_CELL_MM,
     correction_rules: 'inverse-all-but-one',
   };
   const tuned = {
@@ -93,7 +92,7 @@ function teachOnDrawnCards() {
     if (!r.ok) throw new Error(`Drawn card ${n} couldn't be read: ${r.reason}`);
     return { darkness: r.card.rows.map((row) => row.darkness), answers: marked.answers };
   });
-  const proposed = proposeThresholds(cards, readerProfile(first), 'punch');
+  const proposed = proposeThresholds(cards, readerProfile(first));
   const profile = taughtProfile(layout, {
     mark: proposed.mark,
     confidence_gap: proposed.confidence_gap,

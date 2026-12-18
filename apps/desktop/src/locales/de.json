@@ -757,7 +757,7 @@
     "undone": "Karte von Fahrer {{number}}, Runde {{lap}} rückgängig gemacht. Erneut scannen oder von Hand eingeben.",
     "undoneChoose": "Karte von Fahrer {{number}}, Runde {{lap}} rückgängig gemacht: neu wählen.",
     "confirm": "Vergleichen Sie die Lesung mit der Karte. Eingabe zum Speichern, oder Esc zum erneuten Lesen.",
-    "cantReadCard": "tScore kann die Punktekarten dieser Veranstaltung noch nicht mit der Kamera lesen. Geben Sie sie in der Manuellen Eingabe ein.",
+    "cantReadCard": "tScore kann die Punktekarten dieser Veranstaltung nicht mit der Kamera lesen. Geben Sie sie in der Manuellen Eingabe ein.",
     "title": "Scanplatz",
     "camera": "Kamera",
     "chooseCamera": "Kamera wählen …",
@@ -1499,6 +1499,7 @@
   "cardTypes": {
     "title": "Kartentypen",
     "cantFindItself": "Die Kamera findet diesen Kartentyp nicht von selbst, daher werden seine Karten über die manuelle Eingabe eingetippt. Um es noch einmal zu versuchen, richten Sie ihn mit einem neuen Foto einer leeren Karte ein.",
+    "penMarked": "Wird mit einem Stift markiert, was tScore nicht liest; daher werden ihre Karten unter Manuelle Eingabe eingegeben. tScore liest nur gelochte Karten.",
     "setUpAgain": "Neu einrichten",
     "setUpAgainNamed": "Neu einrichten: {{name}}",
     "intro": "Die Punktekarten, die tScore lesen kann. Der eigene Kartentyp eines Vereins lässt sich aus einer .tscore-card-Datei importieren und teilen, damit eine spätere tScore-Version ihn mitbringt.",
@@ -1559,11 +1560,6 @@
       "samePlace": "Zwei Spalten liegen übereinander: schieben Sie sie auseinander.",
       "offCard": "Eine Spalte liegt außerhalb der Karte: schieben Sie sie in die Kartenbreite.",
       "grid": "Die Zeilen passen nicht auf die Karte: ziehen Sie die oberste und die unterste Zeile an die richtige Stelle."
-    },
-    "style": {
-      "punch": "Gelochtes Loch",
-      "pen-hole": "Mit einem Stift gestochenes Loch",
-      "ink": "Tintenmarkierung"
     },
     "rule": {
       "inverse-all-but-one": "Alle Wertungen außer der richtigen markieren",
@@ -2081,6 +2077,7 @@
     "APP_SAVE_FAILED": "Die Datei konnte nicht gespeichert werden: {{problem}}",
     "CARD_SHARE_BAD_FILE": "Das ist kein Kartenprofil, das tScore verwenden kann: {{detail}}. Nichts wurde geändert.",
     "CARD_SHARE_BUILT_IN": "\"{{name}}\" ist schon in tScore enthalten und kann daher nicht durch eine Datei ersetzt werden. Nichts wurde geändert.",
+    "CARD_SHARE_PEN_MARKED": "\"{{name}}\" wird mit einem Stift markiert, und tScore liest nur gelochte Karten. Nichts wurde geändert.",
     "STORE_NEWER_FILE": "Diese Veranstaltung wurde mit einer neueren tScore-Version gespeichert (Dateiversion {{fileVersion}}; diese Version liest bis {{supportedVersion}}). Aktualisieren Sie tScore, um sie zu öffnen.",
     "STORE_DAMAGED": "Die Veranstaltungsdatei hat die Integritätsprüfung nicht bestanden ({{detail}}). Stellen Sie sie aus einer Sicherung wieder her.",
     "STORE_MOVE_WHILE_OPEN": "Schließen Sie zuerst die Veranstaltung, dann verschieben Sie die Veranstaltungen.",
@@ -2306,12 +2303,7 @@
     "draw": "Mit einer gezeichneten Karte üben",
     "reading": "Lese das Layout der Karte …",
     "found": "tScore hat die Wertungen der Karte gefunden. Vergleichen Sie die Kreise mit dem Bild.",
-    "summary": "{{rows}} Sektionen · Wertungen {{scores}} · {{style}}. Stimmt das?",
-    "styleWord": {
-      "punch": "gelocht",
-      "pen-hole": "Stiftlöcher",
-      "ink": "mit Tinte"
-    },
+    "summary": "{{rows}} Sektionen · Wertungen {{scores}}. Stimmt das?",
     "pictureAlt": "Die leere Karte mit einem Kreis auf jeder Wertung",
     "name": "Name des Kartentyps",
     "defaultName": "Vereinskarte, {{rows}} Sektionen",
@@ -2321,7 +2313,6 @@
     "someGuessed_one": "tScore konnte die gedruckte Zahl in Spalte {{columns}} nicht lesen, daher ist ihre Wertung geschätzt. Prüfen Sie sie.",
     "someGuessed_other": "tScore konnte die gedruckten Zahlen in den Spalten {{columns}} nicht lesen, daher sind ihre Wertungen geschätzt. Prüfen Sie sie.",
     "turned": "Die Karte lag auf dem Kopf, daher hat tScore das Bild gedreht. Vergleichen Sie die Kreise damit.",
-    "marking": "Wie Punktrichter eine Wertung markieren",
     "corrections": "Wie Punktrichter einen Fehler korrigieren",
     "again": "Neues Foto machen",
     "noName": "Geben Sie einen Namen für den Kartentyp ein.",

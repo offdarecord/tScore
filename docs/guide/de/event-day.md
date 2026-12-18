@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: fbbdc059 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -197,10 +197,9 @@ Ist der Schalter an, kann sich jeder Kartentyp selbst speichern: Das entscheidet
 das in einer Tabelle.
 
 tScore vergleicht jedes Feld damit, wie die Karte leer aussieht; die gedruckte Zahl wird also nie
-für eine Markierung gehalten. So kann es Karten lesen, die mit einem durch die Zahl gestochenen
-Stift oder mit Tinte darüber markiert sind, ebenso wie gelochte. Bei einem mit Tinte markierten
-Kartentyp liest tScore auch einen um eine Zahl gezogenen Kreis und einen dünnen Strich quer
-darüber. Ein unklarer Kreis, oder einer um zwei Zahlen, geht an eine Person.
+für eine Markierung gehalten. Es liest nur gelochte Karten: Eine Veranstaltung, deren Kartentyp mit
+einem Stift markiert wird, wird unter **Manuelle Eingabe** eingegeben, und der Scanplatz sagt das
+(siehe [Kartentypen](card-types.md)).
 
 ### Veranstaltungen mit mehr als einem Kartentyp <a id="events-with-more-than-one-card-type"></a>
 

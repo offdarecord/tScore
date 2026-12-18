@@ -38,10 +38,9 @@ function type(): Type {
       id: 'no-strip',
       name: 'No strip',
       columns: setup.columns,
-      marking_style: 'punch',
       correction_rules: 'inverse-all-but-one',
       locator: howItsFound(frame, setup, setup).locator,
-      cell_mm: cellMm('punch', setup),
+      cell_mm: cellMm(setup),
     },
     { drawn: true },
   );

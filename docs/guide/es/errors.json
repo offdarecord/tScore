@@ -419,6 +419,12 @@
       "fix": "Abre la tarjeta en **Entrada manual** y cámbiala allí.",
       "from": "7c45bd6e"
     },
+    "TS-CARD-018": {
+      "title": "tScore solo lee tarjetas perforadas",
+      "meaning": "El tipo de tarjeta se marca con bolígrafo (un agujero hecho con bolígrafo o una marca de tinta). El puesto de escaneo no puede leer las marcas de bolígrafo de forma fiable, así que tScore ya no añade esos tipos de tarjeta. No se importó nada.",
+      "fix": "Teclea estas tarjetas en **Entrada manual**. Si los comisarios del club pueden perforar sus tarjetas, configura el tipo de tarjeta de nuevo a partir de una tarjeta en blanco.",
+      "from": "2ce96f05"
+    },
     "TS-RES-001": {
       "title": "Los resultados son definitivos",
       "meaning": "Los resultados se han marcado como definitivos, así que no se puede guardar nada que los cambie.",

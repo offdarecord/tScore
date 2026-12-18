@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: fbbdc059 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -187,10 +187,9 @@ Con el interruptor activado, todos los tipos de tarjeta pueden guardarse solos: 
 resume en una tabla.
 
 tScore compara cada casilla con cómo se ve la tarjeta en blanco, así que el número impreso nunca
-se toma por una marca. Eso le permite leer tarjetas marcadas con un bolígrafo clavado a través
-del número, o con tinta encima, además de las perforadas. En un tipo de tarjeta marcada con
-tinta, tScore también lee un círculo dibujado alrededor de un número y un trazo fino que lo
-cruza. Un círculo que no está claro, o que rodea dos números, pasa a una persona.
+se toma por una marca. Solo lee tarjetas perforadas: una prueba cuyo tipo de tarjeta se marca con
+bolígrafo se teclea en **Entrada manual**, y el puesto de escaneo lo indica (consulta
+[Tipos de tarjeta](card-types.md)).
 
 ### Pruebas con más de un tipo de tarjeta <a id="events-with-more-than-one-card-type"></a>
 

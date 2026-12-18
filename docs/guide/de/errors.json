@@ -419,6 +419,12 @@
       "fix": "Öffnen Sie die Karte unter **Manuelle Eingabe** und ändern Sie sie dort.",
       "from": "7c45bd6e"
     },
+    "TS-CARD-018": {
+      "title": "tScore liest nur gelochte Karten",
+      "meaning": "Der Kartentyp wird mit einem Stift markiert (ein mit dem Stift gestochenes Loch oder eine Tintenmarkierung). Der Scanplatz kann Stiftmarkierungen nicht zuverlässig lesen; daher fügt tScore solche Kartentypen nicht mehr hinzu. Nichts wurde importiert.",
+      "fix": "Geben Sie diese Karten unter **Manuelle Eingabe** ein. Wenn die Punktrichter des Clubs ihre Karten stattdessen lochen können, richten Sie den Kartentyp neu von einer leeren Karte aus ein.",
+      "from": "2ce96f05"
+    },
     "TS-RES-001": {
       "title": "Die Ergebnisse sind endgültig",
       "meaning": "Die Ergebnisse wurden als endgültig markiert; daher kann nichts gespeichert werden, was sie ändert.",

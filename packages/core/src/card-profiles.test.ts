@@ -14,7 +14,7 @@ import {
   checkCardProfile,
   DEFAULT_CARD_PROFILE,
   defaultCardType,
-  MARKING_STYLE_THRESHOLDS,
+  readByCamera,
   type CardProfile,
 } from './card-profiles.js';
 import { CARD_PROFILE_ROWS } from './setup-validation.js';
@@ -43,7 +43,7 @@ const EVERY_FIELD: CardProfile = {
     { score: 2, across: 2 },
   ],
   locator: 'corner-markers',
-  marking_style: 'pen-hole',
+  marking_style: 'punch',
   correction_rules: 'crossed-out',
   thresholds: {
     mark: 0.5,
@@ -167,7 +167,8 @@ describe('card profiles', () => {
       trust: 'assisted',
       credit: { club: 'Trials Club of Canberra', state: 'ACT' },
     });
-    expect(act.thresholds).toMatchObject(MARKING_STYLE_THRESHOLDS.ink);
+    // Marked with a pen: kept so its events open, but never read by the camera (ADR 0019).
+    expect(readByCamera(act)).toBe(false);
     expectBlankPicture(act);
   });
 
@@ -193,6 +194,7 @@ describe('card profiles', () => {
     for (const locator of ['black-column', 'card-edges', 'corner-markers', 'manual-corners']) {
       expect(() => checkCardProfile(changed(EVERY_FIELD, { locator }))).not.toThrow();
     }
+    // Pen-hole and ink, from earlier versions, still load: an event set up with one still opens.
     for (const marking_style of ['punch', 'pen-hole', 'ink']) {
       expect(() => checkCardProfile(changed(EVERY_FIELD, { marking_style }))).not.toThrow();
     }

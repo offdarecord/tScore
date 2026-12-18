@@ -6,10 +6,15 @@ import { readCard, readerProfile } from './reader.js';
 import { PROBABLE } from './row-decision.js';
 import { syntheticCard, type SyntheticCard } from './synthetic.js';
 
-// A pale grey section column on coloured paper: the yellow Canberra card, marked with a pen, which
-// 0.9.9 refused at the Scan desk and measured 65 mm wide in card setup. Drawn cards only.
+// A pale grey section column on coloured paper, as on the yellow Canberra card, which 0.9.9
+// refused at the Scan desk and measured 65 mm wide in card setup. Its layout, punched: tScore reads
+// punched cards only (ADR 0019). Drawn cards only.
 
-const canberra = cardProfile('cbr-v1') as CardProfile;
+const canberra: CardProfile = {
+  ...(cardProfile('cbr-v1') as CardProfile),
+  id: 'pale-column-10',
+  marking_style: 'punch',
+};
 const reader = readerProfile(canberra);
 const unit = canberra.grid.on_card!.unit_mm;
 const edges = { left: 2.02, right: 2.58, below: 1.05, above: 5.19 };
@@ -52,29 +57,7 @@ describe('a pale section column on coloured paper', () => {
 
   it('never gives a score that saves without a person', () => {
     const scores = [0, 1, 2, 3, 5, 0, 1, 2, 3, 5];
-    const frame = yellow({ punches: scores.map((s) => [s]), marking: 'ink', pen: 'scribble' });
-    const r = readCard(frame, reader, drawnBlankReference(reader, { rings: false }));
-    if (!r.ok) throw new Error(r.reason);
-    expect(r.card.rows.every((row) => row.flag !== undefined)).toBe(true);
-    const probable = r.card.rows.filter((row) => row.flag === PROBABLE);
-    expect(probable.length).toBeGreaterThan(0);
-    for (const row of probable) expect(row.value).toBe(scores[row.section - 1]);
-  });
-
-  it('is found by its colour when it is as bright as the paper, each score to confirm', () => {
-    // The column's brightness is the paper's, less green and more red: orange on yellow.
-    const scores = [1, 5, 1, 0, 1, 0, 0, 0, 2, 3];
-    const frame = yellow({
-      punches: scores.map((s) => [s]),
-      marking: 'ink',
-      pen: 'scribble',
-      paperColour: [0.8, 0.8, 0.3],
-    });
-    for (let i = 0; i < frame.data.length; i += 4) {
-      const [red, green] = [frame.data[i] ?? 0, frame.data[i + 1] ?? 0];
-      // The drawn column is 0.82 of its paper: nothing else on the card is near that grey.
-      if (red > 150 && red < 180 && green > 150) frame.data[i] = red * 1.28;
-    }
+    const frame = yellow({ punches: scores.map((s) => [s]) });
     const r = readCard(frame, reader, drawnBlankReference(reader, { rings: false }));
     if (!r.ok) throw new Error(r.reason);
     expect(r.card.rows.every((row) => row.flag !== undefined)).toBe(true);

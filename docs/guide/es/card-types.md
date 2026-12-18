@@ -1,4 +1,4 @@
-<!-- translated-from: e3d28c2e -->
+<!-- translated-from: abceae00 -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -20,11 +20,12 @@ inicio para ver los que conoce este portátil.
   archivo `.tscore-card`.
 
 > [!IMPORTANT]
-> **Las tarjetas marcadas con bolígrafo no se leen de forma fiable.** tScore a menudo no distingue sus
-> puntuaciones y puede sugerir una en una zona que nadie marcó. Cuenta con escribir estas tarjetas en
-> **Entrada manual**. Las que tScore lee bien son las tarjetas perforadas. **ACT 10 sections**, una
-> tarjeta marcada con bolígrafo incluida en versiones anteriores, ya no se ofrece; una prueba ya
-> configurada con ella se abre y funciona como antes.
+> **tScore solo lee tarjetas perforadas.** Las tarjetas marcadas con bolígrafo (un agujero hecho con
+> bolígrafo, tinta sobre un número, un círculo alrededor o un trazo que lo cruza) no se leen con la
+> cámara: tecléalas en **Entrada manual**. Un tipo de tarjeta configurado para marcas de bolígrafo en
+> una versión anterior, como **ACT 10 sections**, se queda en el portátil para que una prueba ya
+> configurada con él se siga abriendo. No se ofrece para pruebas nuevas, no se puede volver a
+> importar, y el puesto de escaneo indica usar Entrada manual.
 
 Todos los tipos de tarjeta, incluidos en tScore o añadidos en este portátil, se guardan igual en la Mesa de escaneo: una persona confirma cada tarjeta, salvo que la mesa active el [guardado automático](event-day.md#automatic-saving). Lo decide la mesa, no el tipo de tarjeta.
 
@@ -125,11 +126,8 @@ No hay esquinas que marcar ni nada que medir con una regla.
      puntuación: compruébala con la tarjeta. Los números con un círculo impreso alrededor muchas
      veces no se pueden leer. **Quitar** saca una columna y **Añadir una columna** pone
      otra; una tarjeta necesita de 3 a 10.
-   - **Cómo marcan los comisarios una puntuación** (agujero perforado, agujero hecho con un
-     bolígrafo, o tinta) y **Cómo corrigen los comisarios un error**. Elige tinta cuando garabatean
-     sobre el número, lo tachan o lo rodean con un círculo: tScore lee las tres. Una marca débil, o
-     una fila con dos marcas, va a una persona, y también la tarjeta entera cuando tres o más filas
-     tienen dos marcas.
+   - **Cómo corrigen los comisarios un error**. Un agujero débil, o una fila con dos agujeros, va a
+     una persona, y también la tarjeta entera cuando tres o más filas tienen dos agujeros.
 5. Elige **Guardar el tipo de tarjeta**. Aparece en **Importados en este portátil** y se ofrece en
    Configuración desde entonces.
 

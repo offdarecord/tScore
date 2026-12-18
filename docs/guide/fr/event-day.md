@@ -1,4 +1,4 @@
-<!-- translated-from: 5578b0c4 -->
+<!-- translated-from: fbbdc059 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -191,10 +191,9 @@ Une fois l'interrupteur activé, tous les types de carton peuvent s'enregistrer 
 présente dans un tableau.
 
 tScore compare chaque case avec l'aspect du carton vierge : le chiffre imprimé n'est donc jamais
-pris pour une marque. Cela lui permet de lire des cartons marqués d'un stylo enfoncé à travers le
-chiffre, ou d'encre par-dessus, aussi bien que des cartons poinçonnés. Sur un type de carton
-marqué à l'encre, tScore lit aussi un cercle tracé autour d'un chiffre et un trait fin qui le
-barre. Un cercle peu net, ou qui entoure deux chiffres, va à une personne.
+pris pour une marque. Il ne lit que les cartons poinçonnés : une épreuve dont le type de carton se
+marque au stylo se saisit dans **Saisie manuelle**, et le poste de scan l'indique (voir
+[Types de carton](card-types.md)).
 
 ### Épreuves avec plusieurs types de carton <a id="events-with-more-than-one-card-type"></a>
 

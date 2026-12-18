@@ -177,10 +177,8 @@ suggested from the label's printed number, always wait for Enter.
 a table.
 
 tScore compares each box with how the card looks blank, so the printed number is never taken
-for a mark. That lets it read cards marked with a pen poked through the number, or ink over
-it, as well as punched ones. On a card type marked in ink, tScore also reads a ring drawn round
-a number and a thin stroke across it. A ring that isn't clear, or that runs round two numbers,
-goes to a person.
+for a mark. It reads punched cards only: an event whose card type is marked with a pen is typed
+in on **Manual entry**, and the Scan desk says so (see [Card types](card-types.md)).
 
 ### Events with more than one card type
 

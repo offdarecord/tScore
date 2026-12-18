@@ -1347,6 +1347,7 @@
     "testSaved": "Ausrichtungs-Testseite gespeichert unter {{path}}",
     "title": "Kartenetiketten",
     "intro": "Ein Aufkleber pro Fahrer für jede Runde seiner Klasse. Auf den Kopf der Karte kleben, über dem Raster.",
+    "introTwoLaps": "Ein Aufkleber pro Karte: Jede Karte trägt zwei Runden, also ein Aufkleber für je zwei Runden seiner Klasse. Auf den Kopf der Karte kleben, über dem Raster.",
     "openWord": "In Word öffnen",
     "whatToPrint": "Was drucken",
     "sheets": "Etikettenbögen",

@@ -653,7 +653,8 @@ export function ManualEntry({
 
             {editing && editingCard && (
               <Stack gap={4} align="flex-end">
-                <Button variant="light" color="red" onClick={() => setRemoving(true)}>
+                {/* Red words on the plain button: Mantine's light red is under 4.5:1 (axe). */}
+                <Button variant="default" c="var(--ts-error-fg)" onClick={() => setRemoving(true)}>
                   {t('removeCard.open')}
                 </Button>
                 <Text size="sm" c="dimmed">

@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.9.13](https://github.com/offdarecord/tScore/compare/v0.9.12...v0.9.13) (2026-12-18)
+
+### Added
+
+* **Two laps on one card.** For clubs whose riders punch both laps on one 20-row card. Tick "Two laps on one card" in Event setup (it's off by default). Card labels print one label per card, and the scan desk reads both laps and saves them together. A lap 2 punch on lap 1's rows, or an empty lap 2, always goes to a person ([#522](https://github.com/offdarecord/tScore/issues/522), [#524](https://github.com/offdarecord/tScore/issues/524))
+* **Remove a card typed against the wrong rider.** Manual entry has a "Remove this card…" button. It asks for a reason, opens that lap again, and Undo puts the card back ([#521](https://github.com/offdarecord/tScore/issues/521), [#525](https://github.com/offdarecord/tScore/issues/525))
+
+### Changed
+
+* **The scan desk reads punched cards only.** Type in cards marked with a pen or ink on Manual entry. You can't add a pen-marked card type any more, but events already set up with one still open ([#518](https://github.com/offdarecord/tScore/issues/518))
+
+### Fixed
+
+* Manual entry: changing a card that has a ? opens an empty scores box, with what the camera read shown under it, and the cursor stays in the box, so you never need the mouse ([#517](https://github.com/offdarecord/tScore/issues/517))
+* Results: a DNF rider who rode a lap now ranks above a rider who handed in no card ([#519](https://github.com/offdarecord/tScore/issues/519))
+
+### Event files
+
+* Turned on Two laps on one card? Update every laptop at the desk to 0.9.13 first. Earlier versions can't open an event with it turned on.
+
 ## [0.9.12](https://github.com/offdarecord/tScore/compare/v0.9.11...v0.9.12) (2026-12-17)
 
 ### Added

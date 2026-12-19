@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.9.14](https://github.com/offdarecord/tScore/compare/v0.9.13...v0.9.14) (2026-12-19)
+
+
+### Added
+
+* build in the TAS small 15 sections card profile ([#530](https://github.com/offdarecord/tScore/issues/530)) ([9f19d85](https://github.com/offdarecord/tScore/commit/9f19d850447b2a067472da331bbda8f359b041f7))
+* list only differences from the card photo on rider sheets ([#529](https://github.com/offdarecord/tScore/issues/529)) ([a148ac3](https://github.com/offdarecord/tScore/commit/a148ac3105b6db3b727ce25d667a203209f970e5))
+* offer DNS for riders with no card in on Progress and Still on course ([#527](https://github.com/offdarecord/tScore/issues/527)) ([7bd50f8](https://github.com/offdarecord/tScore/commit/7bd50f866b73a1673f90670d2378a820821e7f29))
+* rest the scan desk when nothing moves, to save a laptop's battery ([#539](https://github.com/offdarecord/tScore/issues/539)) ([0fb8f2c](https://github.com/offdarecord/tScore/commit/0fb8f2ca1ea6bf760370019c8fdb2b60c07ee6be))
+* send a probable reading to the Review queue with R ([#531](https://github.com/offdarecord/tScore/issues/531)) ([528b67b](https://github.com/offdarecord/tScore/commit/528b67b9834f30a63c1050638175c73f52f52b28))
+* **site:** show the laptop and printer on the hardware page, with icons ([#532](https://github.com/offdarecord/tScore/issues/532)) ([fc83d9d](https://github.com/offdarecord/tScore/commit/fc83d9d922cba88cb87a2f007d49b5f0ae815ca4))
+* summary results PDF and rider counts under each class ([#541](https://github.com/offdarecord/tScore/issues/541)) ([ae0708d](https://github.com/offdarecord/tScore/commit/ae0708dc1abbfb0f7998d2d19d60a5195255c743))
+
+
+### Fixed
+
+* count a non-competitive rider as still riding until all their cards are in ([#546](https://github.com/offdarecord/tScore/issues/546)) ([5a8e1de](https://github.com/offdarecord/tScore/commit/5a8e1dee71540325a4943bfdc18525c6ca28acc9))
+* read each row against its own black when glare greys the section column ([#534](https://github.com/offdarecord/tScore/issues/534)) ([38c4ee5](https://github.com/offdarecord/tScore/commit/38c4ee5bb029eb3c95e0ee5cba5a472267b12b07))
+* send a hole that clips the next number to a person again ([#540](https://github.com/offdarecord/tScore/issues/540)) ([38fc6f9](https://github.com/offdarecord/tScore/commit/38fc6f98657afde3535d66109455cd472354397e))
+* show count-backs once every rider in the tie is in, not only when final ([#528](https://github.com/offdarecord/tScore/issues/528)) ([ebbc31b](https://github.com/offdarecord/tScore/commit/ebbc31b3b6b26a69d91d036dc49c4ccaf1ed69d1))
+
 ## [0.9.13](https://github.com/offdarecord/tScore/compare/v0.9.12...v0.9.13) (2026-12-18)
 
 ### Added

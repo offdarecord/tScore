@@ -9,6 +9,7 @@ import {
   EVENT_FILE,
   EventStore,
   MISSED_REASON,
+  type ScoreSource,
   UNREAD_REASON,
 } from './event-store.js';
 import { SCHEMA_VERSION } from './migrations.js';
@@ -1528,30 +1529,53 @@ describe("a rider's cards, for their score sheet", () => {
     expect(store.riderCards(8)).toEqual([]);
   });
 
-  it('lists a decided score changed later, with its reason, but not a flagged one decided', () => {
+  it('lists only where the score differs from what the camera read on the card', () => {
     const store = newEvent();
     store.addEntry(rider(7));
     store.recordCard({
       number: 7,
       day: 1,
       lap: 1,
-      scores: [0, null, 3, 0],
+      scores: [0, null, 3, null],
       source: 'scan',
-      reasons: [null, 'NO_PUNCH', null, null],
+      reasons: [null, 'NO_PUNCH', null, 'MULTI_PUNCH'],
     });
-    store.correctScore({ number: 7, day: 1, lap: 1, section: 2, value: 1, source: 'review' });
-    store.correctScore({
+    store.recordCard({
       number: 7,
       day: 1,
-      lap: 1,
-      section: 3,
-      value: 2,
-      source: 'amend',
-      reason: "observer's correction, signed",
+      lap: 2,
+      scores: [5, null, 0, 0],
+      source: 'scan',
+      reasons: ['MISSED', 'LOW_CONF', null, null],
     });
-    expect(store.riderCards(7)[0]?.changes).toEqual([
-      { section: 3, from: 3, to: 2, reason: "observer's correction, signed" },
+    const fix = (lap: number, section: number, value: number, source: ScoreSource) =>
+      store.correctScore({ number: 7, day: 1, lap, section, value, source });
+    fix(1, 2, 5, 'review'); // no punch, scored as missed
+    fix(1, 3, 2, 'amend'); // a misread, or a ruling
+    fix(1, 4, 3, 'review'); // two punches, settled
+    // The desk mistyped section 1 and put it back: the card still shows 0, so nothing to say.
+    fix(1, 1, 2, 'amend');
+    fix(1, 1, 0, 'amend');
+    // A faint punch a person confirmed: what the card shows.
+    fix(2, 2, 1, 'review');
+    const [lap1, lap2] = store.riderCards(7);
+    expect(lap1?.changes).toEqual([
+      { section: 2, kind: 'no_punch', to: 5 },
+      { section: 3, kind: 'changed', from: 3, to: 2 },
+      { section: 4, kind: 'multi_punch', to: 3 },
     ]);
+    // Scored as missed at the scan desk.
+    expect(lap2?.changes).toEqual([{ section: 1, kind: 'no_punch', to: 5 }]);
+  });
+
+  it('never lists the desk fixing its own typing on a card typed in', () => {
+    const store = newEvent();
+    store.addEntry(rider(7));
+    store.recordCard({ number: 7, day: 1, lap: 1, scores: [1, 0, 0, 0], source: 'manual' });
+    store.amendCard({ number: 7, day: 1, lap: 1, scores: [0, 3, 0, 5], source: 'amend' });
+    const [card] = store.riderCards(7);
+    expect(card?.byHand).toBe(true);
+    expect(card?.changes).toEqual([]);
   });
 
   it('leaves out a card discarded to be scanned again', () => {

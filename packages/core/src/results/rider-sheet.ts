@@ -17,12 +17,18 @@ import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { LINE_MARK_CSS, lineMarkHtml, lineWords, type Line } from './lines.js';
 import { entryName, esc, logoHtml, sponsorsHtml } from './output.js';
 
-/** A change to a score after it was decided, from the event's score history. */
+/**
+ * A section whose score differs from what the card's photo shows, so the rider isn't left to
+ * wonder (David, 19 Dec 2026): the camera read one score and the desk or a ruling changed it, a
+ * section with no punch was scored, more than one punch was settled, or on a card holding two
+ * laps a punch was on the other lap's row. The desk fixing its own typing is never listed.
+ */
 export interface SheetChange {
   readonly section: number;
-  readonly from: number;
-  readonly to: number | null;
-  readonly reason: string | null;
+  readonly kind: 'changed' | 'no_punch' | 'multi_punch' | 'other_lap';
+  /** The score read from the card; only for `changed`. */
+  readonly from?: number;
+  readonly to: number;
 }
 
 /** One of the rider's cards. */
@@ -332,7 +338,7 @@ function tableHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string 
       const cells = Array.from({ length: n }, (_, i) => {
         const v = scores[i];
         if (v === null || v === undefined) return '<td></td>';
-        const changed = c?.changes.some((x) => x.section === i + 1) ?? false;
+        const changed = c !== undefined && !c.byHand && c.changes.some((x) => x.section === i + 1);
         const cl = [`s${v}`, changed ? 'changed' : '', c?.byHand ? 'hand' : '']
           .filter(Boolean)
           .join(' ');
@@ -367,27 +373,45 @@ function tableHtml(sheet: RiderSheet, opts: SheetOptions, t: Translate): string 
   return `<table><thead>${head}</thead><tbody>${rows.join('')}</tbody></table>${notesHtml(sheet, t)}`;
 }
 
+/** One line under the table for a section whose score differs from its card's photo. */
+function changeWords(x: SheetChange, where: string, t: Translate): string {
+  const values = { where, section: x.section, to: x.to };
+  switch (x.kind) {
+    case 'no_punch':
+      return t(
+        'core.sheet.noPunch',
+        '{{where}}, section {{section}}: no punch on the card, scored {{to}}.',
+        values,
+      );
+    case 'multi_punch':
+      return t(
+        'core.sheet.multiPunch',
+        '{{where}}, section {{section}}: more than one punch on the card, scored {{to}}.',
+        values,
+      );
+    case 'other_lap':
+      return t(
+        'core.sheet.otherLap',
+        "{{where}}, section {{section}}: punched on the other lap's row, scored {{to}}.",
+        values,
+      );
+    case 'changed':
+      return t(
+        'core.sheet.changed',
+        '{{where}}, section {{section}}: changed at the desk from {{from}} to {{to}}.',
+        { ...values, from: x.from ?? '–' },
+      );
+  }
+}
+
 function notesHtml(sheet: RiderSheet, t: Translate): string {
   const multiDay = sheet.cls.days.length > 1;
   const lines: string[] = [];
-  for (const c of sheet.cards) {
+  // A card typed in has no photo to disagree with: the desk fixing its own typing isn't listed.
+  for (const c of sheet.cards.filter((x) => !x.byHand)) {
     for (const x of c.changes) {
-      const where = dayLapWords(multiDay, c.day, c.lap, t);
-      const to = x.to ?? '–';
       lines.push(
-        `<span class="mark">▢</span> ${esc(
-          x.reason
-            ? t(
-                'core.sheet.changedWhy',
-                '{{where}}, section {{section}}: changed at the desk from {{from}} to {{to}}. Reason: {{reason}}',
-                { where, section: x.section, from: x.from, to, reason: x.reason },
-              )
-            : t(
-                'core.sheet.changed',
-                '{{where}}, section {{section}}: changed at the desk from {{from}} to {{to}}.',
-                { where, section: x.section, from: x.from, to },
-              ),
-        )}`,
+        `<span class="mark">▢</span> ${esc(changeWords(x, dayLapWords(multiDay, c.day, c.lap, t), t))}`,
       );
     }
   }

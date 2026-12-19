@@ -1,4 +1,4 @@
-<!-- translated-from: 628b1e4e -->
+<!-- translated-from: 0767784c -->
 
 # Resultados <a id="results"></a>
 
@@ -116,8 +116,14 @@ fotos de las tarjetas, enderezadas y nunca más grandes que el tamaño real. Uno
 en una página: hasta 3 vueltas al día, los días van uno al lado del otro; a partir de 4 vueltas,
 cada día tiene su propia fila. Una prueba de tres días ocupa dos páginas.
 
-- Una puntuación cambiada en la mesa después de decidirse aparece recuadrada, con el motivo
-  debajo, para que la foto y la hoja nunca parezcan contradecirse.
+- Cuando una puntuación no coincide con lo que muestra la foto de la tarjeta, aparece recuadrada,
+  con una línea debajo que explica por qué, para que la foto y la hoja nunca parezcan
+  contradecirse: la cámara leyó una puntuación y la mesa la cambió, una zona sin perforación se
+  puntuó (una zona no hecha puntuada con 5), más de una perforación se resolvió en una sola
+  puntuación, o en una tarjeta con dos vueltas una perforación estaba en la fila de la otra vuelta.
+- Corregir lo que se tecleó nunca aparece: una vuelta introducida en la entrada manual, o una
+  tarjeta que la cámara no pudo leer, muestra solo sus puntuaciones finales. Cada cambio sigue
+  guardado en el historial del evento.
 - Una vuelta introducida a mano en la entrada manual no tiene foto, así que en su lugar hay un
   recuadro discontinuo.
 - La hoja de un piloto no competitivo solo tiene sus recuentos, sin puntuaciones ni fotos, como

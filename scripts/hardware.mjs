@@ -134,6 +134,10 @@ export function renderHardwarePage(template, data) {
  * What an Amazon product page says about the product: `ok`, `unavailable` (listed but not for
  * sale), `gone` (no such page), or `unchecked` (Amazon answered with a robot check or an error,
  * so we can't tell: never reported as a problem).
+ *
+ * It reads the page's availability box, not the whole page: Amazon's pages carry the words
+ * "Currently unavailable" in scripts and hidden templates even when the product is on sale, so
+ * a search of the whole page reported every listing as unavailable (Dec 2026).
  */
 export function amazonAvailability(status, html) {
   if (status === 404 || status === 410) return 'gone';
@@ -144,7 +148,24 @@ export function amazonAvailability(status, html) {
     return 'unchecked';
   }
   if (status !== 200) return 'unchecked';
-  if (/id="outOfStock"|Currently unavailable\.?/i.test(html)) return 'unavailable';
-  if (/id="(add-to-cart-button|buy-now-button)"|id="availability"/.test(html)) return 'ok';
+  const page = html.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, '');
+  const box = boxText(page, 'availability');
+  if (/currently unavailable|out of stock|no longer available/i.test(box)) return 'unavailable';
+  if (/in stock|left in stock|usually (dispatched|ships)|available to ship/i.test(box)) return 'ok';
+  if (/id="(add-to-cart-button|buy-now-button)"/.test(page)) return 'ok';
+  if (/currently unavailable/i.test(boxText(page, 'outOfStock'))) return 'unavailable';
   return 'unchecked';
+}
+
+/** The words in the element with this id, up to its first closing `</div>`, tags removed. */
+function boxText(html, id) {
+  const start = html.indexOf(`id="${id}"`);
+  if (start < 0) return '';
+  const end = html.indexOf('</div>', start);
+  return html
+    .slice(start, end < 0 ? undefined : end)
+    .replace(/^[^>]*>/, '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }

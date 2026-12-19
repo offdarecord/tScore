@@ -97,6 +97,31 @@ describe("reading an Amazon product page's availability", () => {
     );
   });
 
+  it('reads a product on sale whose page also hides the words "Currently unavailable"', () => {
+    // Amazon's pages carry the words in scripts and hidden templates even when on sale (Dec 2026).
+    const page = [
+      '<script>var t = { unavailable: "Currently unavailable." };</script>',
+      '<template id="twister-oos"><span>Currently unavailable.</span></template>',
+      '<div id="availability" class="a-section"><span class="a-color-success"> In stock </span></div>',
+      '<span class="a-hidden">Currently unavailable.</span>',
+      '<input id="add-to-cart-button"><input id="buy-now-button">',
+    ].join('\n');
+    expect(amazonAvailability(200, page)).toBe('ok');
+  });
+
+  it('reads the availability box saying the product is unavailable, even beside a hidden button', () => {
+    const page =
+      '<div id="availability"><span class="a-color-price">Currently unavailable.</span></div>' +
+      '<input id="add-to-cart-button" class="a-hidden">';
+    expect(amazonAvailability(200, page)).toBe('unavailable');
+  });
+
+  it('reads an out-of-stock notice when the page has no availability box or buy button', () => {
+    const page =
+      '<div id="outOfStock" class="a-box"><span class="a-text-bold">Currently unavailable.</span></div>';
+    expect(amazonAvailability(200, page)).toBe('unavailable');
+  });
+
   it('reads a page that no longer exists', () => {
     expect(amazonAvailability(404, "Sorry! We couldn't find that page")).toBe('gone');
   });

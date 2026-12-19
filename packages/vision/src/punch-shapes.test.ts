@@ -53,14 +53,17 @@ describe('punches of other shapes', () => {
     for (const k of [1, 8]) expect(card.rows[k]?.value).toBeNull();
   });
 
-  it.each(CASES)('never misreads a correction made with %s holes, in %s', (holeShape, _light, extra) => {
-    const allBut = REGIONAL_16.values.filter((v) => v !== 2);
-    const card = read({
-      punches: scores.map((s, k) => (k === 2 ? allBut : [s])),
-      holeShape,
-      ...extra,
-    });
-    const row = card.rows[2];
-    expect(row?.value === null || (row?.value === 2 && row.inverse)).toBe(true);
-  });
+  it.each(CASES)(
+    'never misreads a correction made with %s holes, in %s',
+    (holeShape, _light, extra) => {
+      const allBut = REGIONAL_16.values.filter((v) => v !== 2);
+      const card = read({
+        punches: scores.map((s, k) => (k === 2 ? allBut : [s])),
+        holeShape,
+        ...extra,
+      });
+      const row = card.rows[2];
+      expect(row?.value === null || (row?.value === 2 && row.inverse)).toBe(true);
+    },
+  );
 });

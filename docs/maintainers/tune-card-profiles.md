@@ -14,7 +14,8 @@ npm run tune:profiles -- <event files or folders…> [--photos <folder>] [--out 
 
 - An event is a `.tscore` file or a folder holding `event.sqlite` (whose card photos are in its
   `cards` folder). A folder given is searched for both.
-- A `.tscore` file holds no photos: give the folder they are in with `--photos`.
+- Photos not with their event (a `.tscore` file can be packed without them): give the folder they
+  are in with `--photos`.
 - Events are only read: each is copied to a temporary folder first, which is deleted after.
 
 For each card with a photo and all its scores decided, the photo is read again with the card
@@ -45,6 +46,8 @@ When the report is used, put its counts in the card type's `thresholds.tuned_fro
 the report chooses other values.
 
 Riders' names, photos and scores never leave the laptop: only the counts go into the repo.
+
+After changing a threshold, run [the real-card test](real-cards.md).
 
 ## Results so far
 

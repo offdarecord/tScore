@@ -1,4 +1,4 @@
-<!-- translated-from: 991beb42 -->
+<!-- translated-from: 62f126eb -->
 
 # Caméras, tapis et lumière <a id="cameras-mat-and-light"></a>
 
@@ -120,6 +120,22 @@ caméra. Appuyez sur le bouton de luminosité − de la caméra elle-même.** D�
 remet la caméra comme le poste l'a trouvée, telle que l'a laissée le Réglage de la caméra. Rien
 de tout cela ne change la façon dont un carton est lu : chaque carton est toujours lu par rapport
 à son propre papier, et les lignes douteuses vont toujours dans À vérifier.
+
+### Reflets de la lumière de la caméra <a id="glare-from-the-cameras-own-light"></a>
+
+Commencez avec la lumière de la caméra **éteinte**, et ne l'allumez que si l'image est trop sombre
+ou inégale. La lumière se trouve presque juste au-dessus du carton : elle peut donc se refléter
+vers la caméra en une tache grise, le plus souvent sur la colonne noire. Les signes : une lueur
+claire près du centre de l'image, ou des zones qui partent sans cesse en vérification sur des
+cartons pourtant bien perforés.
+
+Essayez dans l'ordre, avec le même carton à chaque fois :
+
+1. Éteignez la lumière de la caméra.
+2. Si l'image est maintenant trop sombre, augmentez la luminosité : refaites le **Réglage de la
+   caméra**.
+3. Éteignez un plafonnier placé juste au-dessus du tapis, ou tournez la table pour qu'une fenêtre
+   lumineuse ne se reflète pas dans le carton.
 
 ## Caméras essayées <a id="tested-cameras"></a>
 

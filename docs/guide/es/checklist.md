@@ -1,4 +1,4 @@
-<!-- translated-from: 25ecaaf5 -->
+<!-- translated-from: 83f060d5 -->
 
 # Lista de control del día <a id="event-day-checklist"></a>
 
@@ -16,6 +16,7 @@ Imprime esta página (**Imprimir** arriba en el panel de ayuda) y llévala a la 
 ## Qué llevar <a id="pack"></a>
 
 - [ ] Portátil, cargador, ratón
+- [ ] Portátil totalmente cargado; si no hay corriente, una batería externa para portátiles o un cargador de coche
 - [ ] Memoria USB para la segunda copia de las copias de seguridad
 - [ ] Impresora, papel y hojas de etiquetas de repuesto, si imprimes el mismo día
 - [ ] Tarjetas y etiquetas en blanco para inscripciones tardías

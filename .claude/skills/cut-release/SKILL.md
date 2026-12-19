@@ -91,6 +91,13 @@ git -C <repo> diff --stat <previous-tag>..origin/main -- schemas/ packages/core/
   do, not yours: if it isn't in the page's Results table yet, say so and ask whether to go
   ahead without it. Never ask for or handle the card photos.
 
+- **Real cards.** If anything under `packages/vision/` or `presets/card-profiles/` changed since the
+  last tag, run `npm run test:real-cards` on an up-to-date `main`, on a computer with the private
+  real cards folder (the maintainer's MSI laptop or HomePC;
+  [docs/maintainers/real-cards.md](../../../docs/maintainers/real-cards.md)). Show its table at
+  step 7. **Stop if any row is read wrong** or a card type reads worse than the baseline. If this
+  computer doesn't have the folder, ask the maintainer to run it. Only its counts may be quoted.
+
 ## 5. Rewrite the notes for volunteers
 
 Draft new wording and **show it to the maintainer before committing**. Rules:

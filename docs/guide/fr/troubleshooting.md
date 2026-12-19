@@ -1,4 +1,4 @@
-<!-- translated-from: f0f925da -->
+<!-- translated-from: 45ec3bdf -->
 
 # Dépannage <a id="troubleshooting"></a>
 
@@ -58,6 +58,32 @@ connexion : vérifiez que le câble de la caméra est bien enfoncé aux deux bou
 directement sur l'ordinateur plutôt que par un hub ou une rallonge, et essayez un autre port USB.
 Les images abîmées sont comptées dans le journal de tScore, qui fait partie d'un rapport de
 problème.
+
+### Le poste de scan ralentit <a id="the-scan-desk-slows-down"></a>
+
+L'ordinateur est-il sur batterie ? Beaucoup d'ordinateurs portables ralentissent pour économiser
+l'énergie, et chaque image de la caméra met alors plus de temps à être lue. Les cartons sont lus
+de la même façon, vous pouvez donc continuer. Fermer tScore et le rouvrir n'y change rien. Pour
+aller plus vite :
+
+- Branchez l'ordinateur si vous le pouvez.
+- Sans courant sur place, réglez Windows sur **Meilleures performances** (Paramètres, Système,
+  Alimentation et batterie, Mode d'alimentation). La batterie se vide plus vite.
+
+Si l'ordinateur est branché et toujours lent, fermez les autres programmes, puis fermez tScore et
+rouvrez-le entre deux cartons. Tous les cartons enregistrés sont conservés.
+
+### Pas de courant sur place <a id="no-power-at-the-venue"></a>
+
+Scanner use plus la batterie que taper, car la caméra est aussi alimentée par l'ordinateur. Pour
+qu'elle dure :
+
+- Arrivez avec l'ordinateur complètement chargé, et essayez d'abord chez vous de scanner longtemps
+  pour voir combien de temps tient le vôtre.
+- Quittez le **Poste de scan** quand aucun carton n'attend : la caméra s'arrête, et redémarre à
+  votre retour.
+- Apportez une réserve : une batterie externe pour ordinateurs portables, un chargeur de voiture
+  pour ordinateurs portables ou un groupe électrogène. Rechargez dans les moments calmes.
 
 ### Les cartons sont lus lentement par vent fort <a id="cards-read-slowly-in-the-wind"></a>
 

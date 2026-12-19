@@ -1,4 +1,4 @@
-<!-- translated-from: f0f925da -->
+<!-- translated-from: 45ec3bdf -->
 
 # Fehlerbehebung <a id="troubleshooting"></a>
 
@@ -60,6 +60,31 @@ der Verbindung: Prüfen Sie, ob das Kabel der Kamera an beiden Enden ganz einges
 Sie die Kamera direkt am Laptop ein statt über einen Hub oder eine Verlängerung, und versuchen Sie
 einen anderen USB-Anschluss. Beschädigte Bilder werden im Protokoll von tScore gezählt, das in
 einem Problembericht enthalten ist.
+
+### Der Scanplatz wird langsamer <a id="the-scan-desk-slows-down"></a>
+
+Läuft der Laptop im Akkubetrieb? Viele Laptops werden dann langsamer, um Strom zu sparen, und jedes
+Bild der Kamera braucht länger zum Lesen. Die Karten werden genauso gelesen, Sie können also
+weitermachen. tScore zu schließen und wieder zu öffnen hilft dagegen nicht. So geht es schneller:
+
+- Schließen Sie den Laptop an das Ladegerät an, wenn es geht.
+- Gibt es vor Ort keinen Strom, stellen Sie Windows auf **Beste Leistung** (Einstellungen, System,
+  Netzbetrieb und Akku, Energiemodus). Das verbraucht den Akku schneller.
+
+Ist der Laptop angeschlossen und trotzdem langsam, schließen Sie andere Programme, und schließen
+und öffnen Sie tScore dann zwischen zwei Karten. Jede gespeicherte Karte bleibt erhalten.
+
+### Kein Strom vor Ort <a id="no-power-at-the-venue"></a>
+
+Scannen verbraucht mehr Akku als Tippen, denn auch die Kamera läuft über den Laptop. Damit er
+länger hält:
+
+- Kommen Sie mit voll geladenem Laptop, und probieren Sie vorher zu Hause längeres Scannen aus, um
+  zu sehen, wie lange Ihrer hält.
+- Verlassen Sie den **Scanplatz**, wenn keine Karten warten: Die Kamera geht aus und startet
+  wieder, wenn Sie zurückkommen.
+- Bringen Sie eine Reserve mit: eine Powerbank für Laptops, ein Kfz-Ladegerät für Laptops oder
+  einen Generator. Laden Sie in ruhigen Phasen.
 
 ### Karten werden im Wind langsam gelesen <a id="cards-read-slowly-in-the-wind"></a>
 

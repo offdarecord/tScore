@@ -103,9 +103,11 @@ describe('the results CSV', () => {
 describe('the printable results (PDF)', () => {
   const html = resultsHtml(report.results, { gaps: [], dates: 'Sat 6 Feb 2027', footer: 'tScore' });
 
-  it('has a table per class, headed with its sections, laps and entries', () => {
+  it('has a table per class, headed with its sections, laps and rider counts', () => {
     expect(lapColumns(trial2()).map((c) => c.label)).toEqual(['Lap 1', 'Lap 2']);
-    expect(html).toContain('<h2>Trial 2<span> · 5 sections × 2 laps · 6 entries</span></h2>');
+    expect(html).toContain('<h2>Trial 2<span> · 5 sections × 2 laps</span></h2>');
+    // Entered, started, finished and placed, under the heading.
+    expect(html).toMatch(/<\/h2>\s*<p class="counts"><b>6<\/b> entered · <b>\d+<\/b> started/);
     expect(html).not.toContain('PROVISIONAL');
   });
 
@@ -357,7 +359,7 @@ describe("every section's score (#163)", () => {
 
   it('heads a two-day class by day, capitalised, with the widest day’s sections', () => {
     expect(two).toContain(
-      '<h2>Trial 2<span> · Day 1: 3 sections × 2 laps; Day 2: 4 sections × 1 lap · 3 entries</span></h2>',
+      '<h2>Trial 2<span> · Day 1: 3 sections × 2 laps; Day 2: 4 sections × 1 lap</span></h2>',
     );
     expect(two).toContain('<th class="s">4</th><th class="n">Lap</th><th class="n">Day</th>');
   });

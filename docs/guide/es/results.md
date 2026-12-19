@@ -1,4 +1,4 @@
-<!-- translated-from: 0767784c -->
+<!-- translated-from: 257e38a5 -->
 
 # Resultados <a id="results"></a>
 
@@ -69,6 +69,13 @@ del piloto se imprime bajo su nombre. Su dorsal no, ni tampoco su club, ni en lo
 la pantalla Resultados (la hoja de cada piloto sí lo lleva): una lista de inscritos da a cada piloto un solo club, a menudo no el suyo. El CSV y el
 archivo de resultados sí lo incluyen. El bloque de un piloto nunca se
 parte entre dos páginas, así que habrá más páginas que en una hoja solo con totales.
+
+Bajo el nombre de cada categoría, una línea cuenta sus pilotos: cuántos están **inscritos**,
+cuántos **salieron** (entregaron una tarjeta o están marcados DNF), los **abandonos**, cuántos
+**terminaron** cada vuelta y cuántos están **clasificados**, con los pilotos Sin premio o no
+competitivos que terminaron sin clasificarse entre paréntesis, p. ej. «12 inscritos · 11 salieron
+· 1 abandono · 10 terminaron · 9 clasificados (1 Sin premio)». En resultados provisionales dice
+también cuántos están **aún en carrera** (con una tarjeta entregada, pero no todas las vueltas).
 
 **Guardar CSV…** guarda dos archivos: el resumen (una fila por piloto, con los totales de cada
 vuelta y, en una prueba de varios días, los días que un piloto DNF no terminó, p. ej. "DNF día 1")

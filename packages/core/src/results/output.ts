@@ -9,6 +9,7 @@ import { CREDIT_CSS, creditHtml } from '../credit.js';
 import { textWidthMm } from '../labels/text.js';
 import type { ClassResults, Entry, EntryDay, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
+import { classCountParts } from './counts.js';
 import { countedScores, penaltyEffect, type SectionRule } from '../scores.js';
 import { LINE_MARK_CSS, lineMarkHtml, lineWords } from './lines.js';
 import type { ResultsGap } from './compute.js';
@@ -704,16 +705,19 @@ function classHtml(
   );
   const head = (label: string, c = '') => `<th${c ? ` class="${c}"` : ''}>${esc(label)}</th>`;
   const col = (mm: number) => `<col style="width:${mm}mm">`;
-  const entries = t(
-    'core.entries',
-    cls.entries.length === 1 ? '{{count}} entry' : '{{count}} entries',
-    {
-      count: cls.entries.length,
-    },
-  );
+  // How many riders entered, started, finished and were placed, each number in bold.
+  const counts = classCountParts(cls, t)
+    .map((p) => {
+      const n = String(p.count);
+      const words = esc(p.words);
+      const at = words.indexOf(n);
+      return at < 0 ? words : `${words.slice(0, at)}<b>${n}</b>${words.slice(at + n.length)}`;
+    })
+    .join(' · ');
   return `
 <section>
-  <h2>${lineMarkHtml(cls.line)}${esc(cls.name)}<span> · ${[...(cls.line ? [lineWords(cls.line, t)] : []), classSummary(cls, t), entries].map(esc).join(' · ')}</span></h2>${classNoteHtml(cls)}
+  <h2>${lineMarkHtml(cls.line)}${esc(cls.name)}<span> · ${[...(cls.line ? [lineWords(cls.line, t)] : []), classSummary(cls, t)].map(esc).join(' · ')}</span></h2>
+  <p class="counts">${counts}</p>${classNoteHtml(cls)}
   <table class="scores${w.size}">
     <colgroup>${col(w.place)}<col>${col(w.lap)}${Array.from({ length: n }, () => col(w.section)).join('')}${col(w.lapTotal)}${multiDay ? col(w.day) : ''}${col(w.pen)}${col(w.total)}${values.map(() => col(w.count)).join('')}</colgroup>
     <thead><tr>${head(t('core.headPlace', 'Place'))}${head(t('core.headRider', 'Rider'))}${head(t('core.headLap', 'Lap'))}${Array.from(
@@ -766,6 +770,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   section { margin-top: 12px; }
   h2 { font-size: 12pt; margin: 0 0 4px; break-after: avoid; }
   h2 span { font-size: 9pt; font-weight: 400; color: #444; }
+  .counts { font-size: 8.5pt; color: #333; margin: -2px 0 4px; break-after: avoid; }
   ${LINE_MARK_CSS}
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th { text-align: left; font-size: 8.5pt; color: #333; border-bottom: 1.5px solid #333; padding: 3px 4px; }

@@ -60,6 +60,12 @@ the Results screen (a rider's own score sheet keeps it): an entry list gives eac
 for. The CSV and the results file still have it. A
 rider's block is never split across two pages, so expect more pages than a totals-only sheet.
 
+Under each class name, a line counts its riders: how many **entered**, **started** (handed in a
+card, or marked DNF), **did not finish**, **finished** every lap and were **placed**, with the No
+award and non-competitive riders who finished but weren't placed in brackets, e.g. "12 entered ·
+11 started · 1 did not finish · 10 finished · 9 placed (1 No award)". On provisional results it
+also says how many are **still riding** (a card in, but not every lap yet).
+
 **Save CSV…** saves two files: the summary (one row per rider, with lap totals, and on a
 multi-day event the days a DNF rider didn't finish, e.g. "DNF day 1") where you choose, and beside it a "… sections.csv" with one row per rider per lap and every section's
 score. Neither has rider numbers.

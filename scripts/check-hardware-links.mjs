@@ -4,7 +4,7 @@
 // stock is outside our control, and the website can change at any time, separately from a release.
 //
 //   node scripts/check-hardware-links.mjs            a short report
-//   node scripts/check-hardware-links.mjs --report   JSON, for the Hardware watch's issue
+//   node scripts/check-hardware-links.mjs --report   JSON, for the Hardware watch's warnings
 //
 // Amazon often answers automated requests with a robot check instead of the product. That's
 // reported as "couldn't check", never as a problem. The request carries no affiliate tag, so a

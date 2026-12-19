@@ -97,9 +97,9 @@ Run `node scripts/check-hardware-links.mjs` on the maintainer's computer (Amazon
 more often). It checks each exact Amazon listing on the website's
 [Recommended hardware](https://offdarecord.github.io/tScore/hardware.html) page. **It warns and
 never blocks the release**: the website isn't part of the release and can be changed at any time.
-Show any `WARN` lines to the maintainer at step 7, and offer a `docs:` pull request changing
-`site/hardware.json` for a listing that's gone or unavailable. A `?` line means Amazon asked for a
-robot check: open that link in a browser instead.
+Show any `WARN` lines to the maintainer at step 7 and leave it there: the website's links never
+change because of availability, and changing a listing is the maintainer's call. A `?` line means
+Amazon asked for a robot check: open that link in a browser instead.
 
 ## 5. Rewrite the notes for volunteers
 

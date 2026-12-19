@@ -50,7 +50,11 @@ notes). Only the maintainer directs this skill.
 6. **Add fixtures**, anonymised: the blank picture under `fixtures/card-profiles/<id>/`, and
    synthetic marked cards from the test card generator where the locator can already read them.
    Never real cards with riders on them.
-7. **Run** `npm run check` (the preset tests check every file in `presets/card-profiles/`).
+7. **Run** `npm run check` (the preset tests check every file in `presets/card-profiles/`). Then run
+   `npm run test:real-cards` on a computer with the private real cards folder (the maintainer's
+   MSI laptop or HomePC; [docs/maintainers/real-cards.md](../../../docs/maintainers/real-cards.md)),
+   or ask the maintainer to: no card type may read a row wrong or read worse than before. Real
+   cards of the new type go in that folder with their true scores, never in the repository.
 8. **Open a pull request**: `feat: build in the <name> card profile`, crediting the club and
    state from the file, linking the issue or saying it came by email (never the sender's
    address). End the body with the usual attribution line.

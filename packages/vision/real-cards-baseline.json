@@ -1,0 +1,29 @@
+{
+  "$comment": "Set by npm run test:real-cards -- --update-baseline. Counts and rates only: never names, photos or paths.",
+  "card_types": {
+    "regional-16": {
+      "cards": 63,
+      "rows": 1008,
+      "read_right": 988,
+      "to_review": 20,
+      "wrong": 0,
+      "read_rate": 0.989
+    },
+    "tas-15": {
+      "cards": 540,
+      "rows": 4164,
+      "read_right": 4017,
+      "to_review": 147,
+      "wrong": 0,
+      "read_rate": 0.975
+    },
+    "tmtc-small-15-sections": {
+      "cards": 63,
+      "rows": 504,
+      "read_right": 497,
+      "to_review": 7,
+      "wrong": 0,
+      "read_rate": 0.99
+    }
+  }
+}

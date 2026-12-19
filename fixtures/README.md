@@ -7,6 +7,8 @@ Ground truth for automated tests:
 - **Real captures** (`cards/captures/`): blank and test-punched cards photographed through
   real cameras, with no labels or names, each with a sidecar saying what is punched. Read by
   `packages/vision/src/captures.test.ts`; see [its README](cards/captures/README.md).
+- **Real event cards** are not here: they show riders' names. `npm run test:real-cards` reads them
+  from a private folder; see [Testing the reader on real cards](../docs/maintainers/real-cards.md).
 - **Golden events** (`golden/`): past events whose official results the engine must reproduce.
   Each file holds the event (classes, sections, laps), riders **by number only**, every card's
   section scores, and per class the official totals and order. Sources are clubs' scoring

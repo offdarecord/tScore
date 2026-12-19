@@ -1,4 +1,4 @@
-<!-- translated-from: 44615e3a -->
+<!-- translated-from: 0767784c -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -30,10 +30,12 @@ Innerhalb jeder Klasse:
 4. Fahrer, die danach immer noch gleich sind, teilen sich den Platz, außer auf dem Podium: Dann
    entscheidet ein Stechen (siehe [Stechen](#ride-offs)).
 
-Sind die Ergebnisse endgültig, bekommt ein nach Gleichstand entschiedener Platz (Fahrer mit
-gleicher Summe, getrennt durch Schritt 3) ein Sternchen, z. B. **2.\***, im PDF und bei den
+Ein nach Gleichstand entschiedener Platz (Fahrer mit gleicher Summe, getrennt durch Schritt 3)
+bekommt ein Sternchen, z. B. **2.\***, im PDF und bei den
 Live-Ergebnissen. Unter der Tabelle jeder Klasse erklärt das PDF, wie jeder Gleichstand entschieden
-wurde, z. B. „2. und 3. waren mit 14 gleichauf: 2. hatte mehr 0er (9 zu 7).“ Fahrer, die sich
+wurde, z. B. „2. und 3. waren mit 14 gleichauf: 2. hatte mehr 0er (9 zu 7).“ Das erscheint,
+sobald alle Fahrer im Gleichstand alle Karten abgegeben haben, auch bevor die Ergebnisse endgültig
+sind. Fahrer, die sich
 einen Platz teilen, behalten das **=** und bekommen kein Sternchen.
 
 Solange die Ergebnisse vorläufig sind, stehen Fahrer mit allen Karten vorn. Es folgen Fahrer mit
@@ -184,8 +186,8 @@ Jugendlichen als Initiale, und Fahrer außer Wertung nur mit Zählungen, nie mit
 Summe. Fahrer ohne Preis und außer Wertung zeigen **(Ohne Preis)** oder **(Außer Wertung)** neben
 dem Namen, und wer nicht ins Ziel kam, DNF statt eines Platzes. Bei einer mehrtägigen
 Veranstaltung steht in der Spalte eines früheren, nicht beendeten Tages DNF.
-Sind die Ergebnisse endgültig, bekommt ein nach Gleichstand entschiedener Platz ein Sternchen
-(**1\***), und die Klassenüberschrift sagt „\* Platz nach Gleichstand entschieden“.
+Sobald alle Fahrer im Gleichstand da sind, bekommt ein nach Gleichstand entschiedener Platz ein
+Sternchen (**1\***), und die Klassenüberschrift sagt „\* Platz nach Gleichstand entschieden“.
 
 Um den großen Bildschirm zwischen Vollbild und Fenster umzuschalten, klicken Sie darauf und
 drücken **F11**, oder doppelklicken Sie darauf. Beim Öffnen und immer, wenn die Maus darüber

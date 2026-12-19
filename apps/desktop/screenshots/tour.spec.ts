@@ -41,7 +41,7 @@ const today = () => {
  * Save the window, mouse out of the way. The throwaway folders' paths include this computer's
  * user name, so they're shown as a volunteer's Documents folder instead: the pictures are public.
  */
-async function shot(name: string, page: Page = window) {
+async function shot(name: string, page: Page = window, crop?: { width: number; height: number }) {
   if (LANG !== 'en' && page === window) await showIn(LANG);
   await page.evaluate(
     ([from, to]) => {
@@ -55,7 +55,10 @@ async function shot(name: string, page: Page = window) {
   // The big screen shows a hint whenever the mouse moves over it: leave its mouse alone.
   if (page === window) await window.mouse.move(SIZE.width - 5, 5);
   await page.waitForTimeout(300);
-  await page.screenshot({ path: join(MEDIA, `${name}.png`) });
+  await page.screenshot({
+    path: join(MEDIA, `${name}.png`),
+    ...(crop && { clip: { x: 0, y: 0, ...crop } }),
+  });
   // Nothing from this computer may show: fail rather than publish it.
   const text = await page.evaluate(() => document.body.innerText);
   expect(text).not.toContain(tmpdir());
@@ -65,13 +68,20 @@ async function shot(name: string, page: Page = window) {
 
 /** A4 at 96 px to the inch, as a PDF viewer shows a page at 100 %. */
 const A4 = { width: 794, height: 1123 };
+/** The width of the PDF viewer's scrollbars, shown when a PDF has more than one page. */
+const SCROLLBAR = 15;
 
 /**
  * Save a PDF the app just saved, as it prints: the file itself, shown by Chromium's own PDF
  * viewer (toolbar hidden) in a window opened just for the picture. Not the screen it came from,
- * so the picture is exactly what a club prints or posts, page margins and all.
+ * so the picture is exactly what a club prints or posts, page margins and all. A longer PDF shows
+ * its first page: the window is bigger by the viewer's scrollbars, and they're cropped off.
  */
 async function pdfShot(name: string, pdf: string) {
+  const pages = readFileSync(pdf, 'latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0;
+  expect(pages).toBeGreaterThan(0);
+  const extra = pages > 1 ? SCROLLBAR : 0;
+  const size = { width: A4.width + extra, height: A4.height + extra };
   const opened = run.app.waitForEvent('window');
   await run.app.evaluate(
     ({ BrowserWindow }, [url, width, height]) => {
@@ -83,13 +93,13 @@ async function pdfShot(name: string, pdf: string) {
       });
       void win.loadURL(url);
     },
-    [`${pathToFileURL(pdf).href}#toolbar=0&navpanes=0&view=FitH`, A4.width, A4.height] as const,
+    [`${pathToFileURL(pdf).href}#toolbar=0&navpanes=0&view=FitH`, size.width, size.height] as const,
   );
   const page = await opened;
-  await page.setViewportSize(A4);
+  await page.setViewportSize(size);
   // The viewer draws the page a moment after the file loads.
   await page.waitForTimeout(3_000);
-  await shot(name, page);
+  await shot(name, page, A4);
   await page.close();
 }
 
@@ -244,6 +254,7 @@ test('screens for the README and the feature tour', async () => {
     const saved = join(run.userData, 'results.pdf');
     await saveAs(saved);
     await window.getByRole('button', { name: 'Save PDF…' }).click();
+    await window.getByRole('menuitem', { name: /Full results/ }).click();
     await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toBeVisible();
     await pdfShot('results-pdf', saved);
   }

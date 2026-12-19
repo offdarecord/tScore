@@ -4,6 +4,7 @@ import { countBackRiders, countBacks } from './countback.js';
 import { DEMO_EVENT, DEMO_OPTIONS } from './demo-event.test-fixture.js';
 import type { EntryInput, EventInput } from './model.js';
 import { countBackWords, resultsHtml } from './output.js';
+import { gateTieBreaks } from '../scores.js';
 
 const rider = (number: number, extra: Partial<EntryInput> = {}): EntryInput => ({
   number,
@@ -158,7 +159,7 @@ describe('count-backs (#417)', () => {
     const e = event({ 7: [0, 0, 3, 3], 8: [0, 1, 2, 3], 9: [3, 3, 3, 3] });
     const opts = { gaps: [], dates: '', footer: '' };
 
-    it('marks count-back places and explains each one under the class, once final', () => {
+    it('marks count-back places and explains each one under the class', () => {
       const html = resultsHtml(final(e), opts);
       expect(html).toContain('<td class="place">1st*</td>');
       expect(html).toContain('<td class="place">2nd*</td>');
@@ -168,8 +169,37 @@ describe('count-backs (#417)', () => {
       );
     });
 
-    it('shows no marks or notes while results are provisional', () => {
-      const html = resultsHtml(provisional(e), opts);
+    it('marks them while provisional too, once every rider in the tie is in', () => {
+      const html = resultsHtml(provisional(e), {
+        ...opts,
+        gaps: [{ kind: 'missing_card', number: 9, className: 'Open', day: 1, lap: 2 }],
+      });
+      expect(html).toContain('PROVISIONAL');
+      expect(html).toContain('<td class="place">1st*</td>');
+      expect(html).toContain('<td class="place">2nd*</td>');
+      expect(html).toContain(
+        '* Placed on count-back. 1st and 2nd were level on 6: 1st had more 0s (2 to 1).',
+      );
+    });
+
+    it('a gate trial says who had more 11s', () => {
+      const gate: EventInput = {
+        ...event({ 7: [11, 11, 0, 0], 8: [11, 10, 1, 0], 9: [5, 5, 5, 5] }),
+        scoring: {
+          ...DEMO_EVENT.scoring,
+          direction: 'high_wins',
+          sectionRule: 'sum_of_gates',
+          tieBreaks: ['total', ...gateTieBreaks([0, 1, 2, 3, 5]), 'ride_off'],
+        },
+      };
+      const html = resultsHtml(provisional(gate), opts);
+      expect(html).toContain('<td class="place">1st*</td>');
+      expect(html).toContain('1st and 2nd were level on 22: 1st had more 11s (2 to 1).');
+    });
+
+    it('no mark while a rider in the tie still has a score to decide', () => {
+      const open = event({ 7: [0, 0, 3, 3], 8: [0, 1, 2, null], 9: [3, 3, 3, 3] });
+      const html = resultsHtml(provisional(open), opts);
       expect(html).not.toContain('1st*');
       expect(html).not.toContain('Placed on count-back');
     });

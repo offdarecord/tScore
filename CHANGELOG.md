@@ -5,21 +5,19 @@
 
 ### Added
 
-* build in the TAS small 15 sections card profile ([#530](https://github.com/offdarecord/tScore/issues/530)) ([9f19d85](https://github.com/offdarecord/tScore/commit/9f19d850447b2a067472da331bbda8f359b041f7))
-* list only differences from the card photo on rider sheets ([#529](https://github.com/offdarecord/tScore/issues/529)) ([a148ac3](https://github.com/offdarecord/tScore/commit/a148ac3105b6db3b727ce25d667a203209f970e5))
-* offer DNS for riders with no card in on Progress and Still on course ([#527](https://github.com/offdarecord/tScore/issues/527)) ([7bd50f8](https://github.com/offdarecord/tScore/commit/7bd50f866b73a1673f90670d2378a820821e7f29))
-* rest the scan desk when nothing moves, to save a laptop's battery ([#539](https://github.com/offdarecord/tScore/issues/539)) ([0fb8f2c](https://github.com/offdarecord/tScore/commit/0fb8f2ca1ea6bf760370019c8fdb2b60c07ee6be))
-* send a probable reading to the Review queue with R ([#531](https://github.com/offdarecord/tScore/issues/531)) ([528b67b](https://github.com/offdarecord/tScore/commit/528b67b9834f30a63c1050638175c73f52f52b28))
-* **site:** show the laptop and printer on the hardware page, with icons ([#532](https://github.com/offdarecord/tScore/issues/532)) ([fc83d9d](https://github.com/offdarecord/tScore/commit/fc83d9d922cba88cb87a2f007d49b5f0ae815ca4))
-* summary results PDF and rider counts under each class ([#541](https://github.com/offdarecord/tScore/issues/541)) ([ae0708d](https://github.com/offdarecord/tScore/commit/ae0708dc1abbfb0f7998d2d19d60a5195255c743))
+* **Rider counts and a Summary PDF.** Under each class, the results PDF now says how many riders entered, started, did not finish, finished and were placed, and while results are provisional, how many are still riding. **Save PDF…** also offers a **Summary**: one line per rider with lap totals and score counts, which takes far less paper for the noticeboard ([#541](https://github.com/offdarecord/tScore/issues/541), [#546](https://github.com/offdarecord/tScore/issues/546))
+* **The scan desk rests when nothing moves, to save the laptop's battery.** With the mat empty, or a card read and not yet lifted off, tScore only glances at the picture until something moves. Cards read the same. If cards seem slow to be noticed, switch off **Rest when nothing moves** in the scan desk's Camera section ([#539](https://github.com/offdarecord/tScore/issues/539))
+* **Press R to send a card to the Review queue.** When the scan desk offers a probable reading and riders are queuing, R puts the card in the Review queue with its photo, to check later ([#531](https://github.com/offdarecord/tScore/issues/531))
+* **Mark DNS from Progress and Still on course.** A rider with no card in on any day can be marked DNS there, with Undo straight after ([#527](https://github.com/offdarecord/tScore/issues/527))
+* **Built-in TAS small 15 sections card**, Tasmania's smaller 15-row card. An event can accept both Tasmanian cards at once ([#530](https://github.com/offdarecord/tScore/issues/530))
+* **Rider sheets only point out differences from the card photo**: a score the desk changed, a missed section scored, or a double punch settled. Fixing your own typing isn't listed ([#529](https://github.com/offdarecord/tScore/issues/529))
 
 
 ### Fixed
 
-* count a non-competitive rider as still riding until all their cards are in ([#546](https://github.com/offdarecord/tScore/issues/546)) ([5a8e1de](https://github.com/offdarecord/tScore/commit/5a8e1dee71540325a4943bfdc18525c6ca28acc9))
-* read each row against its own black when glare greys the section column ([#534](https://github.com/offdarecord/tScore/issues/534)) ([38c4ee5](https://github.com/offdarecord/tScore/commit/38c4ee5bb029eb3c95e0ee5cba5a472267b12b07))
-* send a hole that clips the next number to a person again ([#540](https://github.com/offdarecord/tScore/issues/540)) ([38fc6f9](https://github.com/offdarecord/tScore/commit/38fc6f98657afde3535d66109455cd472354397e))
-* show count-backs once every rider in the tie is in, not only when final ([#528](https://github.com/offdarecord/tScore/issues/528)) ([ebbc31b](https://github.com/offdarecord/tScore/commit/ebbc31b3b6b26a69d91d036dc49c4ccaf1ed69d1))
+* Glare from the camera's own light no longer sends clearly punched rows to the Review queue as often. The guide also suggests trying the camera's light off, and how to scan with no power at the venue ([#534](https://github.com/offdarecord/tScore/issues/534), [#537](https://github.com/offdarecord/tScore/issues/537))
+* A hole that clips the next number goes to a person again, rather than being read as a score ([#540](https://github.com/offdarecord/tScore/issues/540))
+* A count-back asterisk shows as soon as every rider in the tie has every card in, without marking results final first ([#528](https://github.com/offdarecord/tScore/issues/528))
 
 ## [0.9.13](https://github.com/offdarecord/tScore/compare/v0.9.12...v0.9.13) (2026-12-18)
 

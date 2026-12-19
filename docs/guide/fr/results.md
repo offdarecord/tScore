@@ -1,4 +1,4 @@
-<!-- translated-from: 44615e3a -->
+<!-- translated-from: 0767784c -->
 
 # Résultats <a id="results"></a>
 
@@ -31,10 +31,11 @@ Dans chaque catégorie :
 4. Les pilotes encore à égalité après tout cela partagent la place, sauf sur le podium : un
    barrage les départage alors (voir [Barrages](#ride-offs)).
 
-Une fois les résultats définitifs, une place départagée (pilotes au même total, séparés par
-l'étape 3) porte un astérisque, comme **2e\***, sur le PDF et sur les résultats en direct. Sous le
+Une place départagée (pilotes au même total, séparés par l'étape 3) porte un astérisque, comme **2e\***, sur le PDF et sur les résultats en direct. Sous le
 tableau de chaque catégorie, le PDF explique comment chaque égalité a été départagée, par exemple
-« 2e et 3e étaient à égalité à 14 : 2e avait plus de 0 (9 contre 7). » Les pilotes qui partagent
+« 2e et 3e étaient à égalité à 14 : 2e avait plus de 0 (9 contre 7). » Cela s'affiche dès que tous
+les pilotes à égalité ont rendu toutes leurs cartes, sans attendre que les résultats soient
+définitifs. Les pilotes qui partagent
 une place gardent le **=** et n'ont pas d'astérisque.
 
 Tant que les résultats sont provisoires, les pilotes dont tous les cartons sont rendus passent en
@@ -186,7 +187,7 @@ jamais de total de tour ni de total. Les pilotes sans récompense et hors classe
 **(Sans récompense)** ou **(Hors classement)** à côté du nom, et un pilote qui n'a pas terminé,
 DNF à la place du classement. Sur une épreuve de plusieurs jours, un jour
 précédent non terminé indique DNF dans sa colonne.
-Une fois les résultats définitifs, une place départagée porte un astérisque (**1\***), et le titre
+Une place départagée porte un astérisque (**1\***) dès que tous les pilotes à égalité sont rentrés, et le titre
 de la catégorie indique « \* place départagée ».
 
 Pour passer le grand écran du plein écran à une fenêtre, cliquez dessus et appuyez sur **F11**,

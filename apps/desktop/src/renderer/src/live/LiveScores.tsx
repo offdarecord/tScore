@@ -226,8 +226,8 @@ export function LiveScores() {
   const columns = current ? liveColumns(current.cls) : [];
   const ruled = (c: LiveColumn, base: string) => (c.rule ? `${base} live-rule` : base);
   const final = results.status === 'final';
-  // Count-backs (#417): marked only once results are final, when every rider in the tie is in.
-  const countBack = final && current ? countBackRiders(current.cls) : new Set<number>();
+  // Count-backs (#417): marked once every rider in the tie is in, final or not.
+  const countBack = current ? countBackRiders(current.cls) : new Set<number>();
   const markOnPage = current?.rows.some((e) => countBack.has(e.number)) === true;
   return (
     <main className="live" onDoubleClick={fullScreen}>

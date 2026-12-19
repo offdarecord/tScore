@@ -1,4 +1,4 @@
-<!-- translated-from: 44615e3a -->
+<!-- translated-from: 0767784c -->
 
 # Resultados <a id="results"></a>
 
@@ -31,10 +31,11 @@ Dentro de cada categoría:
 4. Los pilotos que siguen empatados después de todo eso comparten el puesto, salvo en el podio:
    entonces lo decide un desempate en zona (vea [Desempates en zona](#ride-offs)).
 
-Cuando los resultados son definitivos, un puesto decidido por desempate (pilotos con el mismo
-total, separados por el paso 3) lleva un asterisco, como **2.º\***, en el PDF y en los resultados
+Un puesto decidido por desempate (pilotos con el mismo total, separados por el paso 3) lleva un asterisco, como **2.º\***, en el PDF y en los resultados
 en directo. Bajo la tabla de cada categoría, el PDF explica cómo se decidió cada desempate, por
-ejemplo "2.º y 3.º empataron a 14: 2.º tuvo más 0 (9 a 7)." Los pilotos que comparten puesto
+ejemplo "2.º y 3.º empataron a 14: 2.º tuvo más 0 (9 a 7)." Se muestra en cuanto todos los
+pilotos del empate tienen todas sus tarjetas, sin esperar a marcar los resultados como definitivos.
+Los pilotos que comparten puesto
 mantienen el **=** y no llevan asterisco.
 
 Mientras los resultados son provisionales, primero van los pilotos con todas las tarjetas. Les
@@ -181,7 +182,7 @@ apellidos de juveniles como inicial, y pilotos no competitivos solo con recuento
 de vuelta ni total. Los pilotos sin premio y no competitivos muestran **(Sin premio)** o **(No
 competitivo)** junto al nombre, y quien no terminó, DNF en lugar del puesto. En una prueba de
 varios días, un día anterior que no terminó dice DNF en su columna.
-Cuando los resultados son definitivos, un puesto decidido por desempate lleva un asterisco (**1\***),
+Un puesto decidido por desempate lleva un asterisco (**1\***) en cuanto todos los pilotos del empate tienen sus tarjetas,
 y el título de la categoría dice "\* puesto decidido por desempate".
 
 Para pasar la pantalla grande de pantalla completa a ventana, haz clic en ella y pulsa **F11**,

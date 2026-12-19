@@ -91,10 +91,25 @@ describe("reading an Amazon product page's availability", () => {
     ).toBe('ok');
   });
 
+  it("isn't fooled by the words Amazon keeps in every page's scripts", () => {
+    const script = '<script>{"currentlyUnavailableMessage":"Currently unavailable."}</script>';
+    const inStock = '<div id="availability"><span> In stock </span></div>';
+    expect(amazonAvailability(200, `${script}${inStock}<input id="add-to-cart-button">`)).toBe(
+      'ok',
+    );
+    expect(amazonAvailability(200, script + inStock)).toBe('ok');
+  });
+
   it('reads a product listed but not for sale', () => {
-    expect(amazonAvailability(200, '<div id="outOfStock">Currently unavailable.</div>')).toBe(
+    expect(amazonAvailability(200, '<div id="outOfStock" class="a-box"></div>')).toBe(
       'unavailable',
     );
+    expect(
+      amazonAvailability(
+        200,
+        '<div id="availability"><span>\n Currently unavailable. </span></div>',
+      ),
+    ).toBe('unavailable');
   });
 
   it('reads a page that no longer exists', () => {

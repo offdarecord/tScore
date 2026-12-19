@@ -144,7 +144,11 @@ export function amazonAvailability(status, html) {
     return 'unchecked';
   }
   if (status !== 200) return 'unchecked';
-  if (/id="outOfStock"|Currently unavailable\.?/i.test(html)) return 'unavailable';
-  if (/id="(add-to-cart-button|buy-now-button)"|id="availability"/.test(html)) return 'ok';
+  if (html.includes('id="outOfStock"')) return 'unavailable';
+  if (/id="(add-to-cart-button|buy-now-button)"/.test(html)) return 'ok';
+  // Every product page, on sale or not, carries these words in its scripts. Only count them where
+  // they're shown on the page: straight after a tag.
+  if (/>\s*Currently unavailable/i.test(html)) return 'unavailable';
+  if (html.includes('id="availability"')) return 'ok';
   return 'unchecked';
 }

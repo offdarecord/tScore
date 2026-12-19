@@ -93,7 +93,12 @@ export function renderGroup(data, group) {
         `  <p>${escape(p.text)}</p>`,
         `  <p class="buy"><a href="${escape(productUrl(data.store, p, data.affiliateTag))}" target="_blank" rel="${rel}">${escape(link)}</a>${note}</p>`,
         ...(elsewhere.length
-          ? ['  <p>Elsewhere:</p>', '  <ul class="regions">', ...elsewhere, '  </ul>']
+          ? [
+              `  <p id="${escape(p.id)}-elsewhere">Elsewhere:</p>`,
+              '  <ul class="regions">',
+              ...elsewhere,
+              '  </ul>',
+            ]
           : []),
         `</li>`,
       ]

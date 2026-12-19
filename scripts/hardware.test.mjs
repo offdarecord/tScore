@@ -72,7 +72,7 @@ describe('Recommended hardware page', () => {
   });
 
   it('points every in-page link and icon at something on the page', () => {
-    const page = renderHardwarePage(template, data).replace(/<!--[\s\S]*?-->/g, '');
+    const page = renderHardwarePage(template, data);
     const ids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
     const targets = [...page.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
     // The step panels link to the laptop, camera, look-alikes, labels and mat sections.

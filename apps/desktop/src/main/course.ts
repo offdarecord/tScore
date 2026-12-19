@@ -92,6 +92,7 @@ export function courseView(store: EventStore, requestedDay?: number, now = new D
         ...(r.minutesOut !== undefined && { minutesOut: r.minutesOut }),
         ...(r.overdue && { overdue: r.overdue }),
         ...(r.carrying !== undefined && { carrying: r.carrying }),
+        ...(r.noCards && { noCards: true as const }),
       })),
   };
 }

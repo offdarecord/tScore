@@ -67,6 +67,11 @@ export interface RiderCourse {
   };
   /** The last hand-in brought more than one card (laps carried together). */
   readonly carrying?: number;
+  /**
+   * No card in for the rider on any day of the event, so the desk may mark them DNS (did not
+   * start) as well as DNF. Only while they're waiting or out.
+   */
+  readonly noCards?: true;
   readonly total: number;
 }
 
@@ -122,6 +127,8 @@ export function courseReport(
     byRider.set(c.number, list);
   }
   for (const list of byRider.values()) list.sort((a, b) => a.lap - b.lap);
+  // Riders with a card in on any day: anyone else could still be a DNS.
+  const anyCard = new Set(cards.map((c) => c.number));
 
   // Average lap per class: the time between a rider's hand-ins, shared out over the laps each
   // hand-in brought (lap 1 counts from the start, when there is one).
@@ -233,6 +240,8 @@ export function courseReport(
         }),
       // Laps handed in together are the card itself with two laps on one card (#513).
       ...(carrying > 1 && perCard === 1 && { carrying }),
+      ...((state === 'out' || state === 'waiting') &&
+        !anyCard.has(entry.number) && { noCards: true as const }),
     });
   }
 

@@ -65,6 +65,22 @@ describe('still on course', () => {
     expect(r.counts).toMatchObject({ out: 1, in: 1, dnf: 1, dns: 1, cardsIn: 4, cardsExpected: 9 });
   });
 
+  it('says who has no card in on any day, so the desk can mark them DNS as well as DNF', () => {
+    const r = report(
+      [rider(1), rider(2), rider(3, 'Trial 2', { status: 'dnf' }), rider(4)],
+      [card(1, 1, 40), { ...card(4, 1, 40), day: 2 }],
+      130,
+    );
+    expect(r.riders.filter((x) => x.noCards).map((x) => x.number)).toEqual([2]);
+    // Before the start too, while they're waiting.
+    expect(
+      courseReport(setup, [rider(1)], [], { day: 1, now: at(-5), start: START }).riders[0],
+    ).toMatchObject({
+      state: 'waiting',
+      noCards: true,
+    });
+  });
+
   it("leaves minders out, and doesn't count riders whose class isn't riding that day", () => {
     const r = report([rider(1, 'Minder'), rider(2)], [], 5);
     expect(r.riders.map((x) => x.number)).toEqual([2]);

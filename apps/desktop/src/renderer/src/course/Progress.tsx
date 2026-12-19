@@ -180,7 +180,12 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
                     components={{ strong: <strong /> }}
                   />
                 </Text>
-                <MarkDnf number={r.number} name={r.name} onMark={mark} />
+                <MarkDnf
+                  number={r.number}
+                  name={r.name}
+                  noCards={r.noCards === true}
+                  onMark={mark}
+                />
               </Group>
             ))}
           </Stack>

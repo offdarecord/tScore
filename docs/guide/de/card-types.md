@@ -1,4 +1,4 @@
-<!-- translated-from: abceae00 -->
+<!-- translated-from: 8be650a3 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -8,10 +8,11 @@ Spalte für welche Wertung steht und wie tScore sie liest. Öffnen Sie **Kartent
 Startseite, um die Typen zu sehen, die dieser Laptop kennt.
 
 - **In tScore enthalten**: Kartentypen, die mit tScore kommen: **VIC 16 sections** (die Karte
-  aus Victoria), **TAS 15 sections** (die 15-zeilige Karte aus Tasmanien) und **NZ South Island 15
-  sections** (eine gelochte Karte ohne schwarze Spalte, gefunden an ihrer Form und ihrem Druck). Hat
-  ein früheres tScore die Karte aus Tasmanien importiert oder haben Sie die neuseeländische Karte aus
-  einem Foto eingerichtet, auf diesem Laptop, tritt die enthaltene an ihre Stelle, und
+  aus Victoria), **TAS 15 sections** (die 15-zeilige Karte aus Tasmanien), **TAS small 15
+  sections** (die kleinere 15-zeilige Karte aus Tasmanien, mit niedrigeren Zeilen) und **NZ South
+  Island 15 sections** (eine gelochte Karte ohne schwarze Spalte, gefunden an ihrer Form und ihrem
+  Druck). Hat ein früheres tScore die Karte aus Tasmanien importiert oder haben Sie die kleine
+  tasmanische oder die neuseeländische Karte aus einem Foto eingerichtet, auf diesem Laptop, tritt die enthaltene an ihre Stelle, und
   Veranstaltungen, die mit Ihrer Kopie eingerichtet wurden, öffnen und lesen wie bisher.
 - **Kartentyp aus einem Foto hinzufügen**: Richten Sie die eigene Karte Ihres Vereins ein, gleich
   welcher Gestaltung (siehe
@@ -33,9 +34,10 @@ Jeder Kartentyp, ob in tScore enthalten oder auf diesem Laptop hinzugefügt, wir
 
 Jeder Kartentyp auf diesem Laptop wird in der [Einrichtung](before-the-event.md#event-setup)
 unter **Kartentypen** angeboten. Eine neue Veranstaltung nimmt anfangs VIC 16 sections und jeden
-auf diesem Laptop eingerichteten oder importierten Kartentyp an; haken Sie **TAS 15 sections** oder
-**NZ South Island 15 sections** für eine Veranstaltung an, die ihn nutzt. Eine Veranstaltung kann mehr als einen annehmen: Der
-Scanplatz liest jede Karte als den Typ, zu dem sie passt (siehe
+auf diesem Laptop eingerichteten oder importierten Kartentyp an; haken Sie **TAS 15 sections**,
+**TAS small 15 sections** oder **NZ South Island 15 sections** für eine Veranstaltung an, die ihn
+nutzt. Eine Veranstaltung kann mehr als einen annehmen, etwa beide tasmanischen Karten, wenn ein
+Verein zwei Kartenbestände aufbraucht: Der Scanplatz liest jede Karte als den Typ, zu dem sie passt (siehe
 [Veranstaltungen mit mehr als einem Kartentyp](event-day.md#events-with-more-than-one-card-type)).
 
 Ein angelernter oder importierter Kartentyp wird gegen seine eigene leere Karte gelesen.

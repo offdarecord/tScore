@@ -77,6 +77,7 @@ describe('card profiles on this laptop', () => {
       'TAS 15 sections',
       'ACT 10 sections',
       'NZ South Island 15 sections',
+      'TAS small 15 sections',
     ]);
   });
 
@@ -94,6 +95,7 @@ describe('card profiles on this laptop', () => {
       'tas-15',
       'cbr-v1',
       'nz-south-15',
+      'tas-small-15',
     ]);
     expect(shelf.get('tmtc-15-sections-take-2')).toEqual({ profile: tas, builtIn: true });
     // Its file again can't replace the built-in one.
@@ -120,6 +122,7 @@ describe('card profiles on this laptop', () => {
       ['tas-15', true],
       ['cbr-v1', true],
       ['nz-south-15', true],
+      ['tas-small-15', true],
       ['example-club-10', false],
     ]);
     expect(two.shelf.get(CLUB_CARD.id)?.profile).toEqual(profile);

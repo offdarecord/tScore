@@ -1,5 +1,5 @@
 // The website's Supported cards list (site/cards.html): one line per card type built into tScore
-// that the scan desk reads, each linking to its blank card picture. Built from
+// that the scan desk reads, each name linking to its blank card picture. Built from
 // presets/card-profiles/ by build-site.mjs, so a card type added there shows on the website with
 // no other change. Only punched cards are listed: the scan desk reads punched cards only, and a
 // pen-marked card is kept just so old events open (ADR 0019).
@@ -21,9 +21,8 @@ export function loadSupportedCards(root) {
         id: p.id,
         name: p.name,
         // The name already says the region and the sections; a club, if the file names one, doesn't.
+        // No size: a card set up from one photo has a guessed size, and the reader needs only its shape.
         club: p.credit?.club ?? '',
-        // Non-breaking spaces, so a phone never splits the size over two lines.
-        size: `${Math.round(p.card.width_mm)}\u00a0×\u00a0${Math.round(p.card.height_mm)}\u00a0mm`,
         blankImage: p.blank_image,
         picture: `cards/${p.id}${extname(p.blank_image)}`,
       };
@@ -35,8 +34,8 @@ export function loadSupportedCards(root) {
 export function renderSupportedCards(cards) {
   return cards
     .map((c) => {
-      const facts = [c.club, c.size].filter(Boolean);
-      return `<li><a href="${escape(c.picture)}">${escape(c.name)}</a>: ${escape(facts.join(', '))}</li>`;
+      const club = c.club ? ` (${escape(c.club)})` : '';
+      return `<li><a href="${escape(c.picture)}">${escape(c.name)}</a>${club}</li>`;
     })
     .join('\n');
 }

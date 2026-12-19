@@ -71,6 +71,24 @@ describe('Recommended hardware page', () => {
     expect(page.match(/target="_blank" rel="[a-z ]*noopener"/g)).toHaveLength(links.length);
   });
 
+  it('points every in-page link and icon at something on the page', () => {
+    const page = renderHardwarePage(template, data).replace(/<!--[\s\S]*?-->/g, '');
+    const ids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    const targets = [...page.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    // The step panels link to the laptop, camera, look-alikes, labels and mat sections.
+    expect(targets).toEqual(
+      expect.arrayContaining([
+        'own-h',
+        'camera-h',
+        'untested',
+        'labels-h',
+        'mat-h',
+        'icon-printer',
+      ]),
+    );
+    for (const t of targets) expect(ids, `#${t}`).toContain(t);
+  });
+
   it('refuses a typo in the product list', () => {
     const bad = { ...data, products: [{ ...data.products[0], status: 'tsted', asin: 'abc' }] };
     expect(hardwareProblems({ ...data, storeName: '' })).toEqual(['storeName is missing']);

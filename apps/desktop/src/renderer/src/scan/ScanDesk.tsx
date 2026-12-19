@@ -59,7 +59,9 @@ import {
   type CameraFound,
 } from '../camera/savedCamera';
 import './cameraFlash.css';
+import { DeskRest, glancer, type RestView } from './deskRest';
 import { LightAdjustControls, useLightAdjust } from './LightAdjust';
+import { useSavedSwitch } from './savedSwitch';
 import { DeskPace, LightLog, lightSettings, meanLevel } from './lightLog';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
@@ -570,6 +572,12 @@ export function ScanDesk({
   const lightLog = useRef(new LightLog());
   // How fast the desk goes (#413): each frame's time and each card's save, logged with the light.
   const pace = useRef(new DeskPace());
+  // Resting while nothing happens on the mat, to save the laptop's battery; off reads every picture.
+  const [restOn, setRestOn] = useSavedSwitch('tscore.scan.rest');
+  const restOnRef = useRef(restOn);
+  restOnRef.current = restOn;
+  const rest = useRef(new DeskRest());
+  const glance = useRef<ReturnType<typeof glancer> | null>(null);
   // Reads each frame off the screen's thread; closed with the desk.
   const reader = useRef<BackgroundReader | null>(null);
   useEffect(
@@ -999,10 +1007,19 @@ export function ScanDesk({
   useEffect(() => {
     if (!source) return;
     let alive = true;
+    rest.current.wake();
     const pass = async () => {
       if (busy.current) return;
-      busy.current = true;
       const started = performance.now();
+      // Taken before the picture is read, so anything put down meanwhile differs from it.
+      const small =
+        restOnRef.current && source.kind === 'camera'
+          ? (glance.current ??= glancer())(video.current)
+          : null;
+      if (!rest.current.next(small, waitingForLift.current, started)) return;
+      let showed: RestView = 'other';
+      let stirring = false;
+      busy.current = true;
       let away = 0;
       let held: HeldPicture | null = null;
       try {
@@ -1045,7 +1062,7 @@ export function ScanDesk({
                 camera: camNow.current.name,
                 adjusting: lightRef.current.on,
                 ...reading,
-                pace: pace.current.take(),
+                pace: { ...pace.current.take(), rest: rest.current.take() },
               })
               .catch(() => undefined);
           }
@@ -1123,12 +1140,14 @@ export function ScanDesk({
         }
         // Something moving in view: a hand, or a card being slid into place (#233).
         const moving = !!step?.moving;
+        stirring = moving;
         // A reading waits for Enter or Esc: nothing else is said until it's dealt with (#233).
         if (shownRef.current?.verdict.kind === 'review') return;
         if (waitingForLift.current) {
           // Lifted off once no card has been seen for a few frames running, so one frame the
           // reader misses doesn't read the same card again (#233).
           liftRun.current = card ? 0 : liftRun.current + 1;
+          if (card) showed = 'lift';
           if (liftRun.current >= LIFT_FRAMES) {
             waitingForLift.current = false;
             liftRun.current = 0;
@@ -1153,9 +1172,11 @@ export function ScanDesk({
         // A card there that can't be read: keep its frame, once (#203). Only a card-shaped area
         // lying still, with no hand in view: not the empty mat's shadow or mesh, a card moving,
         // or a hand (#272).
-        const view = read?.view ?? null;
-        const settled = settle.current.push(view?.card ?? null, moving);
-        const state = matState(r.ok, view, settled);
+        const onMat = read?.view ?? null;
+        const settled = settle.current.push(onMat?.card ?? null, moving);
+        const state = matState(r.ok, onMat, settled);
+        if (card || onMat?.card) showed = 'card';
+        else if (state === 'empty' && !r.ok && r.reason === 'NO_CARD') showed = 'empty';
         if (unread.current.push(state) && got && !r.ok) {
           keepUnread(got, r.reason, r.tried ?? []);
         }
@@ -1168,11 +1189,11 @@ export function ScanDesk({
           noLabelRun.current = 0;
           gate.current.push(null);
           setPhase('searching');
-          const says = notReadSays(r.reason, { moving, view, there: state === 'there' });
+          const says = notReadSays(r.reason, { moving, view: onMat, there: state === 'there' });
           if (says) sayHeld(said(says));
           // "Card cut off" for a long run with nothing on the mat: logged once, with the
           // picture's levels, so a light mat taken for a card's edge can be diagnosed (#328).
-          if (got && cutOffRun.current.push(r.reason, state === 'there' || !!view?.card)) {
+          if (got && cutOffRun.current.push(r.reason, state === 'there' || !!onMat?.card)) {
             const m = measureFrame(got.frame);
             void window.tscore
               ?.deskCutOffRun?.({
@@ -1197,7 +1218,9 @@ export function ScanDesk({
       } finally {
         held?.picture.close();
         busy.current = false;
-        const ms = performance.now() - started;
+        const ended = performance.now();
+        rest.current.saw(showed, stirring, small, ended);
+        const ms = ended - started;
         pace.current.frame(ms, ms - away);
       }
     };
@@ -2038,6 +2061,14 @@ export function ScanDesk({
           </Group>
           {source?.kind === 'camera' && <CameraDelivered cam={cam} noPictureShown />}
           {source?.kind === 'camera' && <LightAdjustControls light={light} />}
+          {source?.kind === 'camera' && (
+            <Switch
+              label={t('scan.rest.switch')}
+              description={t('scan.rest.help')}
+              checked={restOn}
+              onChange={(e) => setRestOn(e.currentTarget.checked)}
+            />
+          )}
           {source?.kind === 'camera' && (
             <CameraSetupStatus
               show="result"

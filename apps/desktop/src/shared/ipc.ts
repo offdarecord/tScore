@@ -712,6 +712,13 @@ export interface DeskLightInfo {
     readonly slowFrames: number;
     readonly cards: number;
     readonly saveMs: { readonly mean: number; readonly max: number } | null;
+    /** How long the desk rested, what woke it, and cards it was slow to notice. */
+    readonly rest?: {
+      readonly restedMs: number;
+      readonly woke: number;
+      readonly missed: number;
+      readonly stopped: boolean;
+    };
   };
 }
 

@@ -265,3 +265,52 @@ test('a camera at the end of its range asks for its own brightness button', asyn
     .toMatch(/camera: brightness at the end of its range, asked for its button/);
   await accessible('Scan desk: the camera asks for its button');
 });
+
+test('the desk rests on an empty mat, still reads a card put down, and can be switched off', async () => {
+  test.setTimeout(120_000);
+  await deskWithOneRider();
+  await scanDesk(syntheticLitMat({ width: 640, height: 900 }), {
+    name: 'brightness',
+    value: 0,
+    min: -64,
+    max: 64,
+    step: 1,
+    auto: false,
+  });
+  // Each picture the desk reads goes to its background reader: counted.
+  await window.evaluate(() => {
+    const w = window as unknown as { __reads: number };
+    w.__reads = 0;
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (this: Worker, ...args: unknown[]) {
+      if ((args[0] as { kind?: string }).kind === 'frame') w.__reads++;
+      return (post as (...a: unknown[]) => void).apply(this, args);
+    };
+  });
+  const readsIn = async (ms: number) => {
+    const count = () => window.evaluate(() => (window as unknown as { __reads: number }).__reads);
+    const before = await count();
+    await window.waitForTimeout(ms);
+    return (await count()) - before;
+  };
+  const rests = window.getByRole('switch', { name: 'Rest when nothing moves' });
+  await expect(rests).toBeChecked();
+  await expect.poll(() => readsIn(2_500), { timeout: 40_000 }).toBeLessThanOrEqual(2);
+  await accessible('Scan desk: resting');
+
+  // Cards put down while it rests are read and saved as ever, and it rests between them.
+  await readCards(235, [1]);
+  await expect.poll(() => readsIn(2_500), { timeout: 40_000 }).toBeLessThanOrEqual(2);
+  await readCards(235, [2]);
+
+  // Off: every picture is read, as before there was a switch; and it's remembered.
+  await rests.click({ force: true });
+  await window.waitForTimeout(4_000);
+  expect(await readsIn(5_000)).toBeGreaterThan(5);
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByLabel('Camera', { exact: true }).selectOption('example-camera');
+  await expect(rests).not.toBeChecked();
+});

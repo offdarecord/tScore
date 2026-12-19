@@ -932,6 +932,10 @@
       "now": "Guardar ya (Intro)",
       "stop": "Parar (Esc)"
     },
+    "rest": {
+      "switch": "Descansar cuando nada se mueve",
+      "help": "Ahorra batería: si nada se mueve bajo la cámara, tScore mira con menos detalle hasta que aparece una tarjeta o una mano. Si tarda en ver las tarjetas, desactívalo."
+    },
     "light": {
       "switch": "Ajustar la cámara a la luz",
       "help": "Según cambia la luz, tScore ajusta un poco el brillo de la cámara entre tarjetas. Desactivado deja la cámara como la dejó el Ajuste de la cámara.",

@@ -30,6 +30,7 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
     const max = num(o?.['max']);
     return mean !== null && max !== null ? { mean, max } : null;
   };
+  const rest = p?.['rest'] as Record<string, unknown> | null | undefined;
   const pace = p
     ? {
         frames: num(p['frames']) ?? 0,
@@ -38,6 +39,14 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
         slowFrames: num(p['slowFrames']) ?? 0,
         cards: num(p['cards']) ?? 0,
         saveMs: span(p['saveMs']),
+        ...(rest && {
+          rest: {
+            restedMs: num(rest['restedMs']) ?? 0,
+            woke: num(rest['woke']) ?? 0,
+            missed: num(rest['missed']) ?? 0,
+            stopped: rest['stopped'] === true,
+          },
+        }),
       }
     : null;
   return {

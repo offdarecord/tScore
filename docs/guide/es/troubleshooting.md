@@ -1,4 +1,4 @@
-<!-- translated-from: 4467ecdd -->
+<!-- translated-from: 45ec3bdf -->
 
 # Solución de problemas <a id="troubleshooting"></a>
 
@@ -60,11 +60,28 @@ cuentan en el registro de tScore, que va en un informe de problemas.
 
 ### La mesa de escaneo va más lenta <a id="the-scan-desk-slows-down"></a>
 
-Comprueba que el portátil está enchufado a su cargador. Muchos portátiles van más lentos con la
-batería, y entonces cada tarjeta tarda más en leerse. Enchúfalo: no hace falta cerrar tScore, y
-reiniciarlo no ayuda mientras el portátil funcione con batería. Si está enchufado y sigue lento,
-cierra otros programas, y luego cierra tScore y vuelve a abrirlo entre dos tarjetas. Todas las
-tarjetas guardadas se conservan.
+¿El portátil funciona con batería? Muchos portátiles van más lentos para ahorrar energía, y entonces
+cada imagen de la cámara tarda más en leerse. Las tarjetas se leen igual, así que puedes seguir.
+Cerrar tScore y volver a abrirlo no ayuda con esto. Para que vaya más rápido:
+
+- Enchufa el portátil si puedes.
+- Si no hay corriente en el lugar, pon Windows en **Máximo rendimiento** (Configuración, Sistema,
+  Inicio/apagado y batería, Modo de energía). Gasta la batería más rápido.
+
+Si el portátil está enchufado y sigue lento, cierra otros programas, y luego cierra tScore y
+vuelve a abrirlo entre dos tarjetas. Todas las tarjetas guardadas se conservan.
+
+### Sin corriente en el lugar <a id="no-power-at-the-venue"></a>
+
+Escanear gasta más batería que teclear, porque la cámara también se alimenta del portátil. Para que
+dure más:
+
+- Llega con el portátil totalmente cargado, y prueba antes en casa a escanear un buen rato para ver
+  cuánto dura el tuyo.
+- Sal de la **Mesa de escaneo** cuando no haya tarjetas esperando: la cámara se apaga, y vuelve a
+  encenderse cuando regresas.
+- Lleva una reserva: una batería externa para portátiles, un cargador de coche para portátiles o un
+  generador. Carga en los ratos tranquilos.
 
 ### Las tarjetas se leen despacio con viento <a id="cards-read-slowly-in-the-wind"></a>
 

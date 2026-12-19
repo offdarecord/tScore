@@ -1,4 +1,4 @@
-<!-- translated-from: f2711b39 -->
+<!-- translated-from: 83f060d5 -->
 
 # Checkliste für den Veranstaltungstag <a id="event-day-checklist"></a>
 
@@ -15,6 +15,7 @@ Drucken Sie diese Seite (**Drucken** oben im Hilfebereich) und nehmen Sie sie mi
 ## Einpacken <a id="pack"></a>
 
 - [ ] Laptop, Ladegerät, Maus
+- [ ] Laptop voll geladen; ohne Strom vor Ort eine Powerbank für Laptops oder ein Kfz-Ladegerät
 - [ ] USB-Stick für die zweite Kopie der Sicherungen
 - [ ] Drucker, Papier und Ersatz-Etikettenbögen, falls vor Ort gedruckt wird
 - [ ] Leere Karten und Etiketten für Nachnennungen
@@ -23,7 +24,6 @@ Drucken Sie diese Seite (**Drucken** oben im Hilfebereich) und nehmen Sie sie mi
 ## Bei der Ankunft <a id="on-arrival"></a>
 
 - [ ] Eingeschaltet, und Datum und Uhrzeit des Laptops stimmen
-- [ ] Laptop am Ladegerät angeschlossen: Im Akkubetrieb kann das Kartenlesen langsamer werden
 - [ ] USB-Stick eingesteckt; **Kopien dieser Veranstaltung** zeigt den Stick unter **Außerhalb dieses Laptops**
 - [ ] **Vorab-Prüfung** gemacht: nichts mehr zu beheben
 - [ ] Nachnennungen unter **Fahrer** hinzugefügt und ihre Etiketten gedruckt

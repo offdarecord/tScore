@@ -68,6 +68,7 @@ test('a large event opens, shows its results, saves its PDF and its Review queue
   }, pdf);
   await time('pdf', async () => {
     await window.getByRole('button', { name: 'Save PDF…' }).click();
+    await window.getByRole('menuitem', { name: /Full results/ }).click();
     await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(pdf, {
       timeout: LIMIT.pdf,
     });

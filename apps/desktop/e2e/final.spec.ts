@@ -123,6 +123,7 @@ test('results are marked final, reopened with a reason, and revised', async () =
       })) as typeof dialog.showSaveDialog;
   });
   await window.getByRole('button', { name: 'Save PDF…' }).click();
+  await window.getByRole('menuitem', { name: /Full results/ }).click();
   const saved = window.getByRole('status').filter({ hasText: 'Saved:' });
   await expect(saved).toContainText('ECT results FINAL rev 2 2027-02-06.pdf');
   const path = (await saved.textContent())

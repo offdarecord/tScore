@@ -307,8 +307,17 @@ export function eventDates(store: EventStore, locale: string): string {
 }
 
 /** The save dialog's wording and file type for each kind of results file. */
-const SAVE_AS: Record<ResultsExportKind, { title: string; type: string; extension: string }> = {
+const SAVE_AS: Record<
+  ResultsExportKind,
+  { title: string; type: string; extension: string; name?: string }
+> = {
   pdf: { title: 'dialog.resultsPdf', type: 'dialog.pdf', extension: 'pdf' },
+  'pdf-summary': {
+    title: 'dialog.resultsSummaryPdf',
+    type: 'dialog.pdf',
+    extension: 'pdf',
+    name: 'summary results',
+  },
   csv: { title: 'dialog.resultsCsv', type: 'dialog.csv', extension: 'csv' },
   'results-file': {
     title: 'dialog.resultsFileSave',
@@ -317,12 +326,15 @@ const SAVE_AS: Record<ResultsExportKind, { title: string; type: string; extensio
   },
 };
 
-/** A safe file name: "DEMO1 results 2027-02-06.pdf", or "DEMO1 results FINAL rev 2 …". */
-function fileName(store: EventStore, extension: string): string {
+/**
+ * A safe file name: "DEMO1 results 2027-02-06.pdf", "DEMO1 summary results …", or
+ * "DEMO1 results FINAL rev 2 …".
+ */
+function fileName(store: EventStore, extension: string, name = 'results'): string {
   const date = store.setup.days[0]?.date ?? '';
   const final = inForce(store);
   const status = final ? ` FINAL${final.revision > 1 ? ` rev ${final.revision}` : ''}` : '';
-  const base = `${store.setup.event.code} results${status}${date ? ` ${date}` : ''}`;
+  const base = `${store.setup.event.code} ${name}${status}${date ? ` ${date}` : ''}`;
   return `${base.replace(/[<>:"/\\|?*]/g, '')}.${extension}`;
 }
 
@@ -367,7 +379,7 @@ export async function exportResults(
   const as = SAVE_AS[kind];
   const options: Electron.SaveDialogOptions = {
     title: t(as.title),
-    defaultPath: join(store.folder, 'exports', fileName(store, as.extension)),
+    defaultPath: join(store.folder, 'exports', fileName(store, as.extension, as.name)),
     filters: [{ name: t(as.type), extensions: [as.extension] }],
   };
   const picked = win
@@ -406,6 +418,7 @@ export async function exportResults(
       machines,
       t: words.coreT,
       lang: words.lang,
+      layout: kind === 'pdf-summary' ? 'summary' : 'full',
     });
     writeFileSync(picked.filePath, await pdfOf(html));
   }

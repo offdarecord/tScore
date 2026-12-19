@@ -61,6 +61,7 @@ test('a results file becomes a past event with final results, saved as a PDF and
       })) as typeof d.showSaveDialog;
   });
   await window.getByRole('button', { name: 'Save PDF…' }).click();
+  await window.getByRole('menuitem', { name: /Full results/ }).click();
   const saved = window.getByRole('status').filter({ hasText: 'Saved:' });
   await expect(saved).toContainText('EVCT results FINAL');
   const path = (await saved.textContent())

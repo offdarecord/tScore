@@ -1230,7 +1230,11 @@
     "notYetRideOff_one": "Les résultats pourront être déclarés définitifs une fois le barrage noté, ou la place laissée partagée.",
     "notYetRideOff_other": "Les résultats pourront être déclarés définitifs une fois chaque barrage noté, ou la place laissée partagée.",
     "notYetRideOff_many": "Les résultats pourront être déclarés définitifs une fois chaque barrage noté, ou la place laissée partagée.",
-    "rideOffImported": "Partagée dans le fichier de résultats importé"
+    "rideOffImported": "Partagée dans le fichier de résultats importé",
+    "pdfFull": "Résultats complets",
+    "pdfFullHint": "Le score de chaque zone, un bloc par pilote",
+    "pdfSummary": "Résumé",
+    "pdfSummaryHint": "Une ligne par pilote : totaux des tours et décomptes"
   },
   "testTrial": {
     "button": "Vérifier un trial d'essai…",
@@ -1816,9 +1820,30 @@
     "thanksDay": "Jour {{day}} · ",
     "thanksSection": "Zone {{section}}",
     "thanksTitle": "Merci à nos commissaires et officiels",
-    "entries_one": "{{count}} engagé",
-    "entries_many": "{{count}} engagés",
-    "entries_other": "{{count}} engagés",
+    "countEntered_one": "{{count}} engagé",
+    "countEntered_other": "{{count}} engagés",
+    "countEntered_many": "{{count}} engagés",
+    "countStarted_one": "{{count}} parti",
+    "countStarted_other": "{{count}} partis",
+    "countStarted_many": "{{count}} partis",
+    "countDnf_one": "{{count}} abandon",
+    "countDnf_other": "{{count}} abandons",
+    "countDnf_many": "{{count}} abandons",
+    "countStillRiding_one": "{{count}} encore en course",
+    "countStillRiding_other": "{{count}} encore en course",
+    "countStillRiding_many": "{{count}} encore en course",
+    "countFinished_one": "{{count}} arrivé",
+    "countFinished_other": "{{count}} arrivés",
+    "countFinished_many": "{{count}} arrivés",
+    "countPlaced_one": "{{count}} classé",
+    "countPlaced_other": "{{count}} classés",
+    "countPlaced_many": "{{count}} classés",
+    "countNoAward_one": "{{count}} Pas de prix",
+    "countNoAward_other": "{{count}} Pas de prix",
+    "countNoAward_many": "{{count}} Pas de prix",
+    "countNonComp_one": "{{count}} non compétitif",
+    "countNonComp_other": "{{count}} non compétitifs",
+    "countNonComp_many": "{{count}} non compétitifs",
     "headPlace": "Place",
     "headNumber": "N°",
     "headRider": "Pilote",
@@ -1958,7 +1983,9 @@
       "black": "Ligne noire",
       "red_white": "Ligne rouge et blanche",
       "orange": "Ligne orange"
-    }
+    },
+    "summaryTitle": "Résumé des résultats",
+    "summaryFootnote": "Ce résumé montre le total de chaque tour. Le score de chaque zone figure dans les résultats complets."
   },
   "checkItem": {
     "setup": "Réglages de l'épreuve",
@@ -2051,7 +2078,8 @@
     "produced": "Produit par tScore {{version}} le {{when}}.",
     "markedFinal": " Marqué définitif le {{when}}.",
     "testCard": "Enregistrer le carton de test",
-    "riderSheets": "Enregistrer les fiches pilote en PDF"
+    "riderSheets": "Enregistrer les fiches pilote en PDF",
+    "resultsSummaryPdf": "Enregistrer le résumé des résultats en PDF"
   },
   "contextMenu": {
     "addToDictionary": "Ajouter au dictionnaire",

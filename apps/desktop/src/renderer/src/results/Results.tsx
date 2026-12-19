@@ -4,6 +4,7 @@ import {
   Checkbox,
   Modal,
   Group,
+  Menu,
   Kbd,
   Paper,
   Stack,
@@ -124,13 +125,32 @@ export function Results({ event }: { readonly event: OpenEvent }) {
         <Group gap="sm" align="flex-start">
           {isTestTrialEvent(event.setup.event.name) && <TestTrialCheckButton onError={setError} />}
           <LiveScreenButton />
-          <Button
-            onClick={() => void save('pdf')}
-            loading={busy === 'pdf'}
-            disabled={classes.length === 0}
-          >
-            {i18next.t('results.savePdf')}
-          </Button>
+          {/* One button for both PDFs (#541): the full results, or a line per rider. */}
+          <Menu position="bottom-end" withinPortal>
+            <Menu.Target>
+              <Button
+                loading={busy === 'pdf' || busy === 'pdf-summary'}
+                disabled={classes.length === 0}
+                rightSection="▾"
+              >
+                {i18next.t('results.savePdf')}
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item onClick={() => void save('pdf')}>
+                <Text fw={600}>{i18next.t('results.pdfFull')}</Text>
+                <Text size="sm" c="dimmed">
+                  {i18next.t('results.pdfFullHint')}
+                </Text>
+              </Menu.Item>
+              <Menu.Item onClick={() => void save('pdf-summary')}>
+                <Text fw={600}>{i18next.t('results.pdfSummary')}</Text>
+                <Text size="sm" c="dimmed">
+                  {i18next.t('results.pdfSummaryHint')}
+                </Text>
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
           <Button
             variant="default"
             onClick={() => void save('csv')}

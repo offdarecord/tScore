@@ -60,7 +60,7 @@ brightness button. See [Cameras, mat and light](cameras.md#when-the-light-change
    the card: its score is probable, not clear**, beside a warning triangle. The drawn card shows
    the same section in amber, with a dashed score box and a triangle.
    Look at the card: if the score is right, press **Enter** to save it; if not, press **Esc** to
-   read it again, or save and change it in Manual entry. tScore only offers a probable score when
+   read it again, or save and change it in Manual entry. With riders queuing, press **R** (**Send to Review queue**) to check it later: the card goes to the Review queue with its photo, the probable sections left for a person to pick there. tScore only offers a probable score when
    one cell stands out clearly and the rest of the row is blank; two marks, or a hole between two
    cells, still need a look. A card with a probable section never saves by itself, and the grey
    box says **S2 probable, confirmed** once it's saved. **Show stats** counts probable readings,

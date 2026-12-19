@@ -1,4 +1,4 @@
-<!-- translated-from: ccce6cca -->
+<!-- translated-from: 6c991ba5 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -69,7 +69,7 @@ der Kamera selbst zu drücken. Siehe
    Bernstein, mit gestricheltem Wertungsfeld und Dreieck. Sehen Sie sich die
    Karte an: Stimmt die Wertung, drücken Sie **Eingabe**, um sie zu speichern; wenn nicht, drücken
    Sie **Esc**, um sie erneut zu lesen, oder speichern Sie sie und ändern Sie sie unter Manuelle
-   Eingabe. tScore bietet eine wahrscheinliche Wertung nur an, wenn ein Feld deutlich hervortritt
+   Eingabe. Warten Fahrer, drücken Sie **R** (**Zu „Zu prüfen“ schicken**), um sie später zu prüfen: Die Karte kommt mit ihrem Foto nach Zu prüfen, und die wahrscheinlichen Sektionen wählt dort eine Person. tScore bietet eine wahrscheinliche Wertung nur an, wenn ein Feld deutlich hervortritt
    und der Rest der Zeile leer ist; zwei Markierungen oder ein Loch zwischen zwei Feldern brauchen
    weiter einen Blick. Eine Karte mit einer wahrscheinlichen Sektion speichert sich nie selbst,
    und das graue Feld sagt nach dem Speichern **S2 wahrscheinlich, bestätigt**. **Statistik

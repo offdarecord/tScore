@@ -1,4 +1,4 @@
-<!-- translated-from: ccce6cca -->
+<!-- translated-from: 6c991ba5 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -63,7 +63,7 @@ pulses el botón de brillo de la propia cámara. Consulta
    triángulo de aviso. La tarjeta dibujada muestra la misma zona en ámbar, con un recuadro
    discontinuo y un triángulo. Mira la tarjeta: si la puntuación es correcta, pulsa
    **Intro** para guardarla; si no, pulsa **Esc** para volver a leerla, o guárdala y cámbiala en
-   Entrada manual. tScore solo ofrece una puntuación probable cuando una casilla destaca con
+   Entrada manual. Con pilotos esperando, pulsa **R** (**Enviar a la Cola de revisión**) para revisarla más tarde: la tarjeta va a la Cola de revisión con su foto, y las zonas probables quedan para que una persona las elija allí. tScore solo ofrece una puntuación probable cuando una casilla destaca con
    claridad y el resto de la fila está en blanco; dos marcas, o un agujero entre dos casillas,
    siguen necesitando una revisión. Una tarjeta con una zona probable nunca se guarda sola, y el
    cuadro gris dice **Z2 probable(s), confirmada(s)** una vez guardada. **Ver estadísticas** cuenta

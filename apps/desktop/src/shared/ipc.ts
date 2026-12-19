@@ -1193,6 +1193,8 @@ export interface SaveScan {
   readonly view?: CardPhotoView;
   /** The desk saw a shadow on the card's paper (#271). */
   readonly shadow?: boolean;
+  /** Sent to the Review queue with R: its probable sections left for a person to check there. */
+  readonly probableToReview?: boolean;
   /** How the card's rider was found (#313). */
   readonly rider?: ScanRider;
   /**

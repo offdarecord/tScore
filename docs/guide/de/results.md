@@ -1,4 +1,4 @@
-<!-- translated-from: 7e02c938 -->
+<!-- translated-from: 44615e3a -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -115,8 +115,14 @@ folgen die Kartenfotos, gerade gerichtet und nie größer als in Wirklichkeit. E
 passen auf eine Seite: bis 3 Runden pro Tag stehen die Tage nebeneinander, ab 4 Runden hat jeder
 Tag eine eigene Reihe. Eine dreitägige Veranstaltung braucht zwei Seiten.
 
-- Eine Wertung, die nach der Entscheidung am Platz geändert wurde, ist umrandet, mit dem Grund
-  darunter, damit Foto und Blatt nie scheinbar widersprechen.
+- Weicht eine Wertung von dem ab, was das Kartenfoto zeigt, ist sie umrandet, mit einer Zeile
+  darunter, die den Grund nennt, damit Foto und Blatt nie scheinbar widersprechen: die Kamera hat
+  eine Wertung gelesen und der Platz hat sie geändert, eine Sektion ohne Lochung wurde gewertet
+  (eine ausgelassene Sektion mit 5), mehr als eine Lochung wurde auf eine Wertung festgelegt, oder
+  auf einer Karte mit zwei Runden war eine Lochung in der Zeile der anderen Runde.
+- Das Korrigieren der eigenen Eingabe erscheint nie: eine bei der manuellen Eingabe eingetippte
+  Runde oder eine Karte, die die Kamera nicht lesen konnte, zeigt nur ihre endgültigen Wertungen.
+  Jede Änderung bleibt im Verlauf der Veranstaltung gespeichert.
 - Eine Runde, die bei der manuellen Eingabe von Hand eingegeben wurde, hat kein Foto; an ihrer
   Stelle steht ein gestrichelter Rahmen.
 - Das Blatt eines Fahrers außer Wertung zeigt nur seine Anzahlen, ohne Wertungen oder Fotos, wie

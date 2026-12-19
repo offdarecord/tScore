@@ -385,13 +385,47 @@ export interface RiderCard {
   readonly imagePath: string | null;
   /** First entered by hand (Manual entry or an import), not scanned. */
   readonly byHand: boolean;
-  /** Sections whose decided score was later changed, with the last change's reason. */
-  readonly changes: readonly {
-    readonly section: number;
-    readonly from: number;
-    readonly to: number | null;
-    readonly reason: string | null;
-  }[];
+  /**
+   * Sections whose score differs from what the card's photo shows, so the rider's sheet can say
+   * why. Only a scanned card has any: the desk correcting its own typing on a hand-entered card
+   * isn't listed (David, 19 Dec 2026). The score history keeps every change either way.
+   */
+  readonly changes: readonly CardNote[];
+}
+
+/**
+ * Why a section's score differs from its card's photo:
+ * - `changed`: the camera read a score (`from`), and the desk or a ruling changed it;
+ * - `no_punch`: nothing punched, scored (as missed, or as the desk decided);
+ * - `multi_punch`: more than one punch, settled on one score;
+ * - `other_lap`: a card holding two laps, with lap 2's punch on lap 1's row (#513).
+ */
+export interface CardNote {
+  readonly section: number;
+  readonly kind: 'changed' | 'no_punch' | 'multi_punch' | 'other_lap';
+  /** The score the camera read; only for `changed`. */
+  readonly from?: number;
+  readonly to: number;
+}
+
+/** The note for a section, from how the camera read it and its score now; none if they agree. */
+function cardNote(
+  section: number,
+  read: { readonly value: number | null; readonly reason: string | null },
+  to: number,
+): CardNote[] {
+  const kind =
+    read.reason === MISSED_REASON || read.reason === 'NO_PUNCH'
+      ? 'no_punch'
+      : read.reason === 'MULTI_PUNCH'
+        ? 'multi_punch'
+        : read.reason === LAP2_ON_LAP1_REASON
+          ? 'other_lap'
+          : null;
+  if (kind) return [{ section, kind, to }];
+  // Undecided for another reason (a faint punch, say): a person picked what the card shows.
+  if (read.value === null || read.value === to) return [];
+  return [{ section, kind: 'changed', from: read.value, to }];
 }
 
 /** A revision of the results marked final. */
@@ -2250,8 +2284,8 @@ export class EventStore {
 
   /**
    * One rider's cards, day and lap order: each card's photo, whether it was typed in, and
-   * which decided scores were changed afterwards (for the rider's score sheet). A card
-   * discarded to be scanned again isn't in.
+   * which scores differ from what the camera read on the card (for the rider's score sheet). A
+   * card discarded to be scanned again isn't in.
    */
   riderCards(number: number): RiderCard[] {
     const rows = this.#db
@@ -2272,12 +2306,16 @@ export class EventStore {
       reason: string | null;
       superseded_by: string | null;
     }[];
+    type Kept = { value: number | null; reason: string | null };
     const cards = new Map<
       string,
       {
         card: { day: number; lap: number; imagePath: string | null; byHand: boolean };
-        firstDecided: Map<number, number>;
-        current: Map<number, { value: number | null; reason: string | null }>;
+        /** How the camera read each section: its latest reading, as scanned again if it was. */
+        read: Map<number, Kept>;
+        /** Sections whose latest version so far is a discard. */
+        discarded: Set<number>;
+        current: Map<number, Kept>;
       }
     >();
     for (const r of rows) {
@@ -2288,26 +2326,35 @@ export class EventStore {
         const byHand = r.source === 'manual' || r.source === 'import';
         c = {
           card: { day: r.day, lap: r.lap, imagePath: r.image_path, byHand },
-          firstDecided: new Map(),
+          read: new Map(),
+          discarded: new Set(),
           current: new Map(),
         };
         cards.set(key, c);
       }
-      if (r.value !== null && !c.firstDecided.has(r.section))
-        c.firstDecided.set(r.section, r.value);
+      // A card the camera couldn't read was typed from its photo, so nothing differs from it. A
+      // card discarded to be scanned again keeps its reading only if the discard is undone.
+      const after = c.discarded.has(r.section);
+      c.discarded.delete(r.section);
+      if (r.reason === DISCARDED_REASON) c.discarded.add(r.section);
+      else if (r.reason === UNREAD_REASON) c.read.delete(r.section);
+      else if (r.source === 'scan') c.read.set(r.section, { value: r.value, reason: r.reason });
+      else if (after && r.source !== 'review') c.read.delete(r.section);
       if (r.superseded_by === null) c.current.set(r.section, { value: r.value, reason: r.reason });
     }
     const ridden = this.#sectionsRidden();
     return [...cards.values()]
       .filter((c) => ![...c.current.values()].every((v) => v.reason === DISCARDED_REASON))
-      .map(({ card, firstDecided, current }) => ({
+      .map(({ card, read, current }) => ({
         ...card,
-        changes: [...firstDecided].flatMap(([section, from]) => {
-          const now = current.get(section);
-          return now && now.value !== from && section <= ridden(number, card.day)
-            ? [{ section, from, to: now.value, reason: now.reason }]
-            : [];
-        }),
+        changes: card.byHand
+          ? []
+          : [...read].flatMap(([section, was]) => {
+              const now = current.get(section)?.value;
+              return now !== null && now !== undefined && section <= ridden(number, card.day)
+                ? cardNote(section, was, now)
+                : [];
+            }),
       }));
   }
 

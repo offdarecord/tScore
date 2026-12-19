@@ -26,6 +26,7 @@ export {
   type RemoveReason,
   type RemovedCard,
   type ReviewCard,
+  type CardNote,
   type RiderCard,
   type ScanStats,
   type RiderFound,

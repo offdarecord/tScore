@@ -1,4 +1,4 @@
-<!-- translated-from: 7e02c938 -->
+<!-- translated-from: 44615e3a -->
 
 # Résultats <a id="results"></a>
 
@@ -117,8 +117,14 @@ ensuite les photos des cartons, redressées et jamais plus grandes que nature. U
 tiennent sur une page : jusqu'à 3 tours par jour, les jours sont côte à côte ; à partir de 4
 tours, chaque jour a sa propre rangée. Une épreuve de trois jours prend deux pages.
 
-- Un point changé au poste après avoir été décidé est encadré, avec le motif dessous, pour que la
-  photo et la fiche ne semblent jamais se contredire.
+- Quand un point diffère de ce que montre la photo du carton, il est encadré, avec une ligne
+  dessous qui dit pourquoi, pour que la photo et la fiche ne semblent jamais se contredire : la
+  caméra a lu un point et le poste l’a changé, une zone sans poinçon a été notée (une zone oubliée
+  notée 5), plusieurs poinçons ont été ramenés à un seul point, ou, sur un carton à deux tours, un
+  poinçon était sur la ligne de l’autre tour.
+- Corriger sa propre saisie n’apparaît jamais : un tour saisi en saisie manuelle, ou un carton que
+  la caméra n’a pas pu lire, ne montre que ses points finaux. Chaque changement reste dans
+  l’historique de l’épreuve.
 - Un tour saisi à la main en saisie manuelle n'a pas de photo : sa place est un cadre en
   pointillés.
 - La fiche d'un pilote hors compétition n'a que ses totaux par note, sans points ni photos, comme

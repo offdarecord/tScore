@@ -90,7 +90,7 @@ test('the results PDF fits its page in every shipped language', async () => {
   expect(lines, lines.join('\n')).toEqual([]);
 });
 
-/** Two days of 3 laps over 16 sections, a lap typed in and a score changed at the desk. */
+/** Two days of 3 laps over 16 sections, a lap typed in, and scores that differ from the card's photo. */
 const TWO_DAYS: EventInput = {
   ...DEMO_EVENT,
   days: [
@@ -158,7 +158,13 @@ test("a rider's score sheet fits its page in every shipped language", async () =
               lap: c.lap,
               byHand: i === 4,
               changes:
-                i === 1 ? [{ section: 7, from: 3, to: 2, reason: 'observer’s correction' }] : [],
+                i === 1
+                  ? [
+                      { section: 7, kind: 'changed' as const, from: 3, to: 2 },
+                      { section: 9, kind: 'multi_punch' as const, to: 3 },
+                      { section: 12, kind: 'no_punch' as const, to: 5 },
+                    ]
+                  : [],
             })),
           },
         ],

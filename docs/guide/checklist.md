@@ -13,6 +13,7 @@ Print this page (**Print** at the top of the help panel) and take it to the venu
 ## Pack
 
 - [ ] Laptop, charger, mouse
+- [ ] Laptop fully charged; with no power at the venue, a power bank made for laptops or a car charger
 - [ ] USB stick for the second copy of backups
 - [ ] Printer, paper and spare label sheets, if printing on the day
 - [ ] Blank cards and labels for late entries

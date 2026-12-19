@@ -103,6 +103,20 @@ camera's own brightness − button.** Turning the switch off puts the camera bac
 found it, as Camera setup left it. None of this changes how a card is read: each card is still
 read against its own paper, and doubtful rows still go to the Review queue.
 
+### Glare from the camera's own light
+
+Start with the camera's own light **off**, and switch it on only if the picture is too dark or
+patchy. The light sits almost straight above the card, so it can shine back into the camera as a
+grey patch, most often on the black column. Signs of it: a pale glow near the middle of the
+picture, or sections going to the Review queue again and again on cards that are clearly punched.
+
+Try these in order, with the same card each time:
+
+1. Switch the camera's light off.
+2. If the picture is now too dark, raise the brightness: run **Camera setup** again.
+3. Switch off a ceiling light directly above the mat, or turn the desk so a bright window isn't
+   reflected in the card.
+
 ## Tested cameras
 
 Tried with real punched cards on a black mat, at the scan desk.

@@ -108,6 +108,8 @@ import {
   LIFT_FRAMES,
   matState,
   missedSections,
+  canSendProbable,
+  probableToReview,
   scoredMissed,
   nextLap,
   lapFor,
@@ -607,18 +609,28 @@ export function ScanDesk({
   }, [source, cam.rotation]);
 
   const save = useCallback(
-    /** Save the card; `missed`: the empty sections the desk chose to score as missed (#291). */
-    async (s: Shown, missed: readonly number[] = []) => {
+    /**
+     * Save the card; `missed`: the empty sections the desk chose to score as missed (#291);
+     * `toReview`: send a probable reading to the Review queue undecided instead (R).
+     */
+    async (s: Shown, missed: readonly number[] = [], toReview = false) => {
       if (s.verdict.kind === 'problem' || saving.current) return;
       if (missed.length > 0 && s.verdict.kind !== 'review') return;
+      if (toReview && !canSendProbable(s.verdict)) return;
       saving.current = true;
       const v =
-        s.verdict.kind === 'review' && missed.length > 0
-          ? {
-              ...s.verdict,
-              ...scoredMissed(s.verdict, missed, missedSectionScore(deskRef.current?.sectionRule)),
-            }
-          : s.verdict;
+        toReview && canSendProbable(s.verdict)
+          ? probableToReview(s.verdict)
+          : s.verdict.kind === 'review' && missed.length > 0
+            ? {
+                ...s.verdict,
+                ...scoredMissed(
+                  s.verdict,
+                  missed,
+                  missedSectionScore(deskRef.current?.sectionRule),
+                ),
+              }
+            : s.verdict;
       let r: Awaited<ReturnType<typeof window.tscore.saveScan>>;
       try {
         const image = s.image ? new Uint8Array(await s.image.arrayBuffer()) : new Uint8Array();
@@ -634,6 +646,7 @@ export function ScanDesk({
           cardType: s.type.profile.id,
           ...(s.view && { view: s.view }),
           ...(s.shadow && { shadow: true }),
+          ...(toReview && { probableToReview: true }),
           rider: riderFound(s.id),
           // A card holding two laps (#513): the rows of each lap the scores are for.
           ...(s.onCard &&
@@ -1302,6 +1315,18 @@ export function ScanDesk({
       } else if (e.key === 'Escape') {
         readAgain();
       } else if (
+        // R sends a probable reading to the Review queue, to keep the desk moving; never while
+        // typing a rider.
+        (e.key === 'r' || e.key === 'R') &&
+        canSendProbable(shown.verdict) &&
+        !typingIn(e.target) &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey
+      ) {
+        e.preventDefault();
+        void save(shown, [], true);
+      } else if (
         // "5" scores the empty sections as missed (#291), "0" in a gate trial (ADR 0018), never
         // while typing a rider.
         e.key === String(missedSectionScore(deskRef.current?.sectionRule)) &&
@@ -1847,6 +1872,7 @@ export function ScanDesk({
               manyTypes={manyTypes}
               onSave={() => void save(shown)}
               onScoreMissed={(missed) => void save(shown, missed)}
+              onSendToReview={() => void save(shown, [], true)}
               onReadAgain={() => readAgain()}
               onReplace={(scores) => void replaceSaved(shown, scores)}
               onLap={(lap) => changeLap(shown, lap)}

@@ -1,4 +1,4 @@
-<!-- translated-from: 0767784c -->
+<!-- translated-from: 8d7a9279 -->
 
 # Résultats <a id="results"></a>
 
@@ -71,6 +71,19 @@ les résultats ni à l'écran Résultats (la feuille de chaque pilote l'indique)
 pour lequel il roule. Le CSV et le fichier de résultats l'indiquent toujours. Le bloc
 d'un pilote n'est jamais coupé sur deux pages : comptez plus de pages qu'une feuille de totaux
 seuls.
+
+Sous le nom de chaque catégorie, une ligne compte ses pilotes : combien sont **engagés**,
+**partis** (une carte rendue, ou marqués DNF), en **abandon**, **arrivés** (chaque tour) et
+**classés**, avec entre parenthèses les pilotes Pas de prix ou non compétitifs arrivés mais non
+classés, par ex. « 12 engagés · 11 partis · 1 abandon · 10 arrivés · 9 classés (1 Pas de prix) ».
+Sur des résultats provisoires, elle dit aussi combien sont **encore en course** (une carte
+rendue, mais pas encore chaque tour).
+
+**Enregistrer le PDF…** propose deux mises en page. **Résultats complets** imprime le score de
+chaque zone, comme ci-dessus. **Résumé** imprime une ligne par pilote : le total de chaque tour,
+les pénalités, le total et le nombre de chaque score, avec les mêmes titres de catégorie, places
+et notes. Une catégorie prend beaucoup moins de papier, idéal pour le tableau d'affichage et la
+remise des prix.
 
 **Enregistrer le CSV…** enregistre deux fichiers : le résumé (une ligne par pilote, avec les totaux
 des tours et, sur une épreuve de plusieurs jours, les jours d'abandon d'un pilote DNF, par ex. « DNF

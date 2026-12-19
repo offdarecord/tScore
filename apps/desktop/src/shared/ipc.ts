@@ -359,8 +359,11 @@ export interface MovedEventsInfo {
 }
 
 export type ExportKind = 'pdf' | 'csv';
-/** What the Results screen saves: also a results file (Trial Result Protocol, ADR 0013). */
-export type ResultsExportKind = ExportKind | 'results-file';
+/**
+ * What the Results screen saves: also the one-line-per-rider summary PDF, and a results file
+ * (Trial Result Protocol, ADR 0013).
+ */
+export type ResultsExportKind = ExportKind | 'pdf-summary' | 'results-file';
 
 /**
  * Whose score sheets to save: one rider, or every rider with a card in (all or one class).

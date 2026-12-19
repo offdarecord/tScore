@@ -1,4 +1,4 @@
-<!-- translated-from: 0767784c -->
+<!-- translated-from: 8d7a9279 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -70,6 +70,18 @@ noch auf dem Bildschirm Ergebnisse (der Wertungsbogen des Fahrers enthält ihn):
 Nennliste gibt jedem Fahrer nur einen Club, oft nicht den, für den er fährt. Die CSV-Datei und
 die Ergebnisdatei enthalten ihn weiterhin. Der Block eines Fahrers wird nie auf zwei Seiten geteilt; rechnen Sie also mit
 mehr Seiten als bei einer reinen Summenliste.
+
+Unter jedem Klassennamen zählt eine Zeile die Fahrer: wie viele **genannt**, **gestartet** (eine
+Karte abgegeben oder als DNF markiert), **ausgefallen**, **im Ziel** (jede Runde) und
+**platziert** sind, dazu in Klammern die Fahrer mit Keine Auszeichnung oder außer Konkurrenz, die
+ins Ziel kamen, aber nicht platziert sind, z. B. „12 genannt · 11 gestartet · 1 ausgefallen ·
+10 im Ziel · 9 platziert (1 Keine Auszeichnung)“. Bei vorläufigen Ergebnissen steht auch da, wie
+viele **noch unterwegs** sind (eine Karte da, aber noch nicht jede Runde).
+
+**PDF speichern …** bietet zwei Layouts. **Vollständige Ergebnisse** druckt die Wertung jeder
+Sektion, wie oben. **Übersicht** druckt eine Zeile pro Fahrer: die Summe jeder Runde, Strafen,
+die Gesamtsumme und die Anzahl jeder Wertung, mit denselben Klassenüberschriften, Platzierungen
+und Hinweisen. Eine Klasse braucht viel weniger Papier, gut für den Aushang und die Siegerehrung.
 
 **CSV speichern …** speichert zwei Dateien: die Übersicht (eine Zeile pro Fahrer, mit den
 Rundensummen und, bei einer mehrtägigen Veranstaltung, den Tagen, an denen ein DNF-Fahrer

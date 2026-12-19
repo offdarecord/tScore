@@ -1234,7 +1234,11 @@
     "notYetRideOff_one": "Los resultados se podrán marcar como definitivos cuando se anote el desempate en zona o el puesto quede compartido.",
     "notYetRideOff_other": "Los resultados se podrán marcar como definitivos cuando se anote cada desempate en zona o el puesto quede compartido.",
     "notYetRideOff_many": "Los resultados se podrán marcar como definitivos cuando se anote cada desempate en zona o el puesto quede compartido.",
-    "rideOffImported": "Compartido en el archivo de resultados importado"
+    "rideOffImported": "Compartido en el archivo de resultados importado",
+    "pdfFull": "Resultados completos",
+    "pdfFullHint": "La puntuación de cada zona, un bloque por piloto",
+    "pdfSummary": "Resumen",
+    "pdfSummaryHint": "Una línea por piloto: totales de vuelta y recuentos"
   },
   "testTrial": {
     "button": "Comprobar un trial de prueba…",
@@ -1820,9 +1824,30 @@
     "thanksDay": "Día {{day}} · ",
     "thanksSection": "Zona {{section}}",
     "thanksTitle": "Gracias a nuestros comisarios y oficiales",
-    "entries_one": "{{count}} inscrito",
-    "entries_many": "{{count}} inscritos",
-    "entries_other": "{{count}} inscritos",
+    "countEntered_one": "{{count}} inscrito",
+    "countEntered_other": "{{count}} inscritos",
+    "countEntered_many": "{{count}} inscritos",
+    "countStarted_one": "{{count}} salió",
+    "countStarted_other": "{{count}} salieron",
+    "countStarted_many": "{{count}} salieron",
+    "countDnf_one": "{{count}} abandono",
+    "countDnf_other": "{{count}} abandonos",
+    "countDnf_many": "{{count}} abandonos",
+    "countStillRiding_one": "{{count}} aún en carrera",
+    "countStillRiding_other": "{{count}} aún en carrera",
+    "countStillRiding_many": "{{count}} aún en carrera",
+    "countFinished_one": "{{count}} terminó",
+    "countFinished_other": "{{count}} terminaron",
+    "countFinished_many": "{{count}} terminaron",
+    "countPlaced_one": "{{count}} clasificado",
+    "countPlaced_other": "{{count}} clasificados",
+    "countPlaced_many": "{{count}} clasificados",
+    "countNoAward_one": "{{count}} Sin premio",
+    "countNoAward_other": "{{count}} Sin premio",
+    "countNoAward_many": "{{count}} Sin premio",
+    "countNonComp_one": "{{count}} no competitivo",
+    "countNonComp_other": "{{count}} no competitivos",
+    "countNonComp_many": "{{count}} no competitivos",
     "headPlace": "Puesto",
     "headNumber": "N.º",
     "headRider": "Piloto",
@@ -1962,7 +1987,9 @@
       "black": "Línea negra",
       "red_white": "Línea roja y blanca",
       "orange": "Línea naranja"
-    }
+    },
+    "summaryTitle": "Resumen de resultados",
+    "summaryFootnote": "Este resumen muestra el total de cada vuelta. La puntuación de cada zona está en los resultados completos."
   },
   "checkItem": {
     "setup": "Configuración de la prueba",
@@ -2055,7 +2082,8 @@
     "produced": "Generado por tScore {{version}} el {{when}}.",
     "markedFinal": " Marcado como definitivo el {{when}}.",
     "testCard": "Guardar la tarjeta de prueba",
-    "riderSheets": "Guardar hojas de piloto como PDF"
+    "riderSheets": "Guardar hojas de piloto como PDF",
+    "resultsSummaryPdf": "Guardar resumen de resultados como PDF"
   },
   "contextMenu": {
     "addToDictionary": "Añadir al diccionario",

@@ -7,6 +7,13 @@ export {
 } from './compute.js';
 export { makeComparator, rank, parseTieBreak, type RankKey, type Placed } from './ranking.js';
 export {
+  classCounts,
+  classCountParts,
+  classCountsWords,
+  type ClassCounts,
+  type CountPart,
+} from './counts.js';
+export {
   classNoteHtml,
   classSummary,
   dnfDays,

@@ -22,7 +22,8 @@ export function loadSupportedCards(root) {
         name: p.name,
         // The name already says the region and the sections; a club, if the file names one, doesn't.
         club: p.credit?.club ?? '',
-        size: `${Math.round(p.card.width_mm)} × ${Math.round(p.card.height_mm)} mm`,
+        // Non-breaking spaces, so a phone never splits the size over two lines.
+        size: `${Math.round(p.card.width_mm)}\u00a0×\u00a0${Math.round(p.card.height_mm)}\u00a0mm`,
         blankImage: p.blank_image,
         picture: `cards/${p.id}${extname(p.blank_image)}`,
       };

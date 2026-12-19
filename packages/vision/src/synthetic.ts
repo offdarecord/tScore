@@ -1,3 +1,23 @@
+/** A punch's shape: clubs' clickers aren't all round. */
+export type HoleShape = 'round' | 'star' | 'square' | 'triangle';
+
+/** A star's inner corners, as a share of the way to its points. */
+const STAR_WAIST = 0.5;
+
+/** How far a hole of this shape reaches at an angle, as a share of the way to its corners. */
+function shapeReach(shape: HoleShape, angle: number): number {
+  if (shape === 'round') return 1;
+  const corners = { star: 5, square: 4, triangle: 3 }[shape];
+  const step = (2 * Math.PI) / corners;
+  // The angle from the nearest corner, the first one straight up the card.
+  const turn = angle - Math.PI / 2;
+  const off = Math.abs(turn - Math.round(turn / step) * step);
+  // The straight edge from a corner (1, 0) to the next inner corner, or the middle of a side.
+  const inner = shape === 'star' ? STAR_WAIST : Math.cos(step / 2);
+  const half = step / 2;
+  return (inner * Math.sin(half)) / (inner * Math.sin(half - off) + Math.sin(off));
+}
+
 /**
  * Synthetic regional cards for tests and practice: the card drawn on a black mat at any
  * position, angle, size and lighting, with chosen punches (including inverse corrections and
@@ -136,6 +156,8 @@ export interface SyntheticCard {
   ) => { readonly du: number; readonly dv: number } | undefined;
   /** A punched hole's radius, in column widths (default 0.2; a real VIC 16 hole is about 0.28). */
   readonly holeRadius?: number;
+  /** The observers' punch: its holes' shape, `holeRadius` to their corners. Unset: round. */
+  readonly holeShape?: HoleShape;
   /**
    * A camera that isn't square to the card (#194), leaning along the column as the reader's
    * `CardPose.lean` does: the card's scale across falls by this share per column width up the
@@ -457,7 +479,8 @@ function cardAt(
       const punched = card.punches[k]?.includes(value);
       const torn = card.torn?.[k]?.includes(value);
       const hole = card.holeRadius ?? 0.2;
-      if (punched && r2 < hole * hole) return mat;
+      const reach = hole * shapeReach(card.holeShape ?? 'round', Math.atan2(hy, hx));
+      if (punched && r2 < reach * reach) return mat;
       // A torn hole: only a sliver is open.
       if (torn && r2 < 0.2 * 0.2 && dx > 0.06) return mat;
       const printed = card.scoreDigits

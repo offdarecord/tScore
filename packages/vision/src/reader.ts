@@ -2071,7 +2071,10 @@ function readPosed(
   const middle = point(poseSpan(pose) / 2, 0.5);
   const mat = matLevelAround(light, middle.x, middle.y, (poseSpan(pose) / 2 + 4) * pose.width);
   const holeBlack = black - mat > LIFTED * (paper - mat) ? mat : black;
-  const cells = readCells(at, profile, reference, pitch, paper, holeBlack);
+  // Glare over part of the column lifts its middle level above the black of the rows out of the
+  // glare, so each row is read against the column beside it.
+  const rowBlack = rowBlacks(at, profile.rows, pitch, holeBlack);
+  const cells = readCells(at, profile, reference, pitch, paper, rowBlack);
   // Half-moons punched over the card's edges, and damage there (#317).
   const edged = profile.sides
     ? withEdges(
@@ -2109,10 +2112,39 @@ function readPosed(
   };
 }
 
+/** How many row lines above and below a row its black is measured over (see {@link rowBlacks}). */
+const BLACK_REACH = 2;
+
+/**
+ * Each row's own black: the column's level at the row lines near it, where no section number is
+ * printed. Where glare lifts part of the column to grey, one level for the whole card is too light
+ * for the rows out of the glare: their bold print is darker than the blank card says, and reads as
+ * a part-punched hole. Never lighter than the card's `black`, so glare beside a row can't make a
+ * faint mark look darker.
+ */
+export function rowBlacks(
+  at: (u: number, v: number) => number,
+  rows: number,
+  pitch: number,
+  black: number,
+): number[] {
+  return Array.from({ length: rows }, (_, k) => {
+    const levels: number[] = [];
+    const bottom = rows - k - 1;
+    for (let line = bottom - BLACK_REACH + 1; line <= bottom + BLACK_REACH; line++) {
+      if (line < 0 || line > rows) continue;
+      levels.push(at(line * pitch, -0.3), at(line * pitch, 0.3));
+    }
+    levels.sort((a, b) => a - b);
+    return Math.min(black, levels[Math.floor(levels.length / 2)] ?? black);
+  });
+}
+
 /**
  * Read every row: each value cell's change from the blank card, then the row's decision.
  * `at(u, v)` is the frame's brightness at a point on the card, in grid units (u up from the
- * grid's bottom, v across from its reference line); `paper` and `black` are this card's levels.
+ * grid's bottom, v across from its reference line); `paper` is this card's level, and `blacks`
+ * the card's black, or each row's own ({@link rowBlacks}).
  */
 export function readCells(
   at: (u: number, v: number) => number,
@@ -2120,12 +2152,13 @@ export function readCells(
   reference: BlankReference,
   pitch: number,
   paper: number,
-  black: number,
+  blacks: number | readonly number[],
 ): RowReading[] {
   const points = reference.points;
   const cells: number[][] = [];
   for (let k = 0; k < profile.rows; k++) {
     const section = k + 1;
+    const black = typeof blacks === 'number' ? blacks : (blacks[k] ?? 0);
     const u = (profile.rows - section + 0.5) * pitch;
     // Each cell's change from its blank self, normalised against this card's paper and black:
     // 0 = as the blank card, 1 = black right across the cell (a punched hole).

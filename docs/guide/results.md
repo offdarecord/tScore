@@ -98,8 +98,13 @@ The sheet shows every lap's section scores with day totals, the rider's place in
 never printed bigger than life size. One or two days fit on one page: up to 3 laps a day the
 days sit side by side, from 4 laps each day has its own row. A three-day event takes two pages.
 
-- A score changed at the desk after it was decided is outlined, with the reason underneath, so
-  the photo and the sheet never seem to disagree.
+- Where a score differs from what the card photo shows, it's outlined, with a line underneath
+  saying why, so the photo and the sheet never seem to disagree: the camera read one score and
+  the desk changed it, a section with no punch was scored (a missed section scored 5), more than
+  one punch was settled on one score, or on a card holding two laps a punch was on the other
+  lap's row.
+- Fixing your own typing is never listed: a lap typed in on Manual entry, or a card the camera
+  couldn't read, shows only its final scores. Every change is still kept in the event's history.
 - A lap entered by hand on Manual entry has no photo, so its place is a dashed box.
 - A non-competitive rider's sheet has their counts only, with no scores or photos, as on the
   results.

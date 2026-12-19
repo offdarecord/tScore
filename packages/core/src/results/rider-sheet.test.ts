@@ -116,7 +116,10 @@ describe("a rider's score sheet", () => {
             lap: 2,
             photo: 'data:image/jpeg;base64,BBBB',
             byHand: false,
-            changes: [{ section: 1, from: 3, to: 5, reason: 'observer’s correction' }],
+            changes: [
+              { section: 1, kind: 'changed', from: 3, to: 5 },
+              { section: 3, kind: 'no_punch', to: 5 },
+            ],
           },
           { day: 2, lap: 1, byHand: true, changes: [] },
         ],
@@ -143,13 +146,32 @@ describe("a rider's score sheet", () => {
     expect(html).toMatch(/<tr class="tot">.*<td class="t">12<\/td>/);
   });
 
-  it('marks a score changed at the desk, with its reason, and a card typed in', () => {
+  it('marks a score that differs from the card photo, and a card typed in', () => {
     expect(html).toContain('<td class="s5 changed">5</td>');
-    expect(html).toContain(
-      'Day 1 lap 2, section 1: changed at the desk from 3 to 5. Reason: observer’s correction',
-    );
+    expect(html).toContain('Day 1 lap 2, section 1: changed at the desk from 3 to 5.');
+    expect(html).toContain('Day 1 lap 2, section 3: no punch on the card, scored 5.');
     expect(html).toContain('Entered by hand at the desk, so there is no card photo.');
     expect(html).toContain('<td class="s0 hand">0</td>');
+  });
+
+  it('never lists the desk fixing its own typing on a card typed in', () => {
+    const typed = riderSheetsHtml(
+      [
+        sheet(14, {
+          cards: [
+            {
+              day: 1,
+              lap: 1,
+              byHand: true,
+              changes: [{ section: 1, kind: 'changed', from: 3, to: 5 }],
+            },
+          ],
+        }),
+      ],
+      options,
+    );
+    expect(typed).not.toContain('changed at the desk');
+    expect(typed).not.toContain('changed">');
   });
 
   it('shows each card photo under its day, and a gap where there is none', () => {

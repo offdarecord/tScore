@@ -625,6 +625,46 @@ h3.sub {
   grid-template-columns: 1fr;
 }
 
+/* The first heading starts level with the top of the photo sheet beside it. */
+.photo-guide h2:first-child {
+  margin-top: 0;
+}
+
+/* The card types tScore reads, from presets/card-profiles/: two columns, one on a phone. */
+.supported {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 0 0 40px;
+}
+
+.supported h2 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.supported ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 6px 48px;
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+  font-size: 17px;
+}
+
+.supported ul a {
+  font-weight: 700;
+}
+
+.supported .small {
+  margin-bottom: 8px;
+}
+
+.supported p:last-child {
+  margin: 0;
+}
+
 @media (max-width: 760px) {
   .photo-guide {
     grid-template-columns: 1fr;

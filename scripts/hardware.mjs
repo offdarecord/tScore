@@ -65,7 +65,8 @@ export function productUrl(store, product, tag = '') {
   return url.toString();
 }
 
-const escape = (s) =>
+/** Text made safe to put in the page's HTML. */
+export const escape = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** One group's product cards, as list items for the page's `<ul class="kit">`. */

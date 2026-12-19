@@ -27,6 +27,8 @@ import {
   identityProblem,
   matState,
   missedSections,
+  canSendProbable,
+  probableToReview,
   nextLap,
   lapFor,
   lapChoices,
@@ -1123,6 +1125,37 @@ describe('probable readings (#315)', () => {
     // Never kept as a score: nobody has confirmed it.
     expect(v.scores[0]).toBeNull();
     expect(v.reasons[0]).toBe('LOW_CONF');
+  });
+
+  it('can send a probable reading to the Review queue undecided, the clear sections kept (R)', () => {
+    const v = verdict(withProbable([1, 6]), id, [rider], [], REGIONAL);
+    expect(canSendProbable(v)).toBe(true);
+    if (!canSendProbable(v)) throw new Error(v.kind);
+    const sent = probableToReview(v);
+    expect(sent.confirm).toBe(false);
+    expect(sent.scores).toEqual([null, 1, 1, 1, 1, null, 1, 1, 1, 1]);
+    expect(sent.reasons[0]).toBe('LOW_CONF');
+    expect(sent.reasons[5]).toBe('LOW_CONF');
+    expect(sent.reasons[1]).toBeNull();
+    // Nothing for the desk to score as missed: the Review queue decides them.
+    expect(missedSections(sent)).toEqual([]);
+  });
+
+  it('only offers R for a card whose one doubt is a probable section', () => {
+    expect(canSendProbable(verdict(reading(ten(1)), id, [rider], [], REGIONAL))).toBe(false);
+    const unclear = verdict(
+      withProbable([1], (r) => ({
+        ...r,
+        rows: r.rows.map((x) =>
+          x.section === 4 ? { ...x, value: null, flag: 'MULTI_PUNCH' as const } : x,
+        ),
+      })),
+      id,
+      [rider],
+      [],
+      REGIONAL,
+    );
+    expect(canSendProbable(unclear)).toBe(false);
   });
 
   it('stays probable across steady frames that agree, and reads clearly when most frames do', () => {

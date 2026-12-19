@@ -802,6 +802,37 @@ export function missedSections(v: Verdict): number[] {
 }
 
 /**
+ * The desk may send a card whose only doubt is a probable section (#315) to the Review queue (R)
+ * instead of checking it now, to keep the queue at the desk moving. Not offered when the card asks
+ * anything else first: a missed section, lap 2 empty or on lap 1's row (#513).
+ */
+export function canSendProbable(v: Verdict): v is Extract<Verdict, { kind: 'review' }> {
+  return (
+    v.kind === 'review' &&
+    v.confirm &&
+    v.probable.length > 0 &&
+    !v.lap2Empty &&
+    (v.wrongRow?.length ?? 0) === 0
+  );
+}
+
+/**
+ * A probable reading sent to the Review queue (R): its probable sections left undecided, as
+ * LOW_CONF, like probable sections beside an unclear one. Nobody confirmed them, so none is kept.
+ */
+export function probableToReview(
+  v: Extract<Verdict, { kind: 'review' }>,
+): Extract<Verdict, { kind: 'review' }> {
+  const isProbable = (i: number) => v.reasons[i] === PROBABLE || v.reasons[i] === EDGE_NOTCH;
+  return {
+    ...v,
+    confirm: false,
+    scores: v.scores.map((s, i) => (isProbable(i) ? null : s)),
+    reasons: v.reasons.map((r, i) => (isProbable(i) ? 'LOW_CONF' : r)),
+  };
+}
+
+/**
  * A reading with its empty sections scored as missed (#291), with the reason MISSED: 5, or 0 in a
  * gate trial (ADR 0018), as `missedSectionScore` says.
  */

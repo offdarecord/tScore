@@ -21,6 +21,7 @@ import {
   lapChoices,
   lapChoiceText,
   missedSections,
+  canSendProbable,
   rowsInLapOrder,
   sectionList,
   type Identity,
@@ -240,6 +241,7 @@ export function ReadingBox({
   manyTypes,
   onSave,
   onScoreMissed,
+  onSendToReview,
   onReadAgain,
   onReplace,
   onManualEntry,
@@ -256,6 +258,8 @@ export function ReadingBox({
   onSave: () => void;
   /** Save the card with these empty sections scored as missed, 5 (#291). */
   onScoreMissed?: (sections: number[]) => void;
+  /** Send a probable reading to the Review queue undecided, to check there (R). */
+  onSendToReview?: () => void;
   onReadAgain: () => void;
   /** Replace the saved card's scores with this reading's (#235). */
   onReplace: (scores: number[]) => void;
@@ -383,6 +387,11 @@ export function ReadingBox({
                   sections: sectionList(missed),
                   score: missedScore,
                 })}
+              </Button>
+            )}
+            {onSendToReview && canSendProbable(shown.verdict) && (
+              <Button variant="default" aria-keyshortcuts="R" onClick={onSendToReview}>
+                {t('scan.sendProbable')}
               </Button>
             )}
             <Button variant="default" onClick={onReadAgain}>

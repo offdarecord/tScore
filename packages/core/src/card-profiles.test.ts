@@ -114,6 +114,7 @@ describe('card profiles', () => {
       'tas-15': 15,
       'cbr-v1': 10,
       'nz-south-15': 15,
+      'tas-small-15': 15,
     });
     // The real card is 147 mm long, and its blank card is shipped beside it.
     expect(regional.card).toEqual({ width_mm: 43, height_mm: 147 });
@@ -126,6 +127,7 @@ describe('card profiles', () => {
       ['tas-15', 'TAS 15 sections', 'trusted'],
       ['cbr-v1', 'ACT 10 sections', 'assisted'],
       ['nz-south-15', 'NZ South Island 15 sections', 'assisted'],
+      ['tas-small-15', 'TAS small 15 sections', 'assisted'],
     ]);
     const tas = cardProfile('tas-15') as CardProfile;
     expect(tas).toMatchObject({ rows: 15, locator: 'black-column', marking_style: 'punch' });
@@ -152,6 +154,27 @@ describe('card profiles', () => {
     expect(cardProfile('nz-south-15-sections')).toBe(nz);
     // Found by its outline and print, so its blank card must ship with it.
     expectBlankPicture(nz);
+  });
+
+  it('ships TAS small 15 sections: punched, with a black column, assisted', () => {
+    const small = cardProfile('tas-small-15') as CardProfile;
+    expect(small).toMatchObject({
+      rows: 15,
+      locator: 'black-column',
+      marking_style: 'punch',
+      correction_rules: 'inverse-all-but-one',
+      trust: 'assisted',
+      credit: { state: 'Tasmania' },
+    });
+    expect(small.columns.map((c) => c.score)).toEqual([0, 1, 2, 3, 5]);
+    expect(isRetiredCardType('tas-small-15')).toBe(false);
+    // The copy set up from one photo before it came built in is read as the built-in one.
+    expect(cardProfile('tmtc-small-15-sections')).toBe(small);
+    // Its rows are shorter than TAS 15 sections' for the width of its column, which tells the two
+    // apart at an event that takes both.
+    const tas = cardProfile('tas-15') as CardProfile;
+    expect(small.grid.row_pitch).toBeLessThan(tas.grid.row_pitch * 0.85);
+    expectBlankPicture(small);
   });
 
   it('no longer offers ACT 10 sections, but still knows it for events that use it', () => {

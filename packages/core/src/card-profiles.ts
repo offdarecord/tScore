@@ -6,6 +6,7 @@ import cbrV1 from '../../../presets/card-profiles/cbr-v1.json';
 import nzSouth15 from '../../../presets/card-profiles/nz-south-15.json';
 import regional16 from '../../../presets/card-profiles/regional-16.json';
 import tas15 from '../../../presets/card-profiles/tas-15.json';
+import tasSmall15 from '../../../presets/card-profiles/tas-small-15.json';
 import type { CardProfile, Thresholds } from './generated/card-profile.js';
 import { validateCardProfileSchema } from './generated/validators.js';
 import { checkSchema } from './validation.js';
@@ -76,11 +77,17 @@ export const PUNCH_THRESHOLDS: Readonly<
  * no wrong score (#338). ACT 10 sections (`cbr-v1`), the Trials Club of Canberra's pen-marked
  * card (#398), is retired (see {@link isRetiredCardType}). NZ South Island 15 sections
  * (`nz-south-15`, 0.9.12) is a punched card with no black column, found by its outline and print
- * (#130); assisted until it has a record on real cards.
+ * (#130); assisted until it has a record on real cards. TAS small 15 sections (`tas-small-15`,
+ * 0.9.14) is Tasmania's smaller 15-row card with a black column, used beside TAS 15 sections at
+ * the same event; assisted until it has a record on real cards.
  */
-export const CARD_PROFILES: readonly CardProfile[] = [regional16, tas15, cbrV1, nzSouth15].map(
-  checkCardProfile,
-);
+export const CARD_PROFILES: readonly CardProfile[] = [
+  regional16,
+  tas15,
+  cbrV1,
+  nzSouth15,
+  tasSmall15,
+].map(checkCardProfile);
 
 export const DEFAULT_CARD_PROFILE = 'regional-16';
 
@@ -103,6 +110,8 @@ export const CARD_PROFILE_ALIASES: Readonly<Record<string, string>> = {
   'tmtc-15-sections-take-2': 'tas-15',
   // Set up from one photo before it came built in (17 Dec 2026).
   'nz-south-15-sections': 'nz-south-15',
+  // Set up from one photo before it came built in (19 Dec 2026).
+  'tmtc-small-15-sections': 'tas-small-15',
 };
 
 /** The id a card type goes by now: a built-in's old id (see {@link CARD_PROFILE_ALIASES}) is its own. */

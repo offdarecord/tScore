@@ -144,3 +144,6 @@ line short; merge lines that say the same thing.
   "Ctrl", "Explorer"); use the app's own `isMac` text. (macOS CI jobs)
 - **Help text goes under the box**, never between label and box. (scorer review 25 Nov 2026;
   `theme.ts` default)
+- **Run `npm run test:real-cards` before merging any change to the card reader.** CI can't see real
+  cards, and a glare fix that passed CI took a clipped hole as a score. Nothing that makes marks
+  fainter may clear a row that showed two. (#534; `row-blacks.test.ts`, docs/maintainers/real-cards.md)

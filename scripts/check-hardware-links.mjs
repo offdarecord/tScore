@@ -1,10 +1,10 @@
 // Checks the website's Recommended hardware page still points at products people can buy: opens
-// each exact Amazon listing in site/hardware.json and reads whether it's on sale. Run by the
-// weekly Hardware watch and by /cut-release. It warns and never blocks: a product going out of
-// stock is outside our control, and the website can change at any time, separately from a release.
+// each exact Amazon listing in site/hardware.json and reads whether it's on sale. Run only by the
+// weekly Hardware watch, as warnings on its CI run, never by a release. It warns and never
+// blocks: a product going out of stock is outside our control.
 //
 //   node scripts/check-hardware-links.mjs            a short report
-//   node scripts/check-hardware-links.mjs --report   JSON, for the Hardware watch's issue
+//   node scripts/check-hardware-links.mjs --report   JSON, for the Hardware watch's warnings
 //
 // Amazon often answers automated requests with a robot check instead of the product. That's
 // reported as "couldn't check", never as a problem. The request carries no affiliate tag, so a

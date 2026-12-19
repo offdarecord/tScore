@@ -12,12 +12,12 @@
     "tas-15": {
       "cards": 540,
       "rows": 4164,
-      "read_right": 4017,
-      "to_review": 147,
+      "read_right": 4064,
+      "to_review": 100,
       "wrong": 0,
-      "read_rate": 0.9752
+      "read_rate": 0.9866
     },
-    "tmtc-small-15-sections": {
+    "tas-small-15": {
       "cards": 63,
       "rows": 504,
       "read_right": 497,

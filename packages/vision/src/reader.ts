@@ -2071,10 +2071,7 @@ function readPosed(
   const middle = point(poseSpan(pose) / 2, 0.5);
   const mat = matLevelAround(light, middle.x, middle.y, (poseSpan(pose) / 2 + 4) * pose.width);
   const holeBlack = black - mat > LIFTED * (paper - mat) ? mat : black;
-  // Glare over part of the column lifts its middle level above the black of the rows out of the
-  // glare, so each row is read against the column beside it.
-  const rowBlack = rowBlacks(at, profile.rows, pitch, holeBlack);
-  const cells = readCells(at, profile, reference, pitch, paper, rowBlack);
+  const cells = readByRowBlack(at, profile, reference, pitch, paper, holeBlack);
   // Half-moons punched over the card's edges, and damage there (#317).
   const edged = profile.sides
     ? withEdges(
@@ -2137,6 +2134,36 @@ export function rowBlacks(
     }
     levels.sort((a, b) => a - b);
     return Math.min(black, levels[Math.floor(levels.length / 2)] ?? black);
+  });
+}
+
+/** A cell this much changed against the card's one black is a mark, not print (0 to 1). */
+const HALF_HOLE = 0.5;
+
+/**
+ * Read every row against its own black ({@link rowBlacks}): glare over part of the column lifts
+ * its middle level above the black of the rows out of the glare. That clears the marks bold print
+ * leaves, but it lightens every mark in the row, a half-covered number too. So a row that shows
+ * two marks against the card's one `black` stays in doubt: a hole over one number that clips the
+ * next is for a person. Two marks are two punches, or two cells at least {@link HALF_HOLE} with
+ * another that isn't: bold print darkens every cell alike.
+ */
+export function readByRowBlack(
+  at: (u: number, v: number) => number,
+  profile: ReaderProfile,
+  reference: BlankReference,
+  pitch: number,
+  paper: number,
+  black: number,
+): RowReading[] {
+  const byCard = readCells(at, profile, reference, pitch, paper, black);
+  const blacks = rowBlacks(at, profile.rows, pitch, black);
+  return readCells(at, profile, reference, pitch, paper, blacks).map((row, k) => {
+    const card = byCard[k];
+    if (!card?.flag) return row;
+    const marks = card.darkness.filter((d) => d >= HALF_HOLE).length;
+    const twoMarks = marks > 1 && marks < card.darkness.length;
+    return card.flag === 'MULTI_PUNCH' || twoMarks ? card : row;
   });
 }
 

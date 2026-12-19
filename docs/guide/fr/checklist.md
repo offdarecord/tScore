@@ -1,4 +1,4 @@
-<!-- translated-from: 25ecaaf5 -->
+<!-- translated-from: 83f060d5 -->
 
 # Liste de contrôle du jour J <a id="event-day-checklist"></a>
 
@@ -15,6 +15,7 @@ Imprimez cette page (**Imprimer** en haut du panneau d'aide) et emportez-la à l
 ## À emporter <a id="pack"></a>
 
 - [ ] Ordinateur, chargeur, souris
+- [ ] Ordinateur complètement chargé ; sans courant sur place, une batterie externe pour ordinateurs portables ou un chargeur de voiture
 - [ ] Clé USB pour la deuxième copie des sauvegardes
 - [ ] Imprimante, papier et planches d'étiquettes de rechange, si vous imprimez sur place
 - [ ] Cartons et étiquettes vierges pour les engagements tardifs

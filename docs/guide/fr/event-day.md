@@ -1,4 +1,4 @@
-<!-- translated-from: e87eac7a -->
+<!-- translated-from: 03a0d2ed -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -63,7 +63,7 @@ demande d'appuyer sur le bouton de luminosité de la caméra elle-même. Voir
    d'avertissement. Le carton dessiné montre la même zone en ambre, avec une case de score en
    pointillé et un triangle. Regardez le carton : si le score est juste, appuyez sur **Entrée**
    pour l'enregistrer ; sinon, appuyez sur **Échap** pour le relire, ou enregistrez-le et
-   modifiez-le dans la Saisie manuelle. tScore ne propose un score probable que quand une case
+   modifiez-le dans la Saisie manuelle. Quand les pilotes attendent, appuyez sur **R** (**Envoyer dans À vérifier**) pour le vérifier plus tard : le carton part dans À vérifier avec sa photo, et les zones probables restent à choisir par une personne. tScore ne propose un score probable que quand une case
    ressort nettement et que le reste de la ligne est vide ; deux marques, ou un trou entre deux
    cases, demandent toujours un coup d'œil. Un carton avec une zone probable ne s'enregistre jamais
    seul, et l'encadré gris dit **Z2 probable(s), confirmé(s)** une fois enregistré. **Voir les

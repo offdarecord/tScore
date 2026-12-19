@@ -35,7 +35,7 @@ export function loadSupportedCards(root) {
 export function renderSupportedCards(cards) {
   return cards
     .map((c) => {
-      const facts = [c.club, c.size, 'punched'].filter(Boolean);
+      const facts = [c.club, c.size].filter(Boolean);
       return `<li><a href="${escape(c.picture)}">${escape(c.name)}</a>: ${escape(facts.join(', '))}</li>`;
     })
     .join('\n');

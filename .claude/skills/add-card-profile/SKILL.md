@@ -46,7 +46,9 @@ notes). Only the maintainer directs this skill.
 5. **Add the profile:** `presets/card-profiles/<id>.json`, pretty-printed like `regional-16.json`.
    Keep `trust: "assisted"` unless its thresholds have been tuned on enough cards with
    `wrong_auto_accepts: 0` and the maintainer says it's trusted. Add it to `CARD_PROFILES` in
-   `packages/core/src/card-profiles.ts`.
+   `packages/core/src/card-profiles.ts`. The website's Supported cards list
+   ([Your club's card](https://offdarecord.github.io/tScore/cards.html)) is built from this folder,
+   with the blank picture as its link, so it updates itself when the PR merges.
 6. **Add fixtures**, anonymised: the blank picture under `fixtures/card-profiles/<id>/`, and
    synthetic marked cards from the test card generator where the locator can already read them.
    Never real cards with riders on them.

@@ -1,6 +1,6 @@
 // Builds the project website (GitHub Pages) into _site/: the page in site/, the README and
 // tour pictures from docs/media/, the guide's card exceptions picture, the banner, and the icons
-// from the app icon, and the Recommended hardware page's product cards from site/hardware.json. The Pages workflow runs it; locally:
+// from the app icon, the Your club's card page's Supported cards list from presets/card-profiles/, and the Recommended hardware page's product cards from site/hardware.json. The Pages workflow runs it; locally:
 //
 //   npm run site      then open _site/index.html
 
@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadHardware, renderHardwarePage } from './hardware.mjs';
 import { writeSiteIcons } from './site-icons.mjs';
+import { loadSupportedCards, renderCardsPage } from './supported-cards.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '_site');
@@ -18,6 +19,17 @@ cpSync(join(root, 'site'), out, {
   recursive: true,
   filter: (src) => !src.endsWith('hardware.json'),
 });
+// Your club's card: the Supported cards list and its blank card pictures, from
+// presets/card-profiles/, so a card type built in later shows with no change here.
+const cards = loadSupportedCards(root);
+writeFileSync(
+  join(out, 'cards.html'),
+  renderCardsPage(readFileSync(join(root, 'site/cards.html'), 'utf8'), cards),
+);
+mkdirSync(join(out, 'cards'), { recursive: true });
+for (const c of cards) {
+  cpSync(join(root, 'presets/card-profiles', c.blankImage), join(out, c.picture));
+}
 // Recommended hardware: product cards and Amazon links from site/hardware.json.
 writeFileSync(
   join(out, 'hardware.html'),

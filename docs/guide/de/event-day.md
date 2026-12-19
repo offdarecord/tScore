@@ -1,4 +1,4 @@
-<!-- translated-from: ccce6cca -->
+<!-- translated-from: e87eac7a -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -467,8 +467,10 @@ Fügen Sie einen Fahrer, der am Tag auftaucht, mit **Nachnennung …** unter **F
 
 Wählen Sie unter **Fahrer** **Ändern** und stellen Sie **Fahrstatus** auf **Ausgefallen** (DNF)
 oder **Nicht gestartet** (DNS). Sie können einen Fahrer auch unter **Fortschritt** oder **Noch auf
-der Strecke** als DNF markieren, mit **Rückgängig** gleich danach. Jede Änderung wird
-protokolliert.
+der Strecke** als DNF markieren, mit **Rückgängig** gleich danach. Solange ein Fahrer an keinem
+Tag eine Karte abgegeben hat, bieten diese Seiten auch **Als DNS markieren …** an: Wer nie eine
+Karte abgegeben hat, ist vielleicht gar nicht gestartet. Ein DNS gilt für die ganze Veranstaltung,
+und der Scanplatz nimmt keine Karte eines DNS-Fahrers an. Jede Änderung wird protokolliert.
 
 Bei einer Veranstaltung über mehr als einen Tag gilt ein DNF für einen Tag: Ein Fahrer, der an Tag 1
 aufgibt, kann an Tag 2 noch fahren. Kreuzen Sie unter **Fahrstatus** jeden Tag an, an dem er
@@ -524,8 +526,9 @@ alle 30 Sekunden.
 - Zeigen Sie **Alle Fahrer**, nur **Fehlende Runden** oder nur **Überfällig**e Fahrer.
 - Jede Runde zeigt ihre Summe, sobald die Karte da ist, oder **…**, solange Wertungen fehlen. **Spät** heißt überfällig: Der Fahrer ist
   um mehr als den in der Einrichtung festgelegten Spielraum später als die durchschnittliche Runde
-  seiner Klasse. Überfällige Fahrer stehen mit **Als DNF markieren …** in der Liste, aber tScore
-  markiert nie jemanden selbst als DNF: Die Auswertung entscheidet.
+  seiner Klasse. Überfällige Fahrer stehen mit **Als DNF markieren …** in der Liste, und mit **Als
+  DNS markieren …**, solange sie an keinem Tag eine Karte abgegeben haben. tScore markiert nie
+  jemanden selbst als DNF oder DNS: Die Auswertung entscheidet.
 
 ## Noch auf der Strecke <a id="still-on-course"></a>
 

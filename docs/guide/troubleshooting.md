@@ -74,6 +74,10 @@ Scanning uses more battery than typing, as the camera runs from the laptop too. 
   long yours lasts.
 - Leave **Scan desk** when no cards are waiting: the camera stops, and starts again when you come
   back.
+- Keep **Rest when nothing moves** on, in the scan desk's **Camera** section. With the mat empty, or
+  a card read and not yet lifted off, tScore only glances at the picture until something moves.
+  How cards are read doesn't change. If cards are slow to be noticed, switch it off: tScore then
+  reads every picture, all the time. It's remembered on this laptop.
 - Bring a spare source: a power bank made for laptops, a car charger made for laptops, or a
   generator. Charge in the quiet spells.
 

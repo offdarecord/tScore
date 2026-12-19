@@ -904,6 +904,10 @@
       "now": "Save now (Enter)",
       "stop": "Stop (Esc)"
     },
+    "rest": {
+      "switch": "Rest when nothing moves",
+      "help": "Saves battery: when nothing moves under the camera, tScore looks less closely until a card or a hand appears. If cards are slow to be noticed, switch it off."
+    },
     "light": {
       "switch": "Adjust the camera for the light",
       "help": "As the light changes, tScore steps the camera's brightness a little between cards. Off keeps the camera as Camera setup left it.",

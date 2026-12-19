@@ -1,4 +1,4 @@
-<!-- translated-from: 45ec3bdf -->
+<!-- translated-from: f88ac2df -->
 
 # Dépannage <a id="troubleshooting"></a>
 
@@ -82,6 +82,11 @@ qu'elle dure :
   pour voir combien de temps tient le vôtre.
 - Quittez le **Poste de scan** quand aucun carton n'attend : la caméra s'arrête, et redémarre à
   votre retour.
+- Laissez **Se reposer quand rien ne bouge** activé, dans la partie **Caméra** du poste de scan. Quand
+  le tapis est vide, ou qu'un carton lu n'est pas encore retiré, tScore ne jette qu'un coup d'œil
+  à l'image jusqu'à ce que quelque chose bouge. La lecture des cartons ne change pas. Si les
+  cartons sont remarqués trop tard, désactivez-le : tScore lit alors toutes les images, tout le
+  temps. Le choix est retenu sur cet ordinateur.
 - Apportez une réserve : une batterie externe pour ordinateurs portables, un chargeur de voiture
   pour ordinateurs portables ou un groupe électrogène. Rechargez dans les moments calmes.
 

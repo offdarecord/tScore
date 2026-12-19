@@ -904,6 +904,10 @@
       "now": "Jetzt speichern (Eingabe)",
       "stop": "Anhalten (Esc)"
     },
+    "rest": {
+      "switch": "Ruhen, wenn sich nichts bewegt",
+      "help": "Spart Akku: Bewegt sich unter der Kamera nichts, schaut tScore weniger genau hin, bis eine Karte oder eine Hand erscheint. Werden Karten zu spät bemerkt, schalten Sie es aus."
+    },
     "light": {
       "switch": "Kamera an das Licht anpassen",
       "help": "Ändert sich das Licht, passt tScore die Helligkeit der Kamera zwischen den Karten etwas an. Aus lässt die Kamera so, wie Kamera einrichten sie eingestellt hat.",

@@ -21,6 +21,7 @@ describe("the scan desk's camera light line, for the log", () => {
           slowFrames: 1,
           cards: 3,
           saveMs: null,
+          rest: { restedMs: 90_000, woke: 2, missed: 0, stopped: false, note: 'a name' },
         },
       }),
     ).toEqual({
@@ -40,6 +41,7 @@ describe("the scan desk's camera light line, for the log", () => {
         slowFrames: 1,
         cards: 3,
         saveMs: null,
+        rest: { restedMs: 90_000, woke: 2, missed: 0, stopped: false },
       },
     });
   });

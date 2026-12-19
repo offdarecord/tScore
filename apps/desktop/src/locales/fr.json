@@ -932,6 +932,10 @@
       "now": "Enregistrer maintenant (Entrée)",
       "stop": "Arrêter (Échap)"
     },
+    "rest": {
+      "switch": "Se reposer quand rien ne bouge",
+      "help": "Économise la batterie : quand rien ne bouge sous la caméra, tScore regarde moins en détail jusqu'à ce qu'un carton ou une main apparaisse. Si les cartons sont remarqués trop tard, désactivez-le."
+    },
     "light": {
       "switch": "Adapter la caméra à la lumière",
       "help": "Quand la lumière change, tScore ajuste un peu la luminosité de la caméra entre deux cartons. Désactivé garde la caméra comme le Réglage de la caméra l'a laissée.",

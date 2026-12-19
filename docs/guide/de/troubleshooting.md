@@ -1,4 +1,4 @@
-<!-- translated-from: 45ec3bdf -->
+<!-- translated-from: f88ac2df -->
 
 # Fehlerbehebung <a id="troubleshooting"></a>
 
@@ -83,6 +83,11 @@ länger hält:
   zu sehen, wie lange Ihrer hält.
 - Verlassen Sie den **Scanplatz**, wenn keine Karten warten: Die Kamera geht aus und startet
   wieder, wenn Sie zurückkommen.
+- Lassen Sie **Ruhen, wenn sich nichts bewegt** an, im Bereich **Kamera** des Scanplatzes. Ist die
+  Unterlage leer, oder liegt eine gelesene Karte noch da, wirft tScore nur einen kurzen Blick auf
+  das Bild, bis sich etwas bewegt. Wie Karten gelesen werden, ändert sich nicht. Werden Karten zu
+  spät bemerkt, schalten Sie es aus: Dann liest tScore ständig jedes Bild. Die Wahl bleibt auf
+  diesem Laptop gespeichert.
 - Bringen Sie eine Reserve mit: eine Powerbank für Laptops, ein Kfz-Ladegerät für Laptops oder
   einen Generator. Laden Sie in ruhigen Phasen.
 

@@ -11,17 +11,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CameraState } from '../camera/camera';
 import { loadSetup, windowStore } from '../camera/setupStore';
+import { useSavedSwitch } from './savedSwitch';
 
 /** Where "Adjust the camera for the light" is remembered on this laptop. */
 const ON_KEY = 'tscore.scan.adjustLight';
-
-function savedOn(): boolean {
-  try {
-    return localStorage.getItem(ON_KEY) !== 'off';
-  } catch {
-    return true;
-  }
-}
 
 /** A change in a control's value, signed as people write it: "+8", "−8". */
 function signed(n: number): string {
@@ -53,7 +46,7 @@ export interface LightAdjust {
  * has the camera stepped down while it lies there. Off keeps the camera exactly as Camera setup left it.
  */
 export function useLightAdjust(cam: CameraState | null, cameraName: string): LightAdjust {
-  const [on, setOnState] = useState(savedOn);
+  const [on, setOnState] = useSavedSwitch(ON_KEY);
   // What the desk says, for the camera it was said about.
   const [noteFor, setNoteState] = useState<{ key: string | null; note: LightAdjust['note'] }>();
   const [adviceFor, setAdviceState] = useState<{
@@ -141,11 +134,6 @@ export function useLightAdjust(cam: CameraState | null, cameraName: string): Lig
     on,
     setOn: (next) => {
       setOnState(next);
-      try {
-        localStorage.setItem(ON_KEY, next ? 'on' : 'off');
-      } catch {
-        // Not remembered: fine.
-      }
       if (next) return;
       // Off: the camera goes back to where the desk found it.
       const was = start.current;

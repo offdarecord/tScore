@@ -1,4 +1,4 @@
-<!-- translated-from: 45ec3bdf -->
+<!-- translated-from: f88ac2df -->
 
 # Solución de problemas <a id="troubleshooting"></a>
 
@@ -80,6 +80,11 @@ dure más:
   cuánto dura el tuyo.
 - Sal de la **Mesa de escaneo** cuando no haya tarjetas esperando: la cámara se apaga, y vuelve a
   encenderse cuando regresas.
+- Deja activado **Descansar cuando nada se mueve**, en la sección **Cámara** de la mesa de escaneo.
+  Con el tapete vacío, o con una tarjeta leída aún sin retirar, tScore solo echa un vistazo a la
+  imagen hasta que algo se mueve. La forma de leer las tarjetas no cambia. Si tarda en ver las
+  tarjetas, desactívalo: tScore lee entonces todas las imágenes, todo el tiempo. Se recuerda en
+  este portátil.
 - Lleva una reserva: una batería externa para portátiles, un cargador de coche para portátiles o un
   generador. Carga en los ratos tranquilos.
 

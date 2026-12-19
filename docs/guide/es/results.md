@@ -1,4 +1,4 @@
-<!-- translated-from: 7e02c938 -->
+<!-- translated-from: 0767784c -->
 
 # Resultados <a id="results"></a>
 
@@ -31,10 +31,11 @@ Dentro de cada categoría:
 4. Los pilotos que siguen empatados después de todo eso comparten el puesto, salvo en el podio:
    entonces lo decide un desempate en zona (vea [Desempates en zona](#ride-offs)).
 
-Cuando los resultados son definitivos, un puesto decidido por desempate (pilotos con el mismo
-total, separados por el paso 3) lleva un asterisco, como **2.º\***, en el PDF y en los resultados
+Un puesto decidido por desempate (pilotos con el mismo total, separados por el paso 3) lleva un asterisco, como **2.º\***, en el PDF y en los resultados
 en directo. Bajo la tabla de cada categoría, el PDF explica cómo se decidió cada desempate, por
-ejemplo "2.º y 3.º empataron a 14: 2.º tuvo más 0 (9 a 7)." Los pilotos que comparten puesto
+ejemplo "2.º y 3.º empataron a 14: 2.º tuvo más 0 (9 a 7)." Se muestra en cuanto todos los
+pilotos del empate tienen todas sus tarjetas, sin esperar a marcar los resultados como definitivos.
+Los pilotos que comparten puesto
 mantienen el **=** y no llevan asterisco.
 
 Mientras los resultados son provisionales, primero van los pilotos con todas las tarjetas. Les
@@ -115,8 +116,14 @@ fotos de las tarjetas, enderezadas y nunca más grandes que el tamaño real. Uno
 en una página: hasta 3 vueltas al día, los días van uno al lado del otro; a partir de 4 vueltas,
 cada día tiene su propia fila. Una prueba de tres días ocupa dos páginas.
 
-- Una puntuación cambiada en la mesa después de decidirse aparece recuadrada, con el motivo
-  debajo, para que la foto y la hoja nunca parezcan contradecirse.
+- Cuando una puntuación no coincide con lo que muestra la foto de la tarjeta, aparece recuadrada,
+  con una línea debajo que explica por qué, para que la foto y la hoja nunca parezcan
+  contradecirse: la cámara leyó una puntuación y la mesa la cambió, una zona sin perforación se
+  puntuó (una zona no hecha puntuada con 5), más de una perforación se resolvió en una sola
+  puntuación, o en una tarjeta con dos vueltas una perforación estaba en la fila de la otra vuelta.
+- Corregir lo que se tecleó nunca aparece: una vuelta introducida en la entrada manual, o una
+  tarjeta que la cámara no pudo leer, muestra solo sus puntuaciones finales. Cada cambio sigue
+  guardado en el historial del evento.
 - Una vuelta introducida a mano en la entrada manual no tiene foto, así que en su lugar hay un
   recuadro discontinuo.
 - La hoja de un piloto no competitivo solo tiene sus recuentos, sin puntuaciones ni fotos, como
@@ -175,7 +182,7 @@ apellidos de juveniles como inicial, y pilotos no competitivos solo con recuento
 de vuelta ni total. Los pilotos sin premio y no competitivos muestran **(Sin premio)** o **(No
 competitivo)** junto al nombre, y quien no terminó, DNF en lugar del puesto. En una prueba de
 varios días, un día anterior que no terminó dice DNF en su columna.
-Cuando los resultados son definitivos, un puesto decidido por desempate lleva un asterisco (**1\***),
+Un puesto decidido por desempate lleva un asterisco (**1\***) en cuanto todos los pilotos del empate tienen sus tarjetas,
 y el título de la categoría dice "\* puesto decidido por desempate".
 
 Para pasar la pantalla grande de pantalla completa a ventana, haz clic en ella y pulsa **F11**,

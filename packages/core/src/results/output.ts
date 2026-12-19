@@ -581,7 +581,6 @@ function tableLayout(sections: number, multiDay: boolean, values: number, h?: He
 function classHtml(
   cls: ClassResults,
   results: Results,
-  final: boolean,
   t: Translate,
   machines: ReadonlyMap<number, string> | undefined,
 ): string {
@@ -597,9 +596,10 @@ function classHtml(
     total: t('core.headTotal', 'Total'),
     counts: values.map((v) => t('core.headCount', '{{value}}s', { value: v })),
   });
-  // Count-backs (#417) are marked and explained once results are final.
-  const marked = final ? countBackRiders(cls) : new Set<number>();
-  const countBackNotes = final ? countBackWords(cls, results, t) : [];
+  // Count-backs (#417) are marked and explained as soon as every rider in the tie has every card
+  // in and every score decided, final or not: nothing still to come can change who is ahead.
+  const marked = countBackRiders(cls);
+  const countBackNotes = countBackWords(cls, results, t);
   const places = placeLabels(cls.entries, t).map((p, i) =>
     marked.has(cls.entries[i]?.number ?? -1) ? `${p}${COUNT_BACK_MARK}` : p,
   );
@@ -749,7 +749,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
 
   const classes = results.classes
     .filter((c) => c.entries.length > 0)
-    .map((cls) => classHtml(cls, results, final, t, opts.machines))
+    .map((cls) => classHtml(cls, results, t, opts.machines))
     .join('');
 
   return `<!doctype html>

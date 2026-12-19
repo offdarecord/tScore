@@ -91,16 +91,6 @@ git -C <repo> diff --stat <previous-tag>..origin/main -- schemas/ packages/core/
   do, not yours: if it isn't in the page's Results table yet, say so and ask whether to go
   ahead without it. Never ask for or handle the card photos.
 
-## 4b. Recommended hardware still on sale
-
-Run `node scripts/check-hardware-links.mjs` on the maintainer's computer (Amazon blocks the cloud
-more often). It checks each exact Amazon listing on the website's
-[Recommended hardware](https://offdarecord.github.io/tScore/hardware.html) page. **It warns and
-never blocks the release**: the website isn't part of the release and can be changed at any time.
-Show any `WARN` lines to the maintainer at step 7 and leave it there: the website's links never
-change because of availability, and changing a listing is the maintainer's call. A `?` line means
-Amazon asked for a robot check: open that link in a browser instead.
-
 ## 5. Rewrite the notes for volunteers
 
 Draft new wording and **show it to the maintainer before committing**. Rules:
@@ -163,7 +153,7 @@ on main first (release-please then updates the PR).
 ## 7. Confirm, then merge
 
 Show the maintainer: version, final release notes, that CI is green, and any warnings from the
-security sweep (step 1b) and the hardware check (step 4b). Remind them the
+security sweep (step 1b). Remind them the
 installer is unsigned until code signing is set up (SmartScreen will warn). Ask for an explicit
 yes. Only then:
 

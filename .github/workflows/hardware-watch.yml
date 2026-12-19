@@ -4,7 +4,7 @@ name: Hardware watch
 # links to products on sale: scripts/check-hardware-links.mjs. It only warns: each problem is a
 # warning on this run, and the run never fails. It files no issue, and the website doesn't react
 # to availability; changing a listing is the maintainer's call. Amazon's robot checks are listed
-# as "couldn't check", never as problems. /cut-release runs the same check before each release.
+# as "couldn't check", never as problems. Releases don't run it.
 on:
   schedule:
     - cron: '41 21 * * 0' # Mondays 08:41 Melbourne time (AEDT)

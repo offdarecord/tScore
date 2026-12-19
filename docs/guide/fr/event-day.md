@@ -1,4 +1,4 @@
-<!-- translated-from: ccce6cca -->
+<!-- translated-from: 03a0d2ed -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -63,7 +63,7 @@ demande d'appuyer sur le bouton de luminosité de la caméra elle-même. Voir
    d'avertissement. Le carton dessiné montre la même zone en ambre, avec une case de score en
    pointillé et un triangle. Regardez le carton : si le score est juste, appuyez sur **Entrée**
    pour l'enregistrer ; sinon, appuyez sur **Échap** pour le relire, ou enregistrez-le et
-   modifiez-le dans la Saisie manuelle. tScore ne propose un score probable que quand une case
+   modifiez-le dans la Saisie manuelle. Quand les pilotes attendent, appuyez sur **R** (**Envoyer dans À vérifier**) pour le vérifier plus tard : le carton part dans À vérifier avec sa photo, et les zones probables restent à choisir par une personne. tScore ne propose un score probable que quand une case
    ressort nettement et que le reste de la ligne est vide ; deux marques, ou un trou entre deux
    cases, demandent toujours un coup d'œil. Un carton avec une zone probable ne s'enregistre jamais
    seul, et l'encadré gris dit **Z2 probable(s), confirmé(s)** une fois enregistré. **Voir les
@@ -462,7 +462,10 @@ carton**, choisissez **Seulement les étiquettes pas encore imprimées**.
 
 Dans **Pilotes**, choisissez **Modifier** et réglez **État en course** sur **Abandon** (DNF) ou
 **Non partant** (DNS). Vous pouvez aussi marquer un pilote DNF depuis **Avancement** ou **Encore
-en piste**, avec **Annuler** juste après. Chaque changement est inscrit au journal.
+en piste**, avec **Annuler** juste après. Tant qu'un pilote n'a rendu aucun carton, quel que soit
+le jour, ces écrans proposent aussi **Marquer DNS…** : un pilote qui n'a jamais rendu de carton n'a
+peut-être pas pris le départ. Un DNS vaut pour toute l'épreuve, et le poste de scan refuse le
+carton d'un pilote DNS. Chaque changement est inscrit au journal.
 
 Sur une épreuve de plus d'un jour, un abandon vaut pour un jour : un pilote qui abandonne le jour 1
 peut encore rouler le jour 2. Sous **État en course**, cochez chaque jour d'abandon (**Marquer DNF**
@@ -518,8 +521,9 @@ de carton et toutes les 30 secondes.
   retard**.
 - Chaque tour affiche son total dès que le carton est rendu, ou **…** tant qu'il manque un score. **Retard** veut dire en retard : le
   pilote a dépassé le tour moyen de sa catégorie de plus que la marge réglée dans les Réglages de
-  l'épreuve. Les pilotes en retard sont listés avec **Marquer DNF…**, mais tScore ne marque jamais
-  personne DNF de lui-même : c'est le secrétariat qui décide.
+  l'épreuve. Les pilotes en retard sont listés avec **Marquer DNF…**, et aussi **Marquer DNS…**
+  tant qu'ils n'ont rendu aucun carton, quel que soit le jour. tScore ne marque jamais personne DNF
+  ou DNS de lui-même : c'est le secrétariat qui décide.
 
 ## Encore en piste <a id="still-on-course"></a>
 

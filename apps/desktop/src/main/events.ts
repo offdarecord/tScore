@@ -1372,6 +1372,8 @@ export const eventHandlers = {
         ...(rider?.accepted !== undefined && { accepted: rider.accepted }),
         ...(probable.length > 0 && { probable }),
         ...(edgeNotch.length > 0 && { edgeNotch }),
+        // The desk chose to check its probable sections in the Review queue (R), not at the desk.
+        ...(scan.probableToReview === true && { sentBy: 'desk-r' }),
       });
       return cardDesk(store);
     });

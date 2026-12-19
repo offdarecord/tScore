@@ -24,13 +24,42 @@ export interface ClassCounts {
   readonly nonCompetitive: number;
 }
 
-/** Has the rider a card in for any lap? Without published scores (non-competitive), trust the status. */
-const anyCard = (e: Entry): boolean =>
-  e.days === undefined || e.days.some((d) => d.laps.some((l) => l.sections !== null));
+/**
+ * Sections a rider scores with every card in: each lap's sections, less the ones not scored for
+ * this class from that lap on.
+ */
+function sectionsToScore(cls: ClassResults): number {
+  let n = 0;
+  for (const d of cls.days) {
+    for (let lap = 1; lap <= d.laps; lap++) {
+      n += d.sections - (d.skipped?.filter((k) => k.from_lap <= lap).length ?? 0);
+    }
+  }
+  return n;
+}
 
-/** Has the rider a card in for every lap? Without published scores, trust the status. */
-const everyCard = (e: Entry): boolean =>
-  e.days === undefined || e.days.every((d) => d.laps.every((l) => l.sections !== null));
+/**
+ * Sections the rider has a score for, from their score counts. A non-competitive rider's lap
+ * scores are never published, only these counts, so they are how we tell whether their cards are
+ * in. `undefined` when the counts are missing too: then trust the status.
+ */
+function sectionsScored(e: Entry): number | undefined {
+  return e.counts === undefined ? undefined : Object.values(e.counts).reduce((a, b) => a + b, 0);
+}
+
+/** Has the rider a card in for any lap? */
+function anyCard(e: Entry): boolean {
+  if (e.days !== undefined) return e.days.some((d) => d.laps.some((l) => l.sections !== null));
+  const scored = sectionsScored(e);
+  return scored === undefined || scored > 0;
+}
+
+/** Has the rider a card in for every lap? */
+function everyCard(e: Entry, toScore: number): boolean {
+  if (e.days !== undefined) return e.days.every((d) => d.laps.every((l) => l.sections !== null));
+  const scored = sectionsScored(e);
+  return scored === undefined || scored >= toScore;
+}
 
 export function classCounts(cls: ClassResults): ClassCounts {
   let started = 0;
@@ -40,6 +69,7 @@ export function classCounts(cls: ClassResults): ClassCounts {
   let placed = 0;
   let noAward = 0;
   let nonCompetitive = 0;
+  const toScore = sectionsToScore(cls);
   for (const e of cls.entries) {
     if (e.status === 'dns') continue;
     if (e.status === 'dnf') {
@@ -49,7 +79,7 @@ export function classCounts(cls: ClassResults): ClassCounts {
     }
     if (!anyCard(e)) continue;
     started++;
-    if (!everyCard(e)) {
+    if (!everyCard(e, toScore)) {
       stillRiding++;
       continue;
     }

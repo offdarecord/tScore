@@ -20,8 +20,8 @@ export function loadSupportedCards(root) {
       return {
         id: p.id,
         name: p.name,
-        where: [p.credit?.club, p.credit?.state].filter(Boolean).join(', '),
-        sections: p.rows,
+        // The name already says the region and the sections; a club, if the file names one, doesn't.
+        club: p.credit?.club ?? '',
         size: `${Math.round(p.card.width_mm)} × ${Math.round(p.card.height_mm)} mm`,
         blankImage: p.blank_image,
         picture: `cards/${p.id}${extname(p.blank_image)}`,
@@ -34,7 +34,7 @@ export function loadSupportedCards(root) {
 export function renderSupportedCards(cards) {
   return cards
     .map((c) => {
-      const facts = [c.where, `${c.sections} sections`, c.size, 'punched'].filter(Boolean);
+      const facts = [c.club, c.size, 'punched'].filter(Boolean);
       return `<li><a href="${escape(c.picture)}">${escape(c.name)}</a>: ${escape(facts.join(', '))}</li>`;
     })
     .join('\n');

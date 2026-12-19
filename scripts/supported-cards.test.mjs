@@ -22,10 +22,10 @@ describe("Your club's card page: Supported cards", () => {
     }
   });
 
-  it('says where each card is from, its sections and size', () => {
+  it('gives each card its size, without repeating the region and sections in its name', () => {
     const vic = cards.find((c) => c.id === 'regional-16');
     expect(renderSupportedCards([vic])).toBe(
-      '<li><a href="cards/regional-16.png">VIC 16 sections</a>: Victoria, 16 sections, 43 × 147 mm, punched</li>',
+      '<li><a href="cards/regional-16.png">VIC 16 sections</a>: 43 × 147 mm, punched</li>',
     );
   });
 
@@ -36,7 +36,7 @@ describe("Your club's card page: Supported cards", () => {
   });
 
   it('escapes text from a card file', () => {
-    const html = renderSupportedCards([{ ...cards[0], name: '<b>Club & "Co"</b>', where: '' }]);
+    const html = renderSupportedCards([{ ...cards[0], name: '<b>Club & "Co"</b>', club: '' }]);
     expect(html).toContain('&lt;b&gt;Club &amp; &quot;Co&quot;&lt;/b&gt;');
   });
 

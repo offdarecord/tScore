@@ -66,6 +66,11 @@ award and non-competitive riders who finished but weren't placed in brackets, e.
 11 started · 1 did not finish · 10 finished · 9 placed (1 No award)". On provisional results it
 also says how many are **still riding** (a card in, but not every lap yet).
 
+**Save PDF…** offers two layouts. **Full results** prints every section's score, as above.
+**Summary** prints one line per rider: each lap's total, penalties, the total and the count of
+each score, with the same class headings, places and notes. A class takes far less paper, which
+suits the noticeboard and the presentation.
+
 **Save CSV…** saves two files: the summary (one row per rider, with lap totals, and on a
 multi-day event the days a DNF rider didn't finish, e.g. "DNF day 1") where you choose, and beside it a "… sections.csv" with one row per rider per lap and every section's
 score. Neither has rider numbers.

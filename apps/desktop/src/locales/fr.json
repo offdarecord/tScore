@@ -1230,7 +1230,11 @@
     "notYetRideOff_one": "Les résultats pourront être déclarés définitifs une fois le barrage noté, ou la place laissée partagée.",
     "notYetRideOff_other": "Les résultats pourront être déclarés définitifs une fois chaque barrage noté, ou la place laissée partagée.",
     "notYetRideOff_many": "Les résultats pourront être déclarés définitifs une fois chaque barrage noté, ou la place laissée partagée.",
-    "rideOffImported": "Partagée dans le fichier de résultats importé"
+    "rideOffImported": "Partagée dans le fichier de résultats importé",
+    "pdfFull": "Résultats complets",
+    "pdfFullHint": "Le score de chaque zone, un bloc par pilote",
+    "pdfSummary": "Résumé",
+    "pdfSummaryHint": "Une ligne par pilote : totaux des tours et décomptes"
   },
   "testTrial": {
     "button": "Vérifier un trial d'essai…",
@@ -1979,7 +1983,9 @@
       "black": "Ligne noire",
       "red_white": "Ligne rouge et blanche",
       "orange": "Ligne orange"
-    }
+    },
+    "summaryTitle": "Résumé des résultats",
+    "summaryFootnote": "Ce résumé montre le total de chaque tour. Le score de chaque zone figure dans les résultats complets."
   },
   "checkItem": {
     "setup": "Réglages de l'épreuve",
@@ -2072,7 +2078,8 @@
     "produced": "Produit par tScore {{version}} le {{when}}.",
     "markedFinal": " Marqué définitif le {{when}}.",
     "testCard": "Enregistrer le carton de test",
-    "riderSheets": "Enregistrer les fiches pilote en PDF"
+    "riderSheets": "Enregistrer les fiches pilote en PDF",
+    "resultsSummaryPdf": "Enregistrer le résumé des résultats en PDF"
   },
   "contextMenu": {
     "addToDictionary": "Ajouter au dictionnaire",

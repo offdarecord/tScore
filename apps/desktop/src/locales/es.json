@@ -1230,7 +1230,11 @@
     "notYetRideOff_one": "Los resultados se podrán marcar como definitivos cuando se anote el desempate en zona o el puesto quede compartido.",
     "notYetRideOff_other": "Los resultados se podrán marcar como definitivos cuando se anote cada desempate en zona o el puesto quede compartido.",
     "notYetRideOff_many": "Los resultados se podrán marcar como definitivos cuando se anote cada desempate en zona o el puesto quede compartido.",
-    "rideOffImported": "Compartido en el archivo de resultados importado"
+    "rideOffImported": "Compartido en el archivo de resultados importado",
+    "pdfFull": "Resultados completos",
+    "pdfFullHint": "La puntuación de cada zona, un bloque por piloto",
+    "pdfSummary": "Resumen",
+    "pdfSummaryHint": "Una línea por piloto: totales de vuelta y recuentos"
   },
   "testTrial": {
     "button": "Comprobar un trial de prueba…",
@@ -1979,7 +1983,9 @@
       "black": "Línea negra",
       "red_white": "Línea roja y blanca",
       "orange": "Línea naranja"
-    }
+    },
+    "summaryTitle": "Resumen de resultados",
+    "summaryFootnote": "Este resumen muestra el total de cada vuelta. La puntuación de cada zona está en los resultados completos."
   },
   "checkItem": {
     "setup": "Configuración de la prueba",
@@ -2072,7 +2078,8 @@
     "produced": "Generado por tScore {{version}} el {{when}}.",
     "markedFinal": " Marcado como definitivo el {{when}}.",
     "testCard": "Guardar la tarjeta de prueba",
-    "riderSheets": "Guardar hojas de piloto como PDF"
+    "riderSheets": "Guardar hojas de piloto como PDF",
+    "resultsSummaryPdf": "Guardar resumen de resultados como PDF"
   },
   "contextMenu": {
     "addToDictionary": "Añadir al diccionario",

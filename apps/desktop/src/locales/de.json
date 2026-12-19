@@ -1193,7 +1193,11 @@
     "rideOffTag": "Stechen",
     "notYetRideOff_one": "Die Ergebnisse können endgültig gemacht werden, sobald das Stechen erfasst oder der Platz geteilt gelassen ist.",
     "notYetRideOff_other": "Die Ergebnisse können endgültig gemacht werden, sobald jedes Stechen erfasst oder der Platz geteilt gelassen ist.",
-    "rideOffImported": "Geteilt in der importierten Ergebnisdatei"
+    "rideOffImported": "Geteilt in der importierten Ergebnisdatei",
+    "pdfFull": "Vollständige Ergebnisse",
+    "pdfFullHint": "Die Wertung jeder Sektion, ein Block pro Fahrer",
+    "pdfSummary": "Übersicht",
+    "pdfSummaryHint": "Eine Zeile pro Fahrer: Rundensummen und Anzahlen"
   },
   "testTrial": {
     "button": "Probe-Trial prüfen …",
@@ -1906,7 +1910,9 @@
       "black": "Schwarze Linie",
       "red_white": "Rot-weiße Linie",
       "orange": "Orange Linie"
-    }
+    },
+    "summaryTitle": "Ergebnisübersicht",
+    "summaryFootnote": "Diese Übersicht zeigt die Summe jeder Runde. Die Wertung jeder Sektion steht in den vollständigen Ergebnissen."
   },
   "checkItem": {
     "setup": "Veranstaltung einrichten",
@@ -1993,7 +1999,8 @@
     "produced": "Erstellt mit tScore {{version}} am {{when}}.",
     "markedFinal": " Als endgültig markiert am {{when}}.",
     "testCard": "Testkarte speichern",
-    "riderSheets": "Fahrerblätter als PDF speichern"
+    "riderSheets": "Fahrerblätter als PDF speichern",
+    "resultsSummaryPdf": "Ergebnisübersicht als PDF speichern"
   },
   "contextMenu": {
     "addToDictionary": "Zum Wörterbuch hinzufügen",

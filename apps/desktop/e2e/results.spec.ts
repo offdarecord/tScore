@@ -131,8 +131,20 @@ test('results are saved as a PDF and a CSV, with junior surnames as an initial',
   const pdf = join(run.userData, 'results.pdf');
   await stubDialog('showSaveDialog', pdf);
   await window.getByRole('button', { name: 'Save PDF…' }).click();
+  await window.getByRole('menuitem', { name: /Full results/ }).click();
   await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(pdf);
   expect(readFileSync(pdf).subarray(0, 5).toString()).toBe('%PDF-');
+
+  // The same button saves the summary: a line per rider (#541).
+  const summary = join(run.userData, 'summary.pdf');
+  await stubDialog('showSaveDialog', summary);
+  await window.getByRole('button', { name: 'Save PDF…' }).click();
+  await expect(window.getByRole('menuitem', { name: /Summary/ })).toContainText(
+    'One line per rider',
+  );
+  await window.getByRole('menuitem', { name: /Summary/ }).click();
+  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(summary);
+  expect(readFileSync(summary).subarray(0, 5).toString()).toBe('%PDF-');
 
   const csv = join(run.userData, 'results.csv');
   await stubDialog('showSaveDialog', csv);

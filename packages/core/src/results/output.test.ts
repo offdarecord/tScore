@@ -524,3 +524,27 @@ describe('a gate trial (ADR 0018)', () => {
     );
   });
 });
+
+describe('the summary results PDF', () => {
+  const opts = { gaps: [], dates: 'Sat 6 Feb 2027', footer: 'tScore' };
+  const full = resultsHtml(report.results, opts);
+  const summary = resultsHtml(report.results, { ...opts, layout: 'summary' });
+
+  it('has one line per rider, with lap totals and counts but no section scores', () => {
+    const cls = trial2();
+    const section = summary.split('<section>').find((x) => x.includes('<h2>Trial 2<')) ?? '';
+    const rows = section.match(/<tr class="rider/g) ?? [];
+    expect(rows).toHaveLength(cls.entries.length);
+    expect(summary).toContain('<table class="summary">');
+    expect(summary).not.toContain('<td class="s');
+    expect(full).toContain('<td class="s');
+  });
+
+  it('keeps the heading, counts and places of the full PDF, and says where the rest is', () => {
+    expect(summary).toContain('<h2>Trial 2<span> · 5 sections × 2 laps</span></h2>');
+    expect(summary).toMatch(/<p class="counts"><b>6<\/b> entered/);
+    expect(summary).toContain('Summary results');
+    expect(summary).toMatch(/Every section(&#39;|')s score is in the full results\./);
+    expect(full).not.toContain('Summary results');
+  });
+});

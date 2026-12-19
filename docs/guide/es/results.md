@@ -1,4 +1,4 @@
-<!-- translated-from: 257e38a5 -->
+<!-- translated-from: 8d7a9279 -->
 
 # Resultados <a id="results"></a>
 
@@ -76,6 +76,12 @@ cuántos **salieron** (entregaron una tarjeta o están marcados DNF), los **aban
 competitivos que terminaron sin clasificarse entre paréntesis, p. ej. «12 inscritos · 11 salieron
 · 1 abandono · 10 terminaron · 9 clasificados (1 Sin premio)». En resultados provisionales dice
 también cuántos están **aún en carrera** (con una tarjeta entregada, pero no todas las vueltas).
+
+**Guardar PDF…** ofrece dos formatos. **Resultados completos** imprime la puntuación de cada
+zona, como arriba. **Resumen** imprime una línea por piloto: el total de cada vuelta, las
+penalizaciones, el total y el recuento de cada puntuación, con los mismos títulos de categoría,
+puestos y notas. Una categoría ocupa mucho menos papel, ideal para el tablón y la entrega de
+premios.
 
 **Guardar CSV…** guarda dos archivos: el resumen (una fila por piloto, con los totales de cada
 vuelta y, en una prueba de varios días, los días que un piloto DNF no terminó, p. ej. "DNF día 1")

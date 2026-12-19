@@ -453,6 +453,11 @@ export interface PrintOptions {
   readonly t?: Translate;
   /** The page's language, e.g. "en-AU". */
   readonly lang?: string;
+  /**
+   * `full` (the default): every section's score, a block per rider. `summary`: one line per rider
+   * with lap totals and counts, for the noticeboard and the presentation.
+   */
+  readonly layout?: 'full' | 'summary';
 }
 
 /** Who to thank at the end of the results. */
@@ -599,11 +604,7 @@ function classHtml(
   });
   // Count-backs (#417) are marked and explained as soon as every rider in the tie has every card
   // in and every score decided, final or not: nothing still to come can change who is ahead.
-  const marked = countBackRiders(cls);
-  const countBackNotes = countBackWords(cls, results, t);
-  const places = placeLabels(cls.entries, t).map((p, i) =>
-    marked.has(cls.entries[i]?.number ?? -1) ? `${p}${COUNT_BACK_MARK}` : p,
-  );
+  const places = markedPlaces(cls, t);
   const top = Math.max(...results.event.scoring.score_values);
   const blank = (c: string) => `<td class="${c}"></td>`;
 
@@ -689,6 +690,42 @@ function classHtml(
     return `<tbody class="${rowClass}">${rows.join('')}</tbody>`;
   });
 
+  const head = (label: string, c = '') => `<th${c ? ` class="${c}"` : ''}>${esc(label)}</th>`;
+  const col = (mm: number) => `<col style="width:${mm}mm">`;
+  return `
+<section>
+  ${classHeadHtml(cls, t)}
+  <table class="scores${w.size}">
+    <colgroup>${col(w.place)}<col>${col(w.lap)}${Array.from({ length: n }, () => col(w.section)).join('')}${col(w.lapTotal)}${multiDay ? col(w.day) : ''}${col(w.pen)}${col(w.total)}${values.map(() => col(w.count)).join('')}</colgroup>
+    <thead><tr>${head(t('core.headPlace', 'Place'))}${head(t('core.headRider', 'Rider'))}${head(t('core.headLap', 'Lap'))}${Array.from(
+      { length: n },
+      (_, s) => head(String(s + 1), 's'),
+    ).join(
+      '',
+    )}${head(t('core.headLap', 'Lap'), 'n')}${multiDay ? head(t('core.headDay', 'Day'), 'n') : ''}${head(t('core.headPen', 'Pen.'), 'n')}${head(t('core.headTotal', 'Total'), 'n')}${values.map((v) => head(t('core.headCount', '{{value}}s', { value: v }), 'n')).join('')}</tr></thead>
+    ${blocks.join('')}
+  </table>${classFootHtml(cls, results, t)}
+</section>`;
+}
+
+/** A class's heading: its name and line, sections and laps, rider counts and note. */
+function classHeadHtml(cls: ClassResults, t: Translate): string {
+  // How many riders entered, started, finished and were placed, each number in bold.
+  const counts = classCountParts(cls, t)
+    .map((p) => {
+      const n = String(p.count);
+      const words = esc(p.words);
+      const at = words.indexOf(n);
+      return at < 0 ? words : `${words.slice(0, at)}<b>${n}</b>${words.slice(at + n.length)}`;
+    })
+    .join(' · ');
+  return `<h2>${lineMarkHtml(cls.line)}${esc(cls.name)}<span> · ${[...(cls.line ? [lineWords(cls.line, t)] : []), classSummary(cls, t)].map(esc).join(' · ')}</span></h2>
+  <p class="counts">${counts}</p>${classNoteHtml(cls)}`;
+}
+
+/** Under a class's table: sections cancelled, and places decided on count-back. */
+function classFootHtml(cls: ClassResults, results: Results, t: Translate): string {
+  const multiDay = cls.days.length > 1;
   const skipped = cls.days.flatMap((d) =>
     (d.skipped ?? []).map((k) =>
       multiDay
@@ -703,31 +740,8 @@ function classHtml(
           }),
     ),
   );
-  const head = (label: string, c = '') => `<th${c ? ` class="${c}"` : ''}>${esc(label)}</th>`;
-  const col = (mm: number) => `<col style="width:${mm}mm">`;
-  // How many riders entered, started, finished and were placed, each number in bold.
-  const counts = classCountParts(cls, t)
-    .map((p) => {
-      const n = String(p.count);
-      const words = esc(p.words);
-      const at = words.indexOf(n);
-      return at < 0 ? words : `${words.slice(0, at)}<b>${n}</b>${words.slice(at + n.length)}`;
-    })
-    .join(' · ');
-  return `
-<section>
-  <h2>${lineMarkHtml(cls.line)}${esc(cls.name)}<span> · ${[...(cls.line ? [lineWords(cls.line, t)] : []), classSummary(cls, t)].map(esc).join(' · ')}</span></h2>
-  <p class="counts">${counts}</p>${classNoteHtml(cls)}
-  <table class="scores${w.size}">
-    <colgroup>${col(w.place)}<col>${col(w.lap)}${Array.from({ length: n }, () => col(w.section)).join('')}${col(w.lapTotal)}${multiDay ? col(w.day) : ''}${col(w.pen)}${col(w.total)}${values.map(() => col(w.count)).join('')}</colgroup>
-    <thead><tr>${head(t('core.headPlace', 'Place'))}${head(t('core.headRider', 'Rider'))}${head(t('core.headLap', 'Lap'))}${Array.from(
-      { length: n },
-      (_, s) => head(String(s + 1), 's'),
-    ).join(
-      '',
-    )}${head(t('core.headLap', 'Lap'), 'n')}${multiDay ? head(t('core.headDay', 'Day'), 'n') : ''}${head(t('core.headPen', 'Pen.'), 'n')}${head(t('core.headTotal', 'Total'), 'n')}${values.map((v) => head(t('core.headCount', '{{value}}s', { value: v }), 'n')).join('')}</tr></thead>
-    ${blocks.join('')}
-  </table>${
+  const countBackNotes = countBackWords(cls, results, t);
+  return `${
     skipped.length
       ? `
   <p class="skipnote">${esc(t('core.skippedNote', '{{mark}} = section not scored (cancelled): {{sections}}.', { mark: SKIPPED, sections: skipped.join('; ') }))}</p>`
@@ -737,7 +751,66 @@ function classHtml(
       ? `
   <p class="skipnote cbnote">${esc(t('core.cbNote', '{{mark}} Placed on count-back. {{notes}}', { mark: COUNT_BACK_MARK, notes: countBackNotes.join(' ') }))}</p>`
       : ''
-  }
+  }`;
+}
+
+/** Each entry's Place label, with the count-back mark where a tie was split that way (#417). */
+function markedPlaces(cls: ClassResults, t: Translate): string[] {
+  const marked = countBackRiders(cls);
+  return placeLabels(cls.entries, t).map((p, i) =>
+    marked.has(cls.entries[i]?.number ?? -1) ? `${p}${COUNT_BACK_MARK}` : p,
+  );
+}
+
+/**
+ * One class in the summary layout: a line per rider with each lap's total, penalties, the total
+ * and the count of each score, so a class fits on far less paper. Every section's score is in the
+ * full layout.
+ */
+function classSummaryHtml(
+  cls: ClassResults,
+  results: Results,
+  t: Translate,
+  machines: ReadonlyMap<number, string> | undefined,
+): string {
+  const values = countedScores(results.event.scoring);
+  const cols = lapColumns(cls, t);
+  const places = markedPlaces(cls, t);
+  const head = (label: string, c = '') => `<th${c ? ` class="${c}"` : ''}>${esc(label)}</th>`;
+  const col = (mm: number) => `<col style="width:${mm}mm">`;
+  const rows = cls.entries.map((e, i) => {
+    const noCard = noCardYet(e);
+    const muted = e.competition_status !== 'competitive' || e.status !== 'finished' || noCard;
+    const pen = penaltyPoints(e, results.event.scoring.section_rule);
+    const machine = machines?.get(e.number);
+    const laps = cols.map((c) => {
+      const lap = lapTotal(e, c);
+      return `<td class="n">${lap === null ? '' : esc(lap)}</td>`;
+    });
+    const cells = [
+      `<td class="place">${esc(places[i])}</td>`,
+      `<td class="who"><span class="name">${esc(entryName(e))}</span>${machine ? ` <span class="machine">${esc(machine)}</span>` : ''}</td>`,
+      ...laps,
+      `<td class="n">${pen ? pen : ''}</td>`,
+      `<td class="n total">${noCard ? '' : esc(e.total)}</td>`,
+      ...values.map(
+        (v) => `<td class="n count">${e.status === 'dns' ? '' : (e.counts?.[String(v)] ?? 0)}</td>`,
+      ),
+    ];
+    return `<tr class="rider${i % 2 ? ' band' : ''}${muted ? ' muted' : ''}">${cells.join('')}</tr>`;
+  });
+  return `
+<section>
+  ${classHeadHtml(cls, t)}
+  <table class="summary">
+    <colgroup>${col(12)}<col>${cols.map(() => col(11)).join('')}${col(9)}${col(11)}${values.map(() => col(7)).join('')}</colgroup>
+    <thead><tr>${head(t('core.headPlace', 'Place'))}${head(t('core.headRider', 'Rider'))}${cols
+      .map((c) => head(lapLineLabel(cls, c.day, c.lap, t), 'n'))
+      .join(
+        '',
+      )}${head(t('core.headPen', 'Pen.'), 'n')}${head(t('core.headTotal', 'Total'), 'n')}${values.map((v) => head(t('core.headCount', '{{value}}s', { value: v }), 'n')).join('')}</tr></thead>
+    <tbody>${rows.join('')}</tbody>
+  </table>${classFootHtml(cls, results, t)}
 </section>`;
 }
 
@@ -749,11 +822,24 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   const provisional = opts.gaps.length > 0;
   const final = results.status === 'final' && !provisional;
   const note = opts.revisionNote;
-  const sub = [ev.club, ev.venue, opts.dates].filter(Boolean).map(esc).join(' · ');
+  const summary = opts.layout === 'summary';
+  const sub = [
+    ev.club,
+    ev.venue,
+    opts.dates,
+    ...(summary ? [t('core.summaryTitle', 'Summary results')] : []),
+  ]
+    .filter(Boolean)
+    .map(esc)
+    .join(' · ');
 
   const classes = results.classes
     .filter((c) => c.entries.length > 0)
-    .map((cls) => classHtml(cls, results, t, opts.machines))
+    .map((cls) =>
+      summary
+        ? classSummaryHtml(cls, results, t, opts.machines)
+        : classHtml(cls, results, t, opts.machines),
+    )
     .join('');
 
   return `<!doctype html>
@@ -770,6 +856,11 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   section { margin-top: 12px; }
   h2 { font-size: 12pt; margin: 0 0 4px; break-after: avoid; }
   h2 span { font-size: 9pt; font-weight: 400; color: #444; }
+  table.summary td.who .machine { font-size: 8pt; color: #555; }
+  table.summary tr.band td { background: #f1f3f5; }
+  table.summary tr.rider td { border-bottom: 0.5px solid #bbb; }
+  table.summary tr.muted td { color: #555; }
+  table.summary tr { break-inside: avoid; }
   .counts { font-size: 8.5pt; color: #333; margin: -2px 0 4px; break-after: avoid; }
   ${LINE_MARK_CSS}
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -827,7 +918,7 @@ ${final ? `<div class="final"><strong>${esc(results.revision > 1 ? t('core.final
 ${classes}
 ${thanksHtml(opts.thanks, t)}
 ${sponsorsHtml(opts.logos?.sponsors, t)}
-<footer>${esc(tieBreakWords(results, t))} ${esc(t('core.footnote', 'NA = No award (scored, not placed). NC = Non-competitive (counts only; scores are not published). DNF = did not finish. DNS = did not start.'))}<br>${esc(opts.footer)}</footer>
+<footer>${esc(tieBreakWords(results, t))} ${esc(t('core.footnote', 'NA = No award (scored, not placed). NC = Non-competitive (counts only; scores are not published). DNF = did not finish. DNS = did not start.'))}${summary ? ` ${esc(t('core.summaryFootnote', "This summary shows each lap's total. Every section's score is in the full results."))}` : ''}<br>${esc(opts.footer)}</footer>
 ${creditHtml(t)}
 </body></html>`;
 }

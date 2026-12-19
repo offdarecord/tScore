@@ -1193,7 +1193,11 @@
     "rideOffTag": "Ride-off",
     "notYetRideOff_one": "Results can be marked final once the ride-off is recorded, or the place is left shared.",
     "notYetRideOff_other": "Results can be marked final once each ride-off is recorded, or the place is left shared.",
-    "rideOffImported": "Shared in the imported results file"
+    "rideOffImported": "Shared in the imported results file",
+    "pdfFull": "Full results",
+    "pdfFullHint": "Every section's score, a block per rider",
+    "pdfSummary": "Summary",
+    "pdfSummaryHint": "One line per rider: lap totals and counts"
   },
   "testTrial": {
     "button": "Check a test trial…",
@@ -1906,7 +1910,9 @@
       "black": "Black line",
       "red_white": "Red and white line",
       "orange": "Orange line"
-    }
+    },
+    "summaryTitle": "Summary results",
+    "summaryFootnote": "This summary shows each lap's total. Every section's score is in the full results."
   },
   "checkItem": {
     "setup": "Event setup",
@@ -1993,7 +1999,8 @@
     "produced": "Produced by tScore {{version}} on {{when}}.",
     "markedFinal": " Marked final {{when}}.",
     "testCard": "Save the test card",
-    "riderSheets": "Save rider score sheets as PDF"
+    "riderSheets": "Save rider score sheets as PDF",
+    "resultsSummaryPdf": "Save summary results as PDF"
   },
   "contextMenu": {
     "addToDictionary": "Add to dictionary",

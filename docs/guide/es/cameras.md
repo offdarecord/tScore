@@ -1,4 +1,4 @@
-<!-- translated-from: 991beb42 -->
+<!-- translated-from: 62f126eb -->
 
 # Cámaras, tapete y luz <a id="cameras-mat-and-light"></a>
 
@@ -120,6 +120,20 @@ botón de brillo − de la propia cámara.** Desactivar el interruptor devuelve 
 encontró la mesa, tal como la dejó el Ajuste de la cámara. Nada de esto cambia cómo se lee una
 tarjeta: cada tarjeta se sigue leyendo frente a su propio papel, y las filas dudosas siguen
 yendo a la Cola de revisión.
+
+### Reflejos de la luz de la propia cámara <a id="glare-from-the-cameras-own-light"></a>
+
+Empieza con la luz de la cámara **apagada**, y enciéndela solo si la imagen sale demasiado oscura
+o desigual. La luz está casi justo encima de la tarjeta, así que puede reflejarse hacia la cámara
+como una mancha gris, sobre todo en la columna negra. Señales de ello: un resplandor claro cerca
+del centro de la imagen, o zonas que van a revisión una y otra vez en tarjetas bien perforadas.
+
+Prueba esto en orden, con la misma tarjeta cada vez:
+
+1. Apaga la luz de la cámara.
+2. Si ahora la imagen sale demasiado oscura, sube el brillo: repite el **Ajuste de la cámara**.
+3. Apaga una luz del techo que esté justo encima del tapete, o gira la mesa para que una ventana
+   luminosa no se refleje en la tarjeta.
 
 ## Cámaras probadas <a id="tested-cameras"></a>
 

@@ -53,6 +53,30 @@ is pushed fully in at both ends, plug it straight into the laptop rather than th
 extension, and try another USB port. Damaged pictures are counted in tScore's log, which goes in
 a problem report.
 
+### The scan desk slows down
+
+Is the laptop on battery? Many laptops slow themselves down to save power, and each picture from the
+camera then takes longer to read. Cards still read the same, so you can carry on. Closing tScore
+and opening it again doesn't help with this. To speed it up:
+
+- Plug the laptop in if you can.
+- With no power at the venue, set Windows to **Best performance** (Settings, System, Power &
+  battery, Power mode). It uses the battery faster.
+
+If the laptop is plugged in and still slow, close other programs, then close tScore and open it
+again between cards. Every saved card is kept.
+
+### No power at the venue
+
+Scanning uses more battery than typing, as the camera runs from the laptop too. To make it last:
+
+- Arrive with the laptop fully charged, and try a long scanning session at home first to see how
+  long yours lasts.
+- Leave **Scan desk** when no cards are waiting: the camera stops, and starts again when you come
+  back.
+- Bring a spare source: a power bank made for laptops, a car charger made for laptops, or a
+  generator. Charge in the quiet spells.
+
 ### Cards read slowly in the wind
 
 Outdoors, wind can sway the document camera on its arm. tScore tells the whole picture swaying

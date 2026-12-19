@@ -1,4 +1,4 @@
-<!-- translated-from: ccce6cca -->
+<!-- translated-from: 03a0d2ed -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -63,7 +63,7 @@ pulses el botón de brillo de la propia cámara. Consulta
    triángulo de aviso. La tarjeta dibujada muestra la misma zona en ámbar, con un recuadro
    discontinuo y un triángulo. Mira la tarjeta: si la puntuación es correcta, pulsa
    **Intro** para guardarla; si no, pulsa **Esc** para volver a leerla, o guárdala y cámbiala en
-   Entrada manual. tScore solo ofrece una puntuación probable cuando una casilla destaca con
+   Entrada manual. Con pilotos esperando, pulsa **R** (**Enviar a la Cola de revisión**) para revisarla más tarde: la tarjeta va a la Cola de revisión con su foto, y las zonas probables quedan para que una persona las elija allí. tScore solo ofrece una puntuación probable cuando una casilla destaca con
    claridad y el resto de la fila está en blanco; dos marcas, o un agujero entre dos casillas,
    siguen necesitando una revisión. Una tarjeta con una zona probable nunca se guarda sola, y el
    cuadro gris dice **Z2 probable(s), confirmada(s)** una vez guardada. **Ver estadísticas** cuenta
@@ -456,7 +456,10 @@ Añade a un piloto que se presenta el mismo día con **Inscripción tardía…**
 
 En **Pilotos**, elige **Cambiar** y pon **Estado en carrera** en **No terminó** (DNF) o **No tomó
 la salida** (DNS). También puedes marcar a un piloto como DNF desde **Progreso** o **Aún en el
-recorrido**, con **Deshacer** justo después. Cada cambio queda registrado.
+recorrido**, con **Deshacer** justo después. Mientras un piloto no haya entregado ninguna tarjeta,
+en ningún día, esas pantallas ofrecen también **Marcar DNS…**: un piloto que nunca entregó una
+tarjeta quizá no tomó la salida. Un DNS vale para toda la prueba, y la mesa de escaneo no acepta la
+tarjeta de un piloto DNS. Cada cambio queda registrado.
 
 En una prueba de más de un día, un DNF es para un día: un piloto que se retira el día 1 puede correr
 el día 2. Bajo **Estado en carrera**, marca cada día que no terminó (**Marcar DNF** en Progreso o
@@ -510,8 +513,9 @@ cada 30 segundos.
   retraso**.
 - Cada vuelta muestra su total en cuanto se entrega la tarjeta, o **…** mientras falte alguna puntuación. **Retraso** significa con
   retraso: el piloto va más tarde que la vuelta media de su categoría en más del margen fijado en
-  Configuración. Los pilotos con retraso aparecen con **Marcar DNF…**, pero tScore nunca marca a
-  nadie como DNF por su cuenta: decide la mesa.
+  Configuración. Los pilotos con retraso aparecen con **Marcar DNF…**, y también con **Marcar
+  DNS…** mientras no hayan entregado ninguna tarjeta en ningún día. tScore nunca marca a nadie como
+  DNF o DNS por su cuenta: decide la mesa.
 
 ## Aún en el recorrido <a id="still-on-course"></a>
 

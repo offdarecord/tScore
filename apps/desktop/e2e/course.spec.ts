@@ -138,6 +138,53 @@ test('who is overdue and still on course follows the cards in, with Mark DNF and
   await expect(window.getByRole('heading', { name: 'Results', level: 2 })).toBeVisible();
 });
 
+test('a rider with no card in can be marked DNS as well as DNF, with Undo', async () => {
+  await eventEarlier();
+  await typeCards([
+    [1, 1, at(10)],
+    [1, 2, at(20)],
+    [2, 1, at(10)],
+  ]);
+
+  await nav().getByRole('button', { name: 'Progress' }).click();
+  const overdue = window.getByRole('region', { name: 'Overdue riders' });
+  const row = (n: number) =>
+    overdue
+      .locator('div')
+      .filter({ hasText: new RegExp(`^Rider ${n}`) })
+      .last();
+  // Rider 2 has a card in, so only DNF; rider 3 has none, so DNS too.
+  await expect(row(2).getByRole('button', { name: 'Mark DNF…' })).toBeVisible();
+  await expect(row(2).getByRole('button', { name: 'Mark DNS…' })).toHaveCount(0);
+  await expect(row(3).getByRole('button', { name: 'Mark DNF…' })).toBeVisible();
+
+  await row(3).getByRole('button', { name: 'Mark DNS…' }).click();
+  await expect(row(3)).toContainText('Mark rider 3 DNS?');
+  await row(3).getByRole('button', { name: 'Mark DNS', exact: true }).click();
+  await expect(
+    window.getByRole('status').filter({ hasText: 'Rider 3 (Casey Hill) marked DNS' }),
+  ).toBeVisible();
+  await expect(overdue).not.toContainText('Rider 3');
+  await expect(window.getByText('0 / 1', { exact: true })).toBeVisible();
+  await window.getByRole('button', { name: 'Undo' }).click();
+  await expect(overdue).toContainText('Rider 3');
+
+  // Still on course offers it too.
+  await nav().getByRole('button', { name: 'Still on course' }).click();
+  const onCourse = window.getByRole('region', { name: 'Riders on course', exact: true });
+  const casey = onCourse.getByRole('row').filter({ hasText: 'Casey Hill' });
+  await casey.getByRole('button', { name: 'Mark DNS…' }).click();
+  await casey.getByRole('button', { name: 'Mark DNS', exact: true }).click();
+  const board = window.getByRole('list', { name: "Every rider's state" });
+  await expect(board.getByRole('img', { name: 'Rider 3: did not start' })).toBeVisible();
+  await expect(
+    onCourse
+      .getByRole('row')
+      .filter({ hasText: 'Blake River' })
+      .getByRole('button', { name: 'Mark DNS…' }),
+  ).toHaveCount(0);
+});
+
 test('the Progress and Still on course screens meet WCAG 2.2 AA (automated check)', async () => {
   await eventEarlier();
   await typeCards([[1, 1, at(10)]]);

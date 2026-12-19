@@ -220,6 +220,8 @@ export interface CourseView {
     };
     /** Cards the last hand-in brought, when more than one. */
     readonly carrying?: number;
+    /** No card in on any day yet, so the desk may mark them DNS as well as DNF. */
+    readonly noCards?: true;
   }[];
 }
 
@@ -1193,6 +1195,8 @@ export interface SaveScan {
   readonly view?: CardPhotoView;
   /** The desk saw a shadow on the card's paper (#271). */
   readonly shadow?: boolean;
+  /** Sent to the Review queue with R: its probable sections left for a person to check there. */
+  readonly probableToReview?: boolean;
   /** How the card's rider was found (#313). */
   readonly rider?: ScanRider;
   /**

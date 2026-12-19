@@ -143,7 +143,7 @@ test('a hole punched off-centre is offered as a probable score, highlighted, and
     }),
   );
   await expect(window.getByRole('status').first()).toHaveText(
-    'Check section 2 against the card: its score is probable, not clear. Press Enter to save it, or Esc to read it again.',
+    'Check section 2 against the card: its score is probable, not clear. Press Enter to save it, R to send it to the Review queue, or Esc to read it again.',
     { timeout: 15_000 },
   );
   const read = window.getByRole('region', { name: 'Card read' });
@@ -187,7 +187,7 @@ test('a half-moon punched over the card edge is offered as a probable 0, and sav
     }),
   );
   await expect(window.getByRole('status').first()).toHaveText(
-    'Check section 2 against the card: its score is probable, not clear. Press Enter to save it, or Esc to read it again.',
+    'Check section 2 against the card: its score is probable, not clear. Press Enter to save it, R to send it to the Review queue, or Esc to read it again.',
     { timeout: 15_000 },
   );
   const read = window.getByRole('region', { name: 'Card read' });
@@ -254,4 +254,46 @@ test('a probable score still shows when another section is unclear, and goes to 
     return r.value[0]?.sections.map((s) => s.section);
   });
   expect(undecided).toEqual([2, 3]);
+});
+
+test('a probable reading can go to the Review queue with R, to check later', async () => {
+  await deskWithOneRider();
+  await scanDesk(
+    card(1, {
+      width: 640,
+      height: 900,
+      columnWidth: 36,
+      holeOffsets: [undefined, { du: 0.15, dv: 0 }],
+    }),
+  );
+  await expect(window.getByRole('status').first()).toHaveText(
+    'Check section 2 against the card: its score is probable, not clear. Press Enter to save it, R to send it to the Review queue, or Esc to read it again.',
+    { timeout: 15_000 },
+  );
+  const read = window.getByRole('region', { name: 'Card read' });
+  const send = read.getByRole('button', { name: 'Send to Review queue (R)' });
+  await expect(send).toBeVisible();
+  await expect(send).toHaveAttribute('aria-keyshortcuts', 'R');
+  await window.screenshot({ path: test.info().outputPath('send-probable.png') });
+  await accessible('Scan desk: a probable reading, with Send to Review queue');
+  await window.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await window.keyboard.press('r');
+  await expect(lastCard()).toContainText(/Last card sent to review: 7 · .+ · Lap 1/);
+  // Section 2 waits for a person; the probable score wasn't kept.
+  const queued = await window.evaluate(async () => {
+    const r = await (window as unknown as { tscore: TscoreApi }).tscore.reviewQueue();
+    if (!r.ok) throw new Error(r.error.message);
+    return r.value.map((c) => ({ number: c.number, sections: c.sections.map((x) => x.section) }));
+  });
+  expect(queued).toEqual([{ number: 7, sections: [2] }]);
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
+      timeout: 10_000,
+    })
+    .toMatch(/card scanned \{[^}]*desk-r/);
+  // Undo brings the reading back as it was, probable score and all, to choose again.
+  await window.keyboard.press('Control+z');
+  await expect(lastCard()).toContainText('Card for rider 7, lap 1 undone: choose again.');
+  await expect(read.locator('span[title="Probable: check it against the card"]')).toHaveText('1');
+  await expect(send).toBeVisible();
 });

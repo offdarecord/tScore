@@ -220,6 +220,8 @@ export interface CourseView {
     };
     /** Cards the last hand-in brought, when more than one. */
     readonly carrying?: number;
+    /** No card in on any day yet, so the desk may mark them DNS as well as DNF. */
+    readonly noCards?: true;
   }[];
 }
 

@@ -416,7 +416,9 @@ Add a rider who turns up on the day with **Late entry…** on **Riders** (see
 
 On **Riders**, choose **Change** and set **Riding status** to **Did not finish** (DNF) or **Did
 not start** (DNS). You can also mark a rider DNF from **Progress** or **Still on course**, with
-**Undo** straight after. Every change is logged.
+**Undo** straight after. While a rider has no card in on any day, those screens offer **Mark
+DNS…** as well: a rider who never handed in a card may not have started. A DNS is for the whole
+event, and the scan desk won't take a card for a DNS rider. Every change is logged.
 
 On an event of more than one day, a DNF is for a day: a rider who retires on day 1 can still ride
 day 2. Under **Riding status**, tick each day they didn't finish (**Mark DNF** on Progress or
@@ -461,7 +463,8 @@ Which cards are in, for every rider and lap, updated as cards are saved and ever
 - Show **All riders**, only **Missing laps**, or only **Overdue** riders.
 - Each lap shows its total once the card is in, or **…** while any of its scores are missing. **Late** means overdue: the rider is later than
   their class's average lap by more than the margin set in Event setup. Overdue riders are
-  listed with **Mark DNF**, but tScore never marks anyone DNF by itself: the desk decides.
+  listed with **Mark DNF…**, and with **Mark DNS…** too while they have no card in on any day.
+  tScore never marks anyone DNF or DNS by itself: the desk decides.
 
 ## Still on course
 

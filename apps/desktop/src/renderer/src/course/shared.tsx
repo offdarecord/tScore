@@ -62,10 +62,14 @@ export const minutes = (m: number) =>
     ? i18next.t('course.minutes', { m })
     : i18next.t('course.hours', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') });
 
+/** What the desk can mark a rider from Progress or Still on course. */
+export type OutMark = 'dnf' | 'dns';
+
 /**
- * Mark a rider DNF on the day shown, with Undo. Uses the Riders screen's own change (logged).
- * Overdue never marks anyone DNF by itself; the desk decides. On a multi-day event it's that day
- * only: a rider who didn't finish day 1 can still ride day 2 (#416).
+ * Mark a rider DNF on the day shown, or DNS, with Undo. Uses the Riders screen's own change
+ * (logged). Overdue never marks anyone by itself; the desk decides. On a multi-day event a DNF is
+ * that day only: a rider who didn't finish day 1 can still ride day 2 (#416). DNS is for the whole
+ * event, and is offered only for a rider with no card in on any day.
  */
 export function useDnf(
   reload: () => Promise<void>,
@@ -75,21 +79,25 @@ export function useDnf(
   const [done, setDone] = useState<{
     number: number;
     name: string;
+    as: OutMark;
     /** Their riding status before, for Undo. */
     before: RiderChange;
   } | null>(null);
 
-  async function mark(number: number, name: string) {
+  async function mark(number: number, name: string, as: OutMark) {
     const was = (await window.tscore.riders()).find((r) => r.number === number);
     const before: RiderChange = {
       status: was?.status ?? 'riding',
       ...(was?.dnfDays && { dnfDays: was.dnfDays }),
     };
     const earlier = was?.status === 'dnf' ? (was.dnfDays ?? []) : [];
-    const dnfDays = [...new Set([...earlier, day ?? 1])];
-    const r = await window.tscore.updateRider(number, { status: 'dnf', dnfDays });
+    const change: RiderChange =
+      as === 'dns'
+        ? { status: 'dns' }
+        : { status: 'dnf', dnfDays: [...new Set([...earlier, day ?? 1])] };
+    const r = await window.tscore.updateRider(number, change);
     if (!r.ok) return onError(r.error);
-    setDone({ number, name, before });
+    setDone({ number, name, as, before });
     await reload();
   }
 
@@ -104,7 +112,12 @@ export function useDnf(
   const flash = done ? (
     <Alert color="gray" role="status" withCloseButton onClose={() => setDone(null)}>
       <Group justify="space-between" wrap="wrap" gap="sm">
-        <span>{i18next.t('course.markedDnf', { number: done.number, name: done.name })}</span>
+        <span>
+          {i18next.t(done.as === 'dns' ? 'course.markedDns' : 'course.markedDnf', {
+            number: done.number,
+            name: done.name,
+          })}
+        </span>
         <Button variant="default" size="xs" onClick={() => void undo()}>
           {i18next.t('course.undo')}
         </Button>
@@ -115,29 +128,43 @@ export function useDnf(
   return { mark, flash };
 }
 
-/** "Mark DNF…", then a confirm step in place. */
+const ASK = {
+  dnf: { ask: 'course.markDnfAsk', confirm: 'course.markConfirm', mark: 'course.markDnf' },
+  dns: { ask: 'course.markDnsAsk', confirm: 'course.markDnsConfirm', mark: 'course.markDns' },
+} as const satisfies Record<OutMark, { ask: string; confirm: string; mark: string }>;
+
+/**
+ * "Mark DNF…", then a confirm step in place. With `noCards` (no card in on any day), "Mark DNS…"
+ * beside it: a rider who never handed in a card may not have started at all.
+ */
 export function MarkDnf(props: {
   number: number;
   name: string;
-  onMark: (number: number, name: string) => Promise<void>;
+  noCards?: boolean;
+  onMark: (number: number, name: string, as: OutMark) => Promise<void>;
 }) {
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<OutMark | null>(null);
   if (!asking) {
+    const offer: OutMark[] = props.noCards ? ['dns', 'dnf'] : ['dnf'];
     return (
-      <Button variant="default" onClick={() => setAsking(true)}>
-        {i18next.t('course.markDnfAsk')}
-      </Button>
+      <Group gap="xs" wrap="nowrap">
+        {offer.map((as) => (
+          <Button key={as} variant="default" onClick={() => setAsking(as)}>
+            {i18next.t(ASK[as].ask)}
+          </Button>
+        ))}
+      </Group>
     );
   }
   return (
     <Group gap="xs" wrap="nowrap">
       <Text fw={600} size="sm">
-        {i18next.t('course.markConfirm', { number: props.number })}
+        {i18next.t(ASK[asking].confirm, { number: props.number })}
       </Text>
-      <Button color="red.9" onClick={() => void props.onMark(props.number, props.name)}>
-        {i18next.t('course.markDnf')}
+      <Button color="red.9" onClick={() => void props.onMark(props.number, props.name, asking)}>
+        {i18next.t(ASK[asking].mark)}
       </Button>
-      <Button variant="default" onClick={() => setAsking(false)}>
+      <Button variant="default" onClick={() => setAsking(null)}>
         {i18next.t('course.cancel')}
       </Button>
     </Group>

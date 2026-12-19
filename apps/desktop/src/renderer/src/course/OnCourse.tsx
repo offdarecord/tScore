@@ -182,7 +182,12 @@ export function OnCourse({
                       )}
                     </Table.Td>
                     <Table.Td ta="right">
-                      <MarkDnf number={r.number} name={r.name} onMark={mark} />
+                      <MarkDnf
+                        number={r.number}
+                        name={r.name}
+                        noCards={r.noCards === true}
+                        onMark={mark}
+                      />
                     </Table.Td>
                   </Table.Tr>
                 ))}

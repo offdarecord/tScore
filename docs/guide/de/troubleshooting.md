@@ -1,4 +1,4 @@
-<!-- translated-from: f0f925da -->
+<!-- translated-from: 4467ecdd -->
 
 # Fehlerbehebung <a id="troubleshooting"></a>
 
@@ -60,6 +60,14 @@ der Verbindung: Prüfen Sie, ob das Kabel der Kamera an beiden Enden ganz einges
 Sie die Kamera direkt am Laptop ein statt über einen Hub oder eine Verlängerung, und versuchen Sie
 einen anderen USB-Anschluss. Beschädigte Bilder werden im Protokoll von tScore gezählt, das in
 einem Problembericht enthalten ist.
+
+### Der Scanplatz wird langsamer <a id="the-scan-desk-slows-down"></a>
+
+Prüfen Sie, ob der Laptop am Ladegerät angeschlossen ist. Viele Laptops werden im Akkubetrieb
+langsamer, und jede Karte braucht dann länger. Schließen Sie das Ladegerät an: Sie müssen tScore
+nicht schließen, und ein Neustart hilft nicht, solange der Laptop im Akkubetrieb läuft. Ist er
+angeschlossen und trotzdem langsam, schließen Sie andere Programme, und schließen und öffnen Sie
+tScore dann zwischen zwei Karten. Jede gespeicherte Karte bleibt erhalten.
 
 ### Karten werden im Wind langsam gelesen <a id="cards-read-slowly-in-the-wind"></a>
 

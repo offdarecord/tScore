@@ -1,4 +1,4 @@
-<!-- translated-from: 25ecaaf5 -->
+<!-- translated-from: f2711b39 -->
 
 # Lista de control del día <a id="event-day-checklist"></a>
 
@@ -24,6 +24,7 @@ Imprime esta página (**Imprimir** arriba en el panel de ayuda) y llévala a la 
 ## Al llegar <a id="on-arrival"></a>
 
 - [ ] Encendido, y la fecha y hora del portátil son correctas
+- [ ] Portátil enchufado a su cargador: con batería, la lectura de tarjetas puede ir más lenta
 - [ ] Memoria USB conectada; **Copias de esta prueba** muestra la memoria en **Fuera de este portátil**
 - [ ] **Revisión previa** hecha: nada pendiente de arreglar
 - [ ] Inscripciones tardías añadidas en **Pilotos**, y sus etiquetas impresas

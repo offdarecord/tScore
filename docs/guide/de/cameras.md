@@ -1,4 +1,4 @@
-<!-- translated-from: 991beb42 -->
+<!-- translated-from: 62f126eb -->
 
 # Kameras, Unterlage und Licht <a id="cameras-mat-and-light"></a>
 
@@ -122,6 +122,22 @@ Drücken Sie die Helligkeitstaste − an der Kamera selbst.** Den Schalter auszu
 Kamera auf den Stand zurück, in dem der Scanplatz sie vorfand, so wie Kamera einrichten sie
 hinterließ. Nichts davon ändert, wie eine Karte gelesen wird: Jede Karte wird weiter gegen ihr
 eigenes Papier gelesen, und unsichere Zeilen gehen weiterhin nach Zu prüfen.
+
+### Spiegelung durch die Leuchte der Kamera <a id="glare-from-the-cameras-own-light"></a>
+
+Beginnen Sie mit **ausgeschalteter** Leuchte der Kamera, und schalten Sie sie nur ein, wenn das
+Bild zu dunkel oder ungleichmäßig ist. Die Leuchte sitzt fast genau über der Karte und kann
+deshalb als grauer Fleck in die Kamera zurückspiegeln, meist auf der schwarzen Spalte. Anzeichen
+dafür: ein heller Schein nahe der Bildmitte, oder Sektionen deutlich gelochter Karten, die immer
+wieder zur Prüfung gehen.
+
+Probieren Sie der Reihe nach, jedes Mal mit derselben Karte:
+
+1. Schalten Sie die Leuchte der Kamera aus.
+2. Ist das Bild jetzt zu dunkel, erhöhen Sie die Helligkeit: Führen Sie **Kamera einrichten**
+   noch einmal aus.
+3. Schalten Sie eine Deckenlampe direkt über der Unterlage aus, oder drehen Sie den Tisch, damit
+   sich kein helles Fenster in der Karte spiegelt.
 
 ## Getestete Kameras <a id="tested-cameras"></a>
 

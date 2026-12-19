@@ -1,4 +1,4 @@
-<!-- translated-from: 25ecaaf5 -->
+<!-- translated-from: f2711b39 -->
 
 # Liste de contrôle du jour J <a id="event-day-checklist"></a>
 
@@ -23,6 +23,7 @@ Imprimez cette page (**Imprimer** en haut du panneau d'aide) et emportez-la à l
 ## À l'arrivée <a id="on-arrival"></a>
 
 - [ ] Allumé, et la date et l'heure de l'ordinateur sont justes
+- [ ] Ordinateur branché à son chargeur : sur batterie, la lecture des cartons peut ralentir
 - [ ] Clé USB branchée ; **Copies de cette épreuve** montre la clé sous **Hors de cet ordinateur**
 - [ ] **Contrôle préalable** fait : plus rien à corriger
 - [ ] Engagements tardifs ajoutés dans **Pilotes**, et leurs étiquettes imprimées

@@ -1,4 +1,4 @@
-<!-- translated-from: f0f925da -->
+<!-- translated-from: 4467ecdd -->
 
 # Solución de problemas <a id="troubleshooting"></a>
 
@@ -57,6 +57,14 @@ imágenes, pero las tarjetas se leen despacio mientras pasa. Casi siempre es la 
 que el cable de la cámara está bien metido en los dos extremos, conéctala directamente al portátil
 en vez de a través de un hub o un alargador, y prueba otro puerto USB. Las imágenes dañadas se
 cuentan en el registro de tScore, que va en un informe de problemas.
+
+### La mesa de escaneo va más lenta <a id="the-scan-desk-slows-down"></a>
+
+Comprueba que el portátil está enchufado a su cargador. Muchos portátiles van más lentos con la
+batería, y entonces cada tarjeta tarda más en leerse. Enchúfalo: no hace falta cerrar tScore, y
+reiniciarlo no ayuda mientras el portátil funcione con batería. Si está enchufado y sigue lento,
+cierra otros programas, y luego cierra tScore y vuelve a abrirlo entre dos tarjetas. Todas las
+tarjetas guardadas se conservan.
 
 ### Las tarjetas se leen despacio con viento <a id="cards-read-slowly-in-the-wind"></a>
 

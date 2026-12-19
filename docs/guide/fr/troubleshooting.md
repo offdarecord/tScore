@@ -1,4 +1,4 @@
-<!-- translated-from: f0f925da -->
+<!-- translated-from: 4467ecdd -->
 
 # Dépannage <a id="troubleshooting"></a>
 
@@ -58,6 +58,14 @@ connexion : vérifiez que le câble de la caméra est bien enfoncé aux deux bou
 directement sur l'ordinateur plutôt que par un hub ou une rallonge, et essayez un autre port USB.
 Les images abîmées sont comptées dans le journal de tScore, qui fait partie d'un rapport de
 problème.
+
+### Le poste de scan ralentit <a id="the-scan-desk-slows-down"></a>
+
+Vérifiez que l'ordinateur est branché à son chargeur. Beaucoup d'ordinateurs portables ralentissent
+sur batterie, et chaque carton met alors plus de temps à être lu. Branchez-le : inutile de fermer
+tScore, et le redémarrer n'aide pas tant que l'ordinateur est sur batterie. S'il est branché et
+toujours lent, fermez les autres programmes, puis fermez tScore et rouvrez-le entre deux cartons.
+Tous les cartons enregistrés sont conservés.
 
 ### Les cartons sont lus lentement par vent fort <a id="cards-read-slowly-in-the-wind"></a>
 

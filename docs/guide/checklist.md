@@ -21,6 +21,7 @@ Print this page (**Print** at the top of the help panel) and take it to the venu
 ## On arrival
 
 - [ ] Power on, and the laptop's date and time are right
+- [ ] Laptop plugged in to its charger: card reading can slow down on battery
 - [ ] USB stick plugged in; **Copies of this event** shows the stick under **Off this laptop**
 - [ ] **Pre-event check** run: nothing left to fix
 - [ ] Late entries added on **Riders**, and their labels printed

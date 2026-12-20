@@ -1,4 +1,4 @@
-<!-- translated-from: 1a593c62 -->
+<!-- translated-from: ca4bba80 -->
 
 # Sauvegardes et restauration <a id="backups-and-restore"></a>
 
@@ -122,12 +122,13 @@ abîmée ou écrasée (voir
 [Les épreuves, OneDrive et les autres dossiers synchronisés](#events-and-onedrive-and-other-synced-folders)).
 Les sauvegardes arrivent quand même dans le cloud, chacune comme un fichier complet.
 
-**Pourquoi les réglages restent sur chaque ordinateur.** La caméra, la clé USB et les types de
-carton appartiennent à l'ordinateur du poste, pas à une épreuve. Restaurer une épreuve, ou la
-déplacer sur un autre ordinateur, n'apporte jamais la caméra, la clé USB ou les types de carton
-d'un autre ordinateur. Pour utiliser un type de carton appris sur un autre ordinateur,
-importez-y son fichier `.tscore-card` (voir
-[Importer un type de carton](card-types.md#import-a-card-type)).
+**Pourquoi les réglages restent sur chaque ordinateur.** La caméra et la clé USB appartiennent à
+l'ordinateur du poste, pas à une épreuve. Restaurer une épreuve, ou la déplacer sur un autre
+ordinateur, n'apporte jamais la caméra ou la clé USB d'un autre ordinateur. Les types de carton
+sont l'exception : une épreuve enregistrée en un seul fichier emporte les types de carton
+qu'elle utilise (voir [Partager ou déplacer cette épreuve](#share-or-move-this-event)). Une
+sauvegarde restaurée ne le fait pas : importez alors son fichier `.tscore-card` sur l'autre
+ordinateur (voir [Importer un type de carton](card-types.md#import-a-card-type)).
 
 ## Restaurer une épreuve depuis une sauvegarde <a id="restore-an-event-from-a-backup"></a>
 
@@ -149,6 +150,9 @@ dedans. Les cartons saisis après cette sauvegarde doivent être saisis de nouve
 > sauvegarde…** avec la sauvegarde la plus récente de la clé.
 
 ## Partager ou déplacer cette épreuve <a id="share-or-move-this-event"></a>
+
+Les types de carton que le fichier emporte sont ajoutés à cet ordinateur, et une note dit
+lesquels. Si cet ordinateur en a déjà un du même nom réglé autrement, le sien est gardé.
 
 Pour envoyer une épreuve à quelqu'un d'autre (un autre club, le responsable du championnat, un
 bénévole avec un ordinateur de secours) ou pour continuer à pointer sur un autre ordinateur,

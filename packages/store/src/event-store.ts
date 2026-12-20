@@ -2240,6 +2240,16 @@ export class EventStore {
     });
   }
 
+  /** Every card type a saved card was read as (#550), by id; typed-in cards name none. */
+  cardTypesUsed(): string[] {
+    this.#assertOpen();
+    return (
+      this.#db
+        .prepare('SELECT DISTINCT card_profile FROM card WHERE card_profile IS NOT NULL ORDER BY 1')
+        .all() as { card_profile: string }[]
+    ).map((r) => r.card_profile);
+  }
+
   /** The current version of every card. */
   cards(): CardInput[] {
     const rows = this.#db

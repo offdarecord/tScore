@@ -56,6 +56,7 @@ import {
   UnreadCards,
   unreadReadingOf,
   type EventStore,
+  type BroughtCardTypes,
 } from '@tscore/store';
 import { app, dialog, shell, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
@@ -417,6 +418,8 @@ export function events(): EventLibrary {
     oldEventsDir: places().oldEventsDir,
     appVersion: app.getVersion(),
     beforeClose,
+    // An event saved as one file carries its own card types (#550).
+    cardShelf: cardProfileShelf(),
   });
   return library;
 }
@@ -634,12 +637,32 @@ export const eventHandlers = {
     if (picked.canceled || !file) return { ok: true, value: null };
     if (extname(file).toLowerCase() === `.${MOVE_EXTENSION}`) {
       return attempt('opening the event from another laptop', () => {
-        const store = events().openMoved(file);
+        let brought: BroughtCardTypes | null = null;
+        const store = events().openMoved(file, (cards) => {
+          brought = cardProfileShelf().bringIn(cards);
+        });
         log.info('event opened from another laptop', {
           eventId: store.eventId,
           folder: store.folder,
         });
-        return describe(store);
+        const event = describe(store);
+        if (!brought) return event;
+        const { imported, kept, failed } = brought as BroughtCardTypes;
+        // Card type ids only: a card type's name is the club's, but ids are enough to diagnose.
+        log.info('card types brought with the event', {
+          eventId: store.eventId,
+          imported: imported.map((p) => p.id),
+          kept: kept.map((p) => p.id),
+          failed,
+        });
+        return {
+          ...event,
+          cardTypesBrought: {
+            imported: imported.map((p) => p.name),
+            kept: kept.map((p) => p.name),
+            failed,
+          },
+        };
       });
     }
     return this.open(dirname(file));
@@ -670,6 +693,7 @@ export const eventHandlers = {
         eventId: openStore().eventId,
         bytes: saved.bytes,
         files: saved.files,
+        cardTypes: saved.cardTypes,
       });
       return { file, ...saved };
     });

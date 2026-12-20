@@ -1,4 +1,4 @@
-<!-- translated-from: 03a0d2ed -->
+<!-- translated-from: cbbf3f21 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -219,6 +219,10 @@ Ein Kartentyp, den Sie eingerichtet oder importiert haben, wird gegen die mit ih
 Karte gelesen.
 
 ### Ein Kartentyp, der nicht auf diesem Laptop ist <a id="a-card-type-that-isnt-on-this-laptop"></a>
+
+Eine mit **Als eine Datei speichern…** verschobene Veranstaltung bringt ihre Kartentypen mit
+(seit tScore 0.9.15). Das Folgende betrifft also eine wiederhergestellte Sicherung, einen von Hand
+kopierten Ordner oder eine Datei aus einer älteren Version.
 
 Eine auf einem Laptop eingerichtete Veranstaltung kann einen Kartentyp annehmen, der dort angelernt
 oder importiert wurde. Wird die Veranstaltung auf einem Laptop geöffnet, der ihn nicht hat, sagen

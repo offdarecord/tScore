@@ -99,11 +99,12 @@ live event in a synced folder can be damaged or overwritten (see
 [Events and OneDrive and other synced folders](#events-and-onedrive-and-other-synced-folders)).
 The backups still reach the cloud, one complete file at a time.
 
-**Why settings stay on each laptop.** The camera, USB stick and card types belong to the desk
-laptop, not to an event. Restoring an event, or moving it to another laptop, never brings
-another laptop's camera, USB stick or card types with it. To use a taught card type on another
-laptop, import its `.tscore-card` file there (see
-[Import a card type](card-types.md#import-a-card-type)).
+**Why settings stay on each laptop.** The camera and USB stick belong to the desk laptop, not
+to an event. Restoring an event, or moving it to another laptop, never brings another laptop's
+camera or USB stick with it. Card types are the exception: an event saved as one file carries the
+card types it uses (see [Share or move this event](#share-or-move-this-event)). A restored
+backup doesn't: to use a taught card type on another laptop that way, import its `.tscore-card`
+file there (see [Import a card type](card-types.md#import-a-card-type)).
 
 ## Restore an event from a backup
 
@@ -136,11 +137,15 @@ the event's folder: they're tScore's working files, and the newest cards may not
    for example `2027-02-06 ECT Example Club Trial.tscore`. It holds the whole event, with its
    card photos, in one `.tscore` file, and tScore checks it once it's saved: a notice gives its
    name and size, with **Show in folder**. Send it by USB
-   stick, email or a sharing link.
+   stick, email or a sharing link. If the event uses a card type that was taught or imported on
+   this laptop, the file carries it too, and the notice says so.
 2. **Moving to another laptop** (the desk laptop is failing, or another person is taking over):
    on the other laptop, choose **Open event file…** on Home and pick the `.tscore` file.
    tScore checks the copy is complete and undamaged, then opens it as a new event folder.
-   Nothing already on that laptop is changed.
+   Nothing already on that laptop is changed. Card types the file carries are added to that
+   laptop, so its Scan desk reads the cards straight away; a note says which were added. If that
+   laptop already has a card type with the same name set up differently, its own is kept, never
+   overwritten, and the note says so.
 3. Carry on scoring **on that laptop only**. Cards entered on the first laptop after the copy
    was saved won't be in it.
 

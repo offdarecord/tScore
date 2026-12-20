@@ -8,9 +8,10 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { newEventSetup, withUsualClasses } from '@tscore/core';
+import { CARD_PROFILES, newEventSetup, withUsualClasses, type CardProfile } from '@tscore/core';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { afterEach, describe, expect, it } from 'vitest';
+import { CardProfileShelf, type BroughtCardTypes } from './card-profiles.js';
 import { EventLibrary } from './library.js';
 
 // Invented riders only.
@@ -23,15 +24,29 @@ afterEach(() => {
 function laptop() {
   const root = mkdtempSync(join(tmpdir(), 'tscore-move-'));
   let t = Date.parse('2027-02-01T09:00:00Z');
+  const shelf = new CardProfileShelf(join(root, 'settings'));
   const lib = new EventLibrary({
     settingsDir: join(root, 'settings'),
+    cardShelf: shelf,
     eventsDir: join(root, 'Documents', 'tScore'),
     appVersion: '0.0.0-test',
     now: () => new Date((t += 60_000)),
   });
   libraries.push(lib);
-  return { lib, root };
+  return { lib, root, shelf };
 }
+
+/** An invented club card type, set up on one laptop (a built-in's reading, its own id). */
+const CLUB_CARD: CardProfile = {
+  ...(CARD_PROFILES.find((p) => p.id === 'tas-15') as CardProfile),
+  id: 'example-club-15',
+  name: 'Example club card',
+  trust: 'assisted',
+};
+const PNG = {
+  type: 'png' as const,
+  bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]),
+};
 
 function eventWithARider(lib: EventLibrary) {
   const store = lib.create({
@@ -129,5 +144,92 @@ describe('moving an event to another laptop', () => {
     expect(() => b.lib.openMoved(junk)).toThrow(damaged);
 
     expect(existsSync(b.lib.eventsDir) ? readdirSync(b.lib.eventsDir) : []).toEqual([]);
+  });
+
+  describe("the event's own card types (#550)", () => {
+    function clubEvent() {
+      const a = laptop();
+      a.shelf.save(CLUB_CARD, PNG);
+      const store = a.lib.create({
+        ...withUsualClasses(newEventSetup('2027-02-06')),
+        event: { name: 'Club Trial', code: 'MV1', card_profile: CLUB_CARD.id },
+      });
+      const file = join(a.root, 'Club Trial.tscore');
+      const saved = a.lib.saveForMove(file);
+      return { a, store, file, saved };
+    }
+
+    it('carries a card type that is not built in, and the other laptop keeps it', () => {
+      const { file, saved } = clubEvent();
+      expect(saved.cardTypes).toBe(1);
+      const names = Object.keys(unzipSync(readFileSync(file)));
+      expect(names).toContain('card-types/example-club-15.tscore-card');
+      // Built-in card types are on every laptop: never carried.
+      expect(names.filter((n) => n.startsWith('card-types/'))).toHaveLength(1);
+
+      const b = laptop();
+      let brought: BroughtCardTypes | undefined;
+      const moved = b.lib.openMoved(file, (cards) => (brought = b.shelf.bringIn(cards)));
+      expect(brought?.imported.map((p) => p.id)).toEqual([CLUB_CARD.id]);
+      expect(brought?.kept).toEqual([]);
+      expect(b.shelf.get(CLUB_CARD.id)?.profile.name).toBe('Example club card');
+      expect(b.shelf.blankImage(CLUB_CARD.id)?.bytes).toEqual(PNG.bytes);
+      // Not written into the event folder.
+      expect(existsSync(join(moved.folder, 'card-types'))).toBe(false);
+    });
+
+    it("keeps the laptop's own copy when it differs, and says so", () => {
+      const { file } = clubEvent();
+      const b = laptop();
+      b.shelf.save({ ...CLUB_CARD, name: 'Our name for it', rows: 12 }, PNG);
+      let brought: BroughtCardTypes | undefined;
+      b.lib.openMoved(file, (cards) => (brought = b.shelf.bringIn(cards)));
+      expect(brought?.imported).toEqual([]);
+      expect(brought?.kept.map((p) => p.name)).toEqual(['Our name for it']);
+      expect(b.shelf.get(CLUB_CARD.id)?.profile.rows).toBe(12);
+
+      // The same card type under another name here is the same card type: nothing to say.
+      const c = laptop();
+      c.shelf.save({ ...CLUB_CARD, name: 'Renamed here' }, PNG);
+      c.lib.openMoved(file, (cards) => (brought = c.shelf.bringIn(cards)));
+      expect(brought?.kept).toEqual([]);
+    });
+
+    it('refuses a file whose card type was changed after saving', () => {
+      const { file } = clubEvent();
+      const entries = unzipSync(readFileSync(file));
+      const path = 'card-types/example-club-15.tscore-card';
+      const changed = entries[path]!.slice();
+      changed[40] = changed[40]! ^ 0xff;
+      const b = laptop();
+      const bad = join(b.root, 'bad.tscore');
+      writeFileSync(bad, zipSync({ ...entries, [path]: changed }));
+      expect(() => b.lib.openMoved(bad)).toThrow(
+        expect.objectContaining({ code: 'STORE_MOVE_FILE' }),
+      );
+    });
+
+    it('opens a file saved before 0.9.15, with no card types in it', () => {
+      const { file } = clubEvent();
+      const entries = unzipSync(readFileSync(file));
+      const path = 'card-types/example-club-15.tscore-card';
+      const manifest = JSON.parse(strFromU8(entries['manifest.json']!)) as {
+        files: { path: string }[];
+      };
+      manifest.files = manifest.files.filter((f) => f.path !== path);
+      const old = Object.fromEntries(
+        Object.entries({ ...entries, 'manifest.json': strToU8(JSON.stringify(manifest)) }).filter(
+          ([name]) => name !== path,
+        ),
+      );
+      const b = laptop();
+      const oldFile = join(b.root, 'old.tscore');
+      writeFileSync(oldFile, zipSync(old));
+      let called = false;
+      const moved = b.lib.openMoved(oldFile, () => (called = true));
+      expect(moved.setup.event.card_profile).toBe(CLUB_CARD.id);
+      expect(called).toBe(false);
+      expect(b.shelf.get(CLUB_CARD.id)).toBeUndefined();
+    });
   });
 });

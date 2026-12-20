@@ -1,4 +1,4 @@
-<!-- translated-from: 7fc1bd53 -->
+<!-- translated-from: 96063317 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -199,7 +199,7 @@ récentes**. Choisissez l'un de deux types de fichier :
   introuvable**), ou une gardée sur une clé USB ou dans un autre dossier.
 - **Un fichier `.tscore`, enregistré sur un autre ordinateur** avec **Enregistrer en un seul
   fichier…**. tScore vérifie que le fichier est complet et intact, puis l'ouvre comme un nouveau
-  dossier d'épreuve sur cet ordinateur, avec ses photos de cartons. Rien de ce qui est déjà sur
+  dossier d'épreuve sur cet ordinateur, avec ses photos de cartons et les types de carton qu'elle utilise (une note dit lesquels ont été ajoutés). Rien de ce qui est déjà sur
   cet ordinateur n'est modifié. Pour continuer le pointage sur cet ordinateur (voir
   [Partager ou déplacer cette épreuve](backups.md#share-or-move-this-event)), ou,
   pour qui tient la série, pour récupérer la manche d'un club (voir

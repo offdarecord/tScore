@@ -1,4 +1,4 @@
-<!-- translated-from: 03a0d2ed -->
+<!-- translated-from: cbbf3f21 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -209,6 +209,10 @@ Un tipo de tarjeta que configuraste o importaste se lee frente a la tarjeta en b
 él.
 
 ### Un tipo de tarjeta que no está en este portátil <a id="a-card-type-that-isnt-on-this-laptop"></a>
+
+Una prueba movida con **Guardar como un solo archivo…** trae sus tipos de tarjeta (desde tScore
+0.9.15). Lo siguiente pasa, entonces, con una copia de seguridad restaurada, una carpeta copiada
+a mano o un archivo de una versión anterior.
 
 Una prueba configurada en un portátil puede aceptar un tipo de tarjeta que se enseñó o importó
 allí. Cuando la prueba se abre en un portátil que no lo tiene, Configuración, Revisión previa,

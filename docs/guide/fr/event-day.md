@@ -1,4 +1,4 @@
-<!-- translated-from: 03a0d2ed -->
+<!-- translated-from: cbbf3f21 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -213,6 +213,10 @@ Un type de carton que vous avez réglé ou importé est lu par rapport au carton
 lui.
 
 ### Un type de carton absent de cet ordinateur <a id="a-card-type-that-isnt-on-this-laptop"></a>
+
+Une épreuve déplacée avec **Enregistrer en un seul fichier…** emporte ses types de carton (depuis
+tScore 0.9.15). Ce qui suit concerne donc une sauvegarde restaurée, un dossier copié à la main ou
+un fichier d'une version plus ancienne.
 
 Une épreuve réglée sur un ordinateur peut accepter un type de carton qui y a été appris ou
 importé. Quand l'épreuve est ouverte sur un ordinateur qui ne l'a pas, les Réglages de l'épreuve,

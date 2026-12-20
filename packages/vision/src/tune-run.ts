@@ -7,7 +7,8 @@
  * Finds every event (`.tscore` file, or a folder with `event.sqlite`) under the paths given,
  * takes each card's scores as finally kept, finds its photo (with the event, or in a `--photos`
  * folder), re-reads it with tScore's reader and tries every pair of thresholds on the
- * rows (see tune.ts). Writes tune-report.md and tune-report.json to `--out`: counts and
+ * rows (see tune.ts). A card type that isn't built in is read from the `.tscore` file, which
+ * carries it since 0.9.15 (#550). Writes tune-report.md and tune-report.json to `--out`: counts and
  * thresholds only. The photos and scores have riders' names: they are only read, never copied
  * or written anywhere.
  */
@@ -17,6 +18,7 @@ import { cardProfile, type CardProfile } from '@tscore/core';
 import {
   BUILT_IN_CARDS,
   decodePhoto,
+  eventCardTypes,
   eventPhotos,
   findEvents,
   folderPhotos,
@@ -29,14 +31,16 @@ import { tuneProfile, tuneReport, type TuneCard } from './tune.js';
 
 /** Each built-in card type's reader, with the blank card it reads against, as the scan desk has. */
 const readers = new Map<string, PhotoReader>();
-function deskReaderFor(profile: CardProfile): PhotoReader {
+function deskReaderFor(profile: CardProfile, folder: string | URL = BUILT_IN_CARDS): PhotoReader {
   let got = readers.get(profile.id);
   if (!got) {
-    got = photoReader(profile, BUILT_IN_CARDS);
+    got = photoReader(profile, folder);
     readers.set(profile.id, got);
   }
   return got;
 }
+/** Every card type tuned, built in or carried in an event file (#550), by id. */
+const profiles = new Map<string, CardProfile>();
 
 const args = process.argv.slice(2);
 const named = (name: string) =>
@@ -68,6 +72,7 @@ for (const path of events) {
     continue;
   }
   const sources = [eventPhotos(path), ...photoDirs];
+  const carried = eventCardTypes(path);
   try {
     const setup = JSON.parse(
       String(
@@ -113,14 +118,19 @@ for (const path of events) {
         skip('photo not found');
         continue;
       }
-      const profile = cardProfile(card.card_profile ?? setup.card_profile);
+      const id = card.card_profile ?? setup.card_profile;
+      const builtIn = cardProfile(id);
+      const fromFile = id === undefined ? undefined : carried.cardTypes.get(id);
+      const profile = builtIn ?? fromFile?.profile;
       if (!profile) {
-        skip('card type not built in');
+        skip('card type not built in, and not in the event file');
         continue;
       }
+      profiles.set(profile.id, profile);
       seen.add(photo);
       photos++;
-      const r = deskReaderFor(profile).read(decodePhoto(bytes));
+      const reader = builtIn ? deskReaderFor(builtIn) : deskReaderFor(profile, fromFile?.folder);
+      const r = reader.read(decodePhoto(bytes));
       if (!r.ok) {
         skip(`not read again (${r.reason})`);
         continue;
@@ -138,11 +148,12 @@ for (const path of events) {
     if (used) eventsUsed++;
   } finally {
     ev.done();
+    carried.done();
   }
 }
 
 const results = [...byProfile.entries()].map(([profile, cards]) => {
-  const p = cardProfile(profile);
+  const p = profiles.get(profile);
   if (!p) throw new Error(profile);
   const reader = readerProfile(p);
   console.error(`${profile}: tuning on ${cards.length} cards…`);

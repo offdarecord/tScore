@@ -196,8 +196,10 @@ A card type you set up or imported is read against the blank card kept with it.
 
 ### A card type that isn't on this laptop
 
-An event set up on one laptop may accept a card type that was taught or imported there. When
-the event is opened on a laptop that doesn't have it, Event setup, Pre-event check, Scan desk,
+An event set up on one laptop may accept a card type that was taught or imported there. An
+event moved with **Save as one file…** brings its card types with it (since tScore 0.9.15), so
+this happens with a restored backup, an event folder copied by hand, or a file saved by an older
+version. When the event is opened on a laptop that doesn't have it, Event setup, Pre-event check, Scan desk,
 Manual entry and Review queue all say so, naming the card type. Until it's imported, its cards
 can't be read with the camera: type them in on **Manual entry** (**Go to Manual entry**), which
 works as usual. To fix it, get the card type's `.tscore-card` file from whoever set up the

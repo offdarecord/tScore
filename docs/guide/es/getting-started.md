@@ -1,4 +1,4 @@
-<!-- translated-from: 7fc1bd53 -->
+<!-- translated-from: 96063317 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -200,7 +200,7 @@ Elige uno de dos tipos de archivo:
   encuentra su carpeta**), o una guardada en un USB o en otra carpeta.
 - **Un archivo `.tscore`, guardado en otro portátil** con **Guardar como un solo archivo…**.
   tScore comprueba que el archivo está completo y sin daños, y lo abre como una carpeta de prueba
-  nueva en este portátil, con sus fotos de tarjetas. No cambia nada de lo que ya hay en este
+  nueva en este portátil, con sus fotos de tarjetas y los tipos de tarjeta que usa (un aviso dice cuáles se añadieron). No cambia nada de lo que ya hay en este
   portátil. Sirve para seguir puntuando en este portátil (consulta
   [Compartir o mover esta prueba](backups.md#share-or-move-this-event)) o, si
   llevas la serie, para traer la prueba de un club (consulta

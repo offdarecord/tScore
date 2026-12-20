@@ -6,6 +6,7 @@
 import {
   copyFileSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -16,7 +17,7 @@ import {
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { CardProfile } from '@tscore/core';
+import { CARD_SHARE_PROFILE, importedCardProfile, type CardProfile } from '@tscore/core';
 import { unzipSync } from 'fflate';
 import jpeg from 'jpeg-js';
 import { blankReferenceFor } from './blank-reference.js';
@@ -92,6 +93,48 @@ export function openEvent(path: string): { readonly db: DatabaseSync; readonly d
       rmSync(tmp, { recursive: true, force: true });
     },
   };
+}
+
+/** A card type an event file carried (#550), with the folder its blank card's picture is in. */
+export interface CarriedCardType {
+  readonly profile: CardProfile;
+  readonly folder: string;
+}
+
+/**
+ * The card types a `.tscore` file carries (#550), by id: the ones its event used that weren't
+ * built in, each from its `.tscore-card` file. Their pictures go to a private folder, removed
+ * by `done`. None for an event folder or a file saved before 0.9.15.
+ */
+export function eventCardTypes(path: string): {
+  readonly cardTypes: ReadonlyMap<string, CarriedCardType>;
+  readonly done: () => void;
+} {
+  const cardTypes = new Map<string, CarriedCardType>();
+  if (!path.endsWith('.tscore')) return { cardTypes, done: () => undefined };
+  const entries = unzipSync(readFileSync(path), {
+    filter: (f) => /^card-types\/[a-z0-9-]+\.tscore-card$/.test(f.name),
+  });
+  const tmp = mkdtempSync(join(tmpdir(), 'tscore-card-types-'));
+  for (const [name, bytes] of Object.entries(entries)) {
+    try {
+      const inside = unzipSync(bytes);
+      const raw = inside[CARD_SHARE_PROFILE];
+      if (!raw) continue;
+      const data = JSON.parse(new TextDecoder().decode(raw)) as { blank_image?: unknown };
+      const profile = importedCardProfile(data);
+      const folder = join(tmp, profile.id);
+      mkdirSync(folder, { recursive: true });
+      const image = typeof data.blank_image === 'string' ? inside[data.blank_image] : undefined;
+      if (image && typeof data.blank_image === 'string') {
+        writeFileSync(join(folder, basename(data.blank_image)), image);
+      }
+      cardTypes.set(profile.id, { profile, folder });
+    } catch {
+      console.error(`A card type in the event file couldn't be read (${basename(name)}).`);
+    }
+  }
+  return { cardTypes, done: () => rmSync(tmp, { recursive: true, force: true }) };
 }
 
 /** A JPEG card photo as the frame the reader takes. */

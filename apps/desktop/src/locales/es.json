@@ -176,6 +176,13 @@
     "body": "{{service}} puede dañar un archivo de prueba mientras puntúas. Se puede seguir puntuando. La Revisión previa explica cómo dejarla en este portátil.",
     "dismiss": "Descartar"
   },
+  "cardTypesBrought": {
+    "title": "Tipos de tarjeta que vinieron con esta prueba",
+    "imported": "Añadidos a este portátil: {{names}}. La mesa de escaneo ya puede leer estas tarjetas.",
+    "kept": "Ya estaban en este portátil, pero configurados de otra forma: {{names}}. Se conserva la de este portátil, así que estas tarjetas pueden leerse algo distinto aquí.",
+    "failed": "No se pudieron añadir: {{names}}. Impórtalo desde su archivo .tscore-card en Tipos de tarjeta, o introduce sus tarjetas en Entrada manual.",
+    "dismiss": "Cerrar"
+  },
   "help": {
     "button": "Ayuda",
     "panel": "Ayuda",
@@ -376,6 +383,8 @@
     "chooseWhere": "Elegir dónde guardar…",
     "cancel": "Cancelar",
     "moved": "Guardado y comprobado: {{name}} ({{mb}} MB).",
+    "movedCardTypes_one": "Incluye el tipo de tarjeta de la prueba, así el otro portátil puede leer sus tarjetas.",
+    "movedCardTypes_other": "Incluye los {{count}} tipos de tarjeta de la prueba, así el otro portátil puede leer sus tarjetas.",
     "showInFolder": "Mostrar en la carpeta",
     "fileGone": "Ese archivo ya no está.",
     "readme": "Esta es la carpeta de trabajo de tScore para {{event}}.\n\nPara compartir o mover esta prueba, usa Compartir o mover esta prueba en tScore (Configuración de la prueba, o Guardar como un solo archivo… en Gestionar pruebas). No copies estos archivos: puede que aún no tengan las tarjetas más recientes.\n"

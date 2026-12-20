@@ -261,6 +261,51 @@ export class CardProfileShelf {
     return sharedCardProfile(known.profile, image?.type ?? null, credit);
   }
 
+  /**
+   * The `.tscore-card` files for these card types (#550), to carry in an event file: the ones
+   * this laptop has that aren't built in (a built-in is on every laptop). Each once, by its id.
+   */
+  carry(ids: readonly string[]): { id: string; bytes: Uint8Array }[] {
+    const out = new Map<string, Uint8Array>();
+    for (const id of ids) {
+      const known = this.get(id);
+      if (!known || known.builtIn || out.has(known.profile.id)) continue;
+      out.set(known.profile.id, packCardShare(known.profile, this.blankImage(known.profile.id)));
+    }
+    return [...out].map(([id, bytes]) => ({ id, bytes }));
+  }
+
+  /**
+   * Keep the card types carried in an event file (#550): each one this laptop doesn't have is
+   * imported. One it has already is left as it is, and named in `kept` when it reads
+   * differently, so the desk knows; this laptop's own is never overwritten.
+   */
+  bringIn(cards: ReadonlyMap<string, Uint8Array>): BroughtCardTypes {
+    const imported: CardProfile[] = [];
+    const kept: CardProfile[] = [];
+    const failed: string[] = [];
+    for (const [id, bytes] of cards) {
+      try {
+        const shared = unpackCardShare(bytes);
+        if (shared.profile.id !== id) throw badCardFile('its name inside the file is wrong');
+        const here = this.get(id);
+        if (here?.builtIn) continue;
+        if (here) {
+          const differs = !sameBytes(
+            readingOf(here.profile, this.blankImage(id)),
+            readingOf(shared.profile, shared.image),
+          );
+          if (differs) kept.push(here.profile);
+          continue;
+        }
+        imported.push(this.save(shared.profile, shared.image).profile);
+      } catch {
+        failed.push(id);
+      }
+    }
+    return { imported, kept, failed };
+  }
+
   /** Pictures kept for this id (any type). */
   #imagesOf(id: string): string[] {
     try {
@@ -278,6 +323,26 @@ export class CardProfileShelf {
     return ok ? { ...p, blank_image: name } : p;
   }
 }
+
+/** What became of the card types carried in an event file (#550), once opened here. */
+export interface BroughtCardTypes {
+  /** New to this laptop: kept here now. */
+  readonly imported: readonly CardProfile[];
+  /** Already here, but set up differently: this laptop's own was kept, not overwritten. */
+  readonly kept: readonly CardProfile[];
+  /** Ids that couldn't be read or kept here (damaged, or a pen-marked card, ADR 0019). */
+  readonly failed: readonly string[];
+}
+
+/** How a card type reads, whatever it's called or who's credited: to tell two copies apart. */
+function readingOf(profile: CardProfile, image: BlankImage | null): Uint8Array {
+  const rest: CardProfile = { ...profile, name: '' };
+  delete rest.credit;
+  return packCardShare(rest, image);
+}
+
+const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
 
 /** Write a file whole: to a temporary name, then renamed over the old one. */
 function writeWhole(path: string, data: string | Uint8Array): void {

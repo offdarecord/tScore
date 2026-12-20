@@ -5,7 +5,10 @@
  *
  * In the file: the event (a consistent snapshot of `event.sqlite`) and everything else in the
  * event folder that belongs to the event (card photos, logos), but not `backups/` or `exports/`:
- * backups stay with the laptop that made them, and exports can be made again.
+ * backups stay with the laptop that made them, and exports can be made again. Since 0.9.15
+ * (#550) it also carries the card types the event uses that aren't built in, each as its
+ * `.tscore-card` share file under `card-types/`, so the other laptop can read its cards at once.
+ * They're checked like every other file, but never written into the event folder.
  */
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -28,7 +31,16 @@ class MoveFileError extends StoreError {
 }
 export const MOVE_FORMAT = 'tscore.event_package/1';
 const MANIFEST = 'manifest.json';
-const LEFT_OUT = new Set(['backups', 'exports']);
+/** Where the event's own card types go in the file (#550): `card-types/<id>.tscore-card`. */
+export const CARD_TYPES_DIR = 'card-types';
+const LEFT_OUT = new Set(['backups', 'exports', CARD_TYPES_DIR]);
+const CARD_TYPE_PATH = /^card-types\/([a-z0-9][a-z0-9-]*)\.tscore-card$/;
+
+/** A card type carried in the file: its id and its `.tscore-card` file's bytes. */
+export interface PackedCardType {
+  readonly id: string;
+  readonly bytes: Uint8Array;
+}
 
 export interface MoveManifest {
   readonly format: typeof MOVE_FORMAT;
@@ -50,8 +62,16 @@ export interface MoveManifest {
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 
-/** The event as one `.tscore` file's bytes. */
-export function packEvent(store: EventStore, appVersion: string, now: Date): Uint8Array {
+/**
+ * The event as one `.tscore` file's bytes, with the card types it uses that aren't built in
+ * (`cardTypes`, #550).
+ */
+export function packEvent(
+  store: EventStore,
+  appVersion: string,
+  now: Date,
+  cardTypes: readonly PackedCardType[] = [],
+): Uint8Array {
   const tmp = mkdtempSync(join(tmpdir(), 'tscore-move-'));
   try {
     const snapshot = join(tmp, EVENT_FILE);
@@ -62,6 +82,11 @@ export function packEvent(store: EventStore, appVersion: string, now: Date): Uin
       const top = path.split('/')[0] ?? '';
       if (LEFT_OUT.has(top) || path === EVENT_FILE || path.startsWith(`${EVENT_FILE}-`)) continue;
       files.push([path, readFileSync(file)]);
+    }
+    for (const c of cardTypes) {
+      const path = `${CARD_TYPES_DIR}/${c.id}.tscore-card`;
+      if (!CARD_TYPE_PATH.test(path)) throw new Error(`Not a card type id: ${c.id}`);
+      files.push([path, c.bytes]);
     }
     const { event } = store.setup;
     const manifest: MoveManifest = {
@@ -81,7 +106,7 @@ export function packEvent(store: EventStore, appVersion: string, now: Date): Uin
     };
     // Photos are already compressed; the event file shrinks a lot.
     for (const [path, data] of files) {
-      zip[path] = [data, { level: /\.(jpe?g|png|webp)$/i.test(path) ? 0 : 6 }];
+      zip[path] = [data, { level: /\.(jpe?g|png|webp|tscore-card)$/i.test(path) ? 0 : 6 }];
     }
     return zipSync(zip);
   } finally {
@@ -92,10 +117,12 @@ export function packEvent(store: EventStore, appVersion: string, now: Date): Uin
 /**
  * Read a `.tscore` file and check it's complete: a manifest, every file it lists with the
  * right size and SHA-256, nothing extra, and no path that could escape the event folder.
+ * `files` are the event folder's; `cardTypes` the card types carried with it (#550), by id.
  */
 export function unpackEvent(bytes: Uint8Array): {
   manifest: MoveManifest;
   files: Map<string, Uint8Array>;
+  cardTypes: Map<string, Uint8Array>;
 } {
   let entries: Record<string, Uint8Array>;
   try {
@@ -128,7 +155,15 @@ export function unpackEvent(bytes: Uint8Array): {
     (p) => p !== MANIFEST && !files.has(p) && !p.endsWith('/'),
   );
   if (extra.length) throw new MoveFileError(`it has files it doesn't list (${extra[0]})`);
-  return { manifest, files };
+  const cardTypes = new Map<string, Uint8Array>();
+  for (const [path, data] of [...files]) {
+    if (path.split('/')[0] !== CARD_TYPES_DIR) continue;
+    const id = CARD_TYPE_PATH.exec(path)?.[1];
+    if (!id) throw new MoveFileError(`it lists a file with a bad name (${path})`);
+    cardTypes.set(id, data);
+    files.delete(path);
+  }
+  return { manifest, files, cardTypes };
 }
 
 /** A relative path with no `..`, drive or leading slash. */

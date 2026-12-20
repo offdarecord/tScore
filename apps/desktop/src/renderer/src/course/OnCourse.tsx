@@ -1,5 +1,15 @@
 import i18next from '../i18n';
-import { Box, Button, Group, Paper, Stack, Table, Text, Title, VisuallyHidden } from '@mantine/core';
+import {
+  Box,
+  Button,
+  Group,
+  Paper,
+  Stack,
+  Table,
+  Text,
+  Title,
+  VisuallyHidden,
+} from '@mantine/core';
 import type { CourseView, OpenEvent } from '../../../shared/ipc';
 import { clock, DayPicker, MarkDnf, minutes, useCourse, useDnf } from './shared';
 import { ErrorAlert } from '../ErrorAlert';

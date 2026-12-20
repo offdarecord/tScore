@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advisories, judge } from './audit.mjs';
 import { assess } from './electron-support.mjs';
+import { judge as judgeLicences, satisfies } from './licences.mjs';
 
 const rel = (version, date = '2026-01-01') => ({ version, date });
 const feed = [
@@ -84,5 +85,67 @@ describe('npm audit', () => {
     const later = judge(found, ex, '2027-01-01');
     expect(later.failing.map((a) => a.id)).toEqual(['GHSA-bbbb']);
     expect(later.expired).toHaveLength(1);
+  });
+});
+
+describe('licences', () => {
+  const allowed = new Set(['MIT', 'ISC', 'Apache-2.0', 'CC0-1.0']);
+
+  it('reads SPDX expressions', () => {
+    expect(satisfies('MIT', allowed)).toBe(true);
+    expect(satisfies('GPL-3.0-only', allowed)).toBe(false);
+    expect(satisfies('(MIT OR CC0-1.0)', allowed)).toBe(true);
+    expect(satisfies('WTFPL OR ISC', allowed)).toBe(true);
+    expect(satisfies('GPL-2.0-only OR MIT', allowed)).toBe(true);
+    expect(satisfies('MIT AND GPL-3.0-only', allowed)).toBe(false);
+    expect(satisfies('(MIT AND ISC) OR GPL-3.0-only', allowed)).toBe(true);
+    expect(satisfies('MIT OR GPL-3.0-only AND LGPL-3.0-only', allowed)).toBe(true);
+    expect(satisfies('GPL-3.0-only OR MIT AND LGPL-3.0-only', allowed)).toBe(false);
+    expect(satisfies('Apache-2.0 WITH LLVM-exception', allowed)).toBe(true);
+  });
+
+  it('fails anything that names no licence it can check', () => {
+    for (const l of [undefined, '', 'UNLICENSED', 'SEE LICENSE IN LICENSE.md', 'MIT OR', '(MIT'])
+      expect(satisfies(l, allowed)).toBe(false);
+  });
+
+  const lock = {
+    packages: {
+      '': { license: 'Apache-2.0' },
+      'packages/core': { license: 'Apache-2.0' },
+      'node_modules/@tscore/core': { link: true },
+      'node_modules/react': { version: '19.0.0', license: 'MIT' },
+      'node_modules/axe-core': { version: '4.14.1', license: 'MPL-2.0' },
+      'node_modules/lightningcss-win32-x64-msvc': { version: '1.33.0', license: 'MPL-2.0' },
+      'node_modules/a/node_modules/@x/gpl-thing': { version: '1.0.0', license: 'GPL-3.0-only' },
+      'node_modules/old': { version: '0.1.0', license: { type: 'ISC' } },
+      'node_modules/mystery': { version: '2.0.0' },
+    },
+  };
+  const policy = {
+    allowed: [...allowed],
+    exceptions: [
+      { package: 'axe-core', licence: 'MPL-2.0', reason: 'tests only' },
+      { package: 'lightningcss-*', licence: 'MPL-2.0', reason: 'build only' },
+      { package: 'gone', licence: 'MPL-2.0', reason: 'removed since' },
+    ],
+  };
+
+  it('fails a licence that is neither allowed nor excepted, and one that is missing', () => {
+    const r = judgeLicences(lock, policy);
+    expect(r.checked).toBe(6);
+    expect(r.failing).toEqual([
+      { name: '@x/gpl-thing', version: '1.0.0', licence: 'GPL-3.0-only' },
+      { name: 'mystery', version: '2.0.0', licence: '(none recorded)' },
+    ]);
+    expect(r.excepted.map((e) => e.name)).toEqual(['axe-core', 'lightningcss-win32-x64-msvc']);
+    expect(r.unused.map((e) => e.package)).toEqual(['gone']);
+  });
+
+  it('stops excepting a package once its licence changes', () => {
+    const changed = {
+      packages: { 'node_modules/axe-core': { version: '5.0.0', license: 'GPL-3.0-only' } },
+    };
+    expect(judgeLicences(changed, policy).failing.map((p) => p.name)).toEqual(['axe-core']);
   });
 });

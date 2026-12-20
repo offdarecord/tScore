@@ -94,6 +94,9 @@ jobs:
         run: npm run check:audit
       - name: Electron is still a version that gets security fixes
         run: npm run check:electron
+      # Every library's licence can ship in an Apache-2.0 app (.github/licences.json).
+      - name: Every library has a licence tScore can ship with
+        run: npm run check:licences
 
   # Quick feedback: Linux runners start and run the unit tests fastest. Not a required check.
   linux-test:

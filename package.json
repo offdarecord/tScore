@@ -39,8 +39,9 @@
     "check:credit": "node scripts/gen-credit.mjs --check",
     "check:audit": "node scripts/audit.mjs",
     "check:electron": "node scripts/electron-support.mjs",
+    "check:licences": "node scripts/licences.mjs",
     "check:dupes": "jscpd",
-    "check": "npm run check:schemas && npm run check:errors && npm run check:translations && npm run check:credit && npm run lint && npm run check:dupes && npm run format:check && npm run typecheck && npm test",
+    "check": "npm run check:schemas && npm run check:errors && npm run check:translations && npm run check:credit && npm run check:licences && npm run lint && npm run check:dupes && npm run format:check && npm run typecheck && npm test",
     "test:e2e": "npm run test:e2e -w apps/desktop",
     "kit": "node scripts/build-test-trial.mjs"
   },

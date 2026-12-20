@@ -148,6 +148,10 @@ release (**the rule** above).
 - **Moderate and low library advisories:** the open Dependabot alert is the log; list them in
   the report.
 - Remove exceptions whose advisory is fixed (`npm run check:audit` shows which are still used).
+- Licences: run `npm run check:licences`. Remove any exception in `.github/licences.json` it
+  warns is no longer needed, and check each remaining one still holds (the package is still
+  build- or test-only). A library that ships in the installer with a licence that isn't allowed
+  **blocks** the release: stop and tell the maintainer.
 - Don't dismiss Dependabot alerts to make the list shorter: an open alert is how the next
   sweep finds it.
 

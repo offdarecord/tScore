@@ -112,6 +112,18 @@ export default tseslint.config(
           message:
             "No hex colours in style: use a Mantine colour prop or a CSS variable from theme.ts (e.g. 'var(--mantine-color-red-7)').",
         },
+        {
+          selector:
+            "JSXAttribute[name.name='style'] Property[key.name=/^(margin|padding)/] > Literal[value=/[0-9]px/]",
+          message:
+            'No pixel margins or padding in style: use Mantine\'s p/m props on the scale (p="sm", mt="xs"…) or var(--mantine-spacing-*). See docs/design-system.md → Spacing (#342).',
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='style'] Property[key.name=/^(margin|padding)/] > Literal[raw=/^[1-9]/]",
+          message:
+            'No pixel margins or padding in style: use Mantine\'s p/m props on the scale (p="sm", mt="xs"…) or var(--mantine-spacing-*). See docs/design-system.md → Spacing (#342).',
+        },
       ],
     },
   },

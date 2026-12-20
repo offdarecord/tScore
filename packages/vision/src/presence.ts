@@ -8,6 +8,7 @@
  *
  * Kept apart from the reader: this looks at the whole frame, coarsely, every frame.
  */
+import { blobAxes } from './blob-axes.js';
 import { regions, type Small } from './frame-checks.js';
 import type { RgbaImage } from './image.js';
 import type { Point } from './reader.js';
@@ -161,41 +162,7 @@ function filled(pixels: readonly number[], w: number): number[] {
 
 /** A region's centre, and its length and width along and across its main axis. */
 function shape(pixels: readonly number[], w: number): CardShape {
-  let sx = 0;
-  let sy = 0;
-  for (const p of pixels) {
-    sx += p % w;
-    sy += Math.floor(p / w);
-  }
-  const cx = sx / pixels.length;
-  const cy = sy / pixels.length;
-  let xx = 0;
-  let yy = 0;
-  let xy = 0;
-  for (const p of pixels) {
-    const dx = (p % w) - cx;
-    const dy = Math.floor(p / w) - cy;
-    xx += dx * dx;
-    yy += dy * dy;
-    xy += dx * dy;
-  }
-  const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
-  const ux = Math.cos(angle);
-  const uy = Math.sin(angle);
-  let a0 = Infinity;
-  let a1 = -Infinity;
-  let b0 = Infinity;
-  let b1 = -Infinity;
-  for (const p of pixels) {
-    const dx = (p % w) - cx;
-    const dy = Math.floor(p / w) - cy;
-    const a = dx * ux + dy * uy;
-    const b = -dx * uy + dy * ux;
-    a0 = Math.min(a0, a);
-    a1 = Math.max(a1, a);
-    b0 = Math.min(b0, b);
-    b1 = Math.max(b1, b);
-  }
+  const { cx, cy, angle, a0, a1, b0, b1 } = blobAxes(pixels, w);
   return {
     centre: { x: cx, y: cy },
     length: a1 - a0 + 1,

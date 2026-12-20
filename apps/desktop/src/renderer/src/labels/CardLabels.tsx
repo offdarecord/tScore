@@ -1,5 +1,6 @@
 import {
   Alert,
+  Box,
   Button,
   Checkbox,
   Group,
@@ -297,7 +298,7 @@ function Summary({ view }: { view: LabelsView }) {
             </Button>
           </Group>
           {open && (
-            <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+            <Box component="ul" m={0} mt={6} pl={18}>
               {others.map((s) => (
                 <li key={s.number}>
                   <Text size="sm">
@@ -310,7 +311,7 @@ function Summary({ view }: { view: LabelsView }) {
                   </Text>
                 </li>
               ))}
-            </ul>
+            </Box>
           )}
         </Alert>
       )}

@@ -141,7 +141,9 @@ function Line({
   );
   return (
     <Group gap="sm" wrap="nowrap" align="flex-start">
-      <div style={{ width: 22, paddingTop: 2 }}>{tone && <Mark tone={tone} />}</div>
+      <Box w={22} pt={2}>
+        {tone && <Mark tone={tone} />}
+      </Box>
       <Group gap={4} w={150} wrap="nowrap" style={{ flexShrink: 0 }}>
         {path && name ? (
           <Tooltip label={path} openDelay={300} multiline maw={420}>

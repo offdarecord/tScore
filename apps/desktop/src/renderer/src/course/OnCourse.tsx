@@ -1,5 +1,5 @@
 import i18next from '../i18n';
-import { Button, Group, Paper, Stack, Table, Text, Title, VisuallyHidden } from '@mantine/core';
+import { Box, Button, Group, Paper, Stack, Table, Text, Title, VisuallyHidden } from '@mantine/core';
 import type { CourseView, OpenEvent } from '../../../shared/ipc';
 import { clock, DayPicker, MarkDnf, minutes, useCourse, useDnf } from './shared';
 import { ErrorAlert } from '../ErrorAlert';
@@ -274,13 +274,14 @@ function Tile(props: {
 
 function Count(props: { label: string; value: number; bg: string; fg: string }) {
   return (
-    <div
+    <Box
+      py={14}
+      px="lg"
       style={{
         flex: '1 1 170px',
         background: props.bg,
         color: props.fg,
         borderRadius: 12,
-        padding: '14px 20px',
       }}
     >
       <Text size="sm" fw={700} tt="uppercase">
@@ -289,6 +290,6 @@ function Count(props: { label: string; value: number; bg: string; fg: string }) 
       <Text fz={44} fw={800} lh={1.1}>
         {props.value}
       </Text>
-    </div>
+    </Box>
   );
 }

@@ -226,13 +226,13 @@ describe('the scan desk', () => {
 
   it('never auto-accepts any reading of any card type with automatic saving off', () => {
     const id = { number: 12, day: 1, lap: 1, from: 'label' } as const;
-    for (const profile of [ASSISTED, REGIONAL]) {
-      for (const value of [0, 1, 2, 3, 5]) {
-        const r = reading(ten(value));
+    // Each card is drawn and read once (the slow part), then judged by every card type.
+    for (const value of [0, 1, 2, 3, 5]) {
+      const r = reading(ten(value));
+      for (const profile of [ASSISTED, REGIONAL])
         expect(verdict(r, id, [rider], [], profile).kind).toBe('review');
-      }
     }
-  });
+  }, 30_000);
 
   it('expects the next lap not in yet, and trusts only this event’s labels', () => {
     expect(nextLap(rider, 1, [card(1)])).toBe(2);

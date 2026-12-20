@@ -133,7 +133,8 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
 - **Language** at the top sets the language of the screens. **Match Windows** uses the
   laptop's own language when tScore has it, and English when it doesn't. The choice stays on
   this laptop and takes effect at once. Printed results follow the event's **Results language**
-  instead (see [Event setup](before-the-event.md)).
+  and **Printing region** instead (see [Event setup](before-the-event.md)). Dates and times on
+  the screens follow the laptop's region setting.
   Printouts, PDFs and labels are always light.
 - Grey buttons that say "Coming in a later version" are features not built yet.
 - **About → Suggest a feature** asks a few questions about an idea, then lets you email, copy

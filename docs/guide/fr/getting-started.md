@@ -1,4 +1,4 @@
-<!-- translated-from: 24fe4152 -->
+<!-- translated-from: 7fc1bd53 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -147,7 +147,8 @@ vers la dernière version.
 - **Langue** en haut règle la langue des écrans. **Comme Windows** utilise la langue de
   l'ordinateur quand tScore l'a, et l'anglais sinon. Le choix reste sur cet ordinateur et prend
   effet tout de suite. Les résultats imprimés suivent plutôt la **Langue des résultats** de
-  l'épreuve (voir [Réglages de l'épreuve](before-the-event.md)). Les impressions,
+  l'épreuve et sa **Région d'impression** (voir [Réglages de l'épreuve](before-the-event.md)).
+  Les dates et heures à l'écran suivent la région de l'ordinateur. Les impressions,
   PDF et étiquettes sont toujours clairs.
 - Les boutons gris qui disent "Prévu dans une prochaine version de tScore" sont des fonctions
   pas encore faites.

@@ -238,6 +238,8 @@
     "overdueHelp": "A rider is overdue this long past their class's average lap. Overdue never marks anyone DNF.",
     "resultsLanguage": "Results language",
     "resultsLanguageHelp": "The results PDF and CSV, live scores and card labels are printed in this language. The screens can be in another.",
+    "dateRegion": "Printing region",
+    "dateRegionHelp": "Results, rider sheets and anything else printed show dates and times in this region's style, on any laptop. The screens follow this laptop's region setting.",
     "sameAsScreens": "Same as the screens",
     "classes": "Classes",
     "addClass": "Add class",

@@ -244,6 +244,8 @@
     "overdueHelp": "Un pilote est en retard quand il dépasse de ce temps le tour moyen de sa catégorie. Un retard ne marque jamais personne DNF.",
     "resultsLanguage": "Langue des résultats",
     "resultsLanguageHelp": "Le PDF et le CSV des résultats, les résultats en direct et les étiquettes de carton sont imprimés dans cette langue. Les écrans peuvent être dans une autre.",
+    "dateRegion": "Région d'impression",
+    "dateRegionHelp": "Les résultats, les feuilles de pilote et tout ce qui est imprimé affichent les dates et heures au format de cette région, sur n'importe quel portable. Les écrans suivent la région de ce portable.",
     "sameAsScreens": "Comme les écrans",
     "classes": "Catégories",
     "addClass": "Ajouter une catégorie",

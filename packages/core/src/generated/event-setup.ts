@@ -108,6 +108,10 @@ export interface Event {
    */
   results_language?: string;
   /**
+   * The region whose style dates and times are printed in on the results PDF, rider sheets and anything else handed out (#65), as an ISO 3166 country code, e.g. AU for "Sat 6 Feb 2027" or US for "Sat, Feb 6, 2027". Set to the laptop's region when the event is created, so the event prints the same way on any laptop. Omitted in events made before 0.9.15: AU.
+   */
+  date_region?: string;
+  /**
    * How many laps each rider's card holds (#513, ADR 0020). 1: a card per lap (the usual). 2: one card holds two laps in a row, the second lap punched on the rows after the first (lap 2's section 1 on row 11 of a 20-row card with 10-section laps). Every class, every day; a class riding an odd number of laps gets a last card holding one lap.
    */
   laps_on_card?: 1 | 2;

@@ -30,11 +30,10 @@ import {
 import { app, dialog, type BrowserWindow } from 'electron';
 import type { SeriesChange, SeriesSummary, SeriesView } from '../shared/ipc';
 import { pdfOf, rememberExport } from './results';
-import { dateLocale } from '../shared/i18n';
-import { coreT, pageLanguage, t } from './i18n';
+import { coreT, pageDateLocale, pageLanguage, t } from './i18n';
 
 const shortDate = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString(dateLocale(pageLanguage()), {
+  new Date(`${iso}T12:00:00`).toLocaleDateString(pageDateLocale(), {
     day: 'numeric',
     month: 'short',
   });
@@ -270,7 +269,7 @@ export async function exportSeries(
     rules: setup.rules,
     footer: t('dialog.produced', {
       version: app.getVersion(),
-      when: new Date().toLocaleString(dateLocale(pageLanguage()), {
+      when: new Date().toLocaleString(pageDateLocale(), {
         dateStyle: 'medium',
         timeStyle: 'short',
       }),

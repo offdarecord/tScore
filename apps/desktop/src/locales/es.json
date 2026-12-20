@@ -244,6 +244,8 @@
     "overdueHelp": "Un piloto va con retraso cuando pasa este tiempo de la vuelta media de su categoría. El retraso nunca marca a nadie como DNF.",
     "resultsLanguage": "Idioma de los resultados",
     "resultsLanguageHelp": "El PDF y el CSV de resultados, los resultados en directo y las etiquetas de tarjeta se imprimen en este idioma. Las pantallas pueden estar en otro.",
+    "dateRegion": "Región de impresión",
+    "dateRegionHelp": "Los resultados, las hojas de piloto y todo lo impreso muestran fechas y horas al estilo de esta región, en cualquier portátil. Las pantallas siguen la región de este portátil.",
     "sameAsScreens": "El mismo que las pantallas",
     "classes": "Categorías",
     "addClass": "Añadir categoría",

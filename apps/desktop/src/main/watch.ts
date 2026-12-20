@@ -6,6 +6,7 @@
 import { app, powerMonitor, screen, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import { diskSpace, laptopLine, memoryLine, MEMORY_EVERY_MS } from './diagnostics';
+import { laptopRegion } from './locale';
 
 /** Call once the app is ready. `eventsDir`: where events are saved, for its free space. */
 export function startDiagnostics(eventsDir: () => string): void {
@@ -20,6 +21,7 @@ export function startDiagnostics(eventsDir: () => string): void {
       versions: process.versions,
       packaged: app.isPackaged,
       locale: app.getLocale(),
+      region: laptopRegion(),
       screens: screen.getAllDisplays().map((d) => ({
         width: d.size.width,
         height: d.size.height,

@@ -41,7 +41,8 @@ import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
-import i18next from '../i18n';
+import { dateRegionChoices } from '../format';
+import i18next, { laptopRegion } from '../i18n';
 import { useUnsavedChanges } from '../unsaved';
 import { LineSelect } from './LineSelect';
 import { SectionsCard } from './SectionsCard';
@@ -93,7 +94,9 @@ export function SetupForm({
 }: Props) {
   const { t } = useTranslation();
   const [base, setBase] = useState(setup);
-  const [draft, setDraft] = useState<Draft>(() => toDraft(setup));
+  const [draft, setDraft] = useState<Draft>(() =>
+    toDraft(setup, mode === 'new' ? laptopRegion : undefined),
+  );
   const [codeEdited, setCodeEdited] = useState(mode === 'edit');
   const [tried, setTried] = useState(false);
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
@@ -403,6 +406,14 @@ export function SetupForm({
             ...Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label })),
           ]}
           onChange={(e) => update({ resultsLanguage: e.currentTarget.value })}
+          maw={520}
+        />
+        <NativeSelect
+          label={t('setup.dateRegion')}
+          description={t('setup.dateRegionHelp')}
+          value={draft.dateRegion}
+          data={dateRegionChoices(draft.dateRegion, laptopRegion)}
+          onChange={(e) => update({ dateRegion: e.currentTarget.value })}
           maw={520}
         />
       </Card>

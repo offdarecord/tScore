@@ -58,6 +58,9 @@ No native build tools are needed. Use Node.js 24 LTS (`.nvmrc`).
   laptop and the narrowest window. Fix a misfit with layout (let a row wrap, size a column to its
   heading) before shortening the words; text meant to wrap inside a large button is marked
   `data-may-wrap`. New printed wording (results PDF, card labels) is checked by `output-fit`.
+- A new library has a licence that can ship with Apache-2.0 (`npm run check:licences`; see
+  [security checks](docs/maintainers/security-checks.md#when-checklicences-fails)), and a
+  version at least 14 days old.
 - CI green on Windows.
 
 ## Wording and translations

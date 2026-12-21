@@ -1,7 +1,7 @@
 # Security checks
 
-How known vulnerabilities in tScore and the libraries it ships are found, and what to do about
-each kind of alert.
+How known vulnerabilities in tScore and the libraries it ships are found, how their licences are
+checked, and what to do about each kind of alert.
 
 | What                                                                   | Checked by                                                          | When                                | You hear about it as                                                                    |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------- |
@@ -12,6 +12,7 @@ each kind of alert.
 | Electron's Chromium and Node                                           | `npm run check:electron` in CI, and the weekly **Dependency watch** | Every pull request; Mondays         | A failed check once Electron is out of support; an **Electron watch** issue before that |
 | SheetJS (`xlsx`)                                                       | Weekly **Dependency watch**                                         | Mondays                             | A **SheetJS x.y.z is out** issue                                                        |
 | Secrets (passwords, keys)                                              | GitHub secret scanning with push protection                         | Every push                          | The push is refused                                                                     |
+| Library licences (every library, dev ones included)                    | `npm run check:licences` in CI and `npm run check`                  | Every pull request                  | A failed **Lint, types, tests** check                                                   |
 
 Library updates that aren't security fixes come from Dependabot's weekly version updates
 (`.github/dependabot.yml`).
@@ -76,6 +77,40 @@ printed as notes.
   "until": "2027-02-28"
 }
 ```
+
+## When `check:licences` fails
+
+tScore is Apache-2.0, and the installer bundles its libraries, so every library must have a
+licence we can ship. The check reads each package's licence from `package-lock.json` (every
+platform's packages, dev ones included: Electron, React and Mantine are dev dependencies because
+the build bundles them). It needs no install and no network, and sends nothing anywhere.
+
+A licence passes if `.github/licences.json` lists it under `allowed`: only permissive licences
+(MIT, ISC, BSD, Apache-2.0 and the like, the Apache Software Foundation's
+[Category A](https://www.apache.org/legal/resolved.html#category-a)). An `OR` expression
+passes if one choice is allowed; `AND` needs all of them. A package with no licence, or
+`UNLICENSED`, fails.
+
+1. Look at the package in the error and why it came in (`npm ls <package> --all`). Usually the
+   answer is a different library, or an older version with an allowed licence.
+2. If its licence truly works for tScore (say, a weak copyleft licence like MPL-2.0 on a build or
+   test tool that never ships in the installer), add an exception to `.github/licences.json` in
+   a pull request the maintainer approves: the package (`lightningcss-*` covers a family), its
+   exact licence string, and why it's fine.
+
+```json
+{
+  "package": "axe-core",
+  "licence": "MPL-2.0",
+  "reason": "Accessibility checker used only by the end-to-end tests; never in the installer."
+}
+```
+
+An exception names one licence, so if the package later changes licence the check fails again.
+An exception that no longer matches any library is a warning: remove it.
+
+**Never** add a copyleft licence (GPL, AGPL, LGPL) to `allowed`, or excuse one for a library that
+ships in the installer.
 
 ## When the SheetJS issue opens
 

@@ -162,7 +162,11 @@ test('Save results saves everything into one folder, with junior surnames as an 
   expect(pictures.some((f) => f.endsWith(' Trial 3.png'))).toBe(true);
   expect(pictures.some((f) => f.endsWith(' Juniors.png'))).toBe(true);
   for (const f of pictures) {
-    expect(readFileSync(join(folder, f)).subarray(1, 4).toString()).toBe('PNG');
+    const png = readFileSync(join(folder, f));
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    // 1080 wide whatever the screen's scaling, and cut to what's drawn (IHDR width and height).
+    expect(png.readUInt32BE(16)).toBe(1080);
+    expect(png.readUInt32BE(20)).toBeGreaterThan(200);
   }
   const csvFiles = files.filter((f) => f.startsWith('CSV/'));
   expect(csvFiles).toHaveLength(3);

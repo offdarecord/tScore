@@ -532,6 +532,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Free some space (empty the Recycle Bin or Trash, or remove old card scans on **Manage events**), or choose **Change…** and save to a drive with more room, then save again.
 
+### TS-RES-016
+
+**Couldn't draw the class pictures.** The laptop's graphics couldn't draw the class pictures (PNG) for sharing in chats. The files saved before the pictures are kept; the ones after them were not saved.
+
+**What to do:** Choose **Choose what to save**, untick **Pictures**, then save again: everything else is saved. Updating the laptop's graphics driver may let the pictures work too. Tell the maintainers, with the log file, so it can be fixed.
+
 ## Card labels
 
 ### TS-LBL-001

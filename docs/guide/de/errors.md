@@ -530,6 +530,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Schaffen Sie Platz (Papierkorb leeren oder alte Kartenfotos unter **Veranstaltungen verwalten** entfernen), oder wählen Sie **Ändern …** und speichern Sie auf einem Laufwerk mit mehr Platz, dann speichern Sie erneut.
 
+### TS-RES-016
+
+**Die Klassenbilder konnten nicht gezeichnet werden.** Die Grafik des Laptops konnte die Klassenbilder (PNG) zum Teilen in Chats nicht zeichnen. Die vor den Bildern gespeicherten Dateien bleiben erhalten; die danach wurden nicht gespeichert.
+
+**Was tun:** Wählen Sie **Auswählen, was gespeichert wird**, entfernen Sie das Häkchen bei **Bilder** und speichern Sie erneut: Alles andere wird gespeichert. Ein aktueller Grafiktreiber kann die Bilder ebenfalls wieder möglich machen. Melden Sie es den Verantwortlichen mit der Protokolldatei, damit es behoben werden kann.
+
 ## Kartenetiketten <a id="card-labels"></a>
 
 ### TS-LBL-001

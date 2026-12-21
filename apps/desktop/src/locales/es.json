@@ -2301,6 +2301,7 @@
     "APP_NO_SHEETS": "Con estas opciones no hay hojas de piloto que imprimir.",
     "APP_RESULTS_FOLDER": "No se pudieron guardar los resultados en esa carpeta ({{problem}}). Cierra cualquier archivo de resultados abierto o elige otra carpeta.",
     "APP_DISK_FULL": "El disco se llenó al guardar los resultados. Lo ya escrito se conserva. Libera espacio o elige otra carpeta y vuelve a guardar.",
+    "APP_PICTURES_FAILED": "No se pudieron dibujar las imágenes de las clases en este portátil ({{problem}}). Los archivos anteriores están guardados. Desmarca Imágenes en Elegir qué guardar y vuelve a guardar.",
     "APP_RIDE_OFF_NEEDED": "Un puesto del podio sigue empatado tras todos los criterios de desempate. Anote el desempate en zona o deje el puesto compartido.",
     "APP_RIDE_OFF_NOT_TIED": "Esos pilotos ya no están empatados en un puesto del podio.",
     "STORE_RIDE_OFF_BAD": "Ese desempate en zona no corresponde a pilotos empatados en esta categoría.",

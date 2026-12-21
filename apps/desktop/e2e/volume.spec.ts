@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { launchApp, type Launched } from './app';
+import { saveResultsTo } from './save-results';
 import { buildVolumeEvent, mb, VOLUME, VOLUME_CARDS } from './volume-event';
 
 // The large event in the app (#289): 250 invented riders, 2 days, 4 laps, 2,000 cards. Times
@@ -61,18 +62,13 @@ test('a large event opens, shows its results, saves its PDF and its Review queue
     VOLUME.riders / VOLUME.classes.length + 1,
   );
 
-  const pdf = join(run.userData, 'volume.pdf');
-  await run.app.evaluate(({ dialog }, picked) => {
-    dialog.showSaveDialog = (() =>
-      Promise.resolve({ canceled: false, filePath: picked })) as typeof dialog.showSaveDialog;
-  }, pdf);
+  const saved = join(run.userData, 'volume');
+  let files: string[] = [];
   await time('pdf', async () => {
-    await window.getByRole('button', { name: 'Save PDF…' }).click();
-    await window.getByRole('menuitem', { name: /Full results/ }).click();
-    await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(pdf, {
-      timeout: LIMIT.pdf,
-    });
+    files = await saveResultsTo(run, saved, ['Full results PDF'], LIMIT.pdf);
   });
+  expect(files).toHaveLength(1);
+  const pdf = join(saved, files[0] ?? '');
   expect(readFileSync(pdf).subarray(0, 5).toString()).toBe('%PDF-');
 
   await time('review', async () => {

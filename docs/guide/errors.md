@@ -520,6 +520,18 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Look at the results again. The red box on **Results** lists the ride-offs still needed.
 
+### TS-RES-014
+
+**Couldn't save results to that folder.** tScore couldn't make the results folder, or write a file in it: the folder may be read-only, on a USB stick that was taken out, or a file in it may be open in another program (such as a PDF viewer).
+
+**What to do:** Close any results file that is open, then save again. If it still fails, choose **Change…** and save to another folder, such as Documents.
+
+### TS-RES-015
+
+**The disk filled up while saving results.** The laptop or USB stick ran out of space part-way through. The files written before it filled up are kept; the rest are not saved.
+
+**What to do:** Free some space (empty the Recycle Bin or Trash, or remove old card scans on **Manage events**), or choose **Change…** and save to a drive with more room, then save again.
+
 ## Card labels
 
 ### TS-LBL-001

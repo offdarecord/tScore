@@ -44,11 +44,30 @@ A rider in a second class appears in both, marked "Also in".
 
 ## Saving results to share
 
-Choose **Save PDF…** to print, email or pin up, **Save CSV…** for a spreadsheet, or
-**Save results file…** for a results website.
-Files are saved in the event's `exports` folder unless you choose somewhere else; **Open** opens
-the one just saved. Provisional results print **PROVISIONAL** at the top with what's missing;
-final ones say **FINAL**.
+Choose **Save results… (Ctrl+S)** (**Cmd+S** on a Mac). It saves everything for sharing the
+results into one folder, in one go: press **Enter** (**Save all**).
+
+```text
+DEMO1 results 2027-02-06\
+  DEMO1 results 2027-02-06.pdf            full results, to print, email or pin up
+  DEMO1 summary results 2027-02-06.pdf    one line per rider
+  DEMO1 rider sheets 2027-02-06.pdf       every rider's score sheet, to print in one go
+  Rider sheets\                           one PDF per rider: "004 Sam Example.pdf"
+  CSV\                                    the CSV files and the results file
+```
+
+The folder is in the event's `exports` folder; **Change…** saves somewhere else, such as a USB
+stick. The dialog lists what will be saved and how many rider sheets. Saving again replaces the
+files tScore wrote there last time, so a withdrawn rider's old sheet doesn't linger; files you put
+there yourself are left alone. A big event takes a while: a bar shows how far it has got and
+about how long is left, and **Stop** keeps what's already written. **Open folder** opens it.
+
+Provisional results print **PROVISIONAL** at the top with what's missing; final ones say
+**FINAL** and go to a folder of their own ("DEMO1 results FINAL 2027-02-06", then "… FINAL rev 2 …"
+after a correction), so a provisional save never overwrites a final one.
+
+**Choose what to save** shows a tick for each file. Untick what you don't need, then **Save
+chosen**; tScore remembers the choice for this event, and **Tick all** puts everything back.
 
 The PDF shows every section's score. Each rider gets a block, one line per lap (**L1**, **L2**…,
 or **D1 L1**… for a multi-day event), with the lap total in bold and the day's total beside a
@@ -66,16 +85,16 @@ award and non-competitive riders who finished but weren't placed in brackets, e.
 11 started · 1 did not finish · 10 finished · 9 placed (1 No award)". On provisional results it
 also says how many are **still riding** (a card in, but not every lap yet).
 
-**Save PDF…** offers two layouts. **Full results** prints every section's score, as above.
-**Summary** prints one line per rider: each lap's total, penalties, the total and the count of
+There are two results PDFs. The **full results** print every section's score, as above. The
+**summary** prints one line per rider: each lap's total, penalties, the total and the count of
 each score, with the same class headings, places and notes. A class takes far less paper, which
 suits the noticeboard and the presentation.
 
-**Save CSV…** saves two files: the summary (one row per rider, with lap totals, and on a
-multi-day event the days a DNF rider didn't finish, e.g. "DNF day 1") where you choose, and beside it a "… sections.csv" with one row per rider per lap and every section's
-score. Neither has rider numbers.
+The **CSV** folder has two CSV files: the summary (one row per rider, with lap totals, and on a
+multi-day event the days a DNF rider didn't finish, e.g. "DNF day 1"), and a "… sections.csv"
+with one row per rider per lap and every section's score. Neither has rider numbers.
 
-**Save results file…** saves the results in the
+Beside them, the **results file** (`.json`) holds the results in the
 [Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (a `.json` file),
 the open format results websites read: Entry Place's **Results** page takes it as it is. It holds
 the same results as the PDF, with every section's score, penalties and why level riders were
@@ -98,12 +117,12 @@ Event setup (see [Sections and officials](before-the-event.md#sections-and-offic
 A rider who wants to keep track of their own riding can have a **score sheet**: an A4 page with
 their scores at the top and the scan desk's photo of each of their cards below.
 
-- **One rider:** choose **Sheet** on the rider's row, or **Rider sheets… (S)** and type their
-  number. The dialog shows who it is, their place and how many cards are in. **Save PDF…**
-  (Enter) saves it, then **Open** to print it.
-- **Every rider:** choose **Rider sheets…**, then **Every rider**. Pick all classes or one, and
-  number order or class order. Riders with no card in are left out. It saves one PDF, with each
-  rider starting on a new page, and says how many pages first.
+- **One rider:** choose **Sheet** on the rider's row. The dialog shows who it is, their place
+  and how many cards are in; type another number to change rider. **Save PDF…** (Enter) saves
+  it, then **Open** to print it.
+- **Every rider:** **Save results…** saves every rider's sheet, one PDF each in the **Rider
+  sheets** folder, plus all of them in one PDF (each rider on a new page) to print in one go.
+  Riders with no card in are left out.
 
 The sheet shows every lap's section scores with day totals, the rider's place in their class
 (and how many riders were placed), total and cleans. The card photos follow, straightened, and

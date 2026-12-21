@@ -1,7 +1,7 @@
 /**
  * Riders' own score sheets: an A4 page for a rider who asks, with their scores and the scan
- * desk's photo of each of their cards. One rider (from their row on Results) or every rider, as
- * one PDF to print at the desk.
+ * desk's photo of each of their cards. One rider from their row on Results; every rider's are
+ * saved with Save results… (#551), one PDF each and all in one PDF to print.
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,29 +38,17 @@ export function sheetsRequestOf(r: unknown): RiderSheetsRequest {
   const x = (typeof r === 'object' && r !== null ? r : {}) as Record<string, unknown>;
   const okInitials = x.juniorInitials === undefined || typeof x.juniorInitials === 'boolean';
   const juniorInitials = x.juniorInitials === true;
-  if (!okInitials) throw badSheetsRequest();
-  if ('number' in x) {
-    if (isWhole(x.number)) return { number: x.number, juniorInitials };
-  } else if (
-    (x.className === undefined || typeof x.className === 'string') &&
-    (x.order === 'number' || x.order === 'class')
-  ) {
-    return {
-      order: x.order,
-      ...(typeof x.className === 'string' && { className: x.className }),
-      juniorInitials,
-    };
-  }
-  throw badSheetsRequest();
+  if (!okInitials || !isWhole(x.number)) throw badSheetsRequest();
+  return { number: x.number, juniorInitials };
 }
 
 const badSheetsRequest = () =>
-  new StoreError('APP_BAD_REQUEST', 'Choose a rider, or every rider.', {
+  new StoreError('APP_BAD_REQUEST', 'Choose a rider.', {
     key: 'errors.APP_BAD_REQUEST_SHEETS',
   });
 
 /** A rider in a class, as the results have them, with their place. */
-interface Placed {
+export interface Placed {
   readonly cls: ClassResults;
   readonly entry: Entry;
   readonly place: string;
@@ -91,25 +79,30 @@ function placedRiders(
   return { riders, provisional: gaps.length > 0 };
 }
 
-/** The riders a request covers, in the order asked. Riders with no card in are left out of a batch. */
+/** The rider a request is for. */
 function chosen(store: EventStore, request: RiderSheetsRequest) {
   const { riders, provisional } = placedRiders(store, request.juniorInitials === true);
-  if ('number' in request) {
-    store.entry(request.number); // "There's no rider number …" for a number not entered
-    const one = riders.filter((r) => r.entry.number === request.number);
-    if (one.length === 0) throw noSheets();
-    return { riders: one, provisional };
-  }
-  const hasCards = new Set(store.cards().map((c) => c.number));
-  const picked = riders.filter(
-    (r) =>
-      r.entry.status !== 'dns' &&
-      hasCards.has(r.entry.number) &&
-      (request.className === undefined || r.cls.name === request.className),
-  );
-  if (request.order === 'number') picked.sort((a, b) => a.entry.number - b.entry.number);
-  return { riders: picked, provisional };
+  store.entry(request.number); // "There's no rider number …" for a number not entered
+  const one = riders.filter((r) => r.entry.number === request.number);
+  if (one.length === 0) throw noSheets();
+  return { riders: one, provisional };
 }
+
+/**
+ * Every rider with a card in, in class order then place, for Save results… (#551). A rider who
+ * didn't start, or has no card in yet, has no sheet.
+ */
+export function everyRiderSheet(store: EventStore, juniorInitials: boolean) {
+  const { riders, provisional } = placedRiders(store, juniorInitials);
+  const hasCards = new Set(store.cards().map((c) => c.number));
+  return {
+    riders: riders.filter((r) => r.entry.status !== 'dns' && hasCards.has(r.entry.number)),
+    provisional,
+  };
+}
+
+/** A rider's name as the published results give it (a junior's surname may be an initial). */
+export const sheetName = (r: Placed) => r.entry.riders.map((p) => p.name).join(' & ');
 
 const noSheets = () =>
   new StoreError('APP_NO_SHEETS', 'There are no rider score sheets to print with these choices.', {
@@ -132,13 +125,13 @@ export function riderSheetsPlan(store: EventStore, request: RiderSheetsRequest):
     provisional,
   };
   const one = riders[0];
-  if (!('number' in request) || !one) return plan;
+  if (!one) return plan;
   const mine = cards[0] ?? [];
   return {
     ...plan,
     rider: {
       number: one.entry.number,
-      name: one.entry.riders.map((p) => p.name).join(' & '),
+      name: sheetName(one),
       className: one.cls.name,
       place: one.place,
       placed: one.placed,
@@ -191,35 +184,23 @@ function straightened(image: Electron.NativeImage, view: CardPhotoView) {
   });
 }
 
-/** A safe file name: "DEMO1 rider 14 score sheet.pdf", or "DEMO1 rider score sheets.pdf". */
+/** A safe file name: "DEMO1 rider 14 score sheet.pdf". */
 function fileName(store: EventStore, request: RiderSheetsRequest): string {
-  const code = store.setup.event.code;
-  const base =
-    'number' in request
-      ? t('sheets.fileOne', { code, number: request.number })
-      : t('sheets.fileAll', { code });
+  const base = t('sheets.fileOne', { code: store.setup.event.code, number: request.number });
   return `${base.replace(/[<>:"/\\|?*]/g, '')}.pdf`;
 }
 
-/** Ask where to save, then save the sheets as one PDF. `null` if the desk cancels. */
-export async function saveRiderSheets(
+/**
+ * The score sheets' page for these riders (one or many), with their card photos straightened
+ * out of the scan desk's: `photos` counts those found.
+ */
+export function sheetsHtml(
   store: EventStore,
-  request: RiderSheetsRequest,
-  win: BrowserWindow | null,
-): Promise<string | null> {
-  const { riders, provisional } = chosen(store, request);
-  if (riders.length === 0) throw noSheets();
-  const options: Electron.SaveDialogOptions = {
-    title: t('dialog.riderSheets'),
-    defaultPath: join(store.folder, 'exports', fileName(store, request)),
-    filters: [{ name: t('dialog.pdf'), extensions: ['pdf'] }],
-  };
-  const picked = win
-    ? await dialog.showSaveDialog(win, options)
-    : await dialog.showSaveDialog(options);
-  if (picked.canceled || !picked.filePath) return null;
-
-  const started = performance.now();
+  riders: readonly Placed[],
+  provisional: boolean,
+  juniorInitials: boolean,
+  results = report(store, juniorInitials).results,
+): { html: string; photos: number; pages: number } {
   let photos = 0;
   let cardSize: { width_mm: number; height_mm: number } | undefined;
   const sheets: RiderSheet[] = riders.map((r) => {
@@ -242,7 +223,6 @@ export async function saveRiderSheets(
     return { ...r, cards, ...(machine && { machine }), ...(line && { line }) };
   });
   const words = resultsWords(store.setup);
-  const { results } = report(store, request.juniorInitials === true);
   const html = riderSheetsHtml(sheets, {
     results,
     provisional,
@@ -256,15 +236,42 @@ export async function saveRiderSheets(
     t: words.coreT,
     lang: words.lang,
   });
+  return { html, photos, pages: sheets.reduce((n, s) => n + sheetPages(s), 0) };
+}
+
+/** Ask where to save, then save the sheets as one PDF. `null` if the desk cancels. */
+export async function saveRiderSheets(
+  store: EventStore,
+  request: RiderSheetsRequest,
+  win: BrowserWindow | null,
+): Promise<string | null> {
+  const { riders, provisional } = chosen(store, request);
+  if (riders.length === 0) throw noSheets();
+  const options: Electron.SaveDialogOptions = {
+    title: t('dialog.riderSheets'),
+    defaultPath: join(store.folder, 'exports', fileName(store, request)),
+    filters: [{ name: t('dialog.pdf'), extensions: ['pdf'] }],
+  };
+  const picked = win
+    ? await dialog.showSaveDialog(win, options)
+    : await dialog.showSaveDialog(options);
+  if (picked.canceled || !picked.filePath) return null;
+
+  const started = performance.now();
+  const { html, photos, pages } = sheetsHtml(
+    store,
+    riders,
+    provisional,
+    request.juniorInitials === true,
+  );
   writeFileSync(picked.filePath, await pdfOf(html));
   rememberExport(picked.filePath);
-  log.info('rider score sheets saved', {
+  log.info('rider score sheet saved', {
     eventId: store.eventId,
-    riders: sheets.length,
-    pages: sheets.reduce((n, s) => n + sheetPages(s), 0),
+    number: request.number,
+    pages,
     photos,
     ms: Math.round(performance.now() - started),
-    ...('number' in request ? { number: request.number } : { order: request.order }),
   });
   return picked.filePath;
 }

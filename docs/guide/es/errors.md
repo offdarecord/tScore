@@ -518,6 +518,18 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Vuelva a mirar los resultados. El recuadro rojo de **Resultados** muestra los desempates en zona que aún hacen falta.
 
+### TS-RES-014
+
+**No se pudieron guardar los resultados en esa carpeta.** tScore no pudo crear la carpeta de resultados ni escribir un archivo en ella: puede que la carpeta sea de solo lectura, esté en una memoria USB que se quitó, o que un archivo esté abierto en otro programa (como un visor de PDF).
+
+**Qué hacer:** Cierre cualquier archivo de resultados abierto y vuelva a guardar. Si sigue fallando, elija **Cambiar…** y guarde en otra carpeta, como Documentos.
+
+### TS-RES-015
+
+**El disco se llenó al guardar los resultados.** El portátil o la memoria USB se quedó sin espacio a mitad del guardado. Los archivos escritos antes se conservan; el resto no se guarda.
+
+**Qué hacer:** Libere espacio (vacíe la Papelera o quite fotos de tarjetas antiguas en **Gestionar pruebas**), o elija **Cambiar…** y guarde en una unidad con más espacio; luego vuelva a guardar.
+
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
 ### TS-LBL-001

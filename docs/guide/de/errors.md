@@ -518,6 +518,18 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Sehen Sie sich die Ergebnisse noch einmal an. Der rote Kasten unter **Ergebnisse** listet die noch nötigen Stechen.
 
+### TS-RES-014
+
+**Ergebnisse konnten nicht in diesem Ordner gespeichert werden.** tScore konnte den Ergebnisordner nicht anlegen oder keine Datei darin schreiben: Der Ordner ist vielleicht schreibgeschützt, auf einem abgezogenen USB-Stick, oder eine Datei darin ist in einem anderen Programm geöffnet (etwa einem PDF-Betrachter).
+
+**Was tun:** Schließen Sie geöffnete Ergebnisdateien und speichern Sie erneut. Klappt es weiterhin nicht, wählen Sie **Ändern …** und speichern Sie in einem anderen Ordner, etwa Dokumente.
+
+### TS-RES-015
+
+**Der Datenträger wurde beim Speichern der Ergebnisse voll.** Dem Laptop oder USB-Stick ging mittendrin der Platz aus. Die bis dahin geschriebenen Dateien bleiben erhalten; der Rest wird nicht gespeichert.
+
+**Was tun:** Schaffen Sie Platz (Papierkorb leeren oder alte Kartenfotos unter **Veranstaltungen verwalten** entfernen), oder wählen Sie **Ändern …** und speichern Sie auf einem Laufwerk mit mehr Platz, dann speichern Sie erneut.
+
 ## Kartenetiketten <a id="card-labels"></a>
 
 ### TS-LBL-001

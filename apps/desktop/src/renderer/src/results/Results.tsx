@@ -35,15 +35,15 @@ import { useHotkeys } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
 import type {
   AppError,
-  ResultsExportKind,
   OpenEvent,
   ResultsGapInfo,
   ResultsView,
   RideOffDecided,
+  SaveResultsDone,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { LiveScreenButton } from '../live/LiveScreenButton';
-import i18next, { coreT, dateLocaleNow } from '../i18n';
+import i18next, { coreT, dateLocaleNow, isMac } from '../i18n';
 import { ClassNoteBox } from './ClassNoteBox';
 import {
   RideOffBanner,
@@ -54,6 +54,7 @@ import {
   type RideOffAsk,
 } from './RideOff';
 import { RiderSheets } from './RiderSheets';
+import { SaveResults } from './SaveResults';
 import { TestTrialCheckButton } from './TestTrialCheck';
 
 type ClassResults = ResultsTypes.ClassResults;
@@ -61,7 +62,8 @@ type ClassResults = ResultsTypes.ClassResults;
 /**
  * Results: every class, worked out from the cards in so far. "Provisional" until every expected
  * card is in. Non-competitive riders show counts only (their scores aren't in the results at
- * all). Save as PDF or CSV to print, email or upload.
+ * all). Save results… saves the PDFs, rider sheets and CSVs into one folder to print, email or
+ * upload.
  */
 export function Results({ event }: { readonly event: OpenEvent }) {
   const [view, setView] = useState<ResultsView | null>(null);
@@ -69,8 +71,11 @@ export function Results({ event }: { readonly event: OpenEvent }) {
   const [tab, setTab] = useState<string | null>(null);
   const [showGaps, setShowGaps] = useState(false);
   const [initials, setInitials] = useState(true);
-  const [saved, setSaved] = useState<string | null>(null);
-  const [busy, setBusy] = useState<ResultsExportKind | null>(null);
+  // What was saved last: one rider's sheet (a file), or the results folder (#551).
+  const [saved, setSaved] = useState<
+    { file: string; folder?: undefined } | { folder: SaveResultsDone; file?: undefined } | null
+  >(null);
+  const [saving, setSaving] = useState(false);
   // Riders' score sheets: closed, open, or open on one rider chosen from their row.
   const [sheets, setSheets] = useState<{ number: number | null } | null>(null);
   // The ride-off being recorded or left shared (#437), and the decision it changes, if any.
@@ -78,8 +83,9 @@ export function Results({ event }: { readonly event: OpenEvent }) {
     ask: RideOffAsk;
     was?: RideOffDecided;
   } | null>(null);
-  const canSheet = (view?.results.classes.some((c) => c.entries.length > 0) ?? false) && !sheets;
-  useHotkeys([['s', () => canSheet && setSheets({ number: null })]]);
+  const canSave =
+    (view?.results.classes.some((c) => c.entries.length > 0) ?? false) && !sheets && !saving;
+  useHotkeys([['mod+s', () => canSave && setSaving(true)]]);
 
   useEffect(() => {
     void window.tscore.results().then((r) => {
@@ -88,18 +94,10 @@ export function Results({ event }: { readonly event: OpenEvent }) {
     });
   }, [event]);
 
-  async function save(kind: ResultsExportKind) {
-    setBusy(kind);
-    setSaved(null);
-    setError(null);
-    const r = await window.tscore.exportResults(kind, initials && hasJuniors);
-    setBusy(null);
-    if (!r.ok) setError(r.error);
-    else if (r.value) setSaved(r.value);
-  }
-
   async function open() {
-    const r = await window.tscore.openExport();
+    const r = saved?.folder
+      ? await window.tscore.openResultsFolder()
+      : await window.tscore.openExport();
     if (!r.ok) setError(r.error);
   }
 
@@ -126,68 +124,31 @@ export function Results({ event }: { readonly event: OpenEvent }) {
         <Group gap="sm" align="flex-start">
           {isTestTrialEvent(event.setup.event.name) && <TestTrialCheckButton onError={setError} />}
           <LiveScreenButton />
-          {/* One button for both PDFs (#541): the full results, or a line per rider. */}
-          <Menu position="bottom-end" withinPortal>
-            <Menu.Target>
-              <Button
-                loading={busy === 'pdf' || busy === 'pdf-summary'}
-                disabled={classes.length === 0}
-                rightSection="▾"
-              >
-                {i18next.t('results.savePdf')}
-              </Button>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Item onClick={() => void save('pdf')}>
-                <Text fw={600}>{i18next.t('results.pdfFull')}</Text>
-                <Text size="sm" c="dimmed">
-                  {i18next.t('results.pdfFullHint')}
-                </Text>
-              </Menu.Item>
-              <Menu.Item onClick={() => void save('pdf-summary')}>
-                <Text fw={600}>{i18next.t('results.pdfSummary')}</Text>
-                <Text size="sm" c="dimmed">
-                  {i18next.t('results.pdfSummaryHint')}
-                </Text>
-              </Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
+          {/* Everything for sharing results, into one folder (#551). */}
           <Button
-            variant="default"
-            onClick={() => void save('csv')}
-            loading={busy === 'csv'}
+            onClick={() => setSaving(true)}
             disabled={classes.length === 0}
+            rightSection={<Kbd>{i18next.t(isMac ? 'saveResults.keyMac' : 'saveResults.key')}</Kbd>}
+            aria-keyshortcuts={isMac ? 'Meta+S' : 'Control+S'}
           >
-            {i18next.t('results.saveCsv')}
+            {i18next.t('saveResults.button')}
           </Button>
-          <Button
-            variant="default"
-            onClick={() => void save('results-file')}
-            loading={busy === 'results-file'}
-            disabled={classes.length === 0}
-          >
-            {i18next.t('results.saveResultsFile')}
-          </Button>
-          {/* Only once there are results: before then there's no one to print a sheet for. */}
-          {classes.length > 0 && (
-            <Button
-              variant="default"
-              onClick={() => setSheets({ number: null })}
-              rightSection={<Kbd>S</Kbd>}
-            >
-              {i18next.t('results.riderSheets')}
-            </Button>
-          )}
         </Group>
       </Group>
 
       {sheets && (
         <RiderSheets
           number={sheets.number}
-          classes={classes.map((c) => c.name)}
           juniorInitials={initials && hasJuniors}
           onClose={() => setSheets(null)}
-          onSaved={setSaved}
+          onSaved={(file) => setSaved({ file })}
+        />
+      )}
+      {saving && (
+        <SaveResults
+          juniorInitials={initials && hasJuniors}
+          onClose={() => setSaving(false)}
+          onSaved={(folder) => setSaved({ folder })}
         />
       )}
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
@@ -199,10 +160,17 @@ export function Results({ event }: { readonly event: OpenEvent }) {
           closeButtonLabel={i18next.t('errorAlert.close')}
           onClose={() => setSaved(null)}
         >
-          <Group justify="space-between" wrap="wrap" gap="sm">
-            <span>{i18next.t('results.saved', { file: saved })}</span>
+          <Group wrap="wrap" gap="sm" pe="lg">
+            <span>
+              {saved.folder
+                ? i18next.t(saved.folder.stopped ? 'saveResults.stopped' : 'saveResults.saved', {
+                    count: Object.values(saved.folder.written).reduce((a, n) => a + n, 0),
+                    folder: saved.folder.folder,
+                  })
+                : i18next.t('results.saved', { file: saved.file })}
+            </span>
             <Button variant="default" size="xs" onClick={() => void open()}>
-              {i18next.t('results.open')}
+              {i18next.t(saved.folder ? 'saveResults.openFolder' : 'results.open')}
             </Button>
           </Group>
         </Alert>

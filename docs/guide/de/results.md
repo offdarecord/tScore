@@ -1,4 +1,4 @@
-<!-- translated-from: 8d7a9279 -->
+<!-- translated-from: 838d2997 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -53,11 +53,39 @@ Ein Fahrer in einer zweiten Klasse erscheint in beiden, mit „Auch in“.
 
 ## Ergebnisse zum Weitergeben speichern <a id="saving-results-to-share"></a>
 
-Wählen Sie **PDF speichern …** zum Drucken, Mailen oder Aushängen, **CSV speichern …** für
-eine Tabellenkalkulation oder **Ergebnisdatei speichern …** für eine Ergebnis-Website. Dateien werden im Ordner `exports` der
-Veranstaltung gespeichert, außer Sie wählen einen anderen Ort; **Öffnen** öffnet die gerade
-gespeicherte. Vorläufige Ergebnisse tragen oben **VORLÄUFIG** mit dem, was fehlt; endgültige
-tragen **ENDGÜLTIG**.
+Wählen Sie **Ergebnisse speichern … (Strg+S)** (**Cmd+S** auf dem Mac). Es speichert alles
+zum Weitergeben der Ergebnisse in einem Ordner, in einem Rutsch: Drücken Sie **Eingabe**
+(**Alles speichern**).
+
+```text
+DEMO1 Ergebnisse 2027-02-06\
+  DEMO1 Ergebnisse 2027-02-06.pdf
+  DEMO1 Ergebnisübersicht 2027-02-06.pdf
+  DEMO1 Fahrerblätter 2027-02-06.pdf
+  Fahrerblätter\
+  CSV\
+```
+
+Im Ordner liegen das PDF mit den vollständigen Ergebnissen, das PDF mit der Übersicht und die
+Blätter aller Fahrer in einem PDF zum Drucken; im Unterordner **Fahrerblätter** ein PDF je Fahrer
+(„004 Sam Example.pdf“), im Unterordner **CSV** die CSV-Dateien und die Ergebnisdatei. Die
+Datei- und Ordnernamen folgen der Sprache der Ergebnisse.
+
+Der Ordner liegt im Ordner `exports` der Veranstaltung; **Ändern …** speichert woanders, etwa auf
+einem USB-Stick. Der Dialog zeigt, was gespeichert wird und wie viele Fahrerblätter. Erneutes
+Speichern ersetzt die Dateien, die tScore dort zuletzt geschrieben hat, sodass das alte Blatt
+eines zurückgezogenen Fahrers nicht liegen bleibt; eigene Dateien bleiben unberührt. Bei einer
+großen Veranstaltung dauert es etwas: Ein Balken zeigt den Fortschritt und die ungefähre
+Restzeit, und **Stopp** behält, was schon geschrieben ist. **Ordner öffnen** öffnet ihn.
+
+Vorläufige Ergebnisse tragen oben **VORLÄUFIG** mit dem, was fehlt; endgültige tragen
+**ENDGÜLTIG** und kommen in einen eigenen Ordner („DEMO1 Ergebnisse FINAL 2027-02-06“, nach
+einer Korrektur „… FINAL rev 2 …“), sodass ein vorläufiges Speichern nie ein endgültiges
+überschreibt.
+
+**Auswählen, was gespeichert wird** zeigt ein Häkchen für jede Datei. Entfernen Sie, was Sie
+nicht brauchen, dann **Auswahl speichern**; tScore merkt sich die Wahl für diese Veranstaltung,
+und **Alle ankreuzen** stellt alles wieder her.
 
 Das PDF zeigt die Wertung jeder Sektion. Jeder Fahrer bekommt einen Block, eine Zeile pro Runde
 (**R1**, **R2** …, oder **T1 R1** … bei einer mehrtägigen Veranstaltung), mit der Rundensumme in
@@ -78,17 +106,17 @@ ins Ziel kamen, aber nicht platziert sind, z. B. „12 genannt · 11 gestartet �
 10 im Ziel · 9 platziert (1 Keine Auszeichnung)“. Bei vorläufigen Ergebnissen steht auch da, wie
 viele **noch unterwegs** sind (eine Karte da, aber noch nicht jede Runde).
 
-**PDF speichern …** bietet zwei Layouts. **Vollständige Ergebnisse** druckt die Wertung jeder
-Sektion, wie oben. **Übersicht** druckt eine Zeile pro Fahrer: die Summe jeder Runde, Strafen,
+Es gibt zwei Ergebnis-PDFs. Die **vollständigen Ergebnisse** drucken die Wertung jeder
+Sektion, wie oben. Die **Übersicht** druckt eine Zeile pro Fahrer: die Summe jeder Runde, Strafen,
 die Gesamtsumme und die Anzahl jeder Wertung, mit denselben Klassenüberschriften, Platzierungen
 und Hinweisen. Eine Klasse braucht viel weniger Papier, gut für den Aushang und die Siegerehrung.
 
-**CSV speichern …** speichert zwei Dateien: die Übersicht (eine Zeile pro Fahrer, mit den
+Der Ordner **CSV** enthält zwei CSV-Dateien: die Übersicht (eine Zeile pro Fahrer, mit den
 Rundensummen und, bei einer mehrtägigen Veranstaltung, den Tagen, an denen ein DNF-Fahrer
-ausgefallen ist, z. B. „DNF Tag 1“) am gewählten Ort, und daneben eine „… sections.csv“ mit einer
-Zeile pro Fahrer und Runde und der Wertung jeder Sektion. Keine von beiden enthält Startnummern.
+ausgefallen ist, z. B. „DNF Tag 1“), und eine „… sections.csv“ mit einer Zeile pro Fahrer und
+Runde und der Wertung jeder Sektion. Keine von beiden enthält Startnummern.
 
-**Ergebnisdatei speichern …** speichert die Ergebnisse im
+Daneben enthält die **Ergebnisdatei** (`.json`) die Ergebnisse im
 [Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (eine `.json`-Datei),
 dem offenen Format, das Ergebnis-Websites lesen: Die Seite **Results** von Entry Place übernimmt
 sie unverändert. Sie enthält dieselben Ergebnisse wie das PDF, mit jeder Sektionswertung, den
@@ -115,13 +143,13 @@ Einrichtung eingetragen sind (siehe
 Ein Fahrer, der seine eigenen Wertungen verfolgen möchte, kann ein **Fahrerblatt** bekommen: eine
 A4-Seite mit seinen Wertungen oben und dem Foto jeder seiner Karten vom Scanplatz darunter.
 
-- **Ein Fahrer:** Wählen Sie **Blatt** in der Zeile des Fahrers, oder **Fahrerblätter… (S)** und
-  geben Sie die Startnummer ein. Der Dialog zeigt, wer es ist, seinen Platz und wie viele Karten
-  da sind. **PDF speichern …** (Eingabe) speichert es, dann **Öffnen**, um es zu drucken.
-- **Alle Fahrer:** Wählen Sie **Fahrerblätter…**, dann **Alle Fahrer**. Wählen Sie alle Klassen
-  oder eine, und die Reihenfolge nach Startnummer oder Klasse. Fahrer ohne abgegebene Karte
-  fehlen. Es wird ein PDF gespeichert, jeder Fahrer beginnt auf einer neuen Seite, und vorher
-  steht da, wie viele Seiten es werden.
+- **Ein Fahrer:** Wählen Sie **Blatt** in der Zeile des Fahrers. Der Dialog zeigt, wer es ist,
+  seinen Platz und wie viele Karten da sind; geben Sie eine andere Startnummer ein, um den
+  Fahrer zu wechseln. **PDF speichern …** (Eingabe) speichert es, dann **Öffnen**, um es zu
+  drucken.
+- **Alle Fahrer:** **Ergebnisse speichern …** speichert das Blatt jedes Fahrers, je ein PDF im
+  Ordner **Fahrerblätter**, und dazu alle in einem PDF (jeder Fahrer auf einer neuen Seite), um
+  sie in einem Rutsch zu drucken. Fahrer ohne abgegebene Karte fehlen.
 
 Das Blatt zeigt die Sektionswertungen jeder Runde mit Tagessummen, den Platz des Fahrers in
 seiner Klasse (und wie viele Fahrer platziert sind), die Gesamtwertung und die Nuller. Darunter

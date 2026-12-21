@@ -538,6 +538,18 @@
       "meaning": "El desempate en zona era para pilotos que ya no están empatados en un puesto del podio, por ejemplo porque se corrigió una puntuación con la ventana abierta.",
       "fix": "Vuelva a mirar los resultados. El recuadro rojo de **Resultados** muestra los desempates en zona que aún hacen falta.",
       "from": "1d4d5f9f"
+    },
+    "TS-RES-014": {
+      "title": "No se pudieron guardar los resultados en esa carpeta",
+      "meaning": "tScore no pudo crear la carpeta de resultados ni escribir un archivo en ella: puede que la carpeta sea de solo lectura, esté en una memoria USB que se quitó, o que un archivo esté abierto en otro programa (como un visor de PDF).",
+      "fix": "Cierre cualquier archivo de resultados abierto y vuelva a guardar. Si sigue fallando, elija **Cambiar…** y guarde en otra carpeta, como Documentos.",
+      "from": "a478511c"
+    },
+    "TS-RES-015": {
+      "title": "El disco se llenó al guardar los resultados",
+      "meaning": "El portátil o la memoria USB se quedó sin espacio a mitad del guardado. Los archivos escritos antes se conservan; el resto no se guarda.",
+      "fix": "Libere espacio (vacíe la Papelera o quite fotos de tarjetas antiguas en **Gestionar pruebas**), o elija **Cambiar…** y guarde en una unidad con más espacio; luego vuelva a guardar.",
+      "from": "ba5d4ca2"
     }
   }
 }

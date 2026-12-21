@@ -1261,6 +1261,11 @@
       "sheets_one": "Carpeta Hojas de piloto: 1 PDF, uno por piloto",
       "sheets_many": "Carpeta Hojas de piloto: {{count}} PDF, uno por piloto",
       "sheets_other": "Carpeta Hojas de piloto: {{count}} PDF, uno por piloto",
+      "html": "Carpeta HTML: resultados completos en una página para compartir y leer en el móvil",
+      "html-summary": "Carpeta HTML: resumen de resultados en una página para móviles",
+      "pictures_one": "Carpeta Imágenes: 1 imagen, para compartir en chats",
+      "pictures_many": "Carpeta Imágenes: una imagen por categoría ({{count}}), para compartir en chats",
+      "pictures_other": "Carpeta Imágenes: una imagen por categoría ({{count}}), para compartir en chats",
       "csv_one": "Carpeta CSV: 1 archivo CSV",
       "csv_many": "Carpeta CSV: {{count}} archivos CSV (resumen y secciones)",
       "csv_other": "Carpeta CSV: {{count}} archivos CSV (resumen y secciones)",
@@ -1271,12 +1276,17 @@
       "pdf-summary": "Resumen de resultados",
       "sheets-pdf": "PDF de hojas",
       "sheets": "Hojas de piloto",
+      "html": "Página de resultados",
+      "html-summary": "Página de resumen",
+      "pictures": "Imágenes",
       "csv": "Archivos CSV",
       "results-file": "Archivo de resultados"
     },
     "group": {
       "pdfs": "En la carpeta",
       "sheets": "Hojas de piloto",
+      "html": "Páginas para móviles (HTML)",
+      "pictures": "Imágenes (PNG)",
       "csv": "CSV"
     },
     "choose": "Elegir qué guardar",
@@ -1308,6 +1318,8 @@
     "nameSummary": "resumen de resultados",
     "nameSheets": "hojas de piloto",
     "folderSheets": "Hojas de piloto",
+    "folderHtml": "HTML",
+    "folderPictures": "Imágenes",
     "folderCsv": "CSV"
   },
   "testTrial": {
@@ -2059,7 +2071,10 @@
       "orange": "Línea naranja"
     },
     "summaryTitle": "Resumen de resultados",
-    "summaryFootnote": "Este resumen muestra el total de cada vuelta. La puntuación de cada zona está en los resultados completos."
+    "summaryFootnote": "Este resumen muestra el total de cada vuelta. La puntuación de cada zona está en los resultados completos.",
+    "classes": "Categorías",
+    "provisionalShort": "PROVISIONALES: los puestos pueden cambiar.",
+    "pictureOf": "({{part}} de {{count}})"
   },
   "checkItem": {
     "setup": "Configuración de la prueba",

@@ -7,6 +7,8 @@
  *       DEMO1 summary results 2027-02-06.pdf    summary
  *       DEMO1 rider sheets 2027-02-06.pdf       every rider in one PDF, to print
  *       Rider sheets\   one PDF per rider: "004 Sam Example.pdf" (number first, so they sort)
+ *       HTML\           full and summary results as one page each, to share and read on a phone
+ *       Pictures\       one PNG per class ("DEMO1 results 2027-02-06 Trial 2.png"), for chats
  *       CSV\            summary CSV, sections CSV, results file (JSON)
  *
  * Final results go to a folder of their own ("DEMO1 results FINAL 2027-02-06", "… FINAL rev 2 …"),
@@ -21,8 +23,10 @@ export interface SaveWords {
   readonly results: string;
   readonly summary: string;
   readonly sheets: string;
-  /** Subfolders: "Rider sheets", "CSV". */
+  /** Subfolders: "Rider sheets", "HTML", "CSV". */
   readonly sheetsFolder: string;
+  readonly htmlFolder: string;
+  readonly picturesFolder: string;
   readonly csvFolder: string;
 }
 
@@ -31,6 +35,8 @@ export const ENGLISH_SAVE_WORDS: SaveWords = {
   summary: 'summary results',
   sheets: 'rider sheets',
   sheetsFolder: 'Rider sheets',
+  htmlFolder: 'HTML',
+  picturesFolder: 'Pictures',
   csvFolder: 'CSV',
 };
 
@@ -91,12 +97,26 @@ export function riderSheetName(rider: SheetRider, width: number): string {
   return `${safeName(`${number} ${rider.name}`, number)}.pdf`;
 }
 
+/** A class with riders, and how many pictures it takes (#547). */
+export interface PictureClass {
+  readonly name: string;
+  readonly pictures: number;
+}
+
 /** A file to write: its path inside the folder (with `/`), and the item it belongs to. */
 export interface PlannedFile {
   readonly item: SaveResultsItem;
   readonly path: string;
   /** For a rider sheet: whose. */
   readonly rider?: number;
+  /** For a picture: its class, and which of the class's pictures (from 0). */
+  readonly picture?: { readonly className: string; readonly part: number };
+}
+
+/** "… Trial 2.png", or "… Trial 2 (2 of 3).png" when a long class takes more than one. */
+export function pictureName(results: string, cls: PictureClass, part: number): string {
+  const of = cls.pictures > 1 ? ` (${part + 1} of ${cls.pictures})` : '';
+  return `${safeName(`${results} ${cls.name}${of}`)}.png`;
 }
 
 /** Every file the chosen items make, in the order they're written. */
@@ -105,18 +125,33 @@ export function plannedFiles(
   items: readonly SaveResultsItem[],
   riders: readonly SheetRider[],
   words: SaveWords = ENGLISH_SAVE_WORDS,
+  classes: readonly PictureClass[] = [],
 ): PlannedFile[] {
   const chosen = new Set(items);
   const results = baseName(naming, words.results);
   const width = String(Math.max(0, ...riders.map((r) => r.number))).length;
+  const summary = baseName(naming, words.summary);
   const csv = `${words.csvFolder}/${results}.csv`;
   const out: PlannedFile[] = [];
   const add = (item: SaveResultsItem, ...paths: string[]) => {
     if (chosen.has(item)) for (const path of paths) out.push({ item, path });
   };
   add('pdf', `${results}.pdf`);
-  add('pdf-summary', `${baseName(naming, words.summary)}.pdf`);
+  add('pdf-summary', `${summary}.pdf`);
   add('sheets-pdf', `${baseName(naming, words.sheets)}.pdf`);
+  add('html', `${words.htmlFolder}/${results}.html`);
+  add('html-summary', `${words.htmlFolder}/${summary}.html`);
+  if (chosen.has('pictures')) {
+    for (const cls of classes) {
+      for (let part = 0; part < cls.pictures; part++) {
+        out.push({
+          item: 'pictures',
+          path: `${words.picturesFolder}/${pictureName(results, cls, part)}`,
+          picture: { className: cls.name, part },
+        });
+      }
+    }
+  }
   add('csv', csv, sectionsCsvPath(csv));
   add('results-file', `${words.csvFolder}/${results}.json`);
   if (chosen.has('sheets')) {

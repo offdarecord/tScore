@@ -1,4 +1,4 @@
-<!-- translated-from: 838d2997 -->
+<!-- translated-from: cdf871ba -->
 
 # Résultats <a id="results"></a>
 
@@ -64,6 +64,8 @@ DEMO1 résultats 2027-02-06\
   DEMO1 résumé des résultats 2027-02-06.pdf
   DEMO1 fiches pilote 2027-02-06.pdf
   Fiches pilote\
+  HTML\
+  Images\
   CSV\
 ```
 
@@ -124,6 +126,21 @@ tel quel. Il contient les mêmes résultats que le PDF, avec la note de chaque z
 et la raison du départage des pilotes à égalité. Comme le PDF, il ne contient jamais de numéro de
 licence, et d'un pilote hors classement seulement ses décomptes. Chaque révision définitive est
 numérotée dans le fichier, pour qu'un site remplace la précédente.
+
+Le dossier **HTML** contient les résultats complets et le résumé, chacun en une page, à envoyer
+par WhatsApp, Facebook ou e-mail. Chacun est un seul fichier qui s'ouvre dans le navigateur de
+n'importe quel téléphone, sans internet : les logos sont dedans, il ne charge et n'exécute rien,
+et une catégorie large défile sur le côté au lieu de rétrécir. Des liens en haut mènent à chaque
+catégorie.
+
+Le dossier **Images** contient une image par catégorie (« DEMO1 résultats 2027-02-06 Trial 2.png »),
+au format résumé, assez grande pour être lue sur un téléphone, avec le nom et la date de l'épreuve
+et PROVISOIRES ou DÉFINITIFS. Une image s'affiche directement dans la discussion, sans PDF à
+ouvrir. Une catégorie de plus de 20 pilotes prend deux images ou plus (« … Trial 2 (2 sur
+2).png »).
+
+Les pages et les images contiennent exactement ce que contient le PDF : un pilote hors classement
+n'a que ses décomptes, et les noms des jeunes suivent la case ci-dessous.
 
 Cochez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour imprimer
 « Riley M. » pour les pilotes des catégories jeunes. Cela ne change que les fichiers

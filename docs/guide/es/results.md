@@ -1,4 +1,4 @@
-<!-- translated-from: 838d2997 -->
+<!-- translated-from: cdf871ba -->
 
 # Resultados <a id="results"></a>
 
@@ -63,6 +63,8 @@ DEMO1 resultados 2027-02-06\
   DEMO1 resumen de resultados 2027-02-06.pdf
   DEMO1 hojas de piloto 2027-02-06.pdf
   Hojas de piloto\
+  HTML\
+  Imágenes\
   CSV\
 ```
 
@@ -122,6 +124,20 @@ tal cual. Tiene los mismos resultados que el PDF, con la puntuación de cada zon
 penalizaciones y por qué se desempató a los pilotos igualados. Como el PDF, nunca lleva números
 de licencia, y de un piloto no competitivo solo lleva sus recuentos. Cada revisión final va
 numerada en el archivo, así que una web reemplaza la anterior.
+
+La carpeta **HTML** tiene los resultados completos y el resumen en una página cada uno, para
+enviar por WhatsApp, Facebook o correo. Cada uno es un solo archivo que se abre en el navegador de
+cualquier móvil sin internet: los logotipos van dentro, no carga ni ejecuta nada, y una categoría
+ancha se desplaza de lado en vez de encogerse. Los enlaces de arriba llevan a cada categoría.
+
+La carpeta **Imágenes** tiene una imagen por categoría ("DEMO1 resultados 2027-02-06 Trial
+2.png"), con el formato de resumen, lo bastante grande para leerla en el móvil, con el nombre y la
+fecha de la prueba y PROVISIONALES o DEFINITIVOS. Una imagen se ve directamente en el chat, sin
+abrir ningún PDF. Una categoría con más de 20 pilotos ocupa dos o más imágenes ("… Trial 2 (2 de
+2).png").
+
+Las páginas y las imágenes tienen exactamente lo que tiene el PDF: un piloto no competitivo solo
+lleva sus recuentos, y los apellidos juveniles siguen la casilla de abajo.
 
 Marca **Mostrar el apellido de los pilotos juveniles como inicial («Riley M.»)** para imprimir
 "Riley M." en los pilotos de categorías juveniles. Solo cambia los archivos guardados: en este

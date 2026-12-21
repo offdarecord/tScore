@@ -1261,6 +1261,11 @@
       "sheets_one": "Dossier Fiches pilote : 1 PDF, un par pilote",
       "sheets_many": "Dossier Fiches pilote : {{count}} PDF, un par pilote",
       "sheets_other": "Dossier Fiches pilote : {{count}} PDF, un par pilote",
+      "html": "Dossier HTML : résultats complets en une page à partager et lire sur un téléphone",
+      "html-summary": "Dossier HTML : résumé des résultats en une page pour téléphones",
+      "pictures_one": "Dossier Images : 1 image, à partager dans les discussions",
+      "pictures_many": "Dossier Images : une image par catégorie ({{count}}), à partager dans les discussions",
+      "pictures_other": "Dossier Images : une image par catégorie ({{count}}), à partager dans les discussions",
       "csv_one": "Dossier CSV : 1 fichier CSV",
       "csv_many": "Dossier CSV : {{count}} fichiers CSV (résumé et zones)",
       "csv_other": "Dossier CSV : {{count}} fichiers CSV (résumé et zones)",
@@ -1271,12 +1276,17 @@
       "pdf-summary": "Résumé des résultats",
       "sheets-pdf": "PDF des fiches",
       "sheets": "Fiches pilote",
+      "html": "Page des résultats",
+      "html-summary": "Page du résumé",
+      "pictures": "Images",
       "csv": "Fichiers CSV",
       "results-file": "Fichier de résultats"
     },
     "group": {
       "pdfs": "Dans le dossier",
       "sheets": "Fiches pilote",
+      "html": "Pages pour téléphones (HTML)",
+      "pictures": "Images (PNG)",
       "csv": "CSV"
     },
     "choose": "Choisir quoi enregistrer",
@@ -1308,6 +1318,8 @@
     "nameSummary": "résumé des résultats",
     "nameSheets": "fiches pilote",
     "folderSheets": "Fiches pilote",
+    "folderHtml": "HTML",
+    "folderPictures": "Images",
     "folderCsv": "CSV"
   },
   "testTrial": {
@@ -2059,7 +2071,10 @@
       "orange": "Ligne orange"
     },
     "summaryTitle": "Résumé des résultats",
-    "summaryFootnote": "Ce résumé montre le total de chaque tour. Le score de chaque zone figure dans les résultats complets."
+    "summaryFootnote": "Ce résumé montre le total de chaque tour. Le score de chaque zone figure dans les résultats complets.",
+    "classes": "Catégories",
+    "provisionalShort": "PROVISOIRES : les places peuvent changer.",
+    "pictureOf": "({{part}} sur {{count}})"
   },
   "checkItem": {
     "setup": "Réglages de l'épreuve",

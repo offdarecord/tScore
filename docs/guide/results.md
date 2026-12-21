@@ -53,6 +53,8 @@ DEMO1 results 2027-02-06\
   DEMO1 summary results 2027-02-06.pdf    one line per rider
   DEMO1 rider sheets 2027-02-06.pdf       every rider's score sheet, to print in one go
   Rider sheets\                           one PDF per rider: "004 Sam Example.pdf"
+  HTML\                                   the full and summary results as pages for phones
+  Pictures\                               one picture per class, for chats
   CSV\                                    the CSV files and the results file
 ```
 
@@ -100,6 +102,19 @@ the open format results websites read: Entry Place's **Results** page takes it a
 the same results as the PDF, with every section's score, penalties and why level riders were
 split. Like the PDF, it never holds licence numbers, and a non-competitive rider has only their
 counts. Each final revision is numbered in the file, so a website replaces the earlier one.
+
+The **HTML** folder has the full and summary results as one page each, to send by WhatsApp,
+Facebook or email. Each is a single file that opens in any phone's browser with no internet: the
+logos are inside it, it loads and runs nothing, and a wide class scrolls sideways rather than
+shrinking. Links at the top jump to each class.
+
+The **Pictures** folder has one picture per class ("DEMO1 results 2027-02-06 Trial 2.png"), in
+the summary layout, big enough to read on a phone, with the event's name, date and PROVISIONAL or
+FINAL. A picture shows straight in a chat, with no PDF to open. A class with more than 20 riders
+takes two or more pictures ("… Trial 2 (2 of 2).png").
+
+The pages and pictures hold exactly what the PDF holds: a non-competitive rider has counts only,
+and junior surnames follow the tick below.
 
 Tick **Show junior riders' surnames as an initial** to print "Riley M." for riders in junior
 classes. It only changes saved files: results on this laptop always show full names.

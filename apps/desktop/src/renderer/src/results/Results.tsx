@@ -5,7 +5,6 @@ import {
   Checkbox,
   Group,
   Kbd,
-  Menu,
   Modal,
   Paper,
   Stack,

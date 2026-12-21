@@ -1,4 +1,4 @@
-<!-- translated-from: 838d2997 -->
+<!-- translated-from: cdf871ba -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -63,6 +63,8 @@ DEMO1 Ergebnisse 2027-02-06\
   DEMO1 Ergebnisübersicht 2027-02-06.pdf
   DEMO1 Fahrerblätter 2027-02-06.pdf
   Fahrerblätter\
+  HTML\
+  Bilder\
   CSV\
 ```
 
@@ -123,6 +125,20 @@ sie unverändert. Sie enthält dieselben Ergebnisse wie das PDF, mit jeder Sekti
 Strafen und dem Grund, warum punktgleiche Fahrer getrennt wurden. Wie das PDF enthält sie nie
 Lizenznummern, und von Fahrern außer Wertung nur die Zählungen. Jede endgültige Revision ist in
 der Datei nummeriert, sodass eine Website die frühere ersetzt.
+
+Der Ordner **HTML** enthält die vollständigen Ergebnisse und die Übersicht als je eine Seite, zum
+Versenden per WhatsApp, Facebook oder E-Mail. Jede ist eine einzelne Datei, die sich in jedem
+Handy-Browser ohne Internet öffnet: Die Logos stecken darin, sie lädt und startet nichts, und eine
+breite Klasse lässt sich seitlich verschieben, statt zu schrumpfen. Links oben springen zu jeder
+Klasse.
+
+Der Ordner **Bilder** enthält ein Bild je Klasse („DEMO1 Ergebnisse 2027-02-06 Trial 2.png“) im
+Übersichtslayout, groß genug für das Handy, mit Name, Datum der Veranstaltung und VORLÄUFIG oder
+ENDGÜLTIG. Ein Bild erscheint direkt im Chat, ohne PDF zu öffnen. Eine Klasse mit mehr als 20
+Fahrern bekommt zwei oder mehr Bilder („… Trial 2 (2 von 2).png“).
+
+Seiten und Bilder enthalten genau, was das PDF enthält: Fahrer außer Wertung nur mit Zählungen,
+und Nachnamen von Jugendfahrern folgen dem Häkchen unten.
 
 Setzen Sie ein Häkchen bei **Nachnamen von Jugendfahrern als Initiale zeigen („Riley M.“)**, um
 für Fahrer in Jugendklassen „Riley M.“ zu drucken. Das ändert nur gespeicherte Dateien: Auf

@@ -5,6 +5,7 @@ import {
   countsByGroup,
   itemsOf,
   leftOver,
+  pictureName,
   plannedFiles,
   resultsFolderName,
   riderSheetName,
@@ -62,11 +63,20 @@ describe('names', () => {
 
 describe('plannedFiles', () => {
   it('puts the PDFs in the folder and the rest in subfolders, sheets by number', () => {
-    const files = plannedFiles(naming, SAVE_RESULTS_ITEMS, riders);
+    const classes = [
+      { name: 'Trial 2', pictures: 1 },
+      { name: 'Expert/A', pictures: 2 },
+    ];
+    const files = plannedFiles(naming, SAVE_RESULTS_ITEMS, riders, undefined, classes);
     expect(files.map((f) => f.path)).toEqual([
       'DEMO1 results 2027-02-06.pdf',
       'DEMO1 summary results 2027-02-06.pdf',
       'DEMO1 rider sheets 2027-02-06.pdf',
+      'HTML/DEMO1 results 2027-02-06.html',
+      'HTML/DEMO1 summary results 2027-02-06.html',
+      'Pictures/DEMO1 results 2027-02-06 Trial 2.png',
+      'Pictures/DEMO1 results 2027-02-06 ExpertA (1 of 2).png',
+      'Pictures/DEMO1 results 2027-02-06 ExpertA (2 of 2).png',
       'CSV/DEMO1 results 2027-02-06.csv',
       'CSV/DEMO1 results 2027-02-06 sections.csv',
       'CSV/DEMO1 results 2027-02-06.json',
@@ -80,11 +90,27 @@ describe('plannedFiles', () => {
     expect(files.map((f) => f.item)).toEqual(['csv', 'csv']);
   });
   it('counts files by group', () => {
-    expect(countsByGroup(plannedFiles(naming, SAVE_RESULTS_ITEMS, riders))).toEqual({
+    const classes = [{ name: 'Trial 2', pictures: 1 }];
+    expect(
+      countsByGroup(plannedFiles(naming, SAVE_RESULTS_ITEMS, riders, undefined, classes)),
+    ).toEqual({
       pdfs: 3,
       sheets: 2,
+      html: 2,
+      pictures: 1,
       csv: 3,
     });
+  });
+});
+
+describe('pictureName', () => {
+  it('names a class picture, numbering a long class’s pictures', () => {
+    expect(pictureName('DEMO1 results', { name: 'Trial 2', pictures: 1 }, 0)).toBe(
+      'DEMO1 results Trial 2.png',
+    );
+    expect(pictureName('DEMO1 results', { name: 'Trial 2', pictures: 3 }, 2)).toBe(
+      'DEMO1 results Trial 2 (3 of 3).png',
+    );
   });
 });
 

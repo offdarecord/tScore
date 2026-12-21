@@ -5,6 +5,8 @@ import { computeResults } from './compute.js';
 import { DEMO_EVENT, DEMO_OPTIONS } from './demo-event.test-fixture.js';
 import { gateTieBreaks } from '../scores.js';
 import {
+  classPictureHtml,
+  pictureParts,
   BOM,
   gapWords,
   lapColumns,
@@ -97,6 +99,99 @@ describe('the results CSV', () => {
       ],
     };
     expect(resultsCsv(sneaky)).toContain(`"'=HYPERLINK(""x"")","'+Club, Inc"`);
+  });
+});
+
+describe('a picture per class (#547)', () => {
+  it('shares a long class evenly, at most 20 riders a picture', () => {
+    expect(pictureParts(0)).toEqual([{ from: 0, to: 0 }]);
+    expect(pictureParts(20)).toEqual([{ from: 0, to: 20 }]);
+    expect(pictureParts(21)).toEqual([
+      { from: 0, to: 11 },
+      { from: 11, to: 21 },
+    ]);
+    expect(pictureParts(45).map((p) => p.to - p.from)).toEqual([15, 15, 15]);
+  });
+
+  const cls = trial2();
+  const opts = { gaps: [], dates: 'Sat 6 Feb 2027' };
+
+  it('shows the event, the class and its riders in the summary layout, with the credit', () => {
+    const html = classPictureHtml(report.results, cls, 0, opts);
+    expect(html).toContain(`<h1>${report.results.event.name}</h1>`);
+    expect(html).toContain('Sat 6 Feb 2027');
+    expect(html).toContain('<table class="summary">');
+    expect(html).toContain('Results brought to you by');
+    expect(html).not.toMatch(/<script|src="http/);
+    expect(html).not.toContain('of 1)');
+  });
+
+  it("never shows a non-competitive rider's scores", () => {
+    const html = classPictureHtml(report.results, cls, 0, opts);
+    const row = /<tr class="rider[^"]*">(?:(?!<\/tr>).)*Pat Test(?:(?!<\/tr>).)*<\/tr>/s.exec(
+      html,
+    )?.[0];
+    expect(row).toContain('>NC<');
+    expect(row).toContain('<td class="n total"></td>');
+  });
+
+  it('numbers the pictures of a long class, keeping places from the whole class', () => {
+    const long = { ...cls, entries: Array.from({ length: 3 }, () => cls.entries).flat() };
+    long.entries = [...long.entries, ...long.entries].slice(0, 24);
+    const first = classPictureHtml(report.results, long, 0, opts);
+    const second = classPictureHtml(report.results, long, 1, opts);
+    expect(first).toContain('<span class="part">(1 of 2)</span></h2>');
+    expect(second).toContain('<span class="part">(2 of 2)</span></h2>');
+    expect(first.match(/<tr class="rider/g)).toHaveLength(12);
+    expect(second.match(/<tr class="rider/g)).toHaveLength(12);
+    // The 13th rider is placed as in the whole class (with its count-back mark, if any).
+    const place = /<tr class="rider[^"]*"><td class="place">([^<]*)</.exec(second)?.[1] ?? '';
+    expect(place.replace('*', '')).toBe(placeLabels(long.entries)[12]);
+  });
+
+  it('says PROVISIONAL while cards are missing', () => {
+    const gaps = [
+      { kind: 'missing_card', number: 1, className: 'Trial 2', day: 1, lap: 2 },
+    ] as const;
+    expect(classPictureHtml(report.results, cls, 0, { ...opts, gaps })).toContain(
+      'PROVISIONAL: positions may change.',
+    );
+  });
+});
+
+describe('the results page for phones (#96)', () => {
+  const base = { gaps: [], dates: 'Sat 6 Feb 2027', footer: 'tScore', medium: 'phone' } as const;
+  const page = resultsHtml(report.results, base);
+  const print = resultsHtml(report.results, { ...base, medium: 'print' });
+
+  it('fits a phone, loads nothing and runs nothing', () => {
+    expect(page).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
+    expect(page).toContain(`default-src 'none'; img-src data:`);
+    expect(page).not.toMatch(/<script|src="http|@import|url\(/i);
+    expect(print).not.toContain('viewport');
+  });
+
+  it('links to each class, and lets wide tables scroll sideways', () => {
+    expect(page).toMatch(/<nav aria-label="Classes"><a href="#class-1">/);
+    expect(page).toContain('<section id="class-1">');
+    expect(page.match(/<div class="scroll"><table/g)?.length).toBe(
+      page.match(/<section id=/g)?.length,
+    );
+  });
+
+  it('holds what the PDF holds, so the same publishing rules apply', () => {
+    const body = (h: string) =>
+      h
+        .slice(h.indexOf('</nav>') > 0 ? h.indexOf('</nav>') : h.indexOf('<body>'))
+        .replace(/<section id="class-\d+">/g, '<section>')
+        .replace(/<div class="scroll">|<\/div>(?=\s*<\/section>|<p class="skipnote)/g, '');
+    expect(riderBlock(page, 'Pat Test')).toBe(riderBlock(print, 'Pat Test'));
+    expect(body(page)).toContain(riderBlock(print, 'Pat Test'));
+  });
+
+  it('works for the summary too', () => {
+    const summary = resultsHtml(report.results, { ...base, layout: 'summary' });
+    expect(summary).toContain('<div class="scroll"><table class="summary">');
   });
 });
 

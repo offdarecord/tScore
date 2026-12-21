@@ -1222,6 +1222,10 @@
       "sheets-pdf": "Every rider’s score sheet in one PDF, to print",
       "sheets_one": "Rider sheets folder: 1 PDF, one per rider",
       "sheets_other": "Rider sheets folder: {{count}} PDFs, one per rider",
+      "html": "HTML folder: full results as a page to share and read on a phone",
+      "html-summary": "HTML folder: summary results as a page for phones",
+      "pictures_one": "Pictures folder: 1 picture, to share in chats",
+      "pictures_other": "Pictures folder: one picture per class ({{count}}), to share in chats",
       "csv_one": "CSV folder: 1 CSV file",
       "csv_other": "CSV folder: {{count}} CSV files (summary and sections)",
       "results-file": "CSV folder: results file for results websites (JSON)"
@@ -1231,12 +1235,17 @@
       "pdf-summary": "Summary results",
       "sheets-pdf": "Score sheets PDF",
       "sheets": "Rider sheets",
+      "html": "Results page",
+      "html-summary": "Summary page",
+      "pictures": "Pictures",
       "csv": "CSV files",
       "results-file": "Results file"
     },
     "group": {
       "pdfs": "In the folder",
       "sheets": "Rider sheets",
+      "html": "Pages for phones (HTML)",
+      "pictures": "Pictures (PNG)",
       "csv": "CSV"
     },
     "choose": "Choose what to save",
@@ -1264,6 +1273,8 @@
     "nameSummary": "summary results",
     "nameSheets": "rider sheets",
     "folderSheets": "Rider sheets",
+    "folderHtml": "HTML",
+    "folderPictures": "Pictures",
     "folderCsv": "CSV"
   },
   "testTrial": {
@@ -1979,7 +1990,10 @@
       "orange": "Orange line"
     },
     "summaryTitle": "Summary results",
-    "summaryFootnote": "This summary shows each lap's total. Every section's score is in the full results."
+    "summaryFootnote": "This summary shows each lap's total. Every section's score is in the full results.",
+    "classes": "Classes",
+    "provisionalShort": "PROVISIONAL: positions may change.",
+    "pictureOf": "({{part}} of {{count}})"
   },
   "checkItem": {
     "setup": "Event setup",

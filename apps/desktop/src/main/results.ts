@@ -14,6 +14,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   classNotes,
+  classPictureHtml,
   computeResults,
   juniorClassesFromSetup,
   placeChanges,
@@ -33,11 +34,13 @@ import {
   withClassNotes,
   type ClassNote,
   type EventInput,
+  type ResultsTypes,
 } from '@tscore/core';
 import { StoreError, type EventStore } from '@tscore/store';
 import { app, BrowserWindow, shell } from 'electron';
 import type { LiveScores, ResultsView } from '../shared/ipc';
 import { resultsWords, t } from './i18n';
+import { contentHeight } from './picture';
 
 /** The last file saved, the only one "Open" may open. */
 let lastExport: string | null = null;
@@ -306,25 +309,59 @@ export function eventDates(store: EventStore, locale: string): string {
 }
 
 export async function pdfOf(html: string): Promise<Buffer> {
-  // A hidden window with no scripts, no preload and no network: it only lays out the page. The
-  // page goes through a file of its own, as a page of card photos is too big for a data URL.
+  return onPage(html, { width: 800, height: 600 }, (win) =>
+    win.webContents.printToPDF({
+      pageSize: 'A4',
+      printBackground: true,
+      preferCSSPageSize: true,
+      margins: { top: 0, bottom: 0, left: 0, right: 0 },
+    }),
+  );
+}
+
+/** A class picture's width (#547), and the most it can be tall before it's cut to its content. */
+const PICTURE = { width: 1080, height: 3000 } as const;
+
+/** A PNG of a page laid out 1080 px wide, cut to the height of what's on it (#547). */
+export async function pngOf(html: string): Promise<Buffer> {
+  return onPage(html, PICTURE, async (win) => {
+    const shot = await win.webContents.capturePage(undefined, { stayHidden: true });
+    // On a high-DPI screen the shot has more pixels than the page: back to 1080 wide.
+    const image =
+      shot.getSize().width === PICTURE.width
+        ? shot
+        : shot.resize({ width: PICTURE.width, quality: 'best' });
+    const { width, height } = image.getSize();
+    const keep = contentHeight(image.toBitmap(), width, height);
+    return image.crop({ x: 0, y: 0, width, height: keep }).toPNG();
+  });
+}
+
+/**
+ * Lay a page out in a hidden window with no scripts, no preload and no network, then hand the
+ * window to `use`. The page goes through a file of its own, as a page of card photos is too big
+ * for a data URL.
+ */
+async function onPage<T>(
+  html: string,
+  size: { readonly width: number; readonly height: number },
+  use: (win: BrowserWindow) => Promise<T>,
+): Promise<T> {
   const folder = mkdtempSync(join(app.getPath('temp'), 'tscore-print-'));
   const page = join(folder, 'page.html');
   writeFileSync(page, html, 'utf8');
   const win = new BrowserWindow({
     show: false,
+    ...size,
+    useContentSize: true,
+    enableLargerThanScreen: true,
     webPreferences: { javascript: false, sandbox: true, contextIsolation: true },
   });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   try {
     await win.loadFile(page);
-    return await win.webContents.printToPDF({
-      pageSize: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      margins: { top: 0, bottom: 0, left: 0, right: 0 },
-    });
+    return await use(win);
   } finally {
     win.destroy();
     rmSync(folder, { recursive: true, force: true });
@@ -354,10 +391,11 @@ export const resultsCsvText = (p: Published) => ({
 });
 
 /** The results PDF's page: in full, or one line per rider (#541). */
-export function resultsPdfHtml(
+export function resultsPageHtml(
   store: EventStore,
   p: Published,
   layout: 'full' | 'summary',
+  medium: 'print' | 'phone' = 'print',
 ): string {
   const final = inForce(store);
   const note = final ? revisionNote(store, final.revision) : undefined;
@@ -377,6 +415,24 @@ export function resultsPdfHtml(
     t: words.coreT,
     lang: words.lang,
     layout,
+    medium,
+  });
+}
+
+/** One picture of one class's results (#547), in the event's results language. */
+export function resultsPictureHtml(
+  store: EventStore,
+  p: Published,
+  cls: ResultsTypes.ClassResults,
+  part: number,
+): string {
+  const { words } = p;
+  return classPictureHtml(p.results, cls, part, {
+    gaps: p.gaps,
+    dates: eventDates(store, words.locale),
+    machines: p.machines,
+    t: words.coreT,
+    lang: words.lang,
   });
 }
 

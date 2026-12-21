@@ -11,7 +11,7 @@ import {
   Stack,
   Text,
 } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   SAVE_RESULTS_GROUPS,
@@ -47,6 +47,11 @@ export function SaveResults(props: {
   const [progress, setProgress] = useState<SaveResultsProgress | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
+  // Enter saves all: the button takes focus once there's a plan (it's disabled until then).
+  const saveButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (plan) saveButton.current?.focus();
+  }, [plan]);
 
   useEffect(() => {
     let current = true;
@@ -247,6 +252,7 @@ export function SaveResults(props: {
             )}
             <Button
               type="submit"
+              ref={saveButton}
               loading={saving}
               disabled={!plan || !folder || items.length === 0}
               rightSection={<Kbd>Enter</Kbd>}

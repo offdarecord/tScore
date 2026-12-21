@@ -1222,6 +1222,10 @@
       "sheets-pdf": "Die Blätter aller Fahrer in einem PDF, zum Drucken",
       "sheets_one": "Ordner Fahrerblätter: 1 PDF, eines je Fahrer",
       "sheets_other": "Ordner Fahrerblätter: {{count}} PDFs, eines je Fahrer",
+      "html": "Ordner HTML: vollständige Ergebnisse als Seite zum Teilen und Lesen auf dem Handy",
+      "html-summary": "Ordner HTML: Ergebnisübersicht als Seite fürs Handy",
+      "pictures_one": "Ordner Bilder: 1 Bild, zum Teilen in Chats",
+      "pictures_other": "Ordner Bilder: ein Bild je Klasse ({{count}}), zum Teilen in Chats",
       "csv_one": "Ordner CSV: 1 CSV-Datei",
       "csv_other": "Ordner CSV: {{count}} CSV-Dateien (Übersicht und Sektionen)",
       "results-file": "Ordner CSV: Ergebnisdatei für Ergebnis-Websites (JSON)"
@@ -1231,12 +1235,17 @@
       "pdf-summary": "Ergebnisübersicht",
       "sheets-pdf": "PDF der Fahrerblätter",
       "sheets": "Fahrerblätter",
+      "html": "Ergebnisseite",
+      "html-summary": "Übersichtsseite",
+      "pictures": "Bilder",
       "csv": "CSV-Dateien",
       "results-file": "Ergebnisdatei"
     },
     "group": {
       "pdfs": "Im Ordner",
       "sheets": "Fahrerblätter",
+      "html": "Seiten fürs Handy (HTML)",
+      "pictures": "Bilder (PNG)",
       "csv": "CSV"
     },
     "choose": "Auswählen, was gespeichert wird",
@@ -1264,6 +1273,8 @@
     "nameSummary": "Ergebnisübersicht",
     "nameSheets": "Fahrerblätter",
     "folderSheets": "Fahrerblätter",
+    "folderHtml": "HTML",
+    "folderPictures": "Bilder",
     "folderCsv": "CSV"
   },
   "testTrial": {
@@ -1979,7 +1990,10 @@
       "orange": "Orange Linie"
     },
     "summaryTitle": "Ergebnisübersicht",
-    "summaryFootnote": "Diese Übersicht zeigt die Summe jeder Runde. Die Wertung jeder Sektion steht in den vollständigen Ergebnissen."
+    "summaryFootnote": "Diese Übersicht zeigt die Summe jeder Runde. Die Wertung jeder Sektion steht in den vollständigen Ergebnissen.",
+    "classes": "Klassen",
+    "provisionalShort": "VORLÄUFIG: Platzierungen können sich ändern.",
+    "pictureOf": "({{part}} von {{count}})"
   },
   "checkItem": {
     "setup": "Veranstaltung einrichten",

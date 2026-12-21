@@ -458,6 +458,12 @@ export interface PrintOptions {
    * with lap totals and counts, for the noticeboard and the presentation.
    */
   readonly layout?: 'full' | 'summary';
+  /**
+   * `print` (the default): an A4 page for the PDF. `phone` (#96): one self-contained page to share
+   * by message or email, read on a phone: larger type, a link to each class, and tables that
+   * scroll sideways rather than shrink. Same content, so the publishing rules are the same.
+   */
+  readonly medium?: 'print' | 'phone';
 }
 
 /** Who to thank at the end of the results. */
@@ -772,13 +778,17 @@ function classSummaryHtml(
   results: Results,
   t: Translate,
   machines: ReadonlyMap<number, string> | undefined,
+  /** Only these riders (a picture's share, #547), placed as in the whole class. */
+  part?: { readonly from: number; readonly to: number; readonly last: boolean },
 ): string {
   const values = countedScores(results.event.scoring);
   const cols = lapColumns(cls, t);
   const places = markedPlaces(cls, t);
   const head = (label: string, c = '') => `<th${c ? ` class="${c}"` : ''}>${esc(label)}</th>`;
   const col = (mm: number) => `<col style="width:${mm}mm">`;
-  const rows = cls.entries.map((e, i) => {
+  const from = part?.from ?? 0;
+  const rows = cls.entries.slice(from, part?.to).map((e, k) => {
+    const i = from + k;
     const noCard = noCardYet(e);
     const muted = e.competition_status !== 'competitive' || e.status !== 'finished' || noCard;
     const pen = penaltyPoints(e, results.event.scoring.section_rule);
@@ -810,11 +820,138 @@ function classSummaryHtml(
         '',
       )}${head(t('core.headPen', 'Pen.'), 'n')}${head(t('core.headTotal', 'Total'), 'n')}${values.map((v) => head(t('core.headCount', '{{value}}s', { value: v }), 'n')).join('')}</tr></thead>
     <tbody>${rows.join('')}</tbody>
-  </table>${classFootHtml(cls, results, t)}
+  </table>${part && !part.last ? '' : classFootHtml(cls, results, t)}
 </section>`;
 }
 
-/** A complete HTML page for A4 printing: one table per class, provisional marked plainly. */
+/** At most this many riders on one picture, so its type stays big enough to read on a phone. */
+export const PICTURE_RIDERS = 20;
+
+/** How a class's riders share its pictures (#547): evenly, at most `per` on each. */
+export function pictureParts(
+  riders: number,
+  per = PICTURE_RIDERS,
+): { readonly from: number; readonly to: number }[] {
+  const count = Math.max(1, Math.ceil(riders / per));
+  const size = Math.ceil(riders / count);
+  return Array.from({ length: count }, (_, i) => ({
+    from: i * size,
+    to: Math.min(riders, (i + 1) * size),
+  }));
+}
+
+/** What a class picture needs besides the results. */
+export interface PictureOptions {
+  readonly gaps: readonly ResultsGap[];
+  /** e.g. "Sat 6 Feb 2027". */
+  readonly dates: string;
+  readonly machines?: ReadonlyMap<number, string>;
+  readonly t?: Translate;
+  readonly lang?: string;
+}
+
+/**
+ * One picture of one class's results (#547), to share in a chat: the summary layout at about
+ * 1080 px wide in big type, with the event's name and date, PROVISIONAL or FINAL, and the credit.
+ * A long class takes more than one picture ("Trial 2 (2 of 2)"); `part` counts from 0.
+ */
+export function classPictureHtml(
+  results: Results,
+  cls: ClassResults,
+  part: number,
+  opts: PictureOptions,
+): string {
+  const t = opts.t ?? english;
+  const parts = pictureParts(cls.entries.length);
+  const share = parts[Math.min(part, parts.length - 1)] ?? { from: 0, to: 0 };
+  const provisional = opts.gaps.length > 0;
+  const final = results.status === 'final' && !provisional;
+  const status = provisional
+    ? `<div class="provisional">${esc(t('core.provisionalShort', 'PROVISIONAL: positions may change.'))}</div>`
+    : final
+      ? `<div class="final"><strong>${esc(results.revision > 1 ? t('core.finalRevision', 'FINAL RESULTS · REVISION {{revision}}', { revision: results.revision }) : t('core.final', 'FINAL RESULTS'))}</strong></div>`
+      : '';
+  const of =
+    parts.length > 1
+      ? ` <span class="part">${esc(t('core.pictureOf', '({{part}} of {{count}})', { part: part + 1, count: parts.length }))}</span>`
+      : '';
+  const table = classSummaryHtml(cls, results, t, opts.machines, {
+    ...share,
+    last: part >= parts.length - 1,
+  }).replace('</h2>', `${of}</h2>`);
+  return `<!doctype html>
+<html lang="${esc(opts.lang ?? 'en-AU')}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<style>
+  html, body { margin: 0; background: #fff; }
+  body { width: 1080px; box-sizing: border-box; padding: 40px 44px 32px; font-family: "Segoe UI", Arial, sans-serif; font-size: 27px; color: #111; overflow-wrap: break-word; }
+  h1 { font-size: 40px; margin: 0; }
+  .sub { color: #444; margin: 4px 0 16px; font-size: 26px; }
+  .provisional { border: 3px solid #b35c00; color: #6b2e00; padding: 10px 16px; margin: 0 0 18px; font-weight: 700; }
+  .final { border: 3px solid #1f5f26; color: #123b17; padding: 10px 16px; margin: 0 0 18px; }
+  h2 { font-size: 34px; margin: 0 0 6px; }
+  h2 span { font-size: 24px; font-weight: 400; color: #444; }
+  h2 span.part { font-size: 30px; font-weight: 700; color: #111; }
+  ${LINE_MARK_CSS}
+  .line { width: 26px; height: 26px; margin-right: 12px; vertical-align: -3px; border-radius: 4px; }
+  .counts { font-size: 22px; color: #333; margin: 0 0 12px; }
+  .class-note { color: #444; background: #f2f2f2; padding: 8px 12px; margin: 4px 0 12px; font-size: 22px; }
+  table { width: 100%; border-collapse: collapse; table-layout: auto; }
+  col { width: auto !important; }
+  th { text-align: left; font-size: 21px; color: #333; border-bottom: 3px solid #333; padding: 6px 8px; white-space: nowrap; }
+  td { padding: 8px 8px; vertical-align: top; }
+  tr.rider td { border-bottom: 1px solid #bbb; }
+  tr.band td { background: #f1f3f5; }
+  tr.muted td { color: #555; }
+  .n { text-align: right; }
+  .place, .total { font-weight: 700; }
+  .count { color: #444; }
+  td.who .machine { display: block; font-size: 19px; color: #555; }
+  .skipnote { margin: 8px 0 0; font-size: 20px; color: #444; }
+  ${CREDIT_CSS}
+  .credit { margin-top: 22px; font-size: 20px; gap: 12px; }
+  .credit img { height: 44px; }
+  .credit span:first-child { white-space: nowrap; }
+</style></head><body>
+<h1>${esc(results.event.name)}</h1>
+<div class="sub">${[results.event.club, opts.dates].filter(Boolean).map(esc).join(' · ')}</div>
+${status}
+${table}
+${creditHtml(t)}
+</body></html>`;
+}
+
+/**
+ * The phone page (#96) loads nothing and runs nothing: its pictures are already inside it, and the
+ * policy says so to whatever opens it.
+ */
+const PHONE_META =
+  '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+  `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">`;
+
+/** On a phone: readable type, no page margins, and tables that keep their columns and scroll. */
+const PHONE_CSS = `
+  @media screen {
+    body { font-size: 16px; margin: 0 auto; padding: 12px; max-width: 1100px; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 19px; margin-top: 8px; }
+    h2 span, .counts, .class-note, .skipnote, .sub { font-size: 14px; }
+    th { font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    nav a { padding: 8px 12px; border: 1px solid #888; border-radius: 18px; color: #111; text-decoration: none; }
+    section { scroll-margin-top: 8px; margin-top: 20px; }
+    .scroll { overflow-x: auto; }
+    .scroll table, .scroll table.wide, .scroll table.widest { width: auto; min-width: 100%; table-layout: auto; font-size: 15px; }
+    .scroll col { width: auto !important; }
+    .scroll th, .scroll td, .scroll table.widest th.s { font-size: 14px; padding: 4px 6px; }
+    .scroll td.who { min-width: 9em; }
+    .event-logo { max-height: 64px; max-width: 140px; }
+    .sponsor-logo { max-height: 48px; max-width: 130px; }
+    .thanks ul { columns: 1; }
+    footer { font-size: 13px; }
+  }`;
+
+/** A complete HTML page for A4 printing (or a phone, #96): one table per class, provisional marked plainly. */
 export function resultsHtml(results: Results, opts: PrintOptions): string {
   const t = opts.t ?? english;
   const ev = results.event;
@@ -833,17 +970,28 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
     .map(esc)
     .join(' · ');
 
-  const classes = results.classes
-    .filter((c) => c.entries.length > 0)
-    .map((cls) =>
-      summary
+  const phone = opts.medium === 'phone';
+  const shown = results.classes.filter((c) => c.entries.length > 0);
+  const classes = shown
+    .map((cls, i) => {
+      const html = summary
         ? classSummaryHtml(cls, results, t, opts.machines)
-        : classHtml(cls, results, t, opts.machines),
-    )
+        : classHtml(cls, results, t, opts.machines);
+      // On a phone a wide table scrolls sideways in its own box, and each class can be linked to.
+      return phone
+        ? html
+            .replace('<section>', `<section id="class-${i + 1}">`)
+            .replace('<table', '<div class="scroll"><table')
+            .replace('</table>', '</table></div>')
+        : html;
+    })
     .join('');
+  const jump = phone
+    ? `<nav aria-label="${esc(t('core.classes', 'Classes'))}">${shown.map((c, i) => `<a href="#class-${i + 1}">${esc(c.name)}</a>`).join('')}</nav>`
+    : '';
 
   return `<!doctype html>
-<html lang="${esc(opts.lang ?? 'en-AU')}"><head><meta charset="utf-8"><title>${esc(t('core.pageTitle', '{{event}} results', { event: ev.name }))}</title>
+<html lang="${esc(opts.lang ?? 'en-AU')}"><head><meta charset="utf-8">${phone ? PHONE_META : ''}<title>${esc(t('core.pageTitle', '{{event}} results', { event: ev.name }))}</title>
 <style>
   @page { size: A4; margin: 14mm 12mm; }
   body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.5pt; color: #111; margin: 0; overflow-wrap: break-word; hyphens: auto; }
@@ -906,7 +1054,7 @@ export function resultsHtml(results: Results, opts: PrintOptions): string {
   .thanks ul { margin: 2px 0 6px; padding: 0; list-style: none; columns: 2; column-gap: 10mm; }
   .thanks li { break-inside: avoid; padding: 1px 0; }
   .thanks li span { font-weight: 700; }
-  footer { margin-top: 14px; color: #444; font-size: 8pt; }${CREDIT_CSS}
+  footer { margin-top: 14px; color: #444; font-size: 8pt; }${CREDIT_CSS}${phone ? PHONE_CSS : ''}
 </style></head><body>
 ${headHtml(
   opts.logos,
@@ -914,6 +1062,7 @@ ${headHtml(
 <div class="sub">${sub}</div>`,
 )}
 ${provisional ? `<div class="provisional">${esc(t('core.provisional', 'PROVISIONAL: {{gaps}} Positions may change.', { gaps: gapWords(opts.gaps, t) }))}</div>` : ''}
+${jump}
 ${final ? `<div class="final"><strong>${esc(results.revision > 1 ? t('core.finalRevision', 'FINAL RESULTS · REVISION {{revision}}', { revision: results.revision }) : t('core.final', 'FINAL RESULTS'))}</strong>${note ? `<div>${esc(t('core.replaces', 'Replaces revision {{revision}} of {{when}}. Reason: {{reason}}', { revision: note.replaces, when: note.replacedAt, reason: note.reason }))}</div>${note.changes.length ? `<ul>${note.changes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : `<div>${esc(t('core.noChanges', 'No places changed.'))}</div>`}` : ''}</div>` : ''}
 ${classes}
 ${thanksHtml(opts.thanks, t)}

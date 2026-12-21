@@ -148,6 +148,22 @@ test('Save results saves everything into one folder, with junior surnames as an 
     'Rider sheets/003 Casey Hill.pdf',
     'Rider sheets/004 Riley M.pdf',
   ]);
+  // Pages to share and read on a phone (#96): self-contained, the NC rider's scores left out.
+  const pages = files.filter((f) => f.startsWith('HTML/'));
+  expect(pages).toHaveLength(2);
+  const page = readFileSync(join(folder, pages[0] ?? ''), 'utf8');
+  expect(page).toContain('name="viewport"');
+  expect(page).not.toMatch(/<script|src="http/);
+  expect(page).toContain('Riley M.');
+  expect(page).not.toContain('Moss');
+  // A picture per class with riders (#547).
+  const pictures = files.filter((f) => f.startsWith('Pictures/'));
+  expect(pictures).toHaveLength(2);
+  expect(pictures.some((f) => f.endsWith(' Trial 3.png'))).toBe(true);
+  expect(pictures.some((f) => f.endsWith(' Juniors.png'))).toBe(true);
+  for (const f of pictures) {
+    expect(readFileSync(join(folder, f)).subarray(1, 4).toString()).toBe('PNG');
+  }
   const csvFiles = files.filter((f) => f.startsWith('CSV/'));
   expect(csvFiles).toHaveLength(3);
   for (const f of files.filter((f) => f.endsWith('.pdf'))) {

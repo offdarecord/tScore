@@ -383,6 +383,9 @@ export const SAVE_RESULTS_ITEMS = [
   'pdf-summary',
   'sheets-pdf',
   'sheets',
+  'html',
+  'html-summary',
+  'pictures',
   'csv',
   'results-file',
 ] as const;
@@ -390,11 +393,13 @@ export type SaveResultsItem = (typeof SAVE_RESULTS_ITEMS)[number];
 
 /** The items in the groups Choose what to save shows, as the folder holds them. */
 export const SAVE_RESULTS_GROUPS: readonly {
-  readonly id: 'pdfs' | 'sheets' | 'csv';
+  readonly id: 'pdfs' | 'sheets' | 'html' | 'pictures' | 'csv';
   readonly items: readonly SaveResultsItem[];
 }[] = [
   { id: 'pdfs', items: ['pdf', 'pdf-summary', 'sheets-pdf'] },
   { id: 'sheets', items: ['sheets'] },
+  { id: 'html', items: ['html', 'html-summary'] },
+  { id: 'pictures', items: ['pictures'] },
   { id: 'csv', items: ['csv', 'results-file'] },
 ];
 

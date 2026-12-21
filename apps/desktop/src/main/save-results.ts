@@ -8,6 +8,7 @@
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { pictureParts, type ResultsTypes } from '@tscore/core';
 import { StoreError, type EventStore } from '@tscore/store';
 import { dialog, shell, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
@@ -24,10 +25,12 @@ import { resultsWords, t } from './i18n';
 import {
   finalRevision,
   pdfOf,
+  pngOf,
   publishedResults,
+  resultsPictureHtml,
   resultsCsvText,
   resultsFileText,
-  resultsPdfHtml,
+  resultsPageHtml,
 } from './results';
 import { everyRiderSheet, sheetName, sheetsHtml, type Placed } from './rider-sheets';
 import {
@@ -36,6 +39,7 @@ import {
   leftOver,
   plannedFiles,
   resultsFolderName,
+  type PictureClass,
   type PlannedFile,
   type SaveNaming,
   type SaveWords,
@@ -71,12 +75,20 @@ function saveWords(store: EventStore): SaveWords {
     summary: words('saveResults.nameSummary'),
     sheets: words('saveResults.nameSheets'),
     sheetsFolder: words('saveResults.folderSheets'),
+    htmlFolder: words('saveResults.folderHtml'),
+    picturesFolder: words('saveResults.folderPictures'),
     csvFolder: words('saveResults.folderCsv'),
   };
 }
 
 const defaultFolder = (store: EventStore) =>
   join(store.folder, 'exports', resultsFolderName(naming(store), saveWords(store)));
+
+/** Classes with riders, each with how many pictures it takes (#547). */
+const pictureClasses = (results: ResultsTypes.Results): PictureClass[] =>
+  results.classes
+    .filter((c) => c.entries.length > 0)
+    .map((c) => ({ name: c.name, pictures: pictureParts(c.entries.length).length }));
 
 /** Riders with a sheet, as the files name them. */
 const sheetRiders = (riders: readonly Placed[]) =>
@@ -87,7 +99,14 @@ export function saveResultsPlan(store: EventStore, juniorInitials: boolean): Sav
   const folder = defaultFolder(store);
   allowed.add(key(folder));
   const { riders, provisional } = everyRiderSheet(store, juniorInitials);
-  const all = plannedFiles(naming(store), SAVE_RESULTS_ITEMS, sheetRiders(riders));
+  const { results } = publishedResults(store, juniorInitials);
+  const all = plannedFiles(
+    naming(store),
+    SAVE_RESULTS_ITEMS,
+    sheetRiders(riders),
+    undefined,
+    pictureClasses(results),
+  );
   const files = Object.fromEntries(
     SAVE_RESULTS_ITEMS.map((i) => [i, all.filter((f) => f.item === i).length]),
   ) as Record<SaveResultsItem, number>;
@@ -186,7 +205,13 @@ export async function saveResults(
   const published = publishedResults(store, juniorInitials);
   const { riders, provisional } = everyRiderSheet(store, juniorInitials);
   const byNumber = new Map(riders.map((r) => [r.entry.number, r]));
-  const files = plannedFiles(naming(store), items, sheetRiders(riders), saveWords(store));
+  const files = plannedFiles(
+    naming(store),
+    items,
+    sheetRiders(riders),
+    saveWords(store),
+    pictureClasses(published.results),
+  );
   const written: PlannedFile[] = [];
   const send = (file: PlannedFile) => {
     const itemFiles = files.filter((f) => f.item === file.item);
@@ -208,13 +233,22 @@ export async function saveResults(
   async function contents(file: PlannedFile): Promise<string | Uint8Array> {
     switch (file.item) {
       case 'pdf':
-        return pdfOf(resultsPdfHtml(store, published, 'full'));
+        return pdfOf(resultsPageHtml(store, published, 'full'));
       case 'pdf-summary':
-        return pdfOf(resultsPdfHtml(store, published, 'summary'));
+        return pdfOf(resultsPageHtml(store, published, 'summary'));
       case 'sheets-pdf':
         return pdfOf(
           sheetsHtml(store, riders, provisional, juniorInitials, published.results).html,
         );
+      case 'html':
+        return resultsPageHtml(store, published, 'full', 'phone');
+      case 'html-summary':
+        return resultsPageHtml(store, published, 'summary', 'phone');
+      case 'pictures': {
+        const cls = published.results.classes.find((c) => c.name === file.picture?.className);
+        if (!cls || !file.picture) throw new Error('picture without a class');
+        return pngOf(resultsPictureHtml(store, published, cls, file.picture.part));
+      }
       case 'csv':
         return file.path.endsWith(' sections.csv') ? csv().sections : csv().summary;
       case 'results-file':

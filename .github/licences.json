@@ -1,0 +1,42 @@
+{
+  "_about": "Licences tScore's libraries may have, including dev ones (the build bundles Electron, React and Mantine into the installer). 'allowed' holds only permissive licences that can ship in an Apache-2.0 app (the Apache Software Foundation's Category A). A library with any other licence needs an exception here: the package (a trailing * covers a family), its exact licence, and why it's fine for tScore. Never allow a copyleft licence (GPL, AGPL, LGPL). Checked by npm run check:licences; see docs/maintainers/security-checks.md.",
+  "allowed": [
+    "0BSD",
+    "Apache-2.0",
+    "BlueOak-1.0.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC-BY-4.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "PSF-2.0",
+    "Python-2.0",
+    "Unlicense",
+    "WTFPL",
+    "Zlib"
+  ],
+  "exceptions": [
+    {
+      "package": "axe-core",
+      "licence": "MPL-2.0",
+      "reason": "Accessibility checker used only by the end-to-end tests; never in the installer. MPL-2.0 is file-level copyleft and we don't change its files."
+    },
+    {
+      "package": "@axe-core/playwright",
+      "licence": "MPL-2.0",
+      "reason": "Runs axe-core in the end-to-end tests only; never in the installer."
+    },
+    {
+      "package": "lightningcss",
+      "licence": "MPL-2.0",
+      "reason": "CSS tool Vite uses at build time; its code isn't in the installer, and MPL-2.0 doesn't cover the CSS it outputs."
+    },
+    {
+      "package": "lightningcss-*",
+      "licence": "MPL-2.0",
+      "reason": "The platform builds of lightningcss (build time only, as above)."
+    }
+  ]
+}

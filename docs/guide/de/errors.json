@@ -550,6 +550,12 @@
       "meaning": "Dem Laptop oder USB-Stick ging mittendrin der Platz aus. Die bis dahin geschriebenen Dateien bleiben erhalten; der Rest wird nicht gespeichert.",
       "fix": "Schaffen Sie Platz (Papierkorb leeren oder alte Kartenfotos unter **Veranstaltungen verwalten** entfernen), oder wählen Sie **Ändern …** und speichern Sie auf einem Laufwerk mit mehr Platz, dann speichern Sie erneut.",
       "from": "ba5d4ca2"
+    },
+    "TS-RES-016": {
+      "title": "Die Klassenbilder konnten nicht gezeichnet werden",
+      "meaning": "Die Grafik des Laptops konnte die Klassenbilder (PNG) zum Teilen in Chats nicht zeichnen. Die vor den Bildern gespeicherten Dateien bleiben erhalten; die danach wurden nicht gespeichert.",
+      "fix": "Wählen Sie **Auswählen, was gespeichert wird**, entfernen Sie das Häkchen bei **Bilder** und speichern Sie erneut: Alles andere wird gespeichert. Ein aktueller Grafiktreiber kann die Bilder ebenfalls wieder möglich machen. Melden Sie es den Verantwortlichen mit der Protokolldatei, damit es behoben werden kann.",
+      "from": "2afa1811"
     }
   }
 }

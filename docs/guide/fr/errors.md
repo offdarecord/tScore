@@ -530,6 +530,12 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Libérez de l’espace (videz la Corbeille, ou supprimez d’anciennes photos de cartons dans **Gérer les épreuves**), ou choisissez **Changer…** et enregistrez sur un disque avec plus de place, puis enregistrez à nouveau.
 
+### TS-RES-016
+
+**Impossible de dessiner les images des classes.** La carte graphique de l'ordinateur n'a pas pu dessiner les images des classes (PNG) à partager dans les messageries. Les fichiers enregistrés avant les images sont gardés ; ceux d'après n'ont pas été enregistrés.
+
+**Que faire:** Choisissez **Choisir quoi enregistrer**, décochez **Images**, puis enregistrez à nouveau : tout le reste est enregistré. Mettre à jour le pilote graphique de l'ordinateur peut aussi rétablir les images. Signalez-le aux responsables, avec le fichier journal, pour que ce soit corrigé.
+
 ## Étiquettes de carton <a id="card-labels"></a>
 
 ### TS-LBL-001

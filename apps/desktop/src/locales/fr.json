@@ -2301,6 +2301,7 @@
     "APP_NO_SHEETS": "Avec ces choix, il n’y a aucune fiche pilote à imprimer.",
     "APP_RESULTS_FOLDER": "Impossible d'enregistrer les résultats dans ce dossier ({{problem}}). Fermez tout fichier de résultats ouvert, ou choisissez un autre dossier.",
     "APP_DISK_FULL": "Le disque s'est rempli pendant l'enregistrement des résultats. Ce qui est écrit est gardé. Libérez de la place ou choisissez un autre dossier, puis enregistrez à nouveau.",
+    "APP_PICTURES_FAILED": "Impossible de dessiner les images des classes sur cet ordinateur ({{problem}}). Les fichiers d'avant sont enregistrés. Décochez Images dans Choisir quoi enregistrer, puis enregistrez à nouveau.",
     "APP_RIDE_OFF_NEEDED": "Une place du podium reste à égalité après tous les départages. Notez le barrage, ou laissez la place partagée.",
     "APP_RIDE_OFF_NOT_TIED": "Ces pilotes ne sont plus à égalité sur une place du podium.",
     "STORE_RIDE_OFF_BAD": "Ce barrage ne correspond pas à des pilotes à égalité dans cette catégorie.",

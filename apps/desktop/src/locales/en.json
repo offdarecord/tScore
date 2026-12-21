@@ -2214,6 +2214,7 @@
     "APP_NO_SHEETS": "There are no rider score sheets to print with these choices.",
     "APP_RESULTS_FOLDER": "Couldn't save results to that folder ({{problem}}). Close any results file that's open, or choose another folder.",
     "APP_DISK_FULL": "The disk filled up while saving results. What was written is kept. Free some space, or choose another folder, then save again.",
+    "APP_PICTURES_FAILED": "Couldn't draw the class pictures on this laptop ({{problem}}). The files before them are saved. Untick Pictures under Choose what to save, then save again.",
     "APP_RIDE_OFF_NEEDED": "A podium place is still level after every count-back. Record the ride-off, or leave the place shared.",
     "APP_RIDE_OFF_NOT_TIED": "Those riders aren't level on a podium place any more.",
     "STORE_RIDE_OFF_BAD": "That ride-off doesn't match riders who are level in this class.",

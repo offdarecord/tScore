@@ -723,6 +723,18 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
       'choose **Change…** and save to a drive with more room, then save again.',
     internal: ['APP_DISK_FULL'],
   },
+  {
+    code: 'TS-RES-016',
+    title: "Couldn't draw the class pictures",
+    meaning:
+      "The laptop's graphics couldn't draw the class pictures (PNG) for sharing in chats. The " +
+      'files saved before the pictures are kept; the ones after them were not saved.',
+    fix:
+      'Choose **Choose what to save**, untick **Pictures**, then save again: everything else is ' +
+      "saved. Updating the laptop's graphics driver may let the pictures work too. Tell the " +
+      'maintainers, with the log file, so it can be fixed.',
+    internal: ['APP_PICTURES_FAILED'],
+  },
 
   // Card labels
   {

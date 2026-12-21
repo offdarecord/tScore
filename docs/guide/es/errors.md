@@ -530,6 +530,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Libere espacio (vacíe la Papelera o quite fotos de tarjetas antiguas en **Gestionar pruebas**), o elija **Cambiar…** y guarde en una unidad con más espacio; luego vuelva a guardar.
 
+### TS-RES-016
+
+**No se pudieron dibujar las imágenes de las clases.** La gráfica del portátil no pudo dibujar las imágenes de las clases (PNG) para compartir en chats. Los archivos guardados antes de las imágenes se conservan; los de después no se guardaron.
+
+**Qué hacer:** Elige **Elegir qué guardar**, desmarca **Imágenes** y vuelve a guardar: se guarda todo lo demás. Actualizar el controlador gráfico del portátil también puede hacer que las imágenes funcionen. Avisa a los responsables, con el archivo de registro, para que se pueda corregir.
+
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
 ### TS-LBL-001

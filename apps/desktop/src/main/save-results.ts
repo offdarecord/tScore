@@ -178,6 +178,24 @@ const folderError = (err: unknown) => {
   );
 };
 
+/**
+ * A class picture, or an error the desk can act on: the pictures are drawn by the laptop's
+ * graphics, which can fail where the PDFs don't, and unticking Pictures saves everything else.
+ */
+async function pictureOf(html: string): Promise<Buffer> {
+  try {
+    return await pngOf(html);
+  } catch (err) {
+    log.warn('drawing a results picture failed', err);
+    const problem = err instanceof Error ? err.message : 'error';
+    throw new StoreError(
+      'APP_PICTURES_FAILED',
+      `Couldn't draw the class pictures on this laptop (${problem}). The files before them are saved. Untick Pictures under Choose what to save, then save again.`,
+      { key: 'errors.APP_PICTURES_FAILED', values: { problem } },
+    );
+  }
+}
+
 function readWritten(folder: string): string[] {
   try {
     const v = JSON.parse(readFileSync(join(folder, WRITTEN), 'utf8')) as { files?: unknown };
@@ -247,7 +265,7 @@ export async function saveResults(
       case 'pictures': {
         const cls = published.results.classes.find((c) => c.name === file.picture?.className);
         if (!cls || !file.picture) throw new Error('picture without a class');
-        return pngOf(resultsPictureHtml(store, published, cls, file.picture.part));
+        return pictureOf(resultsPictureHtml(store, published, cls, file.picture.part));
       }
       case 'csv':
         return file.path.endsWith(' sections.csv') ? csv().sections : csv().summary;

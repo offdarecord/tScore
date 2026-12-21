@@ -322,30 +322,77 @@ export async function pdfOf(html: string): Promise<Buffer> {
 /** A class picture's width (#547), and the most it can be tall before it's cut to its content. */
 const PICTURE = { width: 1080, height: 3000 } as const;
 
-/** A PNG of a page laid out 1080 px wide, cut to the height of what's on it (#547). */
+/** Painting counts as finished once it has gone quiet this long; it's given up on after the cap. */
+const PAINT_QUIET_MS = 300;
+const PAINT_CAP_MS = 10_000;
+
+/**
+ * A PNG of a page laid out 1080 px wide, cut to the height of what's on it (#547).
+ *
+ * The page is drawn off-screen at 1 pixel per CSS pixel and taken from its own paint, not
+ * captured from a window: on some laptops (an Intel Arc GPU at 250 % scaling) capturing a hidden
+ * window fails every time with "UnknownVizError", whatever its size, and a hidden window is cut
+ * down to the screen's height. Off-screen drawing doesn't use the screen at all.
+ */
 export async function pngOf(html: string): Promise<Buffer> {
-  return onPage(html, PICTURE, async (win) => {
-    const shot = await win.webContents.capturePage(undefined, { stayHidden: true });
-    // On a high-DPI screen the shot has more pixels than the page: back to 1080 wide.
-    const image =
-      shot.getSize().width === PICTURE.width
-        ? shot
-        : shot.resize({ width: PICTURE.width, quality: 'best' });
-    const { width, height } = image.getSize();
-    const keep = contentHeight(image.toBitmap(), width, height);
-    return image.crop({ x: 0, y: 0, width, height: keep }).toPNG();
+  return onPage(
+    html,
+    PICTURE,
+    async (win) => {
+      // A page that runs past the picture is cut, never drawn with a scrollbar.
+      await win.webContents.insertCSS('html, body { overflow: hidden !important; }');
+      const shot = await settledPaint(win);
+      // Drawn at 1 pixel per CSS pixel, so already 1080 wide; resized only if it ever isn't.
+      const image =
+        shot.getSize().width === PICTURE.width
+          ? shot
+          : shot.resize({ width: PICTURE.width, quality: 'best' });
+      const { width, height } = image.getSize();
+      const keep = contentHeight(image.toBitmap(), width, height);
+      return image.crop({ x: 0, y: 0, width, height: keep }).toPNG();
+    },
+    { offscreen: { deviceScaleFactor: 1 } },
+  );
+}
+
+/** The off-screen page's last full frame, once painting has gone quiet. */
+function settledPaint(win: BrowserWindow): Promise<Electron.NativeImage> {
+  return new Promise((resolve, reject) => {
+    let last: Electron.NativeImage | null = null;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      clearTimeout(quiet);
+      clearTimeout(cap);
+      win.webContents.off('paint', onPaint);
+      if (last) resolve(last);
+      else reject(new Error(`the picture wasn't drawn within ${PAINT_CAP_MS} ms`));
+    };
+    const onPaint = (
+      _e: Electron.Event,
+      _dirty: Electron.Rectangle,
+      image: Electron.NativeImage,
+    ) => {
+      if (image.isEmpty()) return;
+      last = image;
+      clearTimeout(quiet);
+      quiet = setTimeout(finish, PAINT_QUIET_MS);
+    };
+    const cap = setTimeout(finish, PAINT_CAP_MS);
+    win.webContents.on('paint', onPaint);
+    win.webContents.invalidate();
   });
 }
 
 /**
  * Lay a page out in a hidden window with no scripts, no preload and no network, then hand the
  * window to `use`. The page goes through a file of its own, as a page of card photos is too big
- * for a data URL.
+ * for a data URL. `extra` adds to the window's web preferences (off-screen drawing for pictures).
  */
 async function onPage<T>(
   html: string,
   size: { readonly width: number; readonly height: number },
   use: (win: BrowserWindow) => Promise<T>,
+  extra: Pick<Electron.WebPreferences, 'offscreen'> = {},
 ): Promise<T> {
   const folder = mkdtempSync(join(app.getPath('temp'), 'tscore-print-'));
   const page = join(folder, 'page.html');
@@ -355,8 +402,10 @@ async function onPage<T>(
     ...size,
     useContentSize: true,
     enableLargerThanScreen: true,
-    webPreferences: { javascript: false, sandbox: true, contextIsolation: true },
+    webPreferences: { ...extra, javascript: false, sandbox: true, contextIsolation: true },
   });
+  // A new window is cut down to the screen's height; setting its size again isn't.
+  win.setContentSize(size.width, size.height);
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   try {

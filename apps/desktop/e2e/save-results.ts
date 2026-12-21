@@ -40,7 +40,8 @@ export async function saveResultsTo(
     for (const name of only) await dialog.getByRole('checkbox', { name }).check();
   }
   await dialog.getByRole('button', { name: /^Save (all|chosen)/ }).click();
-  await expect(dialog).toBeHidden(timeout === undefined ? {} : { timeout });
+  // Saving every PDF, page and picture takes a while on a slow macOS runner.
+  await expect(dialog).toBeHidden({ timeout: timeout ?? 60_000 });
   await expect(window.getByRole('status').filter({ hasText: /Saved \d+ files? to/ })).toContainText(
     folder,
   );

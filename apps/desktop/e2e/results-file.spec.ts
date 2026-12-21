@@ -60,7 +60,8 @@ test('a results file becomes a past event with final results, saved as a PDF and
     .getByRole('button', { name: /^Save all/ })
     .click();
   const saved = window.getByRole('status').filter({ hasText: /Saved \d+ files to/ });
-  await expect(saved).toContainText('EVCT results FINAL');
+  // Save all makes every PDF, page and picture: on a slow macOS runner that takes over 5 s.
+  await expect(saved).toContainText('EVCT results FINAL', { timeout: 60_000 });
   const folder = (await saved.textContent())
     ?.replace(/^Saved \d+ files to /, '')
     .replace(/Open folder$/, '')

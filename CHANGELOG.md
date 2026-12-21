@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.16](https://github.com/offdarecord/tScore/compare/v0.9.15...v0.9.16) (2026-12-21)
+
+
+### Fixed
+
+* **Save results… works on laptops with a high-DPI screen.** On some laptops (for example a screen at 250 % scaling), Save results… stopped with "Something went wrong (TS-APP-001)" when it reached the class pictures, after saving the PDFs and web pages. The pictures are now drawn in a way that works on any screen, and they look the same as before. If a laptop still can't draw them, a clear message (TS-RES-016) says to untick **Pictures** and save again ([#561](https://github.com/offdarecord/tScore/issues/561))
+
 ## [0.9.15](https://github.com/offdarecord/tScore/compare/v0.9.14...v0.9.15) (2026-12-21)
 
 

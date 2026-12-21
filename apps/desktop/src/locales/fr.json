@@ -385,6 +385,7 @@
     "moved": "Enregistré et vérifié : {{name}} ({{mb}} Mo).",
     "movedCardTypes_one": "Il contient le type de carton de l'épreuve, pour que l'autre ordinateur puisse lire ses cartons.",
     "movedCardTypes_other": "Il contient les {{count}} types de carton de l'épreuve, pour que l'autre ordinateur puisse lire ses cartons.",
+    "movedCardTypes_many": "Il contient les {{count}} types de carton de l'épreuve, pour que l'autre ordinateur puisse lire ses cartons.",
     "showInFolder": "Afficher dans le dossier",
     "fileGone": "Ce fichier n'est plus là.",
     "readme": "Ceci est le dossier de travail de tScore pour {{event}}.\n\nPour partager ou déplacer cette épreuve, utilisez Partager ou déplacer cette épreuve dans tScore (Réglages de l'épreuve, ou Enregistrer en un seul fichier… dans Gérer les épreuves). Ne copiez pas ces fichiers : les derniers cartons n'y sont peut-être pas encore.\n"

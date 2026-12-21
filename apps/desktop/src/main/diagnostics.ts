@@ -90,6 +90,8 @@ export function laptopLine(p: {
   readonly versions: Readonly<Record<string, string | undefined>>;
   readonly packaged: boolean;
   readonly locale: string;
+  /** The laptop's region, for dates on screen and a new event's region (#65), e.g. "AU". */
+  readonly region?: string;
   readonly screens: readonly Screen[];
   readonly eventsDisk: { freeMb: number; totalMb: number } | null;
   readonly now: Date;
@@ -106,6 +108,7 @@ export function laptopLine(p: {
     node: p.versions['node'] ?? '',
     installed: p.packaged,
     locale: p.locale,
+    ...(p.region && { region: p.region }),
     timeZone: timeZone(p.now),
     screens: p.screens.map((s) => `${s.width}x${s.height}@${s.scaleFactor}`),
     eventsDisk: p.eventsDisk,

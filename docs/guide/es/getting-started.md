@@ -1,4 +1,4 @@
-<!-- translated-from: 24fe4152 -->
+<!-- translated-from: 7fc1bd53 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -146,7 +146,9 @@ versión.
 - **Idioma**, arriba, fija el idioma de las pantallas. **Como Windows** usa el idioma del
   portátil cuando tScore lo tiene, e inglés cuando no. La elección se queda en este portátil y
   se aplica al momento. Los resultados impresos siguen en cambio el **Idioma de los resultados**
-  de la prueba (consulta [Configuración de la prueba](before-the-event.md)). Las
+  y la **Región de impresión** de la prueba (consulta
+  [Configuración de la prueba](before-the-event.md)). Las fechas y horas en pantalla siguen la
+  región del portátil. Las
   impresiones, los PDF y las etiquetas siempre son claros.
 - Los botones grises que dicen "Llegará en una versión posterior de tScore" son funciones aún no
   hechas.

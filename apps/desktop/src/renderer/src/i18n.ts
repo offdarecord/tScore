@@ -3,8 +3,10 @@ import { initReactI18next } from 'react-i18next';
 import {
   coreTranslator,
   dateLocale,
+  DEFAULT_DATE_REGION,
   messagesFor,
   pickLanguage,
+  regionOf,
   resourcesFor,
 } from '../../shared/i18n';
 
@@ -46,9 +48,18 @@ export const coreT = coreTranslator((key, options) =>
 
 export default i18next;
 
-/** The locale for dates and times on screen, following the Language choice (#310). */
+/**
+ * The laptop's region (#65), which the main process passed in the page's address (`?region=`):
+ * dates and times on screen follow it, and a new event starts with it.
+ */
+export const laptopRegion: string =
+  (inBrowser &&
+    regionOf(`en-${new URLSearchParams(window.location.search).get('region') ?? ''}`)) ||
+  DEFAULT_DATE_REGION;
+
+/** The locale for dates and times on screen: the Language choice's words in the laptop's region. */
 export function dateLocaleNow(): string {
-  return dateLocale(i18next.language || 'en');
+  return dateLocale(i18next.language || 'en', laptopRegion);
 }
 
 /**

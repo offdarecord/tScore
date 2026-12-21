@@ -51,6 +51,10 @@ results or on the labels.
 - **Results language**: the language of the results PDF and CSV, the live scores big screen
   and the card labels. **Same as the screens** follows the laptop's Language choice. Set it when
   the desk works in one language and the event publishes in another.
+- **Printing region**: the region whose style the results PDF, rider sheets and other printouts
+  use for dates and times, for example "Sat 6 Feb 2027" in Australia or "Sat, Feb 6, 2027" in the
+  United States. A new event starts with the laptop's region, and the event prints the same way
+  on any laptop it's moved to. The screens always follow the laptop's own region setting.
 
 **Classes**
 

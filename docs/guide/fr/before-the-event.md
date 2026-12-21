@@ -1,4 +1,4 @@
-<!-- translated-from: 534e4001 -->
+<!-- translated-from: 4b088585 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -63,6 +63,10 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
   résultats en direct et des étiquettes de carton. **Comme les écrans** suit la langue choisie
   sur l'ordinateur. Réglez-la quand le secrétariat travaille dans une langue et que l'épreuve
   publie dans une autre.
+- **Région d'impression** : la région dont le PDF des résultats, les feuilles de pilote et les
+  autres impressions suivent le format pour les dates et heures, par exemple « sam. 6 févr. 2027 »
+  en France. Une nouvelle épreuve prend la région de l'ordinateur, et s'imprime de la même façon
+  sur tout ordinateur où on la déplace. Les écrans suivent toujours la région de l'ordinateur.
 
 **Catégories**
 

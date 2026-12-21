@@ -29,7 +29,7 @@ import { contextMenuTemplate } from './context-menu';
 import { attemptAsync, closeEvents, currentStore, eventHandlers, eventsDir } from './events';
 import { cancelSignIn, entryPlaceEvents, entryPlaceState, signIn, signOut } from './entry-place';
 import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen } from './live';
-import { chooseLanguage, chosenLanguage, isChoosable, uiLanguage } from './locale';
+import { chooseLanguage, chosenLanguage, isChoosable, laptopRegion, uiLanguage } from './locale';
 import { resultsLanguage, screenLanguage, t } from './i18n';
 import { startLogging } from './logging';
 import { places } from './places';
@@ -599,6 +599,8 @@ function createWindow(): void {
   const deskCorners = process.env['TSCORE_DESK_CORNERS'] === '1';
   const query: Record<string, string> = {
     lang: uiLanguage(),
+    // The laptop's region, for dates and times on screen and a new event's region (#65).
+    region: laptopRegion(),
     ...(practice && { practice: '1' }),
     ...(deskCorners && { deskCorners: '1' }),
   };

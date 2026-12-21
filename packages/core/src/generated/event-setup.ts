@@ -108,7 +108,7 @@ export interface Event {
    */
   results_language?: string;
   /**
-   * The region whose style dates and times are printed in on the results PDF, rider sheets and anything else handed out (#65), as an ISO 3166 country code, e.g. AU for "Sat 6 Feb 2027" or US for "Sat, Feb 6, 2027". Set to the laptop's region when the event is created, so the event prints the same way on any laptop. Omitted in events made before 0.9.15: AU.
+   * The region whose style dates and times are printed in on the results PDF, rider sheets and anything else handed out (#65), as an ISO 3166 country code, e.g. AU for "Sat 6 Feb 2027" or US for "Sat, Feb 6, 2027". Set to the laptop's region when the event is created, so the event prints the same way on any laptop. Omitted means AU: tScore leaves AU out, so versions before 0.9.15 can still save the setup of an Australian event.
    */
   date_region?: string;
   /**

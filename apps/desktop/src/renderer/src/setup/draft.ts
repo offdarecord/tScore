@@ -268,7 +268,10 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
   else delete event.club;
   if (draft.resultsLanguage) event.results_language = draft.resultsLanguage;
   else delete event.results_language;
-  event.date_region = draft.dateRegion;
+  // No region means AU, and tScore before 0.9.15 can't save an event setup holding one: an
+  // Australian event leaves it out, so every version at the desk can still change its setup.
+  if (draft.dateRegion !== DEFAULT_DATE_REGION) event.date_region = draft.dateRegion;
+  else delete event.date_region;
   // One card type is kept as before (card_profile alone); more than one are listed (#150).
   const preferred = draft.cardTypes.includes(draft.defaultCardType)
     ? draft.defaultCardType

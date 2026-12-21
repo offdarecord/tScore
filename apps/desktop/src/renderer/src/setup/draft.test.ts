@@ -283,3 +283,15 @@ describe('two laps on one card in Event setup (#513)', () => {
     expect(labelsFor(cls, 10, true)).toBe(20);
   });
 });
+
+describe('the region dates are printed in (#65)', () => {
+  it('leaves AU out, so tScore before 0.9.15 can still save the setup, and keeps any other', () => {
+    expect(toSetup(toDraft(base, 'AU'), base).event.date_region).toBeUndefined();
+    const us = toSetup(toDraft(base, 'US'), base);
+    expect(us.event.date_region).toBe('US');
+    expect(toDraft(us).dateRegion).toBe('US');
+    const backToAu = toSetup({ ...toDraft(us), dateRegion: 'AU' }, us);
+    expect(backToAu.event.date_region).toBeUndefined();
+    expect(toDraft(backToAu).dateRegion).toBe('AU');
+  });
+});

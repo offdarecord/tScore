@@ -1,4 +1,4 @@
-<!-- translated-from: 534e4001 -->
+<!-- translated-from: 4b088585 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -61,6 +61,10 @@ categoría sin usar en los resultados ni en las etiquetas.
   resultados en directo y de las etiquetas de tarjeta. **El mismo que las pantallas** sigue el
   idioma elegido en el portátil. Cámbialo cuando la mesa trabaje en un idioma y la prueba publique
   en otro.
+- **Región de impresión**: la región cuyo formato usan el PDF de resultados, las hojas de piloto
+  y lo demás impreso para fechas y horas, por ejemplo "sáb 6 feb 2027" en España. Una prueba
+  nueva empieza con la región del portátil, y se imprime igual en cualquier portátil al que se
+  lleve. Las pantallas siguen siempre la región del propio portátil.
 
 **Categorías**
 

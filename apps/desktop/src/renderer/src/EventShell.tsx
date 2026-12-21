@@ -62,7 +62,7 @@ export function EventNav(props: {
   return (
     <Stack gap={2} component="nav" aria-label={t('nav.label')}>
       <BackButton onBack={onClose} />
-      <div style={{ padding: '10px 12px 4px' }}>
+      <Box pt="xs" px="sm" pb={4}>
         <Text fw={700} size="lg">
           {setup.event.name}
         </Text>
@@ -70,7 +70,7 @@ export function EventNav(props: {
           {setup.event.code}
           {date ? ` · ${formatDate(date)}` : ''}
         </Text>
-      </div>
+      </Box>
       <NavHeading>{t('nav.before')}</NavHeading>
       <NavGroup>
         <NavLink

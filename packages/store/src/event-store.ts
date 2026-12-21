@@ -1254,24 +1254,7 @@ export class EventStore {
       this.#replaceCard(card, 'card.rescan');
       return this.#cardId(card.number, card.day, card.lap);
     }
-    const sections = this.#sectionsFor(card.number, card.day, card.lap);
-    if (card.scores.length !== sections) {
-      throw new StoreError(
-        'STORE_WRONG_SECTION_COUNT',
-        `Rider ${card.number}, day ${card.day} lap ${card.lap}: ${card.scores.length} scores, but the class rides ${sections} sections.`,
-        {
-          key: 'errors.STORE_WRONG_SECTION_COUNT',
-          values: {
-            number: card.number,
-            day: card.day,
-            lap: card.lap,
-            card: card.scores.length,
-            sections,
-          },
-        },
-      );
-    }
-    card.scores.forEach((v, i) => this.#checkScore(v, card, i + 1));
+    this.#checkCard(card);
     const now = stamp(this.#ctx);
     const receivedAt = card.receivedAt === undefined ? now : checkTime(card.receivedAt);
     const cardId = newId(this.#ctx);
@@ -2180,13 +2163,8 @@ export class EventStore {
     this.#replaceCard(card, 'card.rescan');
   }
 
-  /**
-   * Replace every section of a card in one go, with the new photo and card type. The class may
-   * ride more or fewer sections than when the card first came in (#497): a section added since
-   * gets its first version, and one taken away is left undecided, should it come back.
-   */
-  #replaceCard(card: RecordCard, kind: string): void {
-    const cardId = this.#cardId(card.number, card.day, card.lap);
+  /** Throw unless the card has one allowed score for each section its class rides. */
+  #checkCard(card: RecordCard): void {
     const sections = this.#sectionsFor(card.number, card.day, card.lap);
     if (card.scores.length !== sections) {
       throw new StoreError(
@@ -2205,6 +2183,16 @@ export class EventStore {
       );
     }
     card.scores.forEach((v, i) => this.#checkScore(v, card, i + 1));
+  }
+
+  /**
+   * Replace every section of a card in one go, with the new photo and card type. The class may
+   * ride more or fewer sections than when the card first came in (#497): a section added since
+   * gets its first version, and one taken away is left undecided, should it come back.
+   */
+  #replaceCard(card: RecordCard, kind: string): void {
+    const cardId = this.#cardId(card.number, card.day, card.lap);
+    this.#checkCard(card);
     const current = this.#db
       .prepare('SELECT id, section FROM score_version WHERE card_id = ? AND superseded_by IS NULL')
       .all(cardId) as { id: string; section: number }[];

@@ -1,4 +1,4 @@
-import { Radio, Stack, Text } from '@mantine/core';
+import { Box, Radio, Stack, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import type { LapPenaltyInfo } from '../../shared/ipc';
 import { PENALTY_SHORT } from './cards/ManualEntry';
@@ -29,7 +29,7 @@ export function PenaltyMove(props: {
     <>
       <div>
         <Text>{t('shorten.penalties', { count: penalties.length })}</Text>
-        <ul style={{ margin: 0, paddingLeft: 20 }}>
+        <Box component="ul" m={0} pl="lg">
           {penalties.map((p) => (
             <li key={p.id}>
               {t('shorten.penalty', {
@@ -41,7 +41,7 @@ export function PenaltyMove(props: {
               })}
             </li>
           ))}
-        </ul>
+        </Box>
       </div>
       {targets.size > 0 ? (
         <Radio.Group

@@ -37,7 +37,9 @@ These pictures are the bar. They're the screenshot tests' baselines
   `Button` whose `onClick` is `onBack` (#427).
 - **Sections:** `Paper withBorder radius="md" p="lg"`, headed by `Title order={3} size="h4"`.
 - **Spacing:** Mantine's scale only (`xs` `sm` `md` `lg` `xl` on `gap`, `p`, `m`…). Screens
-  stack sections with `Stack gap="lg"`, and fields with `gap="md"`. No pixel margins or padding.
+  stack sections with `Stack gap="lg"`, and fields with `gap="md"`. No pixel margins or padding
+  in `style` (lint stops them, #342): use Mantine's `p`/`m` props, or `Box component="ul"` for a
+  bulleted list (`m={0} pl="lg"`). A drawing of a real object (`CardPreview.tsx`) is exempt.
 - **Width:** forms and wizards are capped (`maw`) so lines stay readable; tables may be full width.
 - **Wizards:** a `Stepper`, one step at a time in a `Paper`, `StepButtons` ("Previous step" /
   "Next step") underneath; the last step's forward button says what it does ("Done", "Save").

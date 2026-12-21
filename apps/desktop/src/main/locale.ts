@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app } from 'electron';
 import log from 'electron-log/main';
-import { isPseudo, LANGUAGES } from '../shared/i18n';
+import { DEFAULT_DATE_REGION, isPseudo, LANGUAGES, regionOf } from '../shared/i18n';
 
 /**
  * The screens' language (#310): the one chosen in the top bar, kept per laptop in
@@ -40,4 +40,15 @@ export function uiLanguage(): string {
   const test = process.env['TSCORE_TEST_LOCALE'];
   if (test && !app.isPackaged) return chosenLanguage() ?? test;
   return chosenLanguage() ?? app.getLocale();
+}
+
+/**
+ * The laptop's region (#65), for the style of dates and times on its screens and the region a
+ * new event starts with: Windows' or macOS's regional format, e.g. "AU". Tests can ask for
+ * another in a development build (TSCORE_TEST_REGION).
+ */
+export function laptopRegion(): string {
+  const test = process.env['TSCORE_TEST_REGION'];
+  if (test && !app.isPackaged && regionOf(`en-${test}`)) return test;
+  return regionOf(app.getSystemLocale()) ?? regionOf(app.getLocale()) ?? DEFAULT_DATE_REGION;
 }

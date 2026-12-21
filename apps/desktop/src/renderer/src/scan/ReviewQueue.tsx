@@ -1,4 +1,5 @@
 import {
+  Box,
   Button,
   Group,
   Modal,
@@ -11,7 +12,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { acceptedCardTypes, missedSectionScore, sectionScores } from '@tscore/core';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { riderFoundWords } from './riderFound';
 import type {
@@ -299,6 +300,9 @@ function Photo({ item }: { item: ReviewItem }) {
   );
 }
 
+/** Room left of the card photo for the numbers on the rings (px). */
+const GUTTER = 30;
+
 /**
  * A card picture at a given height: the straightened card with its rows in question ringed and
  * numbered (`view` set), or the whole photo.
@@ -332,7 +336,7 @@ function CardPicture(props: {
   }
   const H = view.card.height_mm;
   return (
-    <div style={{ position: 'relative', display: 'inline-block', paddingLeft: 30 }}>
+    <Box pl={GUTTER} style={{ position: 'relative', display: 'inline-block' }}>
       <img
         src={props.src}
         alt={props.alt}
@@ -347,7 +351,7 @@ function CardPicture(props: {
             className="tscore-ring"
             data-section={section}
             style={{
-              left: 30 - 4,
+              left: GUTTER - 4,
               right: -4,
               top: `calc(${(row.top / H) * 100}% - 3px)`,
               height: `calc(${((row.bottom - row.top) / H) * 100}% + 6px)`,
@@ -355,32 +359,16 @@ function CardPicture(props: {
           />
         );
       })}
-    </div>
+    </Box>
   );
 }
 
 /**
- * A card the scan desk couldn't read (#207): its photo, and Enter by hand, which opens it on
- * Manual entry. Saving its scores there clears it from the queue.
+ * One card in the queue: its photo beside a heading naming the rider, lap and class, and how
+ * the desk found the rider. The card's own text and buttons go underneath.
  */
-/** How the desk found the card's rider (#313); nothing for a card scanned before 0.9.4. */
-function RiderFoundLine({ item }: { item: ReviewItem }) {
-  const words = riderFoundWords(item.rider);
-  return words ? (
-    <Text size="sm" c="dimmed" mt={-8}>
-      {words}
-    </Text>
-  ) : null;
-}
-
-function UnreadCard(props: {
-  item: ReviewItem;
-  onEnter?: (card: CardToEnter) => void;
-  onDiscarded: (items: ReviewItem[], words: string) => void;
-  onError: (e: AppError) => void;
-}) {
+function CardFrame({ item, children }: { item: ReviewItem; children: ReactNode }) {
   const { t } = useTranslation();
-  const { item } = props;
   const label = t('review.label', {
     number: item.number,
     name: item.name ? t('review.labelName', { name: item.name }) : '',
@@ -397,30 +385,59 @@ function UnreadCard(props: {
             {label}
           </Title>
           <RiderFoundLine item={item} />
-          <Text fw={700} c="var(--ts-error-fg)">
-            {t('review.unread')}
-          </Text>
-          <Text>{t('review.unreadHelp')}</Text>
-          <Group>
-            {props.onEnter && (
-              <Button
-                onClick={() =>
-                  props.onEnter?.({
-                    number: item.number,
-                    day: item.day,
-                    lap: item.lap,
-                    imagePath: item.imagePath,
-                  })
-                }
-              >
-                {t('review.enterByHand')}
-              </Button>
-            )}
-            <DiscardButton item={item} onDiscarded={props.onDiscarded} onError={props.onError} />
-          </Group>
+          {children}
         </Stack>
       </Group>
     </Paper>
+  );
+}
+
+/** How the desk found the card's rider (#313); nothing for a card scanned before 0.9.4. */
+function RiderFoundLine({ item }: { item: ReviewItem }) {
+  const words = riderFoundWords(item.rider);
+  return words ? (
+    <Text size="sm" c="dimmed" mt={-8}>
+      {words}
+    </Text>
+  ) : null;
+}
+
+/**
+ * A card the scan desk couldn't read (#207): its photo, and Enter by hand, which opens it on
+ * Manual entry. Saving its scores there clears it from the queue.
+ */
+function UnreadCard(props: {
+  item: ReviewItem;
+  onEnter?: (card: CardToEnter) => void;
+  onDiscarded: (items: ReviewItem[], words: string) => void;
+  onError: (e: AppError) => void;
+}) {
+  const { t } = useTranslation();
+  const { item } = props;
+  return (
+    <CardFrame item={item}>
+      <Text fw={700} c="var(--ts-error-fg)">
+        {t('review.unread')}
+      </Text>
+      <Text>{t('review.unreadHelp')}</Text>
+      <Group>
+        {props.onEnter && (
+          <Button
+            onClick={() =>
+              props.onEnter?.({
+                number: item.number,
+                day: item.day,
+                lap: item.lap,
+                imagePath: item.imagePath,
+              })
+            }
+          >
+            {t('review.enterByHand')}
+          </Button>
+        )}
+        <DiscardButton item={item} onDiscarded={props.onDiscarded} onError={props.onError} />
+      </Group>
+    </CardFrame>
   );
 }
 
@@ -452,97 +469,81 @@ function ReviewCard(props: {
             })
           : props.onError(r.error),
       );
-  const label = t('review.label', {
-    number: item.number,
-    name: item.name ? t('review.labelName', { name: item.name }) : '',
-    class: item.className,
-    day: item.day,
-    lap: item.lap,
-  });
 
   return (
-    <Paper withBorder radius="md" p="lg" component="section" aria-label={label} id={cardId(item)}>
-      <Group align="flex-start" gap="lg" wrap="nowrap">
-        <Photo item={item} />
-        <Stack gap="sm" style={{ flex: 1 }}>
-          <Title order={3} size="h4">
-            {label}
-          </Title>
-          <RiderFoundLine item={item} />
-          {props.showType && item.cardType && (
-            <Text>{t('scan.readAs', { name: item.cardType.name })}</Text>
-          )}
-          <Text>
-            {t('review.readSoFar')}{' '}
-            {item.scores.map((s, i) => (
-              <Text key={i} span fw={700} mr={6}>
-                {s ?? '?'}
-              </Text>
-            ))}
+    <CardFrame item={item}>
+      {props.showType && item.cardType && (
+        <Text>{t('scan.readAs', { name: item.cardType.name })}</Text>
+      )}
+      <Text>
+        {t('review.readSoFar')}{' '}
+        {item.scores.map((s, i) => (
+          <Text key={i} span fw={700} mr={6}>
+            {s ?? '?'}
           </Text>
-          {item.sections.map((s) => (
-            <div key={s.section}>
-              <Text fw={600}>
-                {t('review.section', {
-                  section: s.section,
-                  reason: t(REASONS[s.reason ?? ''] ?? 'review.notDecided'),
-                })}
-              </Text>
-              <SegmentedControl
-                aria-label={t('review.scoreFor', { section: s.section })}
-                value={picked[s.section] ?? ''}
-                onChange={(v) => setPicked((p) => ({ ...p, [s.section]: v }))}
-                data={props.values.map((v) => ({ value: String(v), label: String(v) }))}
-              />
-            </div>
-          ))}
-          <Group>
-            <Button
-              disabled={!ready}
-              onClick={() =>
-                decide(
-                  item.sections.map((s) => ({
-                    section: s.section,
-                    value: Number(picked[s.section]),
-                  })),
-                )
-              }
-            >
-              {t('review.save')}
-            </Button>
-            {missed.length > 0 && (
-              <Button
-                color="yellow.5"
-                c="black"
-                leftSection={<WarningIcon />}
-                onClick={() =>
-                  decide(
-                    missed.map((section) => ({
-                      section,
-                      value: missedSectionScore(item.sectionRule),
-                      missed: true as const,
-                    })),
-                  )
-                }
-              >
-                {t('review.scoreMissed', {
-                  count: missed.length,
-                  sections: sectionList(missed),
-                  score: missedSectionScore(item.sectionRule),
-                })}
-              </Button>
-            )}
-            <DiscardButton
-              item={item}
-              onDiscarded={(next, words) =>
-                props.onSaved(next, words, { action: 'discarded', sections: [] })
-              }
-              onError={props.onError}
-            />
-          </Group>
-        </Stack>
+        ))}
+      </Text>
+      {item.sections.map((s) => (
+        <div key={s.section}>
+          <Text fw={600}>
+            {t('review.section', {
+              section: s.section,
+              reason: t(REASONS[s.reason ?? ''] ?? 'review.notDecided'),
+            })}
+          </Text>
+          <SegmentedControl
+            aria-label={t('review.scoreFor', { section: s.section })}
+            value={picked[s.section] ?? ''}
+            onChange={(v) => setPicked((p) => ({ ...p, [s.section]: v }))}
+            data={props.values.map((v) => ({ value: String(v), label: String(v) }))}
+          />
+        </div>
+      ))}
+      <Group>
+        <Button
+          disabled={!ready}
+          onClick={() =>
+            decide(
+              item.sections.map((s) => ({
+                section: s.section,
+                value: Number(picked[s.section]),
+              })),
+            )
+          }
+        >
+          {t('review.save')}
+        </Button>
+        {missed.length > 0 && (
+          <Button
+            color="yellow.5"
+            c="black"
+            leftSection={<WarningIcon />}
+            onClick={() =>
+              decide(
+                missed.map((section) => ({
+                  section,
+                  value: missedSectionScore(item.sectionRule),
+                  missed: true as const,
+                })),
+              )
+            }
+          >
+            {t('review.scoreMissed', {
+              count: missed.length,
+              sections: sectionList(missed),
+              score: missedSectionScore(item.sectionRule),
+            })}
+          </Button>
+        )}
+        <DiscardButton
+          item={item}
+          onDiscarded={(next, words) =>
+            props.onSaved(next, words, { action: 'discarded', sections: [] })
+          }
+          onError={props.onError}
+        />
       </Group>
-    </Paper>
+    </CardFrame>
   );
 }
 

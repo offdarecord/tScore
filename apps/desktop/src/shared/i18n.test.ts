@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import en from '../locales/en.json';
 import {
   dateLocale,
+  DEFAULT_DATE_REGION,
+  eventDateRegion,
   LANGUAGE_NAMES,
   LANGUAGES,
   messagesFor,
@@ -11,6 +13,7 @@ import {
   PSEUDO,
   PSEUDO_LONG,
   pseudoLong,
+  regionOf,
   resourcesFor,
 } from './i18n';
 
@@ -142,10 +145,40 @@ describe('each shipped language', () => {
   }
 });
 
-describe('dates in a language', () => {
-  it('are Australian in English and the pseudo-language, the language itself otherwise', () => {
+describe('dates in a language and region (#65)', () => {
+  it('are Australian when no region is given, as every event before 0.9.15 printed', () => {
     expect(dateLocale('en')).toBe('en-AU');
     expect(dateLocale(PSEUDO)).toBe('en-AU');
-    expect(dateLocale('de')).toBe('de');
+    expect(dateLocale('de')).toBe('de-AU');
+  });
+
+  it("write the language's words in the region's order", () => {
+    const moment = Date.UTC(2027, 1, 6, 4, 5);
+    const show = (locale: string) =>
+      new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(moment);
+    expect(show(dateLocale('en', 'AU'))).toBe('6 Feb 2027');
+    expect(show(dateLocale('en', 'US'))).toBe('Feb 6, 2027');
+    expect(show(dateLocale('es', 'ES'))).toBe('6 feb 2027');
+    // German words on an Australian laptop: German has no Australian style, so German order.
+    expect(show(dateLocale('de', 'AU'))).toBe('6. Feb. 2027');
+  });
+
+  it('reads the region from a laptop locale, or none', () => {
+    expect(regionOf('en-AU')).toBe('AU');
+    expect(regionOf('en_US')).toBe('US');
+    expect(regionOf('de')).toBeNull();
+    expect(regionOf('')).toBeNull();
+    expect(regionOf('not a locale')).toBeNull();
+  });
+
+  it("prints an event in its own region, or Australia's for an event made before 0.9.15", () => {
+    expect(eventDateRegion({ date_region: 'US' })).toBe('US');
+    expect(eventDateRegion({})).toBe(DEFAULT_DATE_REGION);
+    expect(eventDateRegion(null)).toBe('AU');
   });
 });

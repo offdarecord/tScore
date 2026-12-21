@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Radio, Stack, Text, TextInput } from '@mantine/core';
+import { Box, Button, Group, Modal, Radio, Stack, Text, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import type { LapChangeInfo, ShortenChoice } from '../../../shared/ipc';
 import i18next from '../i18n';
@@ -67,7 +67,7 @@ export function ShortenDialog(props: {
     >
       <Stack gap="md">
         {!same && (
-          <ul style={{ margin: 0, paddingLeft: 20 }}>
+          <Box component="ul" m={0} pl="lg">
             {changes.map((c) => (
               <li key={`${c.className}-${c.day}`}>
                 {c.toLaps > 0
@@ -80,7 +80,7 @@ export function ShortenDialog(props: {
                   : i18next.t('shorten.lineDay', { name: c.className, day: c.day })}
               </li>
             ))}
-          </ul>
+          </Box>
         )}
         {riders.length > 0 && (
           <Text>

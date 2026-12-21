@@ -1,4 +1,4 @@
-<!-- translated-from: 534e4001 -->
+<!-- translated-from: 4b088585 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -61,6 +61,10 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
   den Live-Ergebnissen und von den Kartenetiketten. **Wie die Bildschirme** folgt der
   Sprachauswahl des Laptops. Stellen Sie sie ein, wenn die Auswertung in einer Sprache arbeitet
   und die Veranstaltung in einer anderen veröffentlicht.
+- **Druckregion**: die Region, deren Format Ergebnis-PDF, Fahrerblätter und andere Ausdrucke
+  für Datum und Uhrzeit verwenden, zum Beispiel „Sa., 6. Feb. 2027" in Deutschland. Eine neue
+  Veranstaltung übernimmt die Region des Laptops und wird auf jedem Laptop gleich gedruckt. Die
+  Bildschirme folgen immer der Regionseinstellung des Laptops selbst.
 
 **Klassen**
 

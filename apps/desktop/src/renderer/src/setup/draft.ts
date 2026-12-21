@@ -25,6 +25,7 @@ import {
   rowsForTwoLaps,
   gateTieBreaks,
 } from '@tscore/core';
+import { DEFAULT_DATE_REGION } from '../../../shared/i18n';
 import i18next from '../i18n';
 
 type Class = EventSetupTypes.Class;
@@ -94,6 +95,8 @@ export interface Draft {
   defaultCardType: string;
   /** The language the event publishes in (#310); '' for the screens' language. */
   resultsLanguage: string;
+  /** The region its printed dates follow (#65), e.g. "AU". */
+  dateRegion: string;
   /** Two laps on one card (#513): on, or off for a card per lap (the usual). */
   twoLapsOnCard: boolean;
   /** With two laps on one card: where lap 2's section 1 is punched; '' until it's chosen. */
@@ -105,7 +108,11 @@ const DEFAULT_START = '10:15';
 let nextKey = 0;
 const newKey = () => `c${++nextKey}`;
 
-export function toDraft(setup: EventSetup): Draft {
+/**
+ * The form's copy of a setup. `newRegion`: the region a setup without one starts with (#65), the
+ * laptop's for a new event; an older event without one keeps printing Australian dates.
+ */
+export function toDraft(setup: EventSetup, newRegion: string = DEFAULT_DATE_REGION): Draft {
   const days = setup.days.map((d) => {
     const sections: DraftSection[] = [];
     for (const s of d.section_details ?? []) {
@@ -143,6 +150,7 @@ export function toDraft(setup: EventSetup): Draft {
     cardTypes: acceptedCardTypes(setup.event),
     defaultCardType: defaultCardType(setup.event),
     resultsLanguage: setup.event.results_language ?? '',
+    dateRegion: setup.event.date_region ?? newRegion,
     twoLapsOnCard: setup.event.laps_on_card === 2,
     lap2Start: setup.event.lap2_start ?? '',
   };
@@ -260,6 +268,7 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
   else delete event.club;
   if (draft.resultsLanguage) event.results_language = draft.resultsLanguage;
   else delete event.results_language;
+  event.date_region = draft.dateRegion;
   // One card type is kept as before (card_profile alone); more than one are listed (#150).
   const preferred = draft.cardTypes.includes(draft.defaultCardType)
     ? draft.defaultCardType

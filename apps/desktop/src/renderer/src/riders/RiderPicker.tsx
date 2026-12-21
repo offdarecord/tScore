@@ -1,4 +1,4 @@
-import { Paper, Text, TextInput, type TextInputProps } from '@mantine/core';
+import { Box, Paper, Text, TextInput, type TextInputProps } from '@mantine/core';
 import { forwardRef, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RiderInfo } from '../../../shared/ipc';
@@ -128,7 +128,7 @@ function RiderPickerInner<R extends RiderInfo>(
           {matches.map((s, i) => {
             const on = i === active;
             return (
-              <div
+              <Box
                 key={s.number}
                 id={optionId(i)}
                 role="option"
@@ -137,11 +137,12 @@ function RiderPickerInner<R extends RiderInfo>(
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => highlight(i)}
                 onClick={() => onPick(s)}
+                py={8}
+                px="sm"
                 style={{
                   display: 'flex',
                   gap: 12,
                   width: '100%',
-                  padding: '8px 12px',
                   minHeight: 44,
                   alignItems: 'center',
                   cursor: 'pointer',
@@ -160,7 +161,7 @@ function RiderPickerInner<R extends RiderInfo>(
                 <Text c="inherit">
                   {riderName(s)} · {s.classes[0]}
                 </Text>
-              </div>
+              </Box>
             );
           })}
         </Paper>

@@ -121,12 +121,13 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
         />
         <UnstyledButton
           onClick={props.onStillOnCourse}
+          py="sm"
+          px={18}
           style={{
             ...TILE,
             background: view.counts.out ? 'var(--ts-error-solid)' : 'var(--ts-ok-bg)',
             color: view.counts.out ? 'white' : 'var(--ts-ok-fg)',
             borderRadius: 12,
-            padding: '12px 18px',
           }}
         >
           <Text size="sm" fw={700} tt="uppercase">

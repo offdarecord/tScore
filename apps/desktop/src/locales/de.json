@@ -238,6 +238,8 @@
     "overdueHelp": "Ein Fahrer ist überfällig, wenn er so lange über der Durchschnittsrunde seiner Klasse liegt. „Überfällig“ markiert niemanden als DNF.",
     "resultsLanguage": "Sprache der Ergebnisse",
     "resultsLanguageHelp": "Ergebnis-PDF und -CSV, Live-Ergebnisse und Kartenetiketten werden in dieser Sprache gedruckt. Die Bildschirme können in einer anderen sein.",
+    "dateRegion": "Druckregion",
+    "dateRegionHelp": "Ergebnisse, Fahrerblätter und alles Gedruckte zeigen Datum und Uhrzeit im Format dieser Region, auf jedem Laptop. Die Bildschirme folgen der Region dieses Laptops.",
     "sameAsScreens": "Wie die Bildschirme",
     "classes": "Klassen",
     "addClass": "Klasse hinzufügen",

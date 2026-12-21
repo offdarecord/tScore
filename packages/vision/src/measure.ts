@@ -3,6 +3,7 @@
  * picture was, kept with each reading and with each frame the desk couldn't read, so a camera's
  * tones can be checked without guessing.
  */
+import { blobAxes } from './blob-axes.js';
 import type { GreyImage } from './image.js';
 import type { PaperLight } from './light.js';
 
@@ -81,41 +82,7 @@ export function cardSize(
     if (at && holds) break;
   }
   if (!best || best.length < 6) return null;
-  let sx = 0;
-  let sy = 0;
-  for (const p of best) {
-    sx += p % w;
-    sy += Math.floor(p / w);
-  }
-  const cx = sx / best.length;
-  const cy = sy / best.length;
-  let xx = 0;
-  let yy = 0;
-  let xy = 0;
-  for (const p of best) {
-    const dx = (p % w) - cx;
-    const dy = Math.floor(p / w) - cy;
-    xx += dx * dx;
-    yy += dy * dy;
-    xy += dx * dy;
-  }
-  const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
-  const ux = Math.cos(angle);
-  const uy = Math.sin(angle);
-  let a0 = Infinity;
-  let a1 = -Infinity;
-  let b0 = Infinity;
-  let b1 = -Infinity;
-  for (const p of best) {
-    const dx = (p % w) - cx;
-    const dy = Math.floor(p / w) - cy;
-    const a = dx * ux + dy * uy;
-    const b = -dx * uy + dy * ux;
-    if (a < a0) a0 = a;
-    if (a > a1) a1 = a;
-    if (b < b0) b0 = b;
-    if (b > b1) b1 = b;
-  }
+  const { a0, a1, b0, b1 } = blobAxes(best, w);
   const along = (a1 - a0 + 1) * f;
   const across = (b1 - b0 + 1) * f;
   return { length: Math.max(along, across), width: Math.min(along, across) };

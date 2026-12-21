@@ -1,6 +1,7 @@
 import {
   Alert,
   Badge,
+  Box,
   Button,
   Checkbox,
   Group,
@@ -488,7 +489,7 @@ function RiderDialog(props: {
         />
         {stopDays.some((d) => d.laps.length + d.cutLaps.length > 0) && (
           <Alert color="yellow" role="status" title={t('riders.stopsTitle')}>
-            <ul style={{ margin: 0, paddingLeft: 20 }}>
+            <Box component="ul" m={0} pl="lg">
               {stopDays.flatMap((d) => [
                 d.laps.length > 0 && (
                   <li key={`${d.day}-laps`}>
@@ -510,7 +511,7 @@ function RiderDialog(props: {
                   </li>
                 ),
               ])}
-            </ul>
+            </Box>
             <Text mt="xs">{t('riders.stopsKept')}</Text>
           </Alert>
         )}

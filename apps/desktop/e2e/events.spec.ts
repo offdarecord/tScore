@@ -206,3 +206,32 @@ test('a new event starts with no classes; the usual ones and single ones are add
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
   await expect(window.getByLabel('Name of Minder')).toBeVisible();
 });
+
+test("printed dates follow the event's region; screens follow the laptop's (#65)", async () => {
+  // Made on an Australian laptop, so it prints Australian dates.
+  await fillNewEvent(window);
+  await expect(window.getByLabel('Printing region')).toHaveValue('AU');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+
+  // On an American laptop: the screens show American dates, the event still prints Australian.
+  await run.app.close();
+  run = await launchApp(run, { TSCORE_TEST_REGION: 'US' });
+  ({ window } = run);
+  await window.getByRole('button', { name: 'Open Example Club Trial' }).click();
+  const nav = window.getByRole('navigation', { name: 'Event' });
+  await expect(nav.getByText('ECT · Sat Feb 6 2027')).toBeVisible();
+  const region = window.getByLabel('Printing region');
+  await expect(region).toHaveValue('AU');
+  await expect(region.locator('option:checked')).toHaveText('Australia (Sat 6 Feb 2027)');
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  // A new event on this laptop starts with its region.
+  await window.getByRole('button', { name: 'All events' }).click();
+  await window.getByRole('button', { name: 'New event' }).click();
+  await expect(window.getByLabel('Printing region')).toHaveValue('US');
+});

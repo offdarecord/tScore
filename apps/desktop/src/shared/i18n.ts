@@ -46,11 +46,44 @@ export const isPseudo = (language: string): boolean =>
   language === PSEUDO || language === PSEUDO_LONG;
 
 /**
- * The locale dates and times are written in for a language (#310): tScore's English is
- * Australian English ("Sat 6 Feb 2027"); the pseudo-languages keep that too.
+ * The region dates follow when none is known (#65): an event made before 0.9.15 (every one of
+ * them printed Australian dates), or a laptop whose region can't be read.
  */
-export function dateLocale(language: string): string {
-  return language === 'en' || isPseudo(language) ? 'en-AU' : language;
+export const DEFAULT_DATE_REGION = 'AU';
+
+/** A locale's region as an ISO 3166 code ("en-AU" → "AU"), or null when it names none. */
+export function regionOf(locale: string | null | undefined): string | null {
+  if (!locale) return null;
+  try {
+    const region = new Intl.Locale(locale.replace(/_/g, '-')).region;
+    return region && /^[A-Z]{2}$/.test(region) ? region : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The one place a language and a region become the locale dates and times are written in
+ * (#310, #65): the words (month and day names) are the language's, the order and the clock are
+ * the region's. English on an Australian laptop is "en-AU" ("Sat 6 Feb 2027"), on an American
+ * one "en-US" ("Sat, Feb 6, 2027"); German in Australia is "de-AU" (German words, German
+ * order where the region has no German style of its own). The pseudo-languages write English.
+ */
+export function dateLocale(language: string, region: string = DEFAULT_DATE_REGION): string {
+  const words = isPseudo(language) ? 'en' : (language.split('-')[0] ?? 'en');
+  const tag = `${words}-${region}`;
+  try {
+    return Intl.DateTimeFormat.supportedLocalesOf([tag]).length > 0 ? tag : words;
+  } catch {
+    return words;
+  }
+}
+
+/** The region an event's printed and published output follows (#65): its own, else Australia's. */
+export function eventDateRegion(
+  event: { readonly date_region?: string } | null | undefined,
+): string {
+  return event?.date_region ?? DEFAULT_DATE_REGION;
 }
 
 /** The language to show for a requested one (e.g. the laptop's "en-AU"): English if no match. */

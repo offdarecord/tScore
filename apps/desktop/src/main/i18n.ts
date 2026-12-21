@@ -1,7 +1,13 @@
 import i18next from 'i18next';
 import type { EventSetup } from '@tscore/core';
-import { coreTranslator, dateLocale, pickLanguage, resourcesFor } from '../shared/i18n';
-import { uiLanguage } from './locale';
+import {
+  coreTranslator,
+  dateLocale,
+  eventDateRegion,
+  pickLanguage,
+  resourcesFor,
+} from '../shared/i18n';
+import { laptopRegion, uiLanguage } from './locale';
 
 /**
  * The main process's wording (dialog titles, the results PDF, …) from the same message files.
@@ -46,6 +52,11 @@ export function pageLanguage(): string {
   return screenLanguage();
 }
 
+/** The locale for dates in printed output that has no event (the series PDF): this laptop's. */
+export function pageDateLocale(): string {
+  return dateLocale(pageLanguage(), laptopRegion());
+}
+
 /**
  * The language an event publishes in (#310): its results language if one is set and shipped,
  * else the screens' language.
@@ -61,8 +72,11 @@ export function resultsWords(setup: Pick<EventSetup, 'event'> | null | undefined
   const instance = messages(lang);
   return {
     lang,
-    /** The locale for dates and times in this output, e.g. "en-AU" or "de". */
-    locale: dateLocale(lang),
+    /**
+     * The locale for dates and times in this output, e.g. "en-AU" or "de-AU": the results
+     * language's words in the event's region (#65), so it prints the same on any laptop.
+     */
+    locale: dateLocale(lang, eventDateRegion(setup?.event)),
     t: (key: string, values?: Record<string, unknown>) => instance.t(key, values ?? {}) as string,
     coreT: coreTranslator((key, options) => instance.t(key, options) as string),
   };

@@ -1,4 +1,4 @@
-<!-- translated-from: 24fe4152 -->
+<!-- translated-from: 7fc1bd53 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -151,7 +151,8 @@ Version.
 - **Sprache** oben legt die Sprache der Bildschirme fest. **Wie Windows** nimmt die Sprache des
   Laptops, wenn tScore sie hat, sonst Englisch. Die Wahl bleibt auf diesem Laptop und gilt
   sofort. Gedruckte Ergebnisse folgen stattdessen der **Sprache der Ergebnisse** der
-  Veranstaltung (siehe [Veranstaltung einrichten](before-the-event.md)).
+  Veranstaltung und ihrer **Druckregion** (siehe [Veranstaltung einrichten](before-the-event.md)).
+  Datum und Uhrzeit auf den Bildschirmen folgen der Regionseinstellung des Laptops.
   Ausdrucke, PDFs und Etiketten sind immer hell.
 - Graue Schaltflächen mit "Kommt in einer späteren Version von tScore" sind noch nicht gebaute
   Funktionen.

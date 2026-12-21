@@ -9,6 +9,7 @@
  *
  * Kept apart from the reader: these look at the frame round the card, or at the empty mat.
  */
+import { inside } from './frame-checks.js';
 import type { RgbaImage } from './image.js';
 import type { Point } from './reader.js';
 
@@ -78,20 +79,6 @@ const AROUND_CARD = 0.1;
 const EMPTY = 0.03;
 /** This share of the area light means it is too light to set up a card type on. */
 const TOO_LIGHT = 0.25;
-
-/** Whether a point is inside a convex outline (its corners in order, either way round). */
-function inside(p: Point, outline: readonly Point[]): boolean {
-  let sign = 0;
-  for (let i = 0; i < outline.length; i++) {
-    const a = outline[i] ?? p;
-    const b = outline[(i + 1) % outline.length] ?? p;
-    const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
-    if (cross === 0) continue;
-    if (sign === 0) sign = Math.sign(cross);
-    else if (Math.sign(cross) !== sign) return false;
-  }
-  return true;
-}
 
 /** The outline grown by `by` pixels all round its centre (shrunk when `by` is negative). */
 function grown(outline: readonly Point[], by: number): Point[] {

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.15](https://github.com/offdarecord/tScore/compare/v0.9.14...v0.9.15) (2026-12-21)
+
+
+### Added
+
+* bring the event's own card types along in the .tscore file ([#556](https://github.com/offdarecord/tScore/issues/556)) ([b1f9b8b](https://github.com/offdarecord/tScore/commit/b1f9b8bfd6608a44532aa1b8343bfacfb003de15)), refs [#550](https://github.com/offdarecord/tScore/issues/550)
+* dates and times follow the laptop's region; printouts follow the event's ([#554](https://github.com/offdarecord/tScore/issues/554)) ([c88994d](https://github.com/offdarecord/tScore/commit/c88994dc98024e42457c47eeaf09ad23353dae97)), refs [#65](https://github.com/offdarecord/tScore/issues/65)
+* onboard a new card design from photos with a 0-wrong gate ([#558](https://github.com/offdarecord/tScore/issues/558)) ([0fdd682](https://github.com/offdarecord/tScore/commit/0fdd682fe30fc1d235135147844b3f134cbe19c0))
+* save every way of sharing results into one folder ([#557](https://github.com/offdarecord/tScore/issues/557)) ([5912b3d](https://github.com/offdarecord/tScore/commit/5912b3df6431ab7bfbff030a976e57dbc30fff04)), refs [#551](https://github.com/offdarecord/tScore/issues/551) [#96](https://github.com/offdarecord/tScore/issues/96) [#547](https://github.com/offdarecord/tScore/issues/547)
+
+
+### Changed
+
+* move hand-set spacing onto Mantine props and merge copied code ([#552](https://github.com/offdarecord/tScore/issues/552)) ([4bda5aa](https://github.com/offdarecord/tScore/commit/4bda5aaf34bb156144ff3bf7a6a2ce750c293417)), refs [#342](https://github.com/offdarecord/tScore/issues/342)
+
 ## [0.9.14](https://github.com/offdarecord/tScore/compare/v0.9.13...v0.9.14) (2026-12-19)
 
 

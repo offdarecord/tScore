@@ -11,7 +11,7 @@
  * names: they stay where they are, linked from the page, never copied. Keep `--out` in the
  * private folder.
  */
-import { readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { contactSheetHtml, draftTruthCsv, type DraftCard } from './contact-sheet.js';
 import { decodePhoto, folderPhotos, loadCardType, photoReader } from './real-card-files.js';
@@ -47,6 +47,7 @@ try {
   });
   const href = (file: string) =>
     relative(out, join(photos, file)).split(/[\\/]/).map(encodeURIComponent).join('/');
+  mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'truth-draft.csv'), draftTruthCsv(cards, profile.id, profile.rows));
   writeFileSync(
     join(out, 'contact-sheet.html'),
@@ -54,7 +55,7 @@ try {
   );
   const unread = cards.filter((c) => !c.rows).length;
   console.log(
-    `${cards.length} cards drafted (${unread} not found on their photo). ` +
+    `${cards.length} cards drafted (${unread} not found: another card type, or the card isn't clear on its photo). ` +
       `Open ${join(out, 'contact-sheet.html')}, check every card, then Save truth.csv.`,
   );
 } finally {

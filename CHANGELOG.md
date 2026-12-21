@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.16](https://github.com/offdarecord/tScore/compare/v0.9.15...v0.9.16) (2026-12-21)
+
+
+### Fixed
+
+* draw results pictures off-screen so Save results works at 250% scaling ([#561](https://github.com/offdarecord/tScore/issues/561)) ([3d4aea8](https://github.com/offdarecord/tScore/commit/3d4aea8ca744e78baef728c0e5857ad49e882d7f))
+
 ## [0.9.15](https://github.com/offdarecord/tScore/compare/v0.9.14...v0.9.15) (2026-12-21)
 
 

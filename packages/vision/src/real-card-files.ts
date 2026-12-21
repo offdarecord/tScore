@@ -6,6 +6,7 @@
 import {
   copyFileSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -16,7 +17,12 @@ import {
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { CardProfile } from '@tscore/core';
+import {
+  CARD_SHARE_PROFILE,
+  checkCardProfile,
+  importedCardProfile,
+  type CardProfile,
+} from '@tscore/core';
 import { unzipSync } from 'fflate';
 import jpeg from 'jpeg-js';
 import { blankReferenceFor } from './blank-reference.js';
@@ -92,6 +98,78 @@ export function openEvent(path: string): { readonly db: DatabaseSync; readonly d
       rmSync(tmp, { recursive: true, force: true });
     },
   };
+}
+
+/** A card type an event file carried (#550), with the folder its blank card's picture is in. */
+export interface CarriedCardType {
+  readonly profile: CardProfile;
+  readonly folder: string;
+}
+
+/**
+ * The card types a `.tscore` file carries (#550), by id: the ones its event used that weren't
+ * built in, each from its `.tscore-card` file. Their pictures go to a private folder, removed
+ * by `done`. None for an event folder or a file saved before 0.9.15.
+ */
+export function eventCardTypes(path: string): {
+  readonly cardTypes: ReadonlyMap<string, CarriedCardType>;
+  readonly done: () => void;
+} {
+  const cardTypes = new Map<string, CarriedCardType>();
+  if (!path.endsWith('.tscore')) return { cardTypes, done: () => undefined };
+  const entries = unzipSync(readFileSync(path), {
+    filter: (f) => /^card-types\/[a-z0-9-]+\.tscore-card$/.test(f.name),
+  });
+  const tmp = mkdtempSync(join(tmpdir(), 'tscore-card-types-'));
+  for (const [name, bytes] of Object.entries(entries)) {
+    try {
+      const carried = sharedCardType(bytes, tmp);
+      cardTypes.set(carried.profile.id, carried);
+    } catch {
+      console.error(`A card type in the event file couldn't be read (${basename(name)}).`);
+    }
+  }
+  return { cardTypes, done: () => rmSync(tmp, { recursive: true, force: true }) };
+}
+
+/**
+ * A shared card type (`.tscore-card`): its profile, with its blank card's picture written to a
+ * folder of its own under `into`. Throws when it isn't one.
+ */
+function sharedCardType(bytes: Uint8Array, into: string): CarriedCardType {
+  const inside = unzipSync(bytes);
+  const raw = inside[CARD_SHARE_PROFILE];
+  if (!raw) throw new Error('not a shared card type');
+  const data = JSON.parse(new TextDecoder().decode(raw)) as { blank_image?: unknown };
+  const profile = importedCardProfile(data);
+  const folder = join(into, profile.id);
+  mkdirSync(folder, { recursive: true });
+  const image = typeof data.blank_image === 'string' ? inside[data.blank_image] : undefined;
+  if (image && typeof data.blank_image === 'string') {
+    writeFileSync(join(folder, basename(data.blank_image)), image);
+  }
+  return { profile, folder };
+}
+
+/**
+ * A card type from a file (#515): a shared `.tscore-card`, or a profile `.json` with its blank
+ * card's picture beside it (as in presets/card-profiles, or as card setup writes them).
+ */
+export function loadCardType(path: string): CarriedCardType & { readonly done: () => void } {
+  if (path.endsWith('.tscore-card')) {
+    const tmp = mkdtempSync(join(tmpdir(), 'tscore-card-type-'));
+    try {
+      return {
+        ...sharedCardType(readFileSync(path), tmp),
+        done: () => rmSync(tmp, { recursive: true, force: true }),
+      };
+    } catch (e) {
+      rmSync(tmp, { recursive: true, force: true });
+      throw e;
+    }
+  }
+  const profile = checkCardProfile(JSON.parse(readFileSync(path, 'utf8')));
+  return { profile, folder: dirname(path), done: () => undefined };
 }
 
 /** A JPEG card photo as the frame the reader takes. */

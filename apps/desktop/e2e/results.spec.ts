@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { launchApp, type Launched } from './app';
+import { filesIn, saveResultsTo } from './save-results';
 
 // Invented riders only.
 
@@ -120,36 +121,60 @@ test('results rank the class, stay provisional until every card is in, and hide 
   );
 });
 
-test('results are saved as a PDF and a CSV, with junior surnames as an initial', async () => {
+test('Save results saves everything into one folder, with junior surnames as an initial (#551)', async () => {
   await eventWithRiders();
   await typeCards([
     [4, '0102000000'],
     [3, '0000000000'],
   ]);
   await nav().getByRole('button', { name: 'Results' }).click();
+  await expect(window.getByRole('table', { name: 'Trial 3 results' })).toBeVisible();
 
-  const pdf = join(run.userData, 'results.pdf');
-  await stubDialog('showSaveDialog', pdf);
-  await window.getByRole('button', { name: 'Save PDF…' }).click();
-  await window.getByRole('menuitem', { name: /Full results/ }).click();
-  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(pdf);
-  expect(readFileSync(pdf).subarray(0, 5).toString()).toBe('%PDF-');
+  // One primary button, with its key; the old buttons have gone.
+  await expect(window.getByRole('button', { name: /^Rider sheets…/ })).toHaveCount(0);
+  await expect(window.getByRole('button', { name: 'Save CSV…' })).toHaveCount(0);
+  await window.keyboard.press('ControlOrMeta+s');
+  const dialog = window.getByRole('dialog', { name: 'Save results' });
+  await expect(dialog).toContainText('Rider sheets folder: 2 PDFs, one per rider');
+  await expect(dialog).toContainText('Results are provisional');
+  await expect(dialog.getByRole('button', { name: /^Save all/ })).toBeFocused();
+  await expectAccessible();
 
-  // The same button saves the summary: a line per rider (#541).
-  const summary = join(run.userData, 'summary.pdf');
-  await stubDialog('showSaveDialog', summary);
-  await window.getByRole('button', { name: 'Save PDF…' }).click();
-  await expect(window.getByRole('menuitem', { name: /Summary/ })).toContainText(
-    'One line per rider',
-  );
-  await window.getByRole('menuitem', { name: /Summary/ }).click();
-  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(summary);
-  expect(readFileSync(summary).subarray(0, 5).toString()).toBe('%PDF-');
+  const folder = join(run.userData, 'shared results');
+  await saveResultsTo(run, folder);
+  const files = filesIn(folder);
+  expect(files.filter((f) => !f.includes('/'))).toHaveLength(3);
+  expect(files.filter((f) => f.startsWith('Rider sheets/'))).toEqual([
+    'Rider sheets/003 Casey Hill.pdf',
+    'Rider sheets/004 Riley M.pdf',
+  ]);
+  // Pages to share and read on a phone (#96): self-contained, the NC rider's scores left out.
+  const pages = files.filter((f) => f.startsWith('HTML/'));
+  expect(pages).toHaveLength(2);
+  const page = readFileSync(join(folder, pages[0] ?? ''), 'utf8');
+  expect(page).toContain('name="viewport"');
+  expect(page).not.toMatch(/<script|src="http/);
+  expect(page).toContain('Riley M.');
+  expect(page).not.toContain('Moss');
+  // A picture per class with riders (#547).
+  const pictures = files.filter((f) => f.startsWith('Pictures/'));
+  expect(pictures).toHaveLength(2);
+  expect(pictures.some((f) => f.endsWith(' Trial 3.png'))).toBe(true);
+  expect(pictures.some((f) => f.endsWith(' Juniors.png'))).toBe(true);
+  for (const f of pictures) {
+    const png = readFileSync(join(folder, f));
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    // 1080 wide whatever the screen's scaling, and cut to what's drawn (IHDR width and height).
+    expect(png.readUInt32BE(16)).toBe(1080);
+    expect(png.readUInt32BE(20)).toBeGreaterThan(200);
+  }
+  const csvFiles = files.filter((f) => f.startsWith('CSV/'));
+  expect(csvFiles).toHaveLength(3);
+  for (const f of files.filter((f) => f.endsWith('.pdf'))) {
+    expect(readFileSync(join(folder, f)).subarray(0, 5).toString()).toBe('%PDF-');
+  }
 
-  const csv = join(run.userData, 'results.csv');
-  await stubDialog('showSaveDialog', csv);
-  await window.getByRole('button', { name: 'Save CSV…' }).click();
-  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(csv);
+  const csv = join(folder, csvFiles.find((f) => /\d\.csv$/.test(f)) ?? '');
   const text = readFileSync(csv, 'utf8');
   // No rider numbers in published results (#163).
   expect(text).toContain('Juniors,1st,Riley M.,Example MCC,,3,,,,,3,');
@@ -162,56 +187,73 @@ test('results are saved as a PDF and a CSV, with junior surnames as an initial',
   );
 
   // Beside it, every section's score: one row per rider per lap.
-  const sections = readFileSync(join(run.userData, 'results sections.csv'), 'utf8');
+  const sections = readFileSync(
+    join(folder, csvFiles.find((f) => f.endsWith(' sections.csv')) ?? ''),
+    'utf8',
+  );
   expect(sections).toContain(
     'class,place,rider,club,day,lap,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,lap_total',
   );
   expect(sections).toContain('Juniors,1st,Riley M.,Example MCC,1,1,0,1,0,2,0,0,0,0,0,0,3');
   expect(sections).not.toContain('Casey Hill');
 
-  // Untick the option: full names.
+  // Choose what to save: only the CSVs, with full names. The choice is kept for next time.
   await window.getByLabel(/Show junior riders' surnames as an initial/).uncheck();
-  await window.getByRole('button', { name: 'Save CSV…' }).click();
-  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toBeVisible();
-  expect(readFileSync(csv, 'utf8')).toContain('Riley Moss');
+  await window.getByRole('button', { name: /^Save results…/ }).click();
+  await dialog.getByRole('button', { name: 'Choose what to save' }).click();
+  for (const box of await dialog.getByRole('checkbox').all()) await box.uncheck();
+  await expect(dialog).toContainText('Nothing ticked');
+  await expect(dialog.getByRole('button', { name: /^Save chosen/ })).toBeDisabled();
+  await dialog.getByRole('checkbox', { name: /CSV folder: 2 CSV files/ }).check();
+  await expectAccessible();
+  const csvOnly = join(run.userData, 'csv only');
+  await saveResultsTo(run, csvOnly);
+  expect(filesIn(csvOnly)).toHaveLength(2);
+  expect(readFileSync(join(csvOnly, filesIn(csvOnly)[0] ?? ''), 'utf8')).toContain('Riley Moss');
+
+  await window.getByRole('button', { name: /^Save results…/ }).click();
+  await expect(dialog.getByRole('checkbox', { name: /CSV folder: 2 CSV files/ })).toBeChecked();
+  await expect(dialog.getByRole('checkbox', { name: 'Full results PDF' })).not.toBeChecked();
+  await dialog.getByRole('button', { name: 'Tick all' }).click();
+  await expect(dialog.getByRole('button', { name: /^Save all/ })).toBeVisible();
+
+  // Open folder opens the folder just saved to.
+  await window.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  const opened = await run.app.evaluate(async ({ shell }) => {
+    const seen: string[] = [];
+    shell.openPath = ((p: string) => {
+      seen.push(p);
+      return Promise.resolve('');
+    }) as typeof shell.openPath;
+    (globalThis as { seen?: string[] }).seen = seen;
+    return true;
+  });
+  expect(opened).toBe(true);
+  await window.getByRole('button', { name: 'Open folder' }).click();
+  await expect
+    .poll(() => run.app.evaluate(() => (globalThis as { seen?: string[] }).seen ?? []))
+    .toEqual([csvOnly]);
 });
 
-test("a rider's score sheet, and every rider's, are saved as one PDF", async () => {
+test("a rider's score sheet is saved from their row", async () => {
   await eventWithRiders();
   await typeCards([...ALL_LAPS(1, '0000000001'), [2, '0000000000'], [3, '0000000000']]);
   await nav().getByRole('button', { name: 'Results' }).click();
-  // The S key works once the results are in (on a slow Mac it was pressed too soon).
   await expect(window.getByRole('table', { name: 'Trial 3 results' })).toBeVisible();
-
-  // Every rider with a card in: riders 1, 2 and 3, not the junior with none.
-  await window.keyboard.press('s');
-  const dialog = window.getByRole('dialog', { name: 'Rider score sheets' });
-  await dialog.getByLabel('Rider number').fill('2');
-  await expect(dialog).toContainText('2 · Blake River');
-  await expectAccessible();
-  await dialog.getByText('Every rider').click();
-  await expect(dialog).toContainText('One PDF: 3 riders, 3 pages, 0 card photos.');
-  await dialog.getByLabel('One class').check();
-  await dialog.getByLabel('Class', { exact: true }).click();
-  await window.getByRole('option', { name: 'Juniors' }).click();
-  await expect(dialog).toContainText('No rider here has a card in yet');
-  await expect(dialog.getByRole('button', { name: 'Save PDF…' })).toBeDisabled();
-  await dialog.getByLabel('All classes').check();
-  await expectAccessible();
-  const all = join(run.userData, 'every rider.pdf');
-  await stubDialog('showSaveDialog', all);
-  await dialog.getByRole('button', { name: 'Save PDF…' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(all);
-  expect(readFileSync(all).subarray(0, 5).toString()).toBe('%PDF-');
 
   // One rider, from their row: who it is, and that their laps were typed in (no photos).
   await window.getByRole('button', { name: 'Sheet for rider 1' }).click();
+  const dialog = window.getByRole('dialog', { name: 'Rider score sheets' });
   await expect(dialog.getByLabel('Rider number')).toHaveValue('1');
   await expect(dialog).toContainText('1 · Avery Stone');
   await expect(dialog).toContainText(/Trial 3 · (1st|2nd) of 2 · 4 points · 4 of 4 cards in/);
   await expect(dialog).toContainText('Lap 1, Lap 2, Lap 3, Lap 4 were entered by hand');
   await expect(dialog).toContainText('Results are provisional. The sheet will say so.');
+  await expectAccessible();
+  await dialog.getByLabel('Rider number').fill('2');
+  await expect(dialog).toContainText('2 · Blake River');
+  await dialog.getByLabel('Rider number').fill('1');
   const one = join(run.userData, 'rider 1.pdf');
   await stubDialog('showSaveDialog', one);
   await dialog.getByLabel('Rider number').press('Enter');
@@ -229,7 +271,7 @@ test("a rider's score sheet, and every rider's, are saved as one PDF", async () 
   await window.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await window.getByLabel(/Show junior riders' surnames as an initial/).uncheck();
-  await window.getByRole('button', { name: /^Rider sheets…/ }).click();
+  await window.getByRole('button', { name: 'Sheet for rider 1' }).click();
   await dialog.getByLabel('Rider number').fill('4');
   await expect(dialog).toContainText('4 · Riley Moss');
 });

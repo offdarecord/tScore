@@ -1,4 +1,4 @@
-<!-- translated-from: 1a593c62 -->
+<!-- translated-from: ca4bba80 -->
 
 # Copias de seguridad y restauración <a id="backups-and-restore"></a>
 
@@ -118,10 +118,12 @@ con la nube, y una prueba abierta en una carpeta sincronizada puede dañarse o s
 [Las pruebas y OneDrive y otras carpetas sincronizadas](#events-and-onedrive-and-other-synced-folders)).
 Las copias de seguridad llegan igualmente a la nube, cada una como un archivo completo.
 
-**Por qué los ajustes se quedan en cada portátil.** La cámara, la memoria USB y los tipos de
-tarjeta son del portátil de la mesa, no de una prueba. Restaurar una prueba, o moverla a otro
-portátil, nunca trae la cámara, la memoria USB ni los tipos de tarjeta de otro portátil. Para
-usar un tipo de tarjeta enseñado en otro portátil, importa allí su archivo `.tscore-card` (ver
+**Por qué los ajustes se quedan en cada portátil.** La cámara y la memoria USB son del portátil
+de la mesa, no de una prueba. Restaurar una prueba, o moverla a otro portátil, nunca trae la
+cámara ni la memoria USB de otro portátil. Los tipos de tarjeta son la excepción: una prueba
+guardada como un solo archivo lleva los tipos de tarjeta que usa (ver
+[Compartir o mover esta prueba](#share-or-move-this-event)). Una copia de seguridad restaurada
+no: en ese caso, importa su archivo `.tscore-card` en el otro portátil (ver
 [Importar un tipo de tarjeta](card-types.md#import-a-card-type)).
 
 ## Restaurar una prueba desde una copia de seguridad <a id="restore-an-event-from-a-backup"></a>
@@ -144,6 +146,9 @@ tarjetas introducidas después de hacerse esa copia hay que volver a introducirl
 > seguridad…** con la copia más reciente de la memoria.
 
 ## Compartir o mover esta prueba <a id="share-or-move-this-event"></a>
+
+Los tipos de tarjeta que trae el archivo se añaden a este portátil, y un aviso dice cuáles. Si
+este portátil ya tiene uno con el mismo nombre configurado de otra forma, se conserva el suyo.
 
 Para enviar una prueba a otra persona (otro club, el responsable del campeonato, un ayudante con
 un portátil de reserva) o para seguir puntuando en otro portátil, guárdala como un solo archivo.

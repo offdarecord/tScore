@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { launchApp, type Launched } from './app';
@@ -53,30 +53,24 @@ test('a results file becomes a past event with final results, saved as a PDF and
   await nav().getByRole('button', { name: 'Results' }).click();
   await expect(window.getByRole('region', { name: 'Final results' })).toContainText('FINAL');
 
-  await run.app.evaluate(({ dialog: d }) => {
-    d.showSaveDialog = ((_w: unknown, o?: Electron.SaveDialogOptions) =>
-      Promise.resolve({
-        canceled: false,
-        filePath: (o ?? (_w as Electron.SaveDialogOptions)).defaultPath,
-      })) as typeof d.showSaveDialog;
-  });
-  await window.getByRole('button', { name: 'Save PDF…' }).click();
-  await window.getByRole('menuitem', { name: /Full results/ }).click();
-  const saved = window.getByRole('status').filter({ hasText: 'Saved:' });
-  await expect(saved).toContainText('EVCT results FINAL');
-  const path = (await saved.textContent())
-    ?.replace(/^Saved: /, '')
-    .replace(/Open$/, '')
+  // Saved again: final, into a folder of its own, with the results file in CSV (#551).
+  await window.getByRole('button', { name: /^Save results…/ }).click();
+  await window
+    .getByRole('dialog', { name: 'Save results' })
+    .getByRole('button', { name: /^Save all/ })
+    .click();
+  const saved = window.getByRole('status').filter({ hasText: /Saved \d+ files to/ });
+  // Save all makes every PDF, page and picture: on a slow macOS runner that takes over 5 s.
+  await expect(saved).toContainText('EVCT results FINAL', { timeout: 60_000 });
+  const folder = (await saved.textContent())
+    ?.replace(/^Saved \d+ files to /, '')
+    .replace(/Open folder$/, '')
     .trim();
-  expect(path && existsSync(path)).toBe(true);
+  const name = basename(folder ?? '');
+  expect(existsSync(join(folder ?? '', `${name}.pdf`))).toBe(true);
 
-  // And as a results file again: the open format, final, with no scores for the NC rider.
-  await window.getByRole('button', { name: 'Save results file…' }).click();
-  await expect(saved).toContainText('.json');
-  const filePath = (await saved.textContent())
-    ?.replace(/^Saved: /, '')
-    .replace(/Open$/, '')
-    .trim();
+  // The results file: the open format, final, with no scores for the NC rider.
+  const filePath = join(folder ?? '', 'CSV', `${name}.json`);
   const file = JSON.parse(readFileSync(filePath ?? '', 'utf8')) as {
     protocol: string;
     document: { status: string; version: string };

@@ -538,6 +538,24 @@
       "meaning": "Le barrage concernait des pilotes qui ne sont plus à égalité sur une place du podium, par exemple parce qu'un score a été corrigé pendant que la fenêtre était ouverte.",
       "fix": "Regardez de nouveau les résultats. L'encadré rouge de **Résultats** liste les barrages encore nécessaires.",
       "from": "1d4d5f9f"
+    },
+    "TS-RES-014": {
+      "title": "Impossible d’enregistrer les résultats dans ce dossier",
+      "meaning": "tScore n’a pas pu créer le dossier des résultats ni y écrire un fichier : le dossier est peut-être en lecture seule, sur une clé USB retirée, ou un fichier y est ouvert dans un autre programme (comme un lecteur PDF).",
+      "fix": "Fermez tout fichier de résultats ouvert, puis enregistrez à nouveau. Si cela échoue encore, choisissez **Changer…** et enregistrez dans un autre dossier, comme Documents.",
+      "from": "a478511c"
+    },
+    "TS-RES-015": {
+      "title": "Le disque s’est rempli pendant l’enregistrement des résultats",
+      "meaning": "L’ordinateur ou la clé USB a manqué d’espace en cours de route. Les fichiers écrits avant sont conservés ; le reste n’est pas enregistré.",
+      "fix": "Libérez de l’espace (videz la Corbeille, ou supprimez d’anciennes photos de cartons dans **Gérer les épreuves**), ou choisissez **Changer…** et enregistrez sur un disque avec plus de place, puis enregistrez à nouveau.",
+      "from": "ba5d4ca2"
+    },
+    "TS-RES-016": {
+      "title": "Impossible de dessiner les images des classes",
+      "meaning": "La carte graphique de l'ordinateur n'a pas pu dessiner les images des classes (PNG) à partager dans les messageries. Les fichiers enregistrés avant les images sont gardés ; ceux d'après n'ont pas été enregistrés.",
+      "fix": "Choisissez **Choisir quoi enregistrer**, décochez **Images**, puis enregistrez à nouveau : tout le reste est enregistré. Mettre à jour le pilote graphique de l'ordinateur peut aussi rétablir les images. Signalez-le aux responsables, avec le fichier journal, pour que ce soit corrigé.",
+      "from": "2afa1811"
     }
   }
 }

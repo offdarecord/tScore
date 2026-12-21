@@ -13,8 +13,11 @@ import { adaptiveLimits, type AdaptiveSettings } from './thresholds.js';
 export interface TuneCard {
   /** Each section's value cells' change from the blank card (0–1), section 1 first. */
   readonly darkness: readonly (readonly number[])[];
-  /** The scores as finally kept, section 1 first; only sections the rider rode. */
-  readonly truth: readonly number[];
+  /**
+   * The true scores, section 1 first; only sections the rider rode. Null (from a truth file,
+   * #515): no one clear score, so the row must go to a person; reading any score there is wrong.
+   */
+  readonly truth: readonly (number | null)[];
   /**
    * For each score, whether a person decided it (in Review, by amending, or typed) rather than
    * keeping the scanner's own reading. Those are the rows that test the reader: a re-read
@@ -75,7 +78,7 @@ export function checkTune(
       rows++;
       if (person) personRows++;
       if (r.value === null) toPerson++;
-      else if (r.value === truth) {
+      else if (truth !== null && r.value === truth) {
         right++;
         if (person) personRight++;
         leastMargin = Math.min(leastMargin, r.margin);
@@ -231,7 +234,9 @@ export function tuneReport(
   const lines = [
     `# Card profile tuning from real cards (${meta.date})`,
     '',
-    `${meta.photos} card photos from ${meta.events} events, re-read and compared with the scores as finally kept.`,
+    meta.events > 0
+      ? `${meta.photos} card photos from ${meta.events} events, re-read and compared with the scores as finally kept.`
+      : `${meta.photos} card photos, read and compared with the eye-checked scores in a truth file.`,
     '',
   ];
   for (const { profile, result: r } of results) {

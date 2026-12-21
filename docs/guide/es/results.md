@@ -1,4 +1,4 @@
-<!-- translated-from: 8d7a9279 -->
+<!-- translated-from: cdf871ba -->
 
 # Resultados <a id="results"></a>
 
@@ -54,11 +54,40 @@ Un piloto inscrito en una segunda categoría aparece en las dos, marcado "Tambi�
 
 ## Guardar los resultados para compartirlos <a id="saving-results-to-share"></a>
 
-Elige **Guardar PDF…** para imprimir, enviar por correo o colgar en el tablón, **Guardar CSV…**
-para una hoja de cálculo o **Guardar archivo de resultados…** para una web de resultados. Los archivos se guardan en la carpeta `exports` de la prueba
-salvo que elijas otro sitio; **Abrir** abre el que acabas de guardar. Los resultados
-provisionales llevan **PROVISIONALES** arriba con lo que falta; los definitivos dicen
-**DEFINITIVOS**.
+Elige **Guardar resultados… (Ctrl+S)** (**Cmd+S** en un Mac). Guarda todo lo necesario para
+compartir los resultados en una carpeta, de una vez: pulsa **Intro** (**Guardar todo**).
+
+```text
+DEMO1 resultados 2027-02-06\
+  DEMO1 resultados 2027-02-06.pdf
+  DEMO1 resumen de resultados 2027-02-06.pdf
+  DEMO1 hojas de piloto 2027-02-06.pdf
+  Hojas de piloto\
+  HTML\
+  Imágenes\
+  CSV\
+```
+
+En la carpeta van el PDF de resultados completos, el PDF de resumen y las hojas de todos los
+pilotos en un PDF para imprimir; en la subcarpeta **Hojas de piloto**, un PDF por piloto ("004
+Sam Example.pdf"), y en la subcarpeta **CSV**, los archivos CSV y el archivo de resultados. Los
+nombres de archivos y carpetas siguen el idioma de los resultados.
+
+La carpeta está dentro de la carpeta `exports` de la prueba; **Cambiar…** guarda en otro sitio,
+como una memoria USB. El diálogo muestra qué se guardará y cuántas hojas de piloto. Al volver a
+guardar se reemplazan los archivos que tScore escribió allí la última vez, así que la hoja
+antigua de un piloto retirado no se queda; los archivos que pongas tú no se tocan. Una prueba
+grande tarda un poco: una barra muestra cuánto lleva y cuánto falta más o menos, y **Detener**
+conserva lo ya escrito. **Abrir carpeta** la abre.
+
+Los resultados provisionales llevan **PROVISIONALES** arriba con lo que falta; los definitivos
+dicen **DEFINITIVOS** y van a una carpeta propia ("DEMO1 resultados FINAL 2027-02-06" y, tras
+una corrección, "… FINAL rev 2 …"), así que guardar unos provisionales nunca sobrescribe unos
+definitivos.
+
+**Elegir qué guardar** muestra una casilla para cada archivo. Desmarca lo que no necesites y
+luego **Guardar lo elegido**; tScore recuerda la elección para esta prueba, y **Marcar todo**
+vuelve a marcarlo todo.
 
 El PDF muestra la puntuación de cada zona. Cada piloto tiene un bloque, una línea por vuelta
 (**V1**, **V2**…, o **D1 V1**… en una prueba de varios días), con el total de la vuelta en negrita y
@@ -77,24 +106,38 @@ competitivos que terminaron sin clasificarse entre paréntesis, p. ej. «12 insc
 · 1 abandono · 10 terminaron · 9 clasificados (1 Sin premio)». En resultados provisionales dice
 también cuántos están **aún en carrera** (con una tarjeta entregada, pero no todas las vueltas).
 
-**Guardar PDF…** ofrece dos formatos. **Resultados completos** imprime la puntuación de cada
-zona, como arriba. **Resumen** imprime una línea por piloto: el total de cada vuelta, las
+Hay dos PDF de resultados. Los **resultados completos** imprimen la puntuación de cada
+zona, como arriba. El **resumen** imprime una línea por piloto: el total de cada vuelta, las
 penalizaciones, el total y el recuento de cada puntuación, con los mismos títulos de categoría,
 puestos y notas. Una categoría ocupa mucho menos papel, ideal para el tablón y la entrega de
 premios.
 
-**Guardar CSV…** guarda dos archivos: el resumen (una fila por piloto, con los totales de cada
-vuelta y, en una prueba de varios días, los días que un piloto DNF no terminó, p. ej. "DNF día 1")
-donde elijas y, a su lado, un "… sections.csv" con una fila por piloto y vuelta y la puntuación de
-cada zona. Ninguno lleva dorsales.
+La carpeta **CSV** tiene dos archivos CSV: el resumen (una fila por piloto, con los totales de
+cada vuelta y, en una prueba de varios días, los días que un piloto DNF no terminó, p. ej. "DNF
+día 1") y un "… sections.csv" con una fila por piloto y vuelta y la puntuación de cada zona.
+Ninguno lleva dorsales.
 
-**Guardar archivo de resultados…** guarda los resultados en el
+A su lado, el **archivo de resultados** (`.json`) guarda los resultados en el
 [Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (un archivo `.json`),
 el formato abierto que leen las webs de resultados: la página **Results** de Entry Place lo acepta
 tal cual. Tiene los mismos resultados que el PDF, con la puntuación de cada zona, las
 penalizaciones y por qué se desempató a los pilotos igualados. Como el PDF, nunca lleva números
 de licencia, y de un piloto no competitivo solo lleva sus recuentos. Cada revisión final va
 numerada en el archivo, así que una web reemplaza la anterior.
+
+La carpeta **HTML** tiene los resultados completos y el resumen en una página cada uno, para
+enviar por WhatsApp, Facebook o correo. Cada uno es un solo archivo que se abre en el navegador de
+cualquier móvil sin internet: los logotipos van dentro, no carga ni ejecuta nada, y una categoría
+ancha se desplaza de lado en vez de encogerse. Los enlaces de arriba llevan a cada categoría.
+
+La carpeta **Imágenes** tiene una imagen por categoría ("DEMO1 resultados 2027-02-06 Trial
+2.png"), con el formato de resumen, lo bastante grande para leerla en el móvil, con el nombre y la
+fecha de la prueba y PROVISIONALES o DEFINITIVOS. Una imagen se ve directamente en el chat, sin
+abrir ningún PDF. Una categoría con más de 20 pilotos ocupa dos o más imágenes ("… Trial 2 (2 de
+2).png").
+
+Las páginas y las imágenes tienen exactamente lo que tiene el PDF: un piloto no competitivo solo
+lleva sus recuentos, y los apellidos juveniles siguen la casilla de abajo.
 
 Marca **Mostrar el apellido de los pilotos juveniles como inicial («Riley M.»)** para imprimir
 "Riley M." en los pilotos de categorías juveniles. Solo cambia los archivos guardados: en este
@@ -115,13 +158,12 @@ Un piloto que quiera seguir sus propios resultados puede tener una **hoja de pil
 A4 con sus puntuaciones arriba y debajo la foto de cada una de sus tarjetas tomada en la mesa de
 escaneo.
 
-- **Un piloto:** elige **Hoja** en la fila del piloto, o **Hojas de piloto… (S)** y escribe su
-  dorsal. El diálogo muestra quién es, su puesto y cuántas tarjetas se han entregado. **Guardar
-  PDF…** (Intro) la guarda; luego **Abrir** para imprimirla.
-- **Todos los pilotos:** elige **Hojas de piloto…** y luego **Todos los pilotos**. Elige todas
-  las clases o una, y el orden por dorsal o por clase. Los pilotos sin ninguna tarjeta entregada
-  se omiten. Se guarda un solo PDF, con cada piloto en una página nueva, y antes indica cuántas
-  páginas tendrá.
+- **Un piloto:** elige **Hoja** en la fila del piloto. El diálogo muestra quién es, su puesto y
+  cuántas tarjetas se han entregado; escribe otro dorsal para cambiar de piloto. **Guardar PDF…**
+  (Intro) la guarda; luego **Abrir** para imprimirla.
+- **Todos los pilotos:** **Guardar resultados…** guarda la hoja de cada piloto, un PDF por piloto
+  en la carpeta **Hojas de piloto**, y además todas en un PDF (cada piloto en una página nueva)
+  para imprimirlas de una vez. Los pilotos sin ninguna tarjeta entregada se omiten.
 
 La hoja muestra las puntuaciones de cada zona en cada vuelta con los totales del día, el puesto
 del piloto en su clase (y cuántos pilotos tienen puesto), el total y los ceros. Después van las

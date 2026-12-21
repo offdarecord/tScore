@@ -1510,6 +1510,40 @@ export class EventStore {
     return next;
   }
 
+  /**
+   * What Save results… saves for this event (#551), as the desk last chose: item names, or null
+   * before any choice (the screen then ticks everything).
+   */
+  saveResultsChoice(): string[] | null {
+    const row = this.#db
+      .prepare("SELECT value FROM meta WHERE key = 'results.save_items'")
+      .get() as { value: string } | undefined;
+    if (!row) return null;
+    try {
+      const v = JSON.parse(row.value) as unknown;
+      return Array.isArray(v) ? v.filter((i): i is string => typeof i === 'string') : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Keep what Save results… saves for this event, and note the save in the audit log
+   * (`results.saved`): what was chosen, how many files, and whether it was stopped. File names
+   * hold riders' names, so only counts are kept.
+   */
+  noteResultsSaved(saved: {
+    readonly items: readonly string[];
+    readonly files: number;
+    readonly stopped: boolean;
+  }): void {
+    const items = saved.items.filter((i) => typeof i === 'string' && i.length <= 40).slice(0, 20);
+    this.#tx(() => {
+      setMeta(this.#db, 'results.save_items', JSON.stringify(items));
+      this.#audit('results.saved', null, { items, files: saved.files, stopped: saved.stopped });
+    });
+  }
+
   /** How the scan desk is doing for this event (#230): counts from the score versions. */
   scanStats(): ScanStats {
     const rows = this.#db
@@ -2238,6 +2272,16 @@ export class EventStore {
         ...(card.rider && riderDetail(card.rider)),
       });
     });
+  }
+
+  /** Every card type a saved card was read as (#550), by id; typed-in cards name none. */
+  cardTypesUsed(): string[] {
+    this.#assertOpen();
+    return (
+      this.#db
+        .prepare('SELECT DISTINCT card_profile FROM card WHERE card_profile IS NOT NULL ORDER BY 1')
+        .all() as { card_profile: string }[]
+    ).map((r) => r.card_profile);
   }
 
   /** The current version of every card. */

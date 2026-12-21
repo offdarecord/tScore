@@ -26,6 +26,24 @@ kept. Cards are grouped by the card type's current id, so an old id counts as it
 The report (`tune-report/tune-report.md` and `.json`, not committed) gives counts and
 thresholds only.
 
+## A new card design, from photos (#515)
+
+For a card that isn't in any event yet, tune from loose photos and an eye-checked truth file
+(the columns of `docs/regions/examples/card-truth-example.csv`):
+
+```sh
+npm run card:setup -- <blank photo> --id <id> --name "<name>" --scores 0,1,2,3,5 --out <folder>
+npm run card:truth -- --profile <folder>/<id>.json --photos <used photos>
+npm run tune:profiles -- --profile <folder>/<id>.json --photos <used photos> --truth <truth.csv>
+```
+
+`card:setup` sets the card type up from its blank card, as the app does, and writes a picture
+with a ring on every cell read, to check. `card:truth` drafts every used card's scores into a
+truth file and a contact sheet to correct them in. In this mode `tune:profiles` fails (exit 1)
+when every pair of thresholds reads a row wrong: the card type doesn't ship. A row marked X or
+M must go to a person; reading any score there counts as wrong. The `/onboard-card` skill runs
+the whole pipeline. Photos stay in the private folder: only counts and thresholds come out.
+
 ## What it chooses
 
 - Never a pair that reads any row wrong.

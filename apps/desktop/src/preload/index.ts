@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { IPC, type TscoreApi, type UpdateStatus } from '../shared/ipc';
+import { IPC, type SaveResultsProgress, type TscoreApi, type UpdateStatus } from '../shared/ipc';
 
 const call =
   <A extends unknown[], R>(channel: string) =>
@@ -98,7 +98,11 @@ const api: TscoreApi = {
   removePenalty: call(IPC.removePenalty),
   results: call(IPC.results),
   checkTestTrial: call(IPC.checkTestTrial),
-  exportResults: call(IPC.exportResults),
+  saveResultsPlan: call(IPC.saveResultsPlan),
+  chooseResultsFolder: call(IPC.chooseResultsFolder),
+  saveResults: call(IPC.saveResults),
+  stopSavingResults: call(IPC.stopSavingResults),
+  openResultsFolder: call(IPC.openResultsFolder),
   riderSheetsPlan: call(IPC.riderSheetsPlan),
   saveRiderSheets: call(IPC.saveRiderSheets),
   openExport: call(IPC.openExport),
@@ -154,6 +158,12 @@ const api: TscoreApi = {
     const relay = (_e: Electron.IpcRendererEvent, count: number) => listener(count);
     ipcRenderer.on(IPC.reviewCountChanged, relay);
     return () => void ipcRenderer.removeListener(IPC.reviewCountChanged, relay);
+  },
+  onSaveResultsProgress: (listener) => {
+    const relay = (_e: Electron.IpcRendererEvent, progress: SaveResultsProgress) =>
+      listener(progress);
+    ipcRenderer.on(IPC.saveResultsProgress, relay);
+    return () => void ipcRenderer.removeListener(IPC.saveResultsProgress, relay);
   },
 };
 

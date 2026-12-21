@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { launchApp, type Launched } from './app';
+import { saveResultsTo } from './save-results';
 
 // Calling an event early (#164) and class notes on the results (#165). Invented riders only.
 
@@ -137,11 +138,12 @@ test('shortening after cards are in asks why, keeps the lap 4 card uncounted, an
   await note.fill('Called early due to rain.');
   await window.getByRole('button', { name: 'Save note' }).click();
   await expect(window.getByRole('button', { name: 'Use suggested text' })).toBeVisible();
-  const csv = join(run.userData, 'results.csv');
-  await stubDialog('showSaveDialog', csv);
-  await window.getByRole('button', { name: 'Save CSV…' }).click();
-  await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toContainText(csv);
-  expect(readFileSync(csv, 'utf8')).toContain('Trial 3,Notes,Called early due to rain.');
+  const folder = join(run.userData, 'results');
+  const files = await saveResultsTo(run, folder, [/^CSV folder: 2/]);
+  const csv = files.find((f) => /\d\.csv$/.test(f)) ?? '';
+  expect(readFileSync(join(folder, csv), 'utf8')).toContain(
+    'Trial 3,Notes,Called early due to rain.',
+  );
 
   // A setup mistake after all: no marker, no note.
   await window.getByRole('button', { name: 'Not a shortened event (setup mistake)' }).click();

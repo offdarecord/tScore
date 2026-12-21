@@ -182,7 +182,8 @@ kinds of file:
   folder**), or one kept on a USB stick or in another folder.
 - **A `.tscore` file, saved on another laptop** with **Save the event as one file…**. tScore
   checks the file is complete and undamaged, then opens it as a new event folder on this laptop,
-  with its card photos. Nothing already on this laptop is changed. Use this to carry on scoring
+  with its card photos and the card types it uses (a note says which were added). Nothing
+  already on this laptop is changed. Use this to carry on scoring
   on this laptop (see [Share or move this event](backups.md#share-or-move-this-event)), or, as
   the series keeper, to bring in a club's round (see
   [On the series keeper's laptop](series-across-clubs.md#on-the-series-keepers-laptop)).

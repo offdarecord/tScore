@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.9.15](https://github.com/offdarecord/tScore/compare/v0.9.14...v0.9.15) (2026-12-21)
+
+
+### Added
+
+* **Save results… saves everything in one go.** The Results screen has one **Save results… (Ctrl+S)** button. It makes a folder for the event's results and saves the full and summary PDFs, every rider's sheet in one PDF to print, and these subfolders: a sheet per rider, pages for phones, a picture per class and the CSV files. Press Enter to save the lot, or **Choose what to save** to tick only some (tScore remembers your choice for the event). Final results get their own folder. One rider's sheet is still saved from that rider's row ([#557](https://github.com/offdarecord/tScore/issues/557), [#551](https://github.com/offdarecord/tScore/issues/551))
+* **Results pages for phones.** Saved as plain web pages that open on any phone, with a link to each class. Ready to post or email ([#96](https://github.com/offdarecord/tScore/issues/96))
+* **A picture per class for social media.** Pictures 1080 pixels wide, up to 20 riders each, marked PROVISIONAL until results are final ([#547](https://github.com/offdarecord/tScore/issues/547))
+* **An event's own card types travel with it.** **Save as one file…** now packs the card types the event uses that aren't built in, so the event's cards read on another laptop too. A note says which card types came with the event ([#556](https://github.com/offdarecord/tScore/issues/556), [#550](https://github.com/offdarecord/tScore/issues/550))
+* **Dates and times follow the laptop's region** on screen. Printouts (results, rider sheets) follow the region the event was set up in, so they look the same on any laptop ([#554](https://github.com/offdarecord/tScore/issues/554), [#65](https://github.com/offdarecord/tScore/issues/65))
+
+
+### Changed
+
+* Tidier, more even spacing on several screens ([#552](https://github.com/offdarecord/tScore/issues/552), [#342](https://github.com/offdarecord/tScore/issues/342))
+* Maintainers have new tools to add a club's card design from photos, which only pass when no row is read wrong ([#558](https://github.com/offdarecord/tScore/issues/558), [#515](https://github.com/offdarecord/tScore/issues/515))
+
+
+### Fixed
+
+* In a dialog that scrolls, a tick box can no longer end up half hidden under the dialog's title ([#557](https://github.com/offdarecord/tScore/issues/557))
+
+
+### Event files
+
+* Update every laptop at the desk to 0.9.15 first. Earlier versions can open an event set up in 0.9.15, but can't save changes to its Event setup or bring in its results file.
+
 ## [0.9.14](https://github.com/offdarecord/tScore/compare/v0.9.13...v0.9.14) (2026-12-19)
 
 

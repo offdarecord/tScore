@@ -1,4 +1,4 @@
-<!-- translated-from: 8d7a9279 -->
+<!-- translated-from: cdf871ba -->
 
 # Résultats <a id="results"></a>
 
@@ -54,12 +54,41 @@ Un pilote engagé dans une deuxième catégorie apparaît dans les deux, avec «
 
 ## Enregistrer les résultats pour les partager <a id="saving-results-to-share"></a>
 
-Choisissez **Enregistrer le PDF…** pour imprimer, envoyer par e-mail ou afficher,
-**Enregistrer le CSV…** pour un tableur ou **Enregistrer le fichier de résultats…** pour un site
-de résultats. Les fichiers sont enregistrés dans le
-dossier `exports` de l'épreuve, sauf si vous choisissez un autre endroit ; **Ouvrir** ouvre celui
-qui vient d'être enregistré. Les résultats provisoires portent **PROVISOIRES** en haut, avec ce
-qui manque ; les définitifs indiquent **DÉFINITIFS**.
+Choisissez **Enregistrer les résultats… (Ctrl+S)** (**Cmd+S** sur Mac). Tout ce qu'il faut
+pour partager les résultats est enregistré dans un seul dossier, en une fois : appuyez sur
+**Entrée** (**Tout enregistrer**).
+
+```text
+DEMO1 résultats 2027-02-06\
+  DEMO1 résultats 2027-02-06.pdf
+  DEMO1 résumé des résultats 2027-02-06.pdf
+  DEMO1 fiches pilote 2027-02-06.pdf
+  Fiches pilote\
+  HTML\
+  Images\
+  CSV\
+```
+
+Le dossier contient le PDF des résultats complets, le PDF du résumé et les fiches de tous les
+pilotes dans un PDF à imprimer ; le sous-dossier **Fiches pilote** contient un PDF par pilote
+(« 004 Sam Example.pdf ») et le sous-dossier **CSV** les fichiers CSV et le fichier de
+résultats. Les noms des fichiers et dossiers suivent la langue des résultats.
+
+Le dossier se trouve dans le dossier `exports` de l'épreuve ; **Changer…** enregistre ailleurs,
+par exemple sur une clé USB. La fenêtre indique ce qui sera enregistré et combien de fiches
+pilote. Enregistrer à nouveau remplace les fichiers que tScore y a écrits la dernière fois, pour
+que l'ancienne fiche d'un pilote retiré ne traîne pas ; les fichiers que vous y avez mis ne sont
+pas touchés. Une grande épreuve prend un moment : une barre montre l'avancement et le temps
+restant environ, et **Arrêter** garde ce qui est déjà écrit. **Ouvrir le dossier** l'ouvre.
+
+Les résultats provisoires portent **PROVISOIRES** en haut, avec ce qui manque ; les définitifs
+indiquent **DÉFINITIFS** et vont dans leur propre dossier (« DEMO1 résultats FINAL 2027-02-06 »,
+puis « … FINAL rev 2 … » après une correction), pour qu'un enregistrement provisoire n'écrase
+jamais un définitif.
+
+**Choisir quoi enregistrer** affiche une case pour chaque fichier. Décochez ce dont vous n'avez
+pas besoin, puis **Enregistrer la sélection** ; tScore retient ce choix pour cette épreuve, et
+**Tout cocher** remet tout.
 
 Le PDF montre le score de chaque zone. Chaque pilote a un bloc, une ligne par tour (**T1**, **T2**…,
 ou **J1 T1**… pour une épreuve sur plusieurs jours), avec le total du tour en gras et le total du
@@ -79,24 +108,39 @@ classés, par ex. « 12 engagés · 11 partis · 1 abandon · 10 arrivés · 9 c
 Sur des résultats provisoires, elle dit aussi combien sont **encore en course** (une carte
 rendue, mais pas encore chaque tour).
 
-**Enregistrer le PDF…** propose deux mises en page. **Résultats complets** imprime le score de
-chaque zone, comme ci-dessus. **Résumé** imprime une ligne par pilote : le total de chaque tour,
+Il y a deux PDF de résultats. Les **résultats complets** impriment le score de
+chaque zone, comme ci-dessus. Le **résumé** imprime une ligne par pilote : le total de chaque tour,
 les pénalités, le total et le nombre de chaque score, avec les mêmes titres de catégorie, places
 et notes. Une catégorie prend beaucoup moins de papier, idéal pour le tableau d'affichage et la
 remise des prix.
 
-**Enregistrer le CSV…** enregistre deux fichiers : le résumé (une ligne par pilote, avec les totaux
-des tours et, sur une épreuve de plusieurs jours, les jours d'abandon d'un pilote DNF, par ex. « DNF
-jour 1 ») à l'endroit choisi, et à côté un « … sections.csv » avec une ligne par pilote et par tour
-et le score de chaque zone. Aucun des deux ne contient les numéros de course.
+Le dossier **CSV** contient deux fichiers CSV : le résumé (une ligne par pilote, avec les
+totaux des tours et, sur une épreuve de plusieurs jours, les jours d'abandon d'un pilote DNF, par
+ex. « DNF jour 1 »), et un « … sections.csv » avec une ligne par pilote et par tour et le score de
+chaque zone. Aucun des deux ne contient les numéros de course.
 
-**Enregistrer le fichier de résultats…** enregistre les résultats au format
+À côté, le **fichier de résultats** (`.json`) contient les résultats au format
 [Trial Result Protocol](https://github.com/entry-place/trials-result-protocol) (un fichier `.json`),
 le format ouvert que lisent les sites de résultats : la page **Results** d'Entry Place l'accepte
 tel quel. Il contient les mêmes résultats que le PDF, avec la note de chaque zone, les pénalités
 et la raison du départage des pilotes à égalité. Comme le PDF, il ne contient jamais de numéro de
 licence, et d'un pilote hors classement seulement ses décomptes. Chaque révision définitive est
 numérotée dans le fichier, pour qu'un site remplace la précédente.
+
+Le dossier **HTML** contient les résultats complets et le résumé, chacun en une page, à envoyer
+par WhatsApp, Facebook ou e-mail. Chacun est un seul fichier qui s'ouvre dans le navigateur de
+n'importe quel téléphone, sans internet : les logos sont dedans, il ne charge et n'exécute rien,
+et une catégorie large défile sur le côté au lieu de rétrécir. Des liens en haut mènent à chaque
+catégorie.
+
+Le dossier **Images** contient une image par catégorie (« DEMO1 résultats 2027-02-06 Trial 2.png »),
+au format résumé, assez grande pour être lue sur un téléphone, avec le nom et la date de l'épreuve
+et PROVISOIRES ou DÉFINITIFS. Une image s'affiche directement dans la discussion, sans PDF à
+ouvrir. Une catégorie de plus de 20 pilotes prend deux images ou plus (« … Trial 2 (2 sur
+2).png »).
+
+Les pages et les images contiennent exactement ce que contient le PDF : un pilote hors classement
+n'a que ses décomptes, et les noms des jeunes suivent la case ci-dessous.
 
 Cochez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour imprimer
 « Riley M. » pour les pilotes des catégories jeunes. Cela ne change que les fichiers
@@ -117,13 +161,12 @@ dans les Réglages de l'épreuve (voir
 Un pilote qui veut suivre ses propres résultats peut avoir une **fiche pilote** : une page A4
 avec ses points en haut et, en dessous, la photo de chacun de ses cartons prise au poste de scan.
 
-- **Un pilote :** choisissez **Fiche** sur la ligne du pilote, ou **Fiches pilote… (S)** et tapez
-  son numéro. La fenêtre indique de qui il s'agit, sa place et combien de cartons sont reçus.
-  **Enregistrer le PDF…** (Entrée) l'enregistre, puis **Ouvrir** pour l'imprimer.
-- **Tous les pilotes :** choisissez **Fiches pilote…**, puis **Tous les pilotes**. Choisissez
-  toutes les catégories ou une seule, et l'ordre par numéro ou par catégorie. Les pilotes sans
-  carton reçu sont omis. Un seul PDF est enregistré, chaque pilote commençant sur une nouvelle
-  page, et le nombre de pages est indiqué avant.
+- **Un pilote :** choisissez **Fiche** sur la ligne du pilote. La fenêtre indique de qui il
+  s'agit, sa place et combien de cartons sont reçus ; tapez un autre numéro pour changer de
+  pilote. **Enregistrer le PDF…** (Entrée) l'enregistre, puis **Ouvrir** pour l'imprimer.
+- **Tous les pilotes :** **Enregistrer les résultats…** enregistre la fiche de chaque pilote, un
+  PDF par pilote dans le dossier **Fiches pilote**, et en plus toutes dans un PDF (chaque pilote
+  sur une nouvelle page) pour les imprimer en une fois. Les pilotes sans carton reçu sont omis.
 
 La fiche montre les points de chaque zone à chaque tour avec les totaux du jour, la place du
 pilote dans sa catégorie (et combien de pilotes sont classés), son total et ses zéros. Viennent

@@ -20,6 +20,7 @@ import {
 import { basename, dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import {
+  acceptedCardTypes,
   CARD_PROFILES,
   validateEventSetup,
   type CardInput,
@@ -29,6 +30,7 @@ import {
 import { DamagedFileError, SetupError, StoreError } from './errors.js';
 import { EVENT_FILE, EventStore, type ShortenDecision, type StoreContext } from './event-store.js';
 import { fullSizeCardPhotos, readManagedEvent, type ManagedEvent } from './manage.js';
+import type { CardProfileShelf } from './card-profiles.js';
 import { packEvent, unpackEvent } from './move.js';
 import { copyEventFolder, eventFoldersIn } from './relocate.js';
 import { SERIES_DIR } from './series.js';
@@ -57,6 +59,11 @@ export interface LibraryOptions {
    * (Documents\tScore, when Documents is synced: #168).
    */
   readonly oldEventsDir?: string | null;
+  /**
+   * This laptop's card types (#550): an event saved as one file carries the ones it uses that
+   * aren't built in. None: the file carries none.
+   */
+  readonly cardShelf?: Pick<CardProfileShelf, 'carry'>;
 }
 
 /** What the one-time move of events did (#168). */
@@ -109,6 +116,7 @@ export class EventLibrary {
   readonly #now: () => Date;
   readonly #beforeClose: ((store: EventStore) => void) | undefined;
   #current: EventStore | null = null;
+  readonly #cardShelf: Pick<CardProfileShelf, 'carry'> | null;
   #stationId: string | null = null;
 
   constructor(options: LibraryOptions) {
@@ -118,6 +126,7 @@ export class EventLibrary {
     this.#appVersion = options.appVersion;
     this.#now = options.now ?? (() => new Date());
     this.#beforeClose = options.beforeClose;
+    this.#cardShelf = options.cardShelf ?? null;
   }
 
   /** The open event, if any. */
@@ -180,9 +189,10 @@ export class EventLibrary {
 
   /**
    * Save the open event as one file to carry to another laptop, then read the file back to
-   * check it. Backups and exports are left out (see move.ts).
+   * check it. Backups and exports are left out (see move.ts); the event's card types that
+   * aren't built in go with it (#550).
    */
-  saveForMove(file: string): { bytes: number; files: number } {
+  saveForMove(file: string): { bytes: number; files: number; cardTypes: number } {
     const store = this.#current;
     if (!store)
       throw new StoreError('STORE_NO_EVENT', 'No event is open.', {
@@ -194,10 +204,14 @@ export class EventLibrary {
   /**
    * Open an event saved on another laptop with saveForMove: checked, then unpacked into a new
    * folder beside the others ("<date> <code>", numbered if that's taken). Nothing existing is
-   * touched, and the new folder is removed again if the event can't be opened.
+   * touched, and the new folder is removed again if the event can't be opened. The card types
+   * carried with it (#550) go to `withCardTypes` once the event is open, for the laptop to keep.
    */
-  openMoved(file: string): EventStore {
-    const { manifest, files } = unpackEvent(readFileSync(file));
+  openMoved(
+    file: string,
+    withCardTypes?: (cardTypes: ReadonlyMap<string, Uint8Array>) => void,
+  ): EventStore {
+    const { manifest, files, cardTypes } = unpackEvent(readFileSync(file));
     mkdirSync(this.eventsDir, { recursive: true });
     const folder = this.#freeFolder(manifest.event.date, safeName(manifest.event.code));
     let store: EventStore;
@@ -213,7 +227,9 @@ export class EventLibrary {
       throw err;
     }
     store.noteMovedIn(basename(file));
-    return this.#use(store);
+    const opened = this.#use(store);
+    if (cardTypes.size > 0) withCardTypes?.(cardTypes);
+    return opened;
   }
 
   // ---- Manage events ----
@@ -307,7 +323,7 @@ export class EventLibrary {
   }
 
   /** Save a closed event as one file to carry elsewhere (as saveForMove), before deleting it. */
-  saveCopyOf(folder: string, file: string): { bytes: number; files: number } {
+  saveCopyOf(folder: string, file: string): { bytes: number; files: number; cardTypes: number } {
     const info = this.#managed(folder);
     const store = EventStore.open(info.folder, this.context());
     try {
@@ -493,14 +509,21 @@ export class EventLibrary {
     return info;
   }
 
-  #pack(store: EventStore, file: string): { bytes: number; files: number } {
+  #pack(store: EventStore, file: string): { bytes: number; files: number; cardTypes: number } {
     store.noteMovedOut(basename(file));
-    const data = packEvent(store, this.#appVersion, this.#now());
+    // The card types it accepts and any a saved card was read as (#550).
+    const used = [...acceptedCardTypes(store.setup.event), ...store.cardTypesUsed()];
+    const cardTypes = this.#cardShelf?.carry(used) ?? [];
+    const data = packEvent(store, this.#appVersion, this.#now(), cardTypes);
     const tmp = `${file}.tmp`;
     writeFileSync(tmp, data);
     renameSync(tmp, file);
-    const { manifest } = unpackEvent(readFileSync(file));
-    return { bytes: data.length, files: manifest.files.length };
+    const checked = unpackEvent(readFileSync(file));
+    return {
+      bytes: data.length,
+      files: checked.files.size,
+      cardTypes: checked.cardTypes.size,
+    };
   }
 
   /** Make a new event and open it (closing any open event). */

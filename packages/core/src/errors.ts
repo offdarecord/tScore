@@ -700,6 +700,41 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Look at the results again. The red box on **Results** lists the ride-offs still needed.',
     internal: ['APP_RIDE_OFF_NOT_TIED', 'STORE_RIDE_OFF_BAD'],
   },
+  {
+    code: 'TS-RES-014',
+    title: "Couldn't save results to that folder",
+    meaning:
+      "tScore couldn't make the results folder, or write a file in it: the folder may be " +
+      'read-only, on a USB stick that was taken out, or a file in it may be open in another ' +
+      'program (such as a PDF viewer).',
+    fix:
+      'Close any results file that is open, then save again. If it still fails, choose **Change…** ' +
+      'and save to another folder, such as Documents.',
+    internal: ['APP_RESULTS_FOLDER'],
+  },
+  {
+    code: 'TS-RES-015',
+    title: 'The disk filled up while saving results',
+    meaning:
+      'The laptop or USB stick ran out of space part-way through. The files written before it ' +
+      'filled up are kept; the rest are not saved.',
+    fix:
+      'Free some space (empty the Recycle Bin or Trash, or remove old card scans on **Manage events**), or ' +
+      'choose **Change…** and save to a drive with more room, then save again.',
+    internal: ['APP_DISK_FULL'],
+  },
+  {
+    code: 'TS-RES-016',
+    title: "Couldn't draw the class pictures",
+    meaning:
+      "The laptop's graphics couldn't draw the class pictures (PNG) for sharing in chats. The " +
+      'files saved before the pictures are kept; the ones after them were not saved.',
+    fix:
+      'Choose **Choose what to save**, untick **Pictures**, then save again: everything else is ' +
+      "saved. Updating the laptop's graphics driver may let the pictures work too. Tell the " +
+      'maintainers, with the log file, so it can be fixed.',
+    internal: ['APP_PICTURES_FAILED'],
+  },
 
   // Card labels
   {

@@ -14,6 +14,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   classNotes,
+  classPictureHtml,
   computeResults,
   juniorClassesFromSetup,
   placeChanges,
@@ -26,7 +27,6 @@ import {
   resultsFile,
   resultsHtml,
   sectionsCsv,
-  sectionsCsvPath,
   type Results,
   type ResultsGap,
   type RevisionNote,
@@ -34,11 +34,13 @@ import {
   withClassNotes,
   type ClassNote,
   type EventInput,
+  type ResultsTypes,
 } from '@tscore/core';
 import { StoreError, type EventStore } from '@tscore/store';
-import { app, BrowserWindow, dialog, shell } from 'electron';
-import type { LiveScores, ResultsExportKind, ResultsView } from '../shared/ipc';
+import { app, BrowserWindow, shell } from 'electron';
+import type { LiveScores, ResultsView } from '../shared/ipc';
 import { resultsWords, t } from './i18n';
+import { contentHeight } from './picture';
 
 /** The last file saved, the only one "Open" may open. */
 let lastExport: string | null = null;
@@ -306,124 +308,186 @@ export function eventDates(store: EventStore, locale: string): string {
   return store.setup.days.flatMap((d) => (d.date ? [dateWords(d.date, locale)] : [])).join(' – ');
 }
 
-/** The save dialog's wording and file type for each kind of results file. */
-const SAVE_AS: Record<
-  ResultsExportKind,
-  { title: string; type: string; extension: string; name?: string }
-> = {
-  pdf: { title: 'dialog.resultsPdf', type: 'dialog.pdf', extension: 'pdf' },
-  'pdf-summary': {
-    title: 'dialog.resultsSummaryPdf',
-    type: 'dialog.pdf',
-    extension: 'pdf',
-    name: 'summary results',
-  },
-  csv: { title: 'dialog.resultsCsv', type: 'dialog.csv', extension: 'csv' },
-  'results-file': {
-    title: 'dialog.resultsFileSave',
-    type: 'dialog.resultsFileType',
-    extension: 'json',
-  },
-};
-
-/**
- * A safe file name: "DEMO1 results 2027-02-06.pdf", "DEMO1 summary results …", or
- * "DEMO1 results FINAL rev 2 …".
- */
-function fileName(store: EventStore, extension: string, name = 'results'): string {
-  const date = store.setup.days[0]?.date ?? '';
-  const final = inForce(store);
-  const status = final ? ` FINAL${final.revision > 1 ? ` rev ${final.revision}` : ''}` : '';
-  const base = `${store.setup.event.code} ${name}${status}${date ? ` ${date}` : ''}`;
-  return `${base.replace(/[<>:"/\\|?*]/g, '')}.${extension}`;
+export async function pdfOf(html: string): Promise<Buffer> {
+  return onPage(html, { width: 800, height: 600 }, (win) =>
+    win.webContents.printToPDF({
+      pageSize: 'A4',
+      printBackground: true,
+      preferCSSPageSize: true,
+      margins: { top: 0, bottom: 0, left: 0, right: 0 },
+    }),
+  );
 }
 
-export async function pdfOf(html: string): Promise<Buffer> {
-  // A hidden window with no scripts, no preload and no network: it only lays out the page. The
-  // page goes through a file of its own, as a page of card photos is too big for a data URL.
+/** A class picture's width (#547), and the most it can be tall before it's cut to its content. */
+const PICTURE = { width: 1080, height: 3000 } as const;
+
+/** Painting counts as finished once it has gone quiet this long; it's given up on after the cap. */
+const PAINT_QUIET_MS = 300;
+const PAINT_CAP_MS = 10_000;
+
+/**
+ * A PNG of a page laid out 1080 px wide, cut to the height of what's on it (#547).
+ *
+ * The page is drawn off-screen at 1 pixel per CSS pixel and taken from its own paint, not
+ * captured from a window: on some laptops (an Intel Arc GPU at 250 % scaling) capturing a hidden
+ * window fails every time with "UnknownVizError", whatever its size, and a hidden window is cut
+ * down to the screen's height. Off-screen drawing doesn't use the screen at all.
+ */
+export async function pngOf(html: string): Promise<Buffer> {
+  return onPage(
+    html,
+    PICTURE,
+    async (win) => {
+      // A page that runs past the picture is cut, never drawn with a scrollbar.
+      await win.webContents.insertCSS('html, body { overflow: hidden !important; }');
+      const shot = await settledPaint(win);
+      // Drawn at 1 pixel per CSS pixel, so already 1080 wide; resized only if it ever isn't.
+      const image =
+        shot.getSize().width === PICTURE.width
+          ? shot
+          : shot.resize({ width: PICTURE.width, quality: 'best' });
+      const { width, height } = image.getSize();
+      const keep = contentHeight(image.toBitmap(), width, height);
+      return image.crop({ x: 0, y: 0, width, height: keep }).toPNG();
+    },
+    { offscreen: { deviceScaleFactor: 1 } },
+  );
+}
+
+/** The off-screen page's last full frame, once painting has gone quiet. */
+function settledPaint(win: BrowserWindow): Promise<Electron.NativeImage> {
+  return new Promise((resolve, reject) => {
+    let last: Electron.NativeImage | null = null;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      clearTimeout(quiet);
+      clearTimeout(cap);
+      win.webContents.off('paint', onPaint);
+      if (last) resolve(last);
+      else reject(new Error(`the picture wasn't drawn within ${PAINT_CAP_MS} ms`));
+    };
+    const onPaint = (
+      _e: Electron.Event,
+      _dirty: Electron.Rectangle,
+      image: Electron.NativeImage,
+    ) => {
+      if (image.isEmpty()) return;
+      last = image;
+      clearTimeout(quiet);
+      quiet = setTimeout(finish, PAINT_QUIET_MS);
+    };
+    const cap = setTimeout(finish, PAINT_CAP_MS);
+    win.webContents.on('paint', onPaint);
+    win.webContents.invalidate();
+  });
+}
+
+/**
+ * Lay a page out in a hidden window with no scripts, no preload and no network, then hand the
+ * window to `use`. The page goes through a file of its own, as a page of card photos is too big
+ * for a data URL. `extra` adds to the window's web preferences (off-screen drawing for pictures).
+ */
+async function onPage<T>(
+  html: string,
+  size: { readonly width: number; readonly height: number },
+  use: (win: BrowserWindow) => Promise<T>,
+  extra: Pick<Electron.WebPreferences, 'offscreen'> = {},
+): Promise<T> {
   const folder = mkdtempSync(join(app.getPath('temp'), 'tscore-print-'));
   const page = join(folder, 'page.html');
   writeFileSync(page, html, 'utf8');
   const win = new BrowserWindow({
     show: false,
-    webPreferences: { javascript: false, sandbox: true, contextIsolation: true },
+    ...size,
+    useContentSize: true,
+    enableLargerThanScreen: true,
+    webPreferences: { ...extra, javascript: false, sandbox: true, contextIsolation: true },
   });
+  // A new window is cut down to the screen's height; setting its size again isn't.
+  win.setContentSize(size.width, size.height);
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   try {
     await win.loadFile(page);
-    return await win.webContents.printToPDF({
-      pageSize: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      margins: { top: 0, bottom: 0, left: 0, right: 0 },
-    });
+    return await use(win);
   } finally {
     win.destroy();
     rmSync(folder, { recursive: true, force: true });
   }
 }
 
-/** Ask where to save, then write the file. `null` if the desk cancels. */
-export async function exportResults(
-  store: EventStore,
-  kind: ResultsExportKind,
-  juniorInitials: boolean,
-  win: BrowserWindow | null,
-): Promise<string | null> {
-  if (!Object.hasOwn(SAVE_AS, kind)) {
-    throw new StoreError('APP_BAD_REQUEST', 'Choose PDF, CSV or a results file.', {
-      key: 'errors.APP_BAD_REQUEST_29',
-    });
-  }
-  const as = SAVE_AS[kind];
-  const options: Electron.SaveDialogOptions = {
-    title: t(as.title),
-    defaultPath: join(store.folder, 'exports', fileName(store, as.extension, as.name)),
-    filters: [{ name: t(as.type), extensions: [as.extension] }],
-  };
-  const picked = win
-    ? await dialog.showSaveDialog(win, options)
-    : await dialog.showSaveDialog(options);
-  if (picked.canceled || !picked.filePath) return null;
-
-  const { results, gaps } = report(store, juniorInitials === true);
+/** Everything the saved results are made from, worked out once for a save (#551). */
+export function publishedResults(store: EventStore, juniorInitials: boolean) {
+  const { results, gaps } = report(store, juniorInitials);
   // Published: in the event's results language (#310), not necessarily the screens'.
   const words = resultsWords(store.setup);
   const machines = new Map(
     store.entries().flatMap((e): [number, string][] => (e.machine ? [[e.number, e.machine]] : [])),
   );
-  if (kind === 'results-file') {
-    // The open format results websites read (Entry Place's Results page takes it as it is).
-    const file = resultsFile(results, { machines, language: words.lang });
-    writeFileSync(picked.filePath, `${JSON.stringify(file, null, 2)}\n`, 'utf8');
-  } else if (kind === 'csv') {
-    // The summary where the desk chose, and every section's score beside it (#163).
-    writeFileSync(picked.filePath, resultsCsv(results, words.coreT), 'utf8');
-    writeFileSync(sectionsCsvPath(picked.filePath), sectionsCsv(results), 'utf8');
-  } else {
-    const final = inForce(store);
-    const note = final ? revisionNote(store, final.revision) : undefined;
-    const thanks = thanksFromSetup(store.setup);
-    const html = resultsHtml(results, {
-      gaps,
-      dates: eventDates(store, words.locale),
-      footer: `${words.t('dialog.produced', {
-        version: app.getVersion(),
-        when: new Date().toLocaleString(words.locale, { dateStyle: 'medium', timeStyle: 'short' }),
-      })}${final ? words.t('dialog.markedFinal', { when: timeWords(final.markedAt, words.locale) }) : ''}`,
-      ...(note && { revisionNote: note }),
-      logos: logoUris(store),
-      ...(thanks && { thanks }),
-      machines,
-      t: words.coreT,
-      lang: words.lang,
-      layout: kind === 'pdf-summary' ? 'summary' : 'full',
-    });
-    writeFileSync(picked.filePath, await pdfOf(html));
-  }
-  lastExport = picked.filePath;
-  return picked.filePath;
+  return { results, gaps, words, machines };
+}
+type Published = ReturnType<typeof publishedResults>;
+
+/** The results file (Trial Result Protocol, ADR 0013), as results websites read it. */
+export const resultsFileText = (p: Published) =>
+  `${JSON.stringify(resultsFile(p.results, { machines: p.machines, language: p.words.lang }), null, 2)}\n`;
+
+/** The summary CSV, and every section's score beside it (#163). */
+export const resultsCsvText = (p: Published) => ({
+  summary: resultsCsv(p.results, p.words.coreT),
+  sections: sectionsCsv(p.results),
+});
+
+/** The results PDF's page: in full, or one line per rider (#541). */
+export function resultsPageHtml(
+  store: EventStore,
+  p: Published,
+  layout: 'full' | 'summary',
+  medium: 'print' | 'phone' = 'print',
+): string {
+  const final = inForce(store);
+  const note = final ? revisionNote(store, final.revision) : undefined;
+  const thanks = thanksFromSetup(store.setup);
+  const { words } = p;
+  return resultsHtml(p.results, {
+    gaps: p.gaps,
+    dates: eventDates(store, words.locale),
+    footer: `${words.t('dialog.produced', {
+      version: app.getVersion(),
+      when: new Date().toLocaleString(words.locale, { dateStyle: 'medium', timeStyle: 'short' }),
+    })}${final ? words.t('dialog.markedFinal', { when: timeWords(final.markedAt, words.locale) }) : ''}`,
+    ...(note && { revisionNote: note }),
+    logos: logoUris(store),
+    ...(thanks && { thanks }),
+    machines: p.machines,
+    t: words.coreT,
+    lang: words.lang,
+    layout,
+    medium,
+  });
+}
+
+/** One picture of one class's results (#547), in the event's results language. */
+export function resultsPictureHtml(
+  store: EventStore,
+  p: Published,
+  cls: ResultsTypes.ClassResults,
+  part: number,
+): string {
+  const { words } = p;
+  return classPictureHtml(p.results, cls, part, {
+    gaps: p.gaps,
+    dates: eventDates(store, words.locale),
+    machines: p.machines,
+    t: words.coreT,
+    lang: words.lang,
+  });
+}
+
+/** The final revision in force, if results are final, for naming what's saved. */
+export function finalRevision(store: EventStore): number | undefined {
+  return inForce(store)?.revision;
 }
 
 /** Note a file just saved elsewhere (e.g. card labels), so "Open" opens it. */

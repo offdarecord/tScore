@@ -120,7 +120,12 @@ export const IPC = {
   removePenalty: 'penalties:remove',
   results: 'results:view',
   checkTestTrial: 'results:check-test-trial',
-  exportResults: 'results:export',
+  saveResultsPlan: 'results:save-plan',
+  chooseResultsFolder: 'results:choose-folder',
+  saveResults: 'results:save',
+  stopSavingResults: 'results:save-stop',
+  openResultsFolder: 'results:open-folder',
+  saveResultsProgress: 'results:save-progress',
   riderSheetsPlan: 'results:rider-sheets-plan',
   saveRiderSheets: 'results:rider-sheets-save',
   openExport: 'results:open-export',
@@ -360,18 +365,84 @@ export interface MovedEventsInfo {
 
 export type ExportKind = 'pdf' | 'csv';
 /**
- * What the Results screen saves: also the one-line-per-rider summary PDF, and a results file
- * (Trial Result Protocol, ADR 0013).
+ * One rider's score sheet, for a rider at the desk who asks (every rider's are saved with Save
+ * results…, #551). `juniorInitials` shortens junior surnames to an initial, as on the results.
  */
-export type ResultsExportKind = ExportKind | 'pdf-summary' | 'results-file';
+export interface RiderSheetsRequest {
+  readonly number: number;
+  readonly juniorInitials?: boolean;
+}
 
 /**
- * Whose score sheets to save: one rider, or every rider with a card in (all or one class).
- * `juniorInitials` shortens junior surnames to an initial, as on the saved results.
+ * What Save results… can save into one folder (#551), in the order they're written. `sheets`
+ * is one PDF per rider, in a subfolder; `sheets-pdf` every rider in one PDF, to print; `csv`
+ * the summary and sections CSVs; `results-file` the JSON results websites read.
  */
-export type RiderSheetsRequest = (
-  { readonly number: number } | { readonly className?: string; readonly order: 'number' | 'class' }
-) & { readonly juniorInitials?: boolean };
+export const SAVE_RESULTS_ITEMS = [
+  'pdf',
+  'pdf-summary',
+  'sheets-pdf',
+  'sheets',
+  'html',
+  'html-summary',
+  'pictures',
+  'csv',
+  'results-file',
+] as const;
+export type SaveResultsItem = (typeof SAVE_RESULTS_ITEMS)[number];
+
+/** The items in the groups Choose what to save shows, as the folder holds them. */
+export const SAVE_RESULTS_GROUPS: readonly {
+  readonly id: 'pdfs' | 'sheets' | 'html' | 'pictures' | 'csv';
+  readonly items: readonly SaveResultsItem[];
+}[] = [
+  { id: 'pdfs', items: ['pdf', 'pdf-summary', 'sheets-pdf'] },
+  { id: 'sheets', items: ['sheets'] },
+  { id: 'html', items: ['html', 'html-summary'] },
+  { id: 'pictures', items: ['pictures'] },
+  { id: 'csv', items: ['csv', 'results-file'] },
+];
+
+/** What Save results… would save, for its dialog. */
+export interface SaveResultsPlan {
+  /** Where: the event's exports folder, or the one last chosen with Change…. */
+  readonly folder: string;
+  /** The items chosen last time for this event; every item until one is unticked. */
+  readonly items: readonly SaveResultsItem[];
+  /** How many files each item makes (a rider sheet each, two CSVs …). */
+  readonly files: Readonly<Record<SaveResultsItem, number>>;
+  /** Cards still to come or scores undecided: the results say PROVISIONAL. */
+  readonly provisional: boolean;
+}
+
+/** Save results… as the window asks: the folder must be the plan's, or one chosen with Change…. */
+export interface SaveResultsRequest {
+  readonly folder: string;
+  readonly items: readonly SaveResultsItem[];
+  readonly juniorInitials: boolean;
+}
+
+/** How far a save has got, sent while it runs. */
+export interface SaveResultsProgress {
+  readonly item: SaveResultsItem;
+  /** Files written so far, of every file in the save. */
+  readonly done: number;
+  readonly of: number;
+  /** Of this item's files (e.g. "Rider sheets: 34 of 84"). */
+  readonly itemDone: number;
+  readonly itemOf: number;
+  /** Roughly how long is left, once it can be told; null before. */
+  readonly secondsLeft: number | null;
+}
+
+/** What a save did. */
+export interface SaveResultsDone {
+  readonly folder: string;
+  /** Stopped part-way: what's written stays. */
+  readonly stopped: boolean;
+  /** Files written, by group (`pdfs`, `sheets`, `csv`). */
+  readonly written: Readonly<Record<string, number>>;
+}
 
 /** What a request for score sheets would print, shown before saving. */
 export interface RiderSheetsPlan {
@@ -1563,11 +1634,21 @@ export interface TscoreApi {
   results(): Promise<Outcome<ResultsView>>;
   /** Shows the open dialog for a Test trial answer key, then checks the event against it. */
   checkTestTrial(): Promise<Outcome<TestTrialCheck | null>>;
-  /** Shows the save dialog, then saves. The saved path, or `null` if the desk cancels. */
-  exportResults(kind: ResultsExportKind, juniorInitials: boolean): Promise<Outcome<string | null>>;
-  /** What a request for riders' score sheets would print. */
+  /** What Save results… would save, and where (#551). */
+  saveResultsPlan(juniorInitials: boolean): Promise<Outcome<SaveResultsPlan>>;
+  /** Shows the folder dialog for Save results…; the folder, or `null` if the desk cancels. */
+  chooseResultsFolder(): Promise<Outcome<string | null>>;
+  /**
+   * Save the chosen results into one folder (#551). Progress comes by `onSaveResultsProgress`;
+   * `stopSavingResults` stops it, keeping what's written.
+   */
+  saveResults(request: SaveResultsRequest): Promise<Outcome<SaveResultsDone>>;
+  stopSavingResults(): Promise<void>;
+  /** Open the folder results were just saved to. */
+  openResultsFolder(): Promise<Outcome<null>>;
+  /** What one rider's score sheet would print. */
   riderSheetsPlan(request: RiderSheetsRequest): Promise<Outcome<RiderSheetsPlan>>;
-  /** Shows the save dialog, then saves the score sheets as one PDF. `null` if the desk cancels. */
+  /** Shows the save dialog, then saves the rider's score sheet. `null` if the desk cancels. */
   saveRiderSheets(request: RiderSheetsRequest): Promise<Outcome<string | null>>;
   /** Open the file just saved. */
   openExport(): Promise<Outcome<null>>;
@@ -1672,4 +1753,6 @@ export interface TscoreApi {
    * Returns a function that stops it.
    */
   onReviewCount(listener: (count: number) => void): () => void;
+  /** Calls back as Save results… writes each file (#551). Returns a function that stops it. */
+  onSaveResultsProgress(listener: (progress: SaveResultsProgress) => void): () => void;
 }

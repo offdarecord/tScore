@@ -5,6 +5,7 @@ import de from '../src/locales/de.json';
 import en from '../src/locales/en.json';
 import { pseudo } from '../src/shared/i18n';
 import { launchApp, type Launched } from './app';
+import { saveResultsTo } from './save-results';
 
 // The screens' language is chosen in the top bar and kept on this laptop; published output
 // follows the event's results language (#310). The laptop here "speaks" the en-XA
@@ -109,16 +110,10 @@ test("the results CSV is in the event's results language (#310)", async () => {
     csv,
     'Number,Given name,Family name,Class,Club,Competition status\r\n1,Avery,Stone,Trial 3,,\r\n',
   );
-  const out = join(run.userData, 'results.csv');
-  await run.app.evaluate(
-    ({ dialog }, [picked, saved]) => {
-      dialog.showOpenDialog = (() =>
-        Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
-      dialog.showSaveDialog = (() =>
-        Promise.resolve({ canceled: false, filePath: saved })) as typeof dialog.showSaveDialog;
-    },
-    [csv, out] as const,
-  );
+  await run.app.evaluate(({ dialog }, picked) => {
+    dialog.showOpenDialog = (() =>
+      Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
+  }, csv);
   const nav = window.getByRole('navigation', { name: en.nav.label });
   const go = (label: string) =>
     nav.getByRole('button', { name: new RegExp(`^${escape(label)}`) }).click();
@@ -128,14 +123,19 @@ test("the results CSV is in the event's results language (#310)", async () => {
     .getByRole('button', { name: en.import.importN_one.replace('{{count}}', '1') })
     .click();
   await go(en.nav.results);
-  await window.getByRole('button', { name: en.results.saveCsv }).click();
-  await expect(window.getByRole('status').filter({ hasText: out })).toBeVisible();
+  const folder = join(run.userData, 'results');
+  const files = await saveResultsTo(run, folder, [/^CSV folder: 2/]);
+  const out = join(folder, files.find((f) => /\d\.csv$/.test(f)) ?? '');
+  // The folder and file names are in the event's language too.
+  expect(files.every((f) => f.startsWith(`${de.saveResults.folderCsv}/`))).toBe(true);
   const heading = readFileSync(out, 'utf8').split(/\r?\n/)[0];
   expect(heading).toContain(de.core.csvClass);
   expect(heading).toContain(de.core.csvPlace);
   expect(heading).not.toContain(en.core.csvClass);
   // The desk stays in English.
-  await expect(window.getByRole('button', { name: en.results.saveCsv })).toBeVisible();
+  await expect(
+    window.getByRole('button', { name: new RegExp(`^${escape(en.saveResults.button)}`) }),
+  ).toBeVisible();
 });
 
 /** A string as a literal in a regular expression. */

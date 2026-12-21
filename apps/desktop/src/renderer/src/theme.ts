@@ -124,6 +124,15 @@ export const theme = createTheme({
     Alert: {
       styles: { title: { color: 'var(--mantine-color-text)' } },
     },
+    // A dialog's title bar stays put while its body scrolls. Mantine scrolls the whole dialog
+    // under a sticky title bar, which can leave a box half hidden under it (WCAG 2.4.11 Focus
+    // not obscured, 2.5.8 target size; #551). Scroll only the body, below the title bar.
+    Modal: {
+      styles: {
+        content: { display: 'flex', flexDirection: 'column', overflowY: 'hidden' },
+        body: { flex: 1, minHeight: 0, overflowY: 'auto' },
+      },
+    },
   },
   other: {
     /** Scan desk: rider number and result are at least 48 px (ADR 0009). */

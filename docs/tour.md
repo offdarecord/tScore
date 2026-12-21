@@ -155,7 +155,8 @@ own screen.
 The results as they print or go on the club's website: every class with each rider's section
 scores lap by lap, totals and counts of 0s to 5s, the class's line colour, how many riders
 entered, started and finished, and how ties are split. While cards are missing it says so across
-the top. **Save PDF…** also has a **Summary**, with one line per rider, that takes far less paper.
+the top. **Save results…** saves a **summary** too, with one line per rider, that takes far less
+paper, and every rider's score sheet, all in one folder.
 
 ![The results PDF on an A4 page: the Hilltop Club Trial, each class with its line colour and a line of rider counts, riders' section scores for each lap, totals and counts of 0s to 5s, marked provisional with 8 cards still missing](media/results-pdf.png)
 

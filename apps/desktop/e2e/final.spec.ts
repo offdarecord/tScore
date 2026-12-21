@@ -114,23 +114,19 @@ test('results are marked final, reopened with a reason, and revised', async () =
   await window.getByRole('dialog').getByRole('button', { name: 'Mark final' }).click();
   await expect(final).toContainText('FINAL · REVISION 2');
 
-  // The saved file is named FINAL rev 2 by default (we accept the suggested name).
-  await run.app.evaluate(({ dialog }) => {
-    dialog.showSaveDialog = ((_w: unknown, o?: Electron.SaveDialogOptions) =>
-      Promise.resolve({
-        canceled: false,
-        filePath: (o ?? (_w as Electron.SaveDialogOptions)).defaultPath,
-      })) as typeof dialog.showSaveDialog;
-  });
-  await window.getByRole('button', { name: 'Save PDF…' }).click();
-  await window.getByRole('menuitem', { name: /Full results/ }).click();
-  const saved = window.getByRole('status').filter({ hasText: 'Saved:' });
-  await expect(saved).toContainText('ECT results FINAL rev 2 2027-02-06.pdf');
-  const path = (await saved.textContent())
-    ?.replace(/^Saved: /, '')
-    .replace(/Open$/, '')
+  // Final results are saved to a folder of their own, named FINAL rev 2, by default (#551).
+  await window.getByRole('button', { name: /^Save results…/ }).click();
+  const save = window.getByRole('dialog', { name: 'Save results' });
+  await expect(save).toContainText('ECT results FINAL rev 2 2027-02-06');
+  await expect(save).not.toContainText('provisional');
+  await save.getByRole('button', { name: /^Save all/ }).click();
+  const saved = window.getByRole('status').filter({ hasText: /Saved \d+ files to/ });
+  const folder = (await saved.textContent())
+    ?.replace(/^Saved \d+ files to /, '')
+    .replace(/Open folder$/, '')
     .trim();
-  expect(path && existsSync(path)).toBe(true);
+  expect(folder).toMatch(/ECT results FINAL rev 2 2027-02-06$/);
+  expect(existsSync(join(folder ?? '', 'ECT results FINAL rev 2 2027-02-06.pdf'))).toBe(true);
 });
 
 test('the final results panel meets WCAG 2.2 AA (automated check)', async () => {

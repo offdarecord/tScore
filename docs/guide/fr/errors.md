@@ -518,6 +518,18 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Regardez de nouveau les résultats. L'encadré rouge de **Résultats** liste les barrages encore nécessaires.
 
+### TS-RES-014
+
+**Impossible d’enregistrer les résultats dans ce dossier.** tScore n’a pas pu créer le dossier des résultats ni y écrire un fichier : le dossier est peut-être en lecture seule, sur une clé USB retirée, ou un fichier y est ouvert dans un autre programme (comme un lecteur PDF).
+
+**Que faire:** Fermez tout fichier de résultats ouvert, puis enregistrez à nouveau. Si cela échoue encore, choisissez **Changer…** et enregistrez dans un autre dossier, comme Documents.
+
+### TS-RES-015
+
+**Le disque s’est rempli pendant l’enregistrement des résultats.** L’ordinateur ou la clé USB a manqué d’espace en cours de route. Les fichiers écrits avant sont conservés ; le reste n’est pas enregistré.
+
+**Que faire:** Libérez de l’espace (videz la Corbeille, ou supprimez d’anciennes photos de cartons dans **Gérer les épreuves**), ou choisissez **Changer…** et enregistrez sur un disque avec plus de place, puis enregistrez à nouveau.
+
 ## Étiquettes de carton <a id="card-labels"></a>
 
 ### TS-LBL-001

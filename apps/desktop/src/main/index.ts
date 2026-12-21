@@ -9,7 +9,6 @@ import {
   type BackupFolder,
   type ClassNoteUpdate,
   type ExportKind,
-  type ResultsExportKind,
   type LabelOffset,
   type LabelRequest,
   type SeriesChange,
@@ -25,6 +24,7 @@ import { startBackups } from './backups';
 import { deskLightLine } from './desk-light';
 import { rendererErrorLine } from './diagnostics';
 import { startDiagnostics, watchWindow } from './watch';
+import { stopSavingResults } from './save-results';
 import { contextMenuTemplate } from './context-menu';
 import { attemptAsync, closeEvents, currentStore, eventHandlers, eventsDir } from './events';
 import { cancelSignIn, entryPlaceEvents, entryPlaceState, signIn, signOut } from './entry-place';
@@ -462,9 +462,17 @@ function registerIpc(): void {
   );
   handle(IPC.removePenalty, (_e, id: string) => eventHandlers.removePenalty(id));
   handle(IPC.results, () => eventHandlers.results());
-  handle(IPC.exportResults, (e, kind: ResultsExportKind, juniorInitials: boolean) =>
-    eventHandlers.exportResults(kind, juniorInitials, BrowserWindow.fromWebContents(e.sender)),
+  handle(IPC.saveResultsPlan, (_e, juniorInitials: boolean) =>
+    eventHandlers.saveResultsPlan(juniorInitials),
   );
+  handle(IPC.chooseResultsFolder, (e) =>
+    eventHandlers.chooseResultsFolder(BrowserWindow.fromWebContents(e.sender)),
+  );
+  handle(IPC.saveResults, (e, request: unknown) =>
+    eventHandlers.saveResults(request, BrowserWindow.fromWebContents(e.sender)),
+  );
+  handle(IPC.stopSavingResults, () => stopSavingResults());
+  handle(IPC.openResultsFolder, () => eventHandlers.openResultsFolder());
   handle(IPC.riderSheetsPlan, (_e, request: unknown) => eventHandlers.riderSheetsPlan(request));
   handle(IPC.saveRiderSheets, (e, request: unknown) =>
     eventHandlers.saveRiderSheets(request, BrowserWindow.fromWebContents(e.sender)),

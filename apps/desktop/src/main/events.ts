@@ -84,7 +84,8 @@ import type {
   ClassNoteUpdate,
   CourseView,
   ExportKind,
-  ResultsExportKind,
+  SaveResultsDone,
+  SaveResultsPlan,
   ClassChangeDayInfo,
   LapChangeInfo,
   LabelOffset,
@@ -136,7 +137,6 @@ import {
   updateSeries,
 } from './series';
 import {
-  exportResults,
   keepImportedTies,
   liveScores,
   markFinal,
@@ -145,6 +145,13 @@ import {
   resultsView,
 } from './results';
 import { riderSheetsPlan, saveRiderSheets, sheetsRequestOf } from './rider-sheets';
+import {
+  chooseResultsFolder,
+  openResultsFolder,
+  saveRequestOf,
+  saveResults,
+  saveResultsPlan,
+} from './save-results';
 
 /** The largest results file read (#146): far more than any real event's. */
 const RESULTS_FILE_MAX_BYTES = 20_000_000;
@@ -1836,16 +1843,28 @@ export const eventHandlers = {
     return attempt('working out results', () => resultsView(openStore()));
   },
 
-  exportResults(
-    kind: ResultsExportKind,
-    juniorInitials: boolean,
-    win: BrowserWindow | null,
-  ): Promise<Outcome<string | null>> {
-    return attemptAsync('saving results', async () => {
-      const store = openStore();
-      const path = await exportResults(store, kind, juniorInitials, win);
-      if (path) log.info('results saved', { eventId: store.eventId, kind, juniorInitials });
-      return path;
+  saveResultsPlan(juniorInitials: boolean): Outcome<SaveResultsPlan> {
+    return attempt('planning to save results', () =>
+      saveResultsPlan(openStore(), juniorInitials === true),
+    );
+  },
+
+  chooseResultsFolder(win: BrowserWindow | null): Promise<Outcome<string | null>> {
+    return attemptAsync('choosing where to save results', () =>
+      chooseResultsFolder(openStore(), win),
+    );
+  },
+
+  saveResults(request: unknown, win: BrowserWindow | null): Promise<Outcome<SaveResultsDone>> {
+    return attemptAsync('saving results', () =>
+      saveResults(openStore(), saveRequestOf(request), win),
+    );
+  },
+
+  openResultsFolder(): Promise<Outcome<null>> {
+    return attemptAsync('opening the results folder', async () => {
+      await openResultsFolder();
+      return null;
     });
   },
 

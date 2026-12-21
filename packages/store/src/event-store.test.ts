@@ -1024,6 +1024,18 @@ describe('card labels', () => {
   });
 });
 
+describe('Save results… choice (#551)', () => {
+  it('is null until a save, then keeps what was saved, with the save in the audit log', () => {
+    const store = newEvent();
+    expect(store.saveResultsChoice()).toBeNull();
+    store.noteResultsSaved({ items: ['csv', 'pdf'], files: 3, stopped: false });
+    expect(store.saveResultsChoice()).toEqual(['csv', 'pdf']);
+    const saved = store.auditLog().at(-1)!;
+    expect(saved.kind).toBe('results.saved');
+    expect(saved.detail).toMatchObject({ items: ['csv', 'pdf'], files: 3, stopped: false });
+  });
+});
+
 describe('results marked final', () => {
   const finalEvent = () => {
     const store = newEvent();

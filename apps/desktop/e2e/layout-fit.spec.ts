@@ -154,16 +154,21 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await go('nav.results');
     await expect(window.getByRole('heading', { name: w('results.title') }).first()).toBeVisible();
     await report.check('Results');
-    await window.getByRole('button', { name: w('results.riderSheets') }).click();
+    await window.getByRole('button', { name: w('results.sheetFor', { number: 1 }) }).click();
     const sheets = window.getByRole('dialog', { name: w('sheets.title') });
-    await sheets.getByLabel(w('sheets.number')).fill('1');
     await expect(sheets.getByRole('status').first()).toBeVisible();
-    await report.check('Rider score sheets (one rider)');
-    await sheets.getByText(w('sheets.every'), { exact: true }).click();
-    await expect(sheets.getByLabel(w('sheets.allClasses'))).toBeVisible();
-    await report.check('Rider score sheets (every rider)');
+    await report.check('Rider score sheet');
     await window.keyboard.press('Escape');
     await expect(sheets).toBeHidden();
+    await window
+      .getByRole('button', { name: new RegExp(`^${escapeRe(w('saveResults.button'))}`) })
+      .click();
+    const save = window.getByRole('dialog', { name: w('saveResults.title') });
+    await save.getByRole('button', { name: w('saveResults.choose') }).click();
+    await expect(save.getByRole('checkbox').first()).toBeVisible();
+    await report.check('Save results');
+    await window.keyboard.press('Escape');
+    await expect(save).toBeHidden();
     await bigScreen(window, report, w);
 
     await window.keyboard.press('F1');
@@ -207,4 +212,9 @@ async function bigScreen(
   ]);
   report.lines.push(...live.lines);
   await window.getByRole('button', { name: w('live.close'), exact: true }).click();
+}
+
+/** A string as a literal in a regular expression. */
+function escapeRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

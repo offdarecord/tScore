@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { CARD_PROFILES, CARD_SHARE_PROFILE, type CardProfile } from '@tscore/core';
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { eventCardTypes } from './real-card-files.js';
+import { eventCardTypes, loadCardType } from './real-card-files.js';
 
 const CLUB: CardProfile = {
   ...(CARD_PROFILES.find((p) => p.id === 'tas-15') as CardProfile),
@@ -41,5 +41,37 @@ describe('the card types an event file carries (#550)', () => {
 
   it('finds none in an event folder', () => {
     expect(eventCardTypes('/somewhere/event.sqlite').cardTypes.size).toBe(0);
+  });
+});
+
+describe('a card type from a file (#515)', () => {
+  it('reads a profile .json, with its blank card picture beside it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tscore-card-json-'));
+    const file = join(dir, 'example-club-15.json');
+    writeFileSync(file, JSON.stringify(CLUB));
+    const got = loadCardType(file);
+    expect(got.profile.id).toBe('example-club-15');
+    expect(got.folder).toBe(dir);
+  });
+
+  it('reads a shared .tscore-card, and tidies up after', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tscore-card-share-'));
+    const file = join(dir, 'Example.tscore-card');
+    writeFileSync(
+      file,
+      zipSync({ [CARD_SHARE_PROFILE]: strToU8(JSON.stringify(CLUB)), 'blank.png': PNG }),
+    );
+    const got = loadCardType(file);
+    expect(got.profile.name).toBe('Example club card');
+    expect(new Uint8Array(readFileSync(join(got.folder, 'blank.png')))).toEqual(PNG);
+    got.done();
+    expect(existsSync(got.folder)).toBe(false);
+  });
+
+  it('refuses a file that is not a card type', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tscore-card-bad-'));
+    const file = join(dir, 'x.tscore-card');
+    writeFileSync(file, zipSync({ 'other.txt': strToU8('hi') }));
+    expect(() => loadCardType(file)).toThrow();
   });
 });

@@ -17,6 +17,7 @@ Every skill:
 | [`/security-sweep`](security-sweep/SKILL.md)                 | Before each release: fix Dependabot, malware and code scanning alerts; log the rest              | 1 ✅  |
 | [`/triage-feature-request`](triage-feature-request/SKILL.md) | A suggestion → drafted issue and reply, personal details removed, duplicates linked              | 0 ✅  |
 | [`/add-card-profile`](add-card-profile/SKILL.md)             | A shared `.tscore-card` file → built-in profile JSON + fixtures, as a pull request               | 1 ✅  |
+| [`/onboard-card`](onboard-card/SKILL.md)                     | A new card design from photos → set up, eye-checked true scores, tuned, 0-wrong gate, PR         | 1 ✅  |
 | [`/add-lesson`](add-lesson/SKILL.md)                         | A caught mistake → a rule in `CLAUDE.md` Lessons, a lint rule or test, and an issue for the rest | 1 ✅  |
 | `/add-golden-event`                                          | A past event → anonymised regression test                                                        | 1     |
 | `/add-label-template`                                        | New label stock + alignment test print                                                           | 2     |

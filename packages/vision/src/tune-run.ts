@@ -4,6 +4,15 @@
  *
  *     npm run tune:profiles -- <event files or folders…> [--photos <folder>] [--out tune-report]
  *
+ * or, for a card design that isn't in any event yet (#515), from loose photos and a truth file
+ * (the columns of docs/regions/examples/card-truth-example.csv):
+ *
+ *     npm run tune:profiles -- --profile <card.json | card.tscore-card> --photos <folder>
+ *       --truth <truth.csv> [--out tune-report]
+ *
+ * In that mode it fails (exit 1) when every pair of thresholds reads a row wrong: the gate a new
+ * card type must pass before it ships.
+ *
  * Finds every event (`.tscore` file, or a folder with `event.sqlite`) under the paths given,
  * takes each card's scores as finally kept, finds its photo (with the event, or in a `--photos`
  * folder), re-reads it with tScore's reader and tries every pair of thresholds on the
@@ -12,7 +21,7 @@
  * thresholds only. The photos and scores have riders' names: they are only read, never copied
  * or written anywhere.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { cardProfile, type CardProfile } from '@tscore/core';
 import {
@@ -22,10 +31,12 @@ import {
   eventPhotos,
   findEvents,
   folderPhotos,
+  loadCardType,
   openEvent,
   photoReader,
   type PhotoReader,
 } from './real-card-files.js';
+import { parseTruth } from './real-cards.js';
 import { readerProfile } from './reader.js';
 import { tuneProfile, tuneReport, type TuneCard } from './tune.js';
 
@@ -48,9 +59,14 @@ const named = (name: string) =>
 const out = named('out')[0] ?? 'tune-report';
 const photoDirs = named('photos').map(folderPhotos);
 const inputs = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
-if (inputs.length === 0) {
+const truthFile = named('truth')[0];
+const profileFile = named('profile')[0];
+const photoFolder = named('photos')[0];
+const truthMode = truthFile !== undefined || profileFile !== undefined;
+if (truthMode ? !truthFile || !profileFile || !photoFolder : inputs.length === 0) {
   console.error(
-    'Usage: npm run tune:profiles -- <event files or folders…> [--photos <folder>] [--out <folder>]',
+    'Usage: npm run tune:profiles -- <event files or folders…> [--photos <folder>] [--out <folder>]\n' +
+      '   or: npm run tune:profiles -- --profile <card.json | card.tscore-card> --photos <folder> --truth <truth.csv> [--out <folder>]',
   );
   process.exit(2);
 }
@@ -59,7 +75,7 @@ const skipped: Record<string, number> = {};
 const skip = (why: string) => (skipped[why] = (skipped[why] ?? 0) + 1);
 const byProfile = new Map<string, TuneCard[]>();
 const seen = new Set<string>();
-const events = inputs.flatMap((p) => findEvents(p));
+const events = truthMode ? [] : inputs.flatMap((p) => findEvents(p));
 let eventsUsed = 0;
 let photos = 0;
 
@@ -152,6 +168,43 @@ for (const path of events) {
   }
 }
 
+if (truthMode && truthFile && profileFile && photoFolder) {
+  // A card design from photos (#515): every photo in the truth file, read with the card type given.
+  const own = loadCardType(profileFile);
+  const photosIn = folderPhotos(photoFolder);
+  try {
+    profiles.set(own.profile.id, own.profile);
+    const reader = photoReader(own.profile, own.folder);
+    for (const card of parseTruth(readFileSync(truthFile, 'utf8'))) {
+      if (card.cardType !== own.profile.id) {
+        skip('another card type in the truth file');
+        continue;
+      }
+      const bytes = photosIn(card.file);
+      if (!bytes) {
+        skip('photo not found');
+        continue;
+      }
+      photos++;
+      const r = reader.read(decodePhoto(bytes));
+      if (!r.ok) {
+        skip(`not read (${r.reason})`);
+        continue;
+      }
+      const list = byProfile.get(own.profile.id) ?? [];
+      list.push({
+        darkness: r.card.rows.map((row) => row.darkness),
+        truth: card.scores,
+        // Every score was eye-checked by a person.
+        byPerson: card.scores.map(() => true),
+      });
+      byProfile.set(own.profile.id, list);
+    }
+  } finally {
+    own.done();
+  }
+}
+
 const results = [...byProfile.entries()].map(([profile, cards]) => {
   const p = profiles.get(profile);
   if (!p) throw new Error(profile);
@@ -169,3 +222,13 @@ writeFileSync(
   JSON.stringify({ date, events: eventsUsed, photos, skipped, results }, null, 2) + '\n',
 );
 console.error(`Written to ${join(out, 'tune-report.md')} and tune-report.json`);
+if (truthMode) {
+  // The gate (#515): a card type ships only with thresholds that read no row wrong.
+  const failed = results.length === 0 || results.some(({ result }) => result.chosen === null);
+  console.error(
+    failed
+      ? 'GATE FAILED: no thresholds read every row right or send it to a person. Do not ship this card type.'
+      : 'Gate passed: thresholds found that read no row wrong.',
+  );
+  if (failed) process.exit(1);
+}

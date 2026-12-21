@@ -69,9 +69,7 @@
     "matchSystem": "Comme le système"
   },
   "language": {
-    "label": "Langue",
-    "matchWindows": "Comme Windows",
-    "matchSystem": "Comme le système"
+    "label": "Langue"
   },
   "comingSoon": "Prévu dans une prochaine version de tScore",
   "errorAlert": {

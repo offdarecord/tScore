@@ -1,4 +1,4 @@
-<!-- translated-from: 96063317 -->
+<!-- translated-from: 14e340e6 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -144,8 +144,8 @@ vers la dernière version.
 - **Clair / Sombre / Comme Windows** en haut règle les couleurs. Clair se lit le mieux en plein
   jour ; Sombre repose les yeux dans un local ou une remorque peu éclairés. Le choix reste sur
   cet ordinateur.
-- **Langue** en haut règle la langue des écrans. **Comme Windows** utilise la langue de
-  l'ordinateur quand tScore l'a, et l'anglais sinon. Le choix reste sur cet ordinateur et prend
+- **Langue** en haut règle la langue des écrans. Laissée sur **Langue**, elle utilise
+  la langue de l'ordinateur quand tScore l'a, et l'anglais sinon. Le choix reste sur cet ordinateur et prend
   effet tout de suite. Les résultats imprimés suivent plutôt la **Langue des résultats** de
   l'épreuve et sa **Région d'impression** (voir [Réglages de l'épreuve](before-the-event.md)).
   Les dates et heures à l'écran suivent la région de l'ordinateur. Les impressions,

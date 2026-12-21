@@ -1,4 +1,4 @@
-<!-- translated-from: 96063317 -->
+<!-- translated-from: 14e340e6 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -143,8 +143,8 @@ versión.
 - **Claro / Oscuro / Como Windows**, arriba, fija los colores. Claro se ve mejor a la luz del
   día; Oscuro cansa menos la vista en un local o remolque con poca luz. La elección se queda en
   este portátil.
-- **Idioma**, arriba, fija el idioma de las pantallas. **Como Windows** usa el idioma del
-  portátil cuando tScore lo tiene, e inglés cuando no. La elección se queda en este portátil y
+- **Idioma**, arriba, fija el idioma de las pantallas. Si se deja en **Idioma**, usa el
+  idioma del portátil cuando tScore lo tiene, e inglés cuando no. La elección se queda en este portátil y
   se aplica al momento. Los resultados impresos siguen en cambio el **Idioma de los resultados**
   y la **Región de impresión** de la prueba (consulta
   [Configuración de la prueba](before-the-event.md)). Las fechas y horas en pantalla siguen la

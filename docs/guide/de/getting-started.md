@@ -1,4 +1,4 @@
-<!-- translated-from: 96063317 -->
+<!-- translated-from: 14e340e6 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -148,8 +148,8 @@ Version.
 - **Hell / Dunkel / Wie Windows** oben legt die Farben fest. Hell ist bei Tageslicht am
   deutlichsten; Dunkel schont die Augen im dämmrigen Vereinsheim oder Anhänger. Die Wahl bleibt
   auf diesem Laptop.
-- **Sprache** oben legt die Sprache der Bildschirme fest. **Wie Windows** nimmt die Sprache des
-  Laptops, wenn tScore sie hat, sonst Englisch. Die Wahl bleibt auf diesem Laptop und gilt
+- **Sprache** oben legt die Sprache der Bildschirme fest. Bleibt sie auf **Sprache**, nimmt sie
+  die Sprache des Laptops, wenn tScore sie hat, sonst Englisch. Die Wahl bleibt auf diesem Laptop und gilt
   sofort. Gedruckte Ergebnisse folgen stattdessen der **Sprache der Ergebnisse** der
   Veranstaltung und ihrer **Druckregion** (siehe [Veranstaltung einrichten](before-the-event.md)).
   Datum und Uhrzeit auf den Bildschirmen folgen der Regionseinstellung des Laptops.

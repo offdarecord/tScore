@@ -24,6 +24,8 @@ test('the Language choice changes the screens at once and is kept after a restar
   let { window } = run;
   const picker = () => window.getByRole('combobox', { name: pseudo(en.language.label) });
   await expect(picker()).toHaveValue('match');
+  // Following the laptop, the closed box says what it sets: "Language", not "Match Windows".
+  await expect(picker().locator('option:checked')).toHaveText(pseudo(en.language.label));
   await expect(window.getByRole('button', { name: pseudo(en.home.newEvent) })).toBeVisible();
 
   // Something half-typed stays: nothing reloads.

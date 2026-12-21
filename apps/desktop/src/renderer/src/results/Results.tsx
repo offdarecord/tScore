@@ -1,11 +1,12 @@
 import {
   Alert,
+  Box,
   Button,
   Checkbox,
-  Modal,
   Group,
-  Menu,
   Kbd,
+  Menu,
+  Modal,
   Paper,
   Stack,
   Table,
@@ -390,14 +391,14 @@ function Status(props: { gaps: readonly ResultsGapInfo[]; open: boolean; onToggl
         </Button>
       </Group>
       {props.open && (
-        <ul style={{ margin: '10px 0 0', paddingLeft: 20, columns: '2 320px' }}>
+        <Box component="ul" m={0} mt="xs" pl="lg" style={{ columns: '2 320px' }}>
           {lines.slice(0, 200).map((l) => (
             <li key={l}>{l}</li>
           ))}
           {lines.length > 200 && (
             <li>{i18next.t('results.more', { count: lines.length - 200 })}</li>
           )}
-        </ul>
+        </Box>
       )}
     </Paper>
   );
@@ -664,13 +665,13 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
                 <Text size="sm">
                   {i18next.t('results.changed', { revision: reopened.revision })}
                 </Text>
-                <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
+                <Box component="ul" m={0} mt={4} pl="lg">
                   {view.changes.map((c) => (
                     <li key={c}>
                       <Text size="sm">{c}</Text>
                     </li>
                   ))}
-                </ul>
+                </Box>
               </>
             ) : (
               <Text size="sm">

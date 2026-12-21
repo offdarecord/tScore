@@ -5,7 +5,7 @@
   "ignore": ["**/*.test.ts", "**/*.test.tsx", "**/generated/**", "**/node_modules/**"],
   "minLines": 15,
   "minTokens": 100,
-  "threshold": 0.5,
+  "threshold": 0.15,
   "reporters": ["consoleFull"],
   "absolute": false,
   "gitignore": true

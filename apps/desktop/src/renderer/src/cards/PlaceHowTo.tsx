@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Stack, Text } from '@mantine/core';
+import { Box, Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { cardProfile, type CardProfile } from '@tscore/core';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -18,9 +18,9 @@ import { CardBubbles, HANDLE_COLOURS, handlePlaces, type Showing } from './CardP
 /** A coloured dot like the handle a step names. */
 function Dot({ colour }: { colour: string }) {
   return (
-    <svg width={16} height={16} aria-hidden="true" style={{ flex: 'none', marginTop: 3 }}>
+    <Box component="svg" w={16} h={16} mt={3} aria-hidden="true" style={{ flex: 'none' }}>
       <circle cx={8} cy={8} r={7} fill={colour} />
-    </svg>
+    </Box>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { Box, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { useCallback, useEffect, useState } from 'react';
 import type { AppError, CheckItem, OpenEvent, PreEventCheck as Check } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
@@ -99,12 +99,11 @@ export function PreEventCheck(props: {
               {check.items.map((item) => {
                 const look = LOOK[item.state];
                 return (
-                  <li
+                  <Box
+                    component="li"
                     key={item.id}
-                    style={{
-                      borderTop: '1px solid var(--ts-line)',
-                      padding: '12px 0',
-                    }}
+                    py="sm"
+                    style={{ borderTop: '1px solid var(--ts-line)' }}
                   >
                     <Group align="flex-start" wrap="nowrap" gap="md">
                       <span
@@ -144,7 +143,7 @@ export function PreEventCheck(props: {
                         </Button>
                       )}
                     </Group>
-                  </li>
+                  </Box>
                 );
               })}
             </ul>

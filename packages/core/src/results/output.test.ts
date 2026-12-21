@@ -146,7 +146,7 @@ describe('a picture per class (#547)', () => {
     expect(second.match(/<tr class="rider/g)).toHaveLength(12);
     // The 13th rider is placed as in the whole class (with its count-back mark, if any).
     const place = /<tr class="rider[^"]*"><td class="place">([^<]*)</.exec(second)?.[1] ?? '';
-    expect(place.replace('*', '')).toBe(placeLabels(long.entries)[12]);
+    expect(place.replaceAll('*', '')).toBe(placeLabels(long.entries)[12]);
   });
 
   it('says PROVISIONAL while cards are missing', () => {

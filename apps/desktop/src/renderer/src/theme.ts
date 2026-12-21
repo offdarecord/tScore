@@ -124,6 +124,12 @@ export const theme = createTheme({
     Alert: {
       styles: { title: { color: 'var(--mantine-color-text)' } },
     },
+    // A dialog's title bar stays put while its body scrolls. Without room for it, moving to a
+    // box with Tab (or a click that scrolls) can leave the box half under the title bar
+    // (WCAG 2.4.11 Focus not obscured, 2.5.8 target size; #551).
+    Modal: {
+      styles: { content: { scrollPaddingTop: 'calc(var(--mantine-spacing-md) * 4)' } },
+    },
   },
   other: {
     /** Scan desk: rider number and result are at least 48 px (ADR 0009). */

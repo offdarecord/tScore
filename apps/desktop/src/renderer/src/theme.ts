@@ -124,11 +124,14 @@ export const theme = createTheme({
     Alert: {
       styles: { title: { color: 'var(--mantine-color-text)' } },
     },
-    // A dialog's title bar stays put while its body scrolls. Without room for it, moving to a
-    // box with Tab (or a click that scrolls) can leave the box half under the title bar
-    // (WCAG 2.4.11 Focus not obscured, 2.5.8 target size; #551).
+    // A dialog's title bar stays put while its body scrolls. Mantine scrolls the whole dialog
+    // under a sticky title bar, which can leave a box half hidden under it (WCAG 2.4.11 Focus
+    // not obscured, 2.5.8 target size; #551). Scroll only the body, below the title bar.
     Modal: {
-      styles: { content: { scrollPaddingTop: 'calc(var(--mantine-spacing-md) * 4)' } },
+      styles: {
+        content: { display: 'flex', flexDirection: 'column', overflowY: 'hidden' },
+        body: { flex: 1, minHeight: 0, overflowY: 'auto' },
+      },
     },
   },
   other: {

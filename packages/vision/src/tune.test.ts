@@ -41,6 +41,19 @@ describe('checking a pair of thresholds on real cards (#286)', () => {
     expect(low).toMatchObject({ personRows: 1, personRight: 0, personWrong: 1 });
   });
 
+  it('counts a score read where a person must decide as wrong (truth file, #515)', () => {
+    // Two holes in the row: the truth file says "M", so only sending it to a person is right.
+    const twoHoles: TuneCard = { darkness: [[0.95, 0.04, 0.95, 0.04, 0.04]], truth: [null] };
+    expect(checkTune([twoHoles], reader, 0.55, 0.2, { range: 0 })).toMatchObject({
+      rows: 1,
+      toPerson: 1,
+      wrong: 0,
+    });
+    // A row the reader reads as a score, where the truth file says a person must decide.
+    const read: TuneCard = { darkness: [clear(2)], truth: [null] };
+    expect(checkTune([read], reader, 0.55, 0.2, { range: 0 })).toMatchObject({ wrong: 1 });
+  });
+
   it('only reads the sections the rider rode', () => {
     const c = checkTune(
       [{ darkness: [clear(1), clear(2), clear(3)], truth: [1, 2] }],

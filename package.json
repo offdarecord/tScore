@@ -26,6 +26,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "bench:camera": "jiti packages/vision/src/camera-bench-run.ts",
+    "card:setup": "jiti packages/vision/src/card-setup-run.ts",
+    "card:truth": "jiti packages/vision/src/contact-sheet-run.ts",
     "tune:profiles": "jiti packages/vision/src/tune-run.ts",
     "test:real-cards": "jiti packages/vision/src/real-cards-run.ts",
     "gen:schemas": "node scripts/gen-schemas.mjs",

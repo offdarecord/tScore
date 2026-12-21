@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import en from '../src/locales/en.json';
 import { confirmReading, launchApp, type Launched } from '../e2e/app';
+import { saveResultsTo } from '../e2e/save-results';
 
 // The invented demo event only: made-up riders, clubs and scores (fixtures/demo/).
 
@@ -251,12 +252,10 @@ test('screens for the README and the feature tour', async () => {
   // The results PDF (#465), saved from Results as a club would. It's printed in the event's
   // Results language, not the top bar's Language, so it's English only, like live scores.
   if (LANG === 'en') {
-    const saved = join(run.userData, 'results.pdf');
-    await saveAs(saved);
-    await window.getByRole('button', { name: 'Save PDF…' }).click();
-    await window.getByRole('menuitem', { name: /Full results/ }).click();
-    await expect(window.getByRole('status').filter({ hasText: 'Saved:' })).toBeVisible();
-    await pdfShot('results-pdf', saved);
+    // Save results… (#551) with only the full results PDF ticked.
+    const folder = join(run.userData, 'results');
+    const [pdf] = await saveResultsTo(run, folder, ['Full results PDF']);
+    await pdfShot('results-pdf', join(folder, pdf ?? ''));
   }
 
   // Live scores on a TV (#450), opened from Results as a club would, the same size as the other

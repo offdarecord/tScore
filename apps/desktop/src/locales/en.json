@@ -173,6 +173,13 @@
     "body": "{{service}} can damage an event file while you're scoring. Scoring still works. The Pre-event check says how to keep it on this laptop.",
     "dismiss": "Dismiss"
   },
+  "cardTypesBrought": {
+    "title": "Card types that came with this event",
+    "imported": "Added to this laptop: {{names}}. The Scan desk can read these cards now.",
+    "kept": "Already on this laptop but set up differently: {{names}}. This laptop's own is kept, so these cards may read a little differently here.",
+    "failed": "Couldn't be added: {{names}}. Import it from its .tscore-card file on Card types, or type its cards in on Manual entry.",
+    "dismiss": "Dismiss"
+  },
   "help": {
     "button": "Help",
     "panel": "Help",
@@ -368,6 +375,8 @@
     "chooseWhere": "Choose where to save…",
     "cancel": "Cancel",
     "moved": "Saved and checked: {{name}} ({{mb}} MB).",
+    "movedCardTypes_one": "It includes the event's card type, so the other laptop can read its cards.",
+    "movedCardTypes_other": "It includes the event's {{count}} card types, so the other laptop can read its cards.",
     "showInFolder": "Show in folder",
     "fileGone": "That file isn't there any more.",
     "readme": "This is tScore's working folder for {{event}}.\n\nTo share or move this event, use Share or move this event in tScore (Event setup, or Save as one file… on Manage events). Don't copy these files: the newest cards may not be in them yet.\n"

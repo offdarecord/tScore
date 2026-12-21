@@ -173,6 +173,13 @@
     "body": "{{service}} kann eine Veranstaltungsdatei beim Auswerten beschädigen. Auswerten funktioniert trotzdem. Die Vorab-Prüfung erklärt, wie sie auf diesem Laptop bleibt.",
     "dismiss": "Ausblenden"
   },
+  "cardTypesBrought": {
+    "title": "Kartentypen, die mit dieser Veranstaltung kamen",
+    "imported": "Zu diesem Laptop hinzugefügt: {{names}}. Der Scan-Platz kann diese Karten jetzt lesen.",
+    "kept": "Schon auf diesem Laptop, aber anders eingerichtet: {{names}}. Der eigene dieses Laptops bleibt, daher können diese Karten hier etwas anders gelesen werden.",
+    "failed": "Konnte nicht hinzugefügt werden: {{names}}. Importieren Sie ihn aus seiner .tscore-card-Datei unter Kartentypen, oder geben Sie seine Karten in der manuellen Eingabe ein.",
+    "dismiss": "Schließen"
+  },
   "help": {
     "button": "Hilfe",
     "panel": "Hilfe",
@@ -368,6 +375,8 @@
     "chooseWhere": "Speicherort wählen …",
     "cancel": "Abbrechen",
     "moved": "Gespeichert und geprüft: {{name}} ({{mb}} MB).",
+    "movedCardTypes_one": "Sie enthält den Kartentyp der Veranstaltung, damit der andere Laptop ihre Karten lesen kann.",
+    "movedCardTypes_other": "Sie enthält die {{count}} Kartentypen der Veranstaltung, damit der andere Laptop ihre Karten lesen kann.",
     "showInFolder": "Im Ordner zeigen",
     "fileGone": "Diese Datei ist nicht mehr da.",
     "readme": "Dies ist der Arbeitsordner von tScore für {{event}}.\n\nUm diese Veranstaltung zu teilen oder zu verschieben, verwenden Sie in tScore „Diese Veranstaltung teilen oder verschieben“ (Veranstaltung einrichten, oder Als eine Datei speichern … in Veranstaltungen verwalten). Kopieren Sie diese Dateien nicht: die neuesten Karten sind vielleicht noch nicht darin.\n"

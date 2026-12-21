@@ -962,6 +962,18 @@ export interface OpenEvent {
   readonly cards: number;
   /** The event's folder is synced to the cloud (#168): scoring works, but the desk is warned. */
   readonly syncedBy?: SyncService;
+  /** Opened from a `.tscore` file that carried card types (#550): what became of them. */
+  readonly cardTypesBrought?: CardTypesBrought;
+}
+
+/** The card types an event file carried (#550), by name (`failed`: by id). */
+export interface CardTypesBrought {
+  /** New to this laptop, now kept here. */
+  readonly imported: readonly string[];
+  /** Already here but set up differently: this laptop's own was kept. */
+  readonly kept: readonly string[];
+  /** Couldn't be kept here: import them from their `.tscore-card` files. */
+  readonly failed: readonly string[];
 }
 
 /** A rider (or sidecar crew), as the screens show them. Licence numbers stay in the main process. */
@@ -1578,7 +1590,13 @@ export interface TscoreApi {
    * laptop (Home → Open event file… there). `null` if the desk cancels.
    */
   saveForMove(): Promise<
-    Outcome<{ readonly file: string; readonly bytes: number; readonly files: number } | null>
+    Outcome<{
+      readonly file: string;
+      readonly bytes: number;
+      readonly files: number;
+      /** The event's own card types carried in the file (#550). */
+      readonly cardTypes: number;
+    } | null>
   >;
   /** Show the file the event was last saved as, in its folder (#307). False if it's gone. */
   showSavedFile(): Promise<boolean>;

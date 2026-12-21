@@ -176,6 +176,13 @@
     "body": "{{service}} peut abîmer un fichier d'épreuve pendant le pointage. Le pointage fonctionne quand même. La Vérification avant l'épreuve explique comment la garder sur cet ordinateur.",
     "dismiss": "Ignorer"
   },
+  "cardTypesBrought": {
+    "title": "Types de carton venus avec cette épreuve",
+    "imported": "Ajoutés à cet ordinateur : {{names}}. Le poste de lecture peut lire ces cartons dès maintenant.",
+    "kept": "Déjà sur cet ordinateur, mais réglés autrement : {{names}}. Celui de cet ordinateur est gardé : ces cartons peuvent donc être lus un peu différemment ici.",
+    "failed": "Impossible d'ajouter : {{names}}. Importez-le depuis son fichier .tscore-card dans Types de carton, ou saisissez ses cartons dans Saisie manuelle.",
+    "dismiss": "Fermer"
+  },
   "help": {
     "button": "Aide",
     "panel": "Aide",
@@ -376,6 +383,9 @@
     "chooseWhere": "Choisir où enregistrer…",
     "cancel": "Annuler",
     "moved": "Enregistré et vérifié : {{name}} ({{mb}} Mo).",
+    "movedCardTypes_one": "Il contient le type de carton de l'épreuve, pour que l'autre ordinateur puisse lire ses cartons.",
+    "movedCardTypes_other": "Il contient les {{count}} types de carton de l'épreuve, pour que l'autre ordinateur puisse lire ses cartons.",
+    "movedCardTypes_many": "Il contient les {{count}} types de carton de l'épreuve, pour que l'autre ordinateur puisse lire ses cartons.",
     "showInFolder": "Afficher dans le dossier",
     "fileGone": "Ce fichier n'est plus là.",
     "readme": "Ceci est le dossier de travail de tScore pour {{event}}.\n\nPour partager ou déplacer cette épreuve, utilisez Partager ou déplacer cette épreuve dans tScore (Réglages de l'épreuve, ou Enregistrer en un seul fichier… dans Gérer les épreuves). Ne copiez pas ces fichiers : les derniers cartons n'y sont peut-être pas encore.\n"

@@ -1,4 +1,4 @@
-<!-- translated-from: 7fc1bd53 -->
+<!-- translated-from: 96063317 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -205,7 +205,7 @@ Um eine Veranstaltung zu teilen oder auf einen anderen Laptop zu bringen, siehe
   gefunden**), oder eine auf einem USB-Stick oder in einem anderen Ordner.
 - **Eine `.tscore`-Datei, auf einem anderen Laptop gespeichert** mit **Als eine Datei
   speichern …**. tScore prüft, ob die Datei vollständig und unbeschädigt ist, und öffnet sie dann
-  als neuen Veranstaltungsordner auf diesem Laptop, mit ihren Kartenfotos. Nichts, was schon auf
+  als neuen Veranstaltungsordner auf diesem Laptop, mit ihren Kartenfotos und den Kartentypen, die sie verwendet (ein Hinweis nennt die hinzugefügten). Nichts, was schon auf
   diesem Laptop ist, wird verändert. Dafür gedacht: auf diesem Laptop weiter werten (siehe
   [Diese Veranstaltung teilen oder verschieben](backups.md#share-or-move-this-event)), oder als Serienverwalter den Lauf eines Vereins hereinholen (siehe
   [Auf dem Laptop der verantwortlichen Person](series-across-clubs.md#on-the-series-keepers-laptop)).

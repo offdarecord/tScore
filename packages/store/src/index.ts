@@ -74,6 +74,7 @@ export {
   packCardShare,
   unpackCardShare,
   type BlankImage,
+  type BroughtCardTypes,
   type KnownCardProfile,
   type SharedCard,
 } from './card-profiles.js';

@@ -318,3 +318,45 @@ test('the note after importing a missing card type can be closed (#229)', async 
   await imported.getByRole('button', { name: 'Close' }).click();
   await expect(imported).toHaveCount(0);
 });
+
+test('an event saved as one file brings its card type to the other laptop (#550)', async () => {
+  await keepTaughtCard(window);
+  await eventWithTaughtCard();
+  await importRiders();
+
+  // Save as one file.
+  const file = join(run.userData, 'Example.tscore');
+  await run.app.evaluate(({ dialog }, saveTo) => {
+    dialog.showSaveDialog = (() =>
+      Promise.resolve({ canceled: false, filePath: saveTo })) as typeof dialog.showSaveDialog;
+  }, file);
+  await nav().getByRole('button', { name: 'Event setup' }).click();
+  const card = window.getByRole('region', { name: 'Share or move this event' });
+  await card.getByRole('button', { name: 'Save as one file…' }).click();
+  await window
+    .getByRole('dialog', { name: 'Save the event as one file' })
+    .getByRole('button', { name: 'Choose where to save…' })
+    .click();
+  await expect(card.getByRole('status')).toContainText(
+    "It includes the event's card type, so the other laptop can read its cards.",
+  );
+
+  // "The other laptop": a fresh copy of tScore, without the card type.
+  await run.app.close();
+  run = await launchApp();
+  ({ window } = run);
+  await pick(file);
+  await window.getByRole('button', { name: 'Open event file…' }).click();
+  const note = window
+    .getByRole('status')
+    .filter({ hasText: 'Card types that came with this event' });
+  await expect(note).toContainText('Added to this laptop: “Example club card”.');
+  await accessible('Card types brought with the event');
+
+  // The Scan desk has no missing-card-type notice: its cards can be read.
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await expect(window.getByRole('heading', { name: 'Scan desk', level: 2 })).toBeVisible();
+  await expect(window.getByRole('alert', { name: /isn't on this laptop/ })).toHaveCount(0);
+  await note.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(note).toHaveCount(0);
+});

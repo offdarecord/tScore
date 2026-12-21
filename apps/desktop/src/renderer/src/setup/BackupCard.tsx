@@ -258,7 +258,10 @@ export function BackupCard({ event }: { event: OpenEvent }) {
       setMoveNotice(
         <Group gap="sm" justify="space-between" wrap="nowrap">
           <Tooltip label={saved.file} openDelay={300}>
-            <Text size="sm">{t('backup.moved', { name, mb })}</Text>
+            <Text size="sm">
+              {t('backup.moved', { name, mb })}
+              {saved.cardTypes > 0 && ` ${t('backup.movedCardTypes', { count: saved.cardTypes })}`}
+            </Text>
           </Tooltip>
           <Button
             size="compact-sm"

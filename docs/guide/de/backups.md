@@ -1,4 +1,4 @@
-<!-- translated-from: 1a593c62 -->
+<!-- translated-from: ca4bba80 -->
 
 # Sicherungen und Wiederherstellung <a id="backups-and-restore"></a>
 
@@ -122,12 +122,13 @@ beschädigt oder überschrieben werden (siehe
 [Veranstaltungen und OneDrive und andere synchronisierte Ordner](#events-and-onedrive-and-other-synced-folders)).
 Die Sicherungen erreichen die Cloud trotzdem, jeweils als eine vollständige Datei.
 
-**Warum Einstellungen auf jedem Laptop bleiben.** Kamera, USB-Stick und Kartentypen gehören zum
-Laptop am Scanplatz, nicht zu einer Veranstaltung. Eine Veranstaltung wiederherzustellen oder
-auf einen anderen Laptop zu verschieben, bringt nie Kamera, USB-Stick oder Kartentypen eines
-anderen Laptops mit. Um einen eingelernten Kartentyp auf einem anderen Laptop zu verwenden,
-importieren Sie dort seine `.tscore-card`-Datei (siehe
-[Einen Kartentyp importieren](card-types.md#import-a-card-type)).
+**Warum Einstellungen auf jedem Laptop bleiben.** Kamera und USB-Stick gehören zum Laptop am
+Scanplatz, nicht zu einer Veranstaltung. Eine Veranstaltung wiederherzustellen oder auf einen
+anderen Laptop zu verschieben, bringt nie Kamera oder USB-Stick eines anderen Laptops mit.
+Kartentypen sind die Ausnahme: Eine als eine Datei gespeicherte Veranstaltung nimmt die
+Kartentypen mit, die sie verwendet (siehe [Diese Veranstaltung teilen oder verschieben](#share-or-move-this-event)).
+Eine wiederhergestellte Sicherung tut das nicht: Importieren Sie dann die `.tscore-card`-Datei
+auf dem anderen Laptop (siehe [Einen Kartentyp importieren](card-types.md#import-a-card-type)).
 
 ## Eine Veranstaltung aus einer Sicherung wiederherstellen <a id="restore-an-event-from-a-backup"></a>
 
@@ -151,6 +152,9 @@ eingegeben werden.
 > wiederherstellen …** mit der neuesten Sicherung auf dem Stick wählen.
 
 ## Diese Veranstaltung teilen oder verschieben <a id="share-or-move-this-event"></a>
+
+Kartentypen, die die Datei mitbringt, werden diesem Laptop hinzugefügt; ein Hinweis nennt sie.
+Hat dieser Laptop schon einen gleichnamigen, anders eingerichteten Kartentyp, bleibt sein eigener.
 
 Um eine Veranstaltung an jemand anderen zu schicken (einen anderen Club, die verantwortliche
 Person der Meisterschaft, eine Hilfe mit einem Ersatz-Laptop) oder auf einem anderen Laptop

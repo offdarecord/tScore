@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import type { AppInfo, EntryListFile, OpenEvent, Place, WelcomeState } from '../../shared/ipc';
 import { CameraSetup } from './camera/CameraSetup';
 import { CardTypes } from './cards/CardTypes';
+import { CardTypesBroughtNote } from './cards/CardTypesBroughtNote';
 import { CardFromPhoto } from './cards/CardFromPhoto';
 import { ColorSchemeSwitch } from './ColorSchemeSwitch';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -306,6 +307,9 @@ function Shell() {
               {t('eventSynced.body', { service: serviceName(screen.event.syncedBy) })}
             </Alert>
           )}
+        {screen.kind === 'event' && screen.event.cardTypesBrought && (
+          <CardTypesBroughtNote key={screen.event.folder} brought={screen.event.cardTypesBrought} />
+        )}
         {screen.kind === 'event' &&
           screen.page.name === 'setup' &&
           welcome?.remindTestTrial &&

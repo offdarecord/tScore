@@ -130,8 +130,8 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
   **Shift+Enter** step through them, and **Esc** clears the search (a second **Esc** closes help).
 - **Light / Dark / Match Windows** at the top sets the colours. Light is clearest in daylight;
   Dark is easier on the eyes in a dim clubroom or trailer. The choice stays on this laptop.
-- **Language** at the top sets the language of the screens. **Match Windows** uses the
-  laptop's own language when tScore has it, and English when it doesn't. The choice stays on
+- **Language** at the top sets the language of the screens. Left on **Language**, it uses
+  the laptop's own language when tScore has it, and English when it doesn't. The choice stays on
   this laptop and takes effect at once. Printed results follow the event's **Results language**
   and **Printing region** instead (see [Event setup](before-the-event.md)). Dates and times on
   the screens follow the laptop's region setting.

@@ -41,7 +41,7 @@
       li {
         margin: 0 0 10px;
       }
-      li b {
+      li > b:first-child {
         display: block;
       }
       .time {
@@ -84,15 +84,17 @@
 
     <p>
       This kit takes you through a whole event with {{RIDERS}} invented riders, {{LAPS}} laps of
-      {{SECTIONS}} sections: import the entries, print labels, scan {{CARDS}} practice cards, and
-      mark results final. At the end tScore checks what it read against the answer key, so you know
-      your laptop, camera and printer are ready before a real event.
+      {{SECTIONS}} sections: import the entries, print labels, scan {{CARDS}} cards, and mark
+      results final. At the end tScore checks what it read against the answer key, so you know your
+      laptop, camera and printer are ready before a real event.
     </p>
 
     <div class="box">
-      <b>You need:</b> tScore installed, the document camera and black mat, an A4 printer, light
-      card (or plain paper), scissors, and a card punch or a black marker. Labels (Avery L7651) are
-      optional: plain paper works for a test.
+      <b>You need:</b> tScore installed, the document camera and black mat, an A4 printer, a card
+      punch, and {{CARDS}} of your club's own blank cards, the ones you'll use on the day. No club
+      cards? Print the practice cards in this kit: you'll need light card (or plain paper) and
+      scissors, and a black marker will do instead of a punch. Labels (Avery L7651) are optional:
+      plain paper works for a test.
     </div>
 
     <ol>
@@ -100,8 +102,11 @@
         <b>Make the event</b> <span class="time">5 minutes</span> In tScore, choose
         <b>New event</b>. Name it <code>{{EVENT_NAME}}</code> and give it the code
         <code>{{EVENT_CODE}}</code>. In <b>Classes</b>, set <b>Trial 2</b>, <b>Trial 3</b> and
-        <b>Trial 4</b> to {{SECTIONS}} sections per lap and {{LAPS}} laps. Choose
-        <b>Create event</b>. A Test trial comes with its observers and officials filled in, under
+        <b>Trial 4</b> to {{SECTIONS}} sections per lap and {{LAPS}} laps. Under <b>Card types</b>,
+        tick the card you'll use (<b>VIC 16 sections</b> for the practice cards), and leave
+        <b>Two laps on one card</b> unticked. If your club's card isn't listed, add it from one
+        photo on <b>Card types</b>, on the home screen, first. Choose <b>Create event</b>. A Test
+        trial comes with its observers and officials filled in, under
         <b>Sections and officials</b> in Event setup, so the results PDF thanks them. Change or
         clear them like any other names.
       </li>
@@ -116,21 +121,27 @@
         labels on Avery L7651 sheets, or on plain paper and cut them out.
       </li>
       <li>
-        <b>Print and cut the practice cards</b> <span class="time">15 minutes</span> Print
-        <code>practice-cards.pdf</code> at <b>100% (actual size)</b>, not "fit to page", on light
-        card if you can. Measure the 100 mm line on any page: if it's not 100 mm, the printer scaled
-        it, and the cards won't read the same as real ones. Cut out the {{CARDS}} cards along their
-        outlines.
+        <b>Get {{CARDS}} blank cards</b> <span class="time">up to 15 minutes</span> Use your club's
+        own cards if you can: that tests the same card, print and punch as on the day. If you can't,
+        or you don't have enough, print <code>practice-cards.pdf</code> at
+        <b>100% (actual size)</b>, not "fit to page", on light card if you can. Measure the 100 mm
+        line on any page: if it's not 100 mm, the printer scaled it, and the cards won't read the
+        same as real ones. Cut out the cards along their outlines.
       </li>
       <li>
-        <b>Punch the scores</b> <span class="time">15 minutes</span> Under each page's cards is what
-        to punch on them. For each section, punch the hole for its score, or fill that circle in
-        solidly with a black marker. Stick each rider's lap label on the card it names.
+        <b>Stick on the labels and punch the scores</b>
+        <span class="time">15 minutes</span> Whichever cards you use,
+        <code>practice-cards.pdf</code> lists the scores for each rider and lap under its cards.
+        Stick each lap label on a card (on a practice card, the one that names it), then punch the
+        scores listed for that rider and lap. Punch sections 1 to {{SECTIONS}} and leave any other
+        rows blank. On a printed practice card you can fill the circle in solidly with a black
+        marker instead.
       </li>
       <li>
         <b>Scan the cards</b> <span class="time">10 minutes</span> On <b>Scan desk</b>, choose the
-        camera and put each card on the black mat. Clear cards save themselves; anything unclear
-        goes to the <b>Review queue</b>. Decide those there, just as on the day.
+        camera and put each card on the black mat. Check what tScore read and press Enter to save
+        it. A card with an unclear section goes to the <b>Review queue</b>: decide it there, just as
+        on the day.
       </li>
       <li>
         <b>Results</b> <span class="time">5 minutes</span> On <b>Results</b>, choose

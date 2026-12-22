@@ -1,4 +1,4 @@
-<!-- translated-from: cbbf3f21 -->
+<!-- translated-from: a855177a -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -223,8 +223,9 @@ que se importe, sus tarjetas no se pueden leer con la cámara: escríbelas en **
 **Compartir…** en **Tipos de tarjeta**), y después elige **Importar tipo de tarjeta…** en el
 aviso.
 
-Para practicar, usa el [kit del trial de prueba](test-trial.md): imprime sus tarjetas de práctica
-y escanéalas bajo la cámara de verdad.
+Para practicar, usa el [kit del trial de prueba](test-trial.md): perfora sus puntuaciones en
+las tarjetas de tu propio club, o en las tarjetas de práctica que trae para imprimir, y escanéalas
+bajo la cámara de verdad.
 
 Arriba a la derecha de la mesa, **Sonido** activa o desactiva el pitido de la mesa (la pantalla
 sigue diciendo lo que pasó), y **Ver estadísticas** muestra cómo va la mesa en esta prueba:

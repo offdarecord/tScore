@@ -1,4 +1,4 @@
-<!-- translated-from: cbbf3f21 -->
+<!-- translated-from: a855177a -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -233,8 +233,9 @@ Abhilfe besorgen Sie die `.tscore-card`-Datei des Kartentyps von der Person, die
 eingerichtet hat (sie kann eine mit **Teilen …** unter **Kartentypen** speichern), und wählen dann
 **Kartentyp importieren …** auf dem Hinweis.
 
-Zum Üben nutzen Sie das [Probe-Trial-Paket](test-trial.md): Drucken Sie seine Übungskarten aus und
-scannen Sie sie unter der echten Kamera.
+Zum Üben nutzen Sie das [Probe-Trial-Paket](test-trial.md): Lochen Sie seine
+Wertungen auf den eigenen Karten Ihres Vereins oder auf den mitgelieferten Übungskarten zum
+Ausdrucken und scannen Sie sie unter der echten Kamera.
 
 Oben rechts am Scanplatz schaltet **Ton** den Piepton des Scanplatzes ein oder aus (der Bildschirm
 sagt weiterhin, was passiert ist), und **Statistik zeigen** zeigt, wie es am Scanplatz bei dieser

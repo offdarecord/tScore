@@ -1,4 +1,4 @@
-<!-- translated-from: cbbf3f21 -->
+<!-- translated-from: a855177a -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -227,8 +227,9 @@ comme d'habitude. Pour régler cela, obtenez le fichier `.tscore-card` du type d
 la personne qui a réglé l'épreuve (elle peut en enregistrer un avec **Partager…** dans **Types de
 carton**), puis choisissez **Importer un type de carton…** sur l'avis.
 
-Pour vous entraîner, utilisez le [kit du trial d'essai](test-trial.md) : imprimez ses cartons
-d'entraînement et scannez-les sous la vraie caméra.
+Pour vous entraîner, utilisez le [kit du trial d'essai](test-trial.md) : poinçonnez ses
+scores sur les cartons de votre propre club, ou sur les cartons d'entraînement fournis à imprimer, et
+scannez-les sous la vraie caméra.
 
 En haut à droite du poste, **Son** active ou coupe le bip du poste (l'écran dit toujours ce qui
 s'est passé), et **Voir les statistiques** montre où en est le poste pour cette épreuve : cartons

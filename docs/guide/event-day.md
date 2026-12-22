@@ -206,8 +206,8 @@ works as usual. To fix it, get the card type's `.tscore-card` file from whoever 
 event (they can save one with **Share…** on **Card types**), then choose **Import card type…**
 on the notice.
 
-To practise, use the [test trial kit](test-trial.md): print its practice cards and scan them
-under the real camera.
+To practise, use the [test trial kit](test-trial.md): punch its scores on your club's own cards, or
+on the practice cards it has to print, and scan them under the real camera.
 
 At the top right of the desk, **Sound** turns the desk's beep on or off (the screen still says
 what happened), and **Show stats** shows how the desk is doing for this event: cards scanned,

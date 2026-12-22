@@ -34,6 +34,7 @@ import {
   CLASS_NOTE_MAX,
   type ClassNoteEdit,
   type RideOffDecision,
+  type ScanStats,
   type Shortening,
 } from '@tscore/core';
 import { backupTo, openDatabase, transaction } from './database.js';
@@ -305,45 +306,6 @@ export interface ClassNoteChange {
   readonly basis?: string;
   /** Show "(shortened from N)" in the class heading. */
   readonly marker?: boolean;
-}
-
-/**
- * How the scan desk is doing for an event (#230), counted from the stored score versions. Counts
- * only: no riders.
- */
-export interface ScanStats {
-  /** Every card in the event. */
-  readonly cards: number;
-  /** Cards first entered from the scan desk. */
-  readonly scanned: number;
-  /** Of those, cards saved with every section read (none sent to the review queue). */
-  readonly unaided: number;
-  /** Of those, cards the desk couldn't read at all (sent to be entered by hand, #207). */
-  readonly notRead: number;
-  /** Cards first typed in on Manual entry. */
-  readonly manual: number;
-  /** Sections sent to the review queue from scanned cards, by the reader's reason. */
-  readonly reasons: Readonly<Record<string, number>>;
-  /** Sections the scan desk read (a score, not sent to review). */
-  readonly sectionsRead: number;
-  /** Of those, sections a person later changed (in Review or on Manual entry). */
-  readonly sectionsChanged: number;
-  /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
-  readonly shadowed: number;
-  /** How the desk found each scanned card's rider, as last scanned (#313). */
-  readonly riderFound: {
-    readonly qr: number;
-    readonly printedNumber: number;
-    /** Of the printed-number ones, suggestions the desk changed. */
-    readonly printedChanged: number;
-    readonly typed: number;
-    /** Cards scanned before this was kept. */
-    readonly notRecorded: number;
-  };
-  /** Sections saved from a probable reading a person confirmed at the desk (#315). */
-  readonly probable: number;
-  /** Of those, sections a person later changed (in Review or on Manual entry). */
-  readonly probableChanged: number;
 }
 
 /** A scanned card with sections still to decide (the review queue). */

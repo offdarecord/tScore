@@ -3,11 +3,11 @@
  * found on it, so a reading that failed can be looked at without taking the photo again.
  */
 import { Button, Stack, Text } from '@mantine/core';
-import { publicErrorCode } from '@tscore/core';
+import { publicErrorCode, type CardSetupReading } from '@tscore/core';
 import { CORNER_ORDER, type CardSetupResult, type RgbaImage } from '@tscore/vision';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppError, CardSetupReadingInfo } from '../../../shared/ipc';
+import type { AppError } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { rgbaPng } from './teachPictures';
 
@@ -16,7 +16,7 @@ export function setupReading(
   { frame, read, setup, turned }: CardSetupResult,
   drawn: boolean,
   camera: string | null,
-): CardSetupReadingInfo {
+): CardSetupReading {
   const found = read.ok ? read.layout : read.found;
   const corners = found.corners;
   const tenth = (n: number) => Math.round(n * 10) / 10;
@@ -48,7 +48,7 @@ export function setupReading(
  */
 export async function keepSetupPhoto(
   frame: RgbaImage,
-  reading: CardSetupReadingInfo,
+  reading: CardSetupReading,
 ): Promise<string | null> {
   try {
     const r = await window.tscore.keepSetupPhoto(await rgbaPng(frame), reading);

@@ -6,6 +6,7 @@
  */
 import type {
   CardCredit,
+  CardSetupReading,
   ClassNote,
   CardProfile,
   EntryList,
@@ -19,6 +20,7 @@ import type {
   Results,
   RideOffDecision,
   RideOffTie,
+  ScanStats,
   CompetitionStatus,
   SeriesRules,
   SeriesTally,
@@ -26,6 +28,7 @@ import type {
   Lap2Start,
   ValidationIssue,
   TestTrialCheck,
+  UnreadReading,
 } from '@tscore/core';
 
 export const IPC = {
@@ -823,57 +826,6 @@ export interface CameraSetupEventInfo {
   readonly what: 'reset' | 'restored' | 'dismissed';
 }
 
-export interface CardSetupReadingInfo {
-  /** `ok`, or the problem's code, such as `NO_ROWS`. */
-  readonly result: string;
-  readonly drawn: boolean;
-  readonly camera: string | null;
-  readonly resolution: { readonly width: number; readonly height: number };
-  readonly found: {
-    readonly rows?: number;
-    readonly corners?: readonly { readonly x: number; readonly y: number }[];
-    readonly card?: { readonly width_mm: number; readonly height_mm: number };
-    readonly columns?: number;
-    readonly pattern?: boolean;
-    /** Each column's score, which of them (by index) are only guesses, and the card's way up. */
-    readonly scores?: readonly number[];
-    readonly guessed?: readonly number[];
-    readonly upside_down?: boolean;
-  };
-}
-
-/** What the scan desk knew about a frame it couldn't read (#203), kept beside it. */
-export interface UnreadCardInfo {
-  /** The reader's reason, such as `NO_CARD` or `UNSURE`. */
-  readonly reason: string;
-  /** Every card type tried, with its result (`ok` or a reason). */
-  readonly tried: readonly { readonly cardType: string; readonly result: string }[];
-  /** The label's QR, when one was read. */
-  readonly label: LabelKeyInfo | null;
-  readonly camera: string | null;
-  readonly resolution: { readonly width: number; readonly height: number };
-  readonly fullResolution: { readonly width: number; readonly height: number } | null;
-  /** What the reader measured on the frame (#275): the camera's levels and sharpness. */
-  readonly measured: {
-    readonly mat: number;
-    readonly paper: number;
-    readonly matShare: number;
-    readonly columnShare: number | null;
-    readonly card: { readonly length: number; readonly width: number } | null;
-    readonly sharpness: number | null;
-  } | null;
-  /** No label in the frame: whether the camera's full-size picture showed it (#299). */
-  readonly labelFullSize?: boolean;
-}
-
-/** A label's QR as read: the event's code, rider, day and lap. */
-export interface LabelKeyInfo {
-  readonly event: string;
-  readonly number: number;
-  readonly day: number;
-  readonly lap: number;
-}
-
 export interface SuggestionSent {
   readonly via: 'email' | 'email-and-clipboard' | 'clipboard' | 'file' | 'none';
   readonly file?: string;
@@ -1141,42 +1093,6 @@ export interface CardRow {
   readonly asScanned?: true;
   /** For a lap cancelled when the event was shortened (#164): kept, not counted. */
   readonly notCounted?: true;
-}
-
-/** How the scan desk is doing for an event (#230), counted from what is stored. No riders. */
-export interface ScanStats {
-  /** Every card in the event. */
-  readonly cards: number;
-  /** Cards first entered from the scan desk. */
-  readonly scanned: number;
-  /** Of those, cards saved with every section read (none sent to the review queue). */
-  readonly unaided: number;
-  /** Of those, cards the desk couldn't read at all. */
-  readonly notRead: number;
-  /** Cards first typed in on Manual entry. */
-  readonly manual: number;
-  /** Sections sent to the review queue from scanned cards, by the reader's reason. */
-  readonly reasons: Readonly<Record<string, number>>;
-  /** Sections the scan desk read. */
-  readonly sectionsRead: number;
-  /** Of those, sections a person later changed. */
-  readonly sectionsChanged: number;
-  /** Scanned cards the desk saw a shadow on (#271), as each was last scanned. */
-  readonly shadowed: number;
-  /** How the desk found scanned cards' riders (#313), as each was last scanned. */
-  readonly riderFound: {
-    readonly qr: number;
-    readonly printedNumber: number;
-    /** Of printedNumber, those where the desk changed the rider suggested. */
-    readonly printedChanged: number;
-    readonly typed: number;
-    /** Scanned before tScore kept this (0.9.4). */
-    readonly notRecorded: number;
-  };
-  /** Sections saved from a probable reading a person confirmed at the desk (#315). */
-  readonly probable: number;
-  /** Of those, sections a person later changed (in Review or on Manual entry). */
-  readonly probableChanged: number;
 }
 
 /** A card type an event accepts, as the desk needs it (#150). */
@@ -1490,7 +1406,7 @@ export interface TscoreApi {
    * was found on it, in the app's data folder (the latest 20). Logs the result. The photo's
    * name, or `null` if it couldn't be kept.
    */
-  keepSetupPhoto(png: Uint8Array, reading: CardSetupReadingInfo): Promise<Outcome<string | null>>;
+  keepSetupPhoto(png: Uint8Array, reading: CardSetupReading): Promise<Outcome<string | null>>;
   /** Shows the save dialog, then saves a kept setup photo's PNG. The path, or `null`. */
   saveSetupPhoto(name: string): Promise<Outcome<string | null>>;
   /** Logs what a camera delivers when it starts (#237). */
@@ -1605,7 +1521,7 @@ export interface TscoreApi {
   keepUnreadCard(
     jpeg: Uint8Array,
     full: Uint8Array | null,
-    info: UnreadCardInfo,
+    info: UnreadReading,
   ): Promise<Outcome<string | null>>;
   reviewQueue(): Promise<Outcome<ReviewItem[]>>;
   /** A card photo (from the review queue) as a data URI. */

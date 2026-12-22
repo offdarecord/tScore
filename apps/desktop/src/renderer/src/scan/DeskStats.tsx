@@ -2,7 +2,8 @@ import i18next from '../i18n';
 import { Paper, Table, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CardDesk, ScanStats } from '../../../shared/ipc';
+import type { ScanStats } from '@tscore/core';
+import type { CardDesk } from '../../../shared/ipc';
 
 /** A whole-number percentage, or a dash when there is nothing to count yet. */
 function percent(part: number, whole: number): string {

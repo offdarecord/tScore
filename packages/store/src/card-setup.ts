@@ -9,6 +9,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { CardSetupReading } from '@tscore/core';
 
 export const CARD_SETUP_FOLDER = 'card-setup';
 /** How many setup photos are kept: older ones are removed as new ones arrive. */
@@ -32,29 +33,6 @@ export function setupPhotoName(when: Date): string {
 /** Whether `name` is a setup photo's name (and so safe to join to the folder). */
 export const isSetupPhotoName = (name: unknown): name is string =>
   typeof name === 'string' && NAME.test(name);
-
-/** What the setup found on one photo, as kept in the JSON beside it. */
-export interface CardSetupReading {
-  /** `ok`, or the problem's code, such as `NO_ROWS`. */
-  readonly result: string;
-  /** A card tScore drew to practise with, not a camera picture. */
-  readonly drawn: boolean;
-  /** The camera's name, when it was a camera. */
-  readonly camera: string | null;
-  /** The picture read, in pixels. */
-  readonly resolution: { readonly width: number; readonly height: number };
-  readonly found: {
-    readonly rows?: number;
-    readonly corners?: readonly { readonly x: number; readonly y: number }[];
-    readonly card?: { readonly width_mm: number; readonly height_mm: number };
-    readonly columns?: number;
-    readonly pattern?: boolean;
-    /** Each column's score, and which of them (by index) were only guesses (#445). */
-    readonly scores?: readonly number[];
-    readonly guessed?: readonly number[];
-    readonly upside_down?: boolean;
-  };
-}
 
 /** What's written to the JSON: the reading, with the tScore version and the time. */
 export interface CardSetupRecord extends CardSetupReading {

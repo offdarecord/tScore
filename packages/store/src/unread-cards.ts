@@ -11,6 +11,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { UnreadReading } from '@tscore/core';
 import { isSetupPhotoName, setupPhotoName } from './card-setup.js';
 
 /** Under the event's `cards/` folder. */
@@ -19,45 +20,6 @@ export const UNREAD_FOLDER = 'unread';
 export const UNREAD_KEEP = 200;
 /** A JPEG bigger than this isn't a camera frame: refused. */
 export const UNREAD_MAX_BYTES = 12 * 1024 * 1024;
-
-/** What the desk knew about a frame it couldn't read, as kept in the JSON beside it. */
-export interface UnreadReading {
-  /** The reader's reason, such as `NO_CARD` or `UNSURE`. */
-  readonly reason: string;
-  /** Every card type tried, with its result (`ok` or a reason). */
-  readonly tried: readonly { readonly cardType: string; readonly result: string }[];
-  /** The label's QR, when one was read. */
-  readonly label: {
-    readonly event: string;
-    readonly number: number;
-    readonly day: number;
-    readonly lap: number;
-  } | null;
-  /** The camera's name, when it was a camera. */
-  readonly camera: string | null;
-  /** The frame read, in pixels. */
-  readonly resolution: { readonly width: number; readonly height: number };
-  /** The full-resolution frame's size, when one was kept. */
-  readonly fullResolution: { readonly width: number; readonly height: number } | null;
-  /**
-   * What the reader measured on the frame (#275), so a camera's tones can be checked: grey
-   * levels (0–255), shares of the paper's level, the card's size in pixels, and how sharp the
-   * column's edges are (0–1). Null when not measured.
-   */
-  readonly measured: {
-    readonly mat: number;
-    readonly paper: number;
-    readonly matShare: number;
-    readonly columnShare: number | null;
-    readonly card: { readonly length: number; readonly width: number } | null;
-    readonly sharpness: number | null;
-  } | null;
-  /**
-   * The frame showed no label, and the camera's full-size picture was looked at too (#299):
-   * whether its label was read there. Unset: no full-size look.
-   */
-  readonly labelFullSize?: boolean;
-}
 
 /** What's written to the JSON: the reading, with the tScore version, the time and the files. */
 export interface UnreadRecord extends UnreadReading {

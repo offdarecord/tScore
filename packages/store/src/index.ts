@@ -28,7 +28,6 @@ export {
   type ReviewCard,
   type CardNote,
   type RiderCard,
-  type ScanStats,
   type RiderFound,
   type RiderSource,
   type ScoreSource,
@@ -99,7 +98,6 @@ export {
   isSetupPhotoName,
   setupPhotoName,
   setupReadingOf,
-  type CardSetupReading,
   type CardSetupRecord,
 } from './card-setup.js';
 export {
@@ -107,7 +105,6 @@ export {
   UNREAD_KEEP,
   UnreadCards,
   unreadReadingOf,
-  type UnreadReading,
   type UnreadRecord,
 } from './unread-cards.js';
 export { packProblemReport, problemReportName, type ProblemReportParts } from './problem-report.js';

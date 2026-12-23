@@ -82,6 +82,13 @@ async function openLive(): Promise<Page> {
   return screen;
 }
 
+/**
+ * The full-screen hint has faded right out. Half faded, its text is too faint for the contrast
+ * check, so a check that lands in that half second fails.
+ */
+const hintGone = (screen: Page) =>
+  expect(screen.getByRole('note')).toHaveCSS('opacity', '0', { timeout: 10_000 });
+
 test('the big screen shows the class live with lap totals, follows new cards, and never shows NC scores', async () => {
   await eventWithRiders([
     '1,Avery,Stone,Trial 3,,',
@@ -126,6 +133,7 @@ test('the big screen shows the class live with lap totals, follows new cards, an
     timeout: 10_000,
   });
 
+  await hintGone(screen);
   const results = await new AxeBuilder({ page: screen })
     .setLegacyMode(true)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -234,6 +242,7 @@ test('a place decided on count-back is marked once every rider in the tie is in 
   await expect(place(/Blake River/)).toHaveText('2*');
   await expect(place(/Casey Hill/)).toHaveText('3');
 
+  await hintGone(screen);
   const results = await new AxeBuilder({ page: screen })
     .setLegacyMode(true)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -298,6 +307,7 @@ test('a message from the desk stays at the foot of every page until it is cleare
     )
     .toEqual({ rowsAboveBand: true, bandAboveTabs: true, tabsOnScreen: true });
 
+  await hintGone(screen);
   for (const page of [screen, window]) {
     const results = await new AxeBuilder({ page })
       .setLegacyMode(true)

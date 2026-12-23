@@ -257,11 +257,11 @@ comisarios!»
 3. Elige **Mostrar mensaje** (o pulsa **Intro**). En unos segundos aparece en una banda de color
    al pie de la pantalla grande, y se queda ahí mientras pasan las páginas. El recuadro dice
    **Se muestra ahora** y el mensaje.
-4. Elige **Quitar mensaje** para retirarlo. El texto sigue en el recuadro hasta que salgas de
+4. Elige **Ocultar mensaje** para retirarlo. El texto sigue en el recuadro hasta que salgas de
    Resultados, así que **Mostrar mensaje** lo vuelve a poner.
 
 Para cambiar el mensaje, escribe encima y elige otra vez **Mostrar mensaje**. Se guarda con la
-prueba, así que vuelve si cierras la pantalla grande o reinicias tScore: quítalo cuando ya no
+prueba, así que vuelve si cierras la pantalla grande o reinicias tScore: ocúltalo cuando ya no
 valga. No forma parte de los resultados, así que nunca sale en el PDF ni en los archivos
 guardados, y puedes cambiarlo aunque los resultados sean definitivos.
 

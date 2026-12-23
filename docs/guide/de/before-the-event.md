@@ -1,4 +1,4 @@
-<!-- translated-from: 4b088585 -->
+<!-- translated-from: c35f5918 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -23,6 +23,13 @@ Eine neue Veranstaltung beginnt auf eine von zwei Arten:
   **Klassen** hinzu und wählen Sie **Veranstaltung anlegen**. Fahrer kommen unter
   [Fahrer](#riders) hinzu.
 
+Nimmt Ihr Verein Nennungen über Entry Place an, wählen Sie zuerst oben **Aus Entry Place
+ausfüllen …** und dann die Veranstaltung. tScore trägt Name, Code, Verein und Daten ein und kreuzt
+die Kartentypen des Vereins an. Prüfen Sie alles und wählen Sie dann **Fahrer aus Entry Place
+holen**, statt einen Export zu wählen. Die Anmeldung läuft wie unter
+[Aus Entry Place importieren](#import-from-entry-place). Sie brauchen Entry Place nie: Alles auf
+dieser Seite lässt sich eintippen.
+
 So oder so hat die Veranstaltung nur die Klassen, in denen jemand fährt oder die jemand hinzufügt:
 keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
 
@@ -32,9 +39,11 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
   im QR-Code jedes Kartenetiketts; legen Sie ihn also vor dem Drucken der Etiketten fest.
 - **Verein** und die Zahl der **Tage**.
 - **Kartentypen**: die Punktekarten, die Punktrichter bei dieser Veranstaltung benutzen dürfen.
-  Eine neue Veranstaltung nimmt jeden Kartentyp auf diesem Laptop an: in tScore eingebaut,
-  angelernt oder importiert (siehe [Kartentypen](card-types.md)). Nehmen Sie das Häkchen bei
-  allen weg, die Ihre Punktrichter nicht benutzen. Sind mehrere angekreuzt, wählen Sie den
+  tScore kreuzt die an, die der **Verein** benutzt, wenn es sie kennt, sonst VIC 16 sections, und
+  jeden auf diesem Laptop angelernten oder importierten Kartentyp (siehe
+  [Kartentypen](card-types.md)). Ändern Sie die Auswahl, wenn Ihre Punktrichter andere Karten
+  benutzen: tScore merkt sie sich für die nächste Veranstaltung dieses Vereins auf diesem
+  Laptop. Sind mehrere angekreuzt, wählen Sie den
   **Standard-Kartentyp**: tScore nimmt ihn, wenn eine Karte gleich gut zu zwei Typen passt, und
   die Manuelle Eingabe beginnt mit ihm. Jeder angekreuzte Typ braucht eine Zeile pro Sektion;
   die Karte mit den wenigsten Zeilen begrenzt also die **Sektionen pro Runde**.

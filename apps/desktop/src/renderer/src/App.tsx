@@ -19,7 +19,14 @@ import {
 } from '@tscore/core';
 import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppInfo, EntryListFile, OpenEvent, Place, WelcomeState } from '../../shared/ipc';
+import type {
+  AppInfo,
+  EntryListFile,
+  EntryPlaceEvent,
+  OpenEvent,
+  Place,
+  WelcomeState,
+} from '../../shared/ipc';
 import { CameraSetup } from './camera/CameraSetup';
 import { CardTypes } from './cards/CardTypes';
 import { CardTypesBroughtNote } from './cards/CardTypesBroughtNote';
@@ -47,9 +54,14 @@ import { UpdateAbout } from './Updates';
 type Screen =
   | { kind: 'home' }
   /** A new event; `setup` keeps what was entered when the desk comes back from the list. */
-  | { kind: 'new'; setup?: EventSetup }
+  | { kind: 'new'; setup?: EventSetup; entryPlace?: EntryPlaceEvent }
   /** A new event from its entry list (#379): the import screen, before the event is made. */
-  | { kind: 'newFromList'; setup: EventSetup; file: EntryListFile }
+  | {
+      kind: 'newFromList';
+      setup: EventSetup;
+      file: EntryListFile;
+      entryPlace?: EntryPlaceEvent;
+    }
   | { kind: 'series' }
   | { kind: 'cardTypes' }
   /** A card type from one photo (#186); back to Card types, or to the event it was offered from. */
@@ -262,9 +274,19 @@ function Shell() {
           <SetupForm
             mode="new"
             setup={screen.setup ?? newEventSetup(today())}
-            onStartFromList={async (setup) => {
-              const r = await window.tscore.chooseEntryList(true);
-              if (r.ok && r.value) setScreen({ kind: 'newFromList', setup, file: r.value });
+            {...(screen.entryPlace && { entryPlace: screen.entryPlace })}
+            onStartFromList={async (setup, entryPlace, from) => {
+              const r =
+                from === 'entryPlace' && entryPlace
+                  ? await window.tscore.entryPlaceEntrants(entryPlace.id, true)
+                  : await window.tscore.chooseEntryList(true);
+              if (r.ok && r.value)
+                setScreen({
+                  kind: 'newFromList',
+                  setup,
+                  file: r.value,
+                  ...(entryPlace && { entryPlace }),
+                });
               return r;
             }}
             onSave={async (entered) => {
@@ -288,7 +310,13 @@ function Shell() {
             onImport={(choices) =>
               window.tscore.createEventFromList({ ...screen.setup, classes: [] }, choices)
             }
-            onCancel={() => setScreen({ kind: 'new', setup: screen.setup })}
+            onCancel={() =>
+              setScreen({
+                kind: 'new',
+                setup: screen.setup,
+                ...(screen.entryPlace && { entryPlace: screen.entryPlace }),
+              })
+            }
             // Made: on to Event setup, for the sections and laps of the list's classes.
             onImported={(event) => open(event)}
           />

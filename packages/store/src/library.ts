@@ -20,6 +20,7 @@ import {
 import { basename, dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import {
+  type ClubCardChoice,
   acceptedCardTypes,
   CARD_PROFILES,
   validateEventSetup,
@@ -95,6 +96,7 @@ export interface RecentEvent {
 const RECENT_FILE = 'recent-events.json';
 const TIDY_FILE = 'tidy-up.json';
 const CLUB_LOGOS_FILE = 'club-logos.json';
+const CLUB_CARD_TYPES_FILE = 'club-card-types.json';
 const STATION_FILE = 'station.json';
 const RECENT_MAX = 20;
 
@@ -621,6 +623,36 @@ export class EventLibrary {
     });
   }
 
+  /** The card types the desk last chose for this club on this laptop, if any (#347). */
+  clubCardTypes(club: string): ClubCardChoice | null {
+    const saved = readJson<{ clubs?: Record<string, Partial<ClubCardChoice>> }>(
+      join(this.#settingsDir, CLUB_CARD_TYPES_FILE),
+    )?.clubs?.[clubKey(club)];
+    return saved &&
+      isTextList(saved.cardTypes) &&
+      isTextList(saved.known) &&
+      typeof saved.defaultCardType === 'string'
+      ? {
+          cardTypes: saved.cardTypes,
+          known: saved.known,
+          defaultCardType: saved.defaultCardType,
+        }
+      : null;
+  }
+
+  /** Remember a club's card types for its next events on this laptop; null forgets them. */
+  rememberClubCardTypes(club: string, choice: ClubCardChoice | null): void {
+    const key = clubKey(club);
+    if (!key) return;
+    const file = join(this.#settingsDir, CLUB_CARD_TYPES_FILE);
+    const clubs = new Map(
+      Object.entries(readJson<{ clubs?: Record<string, unknown> }>(file)?.clubs ?? {}),
+    );
+    if (choice) clubs.set(key, choice);
+    else if (!clubs.delete(key)) return;
+    writeJson(file, { clubs: Object.fromEntries(clubs) });
+  }
+
   /** Open an event folder (closing any open event). */
   open(folder: string): EventStore {
     if (this.#current && folderKey(this.#current.folder) === folderKey(folder)) {
@@ -794,6 +826,9 @@ function isStoredRecent(x: unknown): x is StoredRecent {
 function clubKey(club: string): string {
   return club.trim().replace(/\s+/g, ' ').toLowerCase();
 }
+
+const isTextList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 /** A settings file, or undefined if it's missing or unreadable (settings are never critical). */
 function readJson<T>(file: string): T | undefined {

@@ -28,8 +28,9 @@ person confirms each card unless the desk switches on
 ## Use a card type at an event
 
 Every card type on this laptop is offered in [Event setup](before-the-event.md#event-setup)
-under **Card types**. A new event accepts VIC 16 sections and every card type set up or
-imported on this laptop to start with; tick **TAS 15 sections**, **TAS small 15 sections** or **NZ
+under **Card types**. A new event starts with the card types its club uses ticked, when tScore
+knows the club (or VIC 16 sections when it doesn't), and every card type set up or imported on
+this laptop. tScore remembers what you change for that club's next event. For any other club, tick **TAS 15 sections**, **TAS small 15 sections** or **NZ
 South Island 15 sections** for an event that uses it. An event can accept more than one, for
 example both Tasmanian cards when a club uses up two card stocks: the Scan desk reads each card as
 the type it fits (see

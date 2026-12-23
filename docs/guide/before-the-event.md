@@ -18,6 +18,12 @@ A new event starts one of two ways:
 - **Add riders by hand**, for an event with no entry system: add the **Classes** below and
   choose **Create event**. Riders are added on [Riders](#riders).
 
+If your club takes entries on Entry Place, choose **Fill in from Entry Place…** at the top first
+and pick the event. tScore fills in its name, code, club and dates, and ticks the club's card
+types. Check them, then choose **Get riders from Entry Place** instead of picking an export.
+Signing in works as in [Import from Entry Place](#import-from-entry-place). You never need Entry
+Place: everything on this page can be typed in.
+
 Either way, the event has only the classes someone rides or adds: no unused classes in the
 results or on the labels.
 
@@ -26,9 +32,10 @@ results or on the labels.
 - **Event name**, and **Event code**: a short code made from the name. It goes in each card
   label's QR code, so set it before printing labels.
 - **Club**, and the number of **Days**.
-- **Card types**: the scorecards observers may use at this event. A new event accepts every
-  card type on this laptop: built into tScore, taught or imported (see
-  [Card types](card-types.md)). Untick any your observers won't use. If more than one is ticked, choose the **Default card
+- **Card types**: the scorecards observers may use at this event. tScore ticks the ones the
+  **Club** uses when it knows them, or VIC 16 sections when it doesn't, and any card type taught
+  or imported on this laptop (see [Card types](card-types.md)). Change the ticks if your observers
+  use other cards: tScore remembers your choice for that club's next event on this laptop. If more than one is ticked, choose the **Default card
   type**: tScore uses it when a card fits two types equally, and Manual entry starts with it.
   Every type ticked must have a row for each section, so the card with the fewest rows limits
   **Sections per lap**.

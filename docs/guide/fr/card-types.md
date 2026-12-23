@@ -1,4 +1,4 @@
-<!-- translated-from: 8be650a3 -->
+<!-- translated-from: f2b25256 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -34,8 +34,9 @@ Tous les types de carton, intégrés à tScore ou ajoutés sur cet ordinateur, s
 
 Chaque type de carton de cet ordinateur est proposé dans les
 [Réglages de l'épreuve](before-the-event.md#event-setup), sous **Types de carton**. Une nouvelle
-épreuve accepte d'office VIC 16 sections et tous les types de carton réglés ou importés sur cet
-ordinateur ; cochez **TAS 15 sections**, **TAS small 15 sections** ou **NZ South Island 15
+épreuve commence avec les types de carton de son club cochés, quand tScore connaît le club (ou VIC
+16 sections sinon), et tous ceux réglés ou importés sur cet ordinateur. tScore retient vos
+changements pour la prochaine épreuve de ce club. Pour tout autre club, cochez **TAS 15 sections**, **TAS small 15 sections** ou **NZ South Island 15
 sections** pour une épreuve qui l'utilise. Une épreuve peut en accepter plusieurs, par exemple les
 deux cartons de Tasmanie quand un club écoule deux stocks de cartons : le Poste de scan lit chaque carton comme le type auquel il correspond (voir
 [Épreuves avec plusieurs types de carton](event-day.md#events-with-more-than-one-card-type)).

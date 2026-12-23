@@ -223,6 +223,8 @@
     "days": "Tage",
     "cardTypes": "Kartentypen",
     "cardTypesHelp": "Die Punktekarten, die Punktrichter bei dieser Veranstaltung verwenden dürfen. Jede Karte wird als der Typ gelesen, zu dem sie passt. Kartentypen werden im Bildschirm Kartentypen hinzugefügt.",
+    "cardTypesOfClub": "Für {{club}} angekreuzt. Ändern Sie die Auswahl, wenn Ihre Punktrichter andere Karten benutzen.",
+    "cardTypesLastTime": "Wie beim letzten Mal für {{club}} angekreuzt. Ändern Sie die Auswahl, wenn Ihre Punktrichter andere Karten benutzen.",
     "notOnLaptop": "Nicht auf diesem Laptop: Karten dieses Typs werden in der Manuellen Eingabe eingetippt",
     "defaultCardType": "Standard-Kartentyp",
     "defaultCardTypeHelp": "Gilt, wenn eine Karte zu zwei Kartentypen gleich gut passt, und steht in der Manuellen Eingabe an erster Stelle.",

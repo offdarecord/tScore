@@ -6,6 +6,9 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import {
   acceptedCardTypes,
+  sameCardTypes,
+  startingCardTypes,
+  type StartingCardTypes,
   lapsOfCard,
   lapsOnCard,
   canonicalCardType,
@@ -553,6 +556,36 @@ function rememberClubLogo(store: EventStore): void {
   if (club && data) events().rememberClubLogo(club, data);
 }
 
+const cardTypesOf = (event: EventSetup['event']) => ({
+  cardTypes: acceptedCardTypes(event),
+  defaultCardType: defaultCardType(event),
+});
+
+/**
+ * Remember the card types the desk chose for the club's next events (#347), or forget them once
+ * they are what tScore would tick by itself. Never stops the event being saved.
+ */
+function rememberClubCardTypes(store: EventStore): void {
+  const { club } = store.setup.event;
+  if (!club) return;
+  try {
+    const shelf = cardProfileShelf().list();
+    const chosen = cardTypesOf(store.setup.event);
+    const own = !sameCardTypes(chosen, startingCardTypes({ name: club }, shelf));
+    events().rememberClubCardTypes(
+      club,
+      own ? { ...chosen, known: shelf.map((k) => k.profile.id) } : null,
+    );
+    log.info('club card types', {
+      eventId: store.eventId,
+      cardTypes: chosen.cardTypes.join(','),
+      remembered: own,
+    });
+  } catch (err) {
+    log.warn('club card types: could not be remembered', err);
+  }
+}
+
 function failed(what: string, err: unknown): { ok: false; error: AppError } {
   let error: AppError;
   if (err instanceof SetupError) {
@@ -616,8 +649,16 @@ export const eventHandlers = {
         riders: plan.entries.length,
         classes: plan.newClasses.length,
       });
+      rememberClubCardTypes(store);
       pending = null;
       return describe(store);
+    });
+  },
+
+  startingCardTypes(club: unknown): Outcome<StartingCardTypes> {
+    return attempt("choosing the club's card types", () => {
+      const name = typeof club === 'string' ? club.slice(0, 200) : '';
+      return startingCardTypes({ name }, cardProfileShelf().list(), events().clubCardTypes(name));
     });
   },
 
@@ -626,6 +667,7 @@ export const eventHandlers = {
       checkCardTypes(setup);
       const store = events().create(setup);
       log.info('event created', { eventId: store.eventId, folder: store.folder });
+      rememberClubCardTypes(store);
       return describe(store);
     });
   },
@@ -931,12 +973,17 @@ export const eventHandlers = {
               ...(shorten.movePenalties === true && { movePenalties: true }),
             }
           : undefined;
+      const before = events().current?.setup.event;
       const store = events().updateSetup(setup, decision);
       log.info('event setup saved', {
         eventId: store.eventId,
         ...(decision?.movePenalties && { movePenalties: true }),
       });
       rememberClubLogo(store);
+      // Only a change of card types is a choice: saving an old event isn't.
+      if (before && !sameCardTypes(cardTypesOf(before), cardTypesOf(store.setup.event))) {
+        rememberClubCardTypes(store);
+      }
       return describe(store);
     });
   },

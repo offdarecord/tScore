@@ -26,9 +26,10 @@ results or on the labels.
 - **Event name**, and **Event code**: a short code made from the name. It goes in each card
   label's QR code, so set it before printing labels.
 - **Club**, and the number of **Days**.
-- **Card types**: the scorecards observers may use at this event. A new event accepts every
-  card type on this laptop: built into tScore, taught or imported (see
-  [Card types](card-types.md)). Untick any your observers won't use. If more than one is ticked, choose the **Default card
+- **Card types**: the scorecards observers may use at this event. tScore ticks the ones the
+  **Club** uses when it knows them, or VIC 16 sections when it doesn't, and any card type taught
+  or imported on this laptop (see [Card types](card-types.md)). Change the ticks if your observers
+  use other cards: tScore remembers your choice for that club's next event on this laptop. If more than one is ticked, choose the **Default card
   type**: tScore uses it when a card fits two types equally, and Manual entry starts with it.
   Every type ticked must have a row for each section, so the card with the fewest rows limits
   **Sections per lap**.

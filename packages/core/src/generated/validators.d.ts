@@ -13,3 +13,4 @@ export declare const validateImportMappingSchema: SchemaValidator;
 export declare const validateLabelTemplateSchema: SchemaValidator;
 export declare const validateCardProfileSchema: SchemaValidator;
 export declare const validateClassCatalogueSchema: SchemaValidator;
+export declare const validateClubCardTypesSchema: SchemaValidator;

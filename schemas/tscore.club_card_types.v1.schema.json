@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/offdarecord/tScore/main/schemas/tscore.club_card_types.v1.schema.json",
+  "title": "ClubCardTypes",
+  "description": "tscore.club_card_types/1: the card types each club's observers use, so a new event for the club starts with them ticked. The desk can always change them. Lists live in presets/club-card-types/ and contain no personal data.",
+  "type": "object",
+  "required": ["schema", "region", "clubs"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "description": "Format identifier and major version.",
+      "const": "tscore.club_card_types/1"
+    },
+    "region": {
+      "description": "Where these clubs are, as an ISO 3166 country code, e.g. AU.",
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "clubs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Club"
+      }
+    }
+  },
+  "$defs": {
+    "Club": {
+      "type": "object",
+      "required": ["name", "card_types"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The club's name, e.g. \"Example Motorcycle Club\".",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "also_called": {
+          "description": "Other forms of the name, such as its initials. Case and spacing don't matter.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "entry_place_id": {
+          "description": "The club's organisation id on Entry Place (the id, not the slug), when known. It is tried before the name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "card_types": {
+          "description": "Ids of the built-in card types its observers use (presets/card-profiles/). The first is the default.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        }
+      }
+    }
+  }
+}

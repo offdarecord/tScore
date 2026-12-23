@@ -182,6 +182,7 @@ function registerIpc(): void {
     saveSuggestion(text, BrowserWindow.fromWebContents(e.sender)),
   );
   handle(IPC.cardProfiles, () => cardProfileHandlers.list());
+  handle(IPC.startingCardTypes, (_e, club: unknown) => eventHandlers.startingCardTypes(club));
   handle(IPC.cardProfileImage, (_e, id: string) => cardProfileHandlers.image(id));
   handle(IPC.importCardProfile, (e) =>
     cardProfileHandlers.import(BrowserWindow.fromWebContents(e.sender)),

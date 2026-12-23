@@ -228,6 +228,8 @@
     "days": "Días",
     "cardTypes": "Tipos de tarjeta",
     "cardTypesHelp": "Las tarjetas de puntuación que pueden usar los comisarios en esta prueba. Cada tarjeta se lee como el tipo al que corresponde. Los tipos de tarjeta se añaden en la pantalla Tipos de tarjeta.",
+    "cardTypesOfClub": "Marcados para {{club}}. Cámbialos si tus comisarios usan otras tarjetas.",
+    "cardTypesLastTime": "Marcados como la última vez para {{club}}. Cámbialos si tus comisarios usan otras tarjetas.",
     "notOnLaptop": "No está en este portátil: sus tarjetas se teclean en Entrada manual",
     "defaultCardType": "Tipo de tarjeta predeterminado",
     "defaultCardTypeHelp": "Se usa cuando una tarjeta corresponde por igual a dos tipos, y aparece primero en Entrada manual.",

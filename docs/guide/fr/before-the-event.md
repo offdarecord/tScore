@@ -1,4 +1,4 @@
-<!-- translated-from: 4b088585 -->
+<!-- translated-from: d37e999e -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -32,9 +32,10 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
   code QR de chaque étiquette de carton : fixez-le donc avant d'imprimer les étiquettes.
 - **Club**, et le nombre de **Jours**.
 - **Types de carton** : les cartons de pointage que les commissaires peuvent utiliser à cette
-  épreuve. Une nouvelle épreuve accepte tous les types de carton de cet ordinateur : intégrés à
-  tScore, appris ou importés (voir [Types de carton](card-types.md)). Décochez ceux que vos
-  commissaires n'utiliseront pas. Si plus d'un est coché, choisissez le **Type de carton par
+  épreuve. tScore coche ceux que le **Club** utilise quand il les connaît, ou VIC 16 sections
+  sinon, et tous les types de carton appris ou importés sur cet ordinateur (voir
+  [Types de carton](card-types.md)). Modifiez les coches si vos commissaires utilisent d'autres
+  cartons : tScore retient votre choix pour la prochaine épreuve de ce club sur cet ordinateur. Si plus d'un est coché, choisissez le **Type de carton par
   défaut** : tScore l'utilise quand un carton correspond aussi bien à deux types, et la Saisie
   manuelle commence avec lui. Chaque type coché doit avoir une ligne par zone : le carton qui a
   le moins de lignes limite donc les **Zones par tour**.

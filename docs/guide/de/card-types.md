@@ -1,4 +1,4 @@
-<!-- translated-from: 8be650a3 -->
+<!-- translated-from: f2b25256 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -33,8 +33,10 @@ Jeder Kartentyp, ob in tScore enthalten oder auf diesem Laptop hinzugefügt, wir
 ## Einen Kartentyp bei einer Veranstaltung verwenden <a id="use-a-card-type-at-an-event"></a>
 
 Jeder Kartentyp auf diesem Laptop wird in der [Einrichtung](before-the-event.md#event-setup)
-unter **Kartentypen** angeboten. Eine neue Veranstaltung nimmt anfangs VIC 16 sections und jeden
-auf diesem Laptop eingerichteten oder importierten Kartentyp an; haken Sie **TAS 15 sections**,
+unter **Kartentypen** angeboten. Bei einer neuen Veranstaltung sind anfangs die Kartentypen
+ihres Vereins angekreuzt, wenn tScore den Verein kennt (sonst VIC 16 sections), und jeder auf
+diesem Laptop eingerichtete oder importierte Kartentyp. tScore merkt sich Ihre Änderungen für die
+nächste Veranstaltung dieses Vereins. Bei jedem anderen Verein haken Sie **TAS 15 sections**,
 **TAS small 15 sections** oder **NZ South Island 15 sections** für eine Veranstaltung an, die ihn
 nutzt. Eine Veranstaltung kann mehr als einen annehmen, etwa beide tasmanischen Karten, wenn ein
 Verein zwei Kartenbestände aufbraucht: Der Scanplatz liest jede Karte als den Typ, zu dem sie passt (siehe

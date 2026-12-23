@@ -1,4 +1,4 @@
-<!-- translated-from: 8be650a3 -->
+<!-- translated-from: f2b25256 -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -34,8 +34,9 @@ Todos los tipos de tarjeta, incluidos en tScore o añadidos en este portátil, s
 
 Cada tipo de tarjeta de este portátil se ofrece en
 [Configuración](before-the-event.md#event-setup), en **Tipos de tarjeta**. Una prueba nueva
-acepta de entrada VIC 16 sections y todos los tipos de tarjeta configurados o importados en este
-portátil; marca **TAS 15 sections**, **TAS small 15 sections** o **NZ South Island 15
+empieza con los tipos de tarjeta de su club marcados, cuando tScore conoce el club (o VIC 16
+sections cuando no), y todos los configurados o importados en este portátil. tScore recuerda lo que
+cambies para la próxima prueba de ese club. Para cualquier otro club, marca **TAS 15 sections**, **TAS small 15 sections** o **NZ South Island 15
 sections** para una prueba que la use. Una prueba puede aceptar más de uno, por ejemplo las dos
 tarjetas de Tasmania cuando un club gasta dos existencias de tarjetas: la Mesa de escaneo lee cada tarjeta como el tipo al que corresponde (consulta
 [Pruebas con más de un tipo de tarjeta](event-day.md#events-with-more-than-one-card-type)).

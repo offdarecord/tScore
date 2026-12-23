@@ -223,6 +223,8 @@
     "days": "Days",
     "cardTypes": "Card types",
     "cardTypesHelp": "The scorecards observers may use at this event. Each card is read as the type it matches. Card types are added on the Card types screen.",
+    "cardTypesOfClub": "Ticked for {{club}}. Change them if your observers use other cards.",
+    "cardTypesLastTime": "Ticked as last time for {{club}}. Change them if your observers use other cards.",
     "notOnLaptop": "Not on this laptop: its cards are typed in on Manual entry",
     "defaultCardType": "Default card type",
     "defaultCardTypeHelp": "Used when a card matches two card types equally, and first on Manual entry.",

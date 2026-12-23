@@ -1,0 +1,31 @@
+{
+  "schema": "tscore.club_card_types/1",
+  "region": "AU",
+  "clubs": [
+    {
+      "name": "Trials Club of Victoria",
+      "also_called": ["TCV"],
+      "card_types": ["regional-16"]
+    },
+    {
+      "name": "Oakleigh Motorcycle Club",
+      "also_called": ["OMCC", "Oakleigh MCC"],
+      "card_types": ["regional-16"]
+    },
+    {
+      "name": "Ballarat Rovers",
+      "also_called": ["BRR", "Ballarat Rovers MCC", "Ballarat Rovers Motorcycle Club"],
+      "card_types": ["regional-16"]
+    },
+    {
+      "name": "Tasmania Trials Club",
+      "also_called": ["TMTC", "Tasmanian Trials Club", "Tasmanian Motorcycle Trials Club"],
+      "card_types": ["tas-15", "tas-small-15"]
+    },
+    {
+      "name": "Mototrials Queensland",
+      "also_called": ["MTQ", "Moto Trials Queensland"],
+      "card_types": ["regional-16"]
+    }
+  ]
+}

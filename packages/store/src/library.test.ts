@@ -266,3 +266,23 @@ describe("a club's logo, remembered on this laptop (#111)", () => {
     expect(lib.clubLogo('Another MCC')).toBeNull();
   });
 });
+
+describe("a club's card types, remembered on this laptop (#347)", () => {
+  const choice = { cardTypes: ['tas-15'], defaultCardType: 'tas-15', known: ['tas-15'] };
+
+  it('comes back for the same club, whatever the case and spacing, until forgotten', () => {
+    const { lib } = library();
+    expect(lib.clubCardTypes('Example MCC')).toBeNull();
+    lib.rememberClubCardTypes('Example  MCC', choice);
+    expect(lib.clubCardTypes(' example mcc ')).toEqual(choice);
+    expect(lib.clubCardTypes('Another MCC')).toBeNull();
+    lib.rememberClubCardTypes('Example MCC', null);
+    expect(lib.clubCardTypes('Example MCC')).toBeNull();
+  });
+
+  it('remembers nothing for an event with no club', () => {
+    const { lib } = library();
+    lib.rememberClubCardTypes(' ', choice);
+    expect(lib.clubCardTypes('')).toBeNull();
+  });
+});

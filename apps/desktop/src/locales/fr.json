@@ -228,6 +228,8 @@
     "days": "Jours",
     "cardTypes": "Types de carton",
     "cardTypesHelp": "Les cartons de pointage que les commissaires peuvent utiliser sur cette épreuve. Chaque carton est lu selon le type auquel il correspond. Les types de carton s'ajoutent dans l'écran Types de carton.",
+    "cardTypesOfClub": "Cochés pour {{club}}. Modifiez-les si vos commissaires utilisent d'autres cartons.",
+    "cardTypesLastTime": "Cochés comme la dernière fois pour {{club}}. Modifiez-les si vos commissaires utilisent d'autres cartons.",
     "notOnLaptop": "Absent de cet ordinateur : ses cartons se saisissent en Saisie manuelle",
     "defaultCardType": "Type de carton par défaut",
     "defaultCardTypeHelp": "Utilisé quand un carton correspond autant à deux types, et proposé en premier en Saisie manuelle.",

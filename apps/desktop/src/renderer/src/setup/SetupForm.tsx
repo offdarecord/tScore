@@ -22,7 +22,6 @@ import {
   CLASS_CATALOGUE,
   classLine,
   commonClasses,
-  DEFAULT_CARD_PROFILE,
   suggestEventCode,
   type CardProfile,
   type EventSetup,
@@ -131,22 +130,35 @@ export function SetupForm({
     void window.tscore.cardProfiles().then((r) => {
       if (stop || !r.ok) return;
       setShelf(r.value);
-      // A new event accepts the default card type and every one added on this laptop until the
-      // desk says otherwise. Other built-in types (TAS 15 sections, #241) are offered, not ticked,
-      // and one marked with a pen (ADR 0019) is neither.
-      if (mode === 'new') {
-        const cardTypes = r.value
-          .filter((k) => !k.builtIn || k.profile.id === DEFAULT_CARD_PROFILE)
-          .filter((k) => readByCamera(k.profile))
-          .map((k) => k.profile.id);
-        setDraft((d) => ({ ...d, cardTypes }));
-        setPristine((d) => ({ ...d, cardTypes }));
-      }
     });
     return () => {
       stop = true;
     };
-  }, [mode]);
+  }, []);
+  // A new event starts with its club's card types ticked (#347), until the desk changes them.
+  const [cardTypesChosen, setCardTypesChosen] = useState(
+    mode === 'edit' || setup.event.card_profile !== undefined,
+  );
+  const [tickedFor, setTickedFor] = useState<{ club: string; from: 'laptop' | 'club' } | null>(
+    null,
+  );
+  const club = draft.club.trim();
+  useEffect(() => {
+    if (cardTypesChosen) return;
+    let stop = false;
+    void window.tscore.startingCardTypes(club).then((r) => {
+      if (stop || !r.ok) return;
+      const { from } = r.value;
+      const cardTypes = [...r.value.cardTypes];
+      const ticked = { cardTypes, defaultCardType: r.value.defaultCardType };
+      setDraft((d) => ({ ...d, ...ticked }));
+      setPristine((d) => ({ ...d, ...ticked }));
+      setTickedFor(from === 'usual' ? null : { club, from });
+    });
+    return () => {
+      stop = true;
+    };
+  }, [club, cardTypesChosen]);
   const laptop = useMemo<readonly CardProfile[]>(
     () => shelf?.map((k) => k.profile) ?? CARD_PROFILES,
     [shelf],
@@ -334,7 +346,17 @@ export function SetupForm({
           shelf={shelf}
           saved={acceptedCardTypes(base.event)}
           error={errorFor('event.card_profiles')}
-          onChange={(cardTypes, defaultCardType) => update({ cardTypes, defaultCardType })}
+          note={
+            tickedFor &&
+            t(tickedFor.from === 'laptop' ? 'setup.cardTypesLastTime' : 'setup.cardTypesOfClub', {
+              club: tickedFor.club,
+            })
+          }
+          onChange={(cardTypes, defaultCardType) => {
+            setCardTypesChosen(true);
+            setTickedFor(null);
+            update({ cardTypes, defaultCardType });
+          }}
           {...(onSetUpCard && { onSetUp: onSetUpCard })}
         />
         {draft.days.map((d, i) => (
@@ -698,6 +720,8 @@ function CardTypesField(props: {
   /** The card types the event was saved with: one tScore no longer offers is listed only here. */
   saved: readonly string[];
   error: string | undefined;
+  /** Why these are ticked, when the club decided it (#347). */
+  note: string | null;
   onChange: (cardTypes: string[], defaultCardType: string) => void;
   onSetUp?: () => void;
 }) {
@@ -733,34 +757,40 @@ function CardTypesField(props: {
     : (chosen[0]?.id ?? draft.defaultCardType);
   return (
     <Stack gap="xs">
-      <Checkbox.Group
-        label={t('setup.cardTypes')}
-        description={t('setup.cardTypesHelp')}
-        required
-        data-field="event.card_profiles"
-        value={draft.cardTypes}
-        error={props.error}
-        onChange={(ids) => {
-          // Kept in the order shown.
-          const ordered = options.map((o) => o.id).filter((id) => ids.includes(id));
-          props.onChange(
-            ordered,
-            ordered.includes(preferred) ? preferred : (ordered[0] ?? preferred),
-          );
-        }}
-      >
-        <Stack gap={6} mt={6}>
-          {options.map((o) => (
-            <Fragment key={o.id}>
-              <Checkbox value={o.id} label={o.name} description={o.help ?? undefined} />
-              {/* An accepted type the desk would never try: its cards are read as another (#204). */}
-              {o.profile && draft.cardTypes.includes(o.id) && (
-                <NotSelfFinding profile={o.profile} onSetUp={props.onSetUp} />
-              )}
-            </Fragment>
-          ))}
-        </Stack>
-      </Checkbox.Group>
+      <div>
+        <Checkbox.Group
+          label={t('setup.cardTypes')}
+          description={t('setup.cardTypesHelp')}
+          required
+          data-field="event.card_profiles"
+          value={draft.cardTypes}
+          error={props.error}
+          onChange={(ids) => {
+            // Kept in the order shown.
+            const ordered = options.map((o) => o.id).filter((id) => ids.includes(id));
+            props.onChange(
+              ordered,
+              ordered.includes(preferred) ? preferred : (ordered[0] ?? preferred),
+            );
+          }}
+        >
+          <Stack gap={6} mt={6}>
+            {options.map((o) => (
+              <Fragment key={o.id}>
+                <Checkbox value={o.id} label={o.name} description={o.help ?? undefined} />
+                {/* An accepted type the desk would never try: its cards are read as another (#204). */}
+                {o.profile && draft.cardTypes.includes(o.id) && (
+                  <NotSelfFinding profile={o.profile} onSetUp={props.onSetUp} />
+                )}
+              </Fragment>
+            ))}
+          </Stack>
+        </Checkbox.Group>
+        {/* No gap above it while empty: the live region is always there. */}
+        <Text size="sm" aria-live="polite" mt={props.note ? 'xs' : 0}>
+          {props.note}
+        </Text>
+      </div>
       {chosen.length > 1 && (
         <NativeSelect
           label={t('setup.defaultCardType')}

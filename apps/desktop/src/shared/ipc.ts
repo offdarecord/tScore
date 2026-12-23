@@ -11,6 +11,7 @@ import type {
   CardProfile,
   EntryList,
   EntryPlaceEvent,
+  StartingCardTypes,
   EntryStatus,
   EventSetup,
   ImportChoices,
@@ -51,6 +52,7 @@ export const IPC = {
   copySuggestion: 'suggest:copy',
   saveSuggestion: 'suggest:save',
   cardProfiles: 'card-profiles:list',
+  startingCardTypes: 'card-profiles:starting',
   cardProfileImage: 'card-profiles:image',
   importCardProfile: 'card-profiles:import',
   saveTaughtCard: 'card-profiles:teach-save',
@@ -1379,6 +1381,8 @@ export interface TscoreApi {
   saveSuggestion(text: string): Promise<Outcome<SuggestionSent>>;
   /** Built-in card profiles, then those imported on this laptop. */
   cardProfiles(): Promise<Outcome<CardProfileInfo[]>>;
+  /** The card types a new event for this club starts with, from the laptop or tScore's list (#347). */
+  startingCardTypes(club: string): Promise<Outcome<StartingCardTypes>>;
   cardProfileImage(id: string): Promise<Outcome<BlankImageView | null>>;
   /** Shows the open dialog, then imports a `.tscore-card` file. `null` if the desk cancels. */
   importCardProfile(): Promise<

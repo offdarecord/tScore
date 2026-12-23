@@ -522,6 +522,8 @@ function registerIpc(): void {
   handle(IPC.setLabelOffset, (_e, offset: LabelOffset) => eventHandlers.setLabelOffset(offset));
   handle(IPC.course, (_e, day?: number) => eventHandlers.course(day));
   handle(IPC.liveScores, () => eventHandlers.liveScores());
+  handle(IPC.liveMessage, () => eventHandlers.liveMessage());
+  handle(IPC.setLiveMessage, (_e, message: unknown) => eventHandlers.setLiveMessage(message));
   handle(IPC.logos, () => eventHandlers.logos());
   handle(IPC.chooseLogo, (e, role: 'event' | 'club' | 'sponsor', replace?: string) =>
     eventHandlers.chooseLogo(role, BrowserWindow.fromWebContents(e.sender), replace),

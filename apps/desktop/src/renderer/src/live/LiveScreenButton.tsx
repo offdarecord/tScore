@@ -1,7 +1,8 @@
-import { Button, Text } from '@mantine/core';
+import { Button, Group, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import i18next from '../i18n';
 import type { LiveWindowState } from '../../../shared/ipc';
+import { LiveMessage } from './LiveMessage';
 
 /** Results' "Show live scores": opens or closes the big-screen window. */
 export function LiveScreenButton() {
@@ -17,16 +18,19 @@ export function LiveScreenButton() {
   if (!state) return null;
   return (
     <div>
-      <Button
-        variant="default"
-        onClick={() =>
-          void (state.open ? window.tscore.closeLiveScores() : window.tscore.showLiveScores()).then(
-            setState,
-          )
-        }
-      >
-        {state.open ? i18next.t('live.close') : i18next.t('live.show')}
-      </Button>
+      <Group gap="sm">
+        <Button
+          variant="default"
+          onClick={() =>
+            void (
+              state.open ? window.tscore.closeLiveScores() : window.tscore.showLiveScores()
+            ).then(setState)
+          }
+        >
+          {state.open ? i18next.t('live.close') : i18next.t('live.show')}
+        </Button>
+        {state.open && <LiveMessage />}
+      </Group>
       {state.open && (
         <Text size="sm" c="dimmed" role="status" mt={4} maw={360}>
           {state.secondScreen ? i18next.t('live.secondScreen') : i18next.t('live.noSecond')}

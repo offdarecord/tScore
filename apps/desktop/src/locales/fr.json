@@ -1375,7 +1375,13 @@
     "secondScreen": "Affichage plein écran sur le deuxième écran. Cliquez dessus et appuyez sur F11 (ou double-cliquez) pour passer du plein écran à une fenêtre.",
     "noSecond": "Pas de deuxième écran trouvé : faites glisser la fenêtre sur la télé, puis appuyez sur F11 pour le plein écran. Appuyez à nouveau sur F11 pour retrouver la fenêtre.",
     "hint": "F11 ou double-clic : plein écran oui/non",
-    "countBack": " · {{mark}} place départagée"
+    "countBack": " · {{mark}} place départagée",
+    "messageButton": "Message à l'écran",
+    "message": "Message sur le grand écran",
+    "messageHelp": "Une ligne, {{max}} caractères maximum. Il reste au bas de chaque page jusqu'à ce que vous l'effaciez.",
+    "showMessage": "Afficher le message",
+    "clearMessage": "Effacer le message",
+    "showingNow": "Affiché en ce moment : « {{message}} »"
   },
   "series": {
     "title": "Points du championnat",
@@ -2230,6 +2236,7 @@
     "STORE_SHORTEN_UNCONFIRMED": "Des cartons sont déjà rentrés pour des tours que ce changement retire. Dites si l'épreuve a été arrêtée plus tôt ou si la configuration était fausse.",
     "STORE_TRIAL_TYPE_LOCKED": "Des cartons sont déjà rendus : le type de trial ne peut pas être changé.",
     "STORE_NOTE_TOO_LONG": "Une note sur les résultats peut faire jusqu'à {{max}} caractères.",
+    "STORE_LIVE_MESSAGE_TOO_LONG": "Un message sur le grand écran peut faire jusqu'à {{max}} caractères.",
     "STORE_BAD_SCORE": "Pilote {{number}}, jour {{day}} tour {{lap}} zone {{section}} : {{value}} n'est pas un score (permis : {{allowed}}).",
     "STORE_NO_CARD": "Pas encore de carton pour le pilote {{number}}, jour {{day}} tour {{lap}}.",
     "STORE_NOT_IN_REVIEW": "Le carton du pilote {{number}}, jour {{day}} tour {{lap}}, n'attend pas dans À vérifier, il ne peut donc pas être écarté. Modifiez-le dans Saisie manuelle.",
@@ -2270,6 +2277,7 @@
     "APP_BAD_REQUEST_23": "Choisissez un jour.",
     "APP_BAD_REQUEST_24": "Dites pourquoi les résultats sont rouverts.",
     "APP_BAD_REQUEST_NOTE": "Cette note est incomplète.",
+    "APP_BAD_REQUEST_LIVE_MESSAGE": "Ce message est incomplet.",
     "APP_NO_ENTRY_LIST": "Choisissez à nouveau la liste des engagés.",
     "APP_IMPORT_NOT_READY": "Quelqu'un est engagé dans plusieurs catégories : choisissez celle où il roule.",
     "APP_BAD_REQUEST_25": "Les décalages d'imprimante vont de −{{max}} à +{{max}} mm.",

@@ -538,6 +538,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Choose **Choose what to save**, untick **Pictures**, then save again: everything else is saved. Updating the laptop's graphics driver may let the pictures work too. Tell the maintainers, with the log file, so it can be fixed.
 
+### TS-RES-017
+
+**That message is too long for the big screen.** A message on the live big screen can be up to 90 characters, so it can be read from across the room.
+
+**What to do:** Shorten the message, then choose **Show message** again.
+
 ## Card labels
 
 ### TS-LBL-001

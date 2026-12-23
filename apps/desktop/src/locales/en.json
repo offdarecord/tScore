@@ -1329,7 +1329,13 @@
     "secondScreen": "Showing full screen on the second screen. Click it and press F11 (or double-click it) to switch between full screen and a window.",
     "noSecond": "No second screen found: drag the window to the TV, then press F11 for full screen. Press F11 again to get the window back.",
     "hint": "F11 or double-click: full screen on/off",
-    "countBack": " · {{mark}} placed on count-back"
+    "countBack": " · {{mark}} placed on count-back",
+    "messageButton": "Big screen message",
+    "message": "Message on the big screen",
+    "messageHelp": "One line, up to {{max}} characters. It stays at the foot of every page until you clear it.",
+    "showMessage": "Show message",
+    "clearMessage": "Clear message",
+    "showingNow": "Showing now: “{{message}}”"
   },
   "series": {
     "title": "Series points",
@@ -2143,6 +2149,7 @@
     "STORE_SHORTEN_UNCONFIRMED": "Cards are already in for laps this change takes away. Say whether the event was called early or the setup was wrong.",
     "STORE_TRIAL_TYPE_LOCKED": "Cards are already in, so the type of trial can't be changed.",
     "STORE_NOTE_TOO_LONG": "A note on the results can be up to {{max}} characters.",
+    "STORE_LIVE_MESSAGE_TOO_LONG": "A message on the big screen can be up to {{max}} characters.",
     "STORE_BAD_SCORE": "Rider {{number}}, day {{day}} lap {{lap}} section {{section}}: {{value}} isn't a score (allowed: {{allowed}}).",
     "STORE_NO_CARD": "There's no card yet for rider {{number}}, day {{day}} lap {{lap}}.",
     "STORE_NOT_IN_REVIEW": "The card for rider {{number}}, day {{day}} lap {{lap}} isn't waiting in the Review queue, so it can't be discarded. Change it on Manual entry.",
@@ -2183,6 +2190,7 @@
     "APP_BAD_REQUEST_23": "Choose a day.",
     "APP_BAD_REQUEST_24": "Say why the results are being reopened.",
     "APP_BAD_REQUEST_NOTE": "That note is incomplete.",
+    "APP_BAD_REQUEST_LIVE_MESSAGE": "That message is incomplete.",
     "APP_NO_ENTRY_LIST": "Choose the entry list again.",
     "APP_IMPORT_NOT_READY": "Someone is entered in more than one class: choose which they ride.",
     "APP_BAD_REQUEST_25": "Printer offsets are between −{{max}} and +{{max}} mm.",

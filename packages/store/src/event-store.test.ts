@@ -1036,6 +1036,41 @@ describe('Save results… choice (#551)', () => {
   });
 });
 
+describe('message on the live big screen (#567)', () => {
+  it('is kept with the event until cleared, one line, with every change in the audit log', () => {
+    const folder = tempFolder();
+    const store = track(EventStore.create(folder, SETUP, testContext()));
+    expect(store.liveMessage()).toBeNull();
+    expect(store.setLiveMessage(' Lunch at\n12:30 ')).toBe('Lunch at 12:30');
+    // The same again changes nothing and isn't logged twice.
+    store.setLiveMessage('Lunch at 12:30');
+    store.close();
+    open.pop();
+    const again = track(EventStore.open(folder, testContext()));
+    expect(again.liveMessage()).toBe('Lunch at 12:30');
+    expect(again.setLiveMessage(null)).toBeNull();
+    expect(again.liveMessage()).toBeNull();
+    const changes = again.auditLog().filter((a) => a.kind === 'live.message');
+    expect(changes.map((a) => a.detail)).toEqual([
+      { from: null, to: 'Lunch at 12:30' },
+      { from: 'Lunch at 12:30', to: null },
+    ]);
+  });
+
+  it('can be up to 90 characters', () => {
+    const store = newEvent();
+    expect(store.setLiveMessage('a'.repeat(90))).toHaveLength(90);
+    expect(code(() => store.setLiveMessage('a'.repeat(91)))).toBe('STORE_LIVE_MESSAGE_TOO_LONG');
+    expect(store.liveMessage()).toHaveLength(90);
+  });
+
+  it('can be changed while results are final', () => {
+    const store = newEvent();
+    store.markFinal(1, { status: 'final', revision: 1 });
+    expect(store.setLiveMessage('Presentation at 3:30 pm')).toBe('Presentation at 3:30 pm');
+  });
+});
+
 describe('results marked final', () => {
   const finalEvent = () => {
     const store = newEvent();

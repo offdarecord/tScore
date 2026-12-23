@@ -153,6 +153,8 @@ export const IPC = {
   recordRideOff: 'results:ride-off',
   clearRideOff: 'results:ride-off-undo',
   liveScores: 'live:scores',
+  liveMessage: 'live:message',
+  setLiveMessage: 'live:set-message',
   logos: 'logos:list',
   chooseLogo: 'logos:choose',
   removeLogo: 'logos:remove',
@@ -840,6 +842,8 @@ export interface LiveScores {
   readonly results: Results;
   /** Expected cards not in yet. */
   readonly missingCards: number;
+  /** The desk's message at the foot of every page (#567), or null for none. */
+  readonly message: string | null;
   /** Data URIs. */
   readonly logos: {
     readonly event?: string;
@@ -1633,6 +1637,10 @@ export interface TscoreApi {
   removeLogo(id: string): Promise<Outcome<LogoView[]>>;
   /** The big screen's content, or null with no event open. */
   liveScores(): Promise<Outcome<LiveScores | null>>;
+  /** The desk's message on the big screen (#567), or null for none. */
+  liveMessage(): Promise<Outcome<string | null>>;
+  /** Show a message on the big screen, or clear it with null; gives back what's up now. */
+  setLiveMessage(message: string | null): Promise<Outcome<string | null>>;
   /** Open the big-screen window (full screen on a second screen if there is one). */
   showLiveScores(): Promise<LiveWindowState>;
   closeLiveScores(): Promise<LiveWindowState>;

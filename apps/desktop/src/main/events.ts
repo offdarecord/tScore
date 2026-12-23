@@ -1809,6 +1809,25 @@ export const eventHandlers = {
     return attempt('working out live scores', () => liveScores(store));
   },
 
+  liveMessage(): Outcome<string | null> {
+    return attempt('reading the big screen message', () => openStore().liveMessage());
+  },
+
+  setLiveMessage(message: unknown): Outcome<string | null> {
+    return attempt('changing the big screen message', () => {
+      const store = openStore();
+      if (typeof message !== 'string' && message !== null) {
+        throw new StoreError('APP_BAD_REQUEST', 'That message is incomplete.', {
+          key: 'errors.APP_BAD_REQUEST_LIVE_MESSAGE',
+        });
+      }
+      const now = store.setLiveMessage(message);
+      // Its length only, never its text: a message can name a rider.
+      log.info('big screen message changed', { eventId: store.eventId, length: now?.length ?? 0 });
+      return now;
+    });
+  },
+
   listSeries(): Outcome<SeriesSummary[]> {
     return attempt('listing series', () => seriesSummaries(seriesDir()));
   },

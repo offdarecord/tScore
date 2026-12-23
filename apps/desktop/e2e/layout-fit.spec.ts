@@ -201,6 +201,20 @@ async function bigScreen(
   const screen = await opened;
   await screen.waitForLoadState('domcontentloaded');
   await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+  // A message as long as it can be (#567), on the desk and on the big screen.
+  const message =
+    'Presentation at 3:30 pm at the club rooms. Thanks to all our observers and volunteers!'.padEnd(
+      90,
+      '!',
+    );
+  await window.getByRole('button', { name: w('live.messageButton'), exact: true }).click();
+  await window.getByRole('textbox', { name: w('live.message') }).fill(message);
+  await window
+    .getByRole('button', { name: new RegExp(`^${escapeRe(w('live.showMessage'))}`) })
+    .click();
+  await expect(screen.getByRole('status')).toHaveText(message, { timeout: 10_000 });
+  await report.check('Results (big screen message)');
+  await window.keyboard.press('Escape');
   // The big screen speaks the event's results language, which may differ from the screens'.
   const lang =
     (await screen.locator('html').getAttribute('lang'))?.replace(/^en-AU$/, 'en') ?? 'en';

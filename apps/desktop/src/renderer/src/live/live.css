@@ -164,6 +164,36 @@
   height: 1.52em;
 }
 
+/*
+ * The desk's message (#567): stays put while the pages turn. Sized by the width too, so 90
+ * characters usually fit on one line; if they don't, it wraps rather than losing its end.
+ */
+.live-message {
+  display: flex;
+  flex: none;
+  gap: 0.6em;
+  align-items: center;
+  margin: 0;
+  padding: clamp(6px, 1.1vh, 42px) 40px;
+  border-block: 3px solid var(--ts-warn-border);
+  background: var(--ts-warn-bg);
+  color: var(--ts-warn-fg);
+  font-size: clamp(18px, min(3.6vh, 1.85vw), 136px);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.live-message-icon {
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .live-foot {
   display: flex;
   flex: none;

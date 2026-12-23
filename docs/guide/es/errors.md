@@ -536,6 +536,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Elige **Elegir qué guardar**, desmarca **Imágenes** y vuelve a guardar: se guarda todo lo demás. Actualizar el controlador gráfico del portátil también puede hacer que las imágenes funcionen. Avisa a los responsables, con el archivo de registro, para que se pueda corregir.
 
+### TS-RES-017
+
+**Ese mensaje es demasiado largo para la pantalla grande.** Un mensaje en la pantalla grande puede tener hasta 90 caracteres, para que se lea desde el otro lado de la sala.
+
+**Qué hacer:** Acorta el mensaje y vuelve a elegir **Mostrar mensaje**.
+
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
 ### TS-LBL-001

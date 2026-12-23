@@ -23,7 +23,7 @@ Una prueba nueva empieza de una de dos formas:
 
 Si tu club recibe las inscripciones en Entry Place, elige primero arriba **Rellenar desde Entry
 Place…** y escoge la prueba. tScore rellena su nombre, código, club y fechas, y marca los tipos de
-tarjeta del club. Revísalos y elige **Traer los pilotos de Entry Place** en lugar de escoger una
+tarjeta del club. Revísalos y elige **Cargar los pilotos de Entry Place** en lugar de escoger una
 exportación. La sesión se inicia como en [Importar desde Entry Place](#import-from-entry-place).
 Nunca necesitas Entry Place: todo lo de esta página se puede escribir a mano.
 

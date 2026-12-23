@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { newEventSetup } from '../setup-defaults.js';
 import { ImportError } from './extract.js';
-import { ENTRY_PLACE_SOURCE, readEntryPlaceEntrants, readEntryPlaceEvents } from './entry-place.js';
+import {
+  ENTRY_PLACE_SOURCE,
+  entryPlaceDetails,
+  readEntryPlaceEntrants,
+  readEntryPlaceEvents,
+} from './entry-place.js';
 import { planImport } from './plan.js';
 
 // Answers shaped like Entry Place's scoring API. Every name and value is invented.
@@ -113,6 +118,7 @@ describe('readEntryPlaceEvents', () => {
         {
           id: '4821',
           name: ' 2027 Example Trial Round 1 ',
+          code: '2027ExampleRd1',
           start_date: '2027-02-14',
           end_date: '2027-02-14',
           timezone: 'Australia/Melbourne',
@@ -130,11 +136,60 @@ describe('readEntryPlaceEvents', () => {
         startDate: '2027-02-14',
         endDate: '2027-02-14',
         organisation: 'Example MCC',
+        organisationId: 'o1',
+        code: '2027ExampleRd1',
       },
     ]);
   });
 
+  it('lists an event with no club id or code', () => {
+    const { events } = readEntryPlaceEvents({
+      events: [
+        {
+          id: '1',
+          name: 'Example',
+          code: null,
+          start_date: '2027-02-14',
+          end_date: '2027-02-14',
+          organisation: { name: 'Example MCC' },
+        },
+      ],
+    });
+    expect(events[0]).not.toHaveProperty('organisationId');
+    expect(events[0]).not.toHaveProperty('code');
+  });
+
   it('refuses an answer with no list', () => {
     expect(() => readEntryPlaceEvents({ data: [] })).toThrow(ImportError);
+  });
+});
+
+describe('entryPlaceDetails', () => {
+  const event = {
+    id: '1',
+    name: '2027 Example Two Day',
+    startDate: '2027-02-28',
+    endDate: '2027-03-01',
+    organisation: ' Example MCC ',
+  };
+
+  it("fills in the name, club, every day's date and Entry Place's own code", () => {
+    expect(entryPlaceDetails({ ...event, code: '2027ExampleRd1' }, 3)).toEqual({
+      name: '2027 Example Two Day',
+      code: '2027EXAMPLERD1',
+      club: 'Example MCC',
+      dates: ['2027-02-28', '2027-03-01'],
+    });
+  });
+
+  it.each([undefined, '', '--', 'é', 'X'])('makes a code from the name when it has %j', (code) => {
+    expect(entryPlaceDetails({ ...event, ...(code !== undefined && { code }) }, 3).code).toBe(
+      '2027ETD',
+    );
+  });
+
+  it('keeps to the most days an event can have, and copes with dates the wrong way round', () => {
+    expect(entryPlaceDetails({ ...event, endDate: '2027-04-01' }, 3).dates).toHaveLength(3);
+    expect(entryPlaceDetails({ ...event, endDate: '2027-01-01' }, 3).dates).toEqual(['2027-02-28']);
   });
 });

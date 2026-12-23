@@ -7,6 +7,7 @@
  * out; every other field in the answer is dropped here and never goes further.
  */
 import { ImportError, readEntryList, type EntryList, type ImportMessageRef } from './extract.js';
+import { isEventCode, suggestEventCode } from '../setup-defaults.js';
 import { IMPORT_PRESETS, type ImportMapping } from './presets.js';
 
 /** What the event's riders are called as a source, in the audit log and on screen. */
@@ -21,6 +22,10 @@ export interface EntryPlaceEvent {
   readonly endDate: string;
   /** The club running it. */
   readonly organisation: string;
+  /** The club's id on Entry Place, when it gave one: it outlives a change of name (#347). */
+  readonly organisationId?: string;
+  /** The event's own code on Entry Place, as written there. */
+  readonly code?: string;
 }
 
 export interface EntryPlaceEventPage {
@@ -47,7 +52,7 @@ export function readEntryPlaceEvents(body: unknown): EntryPlaceEventPage {
   const events: EntryPlaceEvent[] = [];
   for (const row of body['events']) {
     if (!isObject(row)) continue;
-    const { id, name, start_date: start, end_date: end, organisation } = row;
+    const { id, name, start_date: start, end_date: end, organisation, code } = row;
     if (!isText(id) || !isText(name) || !isDate(start) || !isDate(end)) continue;
     events.push({
       id,
@@ -56,9 +61,43 @@ export function readEntryPlaceEvents(body: unknown): EntryPlaceEventPage {
       endDate: end,
       organisation:
         isObject(organisation) && isText(organisation['name']) ? organisation['name'] : '',
+      ...(isObject(organisation) &&
+        isText(organisation['id']) && { organisationId: organisation['id'] }),
+      ...(isText(code) && { code: code.trim() }),
     });
   }
   return { events };
+}
+
+/** What an Entry Place event fills in on a new event's setup (#339), for the desk to check. */
+export interface EntryPlaceDetails {
+  readonly name: string;
+  readonly code: string;
+  readonly club: string;
+  /** Each day's date, YYYY-MM-DD, in order. */
+  readonly dates: readonly string[];
+}
+
+/** An event's details, fitted to event setup: its limits on length, and at most `maxDays` days. */
+export function entryPlaceDetails(event: EntryPlaceEvent, maxDays: number): EntryPlaceDetails {
+  const name = event.name.slice(0, 120).trim();
+  const own = (event.code ?? '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]+/g, '')
+    .replace(/^-+/, '')
+    .slice(0, 16);
+  const dates: string[] = [];
+  const first = Date.parse(`${event.startDate}T00:00:00Z`);
+  const last = Date.parse(`${event.endDate}T00:00:00Z`);
+  for (let day = first; day <= last && dates.length < maxDays; day += 86_400_000) {
+    dates.push(new Date(day).toISOString().slice(0, 10));
+  }
+  return {
+    name,
+    code: isEventCode(own) ? own : suggestEventCode(name),
+    club: event.organisation.trim().slice(0, 120).trim(),
+    dates: dates.length ? dates : [event.startDate],
+  };
 }
 
 /** The Entryplace preset, recognised by the API's own columns (it has no "Entry Form Reference"). */

@@ -18,6 +18,12 @@ A new event starts one of two ways:
 - **Add riders by hand**, for an event with no entry system: add the **Classes** below and
   choose **Create event**. Riders are added on [Riders](#riders).
 
+If your club takes entries on Entry Place, choose **Fill in from Entry Place…** at the top first
+and pick the event. tScore fills in its name, code, club and dates, and ticks the club's card
+types. Check them, then choose **Get riders from Entry Place** instead of picking an export.
+Signing in works as in [Import from Entry Place](#import-from-entry-place). You never need Entry
+Place: everything on this page can be typed in.
+
 Either way, the event has only the classes someone rides or adds: no unused classes in the
 results or on the labels.
 

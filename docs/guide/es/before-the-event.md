@@ -1,4 +1,4 @@
-<!-- translated-from: d37e999e -->
+<!-- translated-from: c35f5918 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -20,6 +20,12 @@ Una prueba nueva empieza de una de dos formas:
   vuelta** y las **Vueltas** de cada categoría.
 - **Añadir los pilotos a mano**, para una prueba sin sistema de inscripciones: añade las
   **Categorías** de abajo y elige **Crear la prueba**. Los pilotos se añaden en [Pilotos](#riders).
+
+Si tu club recibe las inscripciones en Entry Place, elige primero arriba **Rellenar desde Entry
+Place…** y escoge la prueba. tScore rellena su nombre, código, club y fechas, y marca los tipos de
+tarjeta del club. Revísalos y elige **Traer los pilotos de Entry Place** en lugar de escoger una
+exportación. La sesión se inicia como en [Importar desde Entry Place](#import-from-entry-place).
+Nunca necesitas Entry Place: todo lo de esta página se puede escribir a mano.
 
 De cualquier forma, la prueba solo tiene las categorías que alguien corre o que alguien añade: ninguna
 categoría sin usar en los resultados ni en las etiquetas.

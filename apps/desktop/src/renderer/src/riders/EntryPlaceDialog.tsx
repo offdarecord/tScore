@@ -20,12 +20,16 @@ type Step =
 
 /**
  * Import riders from Entry Place (ADR 0017, #58): sign in through the browser, pick the event,
- * and its riders go to the same Import riders screen as an entry list file would.
+ * and its riders go to the same Import riders screen as an entry list file would. For a new event
+ * (#339), `onEvent` gets the event itself, whose details fill in the form.
  */
-export function EntryPlaceDialog(props: {
-  readonly onClose: () => void;
-  readonly onImport: (file: EntryListFile) => void;
-}) {
+export function EntryPlaceDialog(
+  props: { readonly onClose: () => void } & (
+    | { readonly onImport: (file: EntryListFile) => void }
+    | { readonly onEvent: (event: EntryPlaceEvent) => void }
+  ),
+) {
+  const forNewEvent = 'onEvent' in props;
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>({ kind: 'loading' });
   const [chosen, setChosen] = useState<string | null>(null);
@@ -77,8 +81,13 @@ export function EntryPlaceDialog(props: {
     setStep({ kind: 'signedOut' });
   }
 
-  async function importRiders() {
-    if (!chosen) return;
+  async function choose() {
+    if (!chosen || step.kind !== 'events') return;
+    if ('onEvent' in props) {
+      const event = step.events.find((e) => e.id === chosen);
+      if (event) props.onEvent(event);
+      return;
+    }
     setError(null);
     setStep({ kind: 'reading' });
     const r = await window.tscore.entryPlaceEntrants(chosen);
@@ -98,7 +107,7 @@ export function EntryPlaceDialog(props: {
     <Modal
       opened
       onClose={close}
-      title={t('entryPlace.title')}
+      title={t(forNewEvent ? 'entryPlace.newTitle' : 'entryPlace.title')}
       size="lg"
       closeButtonProps={{ 'aria-label': t('riders.close') }}
     >
@@ -176,8 +185,8 @@ export function EntryPlaceDialog(props: {
               </Button>
             )}
             {step.kind === 'events' && step.events.length > 0 && (
-              <Button disabled={!chosen} onClick={() => void importRiders()}>
-                {t('entryPlace.import')}
+              <Button disabled={!chosen} onClick={() => void choose()}>
+                {t(forNewEvent ? 'entryPlace.useEvent' : 'entryPlace.import')}
               </Button>
             )}
           </Group>

@@ -1381,8 +1381,11 @@ export interface TscoreApi {
   saveSuggestion(text: string): Promise<Outcome<SuggestionSent>>;
   /** Built-in card profiles, then those imported on this laptop. */
   cardProfiles(): Promise<Outcome<CardProfileInfo[]>>;
-  /** The card types a new event for this club starts with, from the laptop or tScore's list (#347). */
-  startingCardTypes(club: string): Promise<Outcome<StartingCardTypes>>;
+  /**
+   * The card types a new event for this club starts with, from the laptop or tScore's list (#347).
+   * `entryPlaceId`: the club's id there, when the event came from Entry Place.
+   */
+  startingCardTypes(club: string, entryPlaceId?: string): Promise<Outcome<StartingCardTypes>>;
   cardProfileImage(id: string): Promise<Outcome<BlankImageView | null>>;
   /** Shows the open dialog, then imports a `.tscore-card` file. `null` if the desk cancels. */
   importCardProfile(): Promise<
@@ -1504,7 +1507,7 @@ export interface TscoreApi {
   /** The signed-in person's coming events, to pick one. */
   entryPlaceEvents(): Promise<Outcome<EntryPlaceEvent[]>>;
   /** One event's riders, ready for Import riders (as if an entry list file had been chosen). */
-  entryPlaceEntrants(eventId: string): Promise<Outcome<EntryListFile>>;
+  entryPlaceEntrants(eventId: string, forNewEvent?: boolean): Promise<Outcome<EntryListFile>>;
   /** Shows the save dialog, then saves the sample tScore rider list. `null` if cancelled. */
   saveSampleRiderList(): Promise<Outcome<string | null>>;
   /** Import the chosen list's riders, with the desk's choices. */

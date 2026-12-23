@@ -1,4 +1,4 @@
-<!-- translated-from: d37e999e -->
+<!-- translated-from: c35f5918 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -22,6 +22,13 @@ Une nouvelle épreuve commence de l'une de deux façons :
 - **Ajouter les pilotes à la main**, pour une épreuve sans système d'engagement : ajoutez les
   **Catégories** ci-dessous et choisissez **Créer l'épreuve**. Les pilotes s'ajoutent dans
   [Pilotes](#riders).
+
+Si votre club prend ses engagements sur Entry Place, choisissez d'abord **Remplir depuis Entry
+Place…** en haut, puis l'épreuve. tScore remplit son nom, son code, son club et ses dates, et coche
+les types de carton du club. Vérifiez-les, puis choisissez **Récupérer les pilotes d'Entry Place**
+au lieu de prendre un export. La connexion se fait comme dans
+[Importer depuis Entry Place](#import-from-entry-place). Entry Place n'est jamais nécessaire : tout
+sur cette page peut se saisir à la main.
 
 Dans les deux cas, l'épreuve n'a que les catégories dans lesquelles quelqu'un roule ou que
 quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les étiquettes.

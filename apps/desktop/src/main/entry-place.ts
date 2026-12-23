@@ -460,8 +460,8 @@ export async function entryPlaceEvents(): Promise<EntryPlaceEvent[]> {
   return unique;
 }
 
-/** An Entry Place event id, as the window passes it back. */
-export function isEventId(value: unknown): value is string {
+/** An Entry Place id (an event's or a club's), as the window passes it back. */
+export function isEntryPlaceId(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value);
 }
 

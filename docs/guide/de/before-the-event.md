@@ -1,4 +1,4 @@
-<!-- translated-from: d37e999e -->
+<!-- translated-from: c35f5918 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -22,6 +22,13 @@ Eine neue Veranstaltung beginnt auf eine von zwei Arten:
 - **Fahrer von Hand eintragen**, für eine Veranstaltung ohne Nennsystem: Fügen Sie unten die
   **Klassen** hinzu und wählen Sie **Veranstaltung anlegen**. Fahrer kommen unter
   [Fahrer](#riders) hinzu.
+
+Nimmt Ihr Verein Nennungen über Entry Place an, wählen Sie zuerst oben **Aus Entry Place
+ausfüllen …** und dann die Veranstaltung. tScore trägt Name, Code, Verein und Daten ein und kreuzt
+die Kartentypen des Vereins an. Prüfen Sie alles und wählen Sie dann **Fahrer aus Entry Place
+holen**, statt einen Export zu wählen. Die Anmeldung läuft wie unter
+[Aus Entry Place importieren](#import-from-entry-place). Sie brauchen Entry Place nie: Alles auf
+dieser Seite lässt sich eintippen.
 
 So oder so hat die Veranstaltung nur die Klassen, in denen jemand fährt oder die jemand hinzufügt:
 keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.

@@ -22,6 +22,7 @@ import {
   CLASS_CATALOGUE,
   classLine,
   commonClasses,
+  entryPlaceDetails,
   suggestEventCode,
   type CardProfile,
   type EventSetup,
@@ -31,6 +32,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import type {
   AppError,
   CardProfileInfo,
+  EntryPlaceEvent,
   LapChangeInfo,
   OpenEvent,
   Outcome,
@@ -40,6 +42,7 @@ import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
+import { EntryPlaceDialog } from '../riders/EntryPlaceDialog';
 import { dateRegionChoices } from '../format';
 import i18next, { laptopRegion } from '../i18n';
 import { useUnsavedChanges } from '../unsaved';
@@ -77,7 +80,13 @@ interface Props {
    * A new event: choose its entry list (#379), with the event details entered so far (its
    * classes come from the list). Returns what choosing the file came to.
    */
-  readonly onStartFromList?: (setup: EventSetup) => Promise<Outcome<unknown>>;
+  readonly onStartFromList?: (
+    setup: EventSetup,
+    entryPlace: EntryPlaceEvent | null,
+    from: 'file' | 'entryPlace',
+  ) => Promise<Outcome<unknown>>;
+  /** The Entry Place event a new event was filled in from (#339), coming back to the form. */
+  readonly entryPlace?: EntryPlaceEvent;
   /** Set a card type up again from one photo of a blank card (#186, #204). */
   readonly onSetUpCard?: () => void;
 }
@@ -89,6 +98,7 @@ export function SetupForm({
   onSave,
   onCancel,
   onStartFromList,
+  entryPlace: filledFrom,
   onSetUpCard,
 }: Props) {
   const { t } = useTranslation();
@@ -96,11 +106,14 @@ export function SetupForm({
   const [draft, setDraft] = useState<Draft>(() =>
     toDraft(setup, mode === 'new' ? laptopRegion : undefined),
   );
-  const [codeEdited, setCodeEdited] = useState(mode === 'edit');
+  const [codeEdited, setCodeEdited] = useState(mode === 'edit' || filledFrom !== undefined);
+  // The Entry Place event this one was filled in from (#339): never needed, only a head start.
+  const [entryPlace, setEntryPlace] = useState<EntryPlaceEvent | null>(filledFrom ?? null);
+  const [choosing, setChoosing] = useState(false);
   const [tried, setTried] = useState(false);
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
   const [saving, setSaving] = useState(false);
-  const [starting, setStarting] = useState(false);
+  const [starting, setStarting] = useState<'file' | 'entryPlace' | null>(null);
   const [saveError, setSaveError] = useState<AppError | null>(null);
   // Lowering laps after cards are in: asked before saving (#164).
   const [asking, setAsking] = useState<{
@@ -143,10 +156,15 @@ export function SetupForm({
     null,
   );
   const club = draft.club.trim();
+  // Entry Place's id speaks for the club only while the box still names it.
+  const clubId =
+    entryPlace && club === entryPlaceDetails(entryPlace, MAX_DAYS).club
+      ? entryPlace.organisationId
+      : undefined;
   useEffect(() => {
     if (cardTypesChosen) return;
     let stop = false;
-    void window.tscore.startingCardTypes(club).then((r) => {
+    void window.tscore.startingCardTypes(club, clubId).then((r) => {
       if (stop || !r.ok) return;
       const { from } = r.value;
       const cardTypes = [...r.value.cardTypes];
@@ -158,7 +176,7 @@ export function SetupForm({
     return () => {
       stop = true;
     };
-  }, [club, cardTypesChosen]);
+  }, [club, clubId, cardTypesChosen]);
   const laptop = useMemo<readonly CardProfile[]>(
     () => shelf?.map((k) => k.profile) ?? CARD_PROFILES,
     [shelf],
@@ -236,17 +254,36 @@ export function SetupForm({
   }
   useUnsavedChanges(unsaved, mode === 'new' ? t('setup.newEvent') : t('setup.title'), save);
 
+  /** Fill in the event from Entry Place (#339), for the desk to check and change. */
+  function fillIn(event: EntryPlaceEvent) {
+    const { name, code, club: organiser, dates } = entryPlaceDetails(event, MAX_DAYS);
+    setChoosing(false);
+    setEntryPlace(event);
+    setCodeEdited(true);
+    setSaveError(null);
+    setDraft((d) => {
+      const days = withDayCount(d, dates.length);
+      return {
+        ...days,
+        name,
+        code,
+        club: organiser,
+        days: days.days.map((day, i) => ({ ...day, date: dates[i] ?? day.date })),
+      };
+    });
+  }
+
   /** The entry-list path (#379): the event's details must be right; its classes don't matter. */
-  async function startFromList() {
+  async function startFromList(from: 'file' | 'entryPlace') {
     if (!onStartFromList) return;
     setTried(true);
     if (problems.some((p) => !p.field.startsWith('classes'))) {
       summaryRef.current?.focus();
       return;
     }
-    setStarting(true);
-    const outcome = await onStartFromList(toSetup(draft, base));
-    setStarting(false);
+    setStarting(from);
+    const outcome = await onStartFromList(toSetup(draft, base), entryPlace, from);
+    setStarting(null);
     if (!outcome.ok) {
       setSaveError(outcome.error);
       summaryRef.current?.focus();
@@ -279,10 +316,22 @@ export function SetupForm({
           </Text>
         </div>
         <Group gap="sm">
+          {mode === 'new' && onStartFromList && (
+            <Button variant="default" onClick={() => setChoosing(true)}>
+              {t('setup.fromEntryPlace')}
+            </Button>
+          )}
           <ComingSoonButton variant="default">{t('setup.copyPrevious')}</ComingSoonButton>
           <ComingSoonButton variant="default">{t('setup.saveTemplate')}</ComingSoonButton>
         </Group>
       </Group>
+
+      {choosing && <EntryPlaceDialog onClose={() => setChoosing(false)} onEvent={fillIn} />}
+      {entryPlace && (
+        <Alert color="blue" role="status" title={t('setup.filledInTitle')}>
+          {t('setup.filledIn', { name: entryPlace.name })}
+        </Alert>
+      )}
 
       <Card title={t('setup.event')}>
         <Group align="flex-start" grow wrap="wrap">
@@ -442,9 +491,25 @@ export function SetupForm({
 
       {mode === 'new' && onStartFromList && (
         <Card title={t('setup.fromListTitle')}>
-          <Text>{t('setup.fromListHelp')}</Text>
+          <Text>{t(entryPlace ? 'setup.ridersFromEntryPlaceHelp' : 'setup.fromListHelp')}</Text>
           <Group>
-            <Button size="md" loading={starting} onClick={() => void startFromList()}>
+            {entryPlace && (
+              <Button
+                size="md"
+                loading={starting === 'entryPlace'}
+                disabled={starting === 'file'}
+                onClick={() => void startFromList('entryPlace')}
+              >
+                {t('setup.ridersFromEntryPlace')}
+              </Button>
+            )}
+            <Button
+              size="md"
+              variant={entryPlace ? 'default' : 'filled'}
+              loading={starting === 'file'}
+              disabled={starting === 'entryPlace'}
+              onClick={() => void startFromList('file')}
+            >
               {t('setup.fromList')}
             </Button>
           </Group>

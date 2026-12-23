@@ -41,9 +41,7 @@ import type {
   SaveResultsDone,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
-import { LiveBox } from '../live/LiveBox';
 import { LiveScreenButton } from '../live/LiveScreenButton';
-import { useLiveWindow } from '../live/useLiveWindow';
 import i18next, { coreT, dateLocaleNow, isMac } from '../i18n';
 import { ClassNoteBox } from './ClassNoteBox';
 import {
@@ -77,7 +75,6 @@ export function Results({ event }: { readonly event: OpenEvent }) {
     { file: string; folder?: undefined } | { folder: SaveResultsDone; file?: undefined } | null
   >(null);
   const [saving, setSaving] = useState(false);
-  const live = useLiveWindow();
   // Riders' score sheets: closed, open, or open on one rider chosen from their row.
   const [sheets, setSheets] = useState<{ number: number | null } | null>(null);
   // The ride-off being recorded or left shared (#437), and the decision it changes, if any.
@@ -125,7 +122,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
         </div>
         <Group gap="sm" align="flex-start">
           {isTestTrialEvent(event.setup.event.name) && <TestTrialCheckButton onError={setError} />}
-          <LiveScreenButton live={live} />
+          <LiveScreenButton />
           {/* Everything for sharing results, into one folder (#551). */}
           <Button
             onClick={() => setSaving(true)}
@@ -154,7 +151,6 @@ export function Results({ event }: { readonly event: OpenEvent }) {
         />
       )}
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
-      {live.state?.open && <LiveBox live={live} onError={setError} />}
       {saved && (
         <Alert
           color="green"

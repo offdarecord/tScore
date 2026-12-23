@@ -213,14 +213,16 @@ full screen. **Esc** does nothing on the big screen, so a stray key can't close 
 
 ### A message on the big screen
 
-While the big screen is open, Results has a **Live scores** box. Use it for announcements, such as
-"Presentation at 3:30 pm at the club rooms. Thanks to all our observers!"
+Use this for announcements, such as "Presentation at 3:30 pm at the club rooms. Thanks to all our
+observers!"
 
-1. Type the message under **Message on the big screen**: one line, up to 90 characters.
-2. Choose **Show message** (or press **Enter**). Within a few seconds it's in a coloured band at
+1. On **Results**, with the big screen open, choose **Big screen message** beside **Close live
+   scores**. A box drops down.
+2. Type the message under **Message on the big screen**: one line, up to 90 characters.
+3. Choose **Show message** (or press **Enter**). Within a few seconds it's in a coloured band at
    the foot of the big screen, and it stays there while the pages turn. The box says
    **Showing now** and the message.
-3. Choose **Clear message** to take it down. The words stay in the box until you leave Results, so
+4. Choose **Clear message** to take it down. The words stay in the box until you leave Results, so
    **Show message** puts them back.
 
 To change the message, type over it and choose **Show message** again. It's kept with the event, so

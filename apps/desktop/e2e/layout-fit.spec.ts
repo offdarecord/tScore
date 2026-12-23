@@ -207,12 +207,14 @@ async function bigScreen(
       90,
       '!',
     );
-  await window.getByLabel(w('live.message')).fill(message);
+  await window.getByRole('button', { name: w('live.messageButton'), exact: true }).click();
+  await window.getByRole('textbox', { name: w('live.message') }).fill(message);
   await window
     .getByRole('button', { name: new RegExp(`^${escapeRe(w('live.showMessage'))}`) })
     .click();
   await expect(screen.getByRole('status')).toHaveText(message, { timeout: 10_000 });
-  await report.check('Results (live scores open)');
+  await report.check('Results (big screen message)');
+  await window.keyboard.press('Escape');
   // The big screen speaks the event's results language, which may differ from the screens'.
   const lang =
     (await screen.locator('html').getAttribute('lang'))?.replace(/^en-AU$/, 'en') ?? 'en';

@@ -1,4 +1,4 @@
-<!-- translated-from: 9ec955a5 -->
+<!-- translated-from: a81af1c8 -->
 
 # Resultados <a id="results"></a>
 
@@ -248,15 +248,16 @@ grande, así que una tecla pulsada sin querer no la cierra.
 
 ### Un mensaje en la pantalla grande <a id="a-message-on-the-big-screen"></a>
 
-Mientras la pantalla grande está abierta, Resultados tiene un recuadro **Resultados en directo**.
-Úsalo para los avisos, por ejemplo «Entrega de premios a las 15:30 en el club. ¡Gracias a todos
-los comisarios!»
+Sirve para los avisos, por ejemplo «Entrega de premios a las 15:30 en el club. ¡Gracias a todos los
+comisarios!»
 
-1. Escribe el mensaje en **Mensaje en la pantalla grande**: una línea, hasta 90 caracteres.
-2. Elige **Mostrar mensaje** (o pulsa **Intro**). En unos segundos aparece en una banda de color
+1. En **Resultados**, con la pantalla grande abierta, elige **Mensaje en pantalla** junto a
+   **Cerrar resultados en directo**. Se despliega un recuadro.
+2. Escribe el mensaje en **Mensaje en la pantalla grande**: una línea, hasta 90 caracteres.
+3. Elige **Mostrar mensaje** (o pulsa **Intro**). En unos segundos aparece en una banda de color
    al pie de la pantalla grande, y se queda ahí mientras pasan las páginas. El recuadro dice
    **Se muestra ahora** y el mensaje.
-3. Elige **Quitar mensaje** para retirarlo. El texto sigue en el recuadro hasta que salgas de
+4. Elige **Quitar mensaje** para retirarlo. El texto sigue en el recuadro hasta que salgas de
    Resultados, así que **Mostrar mensaje** lo vuelve a poner.
 
 Para cambiar el mensaje, escribe encima y elige otra vez **Mostrar mensaje**. Se guarda con la

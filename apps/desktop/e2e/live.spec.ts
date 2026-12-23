@@ -249,10 +249,16 @@ test('a message from the desk stays at the foot of every page until it is cleare
   await expect(screen.getByRole('heading', { name: /^Trial 3/, level: 2 })).toBeVisible();
   await expect(band).toHaveCount(0);
 
-  const box = window.getByRole('region', { name: 'Live scores' });
+  // Out of the way until it's asked for.
+  const open = window.getByRole('button', { name: 'Big screen message' });
+  const box = window.getByRole('dialog', { name: 'Big screen message' });
+  await expect(open).toBeVisible();
+  await expect(box).toBeHidden();
+  await open.click();
   const message = box.getByLabel('Message on the big screen');
   const show = box.getByRole('button', { name: 'Show message' });
   const clear = box.getByRole('button', { name: 'Clear message' });
+  await expect(message).toBeFocused();
   await expect(show).toBeDisabled();
   await expect(clear).toBeDisabled();
   await message.fill('Presentation at 3:30 pm');
@@ -301,13 +307,17 @@ test('a message from the desk stays at the foot of every page until it is cleare
   }
 
   // It stays with the event: still there after leaving Results and closing the big screen.
-  await box.getByRole('button', { name: 'Close live scores' }).click();
-  await expect(window.getByRole('button', { name: 'Show live scores' })).toBeFocused();
+  await window.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(open).toBeFocused();
+  await window.getByRole('button', { name: 'Close live scores' }).click();
+  await expect(open).toBeHidden();
   await nav()
     .getByRole('button', { name: /Riders/ })
     .click();
   const again = await openLive();
   await expect(again.getByRole('status')).toHaveText(longest.slice(0, 90), { timeout: 10_000 });
+  await open.click();
   await expect(message).toHaveValue(longest.slice(0, 90));
 
   // Cleared: no band. Its words stay in the box, so Show message puts it back.

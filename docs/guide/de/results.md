@@ -1,4 +1,4 @@
-<!-- translated-from: 9ec955a5 -->
+<!-- translated-from: a81af1c8 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -254,16 +254,17 @@ nicht schließen kann.
 
 ### Eine Nachricht auf dem großen Bildschirm <a id="a-message-on-the-big-screen"></a>
 
-Solange der große Bildschirm offen ist, zeigt Ergebnisse einen Kasten **Live-Ergebnisse**. Nutzen
-Sie ihn für Durchsagen, z. B. „Siegerehrung um 15:30 Uhr im Klubhaus. Danke an alle
+Nutzen Sie dies für Durchsagen, z. B. „Siegerehrung um 15:30 Uhr im Klubhaus. Danke an alle
 Punktrichter!“
 
-1. Geben Sie die Nachricht unter **Nachricht auf dem großen Bildschirm** ein: eine Zeile, bis zu
+1. Wählen Sie unter **Ergebnisse**, wenn der große Bildschirm offen ist, **Bildschirmnachricht**
+   neben **Live-Ergebnisse schließen**. Ein Kasten klappt auf.
+2. Geben Sie die Nachricht unter **Nachricht auf dem großen Bildschirm** ein: eine Zeile, bis zu
    90 Zeichen.
-2. Wählen Sie **Nachricht zeigen** (oder drücken Sie **Eingabe**). Nach wenigen Sekunden steht sie
+3. Wählen Sie **Nachricht zeigen** (oder drücken Sie **Eingabe**). Nach wenigen Sekunden steht sie
    in einem farbigen Band unten auf dem großen Bildschirm und bleibt dort, während die Seiten
    wechseln. Im Kasten steht **Wird gezeigt** und die Nachricht.
-3. Wählen Sie **Nachricht entfernen**, um sie wegzunehmen. Der Text bleibt im Kasten, bis Sie
+4. Wählen Sie **Nachricht entfernen**, um sie wegzunehmen. Der Text bleibt im Kasten, bis Sie
    Ergebnisse verlassen; **Nachricht zeigen** holt ihn zurück.
 
 Um die Nachricht zu ändern, überschreiben Sie sie und wählen erneut **Nachricht zeigen**. Sie wird

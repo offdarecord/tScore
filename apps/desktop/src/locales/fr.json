@@ -1367,6 +1367,7 @@
     "noSecond": "Pas de deuxième écran trouvé : faites glisser la fenêtre sur la télé, puis appuyez sur F11 pour le plein écran. Appuyez à nouveau sur F11 pour retrouver la fenêtre.",
     "hint": "F11 ou double-clic : plein écran oui/non",
     "countBack": " · {{mark}} place départagée",
+    "messageButton": "Message à l'écran",
     "message": "Message sur le grand écran",
     "messageHelp": "Une ligne, {{max}} caractères maximum. Il reste au bas de chaque page jusqu'à ce que vous l'effaciez.",
     "showMessage": "Afficher le message",

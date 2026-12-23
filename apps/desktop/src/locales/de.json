@@ -1321,6 +1321,7 @@
     "noSecond": "Kein zweiter Bildschirm gefunden: ziehen Sie das Fenster auf den Fernseher und drücken Sie F11 für Vollbild. Erneut F11 holt das Fenster zurück.",
     "hint": "F11 oder Doppelklick: Vollbild ein/aus",
     "countBack": " · {{mark}} Platz nach Gleichstand entschieden",
+    "messageButton": "Bildschirmnachricht",
     "message": "Nachricht auf dem großen Bildschirm",
     "messageHelp": "Eine Zeile, bis zu {{max}} Zeichen. Sie bleibt unten auf jeder Seite, bis Sie sie entfernen.",
     "showMessage": "Nachricht zeigen",

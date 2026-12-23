@@ -1367,6 +1367,7 @@
     "noSecond": "No se encontró una segunda pantalla: arrastra la ventana a la tele y pulsa F11 para pantalla completa. Pulsa F11 otra vez para recuperar la ventana.",
     "hint": "F11 o doble clic: pantalla completa sí/no",
     "countBack": " · {{mark}} puesto decidido por desempate",
+    "messageButton": "Mensaje en pantalla",
     "message": "Mensaje en la pantalla grande",
     "messageHelp": "Una línea, hasta {{max}} caracteres. Se queda al pie de cada página hasta que lo quites.",
     "showMessage": "Mostrar mensaje",

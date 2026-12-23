@@ -1321,6 +1321,7 @@
     "noSecond": "No second screen found: drag the window to the TV, then press F11 for full screen. Press F11 again to get the window back.",
     "hint": "F11 or double-click: full screen on/off",
     "countBack": " · {{mark}} placed on count-back",
+    "messageButton": "Big screen message",
     "message": "Message on the big screen",
     "messageHelp": "One line, up to {{max}} characters. It stays at the foot of every page until you clear it.",
     "showMessage": "Show message",

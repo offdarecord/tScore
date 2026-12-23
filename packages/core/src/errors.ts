@@ -735,6 +735,15 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
       'maintainers, with the log file, so it can be fixed.',
     internal: ['APP_PICTURES_FAILED'],
   },
+  {
+    code: 'TS-RES-017',
+    title: 'That message is too long for the big screen',
+    meaning:
+      'A message on the live big screen can be up to 90 characters, so it can be read from ' +
+      'across the room.',
+    fix: 'Shorten the message, then choose **Show message** again.',
+    internal: ['STORE_LIVE_MESSAGE_TOO_LONG'],
+  },
 
   // Card labels
   {

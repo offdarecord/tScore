@@ -1,4 +1,4 @@
-<!-- translated-from: cdf871ba -->
+<!-- translated-from: 9ec955a5 -->
 
 # Résultats <a id="results"></a>
 
@@ -251,6 +251,25 @@ ou double-cliquez dessus. Un rappel apparaît dans son coin à l'ouverture et ch
 souris passe dessus, puis s'efface. **Fermer les résultats en direct** dans Résultats le ferme,
 ou le ✕ du grand écran quand il n'est pas en plein écran. **Échap** ne fait rien sur le grand
 écran : une touche pressée par erreur ne peut pas le fermer.
+
+### Un message sur le grand écran <a id="a-message-on-the-big-screen"></a>
+
+Tant que le grand écran est ouvert, Résultats montre un encadré **Résultats en direct**.
+Servez-vous-en pour les annonces, par exemple « Remise des prix à 15 h 30 au club. Merci à tous
+les commissaires ! »
+
+1. Tapez le message sous **Message sur le grand écran** : une ligne, 90 caractères maximum.
+2. Choisissez **Afficher le message** (ou appuyez sur **Entrée**). En quelques secondes, il apparaît
+   dans un bandeau de couleur au bas du grand écran, et y reste pendant que les pages défilent.
+   L'encadré indique **Affiché en ce moment** et le message.
+3. Choisissez **Effacer le message** pour le retirer. Le texte reste dans l'encadré jusqu'à ce que
+   vous quittiez Résultats : **Afficher le message** le remet.
+
+Pour changer le message, tapez par-dessus et choisissez de nouveau **Afficher le message**. Il est
+gardé avec l'épreuve, donc il revient si vous fermez le grand écran ou redémarrez tScore :
+effacez-le quand il n'est plus d'actualité. Il ne fait pas partie des résultats : il n'est jamais
+sur le PDF ni dans les fichiers enregistrés, et vous pouvez le changer même quand les résultats
+sont définitifs.
 
 ## Barrages <a id="ride-offs"></a>
 

@@ -211,6 +211,23 @@ double-click it. A reminder shows in its corner when it opens and whenever the m
 it, then fades. **Close live scores** on Results closes it, or the big screen's ✕ when it isn't
 full screen. **Esc** does nothing on the big screen, so a stray key can't close it.
 
+### A message on the big screen
+
+While the big screen is open, Results has a **Live scores** box. Use it for announcements, such as
+"Presentation at 3:30 pm at the club rooms. Thanks to all our observers!"
+
+1. Type the message under **Message on the big screen**: one line, up to 90 characters.
+2. Choose **Show message** (or press **Enter**). Within a few seconds it's in a coloured band at
+   the foot of the big screen, and it stays there while the pages turn. The box says
+   **Showing now** and the message.
+3. Choose **Clear message** to take it down. The words stay in the box until you leave Results, so
+   **Show message** puts them back.
+
+To change the message, type over it and choose **Show message** again. It's kept with the event, so
+it comes back if you close the big screen or restart tScore: clear it when it's out of date. It
+isn't part of the results, so it's never on the PDF or in the saved files, and you can change it
+after results are final.
+
 ## Ride-offs
 
 When every card is in and riders on a podium place (1st, 2nd or 3rd) are still level after every

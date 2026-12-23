@@ -32,6 +32,8 @@ import {
   type PenaltyInput,
   type CompetitionStatus,
   CLASS_NOTE_MAX,
+  LIVE_MESSAGE_MAX,
+  liveMessageText,
   type ClassNoteEdit,
   type RideOffDecision,
   type ScanStats,
@@ -1504,6 +1506,36 @@ export class EventStore {
       setMeta(this.#db, 'results.save_items', JSON.stringify(items));
       this.#audit('results.saved', null, { items, files: saved.files, stopped: saved.stopped });
     });
+  }
+
+  /** The desk's message on the live big screen (#567), or null when there is none. */
+  liveMessage(): string | null {
+    const row = this.#db.prepare("SELECT value FROM meta WHERE key = 'live.message'").get() as
+      { value: string } | undefined;
+    return row?.value || null;
+  }
+
+  /**
+   * Show a message on the live big screen, or clear it with null (#567). Kept with the event, so
+   * it's still up after a restart, and every change is in the audit log as `live.message`.
+   */
+  setLiveMessage(typed: string | null): string | null {
+    // Not held back by final results: the message is no part of them ("Presentation at 3:30").
+    const next = liveMessageText(typed);
+    if (next !== null && next.length > LIVE_MESSAGE_MAX) {
+      throw new StoreError(
+        'STORE_LIVE_MESSAGE_TOO_LONG',
+        `A message on the big screen can be up to ${LIVE_MESSAGE_MAX} characters.`,
+        { key: 'errors.STORE_LIVE_MESSAGE_TOO_LONG', values: { max: LIVE_MESSAGE_MAX } },
+      );
+    }
+    const was = this.liveMessage();
+    if (was === next) return was;
+    this.#tx(() => {
+      setMeta(this.#db, 'live.message', next ?? '');
+      this.#audit('live.message', null, { from: was, to: next });
+    });
+    return next;
   }
 
   /** How the scan desk is doing for this event (#230): counts from the score versions. */

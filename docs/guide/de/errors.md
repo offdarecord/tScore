@@ -536,6 +536,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Wählen Sie **Auswählen, was gespeichert wird**, entfernen Sie das Häkchen bei **Bilder** und speichern Sie erneut: Alles andere wird gespeichert. Ein aktueller Grafiktreiber kann die Bilder ebenfalls wieder möglich machen. Melden Sie es den Verantwortlichen mit der Protokolldatei, damit es behoben werden kann.
 
+### TS-RES-017
+
+**Diese Nachricht ist zu lang für den großen Bildschirm.** Eine Nachricht auf dem großen Bildschirm darf bis zu 90 Zeichen lang sein, damit man sie quer durch den Raum lesen kann.
+
+**Was tun:** Kürzen Sie die Nachricht und wählen Sie dann erneut **Nachricht zeigen**.
+
 ## Kartenetiketten <a id="card-labels"></a>
 
 ### TS-LBL-001

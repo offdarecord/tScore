@@ -1,4 +1,4 @@
-<!-- translated-from: cdf871ba -->
+<!-- translated-from: 9ec955a5 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -251,6 +251,26 @@ fährt, erscheint ein Hinweis in seiner Ecke und verblasst dann. **Live-Ergebnis
 unter Ergebnisse schließt ihn, oder das ✕ des großen Bildschirms, wenn er nicht im Vollbild ist.
 **Esc** bewirkt auf dem großen Bildschirm nichts, sodass ihn eine versehentlich gedrückte Taste
 nicht schließen kann.
+
+### Eine Nachricht auf dem großen Bildschirm <a id="a-message-on-the-big-screen"></a>
+
+Solange der große Bildschirm offen ist, zeigt Ergebnisse einen Kasten **Live-Ergebnisse**. Nutzen
+Sie ihn für Durchsagen, z. B. „Siegerehrung um 15:30 Uhr im Klubhaus. Danke an alle
+Punktrichter!“
+
+1. Geben Sie die Nachricht unter **Nachricht auf dem großen Bildschirm** ein: eine Zeile, bis zu
+   90 Zeichen.
+2. Wählen Sie **Nachricht zeigen** (oder drücken Sie **Eingabe**). Nach wenigen Sekunden steht sie
+   in einem farbigen Band unten auf dem großen Bildschirm und bleibt dort, während die Seiten
+   wechseln. Im Kasten steht **Wird gezeigt** und die Nachricht.
+3. Wählen Sie **Nachricht entfernen**, um sie wegzunehmen. Der Text bleibt im Kasten, bis Sie
+   Ergebnisse verlassen; **Nachricht zeigen** holt ihn zurück.
+
+Um die Nachricht zu ändern, überschreiben Sie sie und wählen erneut **Nachricht zeigen**. Sie wird
+mit der Veranstaltung gespeichert und ist wieder da, wenn Sie den großen Bildschirm schließen oder
+tScore neu starten: Entfernen Sie sie, wenn sie nicht mehr stimmt. Sie gehört nicht zu den
+Ergebnissen, steht also nie im PDF oder in den gespeicherten Dateien, und Sie können sie auch
+ändern, wenn die Ergebnisse endgültig sind.
 
 ## Stechen <a id="ride-offs"></a>
 

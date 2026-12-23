@@ -1,4 +1,4 @@
-<!-- translated-from: cdf871ba -->
+<!-- translated-from: 9ec955a5 -->
 
 # Resultados <a id="results"></a>
 
@@ -245,6 +245,24 @@ o haz doble clic. Un recordatorio aparece en su esquina al abrirse y cada vez qu
 por encima, y luego se desvanece. **Cerrar resultados en directo** en Resultados la cierra, o la
 ✕ de la pantalla grande cuando no está a pantalla completa. **Esc** no hace nada en la pantalla
 grande, así que una tecla pulsada sin querer no la cierra.
+
+### Un mensaje en la pantalla grande <a id="a-message-on-the-big-screen"></a>
+
+Mientras la pantalla grande está abierta, Resultados tiene un recuadro **Resultados en directo**.
+Úsalo para los avisos, por ejemplo «Entrega de premios a las 15:30 en el club. ¡Gracias a todos
+los comisarios!»
+
+1. Escribe el mensaje en **Mensaje en la pantalla grande**: una línea, hasta 90 caracteres.
+2. Elige **Mostrar mensaje** (o pulsa **Intro**). En unos segundos aparece en una banda de color
+   al pie de la pantalla grande, y se queda ahí mientras pasan las páginas. El recuadro dice
+   **Se muestra ahora** y el mensaje.
+3. Elige **Quitar mensaje** para retirarlo. El texto sigue en el recuadro hasta que salgas de
+   Resultados, así que **Mostrar mensaje** lo vuelve a poner.
+
+Para cambiar el mensaje, escribe encima y elige otra vez **Mostrar mensaje**. Se guarda con la
+prueba, así que vuelve si cierras la pantalla grande o reinicias tScore: quítalo cuando ya no
+valga. No forma parte de los resultados, así que nunca sale en el PDF ni en los archivos
+guardados, y puedes cambiarlo aunque los resultados sean definitivos.
 
 ## Desempates en zona <a id="ride-offs"></a>
 

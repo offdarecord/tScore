@@ -536,6 +536,12 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Choisissez **Choisir quoi enregistrer**, décochez **Images**, puis enregistrez à nouveau : tout le reste est enregistré. Mettre à jour le pilote graphique de l'ordinateur peut aussi rétablir les images. Signalez-le aux responsables, avec le fichier journal, pour que ce soit corrigé.
 
+### TS-RES-017
+
+**Ce message est trop long pour le grand écran.** Un message sur le grand écran peut contenir jusqu'à 90 caractères, pour rester lisible de l'autre bout de la salle.
+
+**Que faire:** Raccourcissez le message, puis choisissez de nouveau **Afficher le message**.
+
 ## Étiquettes de carton <a id="card-labels"></a>
 
 ### TS-LBL-001

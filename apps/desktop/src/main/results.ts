@@ -212,6 +212,7 @@ export function liveScores(store: EventStore): LiveScores {
     language: resultsWords(store.setup).lang,
     results,
     missingCards: new Set(missing.map((g) => `${g.number}/${g.day}/${g.lap}`)).size,
+    message: store.liveMessage(),
     logos: logoUris(store),
   };
 }

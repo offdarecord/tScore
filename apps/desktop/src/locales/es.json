@@ -1366,7 +1366,12 @@
     "secondScreen": "Se muestran a pantalla completa en la segunda pantalla. Haz clic en ella y pulsa F11 (o doble clic) para pasar de pantalla completa a ventana.",
     "noSecond": "No se encontró una segunda pantalla: arrastra la ventana a la tele y pulsa F11 para pantalla completa. Pulsa F11 otra vez para recuperar la ventana.",
     "hint": "F11 o doble clic: pantalla completa sí/no",
-    "countBack": " · {{mark}} puesto decidido por desempate"
+    "countBack": " · {{mark}} puesto decidido por desempate",
+    "message": "Mensaje en la pantalla grande",
+    "messageHelp": "Una línea, hasta {{max}} caracteres. Se queda al pie de cada página hasta que lo quites.",
+    "showMessage": "Mostrar mensaje",
+    "clearMessage": "Quitar mensaje",
+    "showingNow": "Se muestra ahora: «{{message}}»"
   },
   "series": {
     "title": "Puntos del campeonato",
@@ -2221,6 +2226,7 @@
     "STORE_SHORTEN_UNCONFIRMED": "Ya hay tarjetas de vueltas que este cambio quita. Di si la prueba se terminó antes o si la configuración estaba mal.",
     "STORE_TRIAL_TYPE_LOCKED": "Ya hay tarjetas, así que el tipo de trial no se puede cambiar.",
     "STORE_NOTE_TOO_LONG": "Una nota en los resultados puede tener hasta {{max}} caracteres.",
+    "STORE_LIVE_MESSAGE_TOO_LONG": "Un mensaje en la pantalla grande puede tener hasta {{max}} caracteres.",
     "STORE_BAD_SCORE": "Piloto {{number}}, día {{day}} vuelta {{lap}} zona {{section}}: {{value}} no es una puntuación (se permite: {{allowed}}).",
     "STORE_NO_CARD": "Aún no hay tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}.",
     "STORE_NOT_IN_REVIEW": "La tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}, no está esperando en la Cola de revisión, así que no se puede descartar. Cámbiala en Entrada manual.",
@@ -2261,6 +2267,7 @@
     "APP_BAD_REQUEST_23": "Elige un día.",
     "APP_BAD_REQUEST_24": "Di por qué se reabren los resultados.",
     "APP_BAD_REQUEST_NOTE": "Esa nota está incompleta.",
+    "APP_BAD_REQUEST_LIVE_MESSAGE": "Ese mensaje está incompleto.",
     "APP_NO_ENTRY_LIST": "Vuelve a elegir la lista de inscritos.",
     "APP_IMPORT_NOT_READY": "Alguien está inscrito en más de una categoría: elige en cuál corre.",
     "APP_BAD_REQUEST_25": "Los desplazamientos de impresora van de −{{max}} a +{{max}} mm.",

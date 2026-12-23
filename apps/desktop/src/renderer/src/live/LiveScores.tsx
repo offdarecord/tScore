@@ -221,7 +221,7 @@ export function LiveScores() {
     );
   }
 
-  const { results, missingCards, logos } = data;
+  const { results, missingCards, message, logos } = data;
   const current = pages[pageIndex(pages, spot)];
   const columns = current ? liveColumns(current.cls) : [];
   const ruled = (c: LiveColumn, base: string) => (c.rule ? `${base} live-rule` : base);
@@ -326,6 +326,12 @@ export function LiveScores() {
       )}
       {/* Nothing to show yet: keep the bottom bar at the bottom. */}
       {!current && <div className="live-body" />}
+      {message !== null && (
+        <p className="live-message" role="status">
+          <Speaker />
+          <span>{message}</span>
+        </p>
+      )}
       <footer className="live-foot">
         <div className="live-tabs" role="group" aria-label={i18next.t('live.classes')}>
           {results.classes
@@ -397,6 +403,17 @@ function FullScreenHint() {
 function fullScreen(e: MouseEvent) {
   if (e.target instanceof Element && e.target.closest('.live-tab')) return;
   void window.tscore.toggleLiveFullScreen();
+}
+
+/** A loudspeaker, for the desk's message (#567). */
+function Speaker() {
+  return (
+    <svg className="live-message-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 10v4h4l5 4V6l-5 4z" />
+      <path d="M16 9a4.2 4.2 0 0 1 0 6" />
+      <path d="M18.5 6.5a7.8 7.8 0 0 1 0 11" />
+    </svg>
+  );
 }
 
 /** The link to tScore as a QR code: nobody can click the big screen, but a phone can scan it. */

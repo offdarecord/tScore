@@ -556,6 +556,12 @@
       "meaning": "La gráfica del portátil no pudo dibujar las imágenes de las clases (PNG) para compartir en chats. Los archivos guardados antes de las imágenes se conservan; los de después no se guardaron.",
       "fix": "Elige **Elegir qué guardar**, desmarca **Imágenes** y vuelve a guardar: se guarda todo lo demás. Actualizar el controlador gráfico del portátil también puede hacer que las imágenes funcionen. Avisa a los responsables, con el archivo de registro, para que se pueda corregir.",
       "from": "2afa1811"
+    },
+    "TS-RES-017": {
+      "title": "Ese mensaje es demasiado largo para la pantalla grande",
+      "meaning": "Un mensaje en la pantalla grande puede tener hasta 90 caracteres, para que se lea desde el otro lado de la sala.",
+      "fix": "Acorta el mensaje y vuelve a elegir **Mostrar mensaje**.",
+      "from": "a75b9355"
     }
   }
 }

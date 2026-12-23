@@ -1,37 +1,13 @@
-import { Button, Text } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import { Button } from '@mantine/core';
 import i18next from '../i18n';
-import type { LiveWindowState } from '../../../shared/ipc';
+import type { LiveWindow } from './useLiveWindow';
 
-/** Results' "Show live scores": opens or closes the big-screen window. */
-export function LiveScreenButton() {
-  const [state, setState] = useState<LiveWindowState | null>(null);
-
-  useEffect(() => {
-    void window.tscore.liveWindowState().then(setState);
-    // The big screen can also be closed with its window's ✕; keep the button in step.
-    const timer = setInterval(() => void window.tscore.liveWindowState().then(setState), 2_000);
-    return () => clearInterval(timer);
-  }, []);
-
-  if (!state) return null;
+/** Results' "Show live scores": opens the big-screen window. `LiveBox` takes over while it's open. */
+export function LiveScreenButton({ live }: { readonly live: LiveWindow }) {
+  if (!live.state || live.state.open) return null;
   return (
-    <div>
-      <Button
-        variant="default"
-        onClick={() =>
-          void (state.open ? window.tscore.closeLiveScores() : window.tscore.showLiveScores()).then(
-            setState,
-          )
-        }
-      >
-        {state.open ? i18next.t('live.close') : i18next.t('live.show')}
-      </Button>
-      {state.open && (
-        <Text size="sm" c="dimmed" role="status" mt={4} maw={360}>
-          {state.secondScreen ? i18next.t('live.secondScreen') : i18next.t('live.noSecond')}
-        </Text>
-      )}
-    </div>
+    <Button variant="default" autoFocus={live.byDesk} onClick={live.toggle}>
+      {i18next.t('live.show')}
+    </Button>
   );
 }

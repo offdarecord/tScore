@@ -53,6 +53,7 @@ export {
   juniorClassesFromSetup,
   scoringFromSetup,
 } from './from-setup.js';
+export { LIVE_MESSAGE_MAX, liveMessageText } from './live-message.js';
 export {
   CLASS_NOTE_MAX,
   cardsNotCounted,

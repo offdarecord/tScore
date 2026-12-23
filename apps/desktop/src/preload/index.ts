@@ -125,6 +125,8 @@ const api: TscoreApi = {
   clearRideOff: call(IPC.clearRideOff),
   setCalledEarly: call(IPC.setCalledEarly),
   liveScores: call(IPC.liveScores),
+  liveMessage: call(IPC.liveMessage),
+  setLiveMessage: call(IPC.setLiveMessage),
   logos: call(IPC.logos),
   chooseLogo: call(IPC.chooseLogo),
   removeLogo: call(IPC.removeLogo),

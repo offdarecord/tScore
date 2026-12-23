@@ -556,6 +556,12 @@
       "meaning": "Die Grafik des Laptops konnte die Klassenbilder (PNG) zum Teilen in Chats nicht zeichnen. Die vor den Bildern gespeicherten Dateien bleiben erhalten; die danach wurden nicht gespeichert.",
       "fix": "Wählen Sie **Auswählen, was gespeichert wird**, entfernen Sie das Häkchen bei **Bilder** und speichern Sie erneut: Alles andere wird gespeichert. Ein aktueller Grafiktreiber kann die Bilder ebenfalls wieder möglich machen. Melden Sie es den Verantwortlichen mit der Protokolldatei, damit es behoben werden kann.",
       "from": "2afa1811"
+    },
+    "TS-RES-017": {
+      "title": "Diese Nachricht ist zu lang für den großen Bildschirm",
+      "meaning": "Eine Nachricht auf dem großen Bildschirm darf bis zu 90 Zeichen lang sein, damit man sie quer durch den Raum lesen kann.",
+      "fix": "Kürzen Sie die Nachricht und wählen Sie dann erneut **Nachricht zeigen**.",
+      "from": "a75b9355"
     }
   }
 }

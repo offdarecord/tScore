@@ -1320,7 +1320,12 @@
     "secondScreen": "Vollbild auf dem zweiten Bildschirm. Klicken Sie darauf und drücken Sie F11 (oder Doppelklick), um zwischen Vollbild und Fenster zu wechseln.",
     "noSecond": "Kein zweiter Bildschirm gefunden: ziehen Sie das Fenster auf den Fernseher und drücken Sie F11 für Vollbild. Erneut F11 holt das Fenster zurück.",
     "hint": "F11 oder Doppelklick: Vollbild ein/aus",
-    "countBack": " · {{mark}} Platz nach Gleichstand entschieden"
+    "countBack": " · {{mark}} Platz nach Gleichstand entschieden",
+    "message": "Nachricht auf dem großen Bildschirm",
+    "messageHelp": "Eine Zeile, bis zu {{max}} Zeichen. Sie bleibt unten auf jeder Seite, bis Sie sie entfernen.",
+    "showMessage": "Nachricht zeigen",
+    "clearMessage": "Nachricht entfernen",
+    "showingNow": "Wird gezeigt: „{{message}}“"
   },
   "series": {
     "title": "Meisterschaftspunkte",
@@ -2134,6 +2139,7 @@
     "STORE_SHORTEN_UNCONFIRMED": "Für Runden, die diese Änderung entfernt, sind schon Karten da. Geben Sie an, ob die Veranstaltung früher beendet wurde oder die Einrichtung falsch war.",
     "STORE_TRIAL_TYPE_LOCKED": "Es sind schon Karten da, daher lässt sich die Art des Trials nicht ändern.",
     "STORE_NOTE_TOO_LONG": "Ein Hinweis zu den Ergebnissen darf bis zu {{max}} Zeichen haben.",
+    "STORE_LIVE_MESSAGE_TOO_LONG": "Eine Nachricht auf dem großen Bildschirm darf bis zu {{max}} Zeichen haben.",
     "STORE_BAD_SCORE": "Fahrer {{number}}, Tag {{day}} Runde {{lap}} Sektion {{section}}: {{value}} ist keine Wertung (erlaubt: {{allowed}}).",
     "STORE_NO_CARD": "Noch keine Karte für Fahrer {{number}}, Tag {{day}} Runde {{lap}}.",
     "STORE_NOT_IN_REVIEW": "Die Karte von Fahrer {{number}}, Tag {{day}} Runde {{lap}}, wartet nicht unter Zu prüfen und kann daher nicht verworfen werden. Ändern Sie sie unter Manuelle Eingabe.",
@@ -2174,6 +2180,7 @@
     "APP_BAD_REQUEST_23": "Wählen Sie einen Tag.",
     "APP_BAD_REQUEST_24": "Geben Sie an, warum die Ergebnisse wieder geöffnet werden.",
     "APP_BAD_REQUEST_NOTE": "Dieser Hinweis ist unvollständig.",
+    "APP_BAD_REQUEST_LIVE_MESSAGE": "Diese Nachricht ist unvollständig.",
     "APP_NO_ENTRY_LIST": "Wählen Sie die Nennliste erneut.",
     "APP_IMPORT_NOT_READY": "Jemand ist in mehr als einer Klasse genannt: Wählen Sie, in welcher er fährt.",
     "APP_BAD_REQUEST_25": "Druckerversätze liegen zwischen −{{max}} und +{{max}} mm.",

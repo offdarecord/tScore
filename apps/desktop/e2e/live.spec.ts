@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -239,6 +239,90 @@ test('a place decided on count-back is marked once every rider in the tie is in 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});
+
+test('a message from the desk stays at the foot of every page until it is cleared (#567)', async () => {
+  const riders = Array.from({ length: 40 }, (_, i) => `${i + 1},Rider,Number ${i + 1},Trial 4,,`);
+  await eventWithRiders([...riders, '41,Avery,Stone,Trial 3,,']);
+  const screen = await openLive();
+  const band = screen.getByRole('status');
+  await expect(screen.getByRole('heading', { name: /^Trial 3/, level: 2 })).toBeVisible();
+  await expect(band).toHaveCount(0);
+
+  const box = window.getByRole('region', { name: 'Live scores' });
+  const message = box.getByLabel('Message on the big screen');
+  const show = box.getByRole('button', { name: 'Show message' });
+  const clear = box.getByRole('button', { name: 'Clear message' });
+  await expect(show).toBeDisabled();
+  await expect(clear).toBeDisabled();
+  await message.fill('Presentation at 3:30 pm');
+  await message.press('Enter');
+  await expect(box.getByText('Showing now: “Presentation at 3:30 pm”')).toBeVisible();
+  await expect(band).toHaveText('Presentation at 3:30 pm', { timeout: 10_000 });
+  await expect(show).toBeDisabled();
+
+  // The longest message allowed, typed over the first. It stays put on another class's page,
+  // and that page still ends above it, with nothing cut off.
+  const longest =
+    'Presentation at 3:30 pm at the club rooms. Thanks to every one of our observers and helpers!!';
+  await message.fill(longest);
+  await expect(message).toHaveValue(longest.slice(0, 90));
+  await show.click();
+  await expect(band).toHaveText(longest.slice(0, 90), { timeout: 10_000 });
+  await screen
+    .getByRole('group', { name: 'Classes' })
+    .getByRole('button', { name: 'Trial 4', exact: true })
+    .click();
+  await expect(screen.getByRole('heading', { name: /^Trial 4/, level: 2 })).toBeVisible();
+  await expect(band).toBeVisible();
+  await expect
+    .poll(() =>
+      screen.evaluate(() => {
+        const box = (css: string) => document.querySelector(css)?.getBoundingClientRect();
+        const last = box('.live-table tbody tr:last-child');
+        const band = box('.live-message');
+        const foot = box('.live-foot');
+        if (!last || !band || !foot) return 'not drawn';
+        return {
+          rowsAboveBand: last.bottom <= band.top,
+          bandAboveTabs: band.bottom <= foot.top + 0.5,
+          tabsOnScreen: foot.bottom <= document.documentElement.clientHeight + 0.5,
+        };
+      }),
+    )
+    .toEqual({ rowsAboveBand: true, bandAboveTabs: true, tabsOnScreen: true });
+
+  for (const page of [screen, window]) {
+    const results = await new AxeBuilder({ page })
+      .setLegacyMode(true)
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  }
+
+  // It stays with the event: still there after leaving Results and closing the big screen.
+  await box.getByRole('button', { name: 'Close live scores' }).click();
+  await expect(window.getByRole('button', { name: 'Show live scores' })).toBeFocused();
+  await nav()
+    .getByRole('button', { name: /Riders/ })
+    .click();
+  const again = await openLive();
+  await expect(again.getByRole('status')).toHaveText(longest.slice(0, 90), { timeout: 10_000 });
+  await expect(message).toHaveValue(longest.slice(0, 90));
+
+  // Cleared: no band. Its words stay in the box, so Show message puts it back.
+  await clear.click();
+  await expect(box.getByText(/^Showing now/)).toHaveCount(0);
+  await expect(again.getByRole('status')).toHaveCount(0, { timeout: 10_000 });
+  await show.click();
+  await expect(again.getByRole('status')).toBeVisible({ timeout: 10_000 });
+
+  // The diagnostic log says how long the message was, never what it said.
+  const logs = readdirSync(join(run.userData, 'logs')).map((f) =>
+    readFileSync(join(run.userData, 'logs', f), 'utf8'),
+  );
+  expect(logs.join('')).toContain('big screen message changed');
+  expect(logs.join('')).not.toContain('Presentation at');
 });
 
 test('a class tab shows that class at once, then the rotation carries on from it (#159)', async () => {

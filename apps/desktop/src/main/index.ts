@@ -182,6 +182,9 @@ function registerIpc(): void {
     saveSuggestion(text, BrowserWindow.fromWebContents(e.sender)),
   );
   handle(IPC.cardProfiles, () => cardProfileHandlers.list());
+  handle(IPC.startingCardTypes, (_e, club: unknown, entryPlaceId: unknown) =>
+    eventHandlers.startingCardTypes(club, entryPlaceId),
+  );
   handle(IPC.cardProfileImage, (_e, id: string) => cardProfileHandlers.image(id));
   handle(IPC.importCardProfile, (e) =>
     cardProfileHandlers.import(BrowserWindow.fromWebContents(e.sender)),
@@ -430,8 +433,8 @@ function registerIpc(): void {
     }),
   );
   handle(IPC.entryPlaceEvents, () => attemptAsync('listing Entry Place events', entryPlaceEvents));
-  handle(IPC.entryPlaceEntrants, (_e, eventId: unknown) =>
-    eventHandlers.entryPlaceEntrants(eventId),
+  handle(IPC.entryPlaceEntrants, (_e, eventId: unknown, forNewEvent: unknown) =>
+    eventHandlers.entryPlaceEntrants(eventId, forNewEvent === true),
   );
   handle(IPC.saveSampleRiderList, (e) =>
     saveSampleRiderList(BrowserWindow.fromWebContents(e.sender)),

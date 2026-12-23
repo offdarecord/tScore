@@ -1,4 +1,4 @@
-<!-- translated-from: 4b088585 -->
+<!-- translated-from: c35f5918 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -21,6 +21,12 @@ Una prueba nueva empieza de una de dos formas:
 - **Añadir los pilotos a mano**, para una prueba sin sistema de inscripciones: añade las
   **Categorías** de abajo y elige **Crear la prueba**. Los pilotos se añaden en [Pilotos](#riders).
 
+Si tu club recibe las inscripciones en Entry Place, elige primero arriba **Rellenar desde Entry
+Place…** y escoge la prueba. tScore rellena su nombre, código, club y fechas, y marca los tipos de
+tarjeta del club. Revísalos y elige **Traer los pilotos de Entry Place** en lugar de escoger una
+exportación. La sesión se inicia como en [Importar desde Entry Place](#import-from-entry-place).
+Nunca necesitas Entry Place: todo lo de esta página se puede escribir a mano.
+
 De cualquier forma, la prueba solo tiene las categorías que alguien corre o que alguien añade: ninguna
 categoría sin usar en los resultados ni en las etiquetas.
 
@@ -30,9 +36,10 @@ categoría sin usar en los resultados ni en las etiquetas.
   Va en el código QR de cada etiqueta de tarjeta, así que fíjalo antes de imprimir las etiquetas.
 - **Club** y el número de **Días**.
 - **Tipos de tarjeta**: las tarjetas de puntuación que pueden usar los comisarios en esta prueba.
-  Una prueba nueva acepta todos los tipos de tarjeta de este portátil: incluidos en tScore,
-  enseñados o importados (consulta [Tipos de tarjeta](card-types.md)). Desmarca los que tus
-  comisarios no vayan a usar. Si hay más de uno marcado, elige el **Tipo de tarjeta
+  tScore marca las que usa el **Club** cuando las conoce, o VIC 16 sections cuando no, y todos los
+  tipos de tarjeta enseñados o importados en este portátil (consulta
+  [Tipos de tarjeta](card-types.md)). Cambia las marcas si tus comisarios usan otras tarjetas:
+  tScore recuerda tu elección para la próxima prueba de ese club en este portátil. Si hay más de uno marcado, elige el **Tipo de tarjeta
   predeterminado**: tScore lo usa cuando una tarjeta encaja igual de bien en dos tipos, y
   Entrada manual empieza con él. Cada tipo marcado debe tener una fila por zona, así que la
   tarjeta con menos filas limita las **Zonas por vuelta**.

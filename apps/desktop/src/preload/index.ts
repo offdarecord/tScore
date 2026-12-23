@@ -26,6 +26,7 @@ const api: TscoreApi = {
   copySuggestion: call(IPC.copySuggestion),
   saveSuggestion: call(IPC.saveSuggestion),
   cardProfiles: call(IPC.cardProfiles),
+  startingCardTypes: call(IPC.startingCardTypes),
   cardProfileImage: call(IPC.cardProfileImage),
   importCardProfile: call(IPC.importCardProfile),
   saveTaughtCard: call(IPC.saveTaughtCard),

@@ -81,6 +81,15 @@ export {
   STARTER_LAPS,
 } from './setup-defaults.js';
 
+// The card types a new event starts with, from its club (#347; presets/club-card-types/).
+export {
+  CLUB_CARD_TYPES,
+  startingCardTypes,
+  sameCardTypes,
+  type ClubCardChoice,
+  type StartingCardTypes,
+} from './club-card-types.js';
+
 // Rider import (architecture §8; presets in presets/import-mappings/).
 export * from './import/index.js';
 

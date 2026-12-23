@@ -27,6 +27,8 @@ export {
   type EntryPlaceEntrants,
   type EntryPlaceEvent,
   type EntryPlaceEventPage,
+  entryPlaceDetails,
+  type EntryPlaceDetails,
 } from './entry-place.js';
 export {
   CLASS_CATALOGUE,

@@ -11,6 +11,7 @@ import { launchApp, type Launched } from './app';
 const EVENTS = [
   {
     id: '4821',
+    code: '2027ExampleRd1',
     name: '2027 Example Trial Round 1',
     start_date: '2027-02-14',
     end_date: '2027-02-14',
@@ -19,11 +20,12 @@ const EVENTS = [
   },
   {
     id: '4822',
+    code: null,
     name: '2027 Example Two Day',
     start_date: '2027-03-06',
     end_date: '2027-03-07',
     timezone: 'Australia/Melbourne',
-    organisation: { id: 'o1', slug: 'example-mcc', name: 'Example MCC' },
+    organisation: { id: 'o2', slug: 'tmtc', name: 'Tasmanian Motorcycle Trials Club' },
   },
 ];
 
@@ -181,6 +183,47 @@ test('riders come from Entry Place after signing in, with only the scoring detai
   await dialog.getByRole('button', { name: 'Sign out of Entry Place' }).click();
   await expect(dialog.getByRole('button', { name: 'Sign in to Entry Place' })).toBeVisible();
   expect(entryPlace.revoked).toEqual(['refresh-1']);
+});
+
+test('a new event is filled in from Entry Place, then made with its riders', async () => {
+  entryPlace = await startEntryPlace();
+  run = await launchApp(undefined, { TSCORE_TEST_ENTRY_PLACE: entryPlace.url });
+  ({ window } = run);
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Fill in from Entry Place…' }).click();
+  const dialog = window.getByRole('dialog', { name: 'New event from Entry Place' });
+  await dialog.getByRole('button', { name: 'Sign in to Entry Place' }).click();
+
+  // A two-day event of a club tScore knows: both dates, a code from its name, and its card types.
+  await dialog.getByRole('radio', { name: '2027 Example Two Day' }).check();
+  await dialog.getByRole('button', { name: 'Use this event' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(window.getByLabel('Event name')).toHaveValue('2027 Example Two Day');
+  await expect(window.getByLabel('Event code')).toHaveValue('2027ETD');
+  await expect(window.getByLabel(/^Day 1 date/)).toHaveValue('2027-03-06');
+  await expect(window.getByLabel(/^Day 2 date/)).toHaveValue('2027-03-07');
+  await expect(window.getByRole('checkbox', { name: 'TAS 15 sections' })).toBeChecked();
+  await expect(window.getByRole('checkbox', { name: 'VIC 16 sections' })).not.toBeChecked();
+  await accessible('filled in');
+
+  // Another event replaces it. A club tScore doesn't know gets the usual card type.
+  await window.getByRole('button', { name: 'Fill in from Entry Place…' }).click();
+  await dialog.getByRole('radio', { name: '2027 Example Trial Round 1' }).check();
+  await dialog.getByRole('button', { name: 'Use this event' }).click();
+  await expect(window.getByLabel('Event code')).toHaveValue('2027EXAMPLERD1');
+  await expect(window.getByLabel('Club', { exact: true })).toHaveValue('Example MCC');
+  await expect(window.getByLabel(/^Date\b/)).toHaveValue('2027-02-14');
+  await expect(window.getByRole('checkbox', { name: 'VIC 16 sections' })).toBeChecked();
+
+  await window.getByRole('button', { name: 'Get riders from Entry Place' }).click();
+  await expect(window.getByRole('table', { name: 'New riders' })).toContainText('Avery');
+  // Back on the form, the event and where it came from are still there.
+  await window.getByRole('button', { name: 'Cancel' }).click();
+  await expect(window.getByLabel('Event name')).toHaveValue('2027 Example Trial Round 1');
+  await window.getByRole('button', { name: 'Get riders from Entry Place' }).click();
+  await window.getByRole('button', { name: 'Import 3 riders' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  await expect(window.getByLabel('Event name')).toHaveValue('2027 Example Trial Round 1');
 });
 
 test('a copy of tScore without Entry Place says so, and points to the export file', async () => {

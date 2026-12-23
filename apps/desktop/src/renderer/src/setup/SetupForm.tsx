@@ -22,7 +22,7 @@ import {
   CLASS_CATALOGUE,
   classLine,
   commonClasses,
-  DEFAULT_CARD_PROFILE,
+  entryPlaceDetails,
   suggestEventCode,
   type CardProfile,
   type EventSetup,
@@ -32,6 +32,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import type {
   AppError,
   CardProfileInfo,
+  EntryPlaceEvent,
   LapChangeInfo,
   OpenEvent,
   Outcome,
@@ -41,6 +42,7 @@ import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
+import { EntryPlaceDialog } from '../riders/EntryPlaceDialog';
 import { dateRegionChoices } from '../format';
 import i18next, { laptopRegion } from '../i18n';
 import { useUnsavedChanges } from '../unsaved';
@@ -78,7 +80,13 @@ interface Props {
    * A new event: choose its entry list (#379), with the event details entered so far (its
    * classes come from the list). Returns what choosing the file came to.
    */
-  readonly onStartFromList?: (setup: EventSetup) => Promise<Outcome<unknown>>;
+  readonly onStartFromList?: (
+    setup: EventSetup,
+    entryPlace: EntryPlaceEvent | null,
+    from: 'file' | 'entryPlace',
+  ) => Promise<Outcome<unknown>>;
+  /** The Entry Place event a new event was filled in from (#339), coming back to the form. */
+  readonly entryPlace?: EntryPlaceEvent;
   /** Set a card type up again from one photo of a blank card (#186, #204). */
   readonly onSetUpCard?: () => void;
 }
@@ -90,6 +98,7 @@ export function SetupForm({
   onSave,
   onCancel,
   onStartFromList,
+  entryPlace: filledFrom,
   onSetUpCard,
 }: Props) {
   const { t } = useTranslation();
@@ -97,11 +106,14 @@ export function SetupForm({
   const [draft, setDraft] = useState<Draft>(() =>
     toDraft(setup, mode === 'new' ? laptopRegion : undefined),
   );
-  const [codeEdited, setCodeEdited] = useState(mode === 'edit');
+  const [codeEdited, setCodeEdited] = useState(mode === 'edit' || filledFrom !== undefined);
+  // The Entry Place event this one was filled in from (#339): never needed, only a head start.
+  const [entryPlace, setEntryPlace] = useState<EntryPlaceEvent | null>(filledFrom ?? null);
+  const [choosing, setChoosing] = useState(false);
   const [tried, setTried] = useState(false);
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
   const [saving, setSaving] = useState(false);
-  const [starting, setStarting] = useState(false);
+  const [starting, setStarting] = useState<'file' | 'entryPlace' | null>(null);
   const [saveError, setSaveError] = useState<AppError | null>(null);
   // Lowering laps after cards are in: asked before saving (#164).
   const [asking, setAsking] = useState<{
@@ -131,22 +143,40 @@ export function SetupForm({
     void window.tscore.cardProfiles().then((r) => {
       if (stop || !r.ok) return;
       setShelf(r.value);
-      // A new event accepts the default card type and every one added on this laptop until the
-      // desk says otherwise. Other built-in types (TAS 15 sections, #241) are offered, not ticked,
-      // and one marked with a pen (ADR 0019) is neither.
-      if (mode === 'new') {
-        const cardTypes = r.value
-          .filter((k) => !k.builtIn || k.profile.id === DEFAULT_CARD_PROFILE)
-          .filter((k) => readByCamera(k.profile))
-          .map((k) => k.profile.id);
-        setDraft((d) => ({ ...d, cardTypes }));
-        setPristine((d) => ({ ...d, cardTypes }));
-      }
     });
     return () => {
       stop = true;
     };
-  }, [mode]);
+  }, []);
+  // A new event starts with its club's card types ticked (#347), until the desk changes them.
+  const [cardTypesChosen, setCardTypesChosen] = useState(
+    mode === 'edit' || setup.event.card_profile !== undefined,
+  );
+  const [tickedFor, setTickedFor] = useState<{ club: string; from: 'laptop' | 'club' } | null>(
+    null,
+  );
+  const club = draft.club.trim();
+  // Entry Place's id speaks for the club only while the box still names it.
+  const clubId =
+    entryPlace && club === entryPlaceDetails(entryPlace, MAX_DAYS).club
+      ? entryPlace.organisationId
+      : undefined;
+  useEffect(() => {
+    if (cardTypesChosen) return;
+    let stop = false;
+    void window.tscore.startingCardTypes(club, clubId).then((r) => {
+      if (stop || !r.ok) return;
+      const { from } = r.value;
+      const cardTypes = [...r.value.cardTypes];
+      const ticked = { cardTypes, defaultCardType: r.value.defaultCardType };
+      setDraft((d) => ({ ...d, ...ticked }));
+      setPristine((d) => ({ ...d, ...ticked }));
+      setTickedFor(from === 'usual' ? null : { club, from });
+    });
+    return () => {
+      stop = true;
+    };
+  }, [club, clubId, cardTypesChosen]);
   const laptop = useMemo<readonly CardProfile[]>(
     () => shelf?.map((k) => k.profile) ?? CARD_PROFILES,
     [shelf],
@@ -224,17 +254,36 @@ export function SetupForm({
   }
   useUnsavedChanges(unsaved, mode === 'new' ? t('setup.newEvent') : t('setup.title'), save);
 
+  /** Fill in the event from Entry Place (#339), for the desk to check and change. */
+  function fillIn(event: EntryPlaceEvent) {
+    const { name, code, club: organiser, dates } = entryPlaceDetails(event, MAX_DAYS);
+    setChoosing(false);
+    setEntryPlace(event);
+    setCodeEdited(true);
+    setSaveError(null);
+    setDraft((d) => {
+      const days = withDayCount(d, dates.length);
+      return {
+        ...days,
+        name,
+        code,
+        club: organiser,
+        days: days.days.map((day, i) => ({ ...day, date: dates[i] ?? day.date })),
+      };
+    });
+  }
+
   /** The entry-list path (#379): the event's details must be right; its classes don't matter. */
-  async function startFromList() {
+  async function startFromList(from: 'file' | 'entryPlace') {
     if (!onStartFromList) return;
     setTried(true);
     if (problems.some((p) => !p.field.startsWith('classes'))) {
       summaryRef.current?.focus();
       return;
     }
-    setStarting(true);
-    const outcome = await onStartFromList(toSetup(draft, base));
-    setStarting(false);
+    setStarting(from);
+    const outcome = await onStartFromList(toSetup(draft, base), entryPlace, from);
+    setStarting(null);
     if (!outcome.ok) {
       setSaveError(outcome.error);
       summaryRef.current?.focus();
@@ -267,10 +316,22 @@ export function SetupForm({
           </Text>
         </div>
         <Group gap="sm">
+          {mode === 'new' && onStartFromList && (
+            <Button variant="default" onClick={() => setChoosing(true)}>
+              {t('setup.fromEntryPlace')}
+            </Button>
+          )}
           <ComingSoonButton variant="default">{t('setup.copyPrevious')}</ComingSoonButton>
           <ComingSoonButton variant="default">{t('setup.saveTemplate')}</ComingSoonButton>
         </Group>
       </Group>
+
+      {choosing && <EntryPlaceDialog onClose={() => setChoosing(false)} onEvent={fillIn} />}
+      {entryPlace && (
+        <Alert color="blue" role="status" title={t('setup.filledInTitle')}>
+          {t('setup.filledIn', { name: entryPlace.name })}
+        </Alert>
+      )}
 
       <Card title={t('setup.event')}>
         <Group align="flex-start" grow wrap="wrap">
@@ -334,7 +395,17 @@ export function SetupForm({
           shelf={shelf}
           saved={acceptedCardTypes(base.event)}
           error={errorFor('event.card_profiles')}
-          onChange={(cardTypes, defaultCardType) => update({ cardTypes, defaultCardType })}
+          note={
+            tickedFor &&
+            t(tickedFor.from === 'laptop' ? 'setup.cardTypesLastTime' : 'setup.cardTypesOfClub', {
+              club: tickedFor.club,
+            })
+          }
+          onChange={(cardTypes, defaultCardType) => {
+            setCardTypesChosen(true);
+            setTickedFor(null);
+            update({ cardTypes, defaultCardType });
+          }}
           {...(onSetUpCard && { onSetUp: onSetUpCard })}
         />
         {draft.days.map((d, i) => (
@@ -420,9 +491,25 @@ export function SetupForm({
 
       {mode === 'new' && onStartFromList && (
         <Card title={t('setup.fromListTitle')}>
-          <Text>{t('setup.fromListHelp')}</Text>
+          <Text>{t(entryPlace ? 'setup.ridersFromEntryPlaceHelp' : 'setup.fromListHelp')}</Text>
           <Group>
-            <Button size="md" loading={starting} onClick={() => void startFromList()}>
+            {entryPlace && (
+              <Button
+                size="md"
+                loading={starting === 'entryPlace'}
+                disabled={starting === 'file'}
+                onClick={() => void startFromList('entryPlace')}
+              >
+                {t('setup.ridersFromEntryPlace')}
+              </Button>
+            )}
+            <Button
+              size="md"
+              variant={entryPlace ? 'default' : 'filled'}
+              loading={starting === 'file'}
+              disabled={starting === 'entryPlace'}
+              onClick={() => void startFromList('file')}
+            >
               {t('setup.fromList')}
             </Button>
           </Group>
@@ -698,6 +785,8 @@ function CardTypesField(props: {
   /** The card types the event was saved with: one tScore no longer offers is listed only here. */
   saved: readonly string[];
   error: string | undefined;
+  /** Why these are ticked, when the club decided it (#347). */
+  note: string | null;
   onChange: (cardTypes: string[], defaultCardType: string) => void;
   onSetUp?: () => void;
 }) {
@@ -733,34 +822,40 @@ function CardTypesField(props: {
     : (chosen[0]?.id ?? draft.defaultCardType);
   return (
     <Stack gap="xs">
-      <Checkbox.Group
-        label={t('setup.cardTypes')}
-        description={t('setup.cardTypesHelp')}
-        required
-        data-field="event.card_profiles"
-        value={draft.cardTypes}
-        error={props.error}
-        onChange={(ids) => {
-          // Kept in the order shown.
-          const ordered = options.map((o) => o.id).filter((id) => ids.includes(id));
-          props.onChange(
-            ordered,
-            ordered.includes(preferred) ? preferred : (ordered[0] ?? preferred),
-          );
-        }}
-      >
-        <Stack gap={6} mt={6}>
-          {options.map((o) => (
-            <Fragment key={o.id}>
-              <Checkbox value={o.id} label={o.name} description={o.help ?? undefined} />
-              {/* An accepted type the desk would never try: its cards are read as another (#204). */}
-              {o.profile && draft.cardTypes.includes(o.id) && (
-                <NotSelfFinding profile={o.profile} onSetUp={props.onSetUp} />
-              )}
-            </Fragment>
-          ))}
-        </Stack>
-      </Checkbox.Group>
+      <div>
+        <Checkbox.Group
+          label={t('setup.cardTypes')}
+          description={t('setup.cardTypesHelp')}
+          required
+          data-field="event.card_profiles"
+          value={draft.cardTypes}
+          error={props.error}
+          onChange={(ids) => {
+            // Kept in the order shown.
+            const ordered = options.map((o) => o.id).filter((id) => ids.includes(id));
+            props.onChange(
+              ordered,
+              ordered.includes(preferred) ? preferred : (ordered[0] ?? preferred),
+            );
+          }}
+        >
+          <Stack gap={6} mt={6}>
+            {options.map((o) => (
+              <Fragment key={o.id}>
+                <Checkbox value={o.id} label={o.name} description={o.help ?? undefined} />
+                {/* An accepted type the desk would never try: its cards are read as another (#204). */}
+                {o.profile && draft.cardTypes.includes(o.id) && (
+                  <NotSelfFinding profile={o.profile} onSetUp={props.onSetUp} />
+                )}
+              </Fragment>
+            ))}
+          </Stack>
+        </Checkbox.Group>
+        {/* No gap above it while empty: the live region is always there. */}
+        <Text size="sm" aria-live="polite" mt={props.note ? 'xs' : 0}>
+          {props.note}
+        </Text>
+      </div>
       {chosen.length > 1 && (
         <NativeSelect
           label={t('setup.defaultCardType')}

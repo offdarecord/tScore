@@ -170,10 +170,31 @@ test('an event saved for another laptop opens there with its riders, as a new fo
     'Share or move this event',
   );
 
+  // Something far bigger than a card photo in the event's folder: it says which file, and the
+  // copy already saved is left alone.
+  const good = readFileSync(file);
+  const holiday = join(run.eventsDir, '2027-02-06 ECT', 'cards', 'holiday.mp4');
+  writeFileSync(holiday, new Uint8Array(26 * 1024 * 1024));
+  await card.getByRole('button', { name: 'Save as one file…' }).click();
+  await ask.getByRole('button', { name: 'Choose where to save…' }).click();
+  const refused = window.getByRole('alert').filter({ hasText: 'TS-DB-012' });
+  await expect(refused).toContainText('cards/holiday.mp4 in its folder is 26 MB');
+  expect(readFileSync(file).equals(good)).toBe(true);
+
   // "The other laptop": a fresh copy of tScore with its own folders.
   await run.app.close();
   run = await launchApp();
   ({ window } = run);
+  // A file that says its event unpacks to 3 GB is refused, and leaves nothing behind.
+  const huge = Buffer.from(good);
+  huge.writeUInt32LE(3 * 1024 ** 3, huge.lastIndexOf('event.sqlite') - 46 + 24);
+  const hugeFile = join(run.userData, 'Huge.tscore');
+  writeFileSync(hugeFile, huge);
+  await pick(hugeFile);
+  await window.getByRole('button', { name: 'Open event file…' }).click();
+  await expect(window.getByRole('alert').filter({ hasText: 'TS-DB-011' })).toBeVisible();
+  expect(existsSync(run.eventsDir) ? readdirSync(run.eventsDir) : []).toEqual([]);
+
   await pick(file);
   await window.getByRole('button', { name: 'Open event file…' }).click();
   await expect(nav().getByRole('button', { name: /Riders/ })).toHaveText('Riders1');

@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,6 +14,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CardProfileShelf, type BroughtCardTypes } from './card-profiles.js';
 import { EventLibrary } from './library.js';
+import { checkCanPack, MOVE_LIMITS, unpackEvent } from './move.js';
 
 // Invented riders only.
 
@@ -144,6 +146,124 @@ describe('moving an event to another laptop', () => {
     expect(() => b.lib.openMoved(junk)).toThrow(damaged);
 
     expect(existsSync(b.lib.eventsDir) ? readdirSync(b.lib.eventsDir) : []).toEqual([]);
+  });
+
+  describe('how big a file may be', () => {
+    const tooBig = expect.objectContaining({ code: 'STORE_MOVE_TOO_BIG' });
+
+    /** A saved event with one photo, and the file's bytes. */
+    function saved() {
+      const a = laptop();
+      const store = eventWithARider(a.lib);
+      writeFileSync(join(store.folder, 'cards', '7-1-1.jpg'), new Uint8Array(5000));
+      const file = join(a.root, 'copy.tscore');
+      a.lib.saveForMove(file);
+      return { a, store, file, bytes: readFileSync(file) };
+    }
+
+    /** Where `name`'s entry is in the zip's directory. */
+    function directoryEntry(zip: Buffer, name: string): number {
+      const at = zip.lastIndexOf(name) - 46;
+      expect(zip.readUInt32LE(at)).toBe(0x02014b50);
+      return at;
+    }
+
+    it('has room for 250 riders over 3 days of 5 laps', () => {
+      const cards = 250 * 3 * 5;
+      const unread = 200;
+      const bytes = cards * 200_000 + unread * 2_400_000;
+      expect(MOVE_LIMITS.totalBytes).toBeGreaterThan(bytes * 1.5);
+      // Each unread frame can have a full-size picture and a JSON beside it.
+      expect(MOVE_LIMITS.files).toBeGreaterThan((cards + unread * 3) * 2);
+    });
+
+    it('refuses a file that says it unpacks to more, without unpacking it', () => {
+      const { file, bytes } = saved();
+      // 30 MB claimed for a photo; 1 GB for the event; 4 GB, as a ZIP64 file says.
+      for (const [name, size] of [
+        ['cards/7-1-1.jpg', 30 * 1024 * 1024],
+        ['event.sqlite', 1024 ** 3],
+        ['event.sqlite', 0xffffffff],
+      ] as const) {
+        const bad = Buffer.from(bytes);
+        bad.writeUInt32LE(size, directoryEntry(bad, name) + 24);
+        writeFileSync(file, bad);
+        const b = laptop();
+        expect(() => b.lib.openMoved(file)).toThrow(tooBig);
+        expect(existsSync(b.lib.eventsDir)).toBe(false);
+      }
+    });
+
+    it('refuses too much altogether, or too many files', () => {
+      const { file } = saved();
+      expect(() => unpackEvent(file, undefined, { ...MOVE_LIMITS, totalBytes: 5000 })).toThrow(
+        tooBig,
+      );
+      expect(() => unpackEvent(file, undefined, { ...MOVE_LIMITS, files: 2 })).toThrow(tooBig);
+      expect(unpackEvent(file, undefined, { ...MOVE_LIMITS, files: 3 }).files).toBe(2);
+    });
+
+    it('never unpacks more than the file says it holds', () => {
+      const { file, bytes } = saved();
+      const bad = Buffer.from(bytes);
+      // The event really unpacks to far more than these 100 bytes.
+      bad.writeUInt32LE(100, directoryEntry(bad, 'event.sqlite') + 24);
+      writeFileSync(file, bad);
+      const b = laptop();
+      expect(() => b.lib.openMoved(file)).toThrow(
+        expect.objectContaining({ code: 'STORE_MOVE_FILE' }),
+      );
+      expect(readdirSync(b.lib.eventsDir)).toEqual([]);
+    });
+
+    it('refuses a file cut short, and one that lists a file twice', () => {
+      const { file, bytes } = saved();
+      const damaged = expect.objectContaining({ code: 'STORE_MOVE_FILE' });
+      const b = laptop();
+      for (const keep of [0, 10, 3000, bytes.length - 30]) {
+        writeFileSync(file, bytes.subarray(0, keep));
+        expect(() => b.lib.openMoved(file)).toThrow(damaged);
+      }
+      const entries = unzipSync(bytes);
+      const manifest = JSON.parse(strFromU8(entries['manifest.json']!)) as { files: unknown[] };
+      manifest.files.push(manifest.files[0]);
+      writeFileSync(
+        file,
+        zipSync({ ...entries, 'manifest.json': strToU8(JSON.stringify(manifest)) }),
+      );
+      expect(() => b.lib.openMoved(file)).toThrow(damaged);
+    });
+
+    it("won't save what couldn't be opened, and leaves the last good copy alone", () => {
+      const { a, store, file, bytes } = saved();
+      const log = store.auditLog().length;
+      writeFileSync(join(store.folder, 'cards', 'holiday.mp4'), new Uint8Array(26 * 1024 * 1024));
+      expect(() => a.lib.saveForMove(file)).toThrow(
+        expect.objectContaining({
+          code: 'STORE_MOVE_TOO_BIG_TO_SAVE',
+          words: {
+            key: 'errors.STORE_MOVE_TOO_BIG_TO_SAVE_2',
+            values: { file: 'cards/holiday.mp4', size: 26, max: 25 },
+          },
+        }),
+      );
+      expect(readFileSync(file).equals(bytes)).toBe(true);
+      expect(readdirSync(a.root).filter((n) => n.endsWith('.tmp'))).toEqual([]);
+      expect(store.auditLog()).toHaveLength(log);
+
+      rmSync(join(store.folder, 'cards', 'holiday.mp4'));
+      for (const limits of [
+        { ...MOVE_LIMITS, totalBytes: 5000 },
+        { ...MOVE_LIMITS, files: 2 },
+      ]) {
+        expect(() => checkCanPack(store, [], limits)).toThrow(
+          expect.objectContaining({
+            code: 'STORE_MOVE_TOO_BIG_TO_SAVE',
+            words: expect.objectContaining({ key: 'errors.STORE_MOVE_TOO_BIG_TO_SAVE' }),
+          }),
+        );
+      }
+    });
   });
 
   describe("the event's own card types (#550)", () => {

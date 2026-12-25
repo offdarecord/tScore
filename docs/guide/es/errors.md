@@ -112,6 +112,18 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Sigue puntuando como hasta ahora: las pruebas se siguen abriendo desde donde estaban. Vuelve a probar **Mover las pruebas** en **Gestionar pruebas** más tarde (si la carpeta sincronizada solo guarda los archivos en línea, deja antes que se descarguen). Si sigue fallando, envía el registro a los responsables del proyecto (consulta [Copias de seguridad y restauración](backups.md)).
 
+### TS-DB-011
+
+**Ese archivo es demasiado grande para ser una prueba de tScore.** Una prueba guardada como un solo archivo (`.tscore`) puede contener hasta 2 GB, suficiente para 250 pilotos durante 3 días de 5 vueltas con una foto de cada tarjeta. Este contiene más, o uno de los archivos que lleva dentro es mucho más grande que cualquier foto de una tarjeta, así que tScore lo rechazó antes de abrirlo. No se cambió nada en este portátil.
+
+**Qué hacer:** Comprueba que es el archivo correcto. Si lo es, pide una copia nueva, guardada con **Guardar como un solo archivo…** en el portátil de origen (consulta [Compartir o mover esta prueba](backups.md#share-or-move-this-event)).
+
+### TS-DB-012
+
+**Esta prueba es demasiado grande para guardarla en un solo archivo.** Un solo archivo puede contener hasta 2 GB y 10 000 archivos, sin ninguna foto ni otro archivo de más de 25 MB, para que cualquier portátil pueda abrirlo. Esta prueba tiene más. La prueba en sí está bien: sigue puntuando; sus copias de seguridad siguen funcionando.
+
+**Qué hacer:** Si el mensaje nombra un archivo, seguramente alguien puso en la carpeta de la prueba algo que no es de tScore: sácalo de ahí y vuelve a intentarlo. Si no, lo que ocupa son las fotos de las tarjetas: cierra la prueba, elige **Borrar los escaneos de tarjetas…** para ella en **Gestionar pruebas** (se conserva una copia pequeña de cada tarjeta) y guárdala desde ahí como un solo archivo.
+
 ## Configuración de la prueba <a id="event-setup"></a>
 
 ### TS-SET-001

@@ -167,6 +167,8 @@ que las tarjetas más recientes aún no estén en ellos.
    relevo): en el otro portátil, elige **Abrir archivo de prueba…** en Inicio y elige el archivo
    `.tscore`. tScore comprueba que la copia está completa y sin daños, y la abre como una carpeta
    de prueba nueva. No se cambia nada de lo que ya hay en ese portátil.
+   Un archivo `.tscore` puede contener hasta 2 GB, suficiente para 250 pilotos durante 3 días de
+   5 vueltas con una foto de cada tarjeta. Si es más grande, tScore lo rechaza y no cambia nada.
 3. Sigue puntuando **solo en ese portátil**. Las tarjetas introducidas en el primer portátil
    después de guardar la copia no estarán en ella.
 

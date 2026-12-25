@@ -1,4 +1,4 @@
-<!-- translated-from: 468139f1 -->
+<!-- translated-from: 4b0befb2 -->
 
 # Points du championnat <a id="series-points"></a>
 
@@ -119,6 +119,6 @@ qu'elle soit de nouveau marquée définitive.
 
 ## Enregistrer le classement pour le partager <a id="save-the-tally-to-share"></a>
 
-Choisissez **Enregistrer le PDF…** ou **Enregistrer le CSV…**. Cochez **Noms des jeunes en
+Choisissez **Enregistrer le PDF…** ou **Enregistrer le CSV…**. Activez **Noms des jeunes en
 initiale** pour appliquer cette règle aux catégories jeunes de toutes les manches, comme pour les
 résultats d'une manche.

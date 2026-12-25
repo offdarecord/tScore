@@ -19,6 +19,11 @@ export function formatDate(iso: string, locale: string = dateLocaleNow()): strin
     .replace(/,/g, '');
 }
 
+/** 0.27 → "27%", or "27 %" where the laptop's language writes it that way. */
+export function formatPercent(part: number, locale: string = dateLocaleNow()): string {
+  return new Intl.NumberFormat(locale, { style: 'percent' }).format(part);
+}
+
 /** Today in the laptop's time zone, as YYYY-MM-DD. */
 export function today(): string {
   const d = new Date();

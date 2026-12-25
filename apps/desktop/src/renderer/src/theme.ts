@@ -100,6 +100,9 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
  * Body text is at least 16 px. Add design tokens here, not in individual components.
  */
 export const theme = createTheme({
+  // Nothing moves when the laptop is set to reduce motion (Mantine's own movements; ours are in
+  // motion.css).
+  respectReducedMotion: true,
   primaryColor: 'blue',
   // Dark shade 8 keeps white text on filled buttons at 4.5:1 or better.
   primaryShade: { light: 8, dark: 8 },
@@ -118,6 +121,23 @@ export const theme = createTheme({
     // by side then line up whether or not they have help text (scorer review, 25 Nov 2026).
     InputWrapper: {
       defaultProps: { inputWrapperOrder: ['label', 'input', 'description', 'error'] },
+    },
+    Switch: { classNames: { thumb: 'ts-switch-thumb' } },
+    // Grow out of the button that opened it: motion.css picks the corner.
+    Menu: {
+      classNames: { dropdown: 'ts-menu' },
+      defaultProps: {
+        transitionProps: {
+          duration: 160,
+          exitDuration: 100,
+          timingFunction: 'ease-out',
+          transition: {
+            in: { opacity: 1, transform: 'scale(1)' },
+            out: { opacity: 0, transform: 'scale(.6)' },
+            transitionProperty: 'transform, opacity',
+          },
+        },
+      },
     },
     // A light alert's title in its own colour (green 3.8:1 on pale green, yellow worse) is too
     // faint: titles use the text colour, and the alert's colour stays in its background and icon.

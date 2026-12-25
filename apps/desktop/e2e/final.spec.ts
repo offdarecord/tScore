@@ -119,6 +119,7 @@ test('results are marked final, reopened with a reason, and revised', async () =
   const save = window.getByRole('dialog', { name: 'Save results' });
   await expect(save).toContainText('ECT results FINAL rev 2 2027-02-06');
   await expect(save).not.toContainText('provisional');
+  await expect(save).toContainText(/\d+ files to save/);
   await save.getByRole('button', { name: /^Save all/ }).click();
   const saved = window.getByRole('status').filter({ hasText: /Saved \d+ files to/ });
   const folder = (await saved.textContent())

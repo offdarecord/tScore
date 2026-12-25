@@ -105,5 +105,5 @@ counted yet** until it's marked final again.
 
 ## Save the tally to share
 
-Choose **Save PDF…** or **Save CSV…**. Tick **Junior surnames as an initial** to apply that rule
+Choose **Save PDF…** or **Save CSV…**. Turn on **Junior surnames as an initial** to apply that rule
 to every round's junior classes, as for round results.

@@ -41,7 +41,12 @@ export async function saveResultsTo(
   }
   await dialog.getByRole('button', { name: /^Save (all|chosen)/ }).click();
   // Saving every PDF, page and picture takes a while on a slow macOS runner.
-  await expect(dialog).toBeHidden({ timeout: timeout ?? 60_000 });
+  // The button that saved is now the one that opens the folder, and has the focus (Enter).
+  const open = dialog.getByRole('button', { name: /^Open folder/ });
+  await expect(open).toBeFocused({ timeout: timeout ?? 60_000 });
+  await expect(dialog.getByRole('status').filter({ hasText: /^Saved/ })).toContainText(folder);
+  await window.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
   await expect(window.getByRole('status').filter({ hasText: /Saved \d+ files? to/ })).toContainText(
     folder,
   );

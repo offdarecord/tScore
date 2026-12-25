@@ -1263,6 +1263,8 @@
     "saveAll": "Alles speichern",
     "saveChosen": "Auswahl speichern",
     "cancel": "Abbrechen",
+    "toSave_one": "1 Datei zu speichern",
+    "toSave_other": "{{count}} Dateien zu speichern",
     "stop": "Stopp",
     "starting": "Wird gestartet …",
     "progressLabel": "Ergebnisse werden gespeichert",

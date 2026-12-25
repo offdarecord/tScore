@@ -1,4 +1,4 @@
-<!-- translated-from: a81af1c8 -->
+<!-- translated-from: e320d5e2 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -77,8 +77,10 @@ Der Ordner liegt im Ordner `exports` der Veranstaltung; **Ändern …** speicher
 einem USB-Stick. Der Dialog zeigt, was gespeichert wird und wie viele Fahrerblätter. Erneutes
 Speichern ersetzt die Dateien, die tScore dort zuletzt geschrieben hat, sodass das alte Blatt
 eines zurückgezogenen Fahrers nicht liegen bleibt; eigene Dateien bleiben unberührt. Bei einer
-großen Veranstaltung dauert es etwas: Ein Balken zeigt den Fortschritt und die ungefähre
-Restzeit, und **Stopp** behält, was schon geschrieben ist. **Ordner öffnen** öffnet ihn.
+großen Veranstaltung dauert es etwas: **Alles speichern** wird zu einem Balken, der den Fortschritt
+und die ungefähre Restzeit zeigt, und **Stopp** behält, was schon geschrieben ist. Danach heißt
+dieselbe Schaltfläche **Ordner öffnen**: Drücken Sie noch einmal **Eingabe**, um die Dateien zu
+sehen, oder **Esc**, um das Fenster zu schließen.
 
 Vorläufige Ergebnisse tragen oben **VORLÄUFIG** mit dem, was fehlt; endgültige tragen
 **ENDGÜLTIG** und kommen in einen eigenen Ordner („DEMO1 Ergebnisse FINAL 2027-02-06“, nach
@@ -138,9 +140,9 @@ ENDGÜLTIG. Ein Bild erscheint direkt im Chat, ohne PDF zu öffnen. Eine Klasse 
 Fahrern bekommt zwei oder mehr Bilder („… Trial 2 (2 von 2).png“).
 
 Seiten und Bilder enthalten genau, was das PDF enthält: Fahrer außer Wertung nur mit Zählungen,
-und Nachnamen von Jugendfahrern folgen dem Häkchen unten.
+und Nachnamen von Jugendfahrern folgen dem Schalter unten.
 
-Setzen Sie ein Häkchen bei **Nachnamen von Jugendfahrern als Initiale zeigen („Riley M.“)**, um
+Schalten Sie **Nachnamen von Jugendfahrern als Initiale zeigen („Riley M.“)** ein, um
 für Fahrer in Jugendklassen „Riley M.“ zu drucken. Das ändert nur gespeicherte Dateien: Auf
 diesem Laptop zeigen die Ergebnisse immer volle Namen.
 
@@ -186,7 +188,7 @@ Tag eine eigene Reihe. Eine dreitägige Veranstaltung braucht zwei Seiten.
 - Das Blatt eines Fahrers außer Wertung zeigt nur seine Anzahlen, ohne Wertungen oder Fotos, wie
   im Ergebnis.
 - Der Nachname eines Jugendfahrers steht als Initiale („Riley M.“), wenn **Nachnamen von
-  Jugendfahrern als Initiale zeigen** angehakt ist, wie im gespeicherten Ergebnis.
+  Jugendfahrern als Initiale zeigen** eingeschaltet ist, wie im gespeicherten Ergebnis.
 - Vor dem Klassennamen steht das Quadrat in der Farbe ihrer Linie, dahinter z. B. „Grüne Linie“,
   wie im Ergebnis-PDF, außer die Linienfarben sind in der Einrichtung abgeschaltet.
 - Die Logos von Club und Veranstaltung stehen über dem Namen der Veranstaltung, die Logos der

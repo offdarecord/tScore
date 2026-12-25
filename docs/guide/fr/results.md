@@ -1,4 +1,4 @@
-<!-- translated-from: a81af1c8 -->
+<!-- translated-from: e320d5e2 -->
 
 # Résultats <a id="results"></a>
 
@@ -78,8 +78,10 @@ Le dossier se trouve dans le dossier `exports` de l'épreuve ; **Changer…** en
 par exemple sur une clé USB. La fenêtre indique ce qui sera enregistré et combien de fiches
 pilote. Enregistrer à nouveau remplace les fichiers que tScore y a écrits la dernière fois, pour
 que l'ancienne fiche d'un pilote retiré ne traîne pas ; les fichiers que vous y avez mis ne sont
-pas touchés. Une grande épreuve prend un moment : une barre montre l'avancement et le temps
-restant environ, et **Arrêter** garde ce qui est déjà écrit. **Ouvrir le dossier** l'ouvre.
+pas touchés. Une grande épreuve prend un moment : **Tout enregistrer** devient une barre qui montre
+l'avancement et le temps restant environ, et **Arrêter** garde ce qui est déjà écrit. Ensuite, le
+même bouton devient **Ouvrir le dossier** : appuyez encore sur **Entrée** pour voir les fichiers, ou
+sur **Échap** pour fermer la fenêtre.
 
 Les résultats provisoires portent **PROVISOIRES** en haut, avec ce qui manque ; les définitifs
 indiquent **DÉFINITIFS** et vont dans leur propre dossier (« DEMO1 résultats FINAL 2027-02-06 »,
@@ -140,9 +142,9 @@ ouvrir. Une catégorie de plus de 20 pilotes prend deux images ou plus (« … T
 2).png »).
 
 Les pages et les images contiennent exactement ce que contient le PDF : un pilote hors classement
-n'a que ses décomptes, et les noms des jeunes suivent la case ci-dessous.
+n'a que ses décomptes, et les noms des jeunes suivent l'interrupteur ci-dessous.
 
-Cochez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour imprimer
+Activez **Afficher le nom des jeunes pilotes en initiale (« Riley M. »)** pour imprimer
 « Riley M. » pour les pilotes des catégories jeunes. Cela ne change que les fichiers
 enregistrés : sur cet ordinateur, les résultats montrent toujours les noms complets.
 
@@ -187,7 +189,7 @@ tours, chaque jour a sa propre rangée. Une épreuve de trois jours prend deux p
 - La fiche d'un pilote hors compétition n'a que ses totaux par note, sans points ni photos, comme
   dans les résultats.
 - Le nom d'un jeune pilote est en initiale (« Riley M. ») si **Afficher le nom des jeunes
-  pilotes en initiale** est coché, comme dans les résultats enregistrés.
+  pilotes en initiale** est activé, comme dans les résultats enregistrés.
 - Le nom de la catégorie porte le carré de la couleur de sa ligne et, par exemple, « Ligne verte »,
   comme sur le PDF des résultats, sauf si les couleurs de ligne sont désactivées dans la
   configuration.

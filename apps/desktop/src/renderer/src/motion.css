@@ -1,0 +1,136 @@
+/*
+ * Small movements shared by every screen (docs/design-system.md, Motion). Each is short, and all
+ * of them stop when the laptop is set to reduce motion (the rule at the end).
+ */
+
+/* Switches: the knob stretches towards the side it's going to, then snaps in. Its leading edge
+   moves first, and its other edge follows. */
+.ts-switch-thumb {
+  --near: var(--switch-track-label-padding);
+  --far: calc(100% - var(--switch-thumb-size) - var(--switch-track-label-padding));
+  width: auto;
+  inset-inline: var(--near) var(--far);
+  transition:
+    inset-inline-start 110ms ease-out,
+    inset-inline-end 140ms ease-out 90ms;
+}
+
+input:checked + * > .ts-switch-thumb {
+  inset-inline: var(--far) var(--near);
+  transition:
+    inset-inline-end 110ms ease-out,
+    inset-inline-start 140ms ease-out 90ms;
+}
+
+/* Tabs in a GlidingTabsList: the highlight is one shape that slides, so the tabs draw no line. */
+.ts-gliding-tabs [role='tab'][data-active] {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.ts-gliding-tabs-highlight {
+  background-color: var(--mantine-primary-color-light);
+  border-bottom: 2px solid var(--mantine-primary-color-filled);
+  border-radius: var(--mantine-radius-default) var(--mantine-radius-default) 0 0;
+}
+
+/* Menus: grow out of the button that opened them, whichever side of it there was room for. */
+.ts-menu[data-position^='bottom'] {
+  transform-origin: top center;
+}
+
+.ts-menu[data-position='bottom-end'] {
+  transform-origin: top right;
+}
+
+.ts-menu[data-position='bottom-start'] {
+  transform-origin: top left;
+}
+
+.ts-menu[data-position^='top'] {
+  transform-origin: bottom center;
+}
+
+.ts-menu[data-position='top-end'] {
+  transform-origin: bottom right;
+}
+
+.ts-menu[data-position='top-start'] {
+  transform-origin: bottom left;
+}
+
+/* Something arriving where grey shapes or nothing stood. */
+.ts-appear {
+  animation: ts-appear 200ms ease-out both;
+}
+
+/* Grey shapes wait a moment first, so a quick answer never flashes them. */
+.ts-appear-late {
+  animation: ts-appear 200ms ease-out 200ms both;
+}
+
+@keyframes ts-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ProgressButton: the bar starts and ends as the button's own shape. */
+.ts-progress-button {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ts-progress-button > button {
+  transition: opacity 140ms ease-out 140ms;
+}
+
+.ts-progress-button-bar {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  width: var(--button-width);
+  height: 100%;
+  background-color: var(--mantine-primary-color-filled);
+  visibility: hidden;
+  /* It holds the focus while it runs, but there's nothing to press. */
+  outline: none;
+  transition:
+    width 260ms ease-out,
+    height 200ms ease-out,
+    top 200ms ease-out,
+    background-color 200ms ease-out,
+    visibility 0s 260ms;
+}
+
+.ts-progress-button[data-running] > button {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 60ms ease-out;
+}
+
+.ts-progress-button[data-running] .ts-progress-button-bar {
+  top: calc(50% - 6px);
+  width: 100%;
+  height: 12px;
+  background-color: var(--mantine-color-default-border);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/*
+ * The laptop is set to reduce motion: things change at once. The spinner is the exception: a
+ * still one would look stuck.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.mantine-Loader-root),
+  *:not(.mantine-Loader-root)::before,
+  *:not(.mantine-Loader-root)::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

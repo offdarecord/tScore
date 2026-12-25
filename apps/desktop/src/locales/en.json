@@ -1263,6 +1263,8 @@
     "saveAll": "Save all",
     "saveChosen": "Save chosen",
     "cancel": "Cancel",
+    "toSave_one": "1 file to save",
+    "toSave_other": "{{count}} files to save",
     "stop": "Stop",
     "starting": "Starting…",
     "progressLabel": "Saving results",

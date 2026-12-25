@@ -61,8 +61,9 @@ DEMO1 results 2027-02-06\
 The folder is in the event's `exports` folder; **Change…** saves somewhere else, such as a USB
 stick. The dialog lists what will be saved and how many rider sheets. Saving again replaces the
 files tScore wrote there last time, so a withdrawn rider's old sheet doesn't linger; files you put
-there yourself are left alone. A big event takes a while: a bar shows how far it has got and
-about how long is left, and **Stop** keeps what's already written. **Open folder** opens it.
+there yourself are left alone. A big event takes a while: **Save all** turns into a bar that shows how
+far it has got and about how long is left, and **Stop** keeps what's already written. Then the same
+button is **Open folder**: press **Enter** again to see the files, or **Esc** to close the box.
 
 Provisional results print **PROVISIONAL** at the top with what's missing; final ones say
 **FINAL** and go to a folder of their own ("DEMO1 results FINAL 2027-02-06", then "… FINAL rev 2 …"
@@ -114,9 +115,9 @@ FINAL. A picture shows straight in a chat, with no PDF to open. A class with mor
 takes two or more pictures ("… Trial 2 (2 of 2).png").
 
 The pages and pictures hold exactly what the PDF holds: a non-competitive rider has counts only,
-and junior surnames follow the tick below.
+and junior surnames follow the switch below.
 
-Tick **Show junior riders' surnames as an initial** to print "Riley M." for riders in junior
+Turn on **Show junior riders' surnames as an initial** to print "Riley M." for riders in junior
 classes. It only changes saved files: results on this laptop always show full names.
 
 Each class's heading starts with a small square in the colour of its line, and names it ("Trial 1
@@ -155,7 +156,7 @@ days sit side by side, from 4 laps each day has its own row. A three-day event t
 - A non-competitive rider's sheet has their counts only, with no scores or photos, as on the
   results.
 - A junior's surname is an initial ("Riley M.") when **Show junior riders' surnames as an
-  initial** is ticked, the same as on the saved results.
+  initial** is on, the same as on the saved results.
 - The class name has its line colour square and "Green line", as on the results PDF, unless
   line colours are turned off in Event setup.
 - The club and event logos sit above the event's name, and the sponsors' logos along the foot of

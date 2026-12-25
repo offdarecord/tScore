@@ -50,6 +50,8 @@ If nothing fits, make it shared (renderer root, documented here and in
 | ----------------------------------------------------------------- | ------------------------------------------------ |
 | Leave a screen ("← All events", "← Card types")                   | `BackButton` (`to` names a sub-screen's parent)  |
 | Previous / next step in a wizard                                  | `StepButtons`                                    |
+| A main button that shows progress, then what's next               | `ProgressButton`                                 |
+| Tabs                                                              | Mantine `Tabs` with `GlidingTabsList`            |
 | A feature not built yet                                           | `ComingSoonButton`                               |
 | Show an `AppError` to the user                                    | `ErrorAlert`                                     |
 | Mark a required box with no field label (table header)            | `RequiredMark`                                   |

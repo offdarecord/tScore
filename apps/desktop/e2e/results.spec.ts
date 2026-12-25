@@ -198,7 +198,9 @@ test('Save results saves everything into one folder, with junior surnames as an 
   expect(sections).not.toContain('Casey Hill');
 
   // Choose what to save: only the CSVs, with full names. The choice is kept for next time.
-  await window.getByLabel(/Show junior riders' surnames as an initial/).uncheck();
+  await window
+    .getByRole('switch', { name: /Show junior riders' surnames as an initial/ })
+    .click({ force: true });
   await window.getByRole('button', { name: /^Save results…/ }).click();
   await dialog.getByRole('button', { name: 'Choose what to save' }).click();
   for (const box of await dialog.getByRole('checkbox').all()) await box.uncheck();
@@ -236,6 +238,107 @@ test('Save results saves everything into one folder, with junior surnames as an 
     .toEqual([csvOnly]);
 });
 
+test('Save all turns into a bar with Stop beside it, then into Open folder, in one spot', async () => {
+  await eventWithRiders();
+  await typeCards([[4, '0102000000']]);
+  await nav().getByRole('button', { name: 'Results' }).click();
+  // Each file waits its turn here, so the bar can be looked at and stopped part-way.
+  await run.app.evaluate(({ BrowserWindow }) => {
+    const g = globalThis as unknown as { printing: number; hold: boolean; opened: string[] };
+    g.printing = 0;
+    g.hold = true;
+    const proto = Object.getPrototypeOf(BrowserWindow.getAllWindows()[0]?.webContents) as {
+      printToPDF: (o: Electron.PrintToPDFOptions) => Promise<Buffer>;
+    };
+    const real = proto.printToPDF;
+    proto.printToPDF = async function (o) {
+      g.printing++;
+      while (g.hold && g.printing > 1) await new Promise((r) => setTimeout(r, 20));
+      return real.call(this, o);
+    };
+  });
+  const hold = (on: boolean) =>
+    run.app.evaluate((_, h) => {
+      const g = globalThis as unknown as { printing: number; hold: boolean };
+      g.printing = 0;
+      g.hold = h;
+    }, on);
+
+  await window.keyboard.press('ControlOrMeta+s');
+  const dialog = window.getByRole('dialog', { name: 'Save results' });
+  await expect(dialog.getByText(/^Results are provisional/)).toBeVisible();
+  await window.keyboard.press('Enter');
+  const line = dialog.getByRole('status');
+  const bar = dialog.getByRole('progressbar', { name: 'Saving results' });
+  await expect(bar).toBeVisible();
+  await expect(line).toContainText('Summary results: 1 of 1');
+  await expect(dialog.getByRole('button', { name: /^Save all/ })).toHaveCount(0);
+  await expectAccessible();
+  // A second Enter, or Esc, neither stops the save nor closes the box.
+  await window.keyboard.press('Enter');
+  await window.keyboard.press('Escape');
+  await expect(bar).toBeVisible();
+
+  // Stop: the file being written is finished, and the box offers to save again.
+  await dialog.getByRole('button', { name: 'Stop' }).click();
+  await hold(false);
+  await expect(line).toContainText('Stopped: 2 files saved', {
+    timeout: 30_000,
+  });
+  await expect(dialog.getByRole('button', { name: /^Save all/ })).toBeFocused();
+  await expect(bar).toBeHidden();
+
+  // Saved: Enter opens the folder, and the box stays until it's closed.
+  await window.keyboard.press('Enter');
+  await expect(dialog.getByRole('button', { name: /^Open folder/ })).toBeFocused({
+    timeout: 60_000,
+  });
+  await expect(line).toContainText(/Saved \d+ files to/);
+  await expectAccessible();
+  await run.app.evaluate(({ shell }) => {
+    const g = globalThis as unknown as { opened: string[] };
+    g.opened = [];
+    shell.openPath = ((p: string) => {
+      g.opened.push(p);
+      return Promise.resolve('');
+    }) as typeof shell.openPath;
+  });
+  await window.keyboard.press('Enter');
+  await expect
+    .poll(() => run.app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened))
+    .toHaveLength(1);
+
+  // Changing what to save makes it a save again.
+  await dialog.getByRole('button', { name: 'Choose what to save' }).click();
+  await dialog.getByRole('checkbox', { name: 'Full results PDF' }).uncheck();
+  await expect(dialog.getByRole('button', { name: /^Save chosen/ })).toBeVisible();
+  await window.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(window.getByRole('status').filter({ hasText: /Saved \d+ files to/ })).toBeVisible();
+});
+
+test('nothing moves when the laptop is set to reduce motion', async () => {
+  await window.emulateMedia({ reducedMotion: 'reduce' });
+  await eventWithRiders();
+  await nav().getByRole('button', { name: 'Results' }).click();
+  await window.getByRole('tab').nth(1).click();
+  const moving = () =>
+    window.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((a) => Number(a.effect?.getComputedTiming().duration ?? 0) > 0).length,
+    );
+  expect(await moving()).toBe(0);
+  await window
+    .getByRole('switch', { name: /Show junior riders' surnames as an initial/ })
+    .click({ force: true });
+  expect(await moving()).toBe(0);
+  await window.getByRole('button', { name: /^Save results…/ }).click();
+  await expect(window.getByRole('dialog', { name: 'Save results' })).toBeVisible();
+  expect(await moving()).toBe(0);
+});
+
 test("a rider's score sheet is saved from their row", async () => {
   await eventWithRiders();
   await typeCards([...ALL_LAPS(1, '0000000001'), [2, '0000000000'], [3, '0000000000']]);
@@ -270,7 +373,9 @@ test("a rider's score sheet is saved from their row", async () => {
   await expect(dialog).toContainText('4 · Riley M.');
   await window.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await window.getByLabel(/Show junior riders' surnames as an initial/).uncheck();
+  await window
+    .getByRole('switch', { name: /Show junior riders' surnames as an initial/ })
+    .click({ force: true });
   await window.getByRole('button', { name: 'Sheet for rider 1' }).click();
   await dialog.getByLabel('Rider number').fill('4');
   await expect(dialog).toContainText('4 · Riley Moss');

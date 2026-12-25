@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Loader, Modal, Radio, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Loader, Modal, Radio, Skeleton, Stack, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -114,10 +114,11 @@ export function EntryPlaceDialog(
       <Stack gap="md">
         {error && <ErrorAlert error={error} withHelp={false} onClose={() => setError(null)} />}
 
-        {(step.kind === 'loading' || step.kind === 'reading') && (
+        {step.kind === 'loading' && <EventsComing />}
+        {step.kind === 'reading' && (
           <Group gap="sm" role="status">
             <Loader size="sm" />
-            <Text>{t(step.kind === 'reading' ? 'entryPlace.reading' : 'entryPlace.loading')}</Text>
+            <Text>{t('entryPlace.reading')}</Text>
           </Group>
         )}
 
@@ -143,7 +144,12 @@ export function EntryPlaceDialog(
           (step.events.length === 0 ? (
             <Text>{t('entryPlace.noEvents')}</Text>
           ) : (
-            <Radio.Group label={t('entryPlace.chooseEvent')} value={chosen} onChange={setChosen}>
+            <Radio.Group
+              className="ts-appear"
+              label={t('entryPlace.chooseEvent')}
+              value={chosen}
+              onChange={setChosen}
+            >
               <Stack gap="sm" mt="xs">
                 {step.events.map((e) => (
                   <Radio
@@ -196,5 +202,29 @@ export function EntryPlaceDialog(
         </Text>
       </Stack>
     </Modal>
+  );
+}
+
+/**
+ * Waiting on the internet: grey shapes where the events will be, so nothing jumps when they come.
+ * Only for waits like this one; tScore's own screens open too quickly to need it.
+ */
+function EventsComing() {
+  const { t } = useTranslation();
+  return (
+    <div role="status">
+      <Text>{t('entryPlace.loading')}</Text>
+      <Stack gap="sm" mt="xs" className="ts-appear-late" aria-hidden>
+        {['60%', '45%', '55%'].map((width) => (
+          <Group key={width} gap="sm" wrap="nowrap" align="flex-start">
+            <Skeleton circle height={20} />
+            <Stack gap={8} flex={1} py={4}>
+              <Skeleton height={16} width={width} />
+              <Skeleton height={14} width="35%" />
+            </Stack>
+          </Group>
+        ))}
+      </Stack>
+    </div>
   );
 }

@@ -17,7 +17,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import {
   type ClubCardChoice,
@@ -32,7 +32,7 @@ import { DamagedFileError, SetupError, StoreError } from './errors.js';
 import { EVENT_FILE, EventStore, type ShortenDecision, type StoreContext } from './event-store.js';
 import { fullSizeCardPhotos, readManagedEvent, type ManagedEvent } from './manage.js';
 import type { CardProfileShelf } from './card-profiles.js';
-import { packEvent, unpackEvent } from './move.js';
+import { checkCanPack, packEvent, unpackEvent } from './move.js';
 import { copyEventFolder, eventFoldersIn } from './relocate.js';
 import { SERIES_DIR } from './series.js';
 import { UnreadCards } from './unread-cards.js';
@@ -213,19 +213,18 @@ export class EventLibrary {
     file: string,
     withCardTypes?: (cardTypes: ReadonlyMap<string, Uint8Array>) => void,
   ): EventStore {
-    const { manifest, files, cardTypes } = unpackEvent(readFileSync(file));
-    mkdirSync(this.eventsDir, { recursive: true });
-    const folder = this.#freeFolder(manifest.event.date, safeName(manifest.event.code));
+    let folder: string | undefined;
+    let cardTypes: ReadonlyMap<string, Uint8Array>;
     let store: EventStore;
     try {
-      for (const [path, data] of files) {
-        const target = join(folder, ...path.split('/'));
-        mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, data);
-      }
-      store = EventStore.open(folder, this.context());
+      ({ cardTypes } = unpackEvent(file, ({ event }) => {
+        folder = this.#freeFolder(event.date, safeName(event.code));
+        mkdirSync(folder, { recursive: true });
+        return folder;
+      }));
+      store = EventStore.open(folder as string, this.context());
     } catch (err) {
-      rmSync(folder, { recursive: true, force: true });
+      if (folder !== undefined) rmSync(folder, { recursive: true, force: true });
       throw err;
     }
     store.noteMovedIn(basename(file));
@@ -512,20 +511,23 @@ export class EventLibrary {
   }
 
   #pack(store: EventStore, file: string): { bytes: number; files: number; cardTypes: number } {
-    store.noteMovedOut(basename(file));
     // The card types it accepts and any a saved card was read as (#550).
     const used = [...acceptedCardTypes(store.setup.event), ...store.cardTypesUsed()];
     const cardTypes = this.#cardShelf?.carry(used) ?? [];
-    const data = packEvent(store, this.#appVersion, this.#now(), cardTypes);
+    checkCanPack(store, cardTypes);
+    store.noteMovedOut(basename(file));
     const tmp = `${file}.tmp`;
-    writeFileSync(tmp, data);
-    renameSync(tmp, file);
-    const checked = unpackEvent(readFileSync(file));
-    return {
-      bytes: data.length,
-      files: checked.files.size,
-      cardTypes: checked.cardTypes.size,
-    };
+    try {
+      packEvent(store, tmp, this.#appVersion, this.#now(), cardTypes);
+      // Read back and checked before it takes the name, so a bad copy never replaces a good one.
+      const checked = unpackEvent(tmp);
+      const bytes = statSync(tmp).size;
+      renameSync(tmp, file);
+      return { bytes, files: checked.files, cardTypes: checked.cardTypes.size };
+    } catch (err) {
+      rmSync(tmp, { force: true });
+      throw err;
+    }
   }
 
   /** Make a new event and open it (closing any open event). */

@@ -112,6 +112,18 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Continuez à pointer comme avant : les épreuves s'ouvrent toujours depuis leur emplacement. Réessayez **Déplacer les épreuves** dans **Gérer les épreuves** plus tard (si le dossier synchronisé ne garde les fichiers qu'en ligne, laissez-les d'abord se télécharger). Si cela échoue encore, envoyez le journal aux responsables du projet (voir [Sauvegardes et restauration](backups.md)).
 
+### TS-DB-011
+
+**Ce fichier est trop gros pour être une épreuve tScore.** Une épreuve enregistrée en un seul fichier (`.tscore`) peut contenir jusqu'à 2 Go, assez pour 250 pilotes sur 3 jours de 5 tours avec une photo de chaque carton. Celui-ci en contient plus, ou l'un des fichiers qu'il renferme est bien plus gros que n'importe quelle photo de carton : tScore l'a donc refusé avant de l'ouvrir. Rien n'a été modifié sur cet ordinateur.
+
+**Que faire:** Vérifiez que c'est le bon fichier. Si oui, demandez une nouvelle copie, enregistrée avec **Enregistrer en un seul fichier…** sur l'ordinateur d'origine (voir [Partager ou déplacer cette épreuve](backups.md#share-or-move-this-event)).
+
+### TS-DB-012
+
+**Cette épreuve est trop grosse pour être enregistrée en un seul fichier.** Un seul fichier peut contenir jusqu'à 2 Go et 10 000 fichiers, sans photo ni autre fichier de plus de 25 Mo, pour que n'importe quel ordinateur puisse l'ouvrir. Cette épreuve en a plus. L'épreuve elle-même va bien : continuez à saisir les scores, ses sauvegardes fonctionnent toujours.
+
+**Que faire:** Si le message nomme un fichier, quelqu'un a sans doute mis dans le dossier de l'épreuve quelque chose qui ne vient pas de tScore : sortez-le du dossier et réessayez. Sinon, ce sont les photos des cartons qui prennent la place : fermez l'épreuve, choisissez pour elle **Supprimer les scans de cartons…** dans **Gérer les épreuves** (une petite copie de chaque carton est conservée), puis enregistrez-la de là en un seul fichier.
+
 ## Réglages de l'épreuve <a id="event-setup"></a>
 
 ### TS-SET-001

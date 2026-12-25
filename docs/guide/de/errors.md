@@ -112,6 +112,18 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Werten Sie weiter aus wie bisher: Die Veranstaltungen öffnen sich weiter dort, wo sie waren. Versuchen Sie **Veranstaltungen verschieben** unter **Veranstaltungen verwalten** später noch einmal (hält der synchronisierte Ordner Dateien nur online, lassen Sie sie zuerst herunterladen). Schlägt es weiter fehl, schicken Sie das Protokoll an die Verantwortlichen (siehe [Sicherungen und Wiederherstellung](backups.md)).
 
+### TS-DB-011
+
+**Diese Datei ist zu groß für eine tScore-Veranstaltung.** Eine als eine Datei gespeicherte Veranstaltung (`.tscore`) kann bis zu 2 GB enthalten, genug für 250 Fahrer an 3 Tagen mit je 5 Runden und einem Foto jeder Karte. Diese enthält mehr, oder eine einzelne Datei darin ist viel größer als jedes Kartenfoto. Deshalb hat tScore sie vor dem Öffnen abgelehnt. Auf diesem Laptop wurde nichts geändert.
+
+**Was tun:** Prüfen Sie, ob es die richtige Datei ist. Wenn ja, bitten Sie um eine neue Kopie, die auf dem ursprünglichen Laptop mit **Als eine Datei speichern …** gespeichert wurde (siehe [Diese Veranstaltung teilen oder verschieben](backups.md#share-or-move-this-event)).
+
+### TS-DB-012
+
+**Diese Veranstaltung ist zu groß, um sie als eine Datei zu speichern.** Eine Datei kann bis zu 2 GB und 10.000 Dateien enthalten, und kein Foto und keine andere Datei darf größer als 25 MB sein, damit jeder Laptop sie öffnen kann. Diese Veranstaltung hat mehr. Der Veranstaltung selbst fehlt nichts: Werten Sie weiter, auch ihre Sicherungen funktionieren weiterhin.
+
+**Was tun:** Nennt die Meldung eine Datei, liegt im Ordner der Veranstaltung wahrscheinlich etwas, das nicht von tScore stammt: Verschieben Sie es an einen anderen Ort und versuchen Sie es erneut. Sonst brauchen die Kartenfotos den Platz: Schließen Sie die Veranstaltung, wählen Sie für sie unter **Veranstaltungen verwalten** die Option **Kartenscans entfernen …** (eine kleine Kopie jeder Karte bleibt erhalten) und speichern Sie sie dann dort als eine Datei.
+
 ## Veranstaltung einrichten <a id="event-setup"></a>
 
 ### TS-SET-001

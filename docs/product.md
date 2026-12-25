@@ -29,9 +29,14 @@ release that does this at a real club event, with past events coming out exactly
 3. **The day works offline.** Nothing at the venue needs the internet, an account or another company's
    service, and tScore has to run well on battery. Online services save typing beforehand, and each has another way to do
    the same job.
-4. **Less work at the desk.** The desk types only what tScore can't read or work out. A new step has
-   to earn its place. The scan desk stays the simplest screen: make the reading smarter before adding
-   a control.
+4. **Least friction, start to finish.** Every step should take the fewest actions that get it right.
+   - **Before the event:** riders come in from the club's own entry list as it downloads, or straight
+     from Entry Place, with nothing to retype or reformat.
+   - **With the camera:** the desk types only what tScore can't read or work out. The scan desk stays
+     the simplest screen: make the reading smarter before adding a control.
+   - **Without it:** QR codes and the camera are a choice. Manual entry is a first-class way to score
+     a whole event: rider number, one digit per section, Enter, next card, never touching the mouse.
+   - **A new step has to earn its place**, whichever way a club works.
 5. **The club decides.** tScore suggests; a person settles doubtful cards, ride-offs, merged classes
    and penalties. It never renames a club's classes or moves a rider's number.
 6. **It explains itself.** Every result traces back to a card and a log, and every error says what to

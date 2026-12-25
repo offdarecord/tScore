@@ -39,9 +39,17 @@ release that does this at a real club event, with past events coming out exactly
    - **A new step has to earn its place**, whichever way a club works.
 5. **The club decides.** tScore suggests; a person settles doubtful cards, ride-offs, merged classes
    and penalties. It never renames a club's classes or moves a rider's number.
-6. **It explains itself.** Every result traces back to a card and a log, and every error says what to
+6. **Ready for the odd day.** Trials throw up unusual cases, and the desk shouldn't have to leave
+   tScore to deal with one. Handle it properly, and keep it out of the way of an ordinary event.
+   - **Mistakes on a card:** a corrected punch, two holes in a row, a missed section, or a card saved
+     to the wrong rider.
+   - **Riders:** a late entry, a second class, a sidecar pair, or a retirement on day 1 of 2.
+   - **Results:** DNF riders listed above DNS riders, and ties settled by count-back, then a ride-off.
+   - **Rare formats:** gate trials, where the highest score wins ([ADR 0018](adr/0018-gate-trials.md)),
+     and two laps on one card ([ADR 0020](adr/0020-two-laps-on-one-card.md)).
+7. **It explains itself.** Every result traces back to a card and a log, and every error says what to
    do, because there's nobody at the venue to ask.
-7. **Cheap to look after.** Stable and simple beats clever. A new card, label, class list or region
+8. **Cheap to look after.** Stable and simple beats clever. A new card, label, class list or region
    should be a data file, not code.
 
 ## What tScore doesn't do

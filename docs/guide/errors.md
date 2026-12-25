@@ -114,6 +114,18 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Keep scoring as you are: the events still open from where they were. Try **Move events** on **Manage events** again later (if the synced folder keeps files only online, let them download first). If it keeps failing, send the log to the maintainers (see [Saving and backup](backups.md)).
 
+### TS-DB-011
+
+**That file is too big to be a tScore event.** An event saved as one file (`.tscore`) can hold up to 2 GB, enough for 250 riders over 3 days of 5 laps with a photo of every card. This one holds more than that, or a single file inside it is far bigger than any card photo, so tScore refused it before opening it. Nothing on this laptop was changed.
+
+**What to do:** Check it's the right file. If it is, ask for a new copy, saved with **Save as one file…** on the laptop it came from (see [Share or move this event](backups.md#share-or-move-this-event)).
+
+### TS-DB-012
+
+**This event is too big to save as one file.** One file can hold up to 2 GB and 10,000 files, with no photo or other file over 25 MB, so that any laptop can open it. This event has more. The event itself is fine: keep scoring, and its backups still work.
+
+**What to do:** If the message names a file, something that isn't tScore's was probably put in the event's folder: move it out and try again. Otherwise the card photos take the space: close the event, choose **Remove card scans…** for it on **Manage events** (a small copy of each card is kept), then save it as one file from there.
+
 ## Event setup
 
 ### TS-SET-001

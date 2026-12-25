@@ -11,7 +11,7 @@ so they show the current version.
 Name, date and the classes with their sections and laps. Help sits under each box. Changes are
 saved as they're made, with automatic backups.
 
-![Event setup: the table of classes, each with its sections per lap, laps, and whether it's a junior class](media/event-setup.png)
+![Event setup: the table of classes, each with its sections per lap, laps, whether it's a junior class, and its line colour](media/event-setup.png)
 
 ### Import the entry list
 
@@ -60,10 +60,10 @@ in your hand.
 
 ### Review queue
 
-A card the reader isn't sure of goes here with its photo, the doubtful section ringed. Pick the
-score and save, or discard it and scan it again.
+A card the reader isn't sure of goes here with its photo, the doubtful section ringed and shown
+close up. Press the score's number and then Enter to save, or discard the card and scan it again.
 
-![Review queue: rider 11's card photo with section 3 ringed because it has more than one hole, and buttons to pick that section's score](media/review-queue.png)
+![Review queue: rider 11's card photo with section 3 ringed because it has more than one hole, a close-up of that row, and large 0, 1, 2, 3 and 5 buttons to pick its score](media/review-queue.png)
 
 ### When a card isn't simple
 
@@ -139,7 +139,7 @@ Results build up as cards come in, marked provisional until every card is in. Sa
 to print or post, or CSV for a spreadsheet. Mark them final when they're checked; a correction
 afterwards is a new numbered revision.
 
-![Results: Trial 1 ranked, with lap totals, totals and counts of 0s to 5s, marked provisional](media/results.png)
+![Results: Trial 1 ranked, with lap totals, totals and counts of 0s to 5s, marked provisional with 8 cards still missing](media/results.png)
 
 ### Live scores
 
@@ -170,7 +170,7 @@ such. Print one from the rider's row on Results, or every rider's at once.
 
 ## Everything stays on the laptop
 
-![Home: the recent events list, with New event, Open event file and Restore from backup](media/home.png)
+![Home: the recent events list first, with Open event file and New event above it, and buttons below for series points, card types, camera setup, managing events and restoring from a backup](media/home.png)
 
 tScore needs no internet at the venue. Each event is one folder in Documents, saved as each change
 is made, with automatic backups and an optional second copy on a USB stick.

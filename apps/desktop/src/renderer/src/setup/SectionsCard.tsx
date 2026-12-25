@@ -7,6 +7,7 @@ import {
   type DraftOfficial,
   type DraftSection,
 } from './draft';
+import { RemoveButton } from '../RemoveButton';
 
 interface Props {
   readonly draft: Draft;
@@ -123,14 +124,12 @@ export function SectionsCard({ draft, update, errorFor }: Props) {
                 error={errorFor(`officials[${i}].name`)}
                 style={{ flex: '1 1 260px' }}
               />
-              <Button
-                variant="subtle"
-                color="red"
+              <RemoveButton
                 aria-label={t('sections.removeOfficial', { n: i + 1 })}
                 onClick={() => update({ officials: draft.officials.filter((_, j) => j !== i) })}
               >
                 {t('sections.remove')}
-              </Button>
+              </RemoveButton>
             </Group>
           ))}
           <Group>

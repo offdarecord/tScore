@@ -1,4 +1,4 @@
-<!-- translated-from: a855177a -->
+<!-- translated-from: 50ff5b46 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -277,8 +277,22 @@ leerlos; escríbelos en Entrada manual.
 Las tarjetas escaneadas con una puntuación que el lector no pudo decidir esperan aquí con su
 foto. Mientras haya alguna esperando, se muestra un contador rojo en **Cola de revisión** en el
 menú lateral y junto al último mensaje de la mesa de escaneo, para que veas cómo se acumulan sin
-salir de la mesa. Para cada una, mira la foto (o la propia tarjeta), elige la puntuación de cada
-zona indicada y elige **Guardar puntuaciones**. Solo se ofrecen las puntuaciones que admite el
+salir de la mesa. Para cada una:
+
+1. Mira la fila dudosa, en grande junto a la foto con las filas de encima y de debajo (o la propia
+   tarjeta).
+2. Pulsa el número de la puntuación (**0**, **1**, **2**, **3** o **5**), o haz clic en él. Otro
+   número la cambia.
+3. Si hay más de una zona dudosa, salen de una en una: al puntuar una aparece la siguiente. Las
+   puntuaciones elegidas siguen a la vista encima. Elige una para cambiarla, o pulsa **Retroceso**
+   para volver a la anterior.
+4. Pulsa **Intro** o elige **Guardar puntuaciones**. No se guarda nada hasta que cada zona dudosa
+   tenga puntuación.
+
+Con varias tarjetas esperando, las teclas puntúan la primera, o la última en la que hiciste clic. Una
+tarjeta escaneada antes de tScore 0.9.0 no tiene primer plano, y en un
+[trial de puertas](#gate-trials) se hace clic en la puntuación, porque puede ser 10 u 11. Solo se
+ofrecen las puntuaciones que admite el
 tipo de la tarjeta; en una prueba con más de un tipo de tarjeta, cada tarjeta dice como qué tipo
 se leyó. Los resultados siguen siendo provisionales hasta que la cola esté vacía.
 [Excepciones de tarjeta](card-exceptions.md) recoge cada tipo de tarjeta que llega aquí, y por qué.
@@ -531,7 +545,8 @@ le falta una vuelta anterior sigue en el recorrido, y la vuelta que falta es la 
 retraso. Se calcula solo a partir de las tarjetas entregadas y de esas marcas.
 
 - Los pilotos que siguen en el recorrido aparecen primero, con su última tarjeta entregada y el
-  tiempo pasado desde entonces.
+  tiempo pasado desde entonces. Los que van con retraso están arriba en rojo lleno, primero el que
+  lleva más tiempo fuera. Los demás que siguen fuera tienen un borde rojo.
 - Cuando **Todos están localizados**, elige **Cerrar la prueba: revisar y marcar los resultados
   como definitivos** para ir a [Resultados](results.md).
 

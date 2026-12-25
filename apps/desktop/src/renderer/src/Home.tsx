@@ -12,7 +12,7 @@ import {
   Title,
   VisuallyHidden,
 } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type {
   AppError,
@@ -115,30 +115,10 @@ export function Home({
       <Group justify="space-between" wrap="wrap">
         <Title order={2}>{recent?.length ? t('home.events') : t('home.noEventOpen')}</Title>
         <Group gap="sm">
-          <Button onClick={onNew}>{t('home.newEvent')}</Button>
           <Button variant="default" onClick={() => void opened(window.tscore.openEventFile())}>
             {t('home.openFile')}
           </Button>
-          <Button variant="default" onClick={() => void restore()}>
-            {t('home.restore')}
-          </Button>
-          <Button variant="default" onClick={() => void importResults()}>
-            {t('home.importResults')}
-          </Button>
-          <Button variant="default" onClick={onSeries}>
-            {t('home.series')}
-          </Button>
-          <Button variant="default" onClick={() => onManage()}>
-            {t('home.manage')}
-          </Button>
-          <Button variant="default" onClick={onCardTypes}>
-            {t('home.cardTypes')}
-          </Button>
-          {onCameraSetup && (
-            <Button variant="default" onClick={onCameraSetup}>
-              {t('home.cameraSetup')}
-            </Button>
-          )}
+          <Button onClick={onNew}>{t('home.newEvent')}</Button>
         </Group>
       </Group>
 
@@ -278,9 +258,52 @@ export function Home({
         )}
       </Paper>
 
+      {/* The occasional jobs, by when they're wanted: below the events, which are opened most. */}
+      <Group align="flex-start" gap="lg">
+        <Tools title={t('home.afterEvent')}>
+          <Button variant="default" px="sm" onClick={onSeries}>
+            {t('home.series')}
+          </Button>
+          <Button variant="default" px="sm" onClick={() => void importResults()}>
+            {t('home.importResults')}
+          </Button>
+        </Tools>
+        <Tools title={t('home.thisLaptop')}>
+          <Button variant="default" px="sm" onClick={onCardTypes}>
+            {t('home.cardTypes')}
+          </Button>
+          {onCameraSetup && (
+            <Button variant="default" px="sm" onClick={onCameraSetup}>
+              {t('home.cameraSetup')}
+            </Button>
+          )}
+        </Tools>
+        <Tools title={t('home.eventFiles')}>
+          <Button variant="default" px="sm" onClick={() => onManage()}>
+            {t('home.manage')}
+          </Button>
+          <Button variant="default" px="sm" onClick={() => void restore()}>
+            {t('home.restore')}
+          </Button>
+        </Tools>
+      </Group>
+
       <Text size="sm" c="dimmed">
         {t('home.offline', { folder: info?.eventsDir ?? '…' })}
       </Text>
+    </Stack>
+  );
+}
+
+/** A few related buttons under a small heading. */
+function Tools({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <Stack gap="xs" component="section" aria-labelledby={id}>
+      <Title order={3} size="h5" c="dimmed" id={id}>
+        {title}
+      </Title>
+      <Group gap="xs">{children}</Group>
     </Stack>
   );
 }

@@ -59,6 +59,7 @@ If nothing fits, make it shared (renderer root, documented here and in
 | Help button or link to a guide page                               | `HelpButton` / `HelpLink` (`help/Help.tsx`)      |
 | Penalties on laps that stop counting: move them, or the desk does | `PenaltyMove`                                    |
 | Event screen frame and sidebar                                    | `EventNav` / `EventMain` (`EventShell.tsx`)      |
+| Take a row out of a list (a class, an official)                   | `RemoveButton`                                   |
 | Show a date                                                       | `formatDate` (`format.ts`)                       |
 | Show a class's line colour (green line, white line…)              | `LineSwatch`, beside words naming the colour     |
 | Words on screen                                                   | `t('…')` with a key in `locales/en.json`         |

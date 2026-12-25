@@ -129,6 +129,8 @@ test('shortening after cards are in asks why, keeps the lap 4 card uncounted, an
   await expect(window.getByText(/10 sections × 3 laps \(shortened from 4\)/)).toBeVisible();
   const rows = window.getByRole('table', { name: 'Trial 3 results' }).getByRole('row');
   await expect(rows.nth(1)).toContainText('1st1Avery Stone');
+  await expect(window.getByText(/^Note: Day 1 shortened from 4 laps to 3\./)).toBeVisible();
+  await window.getByRole('button', { name: 'Change the note…' }).click();
   const note = window.getByLabel('Note on the results');
   await expect(note).toHaveValue(
     /^Day 1 shortened from 4 laps to 3\. The event was called at the end of lap 3 \(weather, .+\)\. Results use laps 1–3 for day 1\.\n1 lap 4 card handed in before the call is not counted\.$/,
@@ -137,7 +139,8 @@ test('shortening after cards are in asks why, keeps the lap 4 card uncounted, an
   // The desk words it their own way; the CSV carries it.
   await note.fill('Called early due to rain.');
   await window.getByRole('button', { name: 'Save note' }).click();
-  await expect(window.getByRole('button', { name: 'Use suggested text' })).toBeVisible();
+  await expect(note).toBeHidden();
+  await expect(window.getByText('Note: Called early due to rain.')).toBeVisible();
   const folder = join(run.userData, 'results');
   const files = await saveResultsTo(run, folder, [/^CSV folder: 2/]);
   const csv = files.find((f) => /\d\.csv$/.test(f)) ?? '';
@@ -146,6 +149,8 @@ test('shortening after cards are in asks why, keeps the lap 4 card uncounted, an
   );
 
   // A setup mistake after all: no marker, no note.
+  await window.getByRole('button', { name: 'Change the note…' }).click();
+  await expect(window.getByRole('button', { name: 'Use suggested text' })).toBeVisible();
   await window.getByRole('button', { name: 'Not a shortened event (setup mistake)' }).click();
   await expect(window.getByLabel('Note on the results')).toHaveValue('');
   await expect(window.getByText(/shortened from 4/)).toHaveCount(0);

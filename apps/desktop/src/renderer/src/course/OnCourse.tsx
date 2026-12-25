@@ -11,17 +11,50 @@ import {
   VisuallyHidden,
 } from '@mantine/core';
 import type { CourseView, OpenEvent } from '../../../shared/ipc';
+import { byConcern } from './byConcern';
 import { clock, DayPicker, MarkDnf, minutes, useCourse, useDnf } from './shared';
 import { ErrorAlert } from '../ErrorAlert';
 import { isOut, statusTile } from '../riders/RiderStatus';
 
 type Rider = CourseView['riders'][number];
 
-/** Traffic-light colours; white text on these meets WCAG AA. */
-const LOOK = {
-  out: {
+interface Look {
+  readonly bg: string;
+  readonly fg: string;
+  /** An outline. */
+  readonly line?: string;
+  readonly tag:
+    | 'course.lateTag'
+    | 'course.onCourseTag'
+    | 'course.startTag'
+    | 'course.inTag'
+    | 'course.dnfShort'
+    | 'course.dnsShort'
+    | null;
+  readonly words:
+    | 'course.overdueWords'
+    | 'course.onCourseWords'
+    | 'course.startWords'
+    | 'course.inWords'
+    | 'course.dnfWords'
+    | 'course.dnsWords'
+    | 'course.notTodayWords';
+}
+
+/** Traffic-light colours; their text meets WCAG AA. */
+const LOOK: Record<Rider['state'] | 'overdue', Look> = {
+  /** On course, but no card for too long: solid red, so it's the first thing seen. */
+  overdue: {
     bg: 'var(--ts-error-solid)',
     fg: 'white',
+    tag: 'course.lateTag',
+    words: 'course.overdueWords',
+  },
+  /** On course: outlined in red. */
+  out: {
+    bg: 'var(--ts-error-bg)',
+    fg: 'var(--ts-error-fg)',
+    line: 'var(--ts-error-ring)',
     tag: 'course.onCourseTag',
     words: 'course.onCourseWords',
   },
@@ -50,7 +83,9 @@ const LOOK = {
     tag: null,
     words: 'course.notTodayWords',
   },
-} as const;
+};
+
+const lookOf = (r: Rider) => LOOK[r.state === 'out' && r.overdue ? 'overdue' : r.state];
 
 const ORDER: Record<Rider['state'], number> = {
   out: 0,
@@ -63,7 +98,8 @@ const ORDER: Record<Rider['state'], number> = {
 
 /**
  * Still on course: who is still out, worked out only from the cards in and riders marked DNF
- * or DNS (decided 22 Nov 2026). The event can close when nobody is red.
+ * or DNS (decided 22 Nov 2026). The event can close when nobody is red: solid red and first for an
+ * overdue rider, outlined in red for everyone else still out (25 Dec 2026).
  */
 export function OnCourse({
   event,
@@ -77,10 +113,8 @@ export function OnCourse({
   const { mark, flash } = useDnf(reload, setError, view?.day);
 
   if (!view) return error ? <ErrorAlert error={error} /> : null;
-  const out = view.riders.filter((r) => r.state === 'out');
-  const board = [...view.riders].sort(
-    (a, b) => ORDER[a.state] - ORDER[b.state] || a.number - b.number,
-  );
+  const out = view.riders.filter((r) => r.state === 'out').sort(byConcern);
+  const board = [...view.riders].sort((a, b) => ORDER[a.state] - ORDER[b.state] || byConcern(a, b));
 
   return (
     <Stack gap="lg" maw={1300}>
@@ -98,8 +132,8 @@ export function OnCourse({
         <Count
           label={i18next.t('course.stillOnCourse')}
           value={view.counts.out}
-          bg={view.counts.out ? LOOK.out.bg : 'var(--ts-ok-bg)'}
-          fg={view.counts.out ? LOOK.out.fg : 'var(--ts-ok-fg)'}
+          bg={view.counts.out ? LOOK.overdue.bg : 'var(--ts-ok-bg)'}
+          fg={view.counts.out ? LOOK.overdue.fg : 'var(--ts-ok-fg)'}
         />
         <Count
           label={i18next.t('course.finalIn')}
@@ -171,7 +205,7 @@ export function OnCourse({
                 {out.map((r) => (
                   <Table.Tr key={r.number}>
                     <Table.Td>
-                      <Tile number={r.number} look={LOOK.out} small />
+                      <Tile number={r.number} look={lookOf(r)} small />
                     </Table.Td>
                     <Table.Td fw={600}>{r.name}</Table.Td>
                     <Table.Td>{r.className}</Table.Td>
@@ -235,7 +269,7 @@ export function OnCourse({
         >
           {board.map((r) => (
             <li key={r.number}>
-              <Tile number={r.number} look={LOOK[r.state]} state={r.state} />
+              <Tile number={r.number} look={lookOf(r)} state={r.state} />
             </li>
           ))}
         </ul>
@@ -246,7 +280,7 @@ export function OnCourse({
 
 function Tile(props: {
   number: number;
-  look: (typeof LOOK)[keyof typeof LOOK];
+  look: Look;
   /** DNF and DNS tiles take the shared DNF/DNS look (#162). */
   state?: Rider['state'];
   small?: boolean;
@@ -271,6 +305,7 @@ function Tile(props: {
         lineHeight: 1.1,
         background: look.bg,
         color: look.fg,
+        ...(look.line && { border: `2px solid ${look.line}` }),
         ...(out && statusTile(out)),
       }}
     >

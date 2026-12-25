@@ -167,7 +167,8 @@ days sit side by side, from 4 laps each day has its own row. A three-day event t
 
 ## Notes on the results
 
-Each class has a **Note on the results** box above its results. Whatever it says is printed in
+To say something about a class's results, choose **Add a note…** above them (**Change the note…**
+once there is one). The note shows under the class on this screen. It's printed in
 grey under the class heading on the PDF, and on a **Notes** line in the CSV. Leave it empty for no
 note. It isn't shown on the big screen.
 
@@ -176,6 +177,8 @@ for example "Day 1 shortened from 4 laps to 3. The event was called at the end o
 Sun 29 Nov, 1:42 pm). Results use laps 1–3 for day 1." Until you edit it, it keeps itself up to
 date. Once edited, tScore keeps your wording; if the details change later it tells you, and
 **Use suggested text** brings tScore's wording back.
+
+**Change the note…** has these choices too:
 
 - Untick **Show "(shortened from 4)" in the heading** to leave the marker off.
 - **Not a shortened event (setup mistake)** takes the marker, the note and the "shortened" details

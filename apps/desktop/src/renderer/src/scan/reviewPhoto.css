@@ -1,6 +1,8 @@
 /* A row in question on the Review queue's card photo (#227): an amber ring, outlined in black so
-   it shows on light and dark cards, numbered at its left (from data-section, so no extra text). */
-.tscore-ring {
+   it shows on light and dark cards, numbered at its left (from data-section, so no extra text). The close-up beside the scores has the
+   ring without the number: the heading above it names the section. */
+.tscore-ring,
+.tscore-close-up-ring {
   position: absolute;
   border: 3px solid #f59f00;
   box-shadow:
@@ -24,4 +26,10 @@
   line-height: 18px;
   padding: 0 4px;
   border-radius: 4px;
+}
+
+/* The scores for the row showing. Focus moves here after each score, so a key or Enter never
+   lands on a button left over from the row before; the row's heading shows where the desk is. */
+.tscore-row-scores:focus {
+  outline: none;
 }

@@ -1,4 +1,4 @@
-<!-- translated-from: 14e340e6 -->
+<!-- translated-from: 54787401 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -130,7 +130,11 @@ vers la dernière version.
 
 ## S'y retrouver <a id="find-your-way-around"></a>
 
-- **Accueil** liste vos épreuves récentes. De là : **Nouvelle épreuve**, **Ouvrir un fichier d'épreuve…** (voir [Ouvrir un fichier d'épreuve](#open-an-event-file)) et **Restaurer une sauvegarde…**.
+- **Accueil** liste vos épreuves récentes, avec **Nouvelle épreuve** et **Ouvrir un fichier
+  d'épreuve…** (voir [Ouvrir un fichier d'épreuve](#open-an-event-file)) au-dessus. Les tâches
+  occasionnelles sont en dessous, par groupes : **Après l'épreuve** (points de la série, un fichier
+  de résultats), **Cet ordinateur** (types de carton, réglage de la caméra) et **Fichiers des
+  épreuves** (faire le ménage et restaurer une sauvegarde).
 - Avec une épreuve ouverte, la liste à gauche a les écrans dans l'ordre où vous en avez besoin :
   **Avant l'épreuve** (Contrôle préalable, Réglages de l'épreuve, Pilotes, Étiquettes
   de carton), puis **Le jour J** (Poste de scan, Saisie manuelle, À vérifier, Avancement, Encore
@@ -141,15 +145,16 @@ vers la dernière version.
   sur un Mac) dans le guide y place le curseur. Les mots de la page ouverte sont surlignés ;
   **Entrée** et **Maj+Entrée** passent de l'un à l'autre, et **Échap** efface la recherche (un
   second **Échap** ferme l'aide).
-- **Clair / Sombre / Comme Windows** en haut règle les couleurs. Clair se lit le mieux en plein
-  jour ; Sombre repose les yeux dans un local ou une remorque peu éclairés. Le choix reste sur
-  cet ordinateur.
-- **Langue** en haut règle la langue des écrans. Laissée sur **Langue**, elle utilise
-  la langue de l'ordinateur quand tScore l'a, et l'anglais sinon. Le choix reste sur cet ordinateur et prend
-  effet tout de suite. Les résultats imprimés suivent plutôt la **Langue des résultats** de
-  l'épreuve et sa **Région d'impression** (voir [Réglages de l'épreuve](before-the-event.md)).
-  Les dates et heures à l'écran suivent la région de l'ordinateur. Les impressions,
-  PDF et étiquettes sont toujours clairs.
+- **Affichage** en haut a les deux choses qu'on règle une fois sur un ordinateur. Les deux restent
+  sur cet ordinateur.
+  - **Langue** règle la langue des écrans et prend effet tout de suite. **Comme Windows** (**Comme le
+    système** sur un Mac) utilise la langue de l'ordinateur quand tScore l'a, et l'anglais sinon. Les
+    résultats imprimés suivent plutôt la **Langue des résultats** de l'épreuve et sa **Région
+    d'impression** (voir [Réglages de l'épreuve](before-the-event.md)). Les dates et heures à l'écran
+    suivent la région de l'ordinateur.
+  - **Couleurs** est **Clair**, **Sombre** ou **Comme Windows**. Clair se lit le mieux en plein jour ;
+    Sombre repose les yeux dans un local ou une remorque peu éclairés. Les impressions, PDF et
+    étiquettes sont toujours clairs.
 - Les boutons gris qui disent "Prévu dans une prochaine version de tScore" sont des fonctions
   pas encore faites.
 - **À propos → Proposer une fonction** pose quelques questions sur une idée, puis vous laisse

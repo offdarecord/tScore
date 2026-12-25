@@ -1,4 +1,4 @@
-<!-- translated-from: e320d5e2 -->
+<!-- translated-from: 8e51c2c6 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -201,7 +201,8 @@ Tag eine eigene Reihe. Eine dreitägige Veranstaltung braucht zwei Seiten.
 
 ## Hinweise in den Ergebnissen <a id="notes-on-the-results"></a>
 
-Jede Klasse hat über ihren Ergebnissen ein Feld **Notiz in den Ergebnissen**. Was darin steht,
+Um etwas zu den Ergebnissen einer Klasse zu sagen, wählen Sie darüber **Notiz hinzufügen…** (**Notiz
+ändern…**, sobald es eine gibt). Die Notiz steht auf diesem Bildschirm unter der Klasse. Sie
 wird im PDF grau unter der Überschrift der Klasse gedruckt, und in der CSV in einer Zeile
 **Hinweise**. Lassen Sie es leer für keinen Hinweis. Auf dem großen Bildschirm erscheint es
 nicht.
@@ -212,6 +213,8 @@ von Runde 3 beendet (Wetter, So 29. Nov, 13:42). Die Ergebnisse verwenden die Ru
 Tag 1.“ Solange Sie sie nicht bearbeiten, hält sie sich selbst aktuell. Nach dem Bearbeiten
 behält tScore Ihren Wortlaut; ändern sich die Angaben später, sagt es Ihnen das, und
 **Vorgeschlagenen Text verwenden** holt den Text von tScore zurück.
+
+**Notiz ändern…** bietet außerdem:
 
 - Nehmen Sie das Häkchen bei **„(gekürzt von 4)“ in der Überschrift zeigen** weg, um den
   Vermerk wegzulassen.

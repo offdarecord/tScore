@@ -86,8 +86,13 @@ async function openLive(): Promise<Page> {
  * The full-screen hint has faded right out. Half faded, its text is too faint for the contrast
  * check, so a check that lands in that half second fails.
  */
-const hintGone = (screen: Page) =>
-  expect(screen.getByRole('note')).toHaveCSS('opacity', '0', { timeout: 10_000 });
+async function hintGone(screen: Page): Promise<void> {
+  const hint = screen.getByRole('note');
+  // Told to hide first: a click has just moved the mouse, and at the start of the fade back in
+  // it's still at 0.
+  await expect(hint).toHaveClass(/live-hint-hidden/, { timeout: 10_000 });
+  await expect(hint).toHaveCSS('opacity', '0');
+}
 
 test('the big screen shows the class live with lap totals, follows new cards, and never shows NC scores', async () => {
   await eventWithRiders([
@@ -307,6 +312,8 @@ test('a message from the desk stays at the foot of every page until it is cleare
     )
     .toEqual({ rowsAboveBand: true, bandAboveTabs: true, tabsOnScreen: true });
 
+  // The click on the tab moved the mouse, which brings the hint back: see it, then see it go.
+  await expect(screen.getByRole('note')).not.toHaveClass(/live-hint-hidden/);
   await hintGone(screen);
   for (const page of [screen, window]) {
     const results = await new AxeBuilder({ page })

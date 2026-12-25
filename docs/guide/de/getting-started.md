@@ -1,4 +1,4 @@
-<!-- translated-from: 14e340e6 -->
+<!-- translated-from: 54787401 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -132,8 +132,11 @@ Version.
 
 ## Sich zurechtfinden <a id="find-your-way-around"></a>
 
-- **Start** listet Ihre letzten Veranstaltungen. Von hier: **Neue Veranstaltung**,
-  **Veranstaltungsdatei öffnen …** (siehe [Eine Veranstaltungsdatei öffnen](#open-an-event-file)) und **Aus Sicherung wiederherstellen …**.
+- **Start** listet Ihre letzten Veranstaltungen, darüber **Neue Veranstaltung** und
+  **Veranstaltungsdatei öffnen …** (siehe [Eine Veranstaltungsdatei öffnen](#open-an-event-file)).
+  Seltenere Aufgaben stehen darunter, in Gruppen: **Nach der Veranstaltung** (Serienpunkte, eine
+  Ergebnisdatei), **Dieser Laptop** (Kartentypen, Kameraeinrichtung) und **Veranstaltungsdateien**
+  (aufräumen und aus einer Sicherung wiederherstellen).
 - Bei offener Veranstaltung hat die Liste links die Bildschirme in der Reihenfolge, in der Sie
   sie brauchen: **Vor der Veranstaltung** (Vorab-Prüfung, Einrichtung, Fahrer,
   Kartenetiketten), dann **Am Veranstaltungstag** (Scanplatz, Manuelle Eingabe, Zu prüfen,
@@ -145,15 +148,16 @@ Version.
   (**Cmd+F** auf einem Mac) im Handbuch setzt den Cursor dorthin. Wörter auf der offenen Seite
   werden hervorgehoben; **Eingabe** und **Umschalt+Eingabe** springen durch sie, und **Esc**
   löscht die Suche (ein zweites **Esc** schließt die Hilfe).
-- **Hell / Dunkel / Wie Windows** oben legt die Farben fest. Hell ist bei Tageslicht am
-  deutlichsten; Dunkel schont die Augen im dämmrigen Vereinsheim oder Anhänger. Die Wahl bleibt
-  auf diesem Laptop.
-- **Sprache** oben legt die Sprache der Bildschirme fest. Bleibt sie auf **Sprache**, nimmt sie
-  die Sprache des Laptops, wenn tScore sie hat, sonst Englisch. Die Wahl bleibt auf diesem Laptop und gilt
-  sofort. Gedruckte Ergebnisse folgen stattdessen der **Sprache der Ergebnisse** der
-  Veranstaltung und ihrer **Druckregion** (siehe [Veranstaltung einrichten](before-the-event.md)).
-  Datum und Uhrzeit auf den Bildschirmen folgen der Regionseinstellung des Laptops.
-  Ausdrucke, PDFs und Etiketten sind immer hell.
+- **Anzeige** oben hat die zwei Dinge, die Sie an einem Laptop einmal einstellen. Beide bleiben auf
+  diesem Laptop.
+  - **Sprache** legt die Sprache der Bildschirme fest und gilt sofort. **Wie Windows** (**Wie
+    System** auf einem Mac) nimmt die Sprache des Laptops, wenn tScore sie hat, sonst Englisch.
+    Gedruckte Ergebnisse folgen stattdessen der **Sprache der Ergebnisse** der Veranstaltung und
+    ihrer **Druckregion** (siehe [Veranstaltung einrichten](before-the-event.md)). Datum und Uhrzeit
+    auf den Bildschirmen folgen der Regionseinstellung des Laptops.
+  - **Farben** ist **Hell**, **Dunkel** oder **Wie Windows**. Hell ist bei Tageslicht am
+    deutlichsten; Dunkel schont die Augen im dämmrigen Vereinsheim oder Anhänger. Ausdrucke, PDFs
+    und Etiketten sind immer hell.
 - Graue Schaltflächen mit "Kommt in einer späteren Version von tScore" sind noch nicht gebaute
   Funktionen.
 - **Über → Funktion vorschlagen** stellt ein paar Fragen zu einer Idee und lässt Sie sie dann

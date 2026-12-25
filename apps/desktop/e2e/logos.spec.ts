@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseColours, launchApp, type Launched } from './app';
 
 // A 1 × 1 pixel PNG: enough to stand in for a club's logo.
 const PNG = Buffer.from(
@@ -138,14 +138,13 @@ test('the event and sponsor logos are chosen on Event setup and shown on the big
 
   await checkAxe();
   // Dark mode: the logos still sit on white, as they print.
-  const scheme = window.getByRole('radiogroup', { name: 'Colour scheme' });
-  await scheme.getByText('Dark', { exact: true }).click();
+  await chooseColours(window, 'Dark');
   await expect(card.locator('.tscore-logo-paper').first()).toHaveCSS(
     'background-color',
     'rgb(255, 255, 255)',
   );
   await checkAxe();
-  await scheme.getByText('Light', { exact: true }).click();
+  await chooseColours(window, 'Light');
 
   await window
     .getByRole('navigation', { name: 'Event' })

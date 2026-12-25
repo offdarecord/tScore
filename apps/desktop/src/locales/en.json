@@ -29,7 +29,8 @@
     "suggest": "Suggest a feature",
     "helpPanel": "Help panel",
     "close": "Close",
-    "runTestTrial": "Run a test trial"
+    "runTestTrial": "Run a test trial",
+    "display": "Display"
   },
   "welcome": {
     "title": "Welcome to tScore",
@@ -132,7 +133,10 @@
     "removeScans": "Remove card scans…",
     "deleteEvent": "Delete event…",
     "offline": "Works offline. New events are saved in {{folder}}.",
-    "cameraSetup": "Camera setup"
+    "cameraSetup": "Camera setup",
+    "afterEvent": "After the event",
+    "thisLaptop": "This laptop",
+    "eventFiles": "Event files"
   },
   "resultsFile": {
     "title": "{{name}} imported",
@@ -977,7 +981,16 @@
     "undo_decided": "Undo: {{who}} saved {{time}} (Ctrl+Z)",
     "undo_missed": "Undo: {{who}} missed sections scored 5 {{time}} (Ctrl+Z)",
     "undo_discarded": "Undo: {{who}} discarded {{time}} (Ctrl+Z)",
-    "undone": "Rider {{number}} lap {{lap}} is back in the queue: choose again."
+    "undone": "Rider {{number}} lap {{lap}} is back in the queue: choose again.",
+    "toDecide": "Sections to decide",
+    "sectionScore": "Section {{section}}: {{score}}",
+    "rowOf": "{{n}} of {{count}}.",
+    "closeUp": "Close-up of section {{section}}",
+    "keys": "Press the number, or click it.",
+    "keysBack": "Press the number, or click it. Backspace goes back one.",
+    "clickScore": "Click the score.",
+    "keysScored": "Press Enter to save, or choose another number to change it.",
+    "keysAllScored": "Press Enter to save, or choose a section above to change it."
   },
   "course": {
     "cardIn": "Card in",
@@ -1054,8 +1067,10 @@
     "noneYet": "None yet (started {{time}})",
     "overdueTag": " · overdue",
     "everyState": "Every rider's state",
-    "boardKey": "Red = on course · Green = final card in · Grey = DNF or did not start",
-    "tile": "Rider {{number}}: {{words}}"
+    "boardKey": "Solid red = overdue · Red outline = on course · Green = final card in · Grey = DNF or did not start",
+    "tile": "Rider {{number}}: {{words}}",
+    "overdueWords": "on course, overdue",
+    "lateTag": "LATE"
   },
   "preview": {
     "lapTotal": "Lap total",
@@ -1211,7 +1226,11 @@
     "rideOffTag": "Ride-off",
     "notYetRideOff_one": "Results can be marked final once the ride-off is recorded, or the place is left shared.",
     "notYetRideOff_other": "Results can be marked final once each ride-off is recorded, or the place is left shared.",
-    "rideOffImported": "Shared in the imported results file"
+    "rideOffImported": "Shared in the imported results file",
+    "noteAdd": "Add a note…",
+    "noteChange": "Change the note…",
+    "noteShown": "Note:",
+    "noteTitle": "Note for {{class}}"
   },
   "saveResults": {
     "button": "Save results…",

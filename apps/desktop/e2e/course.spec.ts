@@ -124,7 +124,7 @@ test('who is overdue and still on course follows the cards in, with Mark DNF and
   await expect(onCourse).not.toContainText('Avery Stone');
   const board = window.getByRole('list', { name: "Every rider's state" });
   await expect(board.getByRole('img', { name: 'Rider 1: final card in' })).toBeVisible();
-  await expect(board.getByRole('img', { name: 'Rider 2: on course' })).toBeVisible();
+  await expect(board.getByRole('img', { name: 'Rider 2: on course, overdue' })).toBeVisible();
   await expect(board.getByRole('img', { name: 'Rider 3: did not finish' })).toBeVisible();
   await expect(board.getByRole('img', { name: /Rider 4/ })).toHaveCount(0); // minder
 

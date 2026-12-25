@@ -1,0 +1,9 @@
+.ts-remove {
+  --button-color: var(--mantine-color-dimmed);
+  color: var(--mantine-color-dimmed);
+}
+
+.ts-remove:not(:disabled, [data-disabled]):is(:hover, :focus-visible) {
+  background-color: var(--ts-error-bg);
+  color: var(--ts-error-fg);
+}

@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseColours, launchApp, type Launched } from './app';
 
 // The user guide, shown in the app with the network off.
 
@@ -202,10 +202,7 @@ test('Ctrl+F in help finds words on the page; Enter steps through them, Esc clea
   // Clear in light and dark (WCAG 2.2 AA), with the results shown.
   await search().fill('card');
   for (const scheme of ['Light', 'Dark']) {
-    await window
-      .getByRole('radiogroup', { name: 'Colour scheme' })
-      .getByText(scheme, { exact: true })
-      .click();
+    await chooseColours(window, scheme);
     const check = await new AxeBuilder({ page: window })
       .setLegacyMode(true)
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

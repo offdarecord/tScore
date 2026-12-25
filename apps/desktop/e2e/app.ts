@@ -1,7 +1,12 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
+import {
+  _electron as electron,
+  expect,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test';
 
 export interface Launched {
   app: ElectronApplication;
@@ -53,4 +58,26 @@ export async function launchApp(
 /** Confirm the clear reading the scan desk shows (#314): by default a person confirms every card. */
 export async function confirmReading(window: Page, timeout = 15_000): Promise<void> {
   await window.getByRole('button', { name: 'Save this reading (Enter)' }).click({ timeout });
+}
+
+/** Choose Light, Dark or Match… under Display in the top bar, and close it again. */
+export async function chooseColours(window: Page, name: string): Promise<void> {
+  const display = window.getByRole('button', { name: 'Display' });
+  await display.click();
+  const choices = window.getByRole('radiogroup', { name: 'Colour scheme' });
+  await choices.getByText(name, { exact: true }).click();
+  await display.click();
+  await expect(choices).toBeHidden();
+}
+
+/** Choose the screens' language under Display, whose words are given as the screens show them. */
+export async function chooseLanguage(
+  window: Page,
+  words: { display: string; label: string },
+  value: string,
+): Promise<void> {
+  await window.getByRole('button', { name: words.display }).click();
+  await window.getByRole('combobox', { name: words.label }).selectOption(value);
+  await window.getByRole('dialog').press('Escape');
+  await expect(window.getByRole('dialog')).toBeHidden();
 }

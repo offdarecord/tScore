@@ -31,8 +31,7 @@ import { CameraSetup } from './camera/CameraSetup';
 import { CardTypes } from './cards/CardTypes';
 import { CardTypesBroughtNote } from './cards/CardTypesBroughtNote';
 import { CardFromPhoto } from './cards/CardFromPhoto';
-import { ColorSchemeSwitch } from './ColorSchemeSwitch';
-import { LanguageSwitch } from './LanguageSwitch';
+import { DisplayMenu } from './DisplayMenu';
 import { EventMain, EventNav, type EventPage } from './EventShell';
 import { today } from './format';
 import { HelpButton, HelpProvider, useHelp } from './help/Help';
@@ -193,8 +192,7 @@ function Shell() {
             {t('app.name')}
           </Title>
           <Group gap="xs">
-            <LanguageSwitch />
-            <ColorSchemeSwitch />
+            <DisplayMenu />
             <HelpButton topic={topicFor(screen)} />
             <Button variant="subtle" onClick={about.open}>
               {t('app.about')}

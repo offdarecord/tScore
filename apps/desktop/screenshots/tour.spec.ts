@@ -15,11 +15,13 @@ import { saveResultsTo } from '../e2e/save-results';
 const LANG = process.env['TSCORE_SHOTS_LANG'] ?? 'en';
 const MEDIA = join(__dirname, '../../../docs/media', LANG === 'en' ? '' : LANG);
 const LABELS = [en.language.label];
+const DISPLAYS = [en.app.display];
 if (LANG !== 'en') {
   const theirs = JSON.parse(
     readFileSync(join(__dirname, `../src/locales/${LANG}.json`), 'utf8'),
   ) as Partial<typeof en>;
   LABELS.push(theirs.language?.label ?? en.language.label);
+  DISPLAYS.push(theirs.app?.display ?? en.app.display);
 }
 const RIDERS = join(__dirname, '../../../fixtures/demo/riders.csv');
 const SIZE = { width: 1280, height: 800 };
@@ -112,11 +114,15 @@ async function saveAs(path: string) {
   }, path);
 }
 
-/** Switch the screens' language with the top bar's Language choice. */
+/** Switch the screens' language under Display in the top bar. */
 async function showIn(lang: string) {
+  const display = window.getByRole('button', { name: new RegExp(`^(${DISPLAYS.join('|')})$`) });
+  await display.click();
   const picker = window.getByRole('combobox', { name: new RegExp(`^(${LABELS.join('|')})$`) });
   await picker.selectOption(lang);
   await expect(window.locator('html')).toHaveAttribute('lang', lang === 'en' ? 'en-AU' : lang);
+  await display.click();
+  await expect(picker).toBeHidden();
 }
 
 /** Rider, lap, ten section scores, time handed in: a believable spread. */

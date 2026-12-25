@@ -21,7 +21,10 @@ This page records the choices. How alerts are found and fixed is in
    [below](#riders-details-leaving-the-laptop).
 3. **The laptop.** It's often borrowed. A file tScore opens, or an update it installs, must never
    run someone else's code.
-4. **The Entry Place sign-in.** It can read a club's entry lists.
+4. **The Entry Place sign-in.** Entry Place built its scoring API for least privilege. The sign-in can
+   only read a club's events and a basic entry list (names, class, club, machine and licence
+   details). The API leaves out birth dates, contact, medical and payment details, so a stolen
+   sign-in can't reach them.
 5. **What we release.** Every club installs it, so the build, its libraries and the release steps
    need the most care of all.
 

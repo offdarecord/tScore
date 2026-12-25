@@ -146,6 +146,8 @@ the event's folder: they're tScore's working files, and the newest cards may not
    laptop, so its Scan desk reads the cards straight away; a note says which were added. If that
    laptop already has a card type with the same name set up differently, its own is kept, never
    overwritten, and the note says so.
+   A `.tscore` file can hold up to 2 GB, enough for 250 riders over 3 days of 5 laps with a photo
+   of every card. A bigger one is refused, and nothing is changed.
 3. Carry on scoring **on that laptop only**. Cards entered on the first laptop after the copy
    was saved won't be in it.
 

@@ -176,6 +176,8 @@ vielleicht noch nicht darin.
    **Veranstaltungsdatei öffnen …** und wählen Sie die `.tscore`-Datei. tScore prüft, ob die
    Kopie vollständig und unbeschädigt ist, und öffnet sie dann als neuen Veranstaltungsordner.
    Nichts, was schon auf diesem Laptop ist, wird geändert.
+   Eine `.tscore`-Datei kann bis zu 2 GB enthalten, genug für 250 Fahrer an 3 Tagen mit je
+   5 Runden und einem Foto jeder Karte. Eine größere lehnt tScore ab, ohne etwas zu ändern.
 3. Werten Sie **nur auf diesem Laptop** weiter aus. Karten, die auf dem ersten Laptop nach dem
    Speichern der Kopie eingegeben wurden, sind nicht darin.
 

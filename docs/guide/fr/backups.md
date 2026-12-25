@@ -173,6 +173,8 @@ encore.
    l'Accueil et choisissez le fichier `.tscore`. tScore vérifie que la copie est complète et
    intacte, puis l'ouvre comme un nouveau dossier d'épreuve. Rien de ce qui est déjà sur cet
    ordinateur n'est modifié.
+   Un fichier `.tscore` peut contenir jusqu'à 2 Go, assez pour 250 pilotes sur 3 jours de 5 tours
+   avec une photo de chaque carton. S'il est plus gros, tScore le refuse et ne modifie rien.
 3. Continuez à pointer **uniquement sur cet ordinateur**. Les cartons saisis sur le premier
    ordinateur après l'enregistrement de la copie n'y seront pas.
 

@@ -1,4 +1,4 @@
-<!-- translated-from: 468139f1 -->
+<!-- translated-from: 4b0befb2 -->
 
 # Meisterschaftspunkte <a id="series-points"></a>
 
@@ -121,6 +121,6 @@ bis er wieder als endgültig markiert ist.
 
 ## Den Punktestand zum Weitergeben speichern <a id="save-the-tally-to-share"></a>
 
-Wählen Sie **PDF speichern …** oder **CSV speichern …**. Setzen Sie ein Häkchen bei **Nachnamen
-von Jugendlichen als Initiale**, um diese Regel auf die Jugendklassen jedes Laufs anzuwenden, wie
+Wählen Sie **PDF speichern …** oder **CSV speichern …**. Schalten Sie **Nachnamen
+von Jugendlichen als Initiale** ein, um diese Regel auf die Jugendklassen jedes Laufs anzuwenden, wie
 beim Ergebnis eines Laufs.

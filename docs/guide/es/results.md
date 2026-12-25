@@ -1,4 +1,4 @@
-<!-- translated-from: a81af1c8 -->
+<!-- translated-from: e320d5e2 -->
 
 # Resultados <a id="results"></a>
 
@@ -77,8 +77,9 @@ La carpeta está dentro de la carpeta `exports` de la prueba; **Cambiar…** gua
 como una memoria USB. El diálogo muestra qué se guardará y cuántas hojas de piloto. Al volver a
 guardar se reemplazan los archivos que tScore escribió allí la última vez, así que la hoja
 antigua de un piloto retirado no se queda; los archivos que pongas tú no se tocan. Una prueba
-grande tarda un poco: una barra muestra cuánto lleva y cuánto falta más o menos, y **Detener**
-conserva lo ya escrito. **Abrir carpeta** la abre.
+grande tarda un poco: **Guardar todo** se convierte en una barra que muestra cuánto lleva y cuánto
+falta más o menos, y **Detener** conserva lo ya escrito. Después, el mismo botón es **Abrir
+carpeta**: pulsa **Intro** otra vez para ver los archivos, o **Esc** para cerrar la ventana.
 
 Los resultados provisionales llevan **PROVISIONALES** arriba con lo que falta; los definitivos
 dicen **DEFINITIVOS** y van a una carpeta propia ("DEMO1 resultados FINAL 2027-02-06" y, tras
@@ -137,9 +138,9 @@ abrir ningún PDF. Una categoría con más de 20 pilotos ocupa dos o más imáge
 2).png").
 
 Las páginas y las imágenes tienen exactamente lo que tiene el PDF: un piloto no competitivo solo
-lleva sus recuentos, y los apellidos juveniles siguen la casilla de abajo.
+lleva sus recuentos, y los apellidos juveniles siguen el interruptor de abajo.
 
-Marca **Mostrar el apellido de los pilotos juveniles como inicial («Riley M.»)** para imprimir
+Activa **Mostrar el apellido de los pilotos juveniles como inicial («Riley M.»)** para imprimir
 "Riley M." en los pilotos de categorías juveniles. Solo cambia los archivos guardados: en este
 portátil los resultados siempre muestran el nombre completo.
 
@@ -183,7 +184,7 @@ cada día tiene su propia fila. Una prueba de tres días ocupa dos páginas.
   recuadro discontinuo.
 - La hoja de un piloto no competitivo solo tiene sus recuentos, sin puntuaciones ni fotos, como
   en los resultados.
-- El apellido de un piloto juvenil aparece como inicial («Riley M.») si está marcada **Mostrar el
+- El apellido de un piloto juvenil aparece como inicial («Riley M.») si está activado **Mostrar el
   apellido de los pilotos juveniles como inicial**, igual que en los resultados guardados.
 - El nombre de la clase lleva el cuadrado del color de su línea y, por ejemplo, «Línea verde»,
   como en el PDF de resultados, salvo que los colores de línea estén desactivados en la

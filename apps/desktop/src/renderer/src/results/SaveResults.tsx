@@ -1,17 +1,5 @@
-import {
-  Alert,
-  Box,
-  Button,
-  Checkbox,
-  Group,
-  Kbd,
-  List,
-  Modal,
-  Progress,
-  Stack,
-  Text,
-} from '@mantine/core';
-import { useEffect, useRef, useState } from 'react';
+import { Alert, Box, Button, Checkbox, Group, Kbd, List, Modal, Stack, Text } from '@mantine/core';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   SAVE_RESULTS_GROUPS,
@@ -23,6 +11,8 @@ import {
   type SaveResultsProgress,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { formatPercent } from '../format';
+import { ProgressButton } from '../ProgressButton';
 
 /** The last part of a folder's path, for the preview's top line. */
 const lastPart = (folder: string) => folder.split(/[\\/]/).filter(Boolean).pop() ?? folder;
@@ -30,13 +20,14 @@ const lastPart = (folder: string) => folder.split(/[\\/]/).filter(Boolean).pop()
 /**
  * Save results… (#551): every way of sharing the results, saved into one folder in one go.
  * Enter saves all; "Choose what to save" ticks fewer, and the choice is kept for the event.
- * While it saves, a bar shows how far it has got and Stop keeps what's written.
+ * Save all turns into a bar showing how far it has got, then into Open folder; Cancel is Stop
+ * meanwhile, which keeps what's written.
  */
 export function SaveResults(props: {
   /** Junior surnames as an initial, as the desk chose for saved results. */
   readonly juniorInitials: boolean;
   readonly onClose: () => void;
-  /** Saved (or stopped part-way): the Results screen shows the line with Open folder. */
+  /** Closed after saving (all, or part-way): Results keeps the line with Open folder. */
   readonly onSaved: (done: SaveResultsDone) => void;
 }) {
   const { t } = useTranslation();
@@ -47,11 +38,10 @@ export function SaveResults(props: {
   const [progress, setProgress] = useState<SaveResultsProgress | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
-  // Enter saves all: the button takes focus once there's a plan (it's disabled until then).
-  const saveButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (plan) saveButton.current?.focus();
-  }, [plan]);
+  // What the last save did, until something is changed for another.
+  const [done, setDone] = useState<SaveResultsDone | null>(null);
+  // Kept when a choice changes after a save, for the line on Results.
+  const [last, setLast] = useState<SaveResultsDone | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -77,7 +67,10 @@ export function SaveResults(props: {
   async function change() {
     const r = await window.tscore.chooseResultsFolder();
     if (!r.ok) setError(r.error);
-    else if (r.value) setFolder(r.value);
+    else if (r.value) {
+      setFolder(r.value);
+      setDone(null);
+    }
   }
 
   async function save() {
@@ -85,6 +78,7 @@ export function SaveResults(props: {
     setSaving(true);
     setError(null);
     setProgress(null);
+    setDone(null);
     const r = await window.tscore.saveResults({
       folder,
       items,
@@ -92,24 +86,43 @@ export function SaveResults(props: {
     });
     setSaving(false);
     if (!r.ok) return setError(r.error);
-    props.onSaved(r.value);
+    setDone(r.value);
+    setLast(r.value);
+  }
+
+  async function openFolder() {
+    setError(null);
+    const r = await window.tscore.openResultsFolder();
+    if (!r.ok) setError(r.error);
+  }
+
+  function close() {
+    // Closing mid-save would leave the save running unseen: Stop first.
+    if (saving) return;
+    if (last) props.onSaved(last);
     props.onClose();
   }
 
-  function tick(item: SaveResultsItem, on: boolean) {
-    // Kept in tScore's own order, so the files are written in the order the preview shows.
-    setItems(SAVE_RESULTS_ITEMS.filter((i) => (i === item ? on : chosen.has(i))));
+  function choose(next: readonly SaveResultsItem[]) {
+    setItems([...next]);
+    setDone(null);
   }
 
+  // Kept in tScore's own order, so the files are written in the order the preview shows.
+  const tick = (item: SaveResultsItem, on: boolean) =>
+    choose(SAVE_RESULTS_ITEMS.filter((i) => (i === item ? on : chosen.has(i))));
+
   const files = (item: SaveResultsItem) => plan?.files[item] ?? 0;
+  const toSave = items.reduce((n, i) => n + files(i), 0);
+  const percent = progress && progress.of > 0 ? (progress.done / progress.of) * 100 : 0;
+  const saved = done !== null && !done.stopped;
   const line = (item: SaveResultsItem) =>
     t(`saveResults.item.${item}`, { count: files(item) }) as string;
 
   return (
     <Modal
       opened
-      // Closing mid-save would leave the save running unseen: Stop first.
-      onClose={() => !saving && props.onClose()}
+      onClose={close}
       title={t('saveResults.title')}
       size="lg"
       closeButtonProps={{ 'aria-label': t('saveResults.close'), disabled: saving }}
@@ -117,7 +130,7 @@ export function SaveResults(props: {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void save();
+          void (saved ? openFolder() : save());
         }}
       >
         <Stack gap="md">
@@ -188,7 +201,7 @@ export function SaveResults(props: {
                       variant="subtle"
                       size="xs"
                       w="fit-content"
-                      onClick={() => setItems([...SAVE_RESULTS_ITEMS])}
+                      onClick={() => choose(SAVE_RESULTS_ITEMS)}
                     >
                       {t('saveResults.tickAll')}
                     </Button>
@@ -198,71 +211,156 @@ export function SaveResults(props: {
             </div>
           )}
 
-          {plan?.provisional && (
-            <Alert color="orange" role="status">
-              {t('saveResults.provisional')}
-            </Alert>
-          )}
-
-          {saving && (
-            <Stack gap={4} role="status" aria-live="polite">
-              <Progress
-                value={progress && progress.of > 0 ? (progress.done / progress.of) * 100 : 0}
-                aria-label={t('saveResults.progressLabel')}
-                animated
-              />
-              <Group justify="space-between" gap="sm">
-                <Text size="sm">
-                  {progress
-                    ? t('saveResults.progress', {
-                        item: t(`saveResults.short.${progress.item}`),
-                        done: progress.itemDone + 1,
-                        of: progress.itemOf,
-                      })
-                    : t('saveResults.starting')}
-                </Text>
-                {progress?.secondsLeft != null && (
-                  <Text size="sm" c="dimmed">
-                    {progress.secondsLeft >= 90
-                      ? t('saveResults.minutesLeft', {
-                          count: Math.round(progress.secondsLeft / 60),
-                        })
-                      : t('saveResults.secondsLeft', { count: progress.secondsLeft })}
-                  </Text>
-                )}
-              </Group>
-            </Stack>
-          )}
-
           {error && <ErrorAlert error={error} withHelp={false} onClose={() => setError(null)} />}
 
-          <Group justify="flex-end" gap="sm">
+          {plan && (
+            <SaveLine
+              saving={saving}
+              progress={progress}
+              done={done}
+              toSave={toSave}
+              provisional={plan.provisional}
+            />
+          )}
+
+          <Group gap="md" wrap="nowrap">
             {saving ? (
-              <Button
-                variant="default"
-                color="red"
-                onClick={() => void window.tscore.stopSavingResults()}
-              >
+              <Button variant="default" onClick={() => void window.tscore.stopSavingResults()}>
                 {t('saveResults.stop')}
               </Button>
             ) : (
-              <Button variant="default" onClick={props.onClose} rightSection={<Kbd>Esc</Kbd>}>
-                {t('saveResults.cancel')}
+              <Button variant="default" onClick={close} rightSection={<Kbd>Esc</Kbd>}>
+                {done ? t('saveResults.close') : t('saveResults.cancel')}
               </Button>
             )}
-            <Button
-              type="submit"
-              ref={saveButton}
-              loading={saving}
+            <ProgressButton
+              progress={saving ? percent : null}
+              progressLabel={t('saveResults.progressLabel')}
               disabled={!plan || !folder || items.length === 0}
-              rightSection={<Kbd>Enter</Kbd>}
-              data-autofocus
             >
-              {all ? t('saveResults.saveAll') : t('saveResults.saveChosen')}
-            </Button>
+              {saved
+                ? t('saveResults.openFolder')
+                : all
+                  ? t('saveResults.saveAll')
+                  : t('saveResults.saveChosen')}
+            </ProgressButton>
           </Group>
         </Stack>
       </form>
     </Modal>
   );
 }
+
+/** Two lines tall whatever it says, so the buttons under it stay put. */
+const LINE_HEIGHT = 56;
+
+/**
+ * Above the buttons, in one spot: before saving, that results are provisional, or how many files;
+ * then how far the save has got; then what it did. The provisional note keeps its room, so the
+ * buttons never move.
+ */
+function SaveLine(props: {
+  readonly saving: boolean;
+  readonly progress: SaveResultsProgress | null;
+  readonly done: SaveResultsDone | null;
+  readonly toSave: number;
+  readonly provisional: boolean;
+}) {
+  const { t } = useTranslation();
+  const { provisional, ...line } = props;
+  const before = !props.saving && !props.done;
+  if (!provisional) return <SaveProgressLine {...line} />;
+  return (
+    <Box display="grid">
+      <Alert
+        color="orange"
+        role="status"
+        style={{ gridArea: '1 / 1', visibility: before ? 'visible' : 'hidden' }}
+      >
+        {t('saveResults.provisional')}
+      </Alert>
+      {!before && (
+        <Box style={{ gridArea: '1 / 1', alignSelf: 'end' }}>
+          <SaveProgressLine {...line} />
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+function SaveProgressLine(props: {
+  readonly saving: boolean;
+  readonly progress: SaveResultsProgress | null;
+  readonly done: SaveResultsDone | null;
+  readonly toSave: number;
+}) {
+  const { t } = useTranslation();
+  const { saving, progress, done } = props;
+  if (done) {
+    return (
+      <Box
+        role="status"
+        mih={LINE_HEIGHT}
+        px="sm"
+        py={4}
+        className="ts-appear"
+        bg={done.stopped ? 'var(--ts-quiet-bg)' : 'var(--ts-ok-bg)'}
+        c={done.stopped ? 'var(--ts-quiet-fg)' : 'var(--ts-ok-fg)'}
+        bdrs="md"
+        style={{ overflowWrap: 'anywhere' }}
+      >
+        <Text size="sm">
+          {t(done.stopped ? 'saveResults.stopped' : 'saveResults.saved', savedWords(done))}
+        </Text>
+      </Box>
+    );
+  }
+  if (!saving) {
+    return (
+      <Group mih={LINE_HEIGHT} align="flex-end">
+        <Text size="sm">{t('saveResults.toSave', { count: props.toSave })}</Text>
+      </Group>
+    );
+  }
+  const left = progress?.secondsLeft ?? null;
+  return (
+    <Group
+      mih={LINE_HEIGHT}
+      justify="space-between"
+      align="flex-end"
+      wrap="nowrap"
+      role="status"
+      aria-live="polite"
+    >
+      <div>
+        <Text size="sm">
+          {progress
+            ? t('saveResults.progress', {
+                item: t(`saveResults.short.${progress.item}`),
+                done: progress.itemDone + 1,
+                of: progress.itemOf,
+              })
+            : t('saveResults.starting')}
+        </Text>
+        {left !== null && (
+          <Text size="sm" c="dimmed">
+            {left >= 90
+              ? t('saveResults.minutesLeft', { count: Math.round(left / 60) })
+              : t('saveResults.secondsLeft', { count: left })}
+          </Text>
+        )}
+      </div>
+      {progress && (
+        <Text size="sm" aria-hidden>
+          {formatPercent(progress.of > 0 ? progress.done / progress.of : 0)}
+        </Text>
+      )}
+    </Group>
+  );
+}
+
+/** The number of files and the folder, for "Saved 48 files to …". */
+export const savedWords = (done: SaveResultsDone) => ({
+  count: Object.values(done.written).reduce((a, n) => a + n, 0),
+  folder: done.folder,
+});

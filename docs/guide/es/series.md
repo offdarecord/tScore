@@ -1,4 +1,4 @@
-<!-- translated-from: 468139f1 -->
+<!-- translated-from: 4b0befb2 -->
 
 # Puntos del campeonato <a id="series-points"></a>
 
@@ -118,6 +118,6 @@ marque de nuevo como definitiva.
 
 ## Guardar la tabla para compartirla <a id="save-the-tally-to-share"></a>
 
-Elige **Guardar PDF…** o **Guardar CSV…**. Marca **Apellidos de juveniles como inicial** para
+Elige **Guardar PDF…** o **Guardar CSV…**. Activa **Apellidos de juveniles como inicial** para
 aplicar esa regla a las categorías juveniles de todas las pruebas, como en los resultados de una
 prueba.

@@ -1,12 +1,12 @@
 import {
   Alert,
   Button,
-  Checkbox,
   Group,
   NativeSelect,
   NumberInput,
   Paper,
   Stack,
+  Switch,
   Table,
   Tabs,
   Text,
@@ -27,6 +27,7 @@ import type {
   SeriesView,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { GlidingTabsList } from '../GlidingTabsList';
 import { formatDate } from '../format';
 import { BackButton } from '../BackButton';
 
@@ -406,7 +407,7 @@ function SeriesDetail(props: {
             {i18next.t('series.after', { count: view.tally.rounds })}
           </Title>
           <Group gap="sm">
-            <Checkbox
+            <Switch
               label={i18next.t('series.initials')}
               checked={initials}
               onChange={(e) => setInitials(e.currentTarget.checked)}
@@ -439,13 +440,13 @@ function SeriesDetail(props: {
           <Text c="dimmed">{i18next.t('series.noFinal')}</Text>
         ) : (
           <Tabs value={tab} onChange={setTab}>
-            <Tabs.List>
+            <GlidingTabsList value={tab}>
               {classes.map((c, i) => (
                 <Tabs.Tab key={c.name} value={`class-${i}`}>
                   {c.name} ({c.rows.length})
                 </Tabs.Tab>
               ))}
-            </Tabs.List>
+            </GlidingTabsList>
             {classes.map((c, i) => (
               <Tabs.Panel key={c.name} value={`class-${i}`} pt="sm">
                 <Table striped>

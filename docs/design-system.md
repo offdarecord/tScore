@@ -99,6 +99,24 @@ These pictures are the bar. They're the screenshot tests' baselines
 - Body text ≥ 16 px; scan-desk rider number and result ≥ 48 px (`theme.other.scanDeskFontSize`).
 - Help text goes under the box, never between the label and the box.
 
+## Motion
+
+Movement shows where something went or came from. It never decorates, and nobody waits for it.
+It lives in `motion.css` and `theme.ts`, so a screen gets it by using the shared component.
+
+- **Short:** 100 to 300 ms, once, with nothing looping while the desk waits. It has to run well on
+  battery.
+- **Off when the laptop says so.** With reduce motion on in Windows or macOS, everything changes at
+  once. tScore has no setting of its own. The rule in `motion.css` covers new CSS; movement drawn in
+  code checks `useReducedMotion`.
+- **A button that does slow work** is a `ProgressButton`: it becomes the bar, then the next step, in
+  the same spot. Show real progress in words too.
+- **A setting that applies straight away** is a `Switch`. **Choosing what a button will act on**
+  (what to save, who to print) is a `Checkbox`.
+- **Class tabs** use `GlidingTabsList`. **Menus** grow from their button (`theme.ts`).
+- **Grey loading shapes** (`Skeleton`) are only for waits on the internet. tScore's own screens open
+  too quickly to need them.
+
 ## Checking a screen
 
 1. Compare it with the nearest reference screen above.

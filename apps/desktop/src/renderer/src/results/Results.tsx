@@ -2,12 +2,12 @@ import {
   Alert,
   Box,
   Button,
-  Checkbox,
   Group,
   Kbd,
   Modal,
   Paper,
   Stack,
+  Switch,
   Table,
   Tabs,
   Text,
@@ -41,6 +41,7 @@ import type {
   SaveResultsDone,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { GlidingTabsList } from '../GlidingTabsList';
 import { LiveScreenButton } from '../live/LiveScreenButton';
 import i18next, { coreT, dateLocaleNow, isMac } from '../i18n';
 import { ClassNoteBox } from './ClassNoteBox';
@@ -53,7 +54,7 @@ import {
   type RideOffAsk,
 } from './RideOff';
 import { RiderSheets } from './RiderSheets';
-import { SaveResults } from './SaveResults';
+import { SaveResults, savedWords } from './SaveResults';
 import { TestTrialCheckButton } from './TestTrialCheck';
 
 type ClassResults = ResultsTypes.ClassResults;
@@ -162,10 +163,10 @@ export function Results({ event }: { readonly event: OpenEvent }) {
           <Group wrap="wrap" gap="sm" pe="lg">
             <span>
               {saved.folder
-                ? i18next.t(saved.folder.stopped ? 'saveResults.stopped' : 'saveResults.saved', {
-                    count: Object.values(saved.folder.written).reduce((a, n) => a + n, 0),
-                    folder: saved.folder.folder,
-                  })
+                ? i18next.t(
+                    saved.folder.stopped ? 'saveResults.stopped' : 'saveResults.saved',
+                    savedWords(saved.folder),
+                  )
                 : i18next.t('results.saved', { file: saved.file })}
             </span>
             <Button variant="default" size="xs" onClick={() => void open()}>
@@ -217,7 +218,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
             aria-label={i18next.t('results.classResults')}
           >
             <Tabs value={current} onChange={setTab}>
-              <Tabs.List>
+              <GlidingTabsList value={current}>
                 {classes.map((c, i) => (
                   <Tabs.Tab
                     key={c.name}
@@ -230,7 +231,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
                     </Text>
                   </Tabs.Tab>
                 ))}
-              </Tabs.List>
+              </GlidingTabsList>
               {classes.map((c, i) => (
                 <Tabs.Panel key={c.name} value={`class-${i}`} pt="sm">
                   {view.notes
@@ -282,7 +283,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
               </Title>
               {hasJuniors ? (
                 <>
-                  <Checkbox
+                  <Switch
                     label={i18next.t('results.initials')}
                     checked={initials}
                     onChange={(e) => setInitials(e.currentTarget.checked)}

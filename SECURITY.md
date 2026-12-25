@@ -41,7 +41,7 @@ Each control, when it works, and what it's for. How they run and what we do abou
 | Dependency watch                    | Weekly                         | Cover what the scanners miss: Electron's support window and SheetJS                                |
 | 14-day wait on new library versions | Every update                   | Avoid a tampered version, usually caught in its first days                                         |
 | Secret scanning                     | Every push                     | Keep passwords and keys out of the public code                                                     |
-| Pull requests only                  | Every change                   | Nothing reaches `main` without passing the required checks                                         |
+| Pull requests only                  | Every change                   | Have every change checked before it joins `main`                                                   |
 | Security sweep                      | Every release                  | Fix every alert that can be fixed; stop a release that would bring in a problem that can't be      |
 
 **The app**

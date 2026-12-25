@@ -11,6 +11,23 @@ Volunteers in a tent: daylight glare, cold hands, a queue of riders, often a bor
 So: high contrast, big targets, plain words, the keyboard always works, and nothing that asks
 "Are you sure?" when undo would do.
 
+## Principles
+
+What the rules below add up to, for when no rule fits. What tScore chooses first when things clash
+is in [product principles](product.md).
+
+1. **What the desk uses most goes at the top.** Anything used for every card is in view without
+   scrolling at 1366 × 768. Settings and rare actions go at the bottom or behind a menu.
+2. **The next step is obvious.** One primary button, and the screen says what to do now.
+3. **Readable at arm's length, in glare.** Size and contrast before decoration.
+4. **Fast without a mouse.** The key is on the button, and nothing interrupts a run of cards.
+5. **Easy to put right.** Undo rather than a question. A question only where a mistake is costly.
+6. **Say it plainly, once.** The desk's words, one name for each thing, no colour without words.
+7. **The same everywhere.** Use the component and wording that exist. A new pattern has to replace
+   an old one or be shared.
+
+Before changing where things sit on a screen, show the maintainer a mock-up.
+
 ## Reference screens
 
 These pictures are the bar. They're the screenshot tests' baselines

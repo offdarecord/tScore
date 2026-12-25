@@ -10,6 +10,11 @@ is used by non-technical volunteers, and is maintained by part-time volunteers. 
 - `docs/adr/`: settled decisions. Don't re-argue them; if one must change, write a new ADR that
   supersedes it.
 - `CONTRIBUTING.md`: PR rules and the Definition of Done.
+- `docs/product.md`: who tScore is for, what wins when goals clash, and what it doesn't do. Read it
+  before proposing or designing a feature.
+- `docs/threat-model.md`: what tScore defends against and what it doesn't. Read it before touching
+  files from outside, IPC, the network, personal details or releases, and before calling something
+  a security problem.
 
 ## Layout
 
@@ -72,7 +77,8 @@ screens). Read it before building or restyling a screen.
   key on the button); undo rather than "Are you sure?" for reversible actions; plain
   Australian English; designed empty/loading/error states.
 - **Data (ADR 0005, 0007):** one SQLite file per event; scores are versioned, never updated in
-  place; every data change writes an `audit_event`; every edit needs a reason.
+  place; every data change writes an `audit_event`. A score edit stores a reason if one is given,
+  but the desk isn't asked for one (ADR 0007, amended). Removing a card does ask (ADR 0021).
 - **Errors and logs (ADR 0012):** user-facing errors get an entry in
   `packages/core/src/errors.ts` (internal name → public `TS-<AREA>-<NNN>` code, meaning, fix);
   `npm run gen:errors` regenerates `docs/guide/errors.md`. The diagnostic log never contains

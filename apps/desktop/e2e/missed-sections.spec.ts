@@ -157,9 +157,11 @@ test('several rows in doubt come up one at a time, scored with the keys', async 
   const save = lap1.getByRole('button', { name: /^Save scores/ });
   await expect(lap1.getByText('1 of 2. Section 6: No hole found')).toBeVisible();
   await expect(lap1.getByRole('img', { name: 'Close-up of section 6' })).toBeVisible();
-  await expect(lap1.getByRole('group', { name: 'Score for section 6' })).toBeInViewport({
-    ratio: 1,
-  });
+  // The row and its score buttons are in view without scrolling, on the smallest window too.
+  await window.setViewportSize({ width: 1024, height: 690 });
+  await expect(lap1.locator('.tscore-close-up-ring')).toBeInViewport({ ratio: 1 });
+  await expect(lap1.getByRole('button', { name: '5', exact: true })).toBeInViewport({ ratio: 1 });
+  await window.screenshot({ path: test.info().outputPath('review-small-window.png') });
 
   // A score the card can't hold does nothing. 5 scores section 6 and shows section 7.
   await window.keyboard.press('4');

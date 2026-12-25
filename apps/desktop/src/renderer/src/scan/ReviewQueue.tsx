@@ -500,9 +500,12 @@ function ReviewCard(props: {
   const [at, setAt] = useState(0);
   const [busy, setBusy] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
+  /** The row's words and close-up: what the desk judges the score from. */
+  const lookRef = useRef<HTMLDivElement>(null);
 
   const sections = item.sections.map((s) => s.section);
   const many = sections.length > 1;
+  const few = values.length <= 6;
   const row = item.sections[at];
   const ready = sections.every((s) => picked[s] !== undefined);
   // Every undecided section has no punch at all: the desk may score them as missed (#291).
@@ -539,8 +542,9 @@ function ReviewCard(props: {
     show(rowAfter(sections, next, at));
   }
 
-  // The keys: a score, Backspace for the row before, Enter to save. Never for a row that isn't in
-  // view: the first press brings it there instead.
+  // The keys: a score, Backspace for the row before, Enter to save. Never for a row whose
+  // close-up isn't in view: the first press brings it there instead. The buttons and hints below
+  // it may be cut off, as on a small window: the key still scores.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || busy || typingIn(e.target)) return;
     const on = e.target instanceof Element ? e.target : null;
@@ -551,7 +555,7 @@ function ReviewCard(props: {
     const enter = e.key === 'Enter' && ready && !on?.closest('button, a, input');
     if (score === null && !back && !enter) return;
     e.preventDefault();
-    const box = rowRef.current?.getBoundingClientRect();
+    const box = lookRef.current?.getBoundingClientRect();
     if (!box || box.top < 0 || box.bottom > window.innerHeight) {
       rowRef.current?.scrollIntoView({ block: 'center' });
       return;
@@ -606,24 +610,27 @@ function ReviewCard(props: {
           className="tscore-row-scores"
           aria-label={t('review.scoreFor', { section: row.section })}
         >
-          <Text fw={600} aria-live="polite">
-            {many && `${t('review.rowOf', { n: at + 1, count: sections.length })} `}
-            {t('review.section', {
-              section: row.section,
-              reason: t(REASONS[row.reason ?? ''] ?? 'review.notDecided'),
-            })}
-          </Text>
-          {photo?.straight && item.view && (
-            <CloseUp src={photo.straight} view={item.view} section={row.section} />
-          )}
-          <Group gap="xs">
+          <Stack gap="xs" w="100%" ref={lookRef}>
+            <Text fw={600} aria-live="polite">
+              {many && `${t('review.rowOf', { n: at + 1, count: sections.length })} `}
+              {t('review.section', {
+                section: row.section,
+                reason: t(REASONS[row.reason ?? ''] ?? 'review.notDecided'),
+              })}
+            </Text>
+            {photo?.straight && item.view && (
+              <CloseUp src={photo.straight} view={item.view} section={row.section} />
+            )}
+          </Stack>
+          <Group gap="xs" w="100%" maw={few ? 470 : undefined} wrap={few ? 'nowrap' : 'wrap'}>
             {values.map((v) => (
               <Button
                 key={v}
                 size="xl"
                 fz="h2"
-                // A gate trial has twelve: smaller, so they still fit.
-                miw={values.length > 6 ? 60 : 86}
+                // One line on the smallest window. A gate trial has twelve, on two or more.
+                miw={few ? 0 : 60}
+                flex={few ? 1 : undefined}
                 px="sm"
                 variant={picked[row.section] === v ? 'filled' : 'default'}
                 aria-pressed={picked[row.section] === v}

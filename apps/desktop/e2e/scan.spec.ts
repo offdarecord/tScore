@@ -138,6 +138,8 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await chooseColours(window, 'Light');
   // The row in doubt is shown large, and scored with its key; Enter saves.
   await expect(item.getByRole('img', { name: /^Close-up of section \d+$/ })).toBeVisible();
+  // On a small window the hint below the buttons is cut off: the key still scores.
+  await window.setViewportSize({ width: 1024, height: 690 });
   await window.keyboard.press('1');
   await expect(item.getByRole('button', { name: '1', exact: true })).toHaveAttribute(
     'aria-pressed',

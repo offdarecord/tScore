@@ -87,6 +87,9 @@ tScore never sends event data, rider data or files anywhere. Results are saved w
 **Suggest a feature** opens your own email program with text you can read first; tScore sends
 nothing itself.
 
+How we look after security and privacy, including the weekly checks, is in
+[SECURITY.md](SECURITY.md).
+
 ## For developers
 
 Requirements: Windows 10/11 x64, [Node.js 24 LTS](https://nodejs.org/), Git.

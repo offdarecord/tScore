@@ -44,6 +44,8 @@ release that does this at a real club event, with past events coming out exactly
    - **Mistakes on a card:** a corrected punch, two holes in a row, a missed section, or a card saved
      to the wrong rider.
    - **Riders:** a late entry, a second class, a sidecar pair, or a retirement on day 1 of 2.
+   - **Penalties:** time, dissent, outside help or course cutting, each with its reason and logged.
+     They're added to the total, or taken off in a gate trial.
    - **Results:** DNF riders listed above DNS riders, and ties settled by count-back, then a ride-off.
    - **Rare formats:** gate trials, where the highest score wins ([ADR 0018](adr/0018-gate-trials.md)),
      and two laps on one card ([ADR 0020](adr/0020-two-laps-on-one-card.md)).

@@ -3,6 +3,10 @@
 Thanks for helping. tScore is maintained by volunteers for volunteers, so the rules below are
 about keeping it **stable, simple and cheap to support**.
 
+Two short pages say what we're aiming for: [product principles](docs/product.md) (who tScore is for,
+and what wins when goals clash) and the [threat model](docs/threat-model.md) (what it defends
+against).
+
 ## Ways to help
 
 - **Report a problem:** use the _Bug report_ issue form and attach the app's "Report a problem"

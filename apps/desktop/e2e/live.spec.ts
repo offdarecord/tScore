@@ -312,6 +312,8 @@ test('a message from the desk stays at the foot of every page until it is cleare
     )
     .toEqual({ rowsAboveBand: true, bandAboveTabs: true, tabsOnScreen: true });
 
+  // The click on the tab moved the mouse, which brings the hint back: see it, then see it go.
+  await expect(screen.getByRole('note')).not.toHaveClass(/live-hint-hidden/);
   await hintGone(screen);
   for (const page of [screen, window]) {
     const results = await new AxeBuilder({ page })

@@ -80,30 +80,28 @@ function checkFits(
 ): void {
   const big = files.find((f) => f.bytes > maxBytes(f.path, limits));
   if (big) {
-    const values = {
-      file: big.path,
-      size: inMb(big.bytes),
-      max: inMb(maxBytes(big.path, limits)),
-    };
+    const file = big.path;
+    const size = inMb(big.bytes);
+    const max = inMb(maxBytes(big.path, limits));
     throw new StoreError(
       'STORE_MOVE_TOO_BIG_TO_SAVE',
-      `This event can't be saved as one file: ${values.file} in its folder is ${values.size} MB, and the most is ${values.max} MB.`,
-      { key: 'errors.STORE_MOVE_TOO_BIG_TO_SAVE_2', values },
+      `This event can't be saved as one file: ${file} in its folder is ${size} MB, and the most is ${max} MB.`,
+      { key: 'errors.STORE_MOVE_TOO_BIG_TO_SAVE_2', values: { file, size, max } },
     );
   }
   // The manifest is a file in the zip too.
   const total = files.reduce((sum, f) => sum + f.bytes, 0);
   if (total > limits.totalBytes || files.length + 1 > limits.files) {
-    const values = {
-      size: inMb(total),
-      files: files.length,
-      max: inMb(limits.totalBytes),
-      maxFiles: limits.files,
-    };
+    const size = inMb(total);
+    const max = inMb(limits.totalBytes);
+    const maxFiles = limits.files;
     throw new StoreError(
       'STORE_MOVE_TOO_BIG_TO_SAVE',
-      `This event is too big to save as one file: ${values.files} files, ${values.size} MB. The most is ${values.maxFiles} files or ${values.max} MB.`,
-      { key: 'errors.STORE_MOVE_TOO_BIG_TO_SAVE', values },
+      `This event is too big to save as one file: ${files.length} files, ${size} MB. The most is ${maxFiles} files or ${max} MB.`,
+      {
+        key: 'errors.STORE_MOVE_TOO_BIG_TO_SAVE',
+        values: { files: files.length, size, max, maxFiles },
+      },
     );
   }
 }

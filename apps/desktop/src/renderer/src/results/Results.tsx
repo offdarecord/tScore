@@ -31,7 +31,7 @@ import {
   countedScores,
 } from '@tscore/core';
 import { useHotkeys } from '@mantine/hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type {
   AppError,
   OpenEvent,
@@ -44,7 +44,7 @@ import { ErrorAlert } from '../ErrorAlert';
 import { GlidingTabsList } from '../GlidingTabsList';
 import { LiveScreenButton } from '../live/LiveScreenButton';
 import i18next, { coreT, dateLocaleNow, isMac } from '../i18n';
-import { ClassNoteBox } from './ClassNoteBox';
+import { ClassNoteDialog, ClassNoteShown, NoteButton } from './ClassNote';
 import {
   RideOffBanner,
   RideOffDecisions,
@@ -76,6 +76,8 @@ export function Results({ event }: { readonly event: OpenEvent }) {
     { file: string; folder?: undefined } | { folder: SaveResultsDone; file?: undefined } | null
   >(null);
   const [saving, setSaving] = useState(false);
+  /** The class whose note is open to edit. */
+  const [noteFor, setNoteFor] = useState<string | null>(null);
   // Riders' score sheets: closed, open, or open on one rider chosen from their row.
   const [sheets, setSheets] = useState<{ number: number | null } | null>(null);
   // The ride-off being recorded or left shared (#437), and the decision it changes, if any.
@@ -109,6 +111,8 @@ export function Results({ event }: { readonly event: OpenEvent }) {
   const gaps = view.gaps;
   const hasJuniors = view.juniorClasses.some((j) => classes.some((c) => c.name === j));
   const locked = view.final !== undefined && !view.final.reopened;
+  const noteOf = (className: string) => view.notes.find((n) => n.className === className);
+  const editing = locked || noteFor === null ? undefined : noteOf(noteFor);
   const needed = locked ? [] : view.rideOffs.needed;
   // Riders who need a ride-off, by class: their rows are marked.
   const tied = (className: string) =>
@@ -149,6 +153,15 @@ export function Results({ event }: { readonly event: OpenEvent }) {
           juniorInitials={initials && hasJuniors}
           onClose={() => setSaving(false)}
           onSaved={(folder) => setSaved({ folder })}
+        />
+      )}
+      {editing && (
+        <ClassNoteDialog
+          // A fresh draft for each class, and whenever the saved note changes.
+          key={`${editing.className}:${editing.text}`}
+          note={editing}
+          onChange={setView}
+          onClose={() => setNoteFor(null)}
         />
       )}
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
@@ -234,18 +247,6 @@ export function Results({ event }: { readonly event: OpenEvent }) {
               </GlidingTabsList>
               {classes.map((c, i) => (
                 <Tabs.Panel key={c.name} value={`class-${i}`} pt="sm">
-                  {view.notes
-                    .filter((n) => n.className === c.name)
-                    .map((n) => (
-                      <ClassNoteBox
-                        // A fresh box (and draft) whenever the saved note changes.
-                        key={`${n.className}:${n.text}`}
-                        note={n}
-                        locked={locked}
-                        onChange={setView}
-                        onError={setError}
-                      />
-                    ))}
                   <ClassTable
                     cls={c}
                     // The counts the tie-breaks use: 11s down to 1s in a gate trial (ADR 0018).
@@ -254,7 +255,13 @@ export function Results({ event }: { readonly event: OpenEvent }) {
                     gaps={gaps}
                     rideOff={tied(c.name)}
                     onSheet={(number) => setSheets({ number })}
+                    action={
+                      !locked && (
+                        <NoteButton note={noteOf(c.name)} onClick={() => setNoteFor(c.name)} />
+                      )
+                    }
                   />
+                  <ClassNoteShown note={noteOf(c.name)} locked={locked} />
                   <RideOffDecisions
                     decided={view.rideOffs.decided.filter((d) => d.className === c.name)}
                     locked={locked}
@@ -338,7 +345,8 @@ function Status(props: { gaps: readonly ResultsGapInfo[]; open: boolean; onToggl
   return (
     <Paper
       radius="md"
-      p="md"
+      px="md"
+      py="xs"
       component="section"
       aria-label={i18next.t('results.provisionalRegion')}
       style={{
@@ -347,13 +355,14 @@ function Status(props: { gaps: readonly ResultsGapInfo[]; open: boolean; onToggl
         border: '2px solid var(--ts-warn-border)',
       }}
     >
-      <Group justify="space-between" wrap="wrap" gap="sm" align="flex-start">
-        <div>
+      {/* One line, so the results themselves start high on the screen. */}
+      <Group justify="space-between" gap="sm">
+        <Group gap="md" align="baseline">
           <Text fw={800} fz="xl">
             {i18next.t('results.provisional')}
           </Text>
           <Text>{i18next.t('results.mayChange', { gaps: gapWords(gaps, coreT) })}</Text>
-        </div>
+        </Group>
         <Button variant="default" onClick={props.onToggle} aria-expanded={props.open}>
           {props.open ? i18next.t('results.hideMissing') : i18next.t('results.seeMissing')}
         </Button>
@@ -382,6 +391,8 @@ function ClassTable(props: {
   rideOff: ReadonlySet<number>;
   /** Open the rider's score sheet. */
   onSheet: (number: number) => void;
+  /** A button for the whole class, beside its summary. */
+  action?: ReactNode;
 }) {
   const { cls, scoreValues } = props;
   const cols = lapColumns(cls, coreT);
@@ -394,12 +405,15 @@ function ClassTable(props: {
   }
   return (
     <Stack gap={4}>
-      <Text>
-        {i18next.t('results.entries', {
-          summary: classSummary(cls, coreT),
-          count: cls.entries.length,
-        })}
-      </Text>
+      <Group justify="space-between" gap="sm">
+        <Text>
+          {i18next.t('results.entries', {
+            summary: classSummary(cls, coreT),
+            count: cls.entries.length,
+          })}
+        </Text>
+        {props.action}
+      </Group>
       {/* On a narrow window the table scrolls sideways; focusable so the keyboard can scroll it. */}
       <div
         role="region"
@@ -515,7 +529,8 @@ const when = (iso: string) =>
 
 /**
  * Final results: mark them final once every card is in (a numbered revision), or, when final,
- * reopen them with a reason to correct something. Nothing that affects results can change
+ * reopen them with a reason to correct something. Until they can be marked, it isn't shown: the
+ * line above says what's missing. Nothing that affects results can change
  * while they're final.
  */
 function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) => void }) {
@@ -610,6 +625,8 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
       </Paper>
     );
   }
+
+  if (!complete && !reopened && rideOffs === 0) return null;
 
   return (
     <Paper

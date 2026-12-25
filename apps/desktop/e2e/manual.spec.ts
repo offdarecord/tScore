@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseColours, launchApp, type Launched } from './app';
 
 // Invented riders only.
 
@@ -271,11 +271,10 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
   await expect(scores).toHaveValue('');
   await accessible('Manual entry showing a saved card');
   await window.screenshot({ path: test.info().outputPath('saved-card-preview.png') });
-  const scheme = window.getByRole('radiogroup', { name: 'Colour scheme' });
-  await scheme.getByText('Dark', { exact: true }).click();
+  await chooseColours(window, 'Dark');
   await accessible('Manual entry showing a saved card, in Dark');
   await window.screenshot({ path: test.info().outputPath('saved-card-preview-dark.png') });
-  await scheme.getByText('Light', { exact: true }).click();
+  await chooseColours(window, 'Light');
   // Back to a lap not in yet: the blank draft again.
   await window.getByLabel('Lap (L)').selectOption('2');
   await expect(preview.getByText('View only')).toHaveCount(0);

@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseColours, launchApp, type Launched } from './app';
 
 // Invented riders only: two Davids and a Daniel, as in the issue's example.
 
@@ -186,10 +186,7 @@ test('a rider is picked from the match list by keyboard, the same on Manual entr
 });
 
 test('the highlighted rider is clear in dark mode', async () => {
-  await window
-    .getByRole('radiogroup', { name: 'Colour scheme' })
-    .getByText('Dark', { exact: true })
-    .click();
+  await chooseColours(window, 'Dark');
   await expect(window.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark');
   await eventWithRiders();
   await nav().getByRole('button', { name: 'Manual entry' }).click();

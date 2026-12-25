@@ -1,4 +1,4 @@
-<!-- translated-from: e320d5e2 -->
+<!-- translated-from: 8e51c2c6 -->
 
 # Resultados <a id="results"></a>
 
@@ -199,8 +199,8 @@ cada día tiene su propia fila. Una prueba de tres días ocupa dos páginas.
 
 ## Notas en los resultados <a id="notes-on-the-results"></a>
 
-Cada categoría tiene un cuadro **Nota en los resultados** encima de sus resultados. Lo que
-diga se imprime en gris bajo el título de la categoría en el PDF, y en una línea **Notas** en el
+Para decir algo sobre los resultados de una categoría, elige **Añadir una nota…** encima de ellos
+(**Cambiar la nota…** cuando ya hay una). La nota se ve debajo de la categoría en esta pantalla. Se imprime en gris bajo el título de la categoría en el PDF, y en una línea **Notas** en el
 CSV. Déjalo vacío si no quieres nota. No se muestra en la pantalla grande.
 
 Cuando una categoría se [terminó antes](event-day.md#calling-an-event-early), tScore rellena la
@@ -208,6 +208,8 @@ nota, por ejemplo "Día 1 acortado de 4 vueltas a 3. La prueba se dio por termin
 vuelta 3 (tiempo, dom 29 nov, 13:42). Los resultados usan las vueltas 1–3 del día 1." Mientras no
 la edites, se mantiene al día sola. Una vez editada, tScore conserva tu texto; si los datos
 cambian después te lo dice, y **Usar el texto sugerido** recupera el texto de tScore.
+
+**Cambiar la nota…** ofrece también:
 
 - Desmarca **Mostrar «(acortada de 4)» en el título** para no poner la marca.
 - **No es una prueba acortada (error de configuración)** quita de los resultados la marca, la

@@ -44,6 +44,11 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await report.check('About');
     await window.keyboard.press('Escape');
 
+    await button('app.display').click();
+    await expect(window.getByRole('dialog')).toBeVisible();
+    await report.check('Display');
+    await window.keyboard.press('Escape');
+
     await button('home.cardTypes').click();
     await report.check('Card types');
     await button('cardTypes.photo').click();
@@ -141,7 +146,11 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await report.check('Scan desk (a card to check)');
     await window.keyboard.press('Enter');
     await go('nav.reviewWaiting', { count: 1 });
-    await expect(button('review.save')).toBeVisible();
+    // Its name ends with its key.
+    const saveScores = window.getByRole('button', {
+      name: new RegExp(`^${escape(w('review.save'))}`),
+    });
+    await expect(saveScores).toBeVisible();
     await report.check('Review queue');
 
     await go('nav.progress');

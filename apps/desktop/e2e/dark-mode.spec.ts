@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseColours, launchApp, type Launched } from './app';
 
 // Invented riders only. One card is typed for 00:10 today, so the clock must be past that.
 
@@ -37,11 +37,13 @@ async function accessible(name: string) {
 test('Light is the default, and Dark is kept on this laptop after a restart', async () => {
   run = await launchApp();
   ({ window } = run);
-  const control = window.getByRole('radiogroup', { name: 'Colour scheme' });
-  await expect(control).toBeVisible();
   expect(await scheme()).toBe('light');
 
-  await control.getByText('Dark', { exact: true }).click();
+  await window.getByRole('button', { name: 'Display' }).click();
+  await expect(window.getByRole('radiogroup', { name: 'Colour scheme' })).toBeVisible();
+  await accessible('Display menu');
+  await window.keyboard.press('Escape');
+  await chooseColours(window, 'Dark');
   expect(await scheme()).toBe('dark');
 
   await run.app.close();
@@ -55,10 +57,7 @@ test('Match Windows (Match System on a Mac) follows the system setting', async (
   run = await launchApp();
   ({ window } = run);
   await window.emulateMedia({ colorScheme: 'dark' });
-  await window
-    .getByRole('radiogroup', { name: 'Colour scheme' })
-    .getByText(process.platform === 'darwin' ? 'Match System' : 'Match Windows')
-    .click();
+  await chooseColours(window, process.platform === 'darwin' ? 'Match System' : 'Match Windows');
   expect(await scheme()).toBe('dark');
   await window.emulateMedia({ colorScheme: 'light' });
   await expect.poll(scheme).toBe('light');
@@ -69,10 +68,7 @@ test('every screen meets WCAG 2.2 AA in Dark (automated check)', async () => {
   run = await launchApp();
   ({ window } = run);
   await window.setViewportSize({ width: 1024, height: 700 });
-  await window
-    .getByRole('radiogroup', { name: 'Colour scheme' })
-    .getByText('Dark', { exact: true })
-    .click();
+  await chooseColours(window, 'Dark');
   await accessible('No event open');
 
   await window.getByRole('button', { name: 'New event' }).click();

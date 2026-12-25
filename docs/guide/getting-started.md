@@ -118,8 +118,10 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
 
 ## Find your way around
 
-- **Home** lists your recent events. From here: **New event**, **Open event file…** (see
-  [Open an event file](#open-an-event-file)) and **Restore from backup…**.
+- **Home** lists your recent events, with **New event** and **Open event file…** (see
+  [Open an event file](#open-an-event-file)) above them. The occasional jobs are below, in groups:
+  **After the event** (series points, a results file), **This laptop** (card types, camera setup)
+  and **Event files** (tidying up, and restoring from a backup).
 - With an event open, the list on the left has the screens in the order you need them: **Before
   the event** (Pre-event check, Event setup, Riders, Card labels), then **On the day** (Scan
   desk, Manual entry, Review queue, Progress, Still on course, Results). **← All events** goes back to Home.
@@ -128,14 +130,15 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
   "backup" or "F11" and choose a page or heading from the list. **Ctrl+F** (**Cmd+F** on a Mac)
   in the guide puts the cursor there. Words on the open page are highlighted; **Enter** and
   **Shift+Enter** step through them, and **Esc** clears the search (a second **Esc** closes help).
-- **Light / Dark / Match Windows** at the top sets the colours. Light is clearest in daylight;
-  Dark is easier on the eyes in a dim clubroom or trailer. The choice stays on this laptop.
-- **Language** at the top sets the language of the screens. Left on **Language**, it uses
-  the laptop's own language when tScore has it, and English when it doesn't. The choice stays on
-  this laptop and takes effect at once. Printed results follow the event's **Results language**
-  and **Printing region** instead (see [Event setup](before-the-event.md)). Dates and times on
-  the screens follow the laptop's region setting.
-  Printouts, PDFs and labels are always light.
+- **Display** at the top has the two things you set once on a laptop. Both stay on this laptop.
+  - **Language** sets the language of the screens, and takes effect at once. **Match Windows**
+    (**Match System** on a Mac) uses the laptop's own language when tScore has it, and English when
+    it doesn't. Printed results follow the event's **Results language** and **Printing region**
+    instead (see [Event setup](before-the-event.md)). Dates and times on the screens follow the
+    laptop's region setting.
+  - **Colour scheme** is **Light**, **Dark** or **Match Windows**. Light is clearest in daylight;
+    Dark is easier on the eyes in a dim clubroom or trailer.
+    Printouts, PDFs and labels are always light.
 - Grey buttons that say "Coming in a later version" are features not built yet.
 - **About → Suggest a feature** asks a few questions about an idea, then lets you email, copy
   or save it. It works without internet.

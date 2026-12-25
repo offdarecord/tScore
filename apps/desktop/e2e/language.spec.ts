@@ -4,10 +4,10 @@ import { expect, test } from '@playwright/test';
 import de from '../src/locales/de.json';
 import en from '../src/locales/en.json';
 import { pseudo } from '../src/shared/i18n';
-import { launchApp, type Launched } from './app';
+import { chooseLanguage, launchApp, type Launched } from './app';
 import { saveResultsTo } from './save-results';
 
-// The screens' language is chosen in the top bar and kept on this laptop; published output
+// The screens' language is chosen under Display in the top bar and kept on this laptop; published output
 // follows the event's results language (#310). The laptop here "speaks" the en-XA
 // pseudo-language, so English on screen means the choice took effect. Invented riders only.
 
@@ -18,20 +18,21 @@ test.afterEach(async () => {
 });
 
 const XA = { TSCORE_TEST_LOCALE: 'en-XA' };
+const EN_WORDS = { display: en.app.display, label: en.language.label };
+const XA_WORDS = { display: pseudo(EN_WORDS.display), label: pseudo(EN_WORDS.label) };
 
 test('the Language choice changes the screens at once and is kept after a restart', async () => {
   run = await launchApp(undefined, XA);
   let { window } = run;
-  const picker = () => window.getByRole('combobox', { name: pseudo(en.language.label) });
-  await expect(picker()).toHaveValue('match');
-  // Following the laptop, the closed box says what it sets: "Language", not "Match Windows".
-  await expect(picker().locator('option:checked')).toHaveText(pseudo(en.language.label));
+  await window.getByRole('button', { name: XA_WORDS.display }).click();
+  await expect(window.getByRole('combobox', { name: XA_WORDS.label })).toHaveValue('match');
+  await window.keyboard.press('Escape');
   await expect(window.getByRole('button', { name: pseudo(en.home.newEvent) })).toBeVisible();
 
   // Something half-typed stays: nothing reloads.
   await window.getByRole('button', { name: pseudo(en.home.newEvent) }).click();
   await window.getByLabel(pseudo(en.setup.name)).fill('Example Club Trial');
-  await picker().selectOption('en');
+  await chooseLanguage(window, XA_WORDS, 'en');
   await expect(window.getByRole('textbox', { name: en.setup.name })).toHaveValue(
     'Example Club Trial',
   );
@@ -40,12 +41,13 @@ test('the Language choice changes the screens at once and is kept after a restar
   await run.app.close();
   run = await launchApp(run, XA);
   ({ window } = run);
-  const english = () => window.getByRole('combobox', { name: en.language.label });
-  await expect(english()).toHaveValue('en');
+  await window.getByRole('button', { name: EN_WORDS.display }).click();
+  await expect(window.getByRole('combobox', { name: EN_WORDS.label })).toHaveValue('en');
+  await window.keyboard.press('Escape');
   await expect(window.getByRole('button', { name: en.home.newEvent })).toBeVisible();
 
   // Back to the laptop's language.
-  await english().selectOption('match');
+  await chooseLanguage(window, EN_WORDS, 'match');
   await expect(window.getByRole('button', { name: pseudo(en.home.newEvent) })).toBeVisible();
 });
 
@@ -148,8 +150,7 @@ function escape(s: string): string {
 test('the scan desk’s message changes language at once, with a card waiting', async () => {
   run = await launchApp(undefined, XA);
   const { window } = run;
-  await window.getByRole('combobox', { name: pseudo(en.language.label) }).selectOption('en');
-  const picker = window.getByRole('combobox', { name: en.language.label });
+  await chooseLanguage(window, XA_WORDS, 'en');
   const nav = window.getByRole('navigation', { name: en.nav.label });
 
   await window.getByRole('button', { name: en.home.newEvent }).click();
@@ -177,6 +178,6 @@ test('the scan desk’s message changes language at once, with a card waiting', 
 
   // Back to the laptop's language with the card still waiting: the message follows straight
   // away, not at the desk's next message (#310).
-  await picker.selectOption('match');
+  await chooseLanguage(window, EN_WORDS, 'match');
   await expect(status).toHaveText(pseudo(en.scan.confirm));
 });

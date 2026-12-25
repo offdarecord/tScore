@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseColours, launchApp, type Launched } from './app';
 
 // Invented riders only. Practice cards stand in for the camera.
 
@@ -85,11 +85,10 @@ test('the desk can score sections with no punch as missed (#291), never by itsel
   await expect(lastCard).toHaveCount(0);
   await accessible('Reading box, empty rows');
   await read.screenshot({ path: test.info().outputPath('missed-light.png') });
-  const scheme = window.getByRole('radiogroup', { name: 'Colour scheme' });
-  await scheme.getByText('Dark', { exact: true }).click();
+  await chooseColours(window, 'Dark');
   await accessible('Reading box, empty rows, in Dark');
   await read.screenshot({ path: test.info().outputPath('missed-dark.png') });
-  await scheme.getByText('Light', { exact: true }).click();
+  await chooseColours(window, 'Light');
 
   // "5" chooses it: saved, with the 5s, and the last card says so.
   await window.keyboard.press('5');
@@ -132,5 +131,72 @@ test('the desk can score sections with no punch as missed (#291), never by itsel
   await lap3.getByRole('button', { name: 'Score sections 6 and 7 as missed: 5' }).click();
   await expect(window.getByText('Saved rider 7 lap 3.')).toBeVisible();
   await expect(lap3).toHaveCount(0);
+  await expect(lap2).toBeVisible();
+});
+
+test('several rows in doubt come up one at a time, scored with the keys', async () => {
+  await eventWithRider();
+  const review = () => nav().getByRole('button', { name: /^Review queue/ });
+  // Lap 1 has two rows in doubt (6 and 7), lap 2 one.
+  await window.getByRole('button', { name: 'Practice card with empty rows' }).click();
+  await expect(window.getByRole('status').first()).toContainText('have no punch', {
+    timeout: 10_000,
+  });
+  await window.keyboard.press('Enter');
+  await liftOff();
+  await window.getByRole('button', { name: 'Practice card with an unclear row' }).click();
+  await expect(window.getByRole('status').first()).toContainText('Needs a look', {
+    timeout: 10_000,
+  });
+  await window.keyboard.press('Enter');
+  await expect(review()).toHaveAccessibleName('Review queue, 2 waiting');
+  await review().click();
+
+  const lap1 = window.getByRole('region', { name: /Rider 7 .*day 1 lap 1/ });
+  const lap2 = window.getByRole('region', { name: /Rider 7 .*day 1 lap 2/ });
+  const save = lap1.getByRole('button', { name: /^Save scores/ });
+  await expect(lap1.getByText('1 of 2. Section 6: No hole found')).toBeVisible();
+  await expect(lap1.getByRole('img', { name: 'Close-up of section 6' })).toBeVisible();
+  await expect(lap1.getByRole('group', { name: 'Score for section 6' })).toBeInViewport({
+    ratio: 1,
+  });
+
+  // A score the card can't hold does nothing. 5 scores section 6 and shows section 7.
+  await window.keyboard.press('4');
+  await expect(lap1.getByText('1 of 2.')).toBeVisible();
+  await window.keyboard.press('5');
+  await expect(lap1.getByText('2 of 2. Section 7: No hole found')).toBeVisible();
+  await expect(lap1.getByRole('button', { name: 'Section 6: 5' })).toBeVisible();
+  await expect(save).toBeDisabled();
+
+  // Enter does nothing until every row has a score, even just after a click on a number.
+  await window.keyboard.press('Enter');
+  await expect(lap1.getByRole('button', { name: 'Section 7: ?' })).toBeVisible();
+  await window.keyboard.press('Backspace');
+  await expect(lap1.getByText('1 of 2.')).toBeVisible();
+  await lap1.getByRole('button', { name: '3', exact: true }).click();
+  await expect(lap1.getByText('2 of 2.')).toBeVisible();
+  await window.keyboard.press('Enter');
+  await expect(lap1.getByRole('button', { name: 'Section 7: ?' })).toBeVisible();
+
+  // The other card takes the keys once it's clicked, not before.
+  await expect(lap2.getByRole('button', { pressed: true })).toHaveCount(0);
+  await lap2.getByRole('button', { name: '2', exact: true }).click();
+  await window.keyboard.press('1');
+  await expect(lap2.getByRole('button', { name: '1', exact: true, pressed: true })).toBeVisible();
+  await expect(lap1.getByRole('button', { name: 'Section 7: ?' })).toBeVisible();
+
+  // Back on lap 1: the last row scored, it waits, and Enter saves it.
+  await lap1.getByRole('button', { name: 'Section 7: ?' }).click();
+  await window.keyboard.press('0');
+  await expect(
+    lap1.getByText('Press Enter to save, or choose a section above to change it.'),
+  ).toBeVisible();
+  await expect(save).toBeEnabled();
+  await accessible('Review queue, every row scored');
+  await window.screenshot({ path: test.info().outputPath('review-all-scored.png') });
+  await window.keyboard.press('Enter');
+  await expect(window.getByText('Saved rider 7 lap 1.')).toBeVisible();
+  await expect(lap1).toHaveCount(0);
   await expect(lap2).toBeVisible();
 });

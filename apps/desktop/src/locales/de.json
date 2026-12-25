@@ -29,7 +29,8 @@
     "suggest": "Funktion vorschlagen",
     "helpPanel": "Hilfebereich",
     "close": "Schließen",
-    "runTestTrial": "Probe-Trial durchführen"
+    "runTestTrial": "Probe-Trial durchführen",
+    "display": "Anzeige"
   },
   "welcome": {
     "title": "Willkommen bei tScore",
@@ -132,7 +133,10 @@
     "removeScans": "Kartenscans entfernen …",
     "deleteEvent": "Veranstaltung löschen …",
     "offline": "Funktioniert offline. Neue Veranstaltungen werden in {{folder}} gespeichert.",
-    "cameraSetup": "Kamera einrichten"
+    "cameraSetup": "Kamera einrichten",
+    "afterEvent": "Nach der Veranstaltung",
+    "thisLaptop": "Dieser Laptop",
+    "eventFiles": "Veranstaltungsdateien"
   },
   "resultsFile": {
     "title": "{{name}} importiert",
@@ -977,7 +981,16 @@
     "undo_decided": "Rückgängig: {{who}} gespeichert {{time}} (Strg+Z)",
     "undo_missed": "Rückgängig: {{who}} ausgelassene Sektionen mit 5 gewertet {{time}} (Strg+Z)",
     "undo_discarded": "Rückgängig: {{who}} verworfen {{time}} (Strg+Z)",
-    "undone": "Fahrer {{number}} Runde {{lap}} ist wieder zu prüfen: neu wählen."
+    "undone": "Fahrer {{number}} Runde {{lap}} ist wieder zu prüfen: neu wählen.",
+    "toDecide": "Zu entscheidende Sektionen",
+    "sectionScore": "Sektion {{section}}: {{score}}",
+    "rowOf": "{{n}} von {{count}}.",
+    "closeUp": "Nahaufnahme von Sektion {{section}}",
+    "keys": "Zahl drücken oder anklicken.",
+    "keysBack": "Zahl drücken oder anklicken. Die Rücktaste geht eine zurück.",
+    "clickScore": "Wertung anklicken.",
+    "keysScored": "Eingabe zum Speichern drücken oder eine andere Zahl wählen.",
+    "keysAllScored": "Eingabe zum Speichern drücken oder oben eine Sektion wählen, um sie zu ändern."
   },
   "course": {
     "cardIn": "Karte abgegeben",
@@ -1054,8 +1067,10 @@
     "noneYet": "Noch keine (gestartet um {{time}})",
     "overdueTag": " · überfällig",
     "everyState": "Stand jedes Fahrers",
-    "boardKey": "Rot = auf der Strecke · Grün = letzte Karte abgegeben · Grau = DNF oder nicht gestartet",
-    "tile": "Fahrer {{number}}: {{words}}"
+    "boardKey": "Voll rot = überfällig · Rot umrandet = auf der Strecke · Grün = letzte Karte abgegeben · Grau = DNF oder nicht gestartet",
+    "tile": "Fahrer {{number}}: {{words}}",
+    "overdueWords": "auf der Strecke, überfällig",
+    "lateTag": "SPÄT"
   },
   "preview": {
     "lapTotal": "Rundensumme",
@@ -1211,7 +1226,11 @@
     "rideOffTag": "Stechen",
     "notYetRideOff_one": "Die Ergebnisse können endgültig gemacht werden, sobald das Stechen erfasst oder der Platz geteilt gelassen ist.",
     "notYetRideOff_other": "Die Ergebnisse können endgültig gemacht werden, sobald jedes Stechen erfasst oder der Platz geteilt gelassen ist.",
-    "rideOffImported": "Geteilt in der importierten Ergebnisdatei"
+    "rideOffImported": "Geteilt in der importierten Ergebnisdatei",
+    "noteAdd": "Notiz hinzufügen…",
+    "noteChange": "Notiz ändern…",
+    "noteShown": "Notiz:",
+    "noteTitle": "Notiz für {{class}}"
   },
   "saveResults": {
     "button": "Ergebnisse speichern …",

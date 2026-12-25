@@ -39,6 +39,7 @@ import type {
   ShortenChoice,
 } from '../../../shared/ipc';
 import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
+import { RemoveButton } from '../RemoveButton';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
@@ -631,9 +632,7 @@ export function SetupForm({
                         </Table.Td>
                       )}
                       <Table.Td>
-                        <Button
-                          variant="subtle"
-                          color="red"
+                        <RemoveButton
                           aria-label={t('setup.removeClass', { label })}
                           disabled={inUse}
                           title={inUse ? t('setup.hasRiders') : undefined}
@@ -642,7 +641,7 @@ export function SetupForm({
                           }
                         >
                           {t('setup.remove')}
-                        </Button>
+                        </RemoveButton>
                       </Table.Td>
                     </Table.Tr>
                   );

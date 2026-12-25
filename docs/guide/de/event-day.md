@@ -1,4 +1,4 @@
-<!-- translated-from: a855177a -->
+<!-- translated-from: 50ff5b46 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -287,8 +287,21 @@ lesen; tippen Sie sie unter Manuelle Eingabe ein.
 Gescannte Karten mit einer Wertung, die der Leser nicht entscheiden konnte, warten hier mit ihrem
 Foto. Solange welche warten, steht eine rote Zahl an **Zu prüfen** im Seitenmenü und neben der
 letzten Meldung des Scanplatzes, sodass Sie sehen, wie sie sich ansammeln, ohne den Scanplatz zu
-verlassen. Prüfen Sie bei jeder das Foto (oder die Karte selbst), wählen Sie die Wertung jeder
-aufgeführten Sektion und wählen Sie **Wertungen speichern**. Angeboten werden nur die Wertungen,
+verlassen. Für jede:
+
+1. Sehen Sie sich die fragliche Reihe an, groß neben dem Foto mit den Reihen darüber und darunter
+   (oder die Karte selbst).
+2. Drücken Sie die Zahl der Wertung (**0**, **1**, **2**, **3** oder **5**) oder klicken Sie sie
+   an. Eine andere Zahl ändert sie.
+3. Sind mehrere Sektionen fraglich, kommen sie einzeln: Nach jeder Wertung erscheint die nächste.
+   Die gewählten Wertungen bleiben darüber sichtbar. Wählen Sie eine, um sie zu ändern, oder gehen
+   Sie mit der **Rücktaste** eine zurück.
+4. Drücken Sie **Eingabe** oder wählen Sie **Wertungen speichern**. Gespeichert wird erst, wenn
+   jede fragliche Sektion eine Wertung hat.
+
+Warten mehrere Karten, gelten die Tasten für die erste oder die zuletzt angeklickte. Eine vor tScore
+0.9.0 gescannte Karte hat keine Nahaufnahme, und bei einem [Tor-Trial](#gate-trials) klicken Sie die
+Wertung an, da sie 10 oder 11 sein kann. Angeboten werden nur die Wertungen,
 die der Typ der Karte haben kann; bei einer Veranstaltung mit mehr als einem Kartentyp sagt jede
 Karte, als welcher Typ sie gelesen wurde. Die Ergebnisse bleiben vorläufig, bis die Liste leer
 ist.
@@ -545,7 +558,8 @@ eine frühere Runde fehlt, bleibt auf der Strecke, und die fehlende Runde ist di
 berechnet.
 
 - Fahrer, die noch auf der Strecke sind, stehen zuerst, mit ihrer letzten abgegebenen Karte und
-  wie lange das her ist.
+  wie lange das her ist. Überfällige Fahrer stehen ganz oben in vollem Rot, der am längsten
+  Fehlende zuerst. Alle anderen, die noch draußen sind, sind rot umrandet.
 - Wenn **Alle sind erfasst**, wählen Sie **Veranstaltung abschließen: Ergebnisse prüfen und als
   endgültig markieren**, um zu den [Ergebnissen](results.md) zu gehen.
 

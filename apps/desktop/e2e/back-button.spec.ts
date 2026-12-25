@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseColours, launchApp, type Launched } from './app';
 
 // Issue #157: one "← All events" button, the same on every screen, and Alt+← does the same.
 
@@ -129,10 +129,7 @@ test('the button meets WCAG 2.2 AA in Light and Dark (automated check)', async (
   await expect(window.getByRole('tooltip')).toBeVisible();
   await settled();
   await accessible('Card types, Light, tooltip', false);
-  await window
-    .getByRole('radiogroup', { name: 'Colour scheme' })
-    .getByText('Dark', { exact: true })
-    .click();
+  await chooseColours(window, 'Dark');
   await accessible('Card types, Dark');
   await allEvents().hover();
   await expect(window.getByRole('tooltip')).toBeVisible();

@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseColours, launchApp, type Launched } from './app';
 
 // Invented riders only. DNF and DNS riders stand out wherever riders are listed (#162). The
 // styling is checked by its data attribute, never by a colour value.
@@ -135,10 +135,7 @@ test('DNF and DNS riders stand out on Riders, Progress and Still on course', asy
   await accessible('Still on course (Light)');
 
   // Dark mode: every screen still meets AA with the tints and badges.
-  await window
-    .getByRole('radiogroup', { name: 'Colour scheme' })
-    .getByText('Dark', { exact: true })
-    .click();
+  await chooseColours(window, 'Dark');
   await accessible('Still on course (Dark)');
   await nav().getByRole('button', { name: 'Progress' }).click();
   await expect(window.getByRole('heading', { name: 'Progress', level: 2 })).toBeVisible();

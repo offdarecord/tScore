@@ -29,7 +29,8 @@
     "suggest": "Sugerir una función",
     "helpPanel": "Panel de ayuda",
     "close": "Cerrar",
-    "runTestTrial": "Hacer un trial de prueba"
+    "runTestTrial": "Hacer un trial de prueba",
+    "display": "Pantalla"
   },
   "welcome": {
     "title": "Bienvenido a tScore",
@@ -133,7 +134,10 @@
     "removeScans": "Borrar los escaneos de tarjetas…",
     "deleteEvent": "Borrar la prueba…",
     "offline": "Funciona sin conexión. Las pruebas nuevas se guardan en {{folder}}.",
-    "cameraSetup": "Ajuste de la cámara"
+    "cameraSetup": "Ajuste de la cámara",
+    "afterEvent": "Después de la prueba",
+    "thisLaptop": "Este portátil",
+    "eventFiles": "Archivos de pruebas"
   },
   "resultsFile": {
     "title": "{{name}} importado",
@@ -1007,7 +1011,16 @@
     "undo_decided": "Deshacer: {{who}} guardada {{time}} (Ctrl+Z)",
     "undo_missed": "Deshacer: {{who}} zonas no hechas puntuadas con 5 {{time}} (Ctrl+Z)",
     "undo_discarded": "Deshacer: {{who}} descartada {{time}} (Ctrl+Z)",
-    "undone": "La vuelta {{lap}} del piloto {{number}} vuelve a la cola: elige otra vez."
+    "undone": "La vuelta {{lap}} del piloto {{number}} vuelve a la cola: elige otra vez.",
+    "toDecide": "Zonas por decidir",
+    "sectionScore": "Zona {{section}}: {{score}}",
+    "rowOf": "{{n}} de {{count}}.",
+    "closeUp": "Primer plano de la zona {{section}}",
+    "keys": "Pulsa el número o haz clic en él.",
+    "keysBack": "Pulsa el número o haz clic en él. Retroceso vuelve a la anterior.",
+    "clickScore": "Haz clic en la puntuación.",
+    "keysScored": "Pulsa Intro para guardar, o elige otro número para cambiarla.",
+    "keysAllScored": "Pulsa Intro para guardar, o elige una zona arriba para cambiarla."
   },
   "course": {
     "cardIn": "Tarjeta entregada",
@@ -1084,8 +1097,10 @@
     "noneYet": "Ninguna aún (salió a las {{time}})",
     "overdueTag": " · con retraso",
     "everyState": "Estado de cada piloto",
-    "boardKey": "Rojo = en el recorrido · Verde = última tarjeta entregada · Gris = DNF o no tomó la salida",
-    "tile": "Piloto {{number}}: {{words}}"
+    "boardKey": "Rojo lleno = con retraso · Borde rojo = en el recorrido · Verde = última tarjeta entregada · Gris = DNF o no tomó la salida",
+    "tile": "Piloto {{number}}: {{words}}",
+    "overdueWords": "en el recorrido, con retraso",
+    "lateTag": "RETRASO"
   },
   "preview": {
     "lapTotal": "Total de la vuelta",
@@ -1249,7 +1264,11 @@
     "notYetRideOff_one": "Los resultados se podrán marcar como definitivos cuando se anote el desempate en zona o el puesto quede compartido.",
     "notYetRideOff_other": "Los resultados se podrán marcar como definitivos cuando se anote cada desempate en zona o el puesto quede compartido.",
     "notYetRideOff_many": "Los resultados se podrán marcar como definitivos cuando se anote cada desempate en zona o el puesto quede compartido.",
-    "rideOffImported": "Compartido en el archivo de resultados importado"
+    "rideOffImported": "Compartido en el archivo de resultados importado",
+    "noteAdd": "Añadir una nota…",
+    "noteChange": "Cambiar la nota…",
+    "noteShown": "Nota:",
+    "noteTitle": "Nota de {{class}}"
   },
   "saveResults": {
     "button": "Guardar resultados…",

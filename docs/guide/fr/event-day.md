@@ -1,4 +1,4 @@
-<!-- translated-from: a855177a -->
+<!-- translated-from: 50ff5b46 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -281,8 +281,22 @@ pas les lire ; saisissez-les dans la Saisie manuelle.
 Les cartons scannés avec un score que le lecteur n'a pas pu trancher attendent ici avec leur
 photo. Tant qu'il y en a en attente, un compteur rouge s'affiche sur **À vérifier** dans le menu
 latéral et à côté du dernier message du poste de scan, pour que vous les voyiez s'accumuler sans
-quitter le poste. Pour chacun, regardez la photo (ou le carton lui-même), choisissez le score de
-chaque zone indiquée, et choisissez **Enregistrer les scores**. Seuls les scores que le type du
+quitter le poste. Pour chacun :
+
+1. Regardez la ligne en doute, montrée en grand à côté de la photo avec les lignes au-dessus et
+   au-dessous (ou le carton lui-même).
+2. Appuyez sur le chiffre du score (**0**, **1**, **2**, **3** ou **5**), ou cliquez dessus. Un
+   autre chiffre le change.
+3. Si plusieurs zones sont en doute, elles viennent une par une : noter l'une affiche la suivante.
+   Les scores choisis restent visibles au-dessus. Choisissez-en un pour le changer, ou appuyez sur
+   **Retour arrière** pour revenir à la précédente.
+4. Appuyez sur **Entrée** ou choisissez **Enregistrer les scores**. Rien n'est enregistré tant que
+   chaque zone en doute n'a pas de score.
+
+Avec plusieurs cartons en attente, les touches notent le premier, ou le dernier sur lequel vous avez
+cliqué. Un carton scanné avant tScore 0.9.0 n'a pas de gros plan, et dans un
+[trial à portes](#gate-trials) on clique sur le score, car il peut être de 10 ou 11. Seuls les scores
+que le type du
 carton peut contenir sont proposés ; sur une épreuve avec plusieurs types de carton, chaque carton
 dit comme quel type il a été lu. Les résultats restent provisoires tant que la liste n'est pas
 vide.
@@ -539,7 +553,8 @@ rendu mais à qui il manque un tour précédent reste en piste, et c'est le tour
 surveillé pour le retard. Ce n'est calculé qu'à partir des cartons rendus et de ces marques.
 
 - Les pilotes encore en piste sont listés en premier, avec leur dernier carton rendu et le temps
-  écoulé depuis.
+  écoulé depuis. Les pilotes en retard sont en haut en rouge plein, celui qui est dehors depuis le
+  plus longtemps en premier. Les autres encore dehors ont un contour rouge.
 - Quand **Tout le monde est rentré ou compté**, choisissez **Clôturer l'épreuve : vérifier et
   marquer les résultats définitifs** pour aller à [Résultats](results.md).
 

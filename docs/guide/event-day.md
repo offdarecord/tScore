@@ -252,9 +252,21 @@ in on Manual entry.
 
 Scanned cards with a score the reader couldn't decide wait here with their photo. While any
 are waiting, a red count shows on **Review queue** in the side menu and beside the scan desk's
-last message, so you can see them piling up without leaving the desk. For each,
-check the photo (or the card itself), pick the score for each section listed, and choose
-**Save scores**. Only the scores the card's type can hold are offered; at an event with more
+last message, so you can see them piling up without leaving the desk. For each:
+
+1. Look at the row in doubt, shown large beside the photo with the rows above and below it (or at
+   the card itself).
+2. Press the score's number (**0**, **1**, **2**, **3** or **5**), or click it. Pressing another
+   number changes it.
+3. When more than one section is in doubt, they come up one at a time: scoring one shows the next.
+   The scores you've chosen stay in view above. Choose one to change it, or press **Backspace** to
+   go back one.
+4. Press **Enter**, or choose **Save scores**. Nothing is saved until every section in doubt has a
+   score.
+
+With several cards waiting, the keys score the first card, or the one you last clicked. A card
+scanned before tScore 0.9.0 has no close-up, and in a [gate trial](#gate-trials) you click the score,
+as it can be 10 or 11. Only the scores the card's type can hold are offered; at an event with more
 than one card type, each card says which type it was read as. Results stay provisional until the queue is empty.
 [Card exceptions](card-exceptions.md) lists each kind of card that comes here, and why.
 The photo shows the card itself, straightened, with the sections to decide ringed in amber
@@ -476,7 +488,9 @@ a rider whose last lap is in but who has an earlier lap missing stays on course,
 missing lap is the one watched for overdue. It's worked out only from the cards in and those
 marks.
 
-- Riders still on course are listed first, with their last card in and how long since.
+- Riders still on course are listed first, with their last card in and how long since. Overdue
+  riders are at the top in solid red, the one out longest first. Everyone else still out has a red
+  outline.
 - When **Everyone is accounted for**, choose **Close the event: check and mark results final**
   to go to [Results](results.md).
 

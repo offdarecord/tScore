@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { cardProfile } from '@tscore/core';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseColours, confirmReading, launchApp, type Launched } from './app';
 
 // Invented riders only. Practice cards stand in for the camera.
 
@@ -100,11 +100,10 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await expect(lastCard).toContainText('1waiting in the Review queue');
   await accessible('Scan desk with a card waiting');
   await window.screenshot({ path: test.info().outputPath('review-badge-light.png') });
-  const scheme = window.getByRole('radiogroup', { name: 'Colour scheme' });
-  await scheme.getByText('Dark', { exact: true }).click();
+  await chooseColours(window, 'Dark');
   await accessible('Scan desk with a card waiting, in Dark');
   await window.screenshot({ path: test.info().outputPath('review-badge-dark.png') });
-  await scheme.getByText('Light', { exact: true }).click();
+  await chooseColours(window, 'Light');
   await reviewLink.click();
   const item = window.getByRole('region', {
     name: /Rider 7 \(Avery Stone\), Trial 3, day 1 lap 2/,
@@ -133,11 +132,17 @@ test('a clear card is saved by itself; an unclear one goes to review and is deci
   await expect(large.locator('.tscore-ring')).toHaveCount(0);
   await large.getByRole('button', { name: 'Close the photo' }).click();
   await expect(large).toHaveCount(0);
-  await scheme.getByText('Dark', { exact: true }).click();
+  await chooseColours(window, 'Dark');
   await accessible('Review queue, in Dark');
   await window.screenshot({ path: test.info().outputPath('review-photo-dark.png') });
-  await scheme.getByText('Light', { exact: true }).click();
-  await item.getByText('1', { exact: true }).last().click();
+  await chooseColours(window, 'Light');
+  // The row in doubt is shown large, and scored with its key; Enter saves.
+  await expect(item.getByRole('img', { name: /^Close-up of section \d+$/ })).toBeVisible();
+  await window.keyboard.press('1');
+  await expect(item.getByRole('button', { name: '1', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await item.getByRole('button', { name: 'Save scores' }).click();
   await expect(window.getByText('Nothing to review.')).toBeVisible();
   // Nothing waiting: no badge, not even a 0.
@@ -310,11 +315,10 @@ test('a card already saved shows amber, says whether it matches, and can be repl
   await expect(window.getByRole('log', { name: 'Last card' })).toHaveCount(0);
   await accessible('A card already saved');
   await window.screenshot({ path: test.info().outputPath('already-saved-light.png') });
-  const scheme = window.getByRole('radiogroup', { name: 'Colour scheme' });
-  await scheme.getByText('Dark', { exact: true }).click();
+  await chooseColours(window, 'Dark');
   await accessible('A card already saved, in Dark');
   await window.screenshot({ path: test.info().outputPath('already-saved-dark.png') });
-  await scheme.getByText('Light', { exact: true }).click();
+  await chooseColours(window, 'Light');
 
   // Enter never replaces it.
   await window.keyboard.press('Enter');

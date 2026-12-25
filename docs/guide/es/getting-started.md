@@ -1,4 +1,4 @@
-<!-- translated-from: 14e340e6 -->
+<!-- translated-from: 54787401 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -129,7 +129,11 @@ versión.
 
 ## Moverte por tScore <a id="find-your-way-around"></a>
 
-- **Inicio** muestra tus pruebas recientes. Desde aquí: **Nueva prueba**, **Abrir archivo de prueba…** (consulta [Abrir un archivo de prueba](#open-an-event-file)) y **Restaurar una copia de seguridad…**.
+- **Inicio** muestra tus pruebas recientes, con **Nueva prueba** y **Abrir archivo de prueba…**
+  (consulta [Abrir un archivo de prueba](#open-an-event-file)) encima. Las tareas ocasionales están
+  debajo, en grupos: **Después de la prueba** (puntos de la serie, un archivo de resultados),
+  **Este portátil** (tipos de tarjeta, configuración de la cámara) y **Archivos de pruebas**
+  (ordenar y restaurar una copia de seguridad).
 - Con una prueba abierta, la lista de la izquierda tiene las pantallas en el orden en que las
   necesitas: **Antes de la prueba** (Revisión previa, Configuración, Pilotos,
   Etiquetas de tarjeta), luego **El día de la prueba** (Mesa de escaneo, Entrada manual, Cola de
@@ -140,16 +144,16 @@ versión.
   en la guía pone el cursor ahí. Las palabras de la página abierta se resaltan; **Intro** y
   **Mayús+Intro** pasan por ellas, y **Esc** borra la búsqueda (un segundo **Esc** cierra la
   ayuda).
-- **Claro / Oscuro / Como Windows**, arriba, fija los colores. Claro se ve mejor a la luz del
-  día; Oscuro cansa menos la vista en un local o remolque con poca luz. La elección se queda en
-  este portátil.
-- **Idioma**, arriba, fija el idioma de las pantallas. Si se deja en **Idioma**, usa el
-  idioma del portátil cuando tScore lo tiene, e inglés cuando no. La elección se queda en este portátil y
-  se aplica al momento. Los resultados impresos siguen en cambio el **Idioma de los resultados**
-  y la **Región de impresión** de la prueba (consulta
-  [Configuración de la prueba](before-the-event.md)). Las fechas y horas en pantalla siguen la
-  región del portátil. Las
-  impresiones, los PDF y las etiquetas siempre son claros.
+- **Pantalla**, arriba, tiene las dos cosas que se ajustan una vez en un portátil. Las dos se quedan
+  en este portátil.
+  - **Idioma** fija el idioma de las pantallas y se aplica al momento. **Como Windows** (**Como el
+    sistema** en un Mac) usa el idioma del portátil cuando tScore lo tiene, e inglés cuando no. Los
+    resultados impresos siguen en cambio el **Idioma de los resultados** y la **Región de
+    impresión** de la prueba (consulta [Configuración de la prueba](before-the-event.md)). Las fechas
+    y horas en pantalla siguen la región del portátil.
+  - **Colores** es **Claro**, **Oscuro** o **Como Windows**. Claro se ve mejor a la luz del día;
+    Oscuro cansa menos la vista en un local o remolque con poca luz. Las impresiones, los PDF y las
+    etiquetas siempre son claros.
 - Los botones grises que dicen "Llegará en una versión posterior de tScore" son funciones aún no
   hechas.
 - **Acerca de → Sugerir una función** hace unas preguntas sobre una idea y luego te deja

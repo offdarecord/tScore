@@ -1,4 +1,4 @@
-<!-- translated-from: e320d5e2 -->
+<!-- translated-from: 8e51c2c6 -->
 
 # Résultats <a id="results"></a>
 
@@ -202,8 +202,9 @@ tours, chaque jour a sa propre rangée. Une épreuve de trois jours prend deux p
 
 ## Remarques dans les résultats <a id="notes-on-the-results"></a>
 
-Chaque catégorie a une case **Remarque dans les résultats** au-dessus de ses résultats. Ce
-qu'elle contient est imprimé en gris sous le titre de la catégorie dans le PDF, et sur une ligne
+Pour dire quelque chose sur les résultats d'une catégorie, choisissez **Ajouter une remarque…**
+au-dessus (**Modifier la remarque…** quand il y en a une). La remarque s'affiche sous la catégorie sur
+cet écran. Elle est imprimée en gris sous le titre de la catégorie dans le PDF, et sur une ligne
 **Notes** dans le CSV. Laissez-la vide pour ne pas mettre de remarque. Elle n'apparaît pas sur le
 grand écran.
 
@@ -213,6 +214,8 @@ la remarque, par exemple « Jour 1 réduit de 4 tours à 3. L'épreuve a été a
 que vous ne la modifiez pas, elle se tient à jour d'elle-même. Une fois modifiée, tScore garde
 votre texte ; si les détails changent ensuite, il vous le signale, et **Utiliser le texte
 proposé** remet le texte de tScore.
+
+**Modifier la remarque…** propose aussi :
 
 - Décochez **Afficher « (réduite de 4) » dans le titre** pour ne pas mettre la mention.
 - **Pas une épreuve raccourcie (erreur de réglage)** retire des résultats la mention, la

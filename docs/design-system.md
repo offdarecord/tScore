@@ -58,6 +58,10 @@ These pictures are the bar. They're the screenshot tests' baselines
   in `style` (lint stops them, #342): use Mantine's `p`/`m` props, or `Box component="ul"` for a
   bulleted list (`m={0} pl="lg"`). A drawing of a real object (`CardPreview.tsx`) is exempt.
 - **Width:** forms and wizards are capped (`maw`) so lines stay readable; tables may be full width.
+- **Set once on a laptop** (language, Light or Dark): under **Display** in the top bar
+  (`DisplayMenu`), not on show on every screen.
+- **Several things to decide on one card** come up one at a time, large, with what's been decided in
+  view above (the Review queue).
 - **Wizards:** a `Stepper`, one step at a time in a `Paper`, `StepButtons` ("Previous step" /
   "Next step") underneath; the last step's forward button says what it does ("Done", "Save").
 
@@ -68,6 +72,8 @@ These pictures are the bar. They're the screenshot tests' baselines
   `variant="subtle"` for minor actions inside a section ("Skip for now").
 - **Labels are verbs or destinations,** in sentence case: "Save this reading", "Add an
   official", "← Card types". "…" when the button opens a dialog or asks for more.
+- **Taking a row out of a list** is a `RemoveButton`: grey, and red once it's pointed at, so a
+  column of them isn't the loudest thing on the screen.
 - **Keys:** a desk action shows its key on the button (`Kbd`), and the key works anywhere on the
   screen.
 - **Not built yet:** `ComingSoonButton`. Can't be used right now: disabled, with the reason
@@ -95,6 +101,8 @@ These pictures are the bar. They're the screenshot tests' baselines
   missed), `--ts-error-*` (wrong, overdue), `--ts-info-*` (being edited), `--ts-quiet-*`
   (DNF, DNS, nothing to say), `--ts-muted-*` (waiting) and `--ts-line` (between rows). Use
   `bg="var(--ts-warn-bg)" c="var(--ts-warn-fg)"`; never a `light-dark(#…)` of your own.
+- **Solid red is for what needs someone now** (an overdue rider). A lesser state in the same family is
+  outlined (still on course).
 - Text meets WCAG 2.2 AA (4.5:1) in Light and Dark; the e2e axe check fails otherwise.
 - Body text ≥ 16 px; scan-desk rider number and result ≥ 48 px (`theme.other.scanDeskFontSize`).
 - Help text goes under the box, never between the label and the box.

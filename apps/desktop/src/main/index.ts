@@ -176,6 +176,12 @@ function registerIpc(): void {
     const problem = await shell.openPath(place.folder);
     if (problem) log.warn('about: could not open the', place.id, 'folder:', problem);
   });
+  handle(IPC.openLicences, async () => {
+    // Written by scripts/licence-file.mjs: beside the app once installed, in out/ from source.
+    const folder = app.isPackaged ? process.resourcesPath : join(__dirname, '..');
+    const problem = await shell.openPath(join(folder, 'open-source-licences.txt'));
+    if (problem) log.warn('about: could not open the licences:', problem);
+  });
   handle(IPC.emailSuggestion, (_e, text: string) => emailSuggestion(text));
   handle(IPC.copySuggestion, (_e, text: string) => copySuggestion(text));
   handle(IPC.saveSuggestion, (e, text: string) =>

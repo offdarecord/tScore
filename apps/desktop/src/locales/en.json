@@ -25,6 +25,7 @@
       "log": "What tScore did, for working out a problem. Numbers only, never riders' names."
     },
     "licence": "Free and open source under the Apache License 2.0.",
+    "libraryLicences": "Open-source licences",
     "source": "Source and changelog",
     "suggest": "Suggest a feature",
     "helpPanel": "Help panel",

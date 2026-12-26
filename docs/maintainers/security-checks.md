@@ -106,6 +106,10 @@ passes if one choice is allowed; `AND` needs all of them. A package with no lice
 }
 ```
 
+The libraries' licence texts ship with the app: `scripts/licence-file.mjs` writes them to
+`open-source-licences.txt` each time electron-builder packs, and **About → Open-source licences**
+opens it. New libraries are picked up by themselves.
+
 An exception names one licence, so if the package later changes licence the check fails again.
 An exception that no longer matches any library is a warning: remove it.
 

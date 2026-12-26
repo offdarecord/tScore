@@ -41,6 +41,7 @@ export const IPC = {
   languageChoice: 'language:choice',
   chooseLanguage: 'language:choose',
   openPlace: 'app:open-place',
+  openLicences: 'app:open-licences',
   listSeries: 'series:list',
   newSeries: 'series:new',
   seriesView: 'series:view',
@@ -1380,6 +1381,8 @@ export interface TscoreApi {
   chooseLanguage(language: string | null): Promise<LanguageChoice>;
   /** Open one of the places in About's "Where tScore keeps things" in the file manager. */
   openPlace(id: PlaceId): Promise<void>;
+  /** Open the libraries' licences, a text file installed with tScore. */
+  openLicences(): Promise<void>;
   listSeries(): Promise<Outcome<SeriesSummary[]>>;
   newSeries(name: string): Promise<Outcome<SeriesView>>;
   seriesView(file: string): Promise<Outcome<SeriesView>>;

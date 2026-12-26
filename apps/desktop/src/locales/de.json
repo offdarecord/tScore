@@ -25,6 +25,7 @@
       "log": "Was tScore getan hat, um ein Problem zu finden. Nur Nummern, nie Fahrernamen."
     },
     "licence": "Freie Open-Source-Software unter der Apache-Lizenz 2.0.",
+    "libraryLicences": "Open-Source-Lizenzen",
     "source": "Quellcode und Änderungen",
     "suggest": "Funktion vorschlagen",
     "helpPanel": "Hilfebereich",

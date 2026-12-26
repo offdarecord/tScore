@@ -168,7 +168,7 @@ such. Print one from the rider's row on Results, or every rider's at once.
 
 ![A rider's score sheet: rider 3, Casey Hill, 3rd of 3 in Trial 1, with their lap scores and totals, the photo of their lap 2 card, and a box saying lap 1 was entered by hand](media/rider-sheet.png)
 
-## Everything stays on the laptop
+## Events are kept on the laptop
 
 ![Home: the recent events list first, with Open event file and New event above it, and buttons below for series points, card types, camera setup, managing events and restoring from a backup](media/home.png)
 

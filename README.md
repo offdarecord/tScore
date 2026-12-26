@@ -24,7 +24,8 @@ tScore is a Windows desktop app that:
 5. **Publishes results** as PDF, CSV and JSON, and later directly to results sites, queued
    offline and sent when back in reception.
 
-Everything works offline. Every score traces back to a card image and an audit log.
+Everything works offline. Scanned cards keep their photo, and every score has its
+history in an audit log.
 
 ## Use tScore at your club
 
@@ -83,9 +84,21 @@ laptop is online and no event is open, the Windows app asks GitHub whether a new
 (an ordinary HTTPS request to github.com, which sees the laptop's IP address and the tScore
 version), and downloads it if so. See [Updates](docs/guide/getting-started.md#updates).
 
-tScore never sends event data, rider data or files anywhere. Results are saved where you choose.
+There are no tScore accounts or servers, and nobody at tScore can see your events or riders.
+Results are saved where you choose. Two things to know:
+
+- **Synced folders.** If the laptop's Documents folder is synced to OneDrive, iCloud Drive or
+  another cloud service, tScore keeps a backup copy there and that service uploads it to the
+  laptop's own account. It holds riders' names; card photos are left out unless you choose to
+  include them. See [Events and OneDrive](docs/guide/backups.md#events-and-onedrive-and-other-synced-folders).
+- **Entry Place.** If you choose to import from Entry Place, you sign in there in your own browser,
+  and tScore asks it for your events and their entry lists.
+
 **Suggest a feature** opens your own email program with text you can read first; tScore sends
 nothing itself.
+
+The website's own [privacy section](https://offdarecord.github.io/tScore/#privacy) covers visits,
+email updates and card photos you email us.
 
 How we look after security and privacy, including the weekly checks, is in
 [SECURITY.md](SECURITY.md).

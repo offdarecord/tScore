@@ -144,9 +144,9 @@
           <li>
             <h3>On the day</h3>
             <p>
-              Put each card under the camera: clear cards save themselves, anything unclear goes to
-              a review queue with its photo. Or type cards in, keyboard only. See who is still on
-              course at a glance.
+              Put each card under the camera, check the reading and press Enter. Anything unclear
+              goes to a review queue with its photo. Or type cards in, keyboard only. See who is
+              still on course at a glance.
             </p>
           </li>
           <li>
@@ -160,9 +160,9 @@
           <li>
             <h3>Safe with your data</h3>
             <p>
-              Everything stays on the laptop. Every change is saved at once, with automatic backups
-              and an optional copy on a USB stick. Every score traces back to a card photo and an
-              audit log.
+              Events are kept on the laptop, not on a website. Every change is saved at once, with
+              automatic backups and an optional copy on a USB stick. Scanned cards keep their photo,
+              and every score has its history in an audit log.
             </p>
           </li>
         </ul>
@@ -599,15 +599,37 @@
           This program will not transfer any information to other networked systems unless
           specifically requested by the user or the person installing or operating it, with one
           exception: when the laptop is online and no event is open, tScore asks GitHub whether a
-          newer version exists, and downloads it if so. tScore never sends event data, rider data or
-          files anywhere.
+          newer version exists, and downloads it if so. There are no tScore accounts or servers, and
+          nobody at tScore can see your events or riders.
+        </p>
+        <p>
+          Two things to know about riders' details. If the laptop's Documents folder is synced to
+          OneDrive, iCloud Drive or another cloud service, tScore keeps a backup copy there, and
+          that service uploads it to the laptop's own account. The copy holds riders' names; card
+          photos are left out unless you choose to include them. See
+          <a
+            href="https://github.com/offdarecord/tScore/blob/main/docs/guide/backups.md#events-and-onedrive-and-other-synced-folders"
+            >Events and OneDrive</a
+          >. And if you choose to import from Entry Place, you sign in there in your own browser,
+          and tScore asks it for your events and their entry lists.
+        </p>
+        <p>
+          If you <a href="cards.html">email us photos of your club's cards</a>, we keep them
+          privately and use them only to teach tScore your card and test that it reads it correctly.
+          Names on them are never shared or published. To have them deleted, email
+          <a href="mailto:tscoreapp@outlook.com">tscoreapp@outlook.com</a>.
         </p>
         <p>
           This website uses no cookies. It counts visits with GoatCounter, an open-source counter
           that keeps no personal data and no IP addresses: only the page, the referring site, the
           country, the browser and the screen size, so we can see how many people visit and from
-          where. The video at the top comes from YouTube only when you press play, in YouTube's
-          privacy-enhanced mode; from then on, YouTube's own privacy policy applies to it.
+          where. GitHub hosts the website and
+          <a
+            href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection"
+            >logs visitors' IP addresses</a
+          >
+          for security. The video at the top comes from YouTube only when you press play, in
+          YouTube's privacy-enhanced mode; from then on, YouTube's own privacy policy applies to it.
         </p>
         <p>
           If you sign up for <a href="#updates">email updates</a>, your email address goes to
@@ -638,7 +660,8 @@
         <p>
           tScore is free and open source under the
           <a href="https://github.com/offdarecord/tScore/blob/main/LICENSE">Apache License 2.0</a>.
-          The tScore name, logo and banner artwork are all rights reserved.
+          It comes with no warranty. The tScore name, logo and banner artwork are all rights
+          reserved.
         </p>
       </div>
     </footer>

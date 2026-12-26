@@ -61,7 +61,7 @@ describe('Copies of this event: off this laptop (#307)', () => {
     const v = view({ ...usb, secondProblem: { key: 'errors.BACKUP_COPY_FAILED' } });
     expect(v.verdict).toBe('bad');
     expect(v.off[0]).toMatchObject({ tone: 'bad', key: 'driveFailed' });
-    expect(v.off[0]?.problem).toContain("couldn't be copied");
+    expect(v.off[0]?.problem).toEqual({ key: 'errors.BACKUP_COPY_FAILED' });
   });
 
   it('a synced Documents folder whose service is unknown is not given a name', () => {

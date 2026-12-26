@@ -230,7 +230,7 @@ export function ImportRiders({
                               }}
                               data={mergeOptions(c)}
                               w="100%"
-                              miw={115}
+                              miw={105}
                             />
                             {c.by === 'near' && (
                               <Text size="sm" c="dimmed">

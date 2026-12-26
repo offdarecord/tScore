@@ -325,7 +325,7 @@ export interface BackupStatus {
   readonly secondPlace?: string;
   readonly secondPlaceAvailable?: boolean;
   /** The last backup couldn't be copied there. */
-  readonly problem?: string;
+  readonly problem?: WordsRef;
   /**
    * When Documents is synced and events are kept out of it (#168): each backup is also copied
    * to this folder (Documents	Score backups), which the sync service keeps off this laptop.
@@ -338,8 +338,8 @@ export interface BackupStatus {
   readonly secondLastAt?: string;
   readonly documentsLastAt?: string;
   /** Why the last copy there failed. */
-  readonly secondProblem?: string;
-  readonly documentsProblem?: string;
+  readonly secondProblem?: WordsRef;
+  readonly documentsProblem?: WordsRef;
   /** When the event was last saved as one file, this session. */
   readonly savedAsFileAt?: string;
 }
@@ -1338,9 +1338,23 @@ export interface ImportedResultsInfo {
   readonly final: boolean;
 }
 
+/**
+ * A message as its key in the message files and its values, for a screen to put into words when
+ * it draws it, so it follows the Language choice (#310). A value can be a message itself.
+ */
+export interface WordsRef {
+  readonly key: string;
+  readonly values?: Readonly<
+    Record<string, string | number | boolean | null | undefined | WordsRef>
+  >;
+}
+
 export interface AppError {
   readonly code: string;
+  /** In the language chosen when it happened; shown when there's no `words`. */
   readonly message: string;
+  /** The same message, for the screen to show in the language chosen now. */
+  readonly words?: WordsRef;
   /** For an invalid setup: every problem, with where it is. */
   readonly issues?: readonly ValidationIssue[];
 }

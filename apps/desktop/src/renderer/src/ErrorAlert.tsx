@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { errorAnchor, errorByCode } from '@tscore/core';
 import type { AppError } from '../../shared/ipc';
 import { HelpLink } from './help/Help';
+import { errorWords } from './words';
 
 /**
  * A problem, in plain words, with its code and a **What to do** link to its entry on the guide's
@@ -26,7 +27,7 @@ export function ErrorAlert(props: {
       {...(title && { title })}
       {...(onClose && { withCloseButton: true, onClose, closeButtonLabel: t('errorAlert.close') })}
     >
-      {error.message}{' '}
+      {errorWords(error, t)}{' '}
       <Text span c="dimmed" size="sm">
         ({error.code})
       </Text>

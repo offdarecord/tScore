@@ -3,9 +3,9 @@
  * by. Nothing fails quietly: anything missing, or a blank card picture that
  * can't be made into a file, comes back as an error to show, and nothing is saved.
  */
-import { publicErrorCode, type CardProfile } from '@tscore/core';
+import type { CardProfile } from '@tscore/core';
 import type { GreyImage } from '@tscore/vision';
-import i18next from '../i18n';
+import { screenError } from '../screenError';
 import type { AppError, Outcome } from '../../../shared/ipc';
 import { greyPng } from './teachPictures';
 
@@ -16,10 +16,9 @@ type Kept = { readonly profile: CardProfile; readonly replaced: boolean };
 
 /** An error for a card type that wasn't saved because something it needs is missing. */
 export function incomplete(missing: Missing): AppError {
-  return {
-    code: publicErrorCode('APP_CARD_TYPE_INCOMPLETE'),
-    message: i18next.t('teach.incomplete', { what: i18next.t(`teach.missing.${missing}`) }),
-  };
+  return screenError('APP_CARD_TYPE_INCOMPLETE', 'teach.incomplete', {
+    what: { key: `teach.missing.${missing}` },
+  });
 }
 
 /**
@@ -39,23 +38,16 @@ export async function keepCardType(
   try {
     png = await make(straight);
   } catch {
-    return {
-      ok: false,
-      error: {
-        code: publicErrorCode('APP_BLANK_PICTURE'),
-        message: i18next.t('teach.pictureFailed'),
-      },
-    };
+    return { ok: false, error: screenError('APP_BLANK_PICTURE', 'teach.pictureFailed') };
   }
   try {
     return await window.tscore.saveTaughtCard(profile, png);
   } catch {
     return {
       ok: false,
-      error: {
-        code: publicErrorCode('APP_UNEXPECTED'),
-        message: i18next.t('errors.APP_UNEXPECTED', { what: 'keep a new card type' }),
-      },
+      error: screenError('APP_UNEXPECTED', 'errors.APP_UNEXPECTED', {
+        what: 'keep a new card type',
+      }),
     };
   }
 }

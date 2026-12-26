@@ -107,6 +107,13 @@ export default tseslint.config(
           message:
             "A button that leaves the screen is BackButton (top left, above the title). The only other Button calling onBack is a finishing 'Done' (a t('….done') label). See CLAUDE.md Lessons (#157, #427).",
         },
+        ...['', 'ConditionalExpression > '].flatMap((within) =>
+          ['callee.name', 'callee.property.name'].map((callee) => ({
+            selector: `CallExpression[callee.name=/^(set[A-Z].*|say|onStatus)$/] > ${within}CallExpression[${callee}='t']`,
+            message:
+              "Don't keep finished words: they stay in the old language when it's changed. Use useWords() and give it (t) => t('…') (words.ts). See CLAUDE.md Lessons (#310).",
+          })),
+        ),
         {
           selector: "JSXAttribute[name.name='style'] Literal[value=/#[0-9a-fA-F]{3}/]",
           message:

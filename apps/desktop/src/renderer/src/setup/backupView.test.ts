@@ -58,7 +58,7 @@ describe('Copies of this event: off this laptop (#307)', () => {
   });
 
   it('a copy that failed: red, with its reason', () => {
-    const v = view({ ...usb, secondProblem: "The backup couldn't be copied to E:\\Backups." });
+    const v = view({ ...usb, secondProblem: { key: 'errors.BACKUP_COPY_FAILED' } });
     expect(v.verdict).toBe('bad');
     expect(v.off[0]).toMatchObject({ tone: 'bad', key: 'driveFailed' });
     expect(v.off[0]?.problem).toContain("couldn't be copied");

@@ -20,9 +20,8 @@ import { join } from 'node:path';
 import { BACKUPS_FOLDER, copyBackup, type EventStore } from '@tscore/store';
 import { app } from 'electron';
 import log from 'electron-log/main';
-import { t } from './i18n';
 import { places } from './places';
-import type { BackupStatus } from '../shared/ipc';
+import type { BackupStatus, WordsRef } from '../shared/ipc';
 
 const EVERY_MS = 5 * 60_000;
 const CHECK_MS = 60_000;
@@ -35,13 +34,13 @@ interface Seen {
 }
 
 let seen: Seen | null = null;
-let last: { at: string; file: string; secondCopy: boolean; problem?: string } | null = null;
+let last: { at: string; file: string; secondCopy: boolean; problem?: WordsRef } | null = null;
 
 /** Each copy off this laptop, for the open event: when it last worked, or why it failed (#307). */
 interface CopyResult {
   readonly folder: string;
   readonly at?: string;
-  readonly problem?: string;
+  readonly problem?: WordsRef;
 }
 let secondCopy: CopyResult | null = null;
 let documentsCopy: CopyResult | null = null;
@@ -59,7 +58,7 @@ export function lastSavedFile(folder: string): string | null {
   return savedAsFile?.folder === folder ? savedAsFile.file : null;
 }
 
-function result(folder: string, at: string, problem: string | undefined, was: CopyResult | null) {
+function result(folder: string, at: string, problem: WordsRef | undefined, was: CopyResult | null) {
   return problem === undefined
     ? { folder, at }
     : { folder, problem, ...(was?.folder === folder && was.at && { at: was.at }) };
@@ -106,12 +105,17 @@ export function setBackupPhotos(on: boolean): void {
   saveSettings({ ...(folder && { folder }), ...(on && { photos: true }) });
 }
 
+const copyFailed = (place: string, err: unknown): WordsRef => ({
+  key: 'errors.BACKUP_COPY_FAILED',
+  values: { place, problem: (err as Error).message },
+});
+
 /** Copy a backup to the second place, keeping the newest automatic ones there too. */
-function copyToSecondPlace(store: EventStore, file: string): string | undefined {
+function copyToSecondPlace(store: EventStore, file: string): WordsRef | undefined {
   const place = secondPlace();
   if (!place) return undefined;
   if (!existsSync(place)) {
-    return t('errors.BACKUP_PLACE_MISSING', { place });
+    return { key: 'errors.BACKUP_PLACE_MISSING', values: { place } };
   }
   try {
     copyBackup(join(place, BACKUPS_FOLDER), store.folder, file, {
@@ -120,19 +124,19 @@ function copyToSecondPlace(store: EventStore, file: string): string | undefined 
     });
     return undefined;
   } catch (err) {
-    return t('errors.BACKUP_COPY_FAILED', { place, problem: (err as Error).message });
+    return copyFailed(place, err);
   }
 }
 
 /** Copy a backup to Documents\tScore backups, when events are kept out of a synced Documents. */
-function copyToDocuments(store: EventStore, file: string): string | undefined {
+function copyToDocuments(store: EventStore, file: string): WordsRef | undefined {
   const place = places().backupsCopyDir;
   if (!place) return undefined;
   try {
     copyBackup(place, store.folder, file, { keep: KEEP, photos: settings().photos === true });
     return undefined;
   } catch (err) {
-    return t('errors.BACKUP_COPY_FAILED', { place, problem: (err as Error).message });
+    return copyFailed(place, err);
   }
 }
 

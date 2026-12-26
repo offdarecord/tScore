@@ -28,6 +28,7 @@ import type {
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import i18next from '../i18n';
+import { useWords, type Words } from '../words';
 
 /**
  * Share a card type with the maintainers (issue #108), so a later tScore release builds it in.
@@ -46,7 +47,7 @@ export function ShareCardDialog(props: {
     state: profile.credit?.state ?? '',
   });
   const [saved, setSaved] = useState<CardShareSaved | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useWords();
   const [error, setError] = useState<AppError | null>(null);
 
   useEffect(() => {
@@ -61,7 +62,10 @@ export function ShareCardDialog(props: {
 
   const shared = sharedCardProfile(profile, image?.type ?? null, credit);
 
-  async function run(work: Promise<{ ok: true } | { ok: false; error: AppError }>, done: string) {
+  async function run(
+    work: Promise<{ ok: true } | { ok: false; error: AppError }>,
+    done: Words | null,
+  ) {
     setError(null);
     setStatus(null);
     const r = await work;
@@ -76,7 +80,8 @@ export function ShareCardDialog(props: {
     if (!r.ok) return setError(r.error);
     if (!r.value) return;
     setSaved(r.value);
-    setStatus(i18next.t('shareCard.saved', { file: r.value.fileName }));
+    const file = r.value.fileName;
+    setStatus((t) => t('shareCard.saved', { file }));
   }
 
   const edit = (field: keyof CardCredit, value: string) => {
@@ -176,9 +181,8 @@ export function ShareCardDialog(props: {
             <Group>
               <Button
                 onClick={() =>
-                  void run(
-                    window.tscore.emailCardShare(saved.file),
-                    i18next.t('shareCard.emailOpened', { file: saved.fileName }),
+                  void run(window.tscore.emailCardShare(saved.file), (t) =>
+                    t('shareCard.emailOpened', { file: saved.fileName }),
                   )
                 }
               >
@@ -187,9 +191,8 @@ export function ShareCardDialog(props: {
               <Button
                 variant="default"
                 onClick={() =>
-                  void run(
-                    window.tscore.copyContactEmail(),
-                    i18next.t('shareCard.copied', { email: CONTACT.email }),
+                  void run(window.tscore.copyContactEmail(), (t) =>
+                    t('shareCard.copied', { email: CONTACT.email }),
                   )
                 }
               >
@@ -197,7 +200,7 @@ export function ShareCardDialog(props: {
               </Button>
               <Button
                 variant="default"
-                onClick={() => void run(window.tscore.showCardShareFile(saved.file), '')}
+                onClick={() => void run(window.tscore.showCardShareFile(saved.file), null)}
               >
                 {i18next.t('shareCard.showFile')}
               </Button>

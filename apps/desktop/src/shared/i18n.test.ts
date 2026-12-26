@@ -182,3 +182,12 @@ describe('dates in a language and region (#65)', () => {
     expect(eventDateRegion(null)).toBe('AU');
   });
 });
+
+describe('times put inside a sentence', () => {
+  it('never end in a full stop, which would double the sentence’s own ("51 Min..")', () => {
+    for (const lang of Object.keys(LANGUAGES)) {
+      const { minutes, hours } = (messagesFor(lang) as typeof en).course;
+      expect([lang, minutes.endsWith('.'), hours.endsWith('.')]).toEqual([lang, false, false]);
+    }
+  });
+});

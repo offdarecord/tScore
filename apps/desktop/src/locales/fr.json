@@ -455,6 +455,7 @@
     "dayDate": "Choisissez la date du jour {{day}}.",
     "start": "Départ du tour 1 : une heure comme 10:15.",
     "noClasses": "Ajoutez au moins une catégorie.",
+    "noLaps": "Donnez au moins un tour à une catégorie.",
     "classN": "Catégorie {{n}}",
     "className": "{{label}} doit avoir un nom.",
     "twice": "{{name}} figure deux fois.",

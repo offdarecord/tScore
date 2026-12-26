@@ -33,7 +33,9 @@ export function LineSelect({
       onChange={(v) => {
         if (v === 'none' || isLine(v)) onChange(v);
       }}
-      w={112}
+      // As wide as the longest name chosen, so none is cut off ("Schwarz", "Red and white").
+      miw={112}
+      styles={{ input: { width: 'auto', minWidth: '100%', fieldSizing: 'content' } }}
       leftSectionWidth={30}
       rightSectionWidth={26}
       comboboxProps={{ withinPortal: true, width: 'max-content' }}

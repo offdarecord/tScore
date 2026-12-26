@@ -1,6 +1,7 @@
 import { Box, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { useCallback, useEffect, useState } from 'react';
 import type { AppError, CheckItem, OpenEvent, PreEventCheck as Check } from '../../../shared/ipc';
+import { useTranslation } from 'react-i18next';
 import { ErrorAlert } from '../ErrorAlert';
 import { CameraAndMat } from './CameraAndMat';
 import i18next, { dateLocaleNow } from '../i18n';
@@ -60,6 +61,8 @@ export function PreEventCheck(props: {
   /** Camera setup (#277), for a full check of a camera. */
   onCameraSetup?: () => void;
 }) {
+  // Each check's words are made with it: checked again when the language changes (#310).
+  const { language } = useTranslation().i18n;
   const [check, setCheck] = useState<Check | null>(null);
   const [error, setError] = useState<AppError | null>(null);
 
@@ -72,7 +75,7 @@ export function PreEventCheck(props: {
 
   useEffect(() => {
     void window.tscore.preEventCheck().then(apply);
-  }, [apply, props.event]);
+  }, [apply, props.event, language]);
 
   return (
     <Stack gap="lg" maw={900}>

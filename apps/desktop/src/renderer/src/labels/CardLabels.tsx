@@ -21,6 +21,7 @@ import {
   textPadding,
 } from '@tscore/core';
 import i18next from '../i18n';
+import { errorWords, useWords } from '../words';
 import type {
   AppError,
   LabelLayoutChoice,
@@ -65,7 +66,7 @@ export function CardLabels({ event }: { readonly event: OpenEvent }) {
   const [rider, setRider] = useState<number | ''>('');
   const [view, setView] = useState<LabelsView | null>(null);
   const [error, setError] = useState<AppError | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
+  const [saved, setSaved] = useWords();
   const [busy, setBusy] = useState(false);
 
   const request: LabelRequest | null =
@@ -101,7 +102,8 @@ export function CardLabels({ event }: { readonly event: OpenEvent }) {
     setBusy(false);
     if (!r.ok) setError(r.error);
     else if (r.value) {
-      setSaved(i18next.t('labels.saved', { labels: r.value.labels, path: r.value.path }));
+      const { labels, path } = r.value;
+      setSaved((t) => t('labels.saved', { labels, path }));
       const again = await window.tscore.labels(request);
       if (again.ok) setView(again.value);
     }
@@ -112,7 +114,10 @@ export function CardLabels({ event }: { readonly event: OpenEvent }) {
     setError(null);
     const r = await window.tscore.saveLabelTestPage();
     if (!r.ok) setError(r.error);
-    else if (r.value) setSaved(i18next.t('labels.testSaved', { path: r.value }));
+    else if (r.value) {
+      const path = r.value;
+      setSaved((t) => t('labels.testSaved', { path }));
+    }
   }
 
   async function open() {
@@ -327,8 +332,8 @@ function Alignment(props: {
   const { view } = props;
   const [x, setX] = useState<number | ''>(view.offset.x);
   const [y, setY] = useState<number | ''>(view.offset.y);
-  const [note, setNote] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [note, setNote] = useWords();
+  const [problem, setProblem] = useState<AppError | null>(null);
   const changed = x !== view.offset.x || y !== view.offset.y;
 
   async function saveOffset() {
@@ -338,10 +343,10 @@ function Alignment(props: {
       x: typeof x === 'number' ? x : 0,
       y: typeof y === 'number' ? y : 0,
     });
-    if (!r.ok) setProblem(r.error.message);
+    if (!r.ok) setProblem(r.error);
     else {
       props.onSaved({ ...view, offset: r.value });
-      setNote(i18next.t('labels.alignSaved'));
+      setNote((t) => t('labels.alignSaved'));
     }
   }
 
@@ -393,7 +398,7 @@ function Alignment(props: {
         )}
         {problem && (
           <Text size="sm" c="var(--ts-error-fg)" role="alert">
-            {problem}
+            {errorWords(problem, i18next.t)}
           </Text>
         )}
       </Stack>

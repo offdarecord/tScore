@@ -115,6 +115,7 @@ import type {
   SaveCard,
   ShortenChoice,
 } from '../shared/ipc';
+import { appError } from './app-error';
 import {
   backUp,
   backupStatus,
@@ -597,15 +598,13 @@ function failed(what: string, err: unknown): { ok: false; error: AppError } {
     err instanceof CardShareError
   ) {
     // The English is the fallback, so a message missing from the laptop's language still reads.
-    const message = err.words
-      ? t(err.words.key, { ...err.words.values, defaultValue: err.message })
+    const { words } = err;
+    const message = words
+      ? t(words.key, { ...words.values, defaultValue: err.message })
       : err.message;
-    error = { code: publicErrorCode(err.code), message };
+    error = { code: publicErrorCode(err.code), message, ...(words && { words }) };
   } else {
-    error = {
-      code: publicErrorCode('APP_UNEXPECTED'),
-      message: t('errors.APP_UNEXPECTED', { what }),
-    };
+    error = appError('APP_UNEXPECTED', { what });
   }
   log.warn(`${what} failed`, { code: error.code }, err);
   return { ok: false, error };
@@ -757,10 +756,7 @@ export const eventHandlers = {
     if (typeof folder !== 'string' || !events().isRecent(folder)) {
       return {
         ok: false,
-        error: {
-          code: publicErrorCode('APP_NOT_RECENT'),
-          message: "That event isn't in the recent list.",
-        },
+        error: appError('APP_NOT_RECENT'),
       };
     }
     return this.open(folder);

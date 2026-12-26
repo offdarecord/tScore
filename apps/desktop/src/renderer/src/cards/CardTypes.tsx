@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import type { AppError, CardProfileInfo } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import i18next from '../i18n';
+import { useWords } from '../words';
 import { notReadByCamera, NotSelfFinding } from './NotSelfFinding';
 import { RenameCardDialog } from './RenameCardDialog';
 import { ShareCardDialog } from './ShareCardDialog';
@@ -36,7 +37,7 @@ export function CardTypes({
 }) {
   const [list, setList] = useState<CardProfileInfo[] | null>(null);
   const [error, setError] = useState<AppError | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useWords();
   const [sharing, setSharing] = useState<CardProfileInfo | null>(null);
   const [renaming, setRenaming] = useState<CardProfileInfo | null>(null);
 
@@ -57,7 +58,8 @@ export function CardTypes({
     if (!r.ok) return setError(r.error);
     if (!r.value) return;
     const key = r.value.replaced ? 'cardTypes.updated' : 'cardTypes.importedName';
-    setDone(i18next.t(key, { name: r.value.profile.name }));
+    const { name } = r.value.profile;
+    setDone((t) => t(key, { name }));
     await refresh();
   }
 
@@ -143,7 +145,7 @@ export function CardTypes({
           onRenamed={(name) => {
             setRenaming(null);
             setError(null);
-            setDone(i18next.t('cardTypes.renamed', { name }));
+            setDone((t) => t('cardTypes.renamed', { name }));
             void refresh();
           }}
         />

@@ -181,3 +181,59 @@ test('the scan desk’s message changes language at once, with a card waiting', 
   await chooseLanguage(window, EN_WORDS, 'match');
   await expect(status).toHaveText(pseudo(en.scan.confirm));
 });
+
+test('what a screen already says changes language with it: riders imported, the check, series', async () => {
+  run = await launchApp(undefined, XA);
+  const { window } = run;
+  const go = async (words: (en: string) => string, label: string) =>
+    window
+      .getByRole('navigation', { name: words(en.nav.label) })
+      .getByRole('button', { name: new RegExp(`^${escape(words(label))}`) })
+      .click();
+  const inEnglish = (m: string) => m;
+  await chooseLanguage(window, XA_WORDS, 'en');
+  await window.getByRole('button', { name: en.home.newEvent }).click();
+  await window.getByRole('button', { name: en.setup.addUsual }).click();
+  await window.getByLabel(en.setup.name).fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: en.setup.create }).click();
+  const csv = join(run.userData, 'riders.csv');
+  writeFileSync(csv, 'Number,Given name,Family name,Class\r\n7,Avery,Stone,Trial 3\r\n');
+  await run.app.evaluate(({ dialog }, picked) => {
+    dialog.showOpenDialog = (() =>
+      Promise.resolve({ canceled: false, filePaths: [picked] })) as typeof dialog.showOpenDialog;
+  }, csv);
+  await go(inEnglish, en.nav.riders);
+  await window.getByRole('button', { name: en.riders.import }).click();
+  await window.getByRole('button', { name: 'Import 1 rider' }).click();
+
+  // The line after an import.
+  await expect(window.getByText(en.riders.imported_one)).toBeVisible();
+  await chooseLanguage(window, EN_WORDS, 'match');
+  await expect(window.getByText(pseudo(en.riders.imported_one))).toBeVisible();
+  await expect(window.getByText(en.riders.imported_one)).toHaveCount(0);
+
+  // The pre-event check's items and its summary, which the main process words.
+  await go(pseudo, en.nav.check);
+  const checks = window.getByRole('region', { name: pseudo(en.check.checks) });
+  await expect(checks.getByText(pseudo(en.checkItem.backups))).toBeVisible();
+  await chooseLanguage(window, XA_WORDS, 'en');
+  const english = window.getByRole('region', { name: en.check.checks });
+  await expect(english.getByText(en.checkItem.backupLocal)).toBeVisible();
+  await expect(english.getByRole('status')).toHaveText(/^(Ready|[0-9]+ thing)/);
+  // Nothing in it is left in the first language.
+  await expect(english).not.toContainText('·');
+
+  // A series' round, named by the main process too.
+  await window.getByRole('button', { name: en.common.allEvents }).click();
+  await window.getByRole('button', { name: en.home.series }).click();
+  await window.getByLabel(en.series.name).fill('Example Series');
+  await window.getByRole('button', { name: en.series.make }).click();
+  await window.getByRole('combobox', { name: en.series.addFromEvents }).selectOption({ index: 1 });
+  await window.getByRole('button', { name: en.series.addRound }).click();
+  await expect(window.getByText(new RegExp(en.series.stateProvisional)).first()).toBeVisible();
+  await chooseLanguage(window, EN_WORDS, 'match');
+  await expect(
+    window.getByText(pseudo(en.series.stateProvisional), { exact: false }).first(),
+  ).toBeVisible();
+});

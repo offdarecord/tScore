@@ -39,8 +39,9 @@ import {
   type TeachColumn,
   type TeachVerdict,
 } from '@tscore/vision';
-import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useWords } from '../words';
 import { BackButton } from '../BackButton';
 import { StepButtons } from '../StepButtons';
 import { CardCapture } from './CardCapture';
@@ -94,13 +95,12 @@ export function TryMarkedCards(props: {
   const { profile, straight, columns, cellMm, marked, onMarked: setMarked, onBack } = props;
   const { t } = useTranslation();
   const [step, setStep] = useState<'cards' | 'reads'>('cards');
-  const [status, setStatus] = useState('');
+  const [status, say] = useWords();
   const [shownCard, setShownCard] = useState(0);
   // Adding the next card: the camera and drawn-card controls are open.
   const [adding, setAdding] = useState(false);
   // The card just taken out, so it can be put back.
   const [removed, setRemoved] = useState<{ card: Marked; index: number } | null>(null);
-  const say = useCallback((text: string) => setStatus(text), []);
 
   const draft = useMemo(() => {
     const reader = readerProfile(profile);
@@ -173,13 +173,14 @@ export function TryMarkedCards(props: {
       const at = draft.print ? findCardByPrint(grey, outlines, draft.print) : cardByEdges(frame);
       corners = at ?? undefined;
       if (!corners || !cornersFit(corners, profile.card, frame)) {
-        say(t('teach.cantRead.NO_CARD'));
+        say((t) => t('teach.cantRead.NO_CARD'));
         return;
       }
     }
     const r = readTeachCard(frame, profile, draft.reference, corners);
     if (!r.ok) {
-      say(t(`teach.cantRead.${r.reason}`));
+      const { reason } = r;
+      say((t) => t(`teach.cantRead.${reason}`));
       return;
     }
     const answers = r.card.rows.map((row: RowReading) =>
@@ -192,7 +193,9 @@ export function TryMarkedCards(props: {
     setAdding(false);
     setRemoved(null);
     const unsure = answers.filter((a) => a === undefined).length;
-    say(unsure ? t('teach.cardAddedUnsure', { n, count: unsure }) : t('teach.cardAdded', { n }));
+    say((t) =>
+      unsure ? t('teach.cardAddedUnsure', { n, count: unsure }) : t('teach.cardAdded', { n }),
+    );
   }
 
   function setAnswer(cardIndex: number, row: number, value: TeachAnswer | undefined) {
@@ -215,7 +218,7 @@ export function TryMarkedCards(props: {
     setMarked(marked.filter((_, i) => i !== index));
     setRemoved({ card, index });
     setShownCard(Math.max(0, Math.min(index, marked.length - 2)));
-    say(t('teach.cardRemoved', { n: index + 1 }));
+    say((t) => t('teach.cardRemoved', { n: index + 1 }));
   }
 
   function undoRemove() {
@@ -224,11 +227,11 @@ export function TryMarkedCards(props: {
     setMarked((all) => [...all.slice(0, index), card, ...all.slice(index)]);
     setShownCard(index);
     setRemoved(null);
-    say(t('teach.cardBack', { n: index + 1 }));
+    say((t) => t('teach.cardBack', { n: index + 1 }));
   }
 
   function go(to: 'cards' | 'reads') {
-    setStatus('');
+    say(null);
     setRemoved(null);
     setAdding(false);
     setStep(to);

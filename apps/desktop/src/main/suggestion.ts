@@ -5,10 +5,11 @@
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { publicErrorCode, suggestionMailto } from '@tscore/core';
+import { suggestionMailto } from '@tscore/core';
 import log from 'electron-log/main';
 import { app, clipboard, dialog, shell, type BrowserWindow } from 'electron';
 import type { Outcome, SuggestionSent } from '../shared/ipc';
+import { saveFailed } from './app-error';
 import { t } from './i18n';
 
 const isText = (t: unknown): t is string => typeof t === 'string' && t.length < 50_000;
@@ -53,13 +54,7 @@ export async function saveSuggestion(
     writeFileSync(picked.filePath, text.replace(/\n/g, '\r\n'), 'utf8');
   } catch (err) {
     log.warn('saving a suggestion failed', err);
-    return {
-      ok: false,
-      error: {
-        code: publicErrorCode('APP_SAVE_FAILED'),
-        message: t('errors.APP_SAVE_FAILED', { problem: (err as Error).message }),
-      },
-    };
+    return saveFailed(err);
   }
   return { ok: true, value: { via: 'file', file: picked.filePath } };
 }

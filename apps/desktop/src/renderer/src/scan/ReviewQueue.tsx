@@ -14,6 +14,7 @@ import {
 import { acceptedCardTypes, missedSectionScore, sectionScores } from '@tscore/core';
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useWords, type Words } from '../words';
 import { riderFoundWords } from './riderFound';
 import type {
   AppError,
@@ -89,7 +90,7 @@ export function ReviewQueue({
   const { t } = useTranslation();
   const [items, setItems] = useState<ReviewItem[] | null>(null);
   const [error, setError] = useState<AppError | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
+  const [saved, setSaved] = useWords();
   /** The card last clicked or tabbed into: the keys score that one. */
   const [chosen, setChosen] = useState<string | null>(null);
   // The queue's recent actions change outside React (reviewUndo): count them to show Undo afresh.
@@ -114,7 +115,7 @@ export function ReviewQueue({
   function done(
     item: { number: number; day: number; lap: number },
     next: ReviewItem[],
-    words: string,
+    words: Words,
     what: Done,
   ) {
     setItems(next);
@@ -151,7 +152,7 @@ export function ReviewQueue({
     }
     setError(null);
     setItems(r.value);
-    setSaved(t('review.undone', { number: offer.number, lap: offer.lap }));
+    setSaved((t) => t('review.undone', { number: offer.number, lap: offer.lap }));
     back.current = cardId(offer);
   }
 
@@ -448,7 +449,7 @@ function RiderFoundLine({ item }: { item: ReviewItem }) {
 function UnreadCard(props: {
   item: ReviewItem;
   onEnter?: (card: CardToEnter) => void;
-  onDiscarded: (items: ReviewItem[], words: string) => void;
+  onDiscarded: (items: ReviewItem[], words: Words) => void;
   onError: (e: AppError) => void;
 }) {
   const { t } = useTranslation();
@@ -489,7 +490,7 @@ function ReviewCard(props: {
   /** The keys score this card: the queue's first, or the one last clicked. */
   active: boolean;
   onActivate: () => void;
-  onSaved: (items: ReviewItem[], words: string, what: Done) => void;
+  onSaved: (items: ReviewItem[], words: Words, what: Done) => void;
   onError: (e: AppError) => void;
 }) {
   const { t } = useTranslation();
@@ -522,7 +523,7 @@ function ReviewCard(props: {
     });
     setBusy(false);
     if (!r.ok) return props.onError(r.error);
-    props.onSaved(r.value, t('review.saved', { number: item.number, lap: item.lap }), {
+    props.onSaved(r.value, (t) => t('review.saved', { number: item.number, lap: item.lap }), {
       action: scores.some((s) => s.missed) ? 'missed' : 'decided',
       sections: scores.map((s) => s.section),
     });
@@ -732,7 +733,7 @@ function CloseUp(props: { src: string; view: CardPhotoView; section: number }) {
  */
 function DiscardButton(props: {
   item: ReviewItem;
-  onDiscarded: (items: ReviewItem[], words: string) => void;
+  onDiscarded: (items: ReviewItem[], words: Words) => void;
   onError: (e: AppError) => void;
 }) {
   const { t } = useTranslation();
@@ -745,7 +746,7 @@ function DiscardButton(props: {
     const r = await window.tscore.discardCard(where);
     setBusy(false);
     setAsking(false);
-    if (r.ok) props.onDiscarded(r.value, t('review.discarded', where));
+    if (r.ok) props.onDiscarded(r.value, (t) => t('review.discarded', where));
     else props.onError(r.error);
   }
   return (

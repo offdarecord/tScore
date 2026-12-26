@@ -1633,13 +1633,13 @@ export function ScanDesk({
     if (again && !shownRef.current) {
       // Back to the reading, as before the choice.
       setShown(again);
-      setLast({ kind: 'note', text: t('scan.undoneChoose', { number, lap }) });
+      setLast({ kind: 'note', words: (t) => t('scan.undoneChoose', { number, lap }) });
       waitingForLift.current = true;
       liftRun.current = 0;
       setPhase('read');
       say(readingAsk(again.verdict, missedSectionScore(deskRef.current?.sectionRule)));
     } else {
-      setLast({ kind: 'note', text: t('scan.undone', { number, lap }) });
+      setLast({ kind: 'note', words: (t) => t('scan.undone', { number, lap }) });
     }
   }
   // Ctrl+Z undoes the desk's newest action (#292), unless typing in a box (its own undo).

@@ -18,6 +18,7 @@ import { useEffect, useId, useState, type DragEvent, type ReactNode } from 'reac
 import { useTranslation } from 'react-i18next';
 import type { AppError, LogoView, OpenEvent, Outcome } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { screenError } from '../screenError';
 import './logoTiles.css';
 
 const MAX_SPONSORS = 8;
@@ -73,10 +74,9 @@ export function LogosCard({ event }: { event: OpenEvent }) {
       setError(null);
       setTileError({
         tile,
-        error: {
-          code: publicErrorCode('STORE_LOGO_SIZE'),
-          message: t('errors.STORE_LOGO_SIZE', { size: (file.size / 1_000_000).toFixed(1) }),
-        },
+        error: screenError('STORE_LOGO_SIZE', 'errors.STORE_LOGO_SIZE', {
+          size: (file.size / 1_000_000).toFixed(1),
+        }),
       });
       return;
     }

@@ -446,6 +446,7 @@
     "dayDate": "Choose the date of day {{day}}.",
     "start": "Lap 1 start: a time such as 10:15.",
     "noClasses": "Add at least one class.",
+    "noLaps": "Give at least one class a lap to ride.",
     "classN": "Class {{n}}",
     "className": "{{label}} needs a name.",
     "twice": "{{name}} is listed twice.",

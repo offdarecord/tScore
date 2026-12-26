@@ -91,6 +91,7 @@ import {
   type TunedControl,
 } from './tuning';
 import { dateLocaleNow } from '../i18n';
+import { useWords } from '../words';
 
 /** The picture shown is this wide, and at most this tall. */
 const VIEW_WIDTH = 420;
@@ -173,7 +174,7 @@ export function CameraSetup({
   const [cardFound, setCardFound] = useState<CardFound | null>(null);
   const [testFound, setTestFound] = useState<TestCardStep | null>(null);
   const [steps, setSteps] = useState<SetupSteps>({});
-  const [status, setStatus] = useState('');
+  const [status, say] = useWords();
   const [busy, setBusy] = useState(false);
   const [savedPath, setSavedPath] = useState<string | null>(null);
   const [error, setError] = useState<AppError | null>(null);
@@ -235,7 +236,7 @@ export function CameraSetup({
 
   const cam = useCamera(camera || null, cameras, video, {
     live: () => setLiveFor(camera),
-    failed: () => setStatus(t('scan.noCamera')),
+    failed: () => say((t) => t('scan.noCamera')),
   });
   const device = cameras.find((c) => c.deviceId === camera);
   const index = cameras.findIndex((c) => c.deviceId === camera);
@@ -256,7 +257,7 @@ export function CameraSetup({
     setCardFound(null);
     setTestFound(null);
     setSteps({});
-    setStatus('');
+    say(null);
   }
 
   /** The picture as the desk reads it, turned as chosen. */
@@ -312,10 +313,10 @@ export function CameraSetup({
 
   async function checkMatStep() {
     setBusy(true);
-    setStatus(t('cameraSetup.looking'));
+    say((t) => t('cameraSetup.looking'));
     const found = await look(checkMat);
     setBusy(false);
-    setStatus(found ? '' : t('cameraSetup.notReady'));
+    say(found ? null : (t) => t('cameraSetup.notReady'));
     if (!found) return;
     setMatFound(found);
     keep(
@@ -328,11 +329,11 @@ export function CameraSetup({
 
   async function checkCardStep() {
     setBusy(true);
-    setStatus(t('cameraSetup.looking'));
+    say((t) => t('cameraSetup.looking'));
     const first = await look(checkBlankCard);
     if (!first) {
       setBusy(false);
-      setStatus(t('cameraSetup.notReady'));
+      say((t) => t('cameraSetup.notReady'));
       return;
     }
     const track = cam.track();
@@ -397,7 +398,7 @@ export function CameraSetup({
       const r = await tune(plan, start, apply, compareTuned, {
         prefer: preferSettings(caps),
         trying: (control: TunedControl) =>
-          setStatus(
+          say((t) =>
             t('cameraSetup.card.trying', { control: t(`cameraSetup.card.control.${control}`) }),
           ),
         stopped: () => stopped.current,
@@ -435,7 +436,7 @@ export function CameraSetup({
       tuned = { settings: kept, tried: r.tried };
     }
     setBusy(false);
-    setStatus('');
+    say(null);
     setCardFound({
       step,
       tuned,
@@ -448,7 +449,7 @@ export function CameraSetup({
 
   async function readTestCard() {
     setBusy(true);
-    setStatus(t('cameraSetup.looking'));
+    say((t) => t('cameraSetup.looking'));
     // Its label is read as the desk reads labels: the label font's digits, and a second look
     // at the camera's full size (#299).
     await look(() => null);
@@ -460,7 +461,7 @@ export function CameraSetup({
         })
       : null;
     setBusy(false);
-    setStatus(found ? '' : t('cameraSetup.notReady'));
+    say(found ? null : (t) => t('cameraSetup.notReady'));
     if (!found) return;
     setTestFound(found);
     keep({ ...steps, test: found.ok });
@@ -485,7 +486,7 @@ export function CameraSetup({
         // The camera refused: it's on whatever it had.
       }
     }
-    setStatus(t('cameraSetup.resetDone'));
+    say((t) => t('cameraSetup.resetDone'));
     void window.tscore
       ?.cameraSetupEvent?.({ camera: device?.label ?? '', what: 'reset' })
       .catch(() => undefined);

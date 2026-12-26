@@ -39,6 +39,7 @@ import { typingIn, useUndoKey } from '../scan/undoKey';
 import { RemoveCardDialog, RemovedCards } from './RemoveCard';
 import { ErrorAlert } from '../ErrorAlert';
 import { coreT } from '../i18n';
+import { useWords, type Words } from '../words';
 
 export const PENALTY_LABEL = {
   time: 'penalty.time',
@@ -129,7 +130,7 @@ export function ManualEntry({
   const [inAt, setInAt] = useState(nowHHMM);
   const [text, setText] = useState('');
   const [editing, setEditing] = useState<Where | null>(null);
-  const [flash, setFlash] = useState('');
+  const [flash, setFlash] = useWords();
   // What the camera read on a card opened with sections still waiting for a person (?), shown
   // under the empty scores box while the whole card is typed in.
   const [readAs, setReadAs] = useState('');
@@ -156,7 +157,7 @@ export function ManualEntry({
       else editRef.current?.focus();
     }, 0);
   // Said to a screen reader when L changes the lap.
-  const [lapSaid, setLapSaid] = useState('');
+  const [lapSaid, setLapSaid] = useWords();
   // The photo of the card opened from the Review queue (#207), while it's being typed in.
   const [photo, setPhoto] = useState<{ where: Where; url: string } | null>(null);
 
@@ -226,13 +227,13 @@ export function ManualEntry({
       e.preventDefault();
       const next = back ? stepLapBack(lap, laps) : stepLap(lap, laps);
       setLap(next);
-      setLapSaid(t('manual.lapNow', { lap: next, laps }));
+      setLapSaid((t) => t('manual.lapNow', { lap: next, laps }));
       // Back to the scores, unless that lap is already in (then to edit that card).
       toScores();
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [rider, editing, lap, laps, t]);
+  }, [rider, editing, lap, laps, setLapSaid]);
   // The lap chosen is already in: the preview shows that card as saved, read-only (#238).
   const savedType = existing && desk?.cardTypes.find((c) => c.id === existing.cardType);
   const saved = existing
@@ -253,7 +254,7 @@ export function ManualEntry({
       }
     : null;
 
-  function clear(message = '') {
+  function clear(message: Words | null = null) {
     setRemovedNow(null);
     setQuery('');
     setSel(null);
@@ -262,7 +263,7 @@ export function ManualEntry({
     setReadAs('');
     setPenaltyOpen(false);
     setError(null);
-    setLapSaid('');
+    setLapSaid(null);
     setFlash(message);
     setInAt(nowHHMM());
     riderNext.current = true;
@@ -284,8 +285,8 @@ export function ManualEntry({
     setDay(d);
     setLap(next);
     setText('');
-    setLapSaid('');
-    setFlash('');
+    setLapSaid(null);
+    setFlash(null);
     setError(null);
     // Every lap in: it lands on the last, already in, so the cursor goes to edit it (#491).
     toScores();
@@ -309,7 +310,7 @@ export function ManualEntry({
     const waiting = !c.unread && c.scores.some((v) => v === null);
     setText(c.unread || waiting ? '' : joined(c.scores, values));
     setReadAs(waiting ? c.scores.map((v) => v ?? '?').join(gates ? '.' : ' ') : '');
-    setFlash('');
+    setFlash(null);
     setError(null);
     scoresNext.current = true;
   }
@@ -360,8 +361,9 @@ export function ManualEntry({
       return;
     }
     setDesk(r.value);
-    clear(
-      editing
+    const changed = editing !== null;
+    clear((t) =>
+      changed
         ? t('manual.changed', { number: rider.number, lap, total: typed.total })
         : t('manual.saved', { number: rider.number, lap, total: typed.total }),
     );
@@ -373,7 +375,7 @@ export function ManualEntry({
     const r = await window.tscore.restoreCard(removedNow);
     if (!r.ok) return setError(r.error);
     setDesk(r.value);
-    clear(t('removeCard.putBackDone', { number: removedNow.number, lap: removedNow.lap }));
+    clear((t) => t('removeCard.putBackDone', { number: removedNow.number, lap: removedNow.lap }));
   }
   useUndoKey(() => void undoRemove());
   // The cursor goes to Undo once the card is out, so Ctrl+Z (or Enter) takes it straight back.
@@ -466,7 +468,7 @@ export function ManualEntry({
                   onQueryChange={(q) => {
                     setQuery(q);
                     setSel(null);
-                    setFlash('');
+                    setFlash(null);
                   }}
                   onPick={pick}
                 />
@@ -593,7 +595,7 @@ export function ManualEntry({
                     ? typeGateScores(next, sections)
                     : next,
                 );
-                setFlash('');
+                setFlash(null);
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -727,7 +729,7 @@ export function ManualEntry({
                 onSaved={(next, points) => {
                   setDesk(next);
                   setPenaltyOpen(false);
-                  setFlash(t('manual.penaltyAdded', { points, number: rider.number }));
+                  setFlash((t) => t('manual.penaltyAdded', { points, number: rider.number }));
                 }}
               />
             )}
@@ -738,7 +740,7 @@ export function ManualEntry({
                 penalties={riderPenalties}
                 onRemoved={(next) => {
                   setDesk(next);
-                  setFlash(t('manual.penaltyRemoved', { number: rider?.number ?? '' }));
+                  setFlash((t) => t('manual.penaltyRemoved', { number: rider?.number ?? '' }));
                 }}
                 onError={setError}
               />
@@ -917,7 +919,7 @@ export function ManualEntry({
         timeOf={timeOf}
         onRestored={(next, c) => {
           setDesk(next);
-          clear(t('removeCard.putBackDone', { number: c.number, lap: c.lap }));
+          clear((t) => t('removeCard.putBackDone', { number: c.number, lap: c.lap }));
         }}
         onError={setError}
       />

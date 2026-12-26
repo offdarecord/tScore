@@ -61,8 +61,8 @@ export const riderName = (r: Pick<RiderInfo, 'riders'>) =>
 
 interface Props {
   readonly event: OpenEvent;
-  /** Shown once after an import, e.g. "54 riders imported." */
-  readonly notice?: string | undefined;
+  /** Straight after an import: how many riders came in, to say so once. */
+  readonly justImported?: number | undefined;
   readonly onImport: (file: EntryListFile) => void;
   /** Open Card labels (after a late entry, to print their labels). */
   readonly onLabels?: () => void;
@@ -74,7 +74,7 @@ interface Props {
  * Everyone entered in the event. Find a rider; correct their name, club or machine, or change
  * their class, competition status or riding status.
  */
-export function Riders({ event, notice, onImport, onLabels, onEventChange }: Props) {
+export function Riders({ event, justImported, onImport, onLabels, onEventChange }: Props) {
   const { t } = useTranslation();
   /** NA or NC beside a rider's name ('' when competitive). */
   const short = (c: CompetitionStatus) => {
@@ -143,9 +143,9 @@ export function Riders({ event, notice, onImport, onLabels, onEventChange }: Pro
         </Group>
       </Group>
 
-      {notice && (
+      {justImported !== undefined && (
         <Alert color="green" role="status">
-          {notice}
+          {t('riders.imported', { count: justImported })}
         </Alert>
       )}
       {error && (

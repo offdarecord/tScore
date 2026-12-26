@@ -1,7 +1,6 @@
 import { Box, Button, Stack, Text } from '@mantine/core';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import i18next from './i18n';
 import type { EntryListFile, OpenEvent } from '../../shared/ipc';
 import { ManualEntry, type CardToEnter } from './cards/ManualEntry';
 import { MissingCardTypes } from './cards/MissingCardTypes';
@@ -24,7 +23,7 @@ import { BackButton } from './BackButton';
 /** The event screens that exist so far. */
 export type EventPage =
   | { readonly name: 'setup' }
-  | { readonly name: 'riders'; readonly notice?: string }
+  | { readonly name: 'riders'; readonly justImported?: number }
   | { readonly name: 'import'; readonly file: EntryListFile }
   | { readonly name: 'check' }
   | { readonly name: 'labels' }
@@ -291,7 +290,7 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard, onCamer
     return (
       <Riders
         event={event}
-        notice={page.notice}
+        justImported={page.justImported}
         onImport={(file) => onNavigate({ name: 'import', file })}
         onLabels={() => onNavigate({ name: 'labels' })}
         onEventChange={onChange}
@@ -307,10 +306,7 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard, onCamer
         onCancel={() => onNavigate({ name: 'riders' })}
         onImported={(next, count) => {
           onChange(next);
-          onNavigate({
-            name: 'riders',
-            notice: i18next.t('riders.imported', { count }),
-          });
+          onNavigate({ name: 'riders', justImported: count });
         }}
       />
     );

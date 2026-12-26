@@ -23,6 +23,7 @@ import type { AppError, BackupFolder, BackupStatus, OpenEvent, Outcome } from '.
 import { ErrorAlert } from '../ErrorAlert';
 import { serviceName } from '../manage/MoveEvents';
 import { dateLocaleNow } from '../i18n';
+import { refWords, type Words } from '../words';
 import { copiesView, type OffLaptopLine, type Tone } from './backupView';
 
 /** The backups folder inside the event folder (same separator as the path). */
@@ -61,8 +62,8 @@ function Mark({ tone }: { tone: Tone }) {
 }
 
 /** A short-lived notice: it goes by itself after a few seconds. */
-function useNotice(): [ReactNode, (n: ReactNode) => void] {
-  const [notice, setNotice] = useState<ReactNode>(null);
+function useNotice<T>(): [T | null, (n: T | null) => void] {
+  const [notice, setNotice] = useState<{ readonly shown: T } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -70,12 +71,45 @@ function useNotice(): [ReactNode, (n: ReactNode) => void] {
     },
     [],
   );
-  const show = (n: ReactNode) => {
+  const show = (n: T | null) => {
     if (timer.current) clearTimeout(timer.current);
-    setNotice(n);
+    setNotice(n === null ? null : { shown: n });
     if (n !== null) timer.current = setTimeout(() => setNotice(null), NOTICE_MS);
   };
-  return [notice, show];
+  return [notice && notice.shown, show];
+}
+
+type MovedEvent = Extract<
+  Awaited<ReturnType<typeof window.tscore.saveForMove>>,
+  { ok: true }
+>['value'] & {};
+
+/** The event was saved as one file: its name and size, and a button to find it. */
+function MovedNotice({ saved, onGone }: { saved: MovedEvent; onGone: () => void }) {
+  const { t } = useTranslation();
+  const name = saved.file.split(/[\\/]/).at(-1) ?? saved.file;
+  const mb = (saved.bytes / 1_000_000).toFixed(1);
+  return (
+    <Group gap="sm" justify="space-between" wrap="nowrap">
+      <Tooltip label={saved.file} openDelay={300}>
+        <Text size="sm">
+          {t('backup.moved', { name, mb })}
+          {saved.cardTypes > 0 && ` ${t('backup.movedCardTypes', { count: saved.cardTypes })}`}
+        </Text>
+      </Tooltip>
+      <Button
+        size="compact-sm"
+        variant="default"
+        onClick={() =>
+          void window.tscore.showSavedFile().then((ok) => {
+            if (!ok) onGone();
+          })
+        }
+      >
+        {t('backup.showInFolder')}
+      </Button>
+    </Group>
+  );
 }
 
 /** Width of one icon slot: Mantine's default ActionIcon (size md). */
@@ -208,8 +242,8 @@ export function BackupCard({ event }: { event: OpenEvent }) {
   const [status, setStatus] = useState<BackupStatus | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [gone, setGone] = useState<string | null>(null);
-  const [notice, setNotice] = useNotice();
-  const [moveNotice, setMoveNotice] = useNotice();
+  const [notice, setNotice] = useNotice<Words>();
+  const [moved, setMoved] = useNotice<MovedEvent>();
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -225,7 +259,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
     setNotice(null);
   }
 
-  async function run(call: Promise<Outcome<BackupStatus | null>>, done: string) {
+  async function run(call: Promise<Outcome<BackupStatus | null>>, done: Words | null) {
     clear();
     const r = await call;
     if (!r.ok) setError(r.error);
@@ -242,40 +276,17 @@ export function BackupCard({ event }: { event: OpenEvent }) {
 
   async function copyPath(path: string) {
     await navigator.clipboard.writeText(path);
-    setNotice(t('backup.pathCopied'));
+    setNotice((t) => t('backup.pathCopied'));
   }
 
   async function saveAsFile() {
     setSaving(false);
     clear();
-    setMoveNotice(null);
+    setMoved(null);
     const r = await window.tscore.saveForMove();
     if (!r.ok) setError(r.error);
     else if (r.value) {
-      const saved = r.value;
-      const name = saved.file.split(/[\\/]/).at(-1) ?? saved.file;
-      const mb = (saved.bytes / 1_000_000).toFixed(1);
-      setMoveNotice(
-        <Group gap="sm" justify="space-between" wrap="nowrap">
-          <Tooltip label={saved.file} openDelay={300}>
-            <Text size="sm">
-              {t('backup.moved', { name, mb })}
-              {saved.cardTypes > 0 && ` ${t('backup.movedCardTypes', { count: saved.cardTypes })}`}
-            </Text>
-          </Tooltip>
-          <Button
-            size="compact-sm"
-            variant="default"
-            onClick={() =>
-              void window.tscore.showSavedFile().then((ok) => {
-                if (!ok) setGone(saved.file);
-              })
-            }
-          >
-            {t('backup.showInFolder')}
-          </Button>
-        </Group>,
-      );
+      setMoved(r.value);
       const s = await window.tscore.backupStatus();
       if (s.ok) setStatus(s.value);
     }
@@ -286,8 +297,9 @@ export function BackupCard({ event }: { event: OpenEvent }) {
   const view = copiesView(status, clock, serviceName);
   const backupsFolder = join(status.folder, 'backups');
   const openBackups = (which: BackupFolder) => window.tscore.openBackupFolder(which);
-  const chooseDrive = () => void run(window.tscore.chooseBackupPlace(), t('backup.driveSet'));
-  const backUpNow = () => void run(window.tscore.backupNow(), t('backup.made'));
+  const chooseDrive = () =>
+    void run(window.tscore.chooseBackupPlace(), (t) => t('backup.driveSet'));
+  const backUpNow = () => void run(window.tscore.backupNow(), (t) => t('backup.made'));
 
   const onStatus =
     status.backups === 0
@@ -349,7 +361,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
               <Menu.Item onClick={chooseDrive}>{t('backup.changeDrive')}</Menu.Item>
               <Menu.Item
                 onClick={() =>
-                  void run(window.tscore.clearBackupPlace(), t('backup.stopDriveDone'))
+                  void run(window.tscore.clearBackupPlace(), (t) => t('backup.stopDriveDone'))
                 }
               >
                 {t('backup.stopDrive')}
@@ -373,7 +385,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
           label={t('backup.photos')}
           description={t('backup.photosHelp')}
           checked={status.documentsCopyPhotos === true}
-          onChange={(e) => void run(window.tscore.setBackupPhotos(e.currentTarget.checked), '')}
+          onChange={(e) => void run(window.tscore.setBackupPhotos(e.currentTarget.checked), null)}
         />
       </Popover.Dropdown>
     </Popover>
@@ -459,7 +471,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
               detail={
                 line.problem && (
                   <Text size="xs" c="dimmed" style={{ wordBreak: 'break-word' }}>
-                    {line.problem}
+                    {refWords(line.problem, t)}
                   </Text>
                 )
               }
@@ -492,7 +504,7 @@ export function BackupCard({ event }: { event: OpenEvent }) {
           {error && <ErrorAlert error={error} />}
           {notice && (
             <Text size="sm" role="status">
-              {notice}
+              {notice(t)}
             </Text>
           )}
         </Stack>
@@ -516,9 +528,9 @@ export function BackupCard({ event }: { event: OpenEvent }) {
               {t('backup.lastSaved', { time: clock(status.savedAsFileAt) })}
             </Text>
           )}
-          {moveNotice && (
+          {moved && (
             <Alert color="green" role="status" p="xs">
-              {moveNotice}
+              <MovedNotice saved={moved} onGone={() => setGone(moved.file)} />
             </Alert>
           )}
         </Stack>

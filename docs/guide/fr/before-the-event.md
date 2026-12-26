@@ -1,4 +1,4 @@
-<!-- translated-from: ccaae53b -->
+<!-- translated-from: fa5f16cd -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -202,7 +202,7 @@ d'engagement.
 
 ### Importer depuis Entry Place <a id="import-from-entry-place"></a>
 
-Si votre club prend les engagements sur Entry Place, tScore peut récupérer les pilotes lui-même, sans fichier à télécharger. Il faut internet : faites-le avant l'épreuve.
+Si votre club prend les engagements sur Entry Place, tScore peut récupérer les pilotes lui-même, sans fichier à télécharger. Il faut internet : faites-le avant l'épreuve. Les boutons qui mènent à Entry Place affichent le logo d'Entry Place.
 
 1. Dans **Pilotes**, choisissez **Importer depuis Entry Place…**.
 2. La première fois, choisissez **Se connecter à Entry Place**. Votre navigateur s'ouvre : connectez-vous en tant que personne qui gère les épreuves du club, puis revenez à tScore. tScore ne voit jamais votre mot de passe, et reste connecté sur cet ordinateur jusqu'à ce que vous choisissiez **Se déconnecter d'Entry Place**.

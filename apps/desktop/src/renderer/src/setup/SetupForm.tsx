@@ -44,6 +44,7 @@ import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { RemoveButton } from '../RemoveButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
+import { EntryPlaceButton } from '../EntryPlaceButton';
 import { EntryPlaceDialog } from '../riders/EntryPlaceDialog';
 import { dateRegionChoices } from '../format';
 import i18next, { laptopRegion } from '../i18n';
@@ -327,9 +328,9 @@ export function SetupForm({
           </Text>
         </div>
         {mode === 'new' && onStartFromList && (
-          <Button variant="default" onClick={() => setChoosing(true)}>
+          <EntryPlaceButton variant="default" onClick={() => setChoosing(true)}>
             {t('setup.fromEntryPlace')}
-          </Button>
+          </EntryPlaceButton>
         )}
       </Group>
 
@@ -521,14 +522,14 @@ export function SetupForm({
           <Text>{t(entryPlace ? 'setup.ridersFromEntryPlaceHelp' : 'setup.fromListHelp')}</Text>
           <Group>
             {entryPlace && (
-              <Button
+              <EntryPlaceButton
                 size="md"
                 loading={starting === 'entryPlace'}
                 disabled={starting === 'file'}
                 onClick={() => void startFromList('entryPlace')}
               >
                 {t('setup.ridersFromEntryPlace')}
-              </Button>
+              </EntryPlaceButton>
             )}
             <Button
               size="md"

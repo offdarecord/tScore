@@ -1,4 +1,4 @@
-<!-- translated-from: 50ff5b46 -->
+<!-- translated-from: 10ba0620 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -148,7 +148,7 @@ weg. Wenn nicht, werden die gespeicherten Wertungen und diese Lesung übereinand
 abweichenden Sektionen markiert. Um diese Lesung zu behalten, wählen Sie **Gespeicherte Wertungen
 durch diese Lesung ersetzen …** und bestätigen: Sie wird als Änderung gespeichert, und die alten
 Wertungen bleiben im Verlauf der Karte, genauso wie bei einer Änderung unter Manuelle Eingabe.
-**Eingabe** ersetzt nie eine gespeicherte Karte. **Erneut lesen (Esc)** liest sie erneut, und **In
+**Eingabe** ersetzt nie eine gespeicherte Karte. **Erneut lesen** (Esc) liest sie erneut, und **In
 der Manuellen Eingabe öffnen** öffnet die Karte dort.
 
 Liegt eine Karte auf der Unterlage und tScore kann sie nicht lesen, sagt der Scanplatz **Eine
@@ -422,7 +422,7 @@ protokolliert.
 Bei einem Tor-Trial hat jede Sektion Tore mit 1, 2, 3 und 5 Punkten, markiert auf der üblichen
 Karte. Der Punktrichter locht jedes Tor, das der Fahrer durchfahren hat, und die Sektion zählt
 deren Summe, von 0 bis 11. Die höchste Summe gewinnt. Wählen Sie **Tortrial** als **Art des
-Trials** unter [Veranstaltung einrichten](before-the-event.md#event-setup). Die ganze
+Trials** unter **Weitere Einstellungen** in [Veranstaltung einrichten](before-the-event.md#event-setup). Die ganze
 Veranstaltung ist eine Art: Für ein Wochenende mit einem normalen Tag und einem Tor-Tag legen Sie
 zwei Veranstaltungen an und fassen sie in einer [Meisterschaft](series.md) zusammen.
 
@@ -540,7 +540,8 @@ Welche Karten da sind, für jeden Fahrer und jede Runde, aktualisiert beim Speic
 alle 30 Sekunden.
 
 - Die Zahlen oben: **Abgegebene Karten**, **Überfällig**, **Noch auf der Strecke** und **DNF /
-  DNS**.
+  DNS**. **Abgegebene Karten** sagt auch, wie viele noch kommen. **Überfällig** wird voll rot, sobald
+  jemand überfällig ist.
 - Zeigen Sie **Alle Fahrer**, nur **Fehlende Runden** oder nur **Überfällig**e Fahrer.
 - Jede Runde zeigt ihre Summe, sobald die Karte da ist, oder **…**, solange Wertungen fehlen. **Spät** heißt überfällig: Der Fahrer ist
   um mehr als den in der Einrichtung festgelegten Spielraum später als die durchschnittliche Runde

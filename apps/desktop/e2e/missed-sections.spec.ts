@@ -78,9 +78,9 @@ test('the desk can score sections with no punch as missed (#291), never by itsel
   await expect(status).toContainText('Sections 6 and 7 have no punch: missed?', {
     timeout: 10_000,
   });
-  await expect(read.getByRole('button', { name: 'Send to Review queue (Enter)' })).toBeVisible();
+  await expect(read.getByRole('button', { name: 'Send to Review queue' })).toBeVisible();
   await expect(missed).toBeVisible();
-  await expect(read.getByRole('button', { name: 'Read again (Esc)' })).toBeVisible();
+  await expect(read.getByRole('button', { name: 'Read again' })).toBeVisible();
   await expect(read.getByTitle('No punch: missed?')).toHaveCount(2);
   await expect(lastCard).toHaveCount(0);
   await accessible('Reading box, empty rows');

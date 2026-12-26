@@ -87,7 +87,7 @@ test('a new event confirms every card; switched on, a clear card counts down and
   await expect(autoSave()).not.toBeChecked();
   await expect(delay()).toBeDisabled();
   await practice().click();
-  await expect(window.getByRole('button', { name: 'Save this reading (Enter)' })).toBeVisible({
+  await expect(window.getByRole('button', { name: 'Save this reading' })).toBeVisible({
     timeout: 10_000,
   });
   await window.waitForTimeout(4000);
@@ -114,7 +114,7 @@ test('a new event confirms every card; switched on, a clear card counts down and
   await accessible('Scan desk: a clear card counting down');
   await window.keyboard.press('Escape');
   await expect(countdown()).toHaveCount(0);
-  await expect(window.getByRole('button', { name: 'Save this reading (Enter)' })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Save this reading' })).toBeVisible();
   await window.waitForTimeout(4000);
   await expect(lastCard()).toContainText(/Lap 2/);
   await window.keyboard.press('Enter');

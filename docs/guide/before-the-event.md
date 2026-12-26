@@ -31,7 +31,9 @@ results or on the labels.
 
 - **Event name**, and **Event code**: a short code made from the name. It goes in each card
   label's QR code, so set it before printing labels.
-- **Club**, and the number of **Days**.
+- **Club**.
+- **Date** of each day, when **Lap 1 starts**, and the number of **Days**. Riders with their own
+  start time keep it.
 - **Card types**: the scorecards observers may use at this event. tScore ticks the ones the
   **Club** uses when it knows them, or VIC 16 sections when it doesn't, and any card type taught
   or imported on this laptop (see [Card types](card-types.md)). Change the ticks if your observers
@@ -48,8 +50,12 @@ results or on the labels.
   section 1 is punched: straight after lap 1, or on the first row of the card's second half.
   Ask the club which their observers use. See
   [Two laps on one card](event-day.md#two-laps-on-one-card).
+- **More settings**: the ones most clubs never change, folded into a line that says what they're set
+  to. Choose **Change** to open them.
+
+Under **More settings**:
+
 - **First rider number**: where numbering starts when the entry list is imported.
-- **Date** of each day, and when **Lap 1 starts**. Riders with their own start time keep it.
 - **Type of trial**: a normal trial (lowest total wins) or a gate trial, where each section
   scores the sum of the gates cleared and the highest total wins (see
   [Gate trials](event-day.md#gate-trials)). Once a card is in, the type can't be changed.
@@ -210,7 +216,8 @@ Avery,Stone,Trial 1,Example MCC,100001,,,Beta Evo 300
 Drew,Field,Trial 2,Sample Trials Club,100004,,NC,Sherco ST 300
 ```
 
-The easy way: on **Riders**, choose **Save a sample rider list…**. It saves a list of ten
+The easy way: on **Riders**, choose **Save a sample rider list…** (once the event has riders, it's
+under **⋯**). It saves a list of ten
 invented riders in the default classes, with no internet needed. Open it in Excel, replace the
 riders with yours, then **File → Save As** and choose **CSV UTF-8 (Comma delimited)**. Plain
 "CSV" can garble names with accents.

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import de from '../src/locales/de.json';
 import en from '../src/locales/en.json';
 import { pseudo } from '../src/shared/i18n';
-import { chooseLanguage, launchApp, type Launched } from './app';
+import { chooseLanguage, launchApp, openMoreSettings, type Launched } from './app';
 import { saveResultsTo } from './save-results';
 
 // The screens' language is chosen under Display in the top bar and kept on this laptop; published output
@@ -63,11 +63,13 @@ test("the big screen is in the event's results language, not the screens'", asyn
   await window
     .getByLabel(pseudo(en.setup.date))
     .fill(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
+  await window.getByRole('button', { name: pseudo(en.setup.moreChangeLabel) }).click();
   const resultsLanguage = window.getByLabel(pseudo(en.setup.resultsLanguage));
   await expect(resultsLanguage).toHaveValue('');
   await resultsLanguage.selectOption('en');
   await window.getByRole('button', { name: pseudo(en.setup.create) }).click();
   await expect(window.getByRole('heading', { name: pseudo(en.setup.title) })).toBeVisible();
+  await window.getByRole('button', { name: pseudo(en.setup.moreChangeLabel) }).click();
   await expect(window.getByLabel(pseudo(en.setup.resultsLanguage))).toHaveValue('en');
 
   const csv = join(run.userData, 'riders.csv');
@@ -105,6 +107,7 @@ test("the results CSV is in the event's results language (#310)", async () => {
   await window.getByRole('button', { name: en.setup.addUsual }).click();
   await window.getByRole('textbox', { name: en.setup.name }).fill('Example Club Trial');
   await window.getByLabel(en.setup.date).fill('2027-02-06');
+  await openMoreSettings(window);
   await window.getByLabel(en.setup.resultsLanguage).selectOption('de');
   await window.getByRole('button', { name: en.setup.create }).click();
   await expect(window.getByRole('heading', { name: en.setup.title })).toBeVisible();

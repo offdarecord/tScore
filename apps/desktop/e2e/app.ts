@@ -55,9 +55,14 @@ export async function launchApp(
   return { app, window, eventsDir, userData };
 }
 
+/** Unfold the settings a club rarely changes, on New event and Event setup. */
+export async function openMoreSettings(window: Page): Promise<void> {
+  await window.getByRole('button', { name: 'Change more settings' }).click();
+}
+
 /** Confirm the clear reading the scan desk shows (#314): by default a person confirms every card. */
 export async function confirmReading(window: Page, timeout = 15_000): Promise<void> {
-  await window.getByRole('button', { name: 'Save this reading (Enter)' }).click({ timeout });
+  await window.getByRole('button', { name: 'Save this reading' }).click({ timeout });
 }
 
 /** Choose Light, Dark or Match… under Display in the top bar, and close it again. */

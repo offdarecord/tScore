@@ -1,6 +1,7 @@
 import {
   Group,
   Paper,
+  Progress as ProgressBar,
   SegmentedControl,
   Stack,
   Table,
@@ -9,7 +10,7 @@ import {
   UnstyledButton,
   VisuallyHidden,
 } from '@mantine/core';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 import i18next from '../i18n';
 import type { CourseLap, OpenEvent } from '../../../shared/ipc';
@@ -113,11 +114,26 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
           label={i18next.t('course.cardsIn')}
           value={`${view.counts.cardsIn}`}
           of={view.counts.cardsExpected}
-        />
+        >
+          <Group justify="space-between" gap="sm" wrap="nowrap">
+            {/* The words beside it say the same. */}
+            <ProgressBar
+              aria-hidden
+              flex={1}
+              value={(100 * view.counts.cardsIn) / Math.max(1, view.counts.cardsExpected)}
+              color="var(--ts-ok-solid)"
+            />
+            <Text size="sm" fw={700}>
+              {i18next.t('course.toGo', {
+                count: Math.max(0, view.counts.cardsExpected - view.counts.cardsIn),
+              })}
+            </Text>
+          </Group>
+        </Stat>
         <Stat
           label={i18next.t('course.overdue')}
           value={String(view.counts.overdue)}
-          colour="var(--ts-error-fg)"
+          alarm={view.counts.overdue > 0}
         />
         <UnstyledButton
           onClick={props.onStillOnCourse}
@@ -125,8 +141,10 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
           px={18}
           style={{
             ...TILE,
-            background: view.counts.out ? 'var(--ts-error-solid)' : 'var(--ts-ok-bg)',
-            color: view.counts.out ? 'white' : 'var(--ts-ok-fg)',
+            // Outlined: solid red is for the overdue count beside it.
+            background: view.counts.out ? 'var(--ts-error-bg)' : 'var(--ts-ok-bg)',
+            color: view.counts.out ? 'var(--ts-error-fg)' : 'var(--ts-ok-fg)',
+            border: `2px solid ${view.counts.out ? 'var(--ts-error-ring)' : 'transparent'}`,
             borderRadius: 12,
           }}
         >
@@ -297,13 +315,27 @@ function LapChip({ lap }: { lap: CourseLap }) {
  */
 const TILE = { flex: '1 1 170px', minWidth: 'max-content' } as const;
 
-function Stat(props: { label: string; value: string; of?: number; colour?: string }) {
+function Stat(props: {
+  label: string;
+  value: string;
+  of?: number;
+  /** Someone has to act on it now: solid red. */
+  alarm?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <Paper withBorder radius="md" px="lg" py="sm" style={TILE}>
-      <Text size="sm" fw={700} c="dimmed" tt="uppercase">
+    <Paper
+      withBorder
+      radius="md"
+      px="lg"
+      py="sm"
+      style={TILE}
+      {...(props.alarm && { bg: 'var(--ts-error-solid)', c: 'white' })}
+    >
+      <Text size="sm" fw={700} tt="uppercase" {...(!props.alarm && { c: 'dimmed' })}>
         {props.label}
       </Text>
-      <Text fz={28} fw={800} lh={1.2} {...(props.colour && { c: props.colour })}>
+      <Text fz={28} fw={800} lh={1.2}>
         {props.value}
         {props.of !== undefined && (
           <Text span fz={18} fw={600} c="dimmed">
@@ -312,6 +344,7 @@ function Stat(props: { label: string; value: string; of?: number; colour?: strin
           </Text>
         )}
       </Text>
+      {props.children}
     </Paper>
   );
 }

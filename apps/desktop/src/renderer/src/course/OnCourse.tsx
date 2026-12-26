@@ -129,11 +129,19 @@ export function OnCourse({
       {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
 
       <Group gap="md" wrap="wrap" align="stretch">
+        {/* Solid red only while someone is overdue, as in the list below. */}
+        <Count
+          label={i18next.t('course.overdue')}
+          value={view.counts.overdue}
+          bg={view.counts.overdue ? LOOK.overdue.bg : 'var(--ts-quiet-bg)'}
+          fg={view.counts.overdue ? LOOK.overdue.fg : 'var(--ts-off-fg)'}
+        />
         <Count
           label={i18next.t('course.stillOnCourse')}
           value={view.counts.out}
-          bg={view.counts.out ? LOOK.overdue.bg : 'var(--ts-ok-bg)'}
-          fg={view.counts.out ? LOOK.overdue.fg : 'var(--ts-ok-fg)'}
+          bg={view.counts.out ? LOOK.out.bg : 'var(--ts-ok-bg)'}
+          fg={view.counts.out ? LOOK.out.fg : 'var(--ts-ok-fg)'}
+          {...(view.counts.out > 0 && { line: LOOK.out.line })}
         />
         <Count
           label={i18next.t('course.finalIn')}
@@ -317,13 +325,22 @@ function Tile(props: {
   );
 }
 
-function Count(props: { label: string; value: number; bg: string; fg: string }) {
+function Count(props: {
+  label: string;
+  value: number;
+  bg: string;
+  fg: string;
+  /** An outline. */
+  line?: string | undefined;
+}) {
   return (
     <Box
       py={14}
       px="lg"
       style={{
         flex: '1 1 170px',
+        // Always there, so a tile with an outline is the same size as one without.
+        border: `2px solid ${props.line ?? 'transparent'}`,
         background: props.bg,
         color: props.fg,
         borderRadius: 12,

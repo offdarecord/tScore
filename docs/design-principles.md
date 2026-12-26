@@ -33,6 +33,7 @@ Each has the questions to ask of a screen, how tScore does it today, and the gui
 - Do the hardest moment (a doubtful card) and the last one (final results) feel clear and finished?
 
 **In tScore:** the Review queue shows one doubtful row at a time, large, with what's been decided above.
+Once every card is in, Results has one filled button: **Mark results final…**.
 **Behind it:** Hick's law, cognitive load, Von Restorff effect, Zeigarnik effect, goal-gradient
 effect, paradox of the active user, peak-end rule.
 
@@ -111,7 +112,7 @@ Windows' familiarity.
 - Has this screen gained something since the last review that could go?
 
 **In tScore:** language and Light or Dark are under **Display**. PROVISIONAL is one line. The class note
-is behind **Add a note…**.
+is behind **Add a note…**. Event setup folds its rare settings into **More settings**.
 **Behind it:** progressive disclosure, Occam's razor, Nielsen's aesthetic and minimalist design,
 Apple's simplicity.
 

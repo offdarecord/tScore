@@ -51,6 +51,11 @@ These pictures are the bar. They're the screenshot tests' baselines
 - **Width:** forms and wizards are capped (`maw`) so lines stay readable; tables may be full width.
 - **Set once on a laptop** (language, Light or Dark): under **Display** in the top bar
   (`DisplayMenu`), not on show on every screen.
+- **Settings a club rarely changes** fold into one line that says what they're set to, with a button to
+  open them. The line opens by itself when one of them is wrong (**More settings** on Event setup).
+- **Before the event, the side menu runs in working order.** A step that's done gets a tick. What's
+  left is a plain count, never a warning, as a club may skip a step. After a step, the screen's green
+  message offers the next one.
 - **Several things to decide on one card** come up one at a time, large, with what's been decided in
   view above (the Review queue).
 - **Wizards:** a `Stepper`, one step at a time in a `Paper`, `StepButtons` ("Previous step" /
@@ -61,12 +66,14 @@ These pictures are the bar. They're the screenshot tests' baselines
 - **One primary (filled) button per screen or section**: the thing most people do next.
   Others are `variant="default"`. `variant="light"` is for navigation (`BackButton`, Help).
   `variant="subtle"` for minor actions inside a section ("Skip for now").
+- **When there's an order to do things in, only the next one is filled.** On Results, that's **Mark
+  results final…** once every card is in, then **Save results…**.
 - **Labels are verbs or destinations,** in sentence case: "Save this reading", "Add an
   official", "← Card types". "…" when the button opens a dialog or asks for more.
 - **Taking a row out of a list** is a `RemoveButton`: grey, and red once it's pointed at, so a
   column of them isn't the loudest thing on the screen.
-- **Keys:** a desk action shows its key on the button (`Kbd`), and the key works anywhere on the
-  screen.
+- **Keys:** a desk action shows its key on the button (`Kbd`, never the key in brackets in the
+  label), and the key works anywhere on the screen. Key names come from `keys.*`.
 - **Not built yet:** `ComingSoonButton`. Can't be used right now: disabled, with the reason
   shown nearby.
 
@@ -93,7 +100,7 @@ These pictures are the bar. They're the screenshot tests' baselines
   (DNF, DNS, nothing to say), `--ts-muted-*` (waiting) and `--ts-line` (between rows). Use
   `bg="var(--ts-warn-bg)" c="var(--ts-warn-fg)"`; never a `light-dark(#…)` of your own.
 - **Solid red is for what needs someone now** (an overdue rider). A lesser state in the same family is
-  outlined (still on course).
+  outlined (still on course). The same goes for the count tiles: only **Overdue** is solid.
 - Text meets WCAG 2.2 AA (4.5:1) in Light and Dark; the e2e axe check fails otherwise.
 - Body text ≥ 16 px; scan-desk rider number and result ≥ 48 px (`theme.other.scanDeskFontSize`).
 - Help text goes under the box, never between the label and the box.

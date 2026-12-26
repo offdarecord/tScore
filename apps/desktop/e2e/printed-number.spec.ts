@@ -117,6 +117,6 @@ test('the lap of a card whose QR code did not read can be changed, and a lap alr
   await expect(lastCard).toContainText(/Last card saved: 26 · .+ · Lap 1/);
   await lap.getByText('2', { exact: true }).click();
   await expect(status).toContainText('Is this card 26 · Avery Stone, lap 2?');
-  await window.getByRole('button', { name: 'Save this reading (Enter)' }).click();
+  await window.getByRole('button', { name: 'Save this reading' }).click();
   await expect(lastCard).toContainText(/Last card saved: 26 · .+ · Lap 2/);
 });

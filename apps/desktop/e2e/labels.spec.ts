@@ -103,6 +103,12 @@ test('labels follow the event setup, save as a Word document, and remember what 
   await expect(preview.getByRole('img', { name: 'Rider 1, lap 4' })).toBeVisible();
   await expect(preview.getByRole('img', { name: 'Rider 2, lap 1' })).toContainText('Trial 3 · NC');
 
+  // The side menu: the steps done are ticked, and the labels left to print are counted.
+  const step = (name: string) => nav().getByRole('button', { name });
+  await expect(step('Event setup done')).toBeVisible();
+  await expect(step('Riders 4 done')).toBeVisible();
+  await expect(step('Card labels 12 to print')).toBeVisible();
+
   const docx = join(run.userData, 'labels.docx');
   await stubDialog('showSaveDialog', docx);
   await window.getByRole('button', { name: 'Save Word document…' }).click();
@@ -111,10 +117,12 @@ test('labels follow the event setup, save as a Word document, and remember what 
   expect(xml).toContain('Riley Moss');
   expect(xml).not.toContain('Drew Field');
   await expect(window.getByLabel('Only labels not printed yet (0)')).toBeVisible();
+  await expect(step('Card labels done')).toBeVisible();
 
   // A late entry: only their labels are left to print.
   await importRiders(['5,Gray,Lake,Trial 3,,']);
-  await nav().getByRole('button', { name: 'Card labels' }).click();
+  await expect(step('Card labels 4 to print')).toBeVisible();
+  await window.getByRole('button', { name: 'Go to Card labels' }).click();
   await window.getByLabel('Only labels not printed yet (4)').check();
   await expect(window.getByText('4 labels on 1 sheet for 1 rider.')).toBeVisible();
 

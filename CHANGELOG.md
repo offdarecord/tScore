@@ -5,18 +5,26 @@
 
 ### Added
 
-* count website visits and downloads with GoatCounter ([#564](https://github.com/offdarecord/tScore/issues/564)) ([2258ef0](https://github.com/offdarecord/tScore/commit/2258ef0d56cbd0b887893925d7cb13a55e7ceca7))
-* decide doubtful cards one row at a time, and put what matters first on four screens ([#578](https://github.com/offdarecord/tScore/issues/578)) ([9712c01](https://github.com/offdarecord/tScore/commit/9712c01b819c77e504e37858e7ea5b5f7accd08d))
-* fill in a new event from Entry Place and tick its club's card types ([#573](https://github.com/offdarecord/tScore/issues/573)) ([bdd1f6c](https://github.com/offdarecord/tScore/commit/bdd1f6c9659248eaeaa72aed27c942ef1608c45f))
-* show an announcement from the desk on the live big screen ([#572](https://github.com/offdarecord/tScore/issues/572)) ([088d892](https://github.com/offdarecord/tScore/commit/088d892671f853d89e6d3d14d1977f20dd7e64af))
-* turn Save all into its progress bar, then Open folder, with small animations ([#576](https://github.com/offdarecord/tScore/issues/576)) ([540a827](https://github.com/offdarecord/tScore/commit/540a82749160f6e190e8338f268fdfa3d27ccba3))
+* **Fill in a new event from Entry Place.** On New event, **Fill in from Entry Place…** signs you in, lets you pick the event, and fills in its name, code, club and dates. You can change any of them, then get the riders on the next screen. Clubs that aren't on Entry Place type the event in as before ([#573](https://github.com/offdarecord/tScore/issues/573))
+* **A new event starts with its club's card types ticked.** tScore knows the cards some Australian clubs use, and remembers what you change for that club's next event ([#573](https://github.com/offdarecord/tScore/issues/573))
+* **Put an announcement on the live big screen.** While the big screen is open, **Big screen message** on Results shows one line at the foot of every page, such as "Presentation at 3:30 pm at the club rooms" ([#572](https://github.com/offdarecord/tScore/issues/572), [#567](https://github.com/offdarecord/tScore/issues/567))
+
+
+### Changed
+
+* **Review queue: doubtful rows one at a time, by keyboard.** The row in doubt is shown large beside big score buttons. Press 0, 1, 2, 3 or 5 to score it, Backspace to go back a row, and Enter to save once every row has a score. Gate trial scores are clicked ([#578](https://github.com/offdarecord/tScore/issues/578))
+* **Results: more riders on the screen.** The provisional notice is one line, and the class note is behind **Add a note…** ([#578](https://github.com/offdarecord/tScore/issues/578))
+* **Still on course: overdue riders come first, in solid red.** Everyone else still out is outlined in red ([#578](https://github.com/offdarecord/tScore/issues/578))
+* **Home shows recent events first**, with the occasional jobs grouped below. The language and Light or Dark are now together under **Display** in the top bar ([#578](https://github.com/offdarecord/tScore/issues/578), [#566](https://github.com/offdarecord/tScore/issues/566))
+* **Save all turns into its progress bar, then into Open folder.** Press Enter to open the folder, or Esc to close ([#576](https://github.com/offdarecord/tScore/issues/576))
+* Small animations show where things went. If the laptop is set to reduce motion, tScore now follows that ([#576](https://github.com/offdarecord/tScore/issues/576))
+* Event setup: the Remove buttons are grey until you point at them ([#578](https://github.com/offdarecord/tScore/issues/578))
 
 
 ### Fixed
 
-* limit how big a .tscore file can be, and use far less memory ([#577](https://github.com/offdarecord/tScore/issues/577)) ([7ba0ca0](https://github.com/offdarecord/tScore/commit/7ba0ca0c27e6517890ab21abf3ddbdfe32ec0c7e))
-* show "Language" instead of "Match Windows" in the language box ([d00ff43](https://github.com/offdarecord/tScore/commit/d00ff43a2173fb683c3747978f851de93deb32a4))
-* use clearer Spanish for hiding a message and loading riders ([#574](https://github.com/offdarecord/tScore/issues/574)) ([f56746c](https://github.com/offdarecord/tScore/commit/f56746c236ba930d11439d93ed4f17146e2090b9))
+* **Big events open and save as one file with far less memory**, which matters on a small club laptop. A file too big to be a real event is refused with a clear message, and a failed save no longer replaces your last good copy ([#577](https://github.com/offdarecord/tScore/issues/577))
+* Clearer Spanish for hiding a big screen message and loading riders ([#574](https://github.com/offdarecord/tScore/issues/574))
 
 ## [0.9.16](https://github.com/offdarecord/tScore/compare/v0.9.15...v0.9.16) (2026-12-21)
 

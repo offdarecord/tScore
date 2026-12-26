@@ -12,7 +12,7 @@
  * Nothing here reads the registry or the real environment itself: the app passes them in, so
  * tests can describe any laptop.
  */
-import { statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { posix, win32 } from 'node:path';
 
 /** The sync services tScore recognises. */
@@ -130,6 +130,43 @@ function syncedPath(full: string, e: SyncEnvironment): SyncService | null {
 }
 
 const realFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() === true;
+
+/**
+ * The services set up on this laptop that a file can be shared from by a link, for a problem
+ * report too big to email: signed in, as far as their own files say.
+ */
+export function shareServices(home: string, e: SyncEnvironment): SyncService[] {
+  const platform = e.platform ?? process.platform;
+  const p = pathFor(platform);
+  const found = new Set<SyncService>();
+  if (platform === 'win32') {
+    const roaming = e.env['APPDATA'] ?? p.join(home, 'AppData', 'Roaming');
+    const local = e.env['LOCALAPPDATA'] ?? p.join(home, 'AppData', 'Local');
+    // Dropbox writes info.json once an account is linked.
+    if ([roaming, local].some((dir) => existsSync(p.join(dir, 'Dropbox', 'info.json')))) {
+      found.add('dropbox');
+    }
+    if (existsSync(p.join(local, 'Google', 'DriveFS'))) found.add('googleDrive');
+    // Windows sets plain `OneDrive` with nobody signed in, so that one alone doesn't count.
+    const { OneDriveConsumer, OneDriveCommercial } = e.env;
+    if (e.registryFolders?.length || OneDriveConsumer || OneDriveCommercial) found.add('onedrive');
+  } else {
+    if (existsSync(p.join(home, '.dropbox', 'info.json'))) found.add('dropbox');
+    for (const folder of foldersIn(p.join(home, 'Library', 'CloudStorage'))) {
+      const named = NAMED.find((n) => n.name.test(folder));
+      if (named) found.add(named.service);
+    }
+  }
+  return (['dropbox', 'googleDrive', 'onedrive'] as const).filter((s) => found.has(s));
+}
+
+function foldersIn(dir: string): string[] {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+}
 
 /** Where this laptop's events go, worked out from its Documents and home folders. */
 export interface EventPlaces {

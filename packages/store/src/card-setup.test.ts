@@ -10,7 +10,7 @@ import {
   setupPhotoName,
   setupReadingOf,
 } from './card-setup.js';
-import { packProblemReport, problemReportName } from './problem-report.js';
+import { hideUserName, packProblemReport, problemReportName } from './problem-report.js';
 
 const folder = () => mkdtempSync(join(tmpdir(), 'tscore-setup-'));
 /** Not a real picture: the bytes a PNG starts with, then filler. */
@@ -160,6 +160,78 @@ describe('problem report', () => {
       'logs/main.log',
     ]);
     expect(zip[`card-setup/${name}.png`]).toEqual(PNG);
+  });
+
+  it('holds the same photo once, with every JSON naming the picture that is there', () => {
+    const photos = new CardSetupPhotos(folder());
+    const other = new Uint8Array([...PNG, 4]);
+    const first = photos.keep(PNG, READING, '1', at(0));
+    const different = photos.keep(other, READING, '1', at(1000));
+    const again = photos.keep(PNG, { ...READING, result: 'ok' }, '2', at(2000));
+    const zip = unzipSync(
+      packProblemReport({ about: 'x', logs: logs(), setupPhotos: photos.files() }),
+    );
+    expect(Object.keys(zip).filter((f) => f.endsWith('.png'))).toEqual([
+      `card-setup/${first}.png`,
+      `card-setup/${different}.png`,
+    ]);
+    const json = (name: string) =>
+      JSON.parse(strFromU8(zip[`card-setup/${name}.json`] ?? new Uint8Array())) as unknown;
+    expect(json(first)).toMatchObject({ file: `${first}.png`, result: 'NO_ROWS' });
+    expect(json(different)).toMatchObject({ file: `${different}.png` });
+    expect(json(again)).toMatchObject({ file: `${first}.png`, result: 'ok', version: '2' });
+    // The kept photos themselves aren't touched.
+    expect(photos.files()).toHaveLength(6);
+  });
+
+  it('takes the user name out of every log, old ones too', () => {
+    const dir = logs();
+    writeFileSync(
+      join(dir, 'main.1.log'),
+      "folder: 'C:\\\\Users\\\\sam\\\\tScore\\\\2026-12-03 TT'\n",
+    );
+    const zip = unzipSync(packProblemReport({ about: 'x', logs: dir }));
+    expect(strFromU8(zip['logs/main.1.log'] ?? new Uint8Array())).toBe(
+      "folder: 'C:\\\\Users\\\\<user>\\\\tScore\\\\2026-12-03 TT'\n",
+    );
+  });
+
+  it.each([
+    [
+      'single backslashes',
+      'at C:\\Users\\sam\\AppData\\x.js:1:2',
+      'at C:\\Users\\<user>\\AppData\\x.js:1:2',
+    ],
+    ['any case', 'c:\\users\\SAM\\x', 'c:\\users\\<user>\\x'],
+    ['a file address', 'file:///C:/Users/Sam%20E/x', 'file:///C:/Users/<user>/x'],
+    ['a name with spaces', '"C:\\Users\\Sam O\'Example\\x"', '"C:\\Users\\<user>\\x"'],
+    ['the folder alone', "open 'C:\\Users\\sam', then", "open 'C:\\Users\\<user>', then"],
+    [
+      'two paths',
+      "'C:\\Users\\sam', 'C:\\Users\\sam\\y'",
+      "'C:\\Users\\<user>', 'C:\\Users\\<user>\\y'",
+    ],
+    ['a Mac', "'/Users/sam', '/Users/sam/Library'", "'/Users/<user>', '/Users/<user>/Library'"],
+    [
+      'a web address',
+      'https://api.example.com/users/tscore/x',
+      'https://api.example.com/users/tscore/x',
+    ],
+    ['no path', 'users 12, card 7/1', 'users 12, card 7/1'],
+  ])('hides the user name in a path: %s', (_what, line, hidden) => {
+    expect(hideUserName(line)).toBe(hidden);
+    expect(hideUserName(hidden)).toBe(hidden);
+  });
+
+  it('hides the name of a home folder that is not under Users', () => {
+    const home = 'D:\\Profiles\\sam.e';
+    expect(hideUserName('D:\\\\profiles\\\\sam.e\\\\tScore and D:\\Profiles\\sam.e', home)).toBe(
+      'D:\\\\profiles\\\\<user>\\\\tScore and D:\\Profiles\\<user>',
+    );
+    expect(hideUserName('D:\\Profiles\\samuel\\x', 'D:\\Profiles\\sam')).toBe(
+      'D:\\Profiles\\samuel\\x',
+    );
+    expect(hideUserName('a / b', '/')).toBe('a / b');
   });
 
   it('makes do with no log folder', () => {

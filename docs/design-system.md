@@ -5,10 +5,6 @@ stack (React + Mantine) and the hard requirements; this page is the working deta
 consistency review and `/add-lesson` compare screens against it. When a screen and this page
 disagree, fix the screen, or change this page on purpose in the same pull request.
 
-Whether a screen works well for the desk, not only whether it matches, is the
-[design review](maintainers/design-review.md): 20 design laws as questions, checked weekly on changed
-screens and monthly on all of them.
-
 ## Who it's for
 
 Volunteers in a tent: daylight glare, cold hands, a queue of riders, often a borrowed laptop.
@@ -17,18 +13,9 @@ So: high contrast, big targets, plain words, the keyboard always works, and noth
 
 ## Principles
 
-What the rules below add up to, for when no rule fits. What tScore chooses first when things clash
-is in [product principles](product.md).
-
-1. **What the desk uses most goes at the top.** Anything used for every card is in view without
-   scrolling at 1366 × 768. Settings and rare actions go at the bottom or behind a menu.
-2. **The next step is obvious.** One primary button, and the screen says what to do now.
-3. **Readable at arm's length, in glare.** Size and contrast before decoration.
-4. **Fast without a mouse.** The key is on the button, and nothing interrupts a run of cards.
-5. **Easy to put right.** Undo rather than a question. A question only where a mistake is costly.
-6. **Say it plainly, once.** The desk's words, one name for each thing, no colour without words.
-7. **The same everywhere.** Use the component and wording that exist. A new pattern has to replace
-   an old one or be shared.
+For when no rule below fits: the twelve [design principles](design-principles.md), drawn from industry
+guidance, with the choices already settled. Every main screen is reviewed against them once a month.
+What tScore chooses first when things clash is in [product principles](product.md).
 
 Before changing where things sit on a screen, show the maintainer a mock-up.
 
@@ -135,4 +122,4 @@ It lives in `motion.css` and `theme.ts`, so a screen gets it by using the shared
 2. `npm run test:e2e`: the axe check, and the screenshot test if the screen is one of the
    reference screens (update the picture on purpose with `--update-snapshots`, on Windows).
 3. Run it with `TSCORE_TEST_LOCALE=en-XA` to catch untranslated or clipped text.
-4. Go through the questions in the [design review](maintainers/design-review.md#the-20-laws).
+4. Ask it the questions in the [design principles](design-principles.md#the-principles).

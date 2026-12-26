@@ -67,8 +67,8 @@ If nothing fits, make it shared (renderer root, documented here and in
 | Sizes, colours, radius, fonts                                     | Mantine props and tokens in `theme.ts`           |
 
 The page `docs/design-system.md` describes how screens look (layout, spacing, wording, reference
-screens). Read it before building or restyling a screen. `docs/maintainers/design-review.md` has the
-design laws to check a screen against, and the design choices already settled: don't propose those again.
+screens), and `docs/design-principles.md` says what makes one good to use, with the design choices
+already settled. Read both before building or restyling a screen.
 
 ## Conventions
 

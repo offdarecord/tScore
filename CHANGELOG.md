@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.9.17](https://github.com/offdarecord/tScore/compare/v0.9.16...v0.9.17) (2026-12-26)
+
+
+### Added
+
+* **Fill in a new event from Entry Place.** On New event, **Fill in from Entry Place…** signs you in, lets you pick the event, and fills in its name, code, club and dates. You can change any of them, then get the riders on the next screen. Clubs that aren't on Entry Place type the event in as before ([#573](https://github.com/offdarecord/tScore/issues/573))
+* **A new event starts with its club's card types ticked.** tScore knows the cards some Australian clubs use, and remembers what you change for that club's next event ([#573](https://github.com/offdarecord/tScore/issues/573))
+* **Put an announcement on the live big screen.** While the big screen is open, **Big screen message** on Results shows one line at the foot of every page, such as "Presentation at 3:30 pm at the club rooms" ([#572](https://github.com/offdarecord/tScore/issues/572), [#567](https://github.com/offdarecord/tScore/issues/567))
+
+
+### Changed
+
+* **Review queue: doubtful rows one at a time, by keyboard.** The row in doubt is shown large beside big score buttons. Press 0, 1, 2, 3 or 5 to score it, Backspace to go back a row, and Enter to save once every row has a score. Gate trial scores are clicked ([#578](https://github.com/offdarecord/tScore/issues/578))
+* **Results: more riders on the screen.** The provisional notice is one line, and the class note is behind **Add a note…** ([#578](https://github.com/offdarecord/tScore/issues/578))
+* **Still on course: overdue riders come first, in solid red.** Everyone else still out is outlined in red ([#578](https://github.com/offdarecord/tScore/issues/578))
+* **Home shows recent events first**, with the occasional jobs grouped below. The language and Light or Dark are now together under **Display** in the top bar ([#578](https://github.com/offdarecord/tScore/issues/578), [#566](https://github.com/offdarecord/tScore/issues/566))
+* **Save all turns into its progress bar, then into Open folder.** Press Enter to open the folder, or Esc to close ([#576](https://github.com/offdarecord/tScore/issues/576))
+* Small animations show where things went. If the laptop is set to reduce motion, tScore now follows that ([#576](https://github.com/offdarecord/tScore/issues/576))
+* Event setup: the Remove buttons are grey until you point at them ([#578](https://github.com/offdarecord/tScore/issues/578))
+
+
+### Fixed
+
+* **Big events open and save as one file with far less memory**, which matters on a small club laptop. A file too big to be a real event is refused with a clear message, and a failed save no longer replaces your last good copy ([#577](https://github.com/offdarecord/tScore/issues/577))
+* Clearer Spanish for hiding a big screen message and loading riders ([#574](https://github.com/offdarecord/tScore/issues/574))
+
 ## [0.9.16](https://github.com/offdarecord/tScore/compare/v0.9.15...v0.9.16) (2026-12-21)
 
 

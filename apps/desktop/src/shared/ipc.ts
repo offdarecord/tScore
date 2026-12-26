@@ -312,6 +312,8 @@ export interface PreEventCheck {
   readonly summary: string;
   /** Nothing must be fixed first (warnings are allowed). */
   readonly ready: boolean;
+  /** Card labels not printed yet: the event's side menu shows how many. */
+  readonly labelsToPrint: number;
 }
 
 /** Backups of the open event, and the second place they're copied to (this laptop). */

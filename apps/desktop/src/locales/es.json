@@ -99,7 +99,9 @@
     "reviewWaiting": "Cola de revisión, {{count}} pendientes",
     "progress": "Progreso",
     "course": "Aún en el recorrido",
-    "results": "Resultados"
+    "results": "Resultados",
+    "done": "hecho",
+    "toPrint": "faltan {{count}}"
   },
   "home": {
     "events": "Pruebas",
@@ -227,8 +229,6 @@
     "filledIn": "{{name}}. Revisa la prueba, sus fechas y sus tipos de tarjeta, y cambia lo que no esté bien. Luego, más abajo, carga los pilotos inscritos.",
     "ridersFromEntryPlaceHelp": "Revisa la prueba arriba y luego carga los pilotos inscritos. Las categorías de la prueba salen de ellos. También puedes elegir un archivo con la lista de inscritos.",
     "ridersFromEntryPlace": "Cargar los pilotos de Entry Place",
-    "copyPrevious": "Copiar de una prueba anterior…",
-    "saveTemplate": "Guardar como plantilla",
     "event": "Prueba",
     "name": "Nombre de la prueba",
     "code": "Código de la prueba",
@@ -295,7 +295,7 @@
     "notSaved": "La prueba no se guardó",
     "create": "Crear la prueba",
     "fromListTitle": "Empezar con la lista de inscritos",
-    "fromListHelp": "¿Tienes una lista de inscritos de Ridernet, Entryplace o una lista de pilotos de tScore? Rellena la prueba arriba y elige la lista. Las categorías de la prueba salen de ella y se importan sus pilotos.",
+    "fromListHelp": "Rellena primero la prueba arriba. Las categorías y los pilotos vienen con la lista: Ridernet, Entryplace o una lista de pilotos de tScore.",
     "fromList": "Empezar con la lista de inscritos…",
     "byHand": "¿Sin lista de inscritos? Añade los pilotos a mano: define las categorías abajo y elige Crear la prueba.",
     "save": "Guardar cambios",
@@ -322,7 +322,17 @@
       "black": "Negra",
       "red_white": "Roja y blanca",
       "orange": "Naranja"
-    }
+    },
+    "more": "Más ajustes",
+    "moreChange": "Cambiar",
+    "moreHide": "Ocultar",
+    "moreChangeLabel": "Cambiar más ajustes",
+    "moreHideLabel": "Ocultar más ajustes",
+    "typeLow": "Trial normal",
+    "typeHigh": "Trial de puertas",
+    "numbersFrom": "Dorsales desde el {{number}}",
+    "overdueAfter": "Con retraso tras {{minutes}} min",
+    "printedIn": "Impreso en {{language}}"
   },
   "backup": {
     "title": "Copias de esta prueba",
@@ -552,7 +562,9 @@
     "nc": "NC",
     "imported_one": "1 piloto importado.",
     "imported_many": "{{count}} pilotos importados.",
-    "imported_other": "{{count}} pilotos importados."
+    "imported_other": "{{count}} pilotos importados.",
+    "printNext": "Siguiente: imprime una etiqueta para cada tarjeta, o sáltatelo si en la mesa se van a teclear los dorsales.",
+    "more": "Más opciones para pilotos"
   },
   "entryPlace": {
     "title": "Importar desde Entry Place",
@@ -838,11 +850,11 @@
     "lapLine": "{{name}} · vuelta {{lap}}",
     "lapHeading": "Vuelta {{lap}}",
     "typed": " (tecleado)",
-    "sendToReview": "Enviar a la Cola de revisión (Intro)",
-    "sendProbable": "Enviar a la Cola de revisión (R)",
+    "sendToReview": "Enviar a la Cola de revisión",
+    "sendProbable": "Enviar a la Cola de revisión",
     "reviewWaiting": "esperando en la Cola de revisión",
-    "saveReading": "Guardar esta lectura (Intro)",
-    "readAgain": "Leer otra vez (Esc)",
+    "saveReading": "Guardar esta lectura",
+    "readAgain": "Leer otra vez",
     "scoreMissed_one": "Puntuar la zona {{sections}} como no hecha: {{score}} (pulsa {{score}})",
     "scoreMissed_many": "Puntuar las zonas {{sections}} como no hechas: {{score}} (pulsa {{score}})",
     "scoreMissed_other": "Puntuar las zonas {{sections}} como no hechas: {{score}} (pulsa {{score}})",
@@ -894,8 +906,8 @@
     "corner4": "Marca la esquina inferior izquierda de la tarjeta (4 de 4).",
     "cornersPicture": "Imagen de la tarjeta: marca sus esquinas",
     "cornersHelp": "Haz clic en cada esquina por turno, empezando arriba a la izquierda y siguiendo en el sentido de las agujas del reloj. O mueve la cruz con las flechas (mantén Mayús para pasos pequeños) y pulsa Intro en cada esquina. Una lupa muestra la imagen de cerca. Ctrl (Cmd en un Mac) con una flecha mueve la última esquina un píxel. Retroceso quita la última esquina; Esc para.",
-    "undoCorner": "Quitar la última esquina (Retroceso)",
-    "cancelCorners": "Dejar de marcar (Esc)",
+    "undoCorner": "Quitar la última esquina",
+    "cancelCorners": "Dejar de marcar",
     "cornersDontFit": "Esas esquinas no encajan con esta tarjeta. Márcalas otra vez, empezando arriba a la izquierda.",
     "unknownTitle": "Una tarjeta que tScore no reconoce",
     "unknownBody": "Esta tarjeta tiene una columna negra de zonas, pero no es uno de los tipos de tarjeta que acepta esta prueba. Si es un tipo nuevo, configúralo con una foto de una tarjeta en blanco y márcalo en Tipos de tarjeta de la Configuración de la prueba.",
@@ -953,8 +965,8 @@
       "counting": "Tarjeta clara: se guarda sola. Intro para guardarla ya, Esc para parar.",
       "saving": "Guardando en {{seconds}}… (Intro para guardar ya, Esc para parar)",
       "progress": "Tiempo hasta que la tarjeta se guarde sola",
-      "now": "Guardar ya (Intro)",
-      "stop": "Parar (Esc)"
+      "now": "Guardar ya",
+      "stop": "Parar"
     },
     "rest": {
       "switch": "Descansar cuando nada se mueve",
@@ -1101,7 +1113,8 @@
     "boardKey": "Rojo lleno = con retraso · Borde rojo = en el recorrido · Verde = última tarjeta entregada · Gris = DNF o no tomó la salida",
     "tile": "Piloto {{number}}: {{words}}",
     "overdueWords": "en el recorrido, con retraso",
-    "lateTag": "RETRASO"
+    "lateTag": "RETRASO",
+    "toGo": "faltan {{count}}"
   },
   "preview": {
     "lapTotal": "Total de la vuelta",
@@ -1173,7 +1186,6 @@
     "juniorClasses": "Categorías juveniles aquí: {{classes}}. Se aplica al PDF y al CSV. Los resultados en este portátil siempre muestran el nombre completo.",
     "noJuniors": "El PDF y el CSV muestran lo que hay en pantalla. Las puntuaciones de los pilotos no competitivos nunca se incluyen.",
     "allIn": "Todas las tarjetas han llegado",
-    "allInHelp": "No falta ninguna tarjeta ni hay puntuaciones pendientes. Revisa los resultados y guarda el PDF.",
     "missingLap": "Piloto {{number}} ({{class}}): vuelta {{lap}}{{day}} aún no entregada",
     "ofDay": " del día {{day}}",
     "undecided": "Piloto {{number}} ({{class}}): vuelta {{lap}} zona {{section}} sin decidir",
@@ -1201,7 +1213,7 @@
     "finalRegion": "Resultados definitivos",
     "final": "DEFINITIVOS",
     "finalRevision": "DEFINITIVOS · REVISIÓN {{revision}}",
-    "markedFinal": "Marcados como definitivos {{when}}. Los PDF y CSV guardados dicen DEFINITIVOS. Las tarjetas, penalizaciones, pilotos y la configuración no pueden cambiar hasta que se reabran los resultados.",
+    "markedFinal": "Marcados como definitivos {{when}}. {{riders}} Guarda los resultados para imprimirlos o compartirlos.",
     "reopenButton": "Reabrir…",
     "reopenTitle": "Reabrir la revisión {{revision}}",
     "close": "Cerrar",
@@ -1214,8 +1226,8 @@
     "reopened": "Revisión {{revision}} reabierta: {{reason}}",
     "changed": "Puestos cambiados desde la revisión {{revision}}:",
     "noChanges": "Aún no ha cambiado ningún puesto desde la revisión {{revision}}.",
-    "whenConfirmed": "Cuando los resultados estén confirmados, márcalos como definitivos.",
-    "whenConfirmedRevision": "Cuando los resultados estén confirmados, márcalos como definitivos como revisión {{revision}}.",
+    "whenConfirmed": "Revisa los resultados y márcalos como definitivos.",
+    "whenConfirmedRevision": "Revisa los resultados y márcalos como definitivos como revisión {{revision}}.",
     "notYet": "Los resultados pueden marcarse como definitivos cuando hayan llegado todas las tarjetas esperadas.",
     "markFinal": "Marcar los resultados como definitivos…",
     "markFinalRevision": "Marcar los resultados como definitivos (revisión {{revision}})…",
@@ -2594,7 +2606,7 @@
     "guessed": "tScore encontró la tarjeta, pero no sus puntuaciones. Arrastra los círculos hasta ellas.",
     "place": "Arrastra los círculos hasta las puntuaciones",
     "dragHelp": "Cada círculo rojo debe quedar sobre una puntuación impresa, donde va la marca. Si no, arrástralo:",
-    "howToClose": "Entendido (Intro)",
+    "howToClose": "Entendido",
     "howToDone": "Filas sobre las zonas 1 a {{rows}}",
     "howToTitle": "Cómo colocar los círculos",
     "showMeHow": "Enséñame cómo",
@@ -2710,5 +2722,10 @@
     "putBack": "Reponer",
     "putBackLabel": "Reponer piloto {{number}} vuelta {{lap}}",
     "listHelp": "Las tarjetas quitadas no cuentan. Reponer devuelve las puntuaciones y cualquier penalización que se fue con ellas, mientras esa vuelta siga vacía."
+  },
+  "keys": {
+    "enter": "Intro",
+    "esc": "Esc",
+    "backspace": "Retroceso"
   }
 }

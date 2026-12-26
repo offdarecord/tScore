@@ -1,4 +1,4 @@
-import { Box, Button, Group, Modal, Stack, Text } from '@mantine/core';
+import { Box, Button, Group, Kbd, Modal, Stack, Text } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { cardProfile, type CardProfile } from '@tscore/core';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -254,7 +254,7 @@ export function PlaceHowTo({ opened, onClose }: { opened: boolean; onClose: () =
         <Stack gap="md">
           <PlaceSteps rows={demo?.placed.rows ?? 15} />
           <Group>
-            <Button data-autofocus onClick={onClose}>
+            <Button data-autofocus onClick={onClose} rightSection={<Kbd>{t('keys.enter')}</Kbd>}>
               {t('photo.howToClose')}
             </Button>
           </Group>

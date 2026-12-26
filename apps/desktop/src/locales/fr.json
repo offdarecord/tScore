@@ -99,7 +99,9 @@
     "reviewWaiting": "À vérifier, {{count}} en attente",
     "progress": "Avancement",
     "course": "Encore en piste",
-    "results": "Résultats"
+    "results": "Résultats",
+    "done": "fait",
+    "toPrint": "reste {{count}}"
   },
   "home": {
     "events": "Épreuves",
@@ -227,8 +229,6 @@
     "filledIn": "{{name}}. Vérifiez l'épreuve, ses dates et ses types de carton, et modifiez ce qui ne va pas. Récupérez ensuite ses pilotes ci-dessous.",
     "ridersFromEntryPlaceHelp": "Vérifiez l'épreuve ci-dessus, puis récupérez ses pilotes. Les catégories de l'épreuve en viennent. Vous pouvez aussi choisir un fichier de liste des engagés.",
     "ridersFromEntryPlace": "Récupérer les pilotes d'Entry Place",
-    "copyPrevious": "Copier d'une épreuve précédente…",
-    "saveTemplate": "Enregistrer comme modèle",
     "event": "Épreuve",
     "name": "Nom de l'épreuve",
     "code": "Code de l'épreuve",
@@ -295,7 +295,7 @@
     "notSaved": "L'épreuve n'a pas été enregistrée",
     "create": "Créer l'épreuve",
     "fromListTitle": "Partir de la liste des engagés",
-    "fromListHelp": "Vous avez une liste des engagés de Ridernet, d'Entryplace ou une liste de pilotes tScore ? Remplissez l'épreuve ci-dessus, puis choisissez la liste. Les catégories de l'épreuve en viennent, et ses pilotes sont importés.",
+    "fromListHelp": "Remplissez d'abord l'épreuve ci-dessus. Les catégories et les pilotes viennent avec la liste : Ridernet, Entryplace ou une liste de pilotes tScore.",
     "fromList": "Partir de la liste des engagés…",
     "byHand": "Pas de liste des engagés ? Ajoutez les pilotes à la main : réglez les catégories ci-dessous, puis choisissez Créer l'épreuve.",
     "save": "Enregistrer",
@@ -322,7 +322,17 @@
       "black": "Noire",
       "red_white": "Rouge et blanche",
       "orange": "Orange"
-    }
+    },
+    "more": "Autres réglages",
+    "moreChange": "Modifier",
+    "moreHide": "Masquer",
+    "moreChangeLabel": "Modifier les autres réglages",
+    "moreHideLabel": "Masquer les autres réglages",
+    "typeLow": "Trial classique",
+    "typeHigh": "Trial à portes",
+    "numbersFrom": "Numéros à partir de {{number}}",
+    "overdueAfter": "En retard après {{minutes}} min",
+    "printedIn": "Imprimé en {{language}}"
   },
   "backup": {
     "title": "Copies de cette épreuve",
@@ -552,7 +562,9 @@
     "nc": "NC",
     "imported_one": "{{count}} pilote importé.",
     "imported_many": "{{count}} pilotes importés.",
-    "imported_other": "{{count}} pilotes importés."
+    "imported_other": "{{count}} pilotes importés.",
+    "printNext": "Ensuite : imprimez une étiquette pour chaque carton, ou passez cette étape si les numéros seront tapés à la main.",
+    "more": "Plus pour les pilotes"
   },
   "entryPlace": {
     "title": "Importer depuis Entry Place",
@@ -838,11 +850,11 @@
     "lapLine": "{{name}} · tour {{lap}}",
     "lapHeading": "Tour {{lap}}",
     "typed": " (saisi)",
-    "sendToReview": "Envoyer dans À vérifier (Entrée)",
-    "sendProbable": "Envoyer dans À vérifier (R)",
+    "sendToReview": "Envoyer dans À vérifier",
+    "sendProbable": "Envoyer dans À vérifier",
     "reviewWaiting": "en attente dans À vérifier",
-    "saveReading": "Enregistrer cette lecture (Entrée)",
-    "readAgain": "Relire (Échap)",
+    "saveReading": "Enregistrer cette lecture",
+    "readAgain": "Relire",
     "scoreMissed_one": "Noter la zone {{sections}} comme oubliée : {{score}} (appuyez sur {{score}})",
     "scoreMissed_many": "Noter les zones {{sections}} comme oubliées : {{score}} (appuyez sur {{score}})",
     "scoreMissed_other": "Noter les zones {{sections}} comme oubliées : {{score}} (appuyez sur {{score}})",
@@ -894,8 +906,8 @@
     "corner4": "Marquez le coin en bas à gauche du carton (4 sur 4).",
     "cornersPicture": "Image du carton : marquez ses coins",
     "cornersHelp": "Cliquez sur chaque coin à tour de rôle, en commençant en haut à gauche et en tournant dans le sens des aiguilles d'une montre. Ou déplacez la croix avec les flèches (Maj enfoncée pour de petits pas) et appuyez sur Entrée à chaque coin. Une loupe montre l'image de près. Ctrl (Cmd sur Mac) avec une flèche déplace le dernier coin d'un pixel. Retour arrière reprend le dernier coin ; Échap arrête.",
-    "undoCorner": "Reprendre le dernier coin (Retour arrière)",
-    "cancelCorners": "Arrêter de marquer (Échap)",
+    "undoCorner": "Reprendre le dernier coin",
+    "cancelCorners": "Arrêter de marquer",
     "cornersDontFit": "Ces coins ne correspondent pas à ce carton. Marquez-les à nouveau, en commençant en haut à gauche.",
     "unknownTitle": "Un carton que tScore ne reconnaît pas",
     "unknownBody": "Ce carton a une colonne noire de zones, mais ce n'est pas un des types de carton acceptés par cette épreuve. Si c'est un nouveau type, configurez-le à partir d'une photo d'un carton vierge, puis cochez-le dans Types de carton des Réglages de l'épreuve.",
@@ -953,8 +965,8 @@
       "counting": "Carton net : il s'enregistre seul. Entrée pour l'enregistrer tout de suite, Échap pour arrêter.",
       "saving": "Enregistrement dans {{seconds}}… (Entrée pour enregistrer tout de suite, Échap pour arrêter)",
       "progress": "Temps avant que le carton s'enregistre seul",
-      "now": "Enregistrer maintenant (Entrée)",
-      "stop": "Arrêter (Échap)"
+      "now": "Enregistrer maintenant",
+      "stop": "Arrêter"
     },
     "rest": {
       "switch": "Se reposer quand rien ne bouge",
@@ -1101,7 +1113,8 @@
     "boardKey": "Rouge plein = en retard · Contour rouge = en piste · Vert = dernier carton rendu · Gris = DNF ou non partant",
     "tile": "Pilote {{number}} : {{words}}",
     "overdueWords": "en piste, en retard",
-    "lateTag": "RETARD"
+    "lateTag": "RETARD",
+    "toGo": "reste {{count}}"
   },
   "preview": {
     "lapTotal": "Total du tour",
@@ -1173,7 +1186,6 @@
     "juniorClasses": "Catégories jeunes ici : {{classes}}. S'applique au PDF et au CSV. Les résultats sur cet ordinateur montrent toujours les noms complets.",
     "noJuniors": "Le PDF et le CSV montrent ce qui est à l'écran. Les scores des pilotes hors classement ne sont jamais inclus.",
     "allIn": "Tous les cartons sont rendus",
-    "allInHelp": "Aucun carton ne manque et aucun score n'est en attente. Vérifiez les résultats, puis enregistrez le PDF.",
     "missingLap": "Pilote {{number}} ({{class}}) : tour {{lap}}{{day}} pas encore rendu",
     "ofDay": " du jour {{day}}",
     "undecided": "Pilote {{number}} ({{class}}) : tour {{lap}} zone {{section}} pas décidée",
@@ -1201,7 +1213,7 @@
     "finalRegion": "Résultats définitifs",
     "final": "DÉFINITIFS",
     "finalRevision": "DÉFINITIFS · RÉVISION {{revision}}",
-    "markedFinal": "Marqués définitifs {{when}}. Les PDF et CSV enregistrés indiquent DÉFINITIFS. Cartons, pénalités, pilotes et réglages ne peuvent plus changer tant que les résultats ne sont pas rouverts.",
+    "markedFinal": "Marqués définitifs {{when}}. {{riders}} Enregistrez les résultats pour les imprimer ou les partager.",
     "reopenButton": "Rouvrir…",
     "reopenTitle": "Rouvrir la révision {{revision}}",
     "close": "Fermer",
@@ -1214,8 +1226,8 @@
     "reopened": "Révision {{revision}} rouverte : {{reason}}",
     "changed": "Places changées depuis la révision {{revision}} :",
     "noChanges": "Aucune place n'a encore changé depuis la révision {{revision}}.",
-    "whenConfirmed": "Quand les résultats sont confirmés, marquez-les définitifs.",
-    "whenConfirmedRevision": "Quand les résultats sont confirmés, marquez-les définitifs comme révision {{revision}}.",
+    "whenConfirmed": "Vérifiez les résultats, puis marquez-les définitifs.",
+    "whenConfirmedRevision": "Vérifiez les résultats, puis marquez-les définitifs comme révision {{revision}}.",
     "notYet": "Les résultats peuvent être marqués définitifs quand tous les cartons attendus sont rendus.",
     "markFinal": "Marquer les résultats définitifs…",
     "markFinalRevision": "Marquer les résultats définitifs (révision {{revision}})…",
@@ -2594,7 +2606,7 @@
     "guessed": "tScore a trouvé le carton, mais pas ses scores. Faites glisser les cercles dessus.",
     "place": "Faites glisser les cercles sur les scores",
     "dragHelp": "Chaque cercle rouge doit se trouver sur un score imprimé, là où va la marque. Sinon, faites-le glisser :",
-    "howToClose": "Compris (Entrée)",
+    "howToClose": "Compris",
     "howToDone": "Lignes sur les zones 1 à {{rows}}",
     "howToTitle": "Comment placer les cercles",
     "showMeHow": "Montrez-moi",
@@ -2710,5 +2722,10 @@
     "putBack": "Remettre",
     "putBackLabel": "Remettre pilote {{number}} tour {{lap}}",
     "listHelp": "Les cartons retirés ne comptent pas. Remettre rend les scores et toute pénalité partie avec eux, tant que ce tour est encore vide."
+  },
+  "keys": {
+    "enter": "Entrée",
+    "esc": "Échap",
+    "backspace": "Retour arrière"
   }
 }

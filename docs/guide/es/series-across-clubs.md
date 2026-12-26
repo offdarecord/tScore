@@ -1,4 +1,4 @@
-<!-- translated-from: 910b1daf -->
+<!-- translated-from: 0829602f -->
 
 # Un campeonato organizado por varios clubes <a id="a-series-run-by-several-clubs"></a>
 
@@ -18,9 +18,7 @@ mismas palabras:
 
 - **Nombres de categoría exactamente iguales** en todas las pruebas: "Trial 4 Plus" en una
   prueba y "Trial 4+" en otra son dos categorías distintas en la tabla. Acordad la lista por
-  escrito antes de la primera prueba. Un club que ha abierto el archivo de la prueba de otro club
-  (más abajo) también puede usar **Copiar de una prueba anterior…** en Configuración para partir
-  de sus categorías.
+  escrito antes de la primera prueba.
   Si aun así una prueba llega con un nombre de categoría raro, el responsable la cuenta como la
   categoría correcta en la pantalla del campeonato (consulta [Categorías](series.md#classes)). No
   cambies el nombre de la categoría en la prueba del club: el cambio se perdería cuando el club

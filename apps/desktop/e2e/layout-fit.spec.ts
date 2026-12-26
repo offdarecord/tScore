@@ -76,6 +76,8 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await window.getByLabel(new RegExp(`^${escape(w('setup.date'))}`)).fill('2027-02-06');
     await window.getByLabel(new RegExp(`^${escape(w('setup.lap1'))}`)).fill('00:00');
     await report.check('New event');
+    await button('setup.moreChangeLabel').click();
+    await report.check('New event (more settings)');
     await button('setup.create').click();
     await expect(window.getByRole('heading', { name: w('setup.title') })).toBeVisible();
     await report.check('Event setup');
@@ -142,7 +144,11 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
 
     await go('nav.scan');
     await button('scan.practiceUnclear').click();
-    await expect(button('scan.sendToReview')).toBeVisible({ timeout: 15_000 });
+    // Its name ends with its key.
+    const send = window.getByRole('button', {
+      name: new RegExp(`^${escape(w('scan.sendToReview'))}`),
+    });
+    await expect(send).toBeVisible({ timeout: 15_000 });
     await report.check('Scan desk (a card to check)');
     await window.keyboard.press('Enter');
     await go('nav.reviewWaiting', { count: 1 });

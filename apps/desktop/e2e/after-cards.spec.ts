@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { launchApp, openMoreSettings, type Launched } from './app';
 
 // Changing a rider's class or the event's setup once cards are in (#501 to #504). Invented
 // riders only.
@@ -41,6 +41,7 @@ async function eventWithCards() {
   await window.getByLabel('Laps for Trial 4', { exact: true }).fill('2');
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  await openMoreSettings(window);
   await expect(window.getByLabel('Type of trial')).toBeEnabled();
 
   const csv = join(run.userData, 'riders.csv');
@@ -112,6 +113,7 @@ test('once a card is in the type of trial is locked, and an added section shows 
   await expect(row).not.toContainText('…');
 
   await nav().getByRole('button', { name: 'Event setup' }).click();
+  await openMoreSettings(window);
   await expect(window.getByLabel('Type of trial')).toBeDisabled();
   await expect(
     window.getByText("Cards are in, so the type of trial can't be changed."),

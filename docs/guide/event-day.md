@@ -130,7 +130,7 @@ what's saved, it says so: lift the card off. If it doesn't, the saved scores and
 are shown one above the other, with the sections that differ marked. To keep this reading,
 choose **Replace the saved scores with this reading…** and confirm: it's saved as a change,
 and the old scores stay in the card's history, the same as changing it on Manual entry.
-**Enter** never replaces a saved card. **Read again (Esc)** reads it again, and **Open in Manual
+**Enter** never replaces a saved card. **Read again** (Esc) reads it again, and **Open in Manual
 entry** opens the card there.
 
 When a card lies on the mat and tScore can't read it, the desk says **A card is there but it
@@ -371,8 +371,8 @@ rider**; adding and removing are both logged.
 
 In a gate trial each section has gates worth 1, 2, 3 and 5, marked on the usual card. The
 observer punches every gate the rider cleared, and the section scores their sum, from 0 to 11.
-The highest total wins. Choose **Gate trial** as the **Type of trial** in
-[Event setup](before-the-event.md#event-setup). The whole event is one type: for a weekend with a
+The highest total wins. Choose **Gate trial** as the **Type of trial**,
+under **More settings** in [Event setup](before-the-event.md#event-setup). The whole event is one type: for a weekend with a
 normal day and a gate day, run two events and join them in a [series](series.md).
 
 - **Scan desk:** each row reads as the sum of its punched gates, such as 1 + 3 + 5 = 9. A gate
@@ -474,6 +474,7 @@ You can change the note, or switch between "called early" and "setup mistake", o
 Which cards are in, for every rider and lap, updated as cards are saved and every 30 seconds.
 
 - The counts across the top: **Cards in**, **Overdue**, **Still on course**, and **DNF / DNS**.
+  **Cards in** says how many are still to come. **Overdue** turns solid red when anyone is.
 - Show **All riders**, only **Missing laps**, or only **Overdue** riders.
 - Each lap shows its total once the card is in, or **…** while any of its scores are missing. **Late** means overdue: the rider is later than
   their class's average lap by more than the margin set in Event setup. Overdue riders are

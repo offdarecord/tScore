@@ -213,7 +213,7 @@ test('the steps, the handles and How to place the circles show what to drag (#44
   await window.getByRole('button', { name: 'Show me how' }).click();
   await expect(howTo).toBeVisible();
   await expect(howTo.getByText('Rows on sections 1 to 15')).toBeVisible({ timeout: 15_000 });
-  await howTo.getByRole('button', { name: 'Got it (Enter)' }).click();
+  await howTo.getByRole('button', { name: 'Got it' }).click();
   await expect(howTo).toBeHidden();
 
   // Another card type set up on this laptop: not shown by itself again.

@@ -206,5 +206,6 @@ export function preEventCheck(store: EventStore, now = new Date()): PreEventChec
           ? t('checkItem.toLook', { things: t('checkItem.thing', { count: warnings }) })
           : t('checkItem.ready'),
     ready: problems === 0,
+    labelsToPrint: labels.notPrinted,
   };
 }

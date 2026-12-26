@@ -173,7 +173,7 @@ test('riders come from Entry Place after signing in, with only the scoring detai
   await expect(preview).toContainText('Avery');
   await expect(preview).not.toContainText('Obi');
   await window.getByRole('button', { name: 'Import 3 riders' }).click();
-  await expect(window.getByRole('status')).toHaveText('3 riders imported.');
+  await expect(window.getByRole('status')).toContainText('3 riders imported.');
   await expect(window.locator('body')).not.toContainText('nobody@example.invalid');
   await expect(window.locator('body')).not.toContainText('licence note never kept');
 

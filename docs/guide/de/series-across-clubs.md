@@ -1,4 +1,4 @@
-<!-- translated-from: 910b1daf -->
+<!-- translated-from: 0829602f -->
 
 # Eine Meisterschaft mehrerer Clubs <a id="a-series-run-by-several-clubs"></a>
 
@@ -18,9 +18,7 @@ verwenden:
 
 - **Genau gleiche Klassennamen** bei jedem Lauf: „Trial 4 Plus“ bei einem Lauf und „Trial 4+“
   bei einem anderen ergeben im Punktestand zwei verschiedene Klassen. Legen Sie die Liste vor dem
-  ersten Lauf schriftlich fest. Ein Club, der die Laufdatei eines anderen Clubs geöffnet hat
-  (siehe unten), kann unter Einrichtung auch **Von einer früheren Veranstaltung kopieren …**
-  nutzen, um mit dessen Klassen zu beginnen.
+  ersten Lauf schriftlich fest.
   Kommt ein Lauf trotzdem mit einem seltsamen Klassennamen, zählt die verantwortliche Person ihn
   auf der Meisterschaftsseite als die richtige Klasse (siehe [Klassen](series.md#classes)).
   Benennen Sie die Klasse nicht im Lauf des Clubs um: Die Änderung ginge verloren, wenn der Club

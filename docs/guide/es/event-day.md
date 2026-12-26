@@ -1,4 +1,4 @@
-<!-- translated-from: 50ff5b46 -->
+<!-- translated-from: 10ba0620 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -141,7 +141,7 @@ esta lectura se muestran una encima de otra, con las zonas que difieren marcadas
 con esta lectura, elige **Sustituir las puntuaciones guardadas por esta lectura…** y confirma: se
 guarda como un cambio, y las puntuaciones antiguas quedan en el historial de la tarjeta, igual
 que al cambiarla en Entrada manual. **Intro** nunca sustituye una tarjeta guardada. **Leer otra
-vez (Esc)** la vuelve a leer, y **Abrir en Entrada manual** abre allí la tarjeta.
+vez** (Esc) la vuelve a leer, y **Abrir en Entrada manual** abre allí la tarjeta.
 
 Cuando hay una tarjeta sobre el tapete y tScore no puede leerla, la mesa dice **Hay una tarjeta
 pero no se puede leer** (dice **Pon una tarjeta en el tapete** solo cuando el tapete está vacío):
@@ -407,7 +407,7 @@ una desde **Penalizaciones de este piloto**; tanto añadirlas como quitarlas que
 ## Trials de puertas <a id="gate-trials"></a>
 
 En un trial de puertas cada zona tiene puertas que valen 1, 2, 3 y 5, marcadas en la tarjeta de
-siempre. El comisario perfora cada puerta que superó el piloto, y la zona puntúa su suma, de 0 a 11. Gana el total más alto. Elige **Trial de puertas** como **Tipo de trial** en la
+siempre. El comisario perfora cada puerta que superó el piloto, y la zona puntúa su suma, de 0 a 11. Gana el total más alto. Elige **Trial de puertas** como **Tipo de trial**, en **Más ajustes** de la
 [Configuración de la prueba](before-the-event.md#event-setup). Toda la prueba es de un tipo: para
 un fin de semana con un día normal y un día de puertas, crea dos pruebas y únelas en un
 [campeonato](series.md).
@@ -527,7 +527,8 @@ Qué tarjetas se han entregado, de cada piloto y cada vuelta, actualizado al gua
 cada 30 segundos.
 
 - Los contadores de arriba: **Tarjetas entregadas**, **Con retraso**, **Aún en el recorrido** y
-  **DNF / DNS**.
+  **DNF / DNS**. **Tarjetas entregadas** dice también cuántas faltan. **Con retraso** se pone en rojo
+  lleno en cuanto hay alguien con retraso.
 - Muestra **Todos los pilotos**, solo las **Vueltas que faltan**, o solo los pilotos **Con
   retraso**.
 - Cada vuelta muestra su total en cuanto se entrega la tarjeta, o **…** mientras falte alguna puntuación. **Retraso** significa con

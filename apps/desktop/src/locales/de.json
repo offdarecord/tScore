@@ -99,7 +99,9 @@
     "reviewWaiting": "Zu prüfen, {{count}} offen",
     "progress": "Fortschritt",
     "course": "Noch auf der Strecke",
-    "results": "Ergebnisse"
+    "results": "Ergebnisse",
+    "done": "erledigt",
+    "toPrint": "{{count}} offen"
   },
   "home": {
     "events": "Veranstaltungen",
@@ -222,8 +224,6 @@
     "filledIn": "{{name}}. Prüfen Sie die Veranstaltung, die Daten und die Kartentypen, und ändern Sie, was nicht stimmt. Holen Sie dann unten die Fahrer.",
     "ridersFromEntryPlaceHelp": "Prüfen Sie oben die Veranstaltung und holen Sie dann ihre Fahrer. Die Klassen der Veranstaltung kommen aus ihnen. Sie können stattdessen auch eine Nennlisten-Datei wählen.",
     "ridersFromEntryPlace": "Fahrer aus Entry Place holen",
-    "copyPrevious": "Von einer früheren Veranstaltung kopieren …",
-    "saveTemplate": "Als Vorlage speichern",
     "event": "Veranstaltung",
     "name": "Name der Veranstaltung",
     "code": "Veranstaltungscode",
@@ -289,7 +289,7 @@
     "notSaved": "Die Veranstaltung wurde nicht gespeichert",
     "create": "Veranstaltung anlegen",
     "fromListTitle": "Mit der Nennliste beginnen",
-    "fromListHelp": "Haben Sie eine Nennliste von Ridernet, Entryplace oder eine tScore-Fahrerliste? Füllen Sie oben die Veranstaltung aus und wählen Sie dann die Liste. Die Klassen der Veranstaltung kommen aus ihr, und ihre Fahrer werden importiert.",
+    "fromListHelp": "Füllen Sie zuerst oben die Veranstaltung aus. Klassen und Fahrer kommen mit der Liste: Ridernet, Entryplace oder eine tScore-Fahrerliste.",
     "fromList": "Mit der Nennliste beginnen …",
     "byHand": "Keine Nennliste? Fahrer von Hand eintragen: Legen Sie unten die Klassen fest und wählen Sie dann Veranstaltung anlegen.",
     "save": "Änderungen speichern",
@@ -316,7 +316,17 @@
       "black": "Schwarz",
       "red_white": "Rot-weiß",
       "orange": "Orange"
-    }
+    },
+    "more": "Weitere Einstellungen",
+    "moreChange": "Ändern",
+    "moreHide": "Ausblenden",
+    "moreChangeLabel": "Ändern: weitere Einstellungen",
+    "moreHideLabel": "Ausblenden: weitere Einstellungen",
+    "typeLow": "Normales Trial",
+    "typeHigh": "Tortrial",
+    "numbersFrom": "Startnummern ab {{number}}",
+    "overdueAfter": "Überfällig nach {{minutes}} Min.",
+    "printedIn": "Gedruckt auf {{language}}"
   },
   "backup": {
     "title": "Kopien dieser Veranstaltung",
@@ -540,7 +550,9 @@
     "na": "NA",
     "nc": "NC",
     "imported_one": "1 Fahrer importiert.",
-    "imported_other": "{{count}} Fahrer importiert."
+    "imported_other": "{{count}} Fahrer importiert.",
+    "printNext": "Als Nächstes: ein Etikett für jede Karte drucken. Überspringen Sie das, wenn die Startnummern eingetippt werden.",
+    "more": "Mehr zu Fahrern"
   },
   "entryPlace": {
     "title": "Aus Entry Place importieren",
@@ -814,11 +826,11 @@
     "lapLine": "{{name}} · Runde {{lap}}",
     "lapHeading": "Runde {{lap}}",
     "typed": " (eingetippt)",
-    "sendToReview": "Zu „Zu prüfen“ schicken (Eingabe)",
-    "sendProbable": "Zu „Zu prüfen“ schicken (R)",
+    "sendToReview": "Zu „Zu prüfen“ schicken",
+    "sendProbable": "Zu „Zu prüfen“ schicken",
     "reviewWaiting": "wartet in „Zu prüfen“",
-    "saveReading": "Diese Lesung speichern (Eingabe)",
-    "readAgain": "Erneut lesen (Esc)",
+    "saveReading": "Diese Lesung speichern",
+    "readAgain": "Erneut lesen",
     "scoreMissed_one": "Sektion {{sections}} als ausgelassen werten: {{score}} ({{score}} drücken)",
     "scoreMissed_other": "Sektionen {{sections}} als ausgelassen werten: {{score}} ({{score}} drücken)",
     "viewLabel": "Lesung anzeigen als",
@@ -865,8 +877,8 @@
     "corner4": "Markieren Sie die linke untere Ecke der Karte (4 von 4).",
     "cornersPicture": "Kartenbild: Ecken markieren",
     "cornersHelp": "Klicken Sie nacheinander jede Ecke an, links oben beginnend im Uhrzeigersinn. Oder bewegen Sie das Kreuz mit den Pfeiltasten (Umschalt gedrückt für kleine Schritte) und drücken Sie an jeder Ecke Eingabe. Eine Lupe zeigt das Bild aus der Nähe. Strg (Cmd am Mac) mit einem Pfeil verschiebt die letzte Ecke um ein Pixel. Rücktaste nimmt die letzte Ecke zurück; Esc beendet.",
-    "undoCorner": "Letzte Ecke zurücknehmen (Rücktaste)",
-    "cancelCorners": "Markieren beenden (Esc)",
+    "undoCorner": "Letzte Ecke zurücknehmen",
+    "cancelCorners": "Markieren beenden",
     "cornersDontFit": "Diese Ecken passen nicht zu dieser Karte. Markieren Sie sie neu, links oben beginnend.",
     "unknownTitle": "Eine Karte, die tScore nicht kennt",
     "unknownBody": "Diese Karte hat eine schwarze Sektionsspalte, ist aber keiner der Kartentypen, die diese Veranstaltung annimmt. Ist es ein neuer Kartentyp, richten Sie ihn mit einem Foto einer leeren Karte ein und haken Sie ihn unter Kartentypen in Veranstaltung einrichten an.",
@@ -924,8 +936,8 @@
       "counting": "Eindeutige Karte: speichert sich selbst. Eingabe speichert sofort, Esc hält an.",
       "saving": "Speichern in {{seconds}} … (Eingabe speichert sofort, Esc hält an)",
       "progress": "Zeit, bis die Karte sich selbst speichert",
-      "now": "Jetzt speichern (Eingabe)",
-      "stop": "Anhalten (Esc)"
+      "now": "Jetzt speichern",
+      "stop": "Anhalten"
     },
     "rest": {
       "switch": "Ruhen, wenn sich nichts bewegt",
@@ -1071,7 +1083,8 @@
     "boardKey": "Voll rot = überfällig · Rot umrandet = auf der Strecke · Grün = letzte Karte abgegeben · Grau = DNF oder nicht gestartet",
     "tile": "Fahrer {{number}}: {{words}}",
     "overdueWords": "auf der Strecke, überfällig",
-    "lateTag": "SPÄT"
+    "lateTag": "SPÄT",
+    "toGo": "noch {{count}}"
   },
   "preview": {
     "lapTotal": "Rundensumme",
@@ -1138,7 +1151,6 @@
     "juniorClasses": "Jugendklassen hier: {{classes}}. Gilt für PDF und CSV. Die Ergebnisse auf diesem Laptop zeigen immer volle Namen.",
     "noJuniors": "PDF und CSV zeigen, was auf dem Bildschirm steht. Wertungen von Fahrern außer Wertung sind nie enthalten.",
     "allIn": "Alle Karten sind da",
-    "allInHelp": "Keine Karte fehlt und keine Wertung ist offen. Prüfen Sie die Ergebnisse und speichern Sie dann das PDF.",
     "missingLap": "Fahrer {{number}} ({{class}}): Runde {{lap}}{{day}} noch nicht abgegeben",
     "ofDay": " von Tag {{day}}",
     "undecided": "Fahrer {{number}} ({{class}}): Runde {{lap}} Sektion {{section}} nicht entschieden",
@@ -1165,7 +1177,7 @@
     "finalRegion": "Endgültige Ergebnisse",
     "final": "ENDGÜLTIG",
     "finalRevision": "ENDGÜLTIG · REVISION {{revision}}",
-    "markedFinal": "Als endgültig markiert {{when}}. Gespeicherte PDFs und CSVs sagen ENDGÜLTIG. Karten, Strafen, Fahrer und Einrichtung können sich nicht ändern, bis die Ergebnisse wieder geöffnet werden.",
+    "markedFinal": "Als endgültig markiert {{when}}. {{riders}} Speichern Sie die Ergebnisse, um sie zu drucken oder zu teilen.",
     "reopenButton": "Wieder öffnen …",
     "reopenTitle": "Revision {{revision}} wieder öffnen",
     "close": "Schließen",
@@ -1178,8 +1190,8 @@
     "reopened": "Revision {{revision}} wieder geöffnet: {{reason}}",
     "changed": "Seit Revision {{revision}} geänderte Platzierungen:",
     "noChanges": "Seit Revision {{revision}} hat sich noch keine Platzierung geändert.",
-    "whenConfirmed": "Wenn die Ergebnisse bestätigt sind, markieren Sie sie als endgültig.",
-    "whenConfirmedRevision": "Wenn die Ergebnisse bestätigt sind, markieren Sie sie als endgültig als Revision {{revision}}.",
+    "whenConfirmed": "Prüfen Sie die Ergebnisse und markieren Sie sie dann als endgültig.",
+    "whenConfirmedRevision": "Prüfen Sie die Ergebnisse und markieren Sie sie dann als endgültig als Revision {{revision}}.",
     "notYet": "Die Ergebnisse können als endgültig markiert werden, sobald jede erwartete Karte da ist.",
     "markFinal": "Ergebnisse als endgültig markieren …",
     "markFinalRevision": "Ergebnisse als endgültig markieren (Revision {{revision}}) …",
@@ -2505,7 +2517,7 @@
     "guessed": "tScore hat die Karte gefunden, aber nicht ihre Wertungen. Ziehen Sie die Kreise darauf.",
     "place": "Ziehen Sie die Kreise auf die Wertungen",
     "dragHelp": "Jeder rote Kreis soll auf einer gedruckten Wertung liegen, dort, wo markiert wird. Wenn nicht, ziehen Sie ihn:",
-    "howToClose": "Verstanden (Eingabe)",
+    "howToClose": "Verstanden",
     "howToDone": "Zeilen auf Sektionen 1 bis {{rows}}",
     "howToTitle": "So platzieren Sie die Kreise",
     "showMeHow": "Zeig mir, wie",
@@ -2615,5 +2627,10 @@
     "putBack": "Zurückholen",
     "putBackLabel": "Fahrer {{number}} Runde {{lap}} zurückholen",
     "listHelp": "Entfernte Karten zählen nicht. Zurückholen bringt die Wertungen und jede mit ihnen entfernte Strafe zurück, solange diese Runde noch leer ist."
+  },
+  "keys": {
+    "enter": "Eingabe",
+    "esc": "Esc",
+    "backspace": "Rücktaste"
   }
 }

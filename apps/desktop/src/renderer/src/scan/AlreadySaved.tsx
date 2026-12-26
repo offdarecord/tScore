@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Paper, Stack, Text } from '@mantine/core';
+import { Button, Group, Kbd, Modal, Paper, Stack, Text } from '@mantine/core';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CardDesk, CardRow } from '../../../shared/ipc';
@@ -139,7 +139,7 @@ export function AlreadySaved({
             {t('scan.replace')}
           </Button>
         )}
-        <Button variant="default" onClick={onReadAgain}>
+        <Button variant="default" onClick={onReadAgain} rightSection={<Kbd>{t('keys.esc')}</Kbd>}>
           {t('scan.readAgain')}
         </Button>
         {onManualEntry && (

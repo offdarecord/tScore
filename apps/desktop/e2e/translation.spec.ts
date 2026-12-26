@@ -71,6 +71,8 @@ test('Event setup and Riders show no English in the pseudo-language', async () =
     'Évént Çlüb',
     // Built-in card type names are names, like a club's own card type (#241, #153).
     'VIC TAS ACT South Island small sections',
+    // The folded settings say the results language in its own language, and the region's name.
+    'English Australia',
     // Dates keep their fixed Australian form until they follow the region setting (#65).
     'Mon Tue Wed Thu Fri Sat Sun Jan Feb Mar Apr May Jun Jul Aug Sep Sept Oct Nov Dec',
   );

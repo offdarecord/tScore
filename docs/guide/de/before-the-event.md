@@ -1,4 +1,4 @@
-<!-- translated-from: c35f5918 -->
+<!-- translated-from: ccaae53b -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -37,7 +37,9 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
 
 - **Name der Veranstaltung** und **Veranstaltungscode**: ein kurzer Code aus dem Namen. Er steht
   im QR-Code jedes Kartenetiketts; legen Sie ihn also vor dem Drucken der Etiketten fest.
-- **Verein** und die Zahl der **Tage**.
+- **Verein**.
+- **Datum** jedes Tages, **Start Runde 1** und die Zahl der **Tage**. Fahrer mit eigener Startzeit
+  behalten sie.
 - **Kartentypen**: die Punktekarten, die Punktrichter bei dieser Veranstaltung benutzen dürfen.
   tScore kreuzt die an, die der **Verein** benutzt, wenn es sie kennt, sonst VIC 16 sections, und
   jeden auf diesem Laptop angelernten oder importierten Kartentyp (siehe
@@ -57,8 +59,12 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
   Sektion 1 von Runde 2 gelocht wird: direkt nach Runde 1 oder in der ersten Zeile der zweiten
   Kartenhälfte. Fragen Sie den Club, wie es seine Punktrichter machen. Siehe
   [Zwei Runden auf einer Karte](event-day.md#two-laps-on-one-card).
+- **Weitere Einstellungen**: die, die die meisten Clubs nie ändern, zusammengefasst in einer Zeile,
+  die sagt, wie sie eingestellt sind. Mit **Ändern** öffnen Sie sie.
+
+Unter **Weitere Einstellungen**:
+
 - **Erste Startnummer**: wo die Nummerierung beim Import der Nennliste beginnt.
-- **Datum** jedes Tages und **Start Runde 1**. Fahrer mit eigener Startzeit behalten sie.
 - **Art des Trials**: ein normales Trial (niedrigste Summe gewinnt) oder ein Tor-Trial, bei dem
   jede Sektion die Summe der durchfahrenen Tore zählt und die höchste Summe gewinnt (siehe
   [Tor-Trials](event-day.md#gate-trials)). Sobald eine Karte da ist, lässt sich die Art nicht mehr
@@ -232,7 +238,8 @@ Avery,Stone,Trial 1,Example MCC,100001,,,Beta Evo 300
 Drew,Field,Trial 2,Sample Trials Club,100004,,NC,Sherco ST 300
 ```
 
-Am einfachsten: Wählen Sie unter **Fahrer** **Beispiel-Fahrerliste speichern …**. Das speichert
+Am einfachsten: Wählen Sie unter **Fahrer** **Beispiel-Fahrerliste speichern …** (sobald die
+Veranstaltung Fahrer hat, unter **⋯**). Das speichert
 eine Liste mit zehn erfundenen Fahrern in den Standardklassen, ohne Internet. Öffnen Sie sie in
 Excel, ersetzen Sie die Fahrer durch Ihre, dann **Datei → Speichern unter** und wählen Sie
 **CSV UTF-8 (durch Trennzeichen getrennt)**. Einfaches „CSV“ kann Namen mit Akzenten

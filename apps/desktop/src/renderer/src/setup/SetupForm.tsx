@@ -1,5 +1,6 @@
 import {
   Alert,
+  Box,
   Button,
   Checkbox,
   Group,
@@ -7,6 +8,7 @@ import {
   NativeSelect,
   Paper,
   Radio,
+  SimpleGrid,
   Stack,
   Table,
   Text,
@@ -27,7 +29,7 @@ import {
   type CardProfile,
   type EventSetup,
 } from '@tscore/core';
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type {
   AppError,
@@ -40,7 +42,6 @@ import type {
 } from '../../../shared/ipc';
 import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { RemoveButton } from '../RemoveButton';
-import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
 import { EntryPlaceDialog } from '../riders/EntryPlaceDialog';
@@ -68,6 +69,9 @@ import {
   type DraftClassDay,
   type Problem,
 } from './draft';
+
+/** The boxes under More settings that can be wrong: it opens by itself to show them. */
+const MORE_SETTINGS = ['event.first_rider_number', 'overdue_margin_minutes'];
 
 interface Props {
   /** The setup to start from: a new event's defaults, or the open event's. */
@@ -296,6 +300,7 @@ export function SetupForm({
     }
   }
 
+  const regions = dateRegionChoices(draft.dateRegion, laptopRegion);
   const listed = tried ? [...problems, ...serverProblems] : [];
   const days = draft.days.length;
   // The catalogue's classes not in the event yet (#380): the usual ones first, in results order.
@@ -321,15 +326,11 @@ export function SetupForm({
             <Trans i18nKey="setup.intro" components={{ mark: <RequiredMark /> }} />
           </Text>
         </div>
-        <Group gap="sm">
-          {mode === 'new' && onStartFromList && (
-            <Button variant="default" onClick={() => setChoosing(true)}>
-              {t('setup.fromEntryPlace')}
-            </Button>
-          )}
-          <ComingSoonButton variant="default">{t('setup.copyPrevious')}</ComingSoonButton>
-          <ComingSoonButton variant="default">{t('setup.saveTemplate')}</ComingSoonButton>
-        </Group>
+        {mode === 'new' && onStartFromList && (
+          <Button variant="default" onClick={() => setChoosing(true)}>
+            {t('setup.fromEntryPlace')}
+          </Button>
+        )}
       </Group>
 
       {choosing && <EntryPlaceDialog onClose={() => setChoosing(false)} onEvent={fillIn} />}
@@ -375,47 +376,8 @@ export function SetupForm({
             miw={220}
           />
         </Group>
-        <Group align="flex-start" grow wrap="wrap">
-          <NativeSelect
-            label={t('setup.days')}
-            value={String(days)}
-            data={Array.from({ length: MAX_DAYS }, (_, i) => ({
-              value: String(i + 1),
-              label: t('setup.day', { count: i + 1 }),
-            }))}
-            onChange={(e) => update(withDayCount(draft, Number(e.currentTarget.value)))}
-          />
-          <TextInput
-            label={t('setup.firstNumber')}
-            required
-            inputMode="numeric"
-            data-field="event.first_rider_number"
-            value={draft.firstNumber}
-            onChange={(e) => update({ firstNumber: e.currentTarget.value })}
-            onBlur={touch('event.first_rider_number')}
-            error={errorFor('event.first_rider_number')}
-          />
-        </Group>
-        <CardTypesField
-          draft={draft}
-          shelf={shelf}
-          saved={acceptedCardTypes(base.event)}
-          error={errorFor('event.card_profiles')}
-          note={
-            tickedFor &&
-            t(tickedFor.from === 'laptop' ? 'setup.cardTypesLastTime' : 'setup.cardTypesOfClub', {
-              club: tickedFor.club,
-            })
-          }
-          onChange={(cardTypes, defaultCardType) => {
-            setCardTypesChosen(true);
-            setTickedFor(null);
-            update({ cardTypes, defaultCardType });
-          }}
-          {...(onSetUpCard && { onSetUp: onSetUpCard })}
-        />
         {draft.days.map((d, i) => (
-          <Group key={i} align="flex-start" grow wrap="wrap">
+          <SimpleGrid key={i} cols={{ base: 1, sm: 3 }}>
             <TextInput
               type="date"
               label={days > 1 ? t('setup.dayDate', { day: i + 1 }) : t('setup.date')}
@@ -442,57 +404,116 @@ export function SetupForm({
               onBlur={touch(`days[${i}].start_time`)}
               error={errorFor(`days[${i}].start_time`)}
             />
-          </Group>
+            {i === 0 && (
+              <NativeSelect
+                label={t('setup.days')}
+                value={String(days)}
+                data={Array.from({ length: MAX_DAYS }, (_, i) => ({
+                  value: String(i + 1),
+                  label: t('setup.day', { count: i + 1 }),
+                }))}
+                onChange={(e) => update(withDayCount(draft, Number(e.currentTarget.value)))}
+              />
+            )}
+          </SimpleGrid>
         ))}
-        <NativeSelect
-          label={t('setup.type')}
-          description={
-            cardsIn
-              ? t('setup.typeLocked')
-              : draft.direction === 'low_wins'
-                ? t('setup.lowHelp')
-                : t('setup.highHelp')
+        <CardTypesField
+          draft={draft}
+          shelf={shelf}
+          saved={acceptedCardTypes(base.event)}
+          error={errorFor('event.card_profiles')}
+          note={
+            tickedFor &&
+            t(tickedFor.from === 'laptop' ? 'setup.cardTypesLastTime' : 'setup.cardTypesOfClub', {
+              club: tickedFor.club,
+            })
           }
-          disabled={cardsIn}
-          value={draft.direction}
-          data={[
-            { value: 'low_wins', label: t('setup.low') },
-            { value: 'high_wins', label: t('setup.high') },
-          ]}
-          onChange={(e) => update({ direction: e.currentTarget.value as Draft['direction'] })}
-          maw={520}
+          onChange={(cardTypes, defaultCardType) => {
+            setCardTypesChosen(true);
+            setTickedFor(null);
+            update({ cardTypes, defaultCardType });
+          }}
+          {...(onSetUpCard && { onSetUp: onSetUpCard })}
         />
-        <TextInput
-          label={t('setup.overdue')}
-          required
-          description={t('setup.overdueHelp')}
-          inputMode="numeric"
-          data-field="overdue_margin_minutes"
-          value={draft.overdueMargin}
-          onChange={(e) => update({ overdueMargin: e.currentTarget.value })}
-          onBlur={touch('overdue_margin_minutes')}
-          error={errorFor('overdue_margin_minutes')}
-          maw={520}
-        />
-        <NativeSelect
-          label={t('setup.resultsLanguage')}
-          description={t('setup.resultsLanguageHelp')}
-          value={draft.resultsLanguage}
-          data={[
-            { value: '', label: t('setup.sameAsScreens') },
-            ...Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label })),
-          ]}
-          onChange={(e) => update({ resultsLanguage: e.currentTarget.value })}
-          maw={520}
-        />
-        <NativeSelect
-          label={t('setup.dateRegion')}
-          description={t('setup.dateRegionHelp')}
-          value={draft.dateRegion}
-          data={dateRegionChoices(draft.dateRegion, laptopRegion)}
-          onChange={(e) => update({ dateRegion: e.currentTarget.value })}
-          maw={520}
-        />
+        <MoreSettings
+          summary={[
+            draft.direction === 'low_wins' ? t('setup.typeLow') : t('setup.typeHigh'),
+            t('setup.numbersFrom', { number: draft.firstNumber }),
+            t('setup.overdueAfter', { minutes: draft.overdueMargin }),
+            t('setup.printedIn', {
+              language:
+                Object.entries(LANGUAGE_NAMES).find(
+                  ([code]) => code === (draft.resultsLanguage || i18n.language.split('-')[0]),
+                )?.[1] ?? t('setup.sameAsScreens'),
+            }),
+            regions.find((r) => r.value === draft.dateRegion)?.label ?? draft.dateRegion,
+          ].join(' · ')}
+          wrong={MORE_SETTINGS.some(
+            (field) =>
+              errorFor(field) !== undefined || serverProblems.some((p) => p.field === field),
+          )}
+        >
+          <NativeSelect
+            label={t('setup.type')}
+            description={
+              cardsIn
+                ? t('setup.typeLocked')
+                : draft.direction === 'low_wins'
+                  ? t('setup.lowHelp')
+                  : t('setup.highHelp')
+            }
+            disabled={cardsIn}
+            value={draft.direction}
+            data={[
+              { value: 'low_wins', label: t('setup.low') },
+              { value: 'high_wins', label: t('setup.high') },
+            ]}
+            onChange={(e) => update({ direction: e.currentTarget.value as Draft['direction'] })}
+            maw={520}
+          />
+          <TextInput
+            label={t('setup.firstNumber')}
+            required
+            inputMode="numeric"
+            data-field="event.first_rider_number"
+            value={draft.firstNumber}
+            onChange={(e) => update({ firstNumber: e.currentTarget.value })}
+            onBlur={touch('event.first_rider_number')}
+            error={errorFor('event.first_rider_number')}
+            maw={520}
+          />
+          <TextInput
+            label={t('setup.overdue')}
+            required
+            description={t('setup.overdueHelp')}
+            inputMode="numeric"
+            data-field="overdue_margin_minutes"
+            value={draft.overdueMargin}
+            onChange={(e) => update({ overdueMargin: e.currentTarget.value })}
+            onBlur={touch('overdue_margin_minutes')}
+            error={errorFor('overdue_margin_minutes')}
+            maw={520}
+          />
+          <NativeSelect
+            label={t('setup.resultsLanguage')}
+            description={t('setup.resultsLanguageHelp')}
+            value={draft.resultsLanguage}
+            data={[
+              { value: '', label: t('setup.sameAsScreens') },
+              ...Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label })),
+            ]}
+            onChange={(e) => update({ resultsLanguage: e.currentTarget.value })}
+            maw={520}
+          />
+          <NativeSelect
+            label={t('setup.dateRegion')}
+            description={t('setup.dateRegionHelp')}
+            value={draft.dateRegion}
+            data={regions}
+            onChange={(e) => update({ dateRegion: e.currentTarget.value })}
+            maw={520}
+          />
+        </MoreSettings>
       </Card>
 
       {mode === 'new' && onStartFromList && (
@@ -847,17 +868,21 @@ function CardTypesField(props: {
             );
           }}
         >
-          <Stack gap={6} mt={6}>
+          <Group gap="xs" my="xs" style={{ columnGap: 'var(--mantine-spacing-xl)' }}>
             {options.map((o) => (
-              <Fragment key={o.id}>
-                <Checkbox value={o.id} label={o.name} description={o.help ?? undefined} />
-                {/* An accepted type the desk would never try: its cards are read as another (#204). */}
-                {o.profile && draft.cardTypes.includes(o.id) && (
-                  <NotSelfFinding profile={o.profile} onSetUp={props.onSetUp} />
-                )}
-              </Fragment>
+              <Checkbox key={o.id} value={o.id} label={o.name} description={o.help ?? undefined} />
             ))}
-          </Stack>
+          </Group>
+          {/* An accepted type the desk would never try: its cards are read as another (#204). */}
+          {options.map(
+            (o) =>
+              o.profile &&
+              draft.cardTypes.includes(o.id) && (
+                <Box key={o.id} mb="xs">
+                  <NotSelfFinding profile={o.profile} onSetUp={props.onSetUp} />
+                </Box>
+              ),
+          )}
         </Checkbox.Group>
         {/* No gap above it while empty: the live region is always there. */}
         <Text size="sm" aria-live="polite" mt={props.note ? 'xs' : 0}>
@@ -874,6 +899,41 @@ function CardTypesField(props: {
           maw={520}
         />
       )}
+    </Stack>
+  );
+}
+
+/**
+ * The settings a club rarely changes, folded into a line that says what they're set to. It opens
+ * by itself when one of them needs fixing.
+ */
+function MoreSettings(props: { summary: string; wrong: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  const [chosen, setChosen] = useState(false);
+  const open = chosen || props.wrong;
+  return (
+    <Stack gap="md" pt="md" style={{ borderTop: '1px solid var(--ts-line)' }}>
+      <Group justify="space-between" wrap="nowrap" gap="md">
+        <div>
+          <Text fw={600}>{t('setup.more')}</Text>
+          {!open && (
+            <Text size="sm" c="dimmed">
+              {props.summary}
+            </Text>
+          )}
+        </div>
+        <Button
+          variant="default"
+          flex="none"
+          aria-expanded={open}
+          aria-label={open ? t('setup.moreHideLabel') : t('setup.moreChangeLabel')}
+          disabled={props.wrong}
+          onClick={() => setChosen(!open)}
+        >
+          {open ? t('setup.moreHide') : t('setup.moreChange')}
+        </Button>
+      </Group>
+      {open && props.children}
     </Stack>
   );
 }

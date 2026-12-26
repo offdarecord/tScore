@@ -15,8 +15,7 @@ by name when there isn't one), so the clubs need to use the same words:
 
 - **Class names, exactly the same** at every round: "Trial 4 Plus" at one round and "Trial 4+"
   at another make two different classes in the tally. Agree the list in writing before the
-  first round. A club that has opened another club's round file (below) can also use
-  **Copy from a previous event…** on Event setup to start from its classes.
+  first round.
   If a round still arrives with an odd class name, the keeper counts it as the right class on the
   series screen (see [Classes](series.md#classes)). Don't rename the class in the club's round:
   the change would be lost when the club sends a corrected round.

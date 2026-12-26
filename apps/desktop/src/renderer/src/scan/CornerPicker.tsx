@@ -1,4 +1,4 @@
-import { Button, Group, Paper, Stack, Text } from '@mantine/core';
+import { Button, Group, Kbd, Paper, Stack, Text } from '@mantine/core';
 import { CORNER_ORDER, type CardCorners, type Point } from '@tscore/vision';
 import {
   useEffect,
@@ -243,10 +243,22 @@ export function CornerPicker({
         {t('scan.cornersHelp')}
       </Text>
       <Group gap="xs">
-        <Button size="xs" variant="default" onClick={undo} disabled={points.length === 0}>
+        <Button
+          size="xs"
+          variant="default"
+          onClick={undo}
+          disabled={points.length === 0}
+          rightSection={<Kbd>{t('keys.backspace')}</Kbd>}
+        >
           {t('scan.undoCorner')}
         </Button>
-        <Button size="xs" variant="subtle" color="gray" onClick={onCancel}>
+        <Button
+          size="xs"
+          variant="subtle"
+          color="gray"
+          onClick={onCancel}
+          rightSection={<Kbd>{t('keys.esc')}</Kbd>}
+        >
           {t('scan.cancelCorners')}
         </Button>
       </Group>

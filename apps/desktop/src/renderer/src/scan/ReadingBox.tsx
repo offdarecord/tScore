@@ -1,6 +1,7 @@
 import {
   Button,
   Group,
+  Kbd,
   Paper,
   Progress,
   SegmentedControl,
@@ -363,15 +364,21 @@ export function ReadingBox({
       <Group mt="md" gap="sm" align="center">
         {shown.verdict.kind === 'save' && countdown && (
           <>
-            <Button onClick={onSave}>{t('scan.autoSaving.now')}</Button>
-            <Button variant="default" onClick={countdown.onStop}>
+            <Button onClick={onSave} rightSection={<Kbd>{t('keys.enter')}</Kbd>}>
+              {t('scan.autoSaving.now')}
+            </Button>
+            <Button
+              variant="default"
+              onClick={countdown.onStop}
+              rightSection={<Kbd>{t('keys.esc')}</Kbd>}
+            >
               {t('scan.autoSaving.stop')}
             </Button>
           </>
         )}
         {shown.verdict.kind === 'review' && (
           <>
-            <Button onClick={onSave}>
+            <Button onClick={onSave} rightSection={<Kbd>{t('keys.enter')}</Kbd>}>
               {shown.verdict.confirm ? t('scan.saveReading') : t('scan.sendToReview')}
             </Button>
             {missed.length > 0 && (
@@ -390,11 +397,20 @@ export function ReadingBox({
               </Button>
             )}
             {onSendToReview && canSendProbable(shown.verdict) && (
-              <Button variant="default" aria-keyshortcuts="R" onClick={onSendToReview}>
+              <Button
+                variant="default"
+                aria-keyshortcuts="R"
+                onClick={onSendToReview}
+                rightSection={<Kbd>R</Kbd>}
+              >
                 {t('scan.sendProbable')}
               </Button>
             )}
-            <Button variant="default" onClick={onReadAgain}>
+            <Button
+              variant="default"
+              onClick={onReadAgain}
+              rightSection={<Kbd>{t('keys.esc')}</Kbd>}
+            >
               {t('scan.readAgain')}
             </Button>
           </>

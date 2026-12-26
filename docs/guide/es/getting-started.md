@@ -1,4 +1,4 @@
-<!-- translated-from: 54787401 -->
+<!-- translated-from: 31976cf5 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -135,9 +135,11 @@ versión.
   **Este portátil** (tipos de tarjeta, configuración de la cámara) y **Archivos de pruebas**
   (ordenar y restaurar una copia de seguridad).
 - Con una prueba abierta, la lista de la izquierda tiene las pantallas en el orden en que las
-  necesitas: **Antes de la prueba** (Revisión previa, Configuración, Pilotos,
-  Etiquetas de tarjeta), luego **El día de la prueba** (Mesa de escaneo, Entrada manual, Cola de
+  necesitas: **Antes de la prueba** (Configuración, Pilotos, Etiquetas de
+  tarjeta, Revisión previa), luego **El día de la prueba** (Mesa de escaneo, Entrada manual, Cola de
   revisión, Progreso, Aún en el recorrido, Resultados). **← Todas las pruebas** vuelve a Inicio.
+  Antes de la prueba, una marca señala cada paso hecho, y **Etiquetas de tarjeta** dice cuántas faltan
+  por imprimir. Si tu club no usa etiquetas, déjalo.
 - **Ayuda** (o **F1**) arriba abre esta guía junto a la pantalla en la que estás. **Buscar en la
   ayuda**, arriba en la guía, encuentra palabras en todas las páginas: escribe una palabra como
   "copia" o "F11" y elige una página o un apartado de la lista. **Ctrl+F** (**Cmd+F** en un Mac)
@@ -154,8 +156,6 @@ versión.
   - **Colores** es **Claro**, **Oscuro** o **Como Windows**. Claro se ve mejor a la luz del día;
     Oscuro cansa menos la vista en un local o remolque con poca luz. Las impresiones, los PDF y las
     etiquetas siempre son claros.
-- Los botones grises que dicen "Llegará en una versión posterior de tScore" son funciones aún no
-  hechas.
 - **Acerca de → Sugerir una función** hace unas preguntas sobre una idea y luego te deja
   enviarla por correo, copiarla o guardarla. Funciona sin internet.
 

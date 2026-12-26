@@ -75,6 +75,7 @@ export const IPC = {
   cameraLightAdjusted: 'camera:light-adjusted',
   saveTestCard: 'camera:save-test-card',
   saveProblemReport: 'app:save-problem-report',
+  shareServices: 'app:share-services',
   recentEvents: 'events:recent',
   createEvent: 'events:create',
   createEventFromList: 'events:create-from-list',
@@ -1464,6 +1465,8 @@ export interface TscoreApi {
    * `withSetupPhotos`. The path, or `null` if cancelled.
    */
   saveProblemReport(withSetupPhotos: boolean): Promise<Outcome<string | null>>;
+  /** The services set up on this laptop to share a big report from by a link (Dropbox…). */
+  shareServices(): Promise<SyncService[]>;
   recentEvents(): Promise<RecentEventInfo[]>;
   createEvent(setup: EventSetup): Promise<Outcome<OpenEvent>>;
   /**

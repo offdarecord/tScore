@@ -1,9 +1,13 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   eventPlaces,
   isInside,
   oneDriveFolders,
   parseOneDriveRegistry,
+  shareServices,
   syncedBy,
   type SyncEnvironment,
 } from './places.js';
@@ -24,6 +28,47 @@ const mac = (env: Record<string, string> = {}): SyncEnvironment => ({
   env,
   platform: 'darwin',
   isFile: noMarkers,
+});
+
+describe('services to share a file from', () => {
+  // The real path style, so the made-up home folder's files are found on any computer.
+  const platform = process.platform === 'win32' ? 'win32' : 'darwin';
+  const home = (...files: string[][]) => {
+    const dir = mkdtempSync(join(tmpdir(), 'tscore-home-'));
+    for (const f of files) {
+      mkdirSync(join(dir, ...f.slice(0, -1)), { recursive: true });
+      writeFileSync(join(dir, ...f), '');
+    }
+    return dir;
+  };
+
+  it('finds none on a laptop with none', () => {
+    expect(shareServices(home(), { env: {}, platform })).toEqual([]);
+    expect(shareServices(home(), windows({ OneDrive: 'C:\\Users\\sam\\OneDrive' }))).toEqual([]);
+  });
+
+  it('finds Dropbox, then Google Drive, by their own files', () => {
+    const files =
+      platform === 'win32'
+        ? [
+            ['AppData', 'Local', 'Google', 'DriveFS', 'x'],
+            ['AppData', 'Local', 'Dropbox', 'info.json'],
+          ]
+        : [
+            ['Library', 'CloudStorage', 'GoogleDrive-sam@example.com', 'x'],
+            ['.dropbox', 'info.json'],
+          ];
+    expect(shareServices(home(...files), { env: {}, platform })).toEqual([
+      'dropbox',
+      'googleDrive',
+    ]);
+  });
+
+  it('finds OneDrive when an account is signed in', () => {
+    const folder = 'C:\\Users\\sam\\OneDrive';
+    expect(shareServices(home(), windows({ OneDriveConsumer: folder }))).toEqual(['onedrive']);
+    expect(shareServices(home(), windows({}, [folder]))).toEqual(['onedrive']);
+  });
 });
 
 describe('finding OneDrive', () => {

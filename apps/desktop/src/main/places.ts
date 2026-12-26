@@ -14,6 +14,7 @@ import {
   eventPlaces,
   isInside,
   parseOneDriveRegistry,
+  shareServices,
   syncedBy,
   type EventPlaces,
   type SyncEnvironment,
@@ -87,6 +88,14 @@ export function places(): EventPlaces {
 /** The service that syncs `folder`, if any. */
 export function folderSyncedBy(folder: string): SyncService | null {
   return syncedBy(folder, syncEnvironment());
+}
+
+/** The services set up on this laptop that a big file can be shared from, looked up each time. */
+export function servicesToShareWith(): SyncService[] {
+  const testHome = testing('TSCORE_TEST_HOME');
+  if (testHome) return shareServices(testHome, { env: {} });
+  if (testing('TSCORE_TEST_EVENTS_DIR')) return [];
+  return shareServices(app.getPath('home'), syncEnvironment());
 }
 
 /** `folder` is in the old events folder (Documents\tScore, when Documents is synced). */

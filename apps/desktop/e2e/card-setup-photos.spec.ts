@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -230,8 +238,11 @@ test('a problem report has the setup photos only when ticked', async () => {
   const dialog = window.getByRole('dialog', { name: 'Report a problem' });
   const photos = dialog.getByRole('checkbox', { name: 'Include card photos' });
   await expect(photos).not.toBeChecked();
+  // The unread cards are the open event's: with none open, the box says so.
+  await expect(dialog.getByRole('note')).toContainText('open their event first');
   await accessible('Report a problem');
 
+  await expect(dialog.getByText(/Dropbox/)).toHaveCount(0);
   const without = join(run.userData, 'report-without.zip');
   await stubSave(without);
   await dialog.getByRole('button', { name: 'Save the report…' }).click();
@@ -246,9 +257,61 @@ test('a problem report has the setup photos only when ticked', async () => {
   await stubSave(withPhotos);
   await dialog.getByRole('button', { name: 'Save the report…' }).click();
   await expect(dialog.getByText(`Saved the report: ${withPhotos}`)).toBeVisible();
+  // It can be too big to email: how to send it instead.
+  await expect(dialog.getByText(/Put it in Dropbox or Google Drive/)).toBeVisible();
+  await accessible('Report a problem, saved');
   const files = Object.keys(unzipSync(readFileSync(withPhotos)));
   expect(files.filter((f) => f.startsWith('card-setup/')).sort()).toEqual([
     `card-setup/${png.replace('.png', '.json')}`,
     `card-setup/${png}`,
   ]);
+});
+
+test('a problem report names the file-sharing service this computer has', async () => {
+  await run.app.close();
+  const home = mkdtempSync(join(tmpdir(), 'tscore-e2e-home-'));
+  const dropbox =
+    process.platform === 'win32'
+      ? join(home, 'AppData', 'Local', 'Dropbox')
+      : join(home, '.dropbox');
+  mkdirSync(dropbox, { recursive: true });
+  writeFileSync(join(dropbox, 'info.json'), '{}');
+  run = await launchApp(undefined, { TSCORE_TEST_HOME: home });
+  ({ window } = run);
+
+  await window.getByRole('button', { name: 'About' }).click();
+  await window.getByRole('button', { name: 'Report a problem…' }).click();
+  await stubSave(join(run.userData, 'report.zip'));
+  await window.getByRole('button', { name: 'Save the report…' }).click();
+  await expect(window.getByText(/Put it in Dropbox and email a link/)).toBeVisible();
+});
+
+test('a problem report hides the user name, and with an event open has no note about opening one', async () => {
+  // An older version's line, before this one hid anything.
+  writeFileSync(
+    join(run.userData, 'logs', 'main.1.log'),
+    "folder: 'C:\\\\Users\\\\sam\\\\tScore'\n",
+  );
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByLabel(/^Event name/).fill('Example Trial');
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('navigation', { name: 'Event' })).toBeVisible();
+
+  await window.getByRole('button', { name: 'About' }).click();
+  await window
+    .getByRole('dialog', { name: 'About tScore' })
+    .getByRole('button', { name: 'Report a problem…' })
+    .click();
+  const dialog = window.getByRole('dialog', { name: 'Report a problem' });
+  await expect(dialog.getByRole('checkbox', { name: 'Include card photos' })).toBeVisible();
+  await expect(dialog.getByRole('note')).toHaveCount(0);
+
+  const path = join(run.userData, 'report.zip');
+  await stubSave(path);
+  await dialog.getByRole('button', { name: 'Save the report…' }).click();
+  await expect(dialog.getByText(`Saved the report: ${path}`)).toBeVisible();
+  const zip = unzipSync(readFileSync(path));
+  const old = Buffer.from(zip['logs/main.1.log'] ?? []).toString();
+  expect(old).toBe("folder: 'C:\\\\Users\\\\<user>\\\\tScore'\n");
 });

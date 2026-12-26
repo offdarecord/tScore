@@ -1,4 +1,4 @@
-<!-- translated-from: 68ca6d71 -->
+<!-- translated-from: cd85eabb -->
 
 # Solución de problemas <a id="troubleshooting"></a>
 
@@ -130,6 +130,10 @@ pregunta:
    direcciones.)
 3. Abre una incidencia en <https://github.com/offdarecord/tScore/issues> con el código, qué pasó
    y el informe adjunto (en inglés si puedes).
+
+Si el informe lleva fotos de tarjetas, envíalo por correo a `tscoreapp@outlook.com` en lugar de
+adjuntarlo a una incidencia, que cualquiera puede ver. Si es demasiado grande para un correo,
+ponlo en Dropbox, Google Drive u OneDrive y envía un enlace.
 
 Nunca adjuntes el archivo de la prueba ni la lista de inscritos a una incidencia pública:
 contienen los nombres de los pilotos.

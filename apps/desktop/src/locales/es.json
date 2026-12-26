@@ -2631,6 +2631,7 @@
     "noEvent": "Para incluir las tarjetas que la mesa de escaneo no pudo leer, abre primero su prueba y luego vuelve aquí.",
     "save": "Guardar el informe…",
     "saved": "Informe guardado: {{file}}",
+    "tooBig": "¿Demasiado grande para un correo? Ponlo en {{services}} y envía un enlace por correo a {{email}}. No publiques el enlace: las fotos de tarjetas pueden mostrar nombres de pilotos.",
     "close": "Cerrar"
   },
   "unsaved": {

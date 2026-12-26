@@ -49,6 +49,7 @@ const api: TscoreApi = {
   cameraLightAdjusted: call(IPC.cameraLightAdjusted),
   saveTestCard: call(IPC.saveTestCard),
   saveProblemReport: call(IPC.saveProblemReport),
+  shareServices: call(IPC.shareServices),
   recentEvents: call(IPC.recentEvents),
   createEvent: call(IPC.createEvent),
   createEventFromList: call(IPC.createEventFromList),

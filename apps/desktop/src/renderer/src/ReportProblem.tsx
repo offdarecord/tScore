@@ -1,9 +1,18 @@
 import { Alert, Button, Checkbox, Group, Modal, Stack, Text } from '@mantine/core';
-import { publicErrorCode } from '@tscore/core';
+import { CONTACT, publicErrorCode } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppError } from '../../shared/ipc';
+import type { AppError, SyncService } from '../../shared/ipc';
 import { ErrorAlert } from './ErrorAlert';
+import { dateLocaleNow } from './i18n';
+import { serviceName } from './manage/MoveEvents';
+
+/** Named when none is found on this laptop. */
+const USUAL_SERVICES: readonly SyncService[] = ['dropbox', 'googleDrive'];
+
+/** "OneDrive", "Dropbox or Google Drive": where a report too big to email can go. */
+const orList = (services: readonly SyncService[]) =>
+  new Intl.ListFormat(dateLocaleNow(), { type: 'disjunction' }).format(services.map(serviceName));
 
 /**
  * About → Report a problem (ADR 0012): saves one file for the maintainers, made offline, with
@@ -19,9 +28,16 @@ export function ReportProblem(props: { opened: boolean; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [noEvent, setNoEvent] = useState(false);
 
+  const [services, setServices] = useState(USUAL_SERVICES);
+
   const { opened } = props;
   useEffect(() => {
-    if (opened) void window.tscore.currentEvent().then((event) => setNoEvent(event === null));
+    if (!opened) return;
+    void window.tscore.currentEvent().then((event) => setNoEvent(event === null));
+    // Looked up each time, so a service set up since is named.
+    void window.tscore
+      .shareServices()
+      .then((found) => setServices(found.length ? found : USUAL_SERVICES));
   }, [opened]);
 
   async function save() {
@@ -77,6 +93,11 @@ export function ReportProblem(props: { opened: boolean; onClose: () => void }) {
         <Text size="sm" role="status" style={{ wordBreak: 'break-all' }}>
           {saved ? t('report.saved', { file: saved }) : ''}
         </Text>
+        {saved && (
+          <Text size="sm">
+            {t('report.tooBig', { services: orList(services), email: CONTACT.email })}
+          </Text>
+        )}
         {error && <ErrorAlert error={error} withHelp={false} onClose={() => setError(null)} />}
       </Stack>
     </Modal>

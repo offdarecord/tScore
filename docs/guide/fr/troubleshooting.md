@@ -1,4 +1,4 @@
-<!-- translated-from: 68ca6d71 -->
+<!-- translated-from: cd85eabb -->
 
 # Dépannage <a id="troubleshooting"></a>
 
@@ -133,6 +133,10 @@ question :
    `%APPDATA%\tScore\logs` dans la barre d'adresse.)
 3. Ouvrez un ticket sur <https://github.com/offdarecord/tScore/issues> avec le code, ce qui
    s'est passé, et le rapport joint (en anglais si possible).
+
+Si le rapport contient des photos de cartons, envoyez-le par e-mail à `tscoreapp@outlook.com` au lieu
+de le joindre à un ticket, que tout le monde peut voir. S'il est trop gros pour un e-mail,
+mettez-le dans Dropbox, Google Drive ou OneDrive et envoyez un lien.
 
 Ne joignez jamais le fichier de l'épreuve ni la liste des engagés à un ticket public : ils
 contiennent les noms des pilotes.

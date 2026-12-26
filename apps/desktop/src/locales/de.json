@@ -2542,6 +2542,7 @@
     "noEvent": "Um die Karten beizufügen, die der Scanplatz nicht lesen konnte, öffnen Sie zuerst deren Veranstaltung und kommen Sie dann hierher zurück.",
     "save": "Bericht speichern …",
     "saved": "Bericht gespeichert: {{file}}",
+    "tooBig": "Zu groß für eine E-Mail? Legen Sie die Datei in {{services}} ab und senden Sie einen Link per E-Mail an {{email}}. Veröffentlichen Sie den Link nicht: Kartenfotos können Namen von Fahrern zeigen.",
     "close": "Schließen"
   },
   "unsaved": {

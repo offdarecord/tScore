@@ -120,4 +120,8 @@ tScore is free software looked after by volunteers. To report a problem or ask a
 3. Open an issue at <https://github.com/offdarecord/tScore/issues> with the code, what happened,
    and the report attached.
 
+If the report has card photos in it, email it to `tscoreapp@outlook.com` instead of attaching it to
+an issue, which anyone can see. If it's too big to email, put it in Dropbox, Google Drive or OneDrive and
+email a link.
+
 Never attach the event file or entry list to a public issue: they hold riders' names.

@@ -85,6 +85,7 @@ export {
   ONEDRIVE_VARIABLES,
   oneDriveFolders,
   parseOneDriveRegistry,
+  shareServices,
   syncedBy,
   type EventPlaces,
   type SyncEnvironment,

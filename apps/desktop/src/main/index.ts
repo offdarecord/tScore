@@ -32,7 +32,7 @@ import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen 
 import { chooseLanguage, chosenLanguage, isChoosable, laptopRegion, uiLanguage } from './locale';
 import { resultsLanguage, screenLanguage, t } from './i18n';
 import { startLogging } from './logging';
-import { places } from './places';
+import { places, servicesToShareWith } from './places';
 import { placeList } from './where';
 import { copySuggestion, emailSuggestion, saveSuggestion } from './suggestion';
 import { cardProfileHandlers } from './card-profiles';
@@ -350,6 +350,7 @@ function registerIpc(): void {
   handle(IPC.saveProblemReport, (e, withPhotos: unknown) =>
     cardSetupHandlers.saveReport(withPhotos, BrowserWindow.fromWebContents(e.sender)),
   );
+  handle(IPC.shareServices, () => servicesToShareWith());
   handle(IPC.recentEvents, () => eventHandlers.recent());
   handle(IPC.listSeries, () => eventHandlers.listSeries());
   handle(IPC.newSeries, (_e, name: string) => eventHandlers.newSeries(name));

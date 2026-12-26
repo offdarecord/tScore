@@ -2542,6 +2542,7 @@
     "noEvent": "To include the cards the scan desk couldn't read, open their event first, then come back here.",
     "save": "Save the report…",
     "saved": "Saved the report: {{file}}",
+    "tooBig": "Too big to email? Put it in {{services}} and email a link to {{email}}. Don't post the link publicly: card photos can show riders' names.",
     "close": "Close"
   },
   "unsaved": {

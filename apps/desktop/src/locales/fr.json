@@ -2631,6 +2631,7 @@
     "noEvent": "Pour inclure les cartons que le poste de scan n'a pas pu lire, ouvrez d'abord leur épreuve, puis revenez ici.",
     "save": "Enregistrer le rapport…",
     "saved": "Rapport enregistré : {{file}}",
+    "tooBig": "Trop gros pour un e-mail ? Mettez-le dans {{services}} et envoyez un lien par e-mail à {{email}}. Ne publiez pas le lien : les photos de cartons peuvent montrer des noms de pilotes.",
     "close": "Fermer"
   },
   "unsaved": {

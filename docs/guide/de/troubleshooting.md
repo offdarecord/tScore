@@ -1,4 +1,4 @@
-<!-- translated-from: 68ca6d71 -->
+<!-- translated-from: cd85eabb -->
 
 # Fehlerbehebung <a id="troubleshooting"></a>
 
@@ -134,6 +134,10 @@ stellen:
    `%APPDATA%\tScore\logs` in die Adressleiste.)
 3. Eröffnen Sie ein Issue unter <https://github.com/offdarecord/tScore/issues> mit dem Code, was
    passiert ist, und dem angehängten Bericht (möglichst auf Englisch).
+
+Enthält der Bericht Kartenfotos, senden Sie ihn per E-Mail an `tscoreapp@outlook.com`, statt ihn an
+ein Issue anzuhängen, das jeder sehen kann. Ist er zu groß für eine E-Mail, legen Sie ihn in
+Dropbox, Google Drive oder OneDrive ab und senden Sie einen Link.
 
 Hängen Sie nie die Veranstaltungsdatei oder die Nennliste an ein öffentliches Issue: sie
 enthalten die Namen der Fahrer.

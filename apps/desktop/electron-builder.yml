@@ -8,7 +8,12 @@ files:
   - out/**
   - package.json
   - '!**/*.map'
+  - '!out/open-source-licences.txt'
+# Writes the licences of the libraries inside tScore, for About → Open-source licences.
+beforePack: ../../scripts/licence-file.mjs
 extraResources:
+  - from: out/open-source-licences.txt
+    to: open-source-licences.txt
   - from: ../../LICENSE
     to: LICENSE
   - from: ../../NOTICE

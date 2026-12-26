@@ -58,6 +58,12 @@ test('every start writes its own line to the log, and About lists where tScore k
     .toEqual([eventsDir, join(userData, 'logs')]);
   expect(existsSync(eventsDir)).toBe(true);
 
+  // The libraries' licences open as the text file installed with tScore.
+  await dialog.getByRole('button', { name: 'Open-source licences' }).click();
+  await expect
+    .poll(() => app?.evaluate(() => (globalThis as { opened?: string[] }).opened?.at(-1)))
+    .toMatch(/open-source-licences\.txt$/);
+
   // The path wraps only after a folder separator, never mid-name (#177).
   const breaks = await dialog
     .getByTestId('about-log-path')

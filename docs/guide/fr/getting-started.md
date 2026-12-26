@@ -1,4 +1,4 @@
-<!-- translated-from: 54787401 -->
+<!-- translated-from: 89bdbbd2 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -159,6 +159,8 @@ vers la dernière version.
   pas encore faites.
 - **À propos → Proposer une fonction** pose quelques questions sur une idée, puis vous laisse
   l'envoyer par e-mail, la copier ou l'enregistrer. Fonctionne sans internet.
+- **À propos → Licences open source** ouvre les licences des bibliothèques avec lesquelles tScore
+  est construit.
 
 ## Votre première épreuve <a id="your-first-event"></a>
 

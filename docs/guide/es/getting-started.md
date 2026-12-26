@@ -1,4 +1,4 @@
-<!-- translated-from: 54787401 -->
+<!-- translated-from: 89bdbbd2 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -158,6 +158,8 @@ versión.
   hechas.
 - **Acerca de → Sugerir una función** hace unas preguntas sobre una idea y luego te deja
   enviarla por correo, copiarla o guardarla. Funciona sin internet.
+- **Acerca de → Licencias de código abierto** abre las licencias de las bibliotecas con las que está
+  hecho tScore.
 
 ## Tu primera prueba <a id="your-first-event"></a>
 

@@ -15,6 +15,7 @@ const api: TscoreApi = {
   languageChoice: call(IPC.languageChoice),
   chooseLanguage: call(IPC.chooseLanguage),
   openPlace: call(IPC.openPlace),
+  openLicences: call(IPC.openLicences),
   listSeries: call(IPC.listSeries),
   newSeries: call(IPC.newSeries),
   seriesView: call(IPC.seriesView),

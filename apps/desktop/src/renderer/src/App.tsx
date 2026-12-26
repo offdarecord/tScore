@@ -436,9 +436,18 @@ function Shell() {
               </Text>
             </AboutSection>
 
-            <Text size="xs" c="dimmed">
-              {t('app.licence')}
-            </Text>
+            <Group gap="sm">
+              <Text size="xs" c="dimmed">
+                {t('app.licence')}
+              </Text>
+              <Button
+                variant="default"
+                size="compact-xs"
+                onClick={() => void window.tscore.openLicences()}
+              >
+                {t('app.libraryLicences')}
+              </Button>
+            </Group>
           </Stack>
 
           <AboutSection title={t('app.places')}>

@@ -1218,6 +1218,8 @@ export interface SaveScan {
   readonly probableToReview?: boolean;
   /** How the card's rider was found (#313). */
   readonly rider?: ScanRider;
+  /** Where the lap came from when not from the QR code (#408): for the diagnostic log only. */
+  readonly lapFrom?: 'printed' | 'next' | 'chosen';
   /**
    * A card holding two laps (#513): for each lap on it, from `lap` on, the card's rows (0 = row 1)
    * its sections are on. The scores, confidence and reasons run through the laps in this order.

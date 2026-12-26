@@ -180,7 +180,8 @@ test('a rider is picked from the match list by keyboard, the same on Manual entr
     await keyboardSteps({
       name: 'Scan desk',
       box,
-      afterPick: () => expect(box).toBeFocused(),
+      // Out of the box, so Enter, L and the lap's number work on the card at once.
+      afterPick: () => expect(box).not.toBeFocused(),
     });
   });
 });

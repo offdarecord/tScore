@@ -1,4 +1,4 @@
-<!-- translated-from: 10ba0620 -->
+<!-- translated-from: d1b7d33c -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -39,15 +39,20 @@ pulses el botón de brillo de la propia cámara. Consulta
    guarde una tarjeta con la etiqueta de otra.
 3. tScore lee la tarjeta. Una tarjeta con etiqueta impresa se empareja con el piloto por el código
    QR de la etiqueta. Para una tarjeta sin etiqueta, busca antes al piloto: escribe su dorsal o
-   parte de su nombre, como en la pantalla Pilotos, y elígelo de la lista. La vuelta es la
-   siguiente que aún no se ha entregado. **Cuando el código QR no se lee** (reflejos, un pliegue,
-   una mancha), tScore lee el número grande impreso a su lado y pregunta: **¿Es esta la tarjeta de
-   26 · Alex Marsh?** Nunca guarda sola una tarjeta así, por claras que sean sus perforaciones.
+   parte de su nombre, como en la pantalla Pilotos, y elígelo de la lista. Luego elige la vuelta: tScore
+   dice cuál es la siguiente que falta, pero nunca guarda una vuelta que no hayas elegido. **Cuando el código QR no se lee** (reflejos, un pliegue,
+   una mancha), tScore lee el número grande impreso a su lado, y la vuelta que va detrás, y
+   pregunta: **¿Es esta la tarjeta de 26 · Alex Marsh, vuelta 2?** Nunca guarda sola una tarjeta así, por claras que sean sus perforaciones.
    Pulsa **Intro** para guardarla para ese piloto, o busca el piloto correcto en el cuadro de abajo
    y la tarjeta se vuelve a leer para él. Solo propone un número que sea de un piloto de esta
-   prueba, y solo cuando todos los dígitos son claros: si no, dice **Sin etiqueta** y buscas al
-   piloto como para una tarjeta sin etiqueta. Los dígitos se comparan con la propia Arial de este
+   prueba, y solo cuando todos los dígitos son claros: si no, muestra la
+   puntuación leída y pregunta **¿De quién es esta tarjeta?**, con un pitido grave y el cursor en
+   el cuadro del piloto. Escribe el dorsal y pulsa **Intro**. Los dígitos se comparan con la propia Arial de este
    portátil, la letra con la que se imprimen las etiquetas.
+   La vuelta va en letra más pequeña y no siempre se lee. Entonces no hay ninguna vuelta elegida y
+   tScore pregunta en ámbar: **Elige la vuelta: no se leyó.** Mira la etiqueta y pulsa el número de
+   la vuelta, o **L** para la siguiente que falta. Hasta entonces no se guarda nada. **L** también
+   cambia una vuelta ya elegida.
 4. **Una tarjeta clara muestra lo que leyó tScore**: compárala con la tarjeta y pulsa **Guardar
    esta lectura** (Intro), o **Esc** para volver a leerla. Se guarda con un pitido agudo, y el
    cuadro gris bajo la vista de la cámara y la lectura dice **Última tarjeta guardada: 31 · Alex

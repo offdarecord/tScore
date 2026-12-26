@@ -31,6 +31,9 @@ import {
   probableToReview,
   nextLap,
   lapFor,
+  lapForKey,
+  lapIsGuess,
+  typedNumber,
   lapChoices,
   stepLap,
   stepLapBack,
@@ -1058,6 +1061,43 @@ describe('the lap of a card whose QR code didn’t read (#408)', () => {
     expect(stepLap(1, 1)).toBe(1);
     expect([1, 2, 3].map((l) => stepLapBack(l, 3))).toEqual([3, 1, 2]);
     expect(stepLapBack(1, 1)).toBe(1);
+  });
+});
+
+describe('a lap or a rider the desk still has to give', () => {
+  const typed = { number: 12, day: 1, lap: 1, from: 'typed', lapFrom: 'next' } as const;
+
+  it('is a guess only when the lap is the next one due and the rider rides more than one', () => {
+    expect(lapIsGuess(typed, rider)).toBe(true);
+    expect(lapIsGuess({ ...typed, from: 'printed', suggested: 12 }, rider)).toBe(true);
+    expect(lapIsGuess({ ...typed, lapFrom: 'chosen' }, rider)).toBe(false);
+    expect(lapIsGuess({ ...typed, lapFrom: 'printed' }, rider)).toBe(false);
+    expect(lapIsGuess({ number: 12, day: 1, lap: 1, from: 'label' }, rider)).toBe(false);
+    const oneLap = { ...rider, rides: { 1: { sections: 10, laps: 1 } } };
+    expect(lapIsGuess(typed, oneLap)).toBe(false);
+    // Two laps on one card, and a class riding two: one card, so nothing to choose.
+    const twoLaps = { ...rider, rides: { 1: { sections: 8, laps: 2 } } };
+    expect(lapIsGuess(typed, twoLaps, 2)).toBe(false);
+  });
+
+  it('takes a number key for a lap the rider rides, and no other key', () => {
+    expect(['1', '2', '3'].map((k) => lapForKey(k, rider, 1))).toEqual([1, 2, 3]);
+    expect(['0', '4', '5', 'l', 'Enter', '12'].map((k) => lapForKey(k, rider, 1))).toEqual(
+      Array.from({ length: 6 }, () => null),
+    );
+    expect(lapForKey('1', undefined, 1)).toBeNull();
+    // Two laps on one card: either lap chooses the card they're on.
+    const four = { ...rider, rides: { 1: { sections: 8, laps: 4 } } };
+    expect(['1', '2', '3', '4'].map((k) => lapForKey(k, four, 1, 2))).toEqual([1, 1, 3, 3]);
+  });
+
+  it('never takes the start of a longer number for a rider', () => {
+    const riders = [2, 26, 7].map((number) => ({ number }));
+    expect(typedNumber('2', riders)).toBe('');
+    expect(typedNumber('26', riders)).toBe('26');
+    expect(typedNumber(' 7 ', riders)).toBe('7');
+    expect(typedNumber('8', riders)).toBe('');
+    expect(typedNumber('', riders)).toBe('');
   });
 });
 

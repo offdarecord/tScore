@@ -1,4 +1,4 @@
-<!-- translated-from: 10ba0620 -->
+<!-- translated-from: d1b7d33c -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -42,15 +42,21 @@ der Kamera selbst zu drücken. Siehe
 3. tScore liest die Karte. Eine Karte mit gedrucktem Etikett wird über den QR-Code des Etiketts dem
    Fahrer zugeordnet. Bei einer Karte ohne Etikett suchen Sie zuerst den Fahrer: Tippen Sie seine
    Nummer oder einen Teil seines Namens ein, wie auf der Seite Fahrer, und wählen Sie ihn aus der
-   Liste. Die Runde ist die nächste noch nicht abgegebene. **Wenn der QR-Code nicht lesbar ist**
-   (Spiegelung, Knick, Fleck), liest tScore die große aufgedruckte Nummer daneben und fragt: **Ist
-   das die Karte von 26 · Alex Marsh?** Eine solche Karte speichert es nie selbst, wie eindeutig
+   Liste. Wählen Sie dann die Runde: tScore sagt, welche als nächste noch fehlt,
+   speichert aber nie eine Runde, die Sie nicht gewählt haben. **Wenn der QR-Code nicht lesbar ist**
+   (Spiegelung, Knick, Fleck), liest tScore die große aufgedruckte Nummer daneben und die Runde
+   dahinter und fragt: **Ist das die Karte von 26 · Alex Marsh, Runde 2?** Eine solche Karte speichert es nie selbst, wie eindeutig
    ihre Löcher auch sind. Drücken Sie **Eingabe**, um sie für diesen Fahrer zu speichern, oder
    suchen Sie im Feld darunter den richtigen Fahrer, und die Karte wird für ihn neu gelesen. Es
    schlägt nur eine Nummer vor, die einem Fahrer dieser Veranstaltung gehört, und nur, wenn jede
-   Ziffer eindeutig ist: Sonst sagt es **Kein Etikett**, und Sie suchen den Fahrer wie bei einer
-   Karte ohne Etikett. Die Ziffern werden mit der Arial dieses Laptops verglichen, der Schrift, in
+   Ziffer eindeutig ist: Sonst zeigt es die gelesene Wertung und fragt **Wessen Karte ist das?**, mit
+   einem tiefen Piepton und dem Cursor im Fahrerfeld. Tippen Sie die Nummer ein und drücken Sie
+   **Eingabe**. Die Ziffern werden mit der Arial dieses Laptops verglichen, der Schrift, in
    der die Etiketten gedruckt werden.
+   Die Runde ist kleiner gedruckt und nicht immer lesbar. Dann ist keine Runde gewählt, und
+   tScore fragt in Bernstein: **Runde wählen: Sie wurde nicht gelesen.** Sehen Sie auf dem Etikett
+   nach und drücken Sie die Nummer der Runde, oder **L** für die nächste, die noch fehlt. Vorher
+   wird nichts gespeichert. **L** ändert auch eine schon gewählte Runde.
 4. **Eine eindeutige Karte zeigt, was tScore gelesen hat**: Vergleichen Sie mit der Karte und
    drücken Sie **Diese Lesung speichern** (Eingabe), oder **Esc**, um sie erneut zu lesen. Sie
    wird mit einem hohen Piepton gespeichert, und das graue Feld unter Kamerabild und Lesung sagt

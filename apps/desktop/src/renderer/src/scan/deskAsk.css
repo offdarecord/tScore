@@ -1,0 +1,27 @@
+/*
+ * What the desk waits for on a card whose label didn't read: the rider's number, or the lap. It
+ * pulses three times to draw the eye, then keeps a steady amber outline: nothing moves while the
+ * desk waits, which would run the battery down.
+ */
+.desk-ask {
+  border-radius: var(--mantine-radius-md);
+  outline: 3px solid var(--ts-missed-ring);
+  outline-offset: 4px;
+  animation: desk-ask 0.6s ease-out 3;
+}
+
+@keyframes desk-ask {
+  from {
+    box-shadow: 0 0 0 0 var(--ts-missed-ring);
+  }
+  to {
+    box-shadow: 0 0 0 22px transparent;
+  }
+}
+
+/* With reduced motion: the outline alone. */
+@media (prefers-reduced-motion: reduce) {
+  .desk-ask {
+    animation: none;
+  }
+}

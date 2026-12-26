@@ -77,6 +77,7 @@ export function AlreadySaved({
   onReadAgain,
   onManualEntry,
   lapChoice,
+  lapToChoose = false,
 }: {
   shown: Shown;
   saved: CardRow;
@@ -88,6 +89,8 @@ export function AlreadySaved({
   onManualEntry?: () => void;
   /** The lap, for the desk to change when it didn't come from the QR code (#408). */
   lapChoice?: ReactNode;
+  /** The lap is still a guess: nothing is replaced until the desk chooses it. */
+  lapToChoose?: boolean;
 }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
@@ -134,7 +137,7 @@ export function AlreadySaved({
         </Stack>
       )}
       <Group mt="md" gap="sm">
-        {changed.length > 0 && replaceWith && (
+        {changed.length > 0 && replaceWith && !lapToChoose && (
           <Button variant="default" onClick={() => setAsking(true)}>
             {t('scan.replace')}
           </Button>

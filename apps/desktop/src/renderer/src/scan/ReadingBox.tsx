@@ -21,6 +21,7 @@ import type { DeskReader } from './deskCardTypes';
 import {
   lapChoices,
   lapChoiceText,
+  lapIsGuess,
   missedSections,
   canSendProbable,
   rowsInLapOrder,
@@ -80,35 +81,54 @@ export function riderName(desk: CardDesk | null, number: number): string {
   return r ? r.riders.map((p) => `${p.givenName} ${p.familyName}`).join(' & ') : '';
 }
 
+/** Whether the desk still has to choose this reading's lap: until then nothing saves it. */
+export function lapToChoose(shown: Shown, desk: CardDesk | null): boolean {
+  const rider = desk?.riders.find((r) => r.number === shown.id.number);
+  return lapIsGuess(shown.id, rider, desk?.lapsOnCard);
+}
+
 /**
- * The lap of a card whose lap didn't come from its QR code (#408), for the desk to change: one
- * button per lap the rider rides that day; L steps to the next. Nothing for a QR's lap, or a
- * rider with one lap.
+ * The lap of a card whose lap didn't come from its QR code (#408), for the desk to choose: one
+ * button per lap the rider rides that day, none chosen while the lap is only a guess. Its number
+ * chooses it; L steps to the next. Nothing for a QR's lap, or a rider with one lap.
  */
 export function LapChoice({
-  shown,
+  id,
   desk,
   onLap,
 }: {
-  shown: Shown;
+  id: Identity;
   desk: CardDesk | null;
   onLap?: ((lap: number) => void) | undefined;
 }) {
   const { t } = useTranslation();
-  const rider = desk?.riders.find((r) => r.number === shown.id.number);
+  const rider = desk?.riders.find((r) => r.number === id.number);
   const perCard = desk?.lapsOnCard ?? 1;
-  const laps = lapChoices(rider, shown.id.day, perCard);
-  const classLaps = rider?.rides[shown.id.day]?.laps ?? 0;
-  if (!onLap || shown.id.from === 'label' || laps.length < 2) return null;
+  const laps = lapChoices(rider, id.day, perCard);
+  const classLaps = rider?.rides[id.day]?.laps ?? 0;
+  const guess = lapIsGuess(id, rider, perCard);
+  if (!onLap || id.from === 'label' || laps.length < 2) return null;
   return (
-    <Group gap="xs" mt="xs" align="center">
+    <Group
+      gap="xs"
+      mt="xs"
+      align="center"
+      w="fit-content"
+      data-testid="lap-choice"
+      {...(guess && { className: 'desk-ask', p: 'xs' })}
+    >
+      {guess && (
+        <Text fw={700} c={MISSED_TEXT} w="100%">
+          {t('scan.lapNotRead')}
+        </Text>
+      )}
       <Text fw={600} id="scan-lap-label">
         {t('scan.lapChoice')}
       </Text>
       <SegmentedControl
         aria-labelledby="scan-lap-label"
         aria-keyshortcuts="L"
-        value={String(shown.id.lap)}
+        value={guess ? '' : String(id.lap)}
         onChange={(v) => onLap(Number(v))}
         data={laps.map((l) => ({
           value: String(l),
@@ -159,8 +179,9 @@ function readingRows(shown: Shown, desk: CardDesk | null, canScoreMissed: boolea
   };
 }
 
-/** The laps a reading is for, as words: "1", or "1–2" for a card holding two (#513). */
-function lapsText(shown: Shown, laps: number): string {
+/** The laps a reading is for, as words: "1", "1–2" for a card holding two (#513), "?" if a guess. */
+function lapsText(shown: Shown, laps: number, guess: boolean): string {
+  if (guess) return '?';
   return laps > 1 ? `${shown.id.lap}–${shown.id.lap + laps - 1}` : String(shown.id.lap);
 }
 
@@ -222,7 +243,7 @@ export function ReadingCard({
         detail: rider
           ? t('manual.previewDetail', {
               class: rider.classes[0] ?? '',
-              lap: lapsText(shown, laps),
+              lap: lapsText(shown, laps, lapToChoose(shown, desk)),
               laps: rider.rides[shown.id.day]?.laps ?? 0,
             })
           : '',
@@ -292,7 +313,8 @@ export function ReadingBox({
         onReplace={onReplace}
         onReadAgain={onReadAgain}
         {...(onManualEntry && { onManualEntry })}
-        lapChoice={<LapChoice shown={shown} desk={desk} onLap={onLap} />}
+        lapChoice={<LapChoice id={shown.id} desk={desk} onLap={onLap} />}
+        lapToChoose={lapToChoose(shown, desk)}
       />
     );
   }
@@ -308,6 +330,7 @@ export function ReadingBox({
     missedScore,
     scoreValues,
   } = readingRows(shown, desk, onScoreMissed !== undefined);
+  const noLap = lapToChoose(shown, desk);
   // A card holding two laps (#513): each lap's scores apart, under its lap.
   const lapRows = Array.from({ length: laps }, (_, k) =>
     laps > 1 ? rows.slice(k * perLap, (k + 1) * perLap) : rows,
@@ -343,18 +366,12 @@ export function ReadingBox({
       <Text fz="lg">
         {t('scan.lapLine', {
           name: riderName(desk, shown.id.number),
-          lap: lapsText(shown, laps),
+          lap: lapsText(shown, laps, noLap),
         })}
         {shown.id.from === 'typed' ? t('scan.typed') : ''}
       </Text>
       {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
-      {/* The label's lap didn't read (#408): the lap is a guess, said so, for the desk to check. */}
-      {shown.id.from === 'printed' && shown.id.lapFrom === 'next' && (
-        <Text mt="xs" fw={700} c={MISSED_TEXT}>
-          {t('scan.lapNotRead', { lap: shown.id.lap })}
-        </Text>
-      )}
-      {shown.verdict.kind !== 'save' && <LapChoice shown={shown} desk={desk} onLap={onLap} />}
+      {shown.verdict.kind !== 'save' && <LapChoice id={shown.id} desk={desk} onLap={onLap} />}
       {shown.shadow && (
         <Text mt="xs" fw={700} c={MISSED_TEXT}>
           {t('scan.shadow')}
@@ -378,11 +395,12 @@ export function ReadingBox({
         )}
         {shown.verdict.kind === 'review' && (
           <>
-            <Button onClick={onSave} rightSection={<Kbd>{t('keys.enter')}</Kbd>}>
+            <Button disabled={noLap} onClick={onSave} rightSection={<Kbd>{t('keys.enter')}</Kbd>}>
               {shown.verdict.confirm ? t('scan.saveReading') : t('scan.sendToReview')}
             </Button>
             {missed.length > 0 && (
               <Button
+                disabled={noLap}
                 color="yellow.5"
                 c="black"
                 leftSection={<WarningIcon />}
@@ -399,6 +417,7 @@ export function ReadingBox({
             {onSendToReview && canSendProbable(shown.verdict) && (
               <Button
                 variant="default"
+                disabled={noLap}
                 aria-keyshortcuts="R"
                 onClick={onSendToReview}
                 rightSection={<Kbd>R</Kbd>}

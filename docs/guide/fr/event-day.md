@@ -1,4 +1,4 @@
-<!-- translated-from: 10ba0620 -->
+<!-- translated-from: d1b7d33c -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -39,15 +39,21 @@ demande d'appuyer sur le bouton de luminosité de la caméra elle-même. Voir
    carton ne soit jamais enregistré sous l'étiquette d'un autre.
 3. tScore lit le carton. Un carton avec une étiquette imprimée est rattaché au pilote par le code
    QR de l'étiquette. Pour un carton sans étiquette, trouvez d'abord le pilote : tapez son numéro
-   ou une partie de son nom, comme dans l'écran Pilotes, et choisissez-le dans la liste. Le tour
-   est le prochain pas encore rendu. **Quand le code QR n'est pas lu** (reflet, pli, tache),
-   tScore lit le grand numéro imprimé à côté et demande : **Ce carton est-il celui de 26 · Alex
-   Marsh ?** Il n'enregistre jamais seul un tel carton, aussi nets que soient ses trous. Appuyez
+   ou une partie de son nom, comme dans l'écran Pilotes, et choisissez-le dans la liste. Choisissez
+   ensuite le tour : tScore dit quel est le prochain pas encore rendu, mais n'enregistre jamais un
+   tour que vous n'avez pas choisi. **Quand le code QR n'est pas lu** (reflet, pli, tache),
+   tScore lit le grand numéro imprimé à côté, et le tour qui le suit, et demande : **Ce carton
+   est-il celui de 26 · Alex Marsh, tour 2 ?** Il n'enregistre jamais seul un tel carton, aussi nets que soient ses trous. Appuyez
    sur **Entrée** pour l'enregistrer pour ce pilote, ou trouvez le bon pilote dans la case
    ci-dessous et le carton est relu pour lui. Il ne propose qu'un numéro qui est celui d'un pilote
-   de cette épreuve, et seulement quand chaque chiffre est net : sinon il dit **Pas d'étiquette**
-   et vous trouvez le pilote comme pour un carton sans étiquette. Les chiffres sont comparés à
+   de cette épreuve, et seulement quand chaque chiffre est net : sinon il montre les
+   scores lus et demande **À qui est ce carton ?**, avec un bip grave et le curseur dans la case du
+   pilote. Tapez le numéro et appuyez sur **Entrée**. Les chiffres sont comparés à
    l'Arial de cet ordinateur, la police dans laquelle les étiquettes sont imprimées.
+   Le tour est imprimé plus petit et ne se lit pas toujours. Aucun tour n'est alors choisi et
+   tScore demande en ambre : **Choisissez le tour : il n'a pas été lu.** Regardez l'étiquette et
+   appuyez sur le numéro du tour, ou sur **L** pour le prochain pas encore rendu. Rien n'est
+   enregistré avant. **L** change aussi un tour déjà choisi.
 4. **Un carton net montre ce que tScore a lu** : comparez avec le carton et appuyez sur
    **Enregistrer cette lecture** (Entrée), ou sur **Échap** pour le relire. Il s'enregistre avec
    un bip aigu, et l'encadré gris sous la vue de la caméra et la lecture dit **Dernier carton

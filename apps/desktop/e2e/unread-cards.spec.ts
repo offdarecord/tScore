@@ -342,6 +342,11 @@ test('a card with no label read says so, then offers to type the rider number an
   await offer.getByRole('button', { name: 'Type the rider number' }).click();
   await expect(window.getByLabel('Rider for a card with no label: number or name')).toBeFocused();
   await window.keyboard.type('7');
+  // The lap is a guess until it's chosen, so the card can't go to the wrong lap's place.
+  await expect(offer.getByText("Choose the lap: it didn't read.")).toBeVisible();
+  await expect(send).toBeDisabled();
+  await accessible('Scan desk asking the lap of a card not read');
+  await offer.getByRole('radiogroup', { name: 'Lap (L)' }).getByText('2', { exact: true }).click();
   await send.click();
   await expect(lastCard()).toContainText("Couldn't read the card: sent with its photo");
   await expect(offer).toHaveCount(0);
@@ -353,7 +358,7 @@ test('a card with no label read says so, then offers to type the rider number an
     .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'), {
       timeout: 10_000,
     })
-    .toMatch(/card not read: sent to review \{[^}]*rider\W+typed/);
+    .toMatch(/card not read: sent to review \{[^}]*rider\W+typed[^}]*lapFrom\W+chosen/);
 });
 
 test('a card the desk can’t find points to Manual entry, with no corners to mark (#158)', async () => {

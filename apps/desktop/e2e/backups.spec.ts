@@ -197,7 +197,7 @@ test('an event saved for another laptop opens there with its riders, as a new fo
 
   await pick(file);
   await window.getByRole('button', { name: 'Open event file…' }).click();
-  await expect(nav().getByRole('button', { name: /Riders/ })).toHaveText('Riders1');
+  await expect(nav().getByRole('button', { name: /Riders/ })).toHaveText('Riders1 done');
   expect(readdirSync(run.eventsDir)).toEqual(['2027-02-06 ECT']);
 });
 

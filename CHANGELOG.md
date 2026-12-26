@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.0](https://github.com/offdarecord/tScore/compare/v0.9.17...v0.10.0) (2026-12-26)
+
+
+### Added
+
+* fold away rarely used settings, and show the next step on five screens ([#587](https://github.com/offdarecord/tScore/issues/587)) ([e9494de](https://github.com/offdarecord/tScore/commit/e9494deb22f328ad07846d86431d8c298c7e17aa))
+* **site:** add an email updates sign-up to the website ([#580](https://github.com/offdarecord/tScore/issues/580)) ([61a1a48](https://github.com/offdarecord/tScore/commit/61a1a48220a6e6d13f181ca088133009a761e336))
+
+
+### Fixed
+
+* hide the computer's user name in problem reports, and make them smaller ([#583](https://github.com/offdarecord/tScore/issues/583)) ([b42af27](https://github.com/offdarecord/tScore/commit/b42af2783693e38029885a2f92ccd9f256905567))
+* include the licences of the libraries tScore is built with ([#586](https://github.com/offdarecord/tScore/issues/586)) ([62f4436](https://github.com/offdarecord/tScore/commit/62f4436b3455ade50fb5a973efdc4d7186709b12))
+* keep everything on screen in the chosen language after switching ([#582](https://github.com/offdarecord/tScore/issues/582)) ([c88f07b](https://github.com/offdarecord/tScore/commit/c88f07b4d7110534b57995b0d30d036009b88a32))
+
 ## [0.9.17](https://github.com/offdarecord/tScore/compare/v0.9.16...v0.9.17) (2026-12-26)
 
 

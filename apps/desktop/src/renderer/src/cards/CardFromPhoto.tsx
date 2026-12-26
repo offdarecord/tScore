@@ -26,9 +26,10 @@ import {
   type RetakeProblem,
   type RgbaImage,
 } from '@tscore/vision';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError, CardProfileInfo } from '../../../shared/ipc';
+import { useWords } from '../words';
 import { BackButton } from '../BackButton';
 import { ErrorAlert } from '../ErrorAlert';
 import { leftToRight, withColumn, withRows, type Placed } from './bubbles';
@@ -73,7 +74,7 @@ export function CardFromPhoto(props: {
 }) {
   const { onBack } = props;
   const { t } = useTranslation();
-  const [status, setStatus] = useState('');
+  const [status, say] = useWords();
   const [problem, setProblem] = useState<RetakeProblem | null>(null);
   // Not on the black mat (#205): too light to use the photo, or only said.
   const [offMat, setOffMat] = useState<'refused' | 'warned' | null>(null);
@@ -113,15 +114,13 @@ export function CardFromPhoto(props: {
     void window.tscore.cardProfiles().then((r) => r.ok && setKnown(r.value));
   }, [saved]);
 
-  const say = useCallback((text: string) => setStatus(text), []);
-
   /** Where the bubbles start: what was found on the card. */
   function begin(f: Found, turned = false) {
     setFound(f);
     setPlaced({ rows: f.setup.rows, grid: f.setup.grid, columns: f.setup.columns });
     setMarked([]);
     setTuned(null);
-    setStatus(
+    say((t) =>
       t(turned ? 'photo.turned' : f.setup.start === 'found' ? 'photo.found' : 'photo.guessed'),
     );
   }
@@ -133,7 +132,7 @@ export function CardFromPhoto(props: {
     setPhoto(null);
     setFound(null);
     setPlaced(null);
-    setStatus(t('photo.reading'));
+    say((t) => t('photo.reading'));
     const n = ++taken.current;
     // Let the words show before the reading, which takes a moment.
     setTimeout(() => {
@@ -149,19 +148,20 @@ export function CardFromPhoto(props: {
       const mat = matAround(frame, c ? [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft] : null);
       // A photo file (#155) wasn't taken on the mat: it's straightened by its corners instead.
       if (mat.light && !fromPhoto) {
-        setStatus('');
+        say(null);
         setOffMat('refused');
         offerPhoto();
         return;
       }
       if (!mat.onMat && !fromPhoto) setOffMat('warned');
       if (!setup) {
-        setStatus('');
+        say(null);
         setProblem(retake);
         offerPhoto();
         return;
       }
       if (!read.ok) offerPhoto();
+      // eslint-disable-next-line no-restricted-syntax -- a name to edit, not something said
       setName(t('photo.defaultName', { rows: setup.rows }));
       begin({ frame, drawn, fromPhoto, setup, url: greyUrl(setup.straight) }, turned);
     }, 30);
@@ -248,7 +248,7 @@ export function CardFromPhoto(props: {
         : r.value.replaced
           ? 'teach.savedReplaced'
           : 'teach.saved';
-      setStatus(t(key, { name: kept.name }));
+      say((t) => t(key, { name: kept.name }));
     } finally {
       setBusy(false);
     }
@@ -267,7 +267,7 @@ export function CardFromPhoto(props: {
         onUse={(fitted) => {
           setTuned(fitted);
           setTrying(null);
-          setStatus(t('photo.fitted', { right: fitted.check.right, rows: fitted.check.rows }));
+          say((t) => t('photo.fitted', { right: fitted.check.right, rows: fitted.check.rows }));
         }}
       />
     );

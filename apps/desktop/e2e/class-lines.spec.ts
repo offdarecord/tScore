@@ -37,6 +37,12 @@ test('each class shows its usual line colour, the desk can change it, and turn c
   await window.getByRole('option', { name: 'Blue', exact: true }).click();
   await expect(line('Trial 4 Plus')).toHaveValue('Blue');
 
+  // The longest name shows whole in the closed box.
+  await line('Trial 5').click();
+  await window.getByRole('option', { name: 'Red and white' }).click();
+  await expect(line('Trial 5')).toHaveValue('Red and white');
+  expect(await line('Trial 5').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+
   const tick = classes.getByRole('checkbox', { name: /Show each class’s line colour/ });
   await expect(tick).toBeChecked();
 

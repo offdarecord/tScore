@@ -4,11 +4,11 @@
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { publicErrorCode } from '@tscore/core';
 import { app, dialog, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import sample from '../../../../site/tscore-rider-list-sample.csv?raw';
 import type { Outcome } from '../shared/ipc';
+import { saveFailed } from './app-error';
 import { t } from './i18n';
 
 /** Shows the save dialog, then saves the sample. The saved path, or null if cancelled. */
@@ -29,13 +29,7 @@ export async function saveSampleRiderList(
     writeFileSync(picked.filePath, sample, 'utf8');
   } catch (err) {
     log.warn('saving the sample rider list failed', err);
-    return {
-      ok: false,
-      error: {
-        code: publicErrorCode('APP_SAVE_FAILED'),
-        message: t('errors.APP_SAVE_FAILED', { problem: (err as Error).message }),
-      },
-    };
+    return saveFailed(err);
   }
   log.info('sample rider list saved');
   return { ok: true, value: picked.filePath };

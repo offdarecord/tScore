@@ -6,7 +6,6 @@
 import { copyFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { join } from 'node:path';
-import { publicErrorCode } from '@tscore/core';
 import {
   CardSetupPhotos,
   packProblemReport,
@@ -18,6 +17,7 @@ import { app, dialog, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import type { Outcome } from '../shared/ipc';
 import { currentStore } from './events';
+import { saveFailed } from './app-error';
 import { t } from './i18n';
 import { logFolder } from './logging';
 
@@ -31,16 +31,6 @@ export function cardSetupPhotos(): CardSetupPhotos {
 
 function save(win: BrowserWindow | null, options: Electron.SaveDialogOptions) {
   return win ? dialog.showSaveDialog(win, options) : dialog.showSaveDialog(options);
-}
-
-function saveFailed(err: unknown): Outcome<never> {
-  return {
-    ok: false,
-    error: {
-      code: publicErrorCode('APP_SAVE_FAILED'),
-      message: t('errors.APP_SAVE_FAILED', { problem: (err as Error).message }),
-    },
-  };
 }
 
 export const cardSetupHandlers = {

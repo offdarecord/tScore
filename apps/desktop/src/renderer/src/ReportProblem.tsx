@@ -1,8 +1,9 @@
 import { Alert, Button, Checkbox, Group, Modal, Stack, Text } from '@mantine/core';
-import { CONTACT, publicErrorCode } from '@tscore/core';
+import { CONTACT } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError, SyncService } from '../../shared/ipc';
+import { screenError } from './screenError';
 import { ErrorAlert } from './ErrorAlert';
 import { dateLocaleNow } from './i18n';
 import { serviceName } from './manage/MoveEvents';
@@ -49,10 +50,9 @@ export function ReportProblem(props: { opened: boolean; onClose: () => void }) {
       if (!r.ok) setError(r.error);
       else if (r.value) setSaved(r.value);
     } catch {
-      setError({
-        code: publicErrorCode('APP_UNEXPECTED'),
-        message: t('errors.APP_UNEXPECTED', { what: 'save a problem report' }),
-      });
+      setError(
+        screenError('APP_UNEXPECTED', 'errors.APP_UNEXPECTED', { what: 'save a problem report' }),
+      );
     } finally {
       setBusy(false);
     }

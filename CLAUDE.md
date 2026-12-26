@@ -62,6 +62,7 @@ If nothing fits, make it shared (renderer root, documented here and in
 | Take a row out of a list (a class, an official)                   | `RemoveButton`                                   |
 | Show a date                                                       | `formatDate` (`format.ts`)                       |
 | Show a class's line colour (green line, white line…)              | `LineSwatch`, beside words naming the colour     |
+| Keep a line the app said ("Saved…"), or show an error's words     | `useWords` / `errorWords` (`words.ts`)           |
 | Words on screen                                                   | `t('…')` with a key in `locales/en.json`         |
 | Sizes, colours, radius, fonts                                     | Mantine props and tokens in `theme.ts`           |
 
@@ -157,3 +158,6 @@ line short; merge lines that say the same thing.
 - **Run `npm run test:real-cards` before merging any change to the card reader.** CI can't see real
   cards, and a glare fix that passed CI took a clipped hole as a score. Nothing that makes marks
   fainter may clear a row that showed two. (#534; `row-blacks.test.ts`, docs/maintainers/real-cards.md)
+- **Keep messages, not finished words.** Text kept in state, or sent ready-made by the main process,
+  stays in the old language after a language change: use `useWords`, send a `WordsRef`, or ask again
+  when the language changes. (#310; lint bans `setX(t('…'))`, e2e `language.spec.ts`)

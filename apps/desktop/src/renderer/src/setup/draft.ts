@@ -462,6 +462,8 @@ export function problems(
     if (name && !role) add(`officials[${i}].role`, t('setupProblems.role', { name }));
     if (role && !name) add(`officials[${i}].name`, t('setupProblems.officialName', { role }));
   });
+  if (out.length === 0 && !draft.classes.some((c) => c.days.some((d) => whole(d.laps) > 0)))
+    add('classes', t('setupProblems.noLaps'));
   if (out.length) return out;
 
   // Anything else (rare: rules the form doesn't check itself).

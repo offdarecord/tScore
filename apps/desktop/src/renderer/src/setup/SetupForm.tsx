@@ -47,6 +47,7 @@ import { EntryPlaceDialog } from '../riders/EntryPlaceDialog';
 import { dateRegionChoices } from '../format';
 import i18next, { laptopRegion } from '../i18n';
 import { useUnsavedChanges } from '../unsaved';
+import { errorWords } from '../words';
 import { LineSelect } from './LineSelect';
 import { SectionsCard } from './SectionsCard';
 import { needsAsking, ShortenDialog } from './ShortenDialog';
@@ -102,7 +103,7 @@ export function SetupForm({
   entryPlace: filledFrom,
   onSetUpCard,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [base, setBase] = useState(setup);
   const [draft, setDraft] = useState<Draft>(() =>
     toDraft(setup, mode === 'new' ? laptopRegion : undefined),
@@ -183,7 +184,11 @@ export function SetupForm({
     [shelf],
   );
 
-  const problems = useMemo(() => findProblems(draft, base, laptop), [draft, base, laptop]);
+  const problems = useMemo(
+    () => findProblems(draft, base, laptop),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- their words follow the language
+    [draft, base, laptop, i18n.language],
+  );
   const serverProblems: Problem[] =
     saveError?.issues?.map((i) => ({ field: i.path, message: i.message })) ?? [];
   const shown = (field: string) => tried || touched.has(field);
@@ -547,7 +552,11 @@ export function SetupForm({
                     : dayHeads()}
                   <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.junior')}</Table.Th>
                   {draft.lines && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.line')}</Table.Th>}
-                  {anyRiders && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.riders')}</Table.Th>}
+                  {anyRiders && (
+                    <Table.Th rowSpan={days > 1 ? 2 : 1} miw={84}>
+                      {t('setup.riders')}
+                    </Table.Th>
+                  )}
                   {anyRiders && <Table.Th rowSpan={days > 1 ? 2 : 1}>{t('setup.labels')}</Table.Th>}
                   <Table.Th rowSpan={days > 1 ? 2 : 1}>
                     <VisuallyHidden>{t('setup.remove')}</VisuallyHidden>
@@ -571,7 +580,7 @@ export function SetupForm({
                           onChange={(e) => updateClass(i, { name: e.currentTarget.value })}
                           onBlur={touch(`classes[${i}].name`)}
                           error={!!errorFor(`classes[${i}].name`)}
-                          miw={150}
+                          miw={125}
                         />
                       </Table.Td>
                       {c.days.map((d, j) => {
@@ -734,7 +743,7 @@ export function SetupForm({
               </List>
             ) : (
               <Text size="sm">
-                {saveError?.message}{' '}
+                {saveError && errorWords(saveError, t)}{' '}
                 <Text span c="dimmed">
                   ({saveError?.code})
                 </Text>

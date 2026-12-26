@@ -455,6 +455,7 @@
     "dayDate": "Elige la fecha del día {{day}}.",
     "start": "Inicio de la vuelta 1: una hora como 10:15.",
     "noClasses": "Añade al menos una categoría.",
+    "noLaps": "Pon al menos una vuelta a alguna categoría.",
     "classN": "Categoría {{n}}",
     "className": "{{label}} necesita un nombre.",
     "twice": "{{name}} aparece dos veces.",

@@ -1,4 +1,4 @@
-import type { BackupStatus, SyncService } from '../../../shared/ipc';
+import type { BackupStatus, SyncService, WordsRef } from '../../../shared/ipc';
 
 /** How a copy is doing: fine, needs a look, or failed (#307). Never shown by colour alone. */
 export type Tone = 'ok' | 'warn' | 'bad';
@@ -19,7 +19,7 @@ export interface OffLaptopLine {
   /** The folder the copy goes to, shown on hover and in the row's menu, never printed. */
   readonly path?: string;
   /** Why the last copy there failed. */
-  readonly problem?: string;
+  readonly problem?: WordsRef;
 }
 
 export interface CopiesView {

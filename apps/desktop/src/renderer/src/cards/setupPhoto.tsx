@@ -3,11 +3,12 @@
  * found on it, so a reading that failed can be looked at without taking the photo again.
  */
 import { Button, Stack, Text } from '@mantine/core';
-import { publicErrorCode, type CardSetupReading } from '@tscore/core';
+import { type CardSetupReading } from '@tscore/core';
 import { CORNER_ORDER, type CardSetupResult, type RgbaImage } from '@tscore/vision';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError } from '../../../shared/ipc';
+import { screenError } from '../screenError';
 import { ErrorAlert } from '../ErrorAlert';
 import { rgbaPng } from './teachPictures';
 
@@ -74,10 +75,9 @@ export function SaveSetupPhoto({ name }: { name: string }) {
       if (!r.ok) setError(r.error);
       else if (r.value) setSaved(r.value);
     } catch {
-      setError({
-        code: publicErrorCode('APP_UNEXPECTED'),
-        message: t('errors.APP_UNEXPECTED', { what: 'save a card setup photo' }),
-      });
+      setError(
+        screenError('APP_UNEXPECTED', 'errors.APP_UNEXPECTED', { what: 'save a card setup photo' }),
+      );
     } finally {
       setBusy(false);
     }

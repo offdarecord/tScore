@@ -1,6 +1,7 @@
 import { Button, Group, Paper, Text } from '@mantine/core';
 import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
+import type { Words } from '../words';
 import { missedSectionScore } from '@tscore/core';
 import type { CardKey, OpenEvent } from '../../../shared/ipc';
 import { PROBABLE } from '../cards/CardPreview';
@@ -46,7 +47,7 @@ export type Last =
   /** A card not read, sent to the Review queue with its photo to enter by hand (#207). */
   | (LastWho & { readonly kind: 'unread' })
   /** Anything else worth saying there, such as a card type now trusted. */
-  | { readonly kind: 'note'; readonly text: string };
+  | { readonly kind: 'note'; readonly words: Words };
 
 /**
  * The line under the reading (#236): "Last card saved: **31 · Alex Marsh · Lap 1**", its scores
@@ -85,7 +86,7 @@ export function LastCard({
       }}
     >
       {last === null ? null : last.kind === 'note' ? (
-        <Text fz="lg">{last.text}</Text>
+        <Text fz="lg">{last.words(t)}</Text>
       ) : (
         <>
           <Text fz="lg">

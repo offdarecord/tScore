@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { PHOTO_TYPES, readPhotoFile } from './photoFile';
 import { CameraDelivered, CameraRotate, CameraView, grabCamera, useCamera } from '../camera/camera';
 import { turnedSize } from '../camera/cameraLogic';
+import type { Words } from '../words';
 import { findSaved, localStore, rememberCamera, savedCamera } from '../camera/savedCamera';
 
 /** The camera picture is read at most this long, as before (#107). */
@@ -36,7 +37,7 @@ export function CardCapture(props: {
     photo: boolean,
   ) => void;
   readonly draw?: () => RgbaImage;
-  readonly onStatus: (text: string) => void;
+  readonly onStatus: (words: Words) => void;
 }) {
   const { t } = useTranslation();
   const { onStatus } = props;
@@ -63,7 +64,7 @@ export function CardCapture(props: {
   // The camera at its whole frame, turned as chosen for it (#237).
   const cam = useCamera(camera || null, cameras, video, {
     live: () => setLiveFor(camera),
-    failed: () => onStatus(t('scan.noCamera')),
+    failed: () => onStatus((t) => t('scan.noCamera')),
   });
   const shown = cam.delivered ? turnedSize(cam.delivered, cam.rotation) : null;
   const viewHeight = shown
@@ -75,14 +76,14 @@ export function CardCapture(props: {
     const i = cameras.findIndex((c) => c.deviceId === camera);
     const name = cameras[i]?.label || (i >= 0 ? t('scan.cameraN', { n: i + 1 }) : null);
     if (frame) props.onPicture(frame, false, name, false);
-    else onStatus(t('teach.cameraNotReady'));
+    else onStatus((t) => t('teach.cameraNotReady'));
   }
 
   async function pickPhoto(file: File | null) {
     if (!file) return;
     const frame = await readPhotoFile(file);
     if (frame) props.onPicture(frame, false, null, true);
-    else onStatus(t('teach.photoUnreadable'));
+    else onStatus((t) => t('teach.photoUnreadable'));
   }
 
   return (

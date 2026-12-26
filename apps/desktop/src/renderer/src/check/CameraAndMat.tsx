@@ -1,17 +1,19 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { emptyMat, matLight, type PictureBox, type RgbaImage } from '@tscore/vision';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CardCapture } from '../cards/CardCapture';
+import { useWords, type Words } from '../words';
+
+type Shadow = NonNullable<ReturnType<typeof matLight>['where']>;
 
 type Seen =
   | { readonly ok: true }
-  | { readonly ok: false; readonly words: string }
+  | { readonly ok: false; readonly words: Words }
   /** A shadow on the mat (#271): where it's darkest, and the picture to outline it on. */
   | {
       readonly ok: false;
-      readonly words: string;
-      readonly where: string;
+      readonly where: Shadow;
       readonly frame: RgbaImage;
       readonly dark: PictureBox;
     };
@@ -28,31 +30,28 @@ const SHADOW_WIDTH = 320;
 export function CameraAndMat({ onCameraSetup }: { readonly onCameraSetup?: () => void } = {}) {
   const { t } = useTranslation();
   const [seen, setSeen] = useState<Seen | null>(null);
-  const [status, setStatus] = useState('');
-  const say = useCallback((text: string) => setStatus(text), []);
+  const [status, say] = useWords();
 
   function picture(frame: RgbaImage) {
-    setStatus('');
+    say(null);
     const m = emptyMat(frame);
     if (m.onMat) {
       const light = matLight(frame);
       if (light.even || !light.dark || !light.where) return setSeen({ ok: true });
       return setSeen({
         ok: false,
-        words: t('check.mat.shadow'),
-        where: t('check.mat.shadowWhere', { where: t(`check.mat.where.${light.where}`) }),
+        where: light.where,
         frame,
         dark: light.dark,
       });
     }
-    const sides = m.short.map((s) => t(`check.mat.sides.${s}`)).join(t('check.mat.and'));
     setSeen({
       ok: false,
-      words: m.light
-        ? t('check.mat.light')
-        : sides
-          ? t('check.mat.short', { sides })
-          : t('check.mat.clear'),
+      words: (t) => {
+        if (m.light) return t('check.mat.light');
+        const sides = m.short.map((s) => t(`check.mat.sides.${s}`)).join(t('check.mat.and'));
+        return sides ? t('check.mat.short', { sides }) : t('check.mat.clear');
+      },
     });
   }
 
@@ -80,8 +79,12 @@ export function CameraAndMat({ onCameraSetup }: { readonly onCameraSetup?: () =>
             </Alert>
           ) : (
             <Alert color="yellow" role="alert">
-              <Text>{seen.words}</Text>
-              {'where' in seen && <Text mt={4}>{seen.where}</Text>}
+              <Text>{'where' in seen ? t('check.mat.shadow') : seen.words(t)}</Text>
+              {'where' in seen && (
+                <Text mt={4}>
+                  {t('check.mat.shadowWhere', { where: t(`check.mat.where.${seen.where}`) })}
+                </Text>
+              )}
             </Alert>
           ))}
         {seen && 'dark' in seen && (

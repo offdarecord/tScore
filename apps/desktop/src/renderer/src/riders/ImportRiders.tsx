@@ -52,7 +52,7 @@ export function ImportRiders({
   onCancel,
   onImported,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   /** NA or NC ('' when competitive). */
   const short = (c: CompetitionStatus) => {
     const key = COMPETITION_STATUS_SHORT[c];
@@ -76,7 +76,7 @@ export function ImportRiders({
   const plan = useMemo(
     () => (existing ? planImport(file.list, setup, existing, choices, undefined, coreT) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [existing, file, setup, classes, own, renames, dontKeep, duplicates],
+    [existing, file, setup, classes, own, renames, dontKeep, duplicates, i18n.language],
   );
   if (!plan) return null;
 
@@ -160,7 +160,8 @@ export function ImportRiders({
                 <Table.Thead style={{ overflowWrap: 'anywhere' }}>
                   <Table.Tr>
                     <Table.Th>{t('import.inList')}</Table.Th>
-                    <Table.Th>{t('import.riders')}</Table.Th>
+                    {/* Wide enough for the word over its number ("Fahrer") to stay whole. */}
+                    <Table.Th miw={76}>{t('import.riders')}</Table.Th>
                     <Table.Th>{t('import.eventClass')}</Table.Th>
                     <Table.Th>{t('import.mergeInto')}</Table.Th>
                   </Table.Tr>
@@ -186,7 +187,7 @@ export function ImportRiders({
                                   if (e.key === 'Enter') e.currentTarget.blur();
                                 }}
                                 w="100%"
-                                miw={130}
+                                miw={115}
                               />
                             ) : (
                               <Text>{c.className ?? '—'}</Text>
@@ -229,7 +230,7 @@ export function ImportRiders({
                               }}
                               data={mergeOptions(c)}
                               w="100%"
-                              miw={130}
+                              miw={105}
                             />
                             {c.by === 'near' && (
                               <Text size="sm" c="dimmed">

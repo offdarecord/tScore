@@ -18,6 +18,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Trans } from 'react-i18next';
 import i18next, { dateLocaleNow, isMac } from '../i18n';
+import { useWords, type Words } from '../words';
 import type { AppError, ManagedEventInfo, ManageView } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { MoveEventsReminder } from './MoveEvents';
@@ -52,7 +53,7 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set(preselect ?? []));
   const [sort, setSort] = useState<'date' | 'size'>('date');
   const [dialog, setDialog] = useState<ManageAction | null>(action ?? null);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useWords();
 
   const load = () =>
     void window.tscore.manageEvents().then((r) => (r.ok ? setView(r.value) : setError(r.error)));
@@ -84,10 +85,13 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
       ? await window.tscore.saveForMove()
       : await window.tscore.saveEventCopy(e.folder);
     if (!r.ok) setError(r.error);
-    else if (r.value) setDone(i18next.t('manage.savedOneFile', { file: r.value.file }));
+    else if (r.value) {
+      const { file } = r.value;
+      setDone((t) => t('manage.savedOneFile', { file }));
+    }
   }
 
-  const finished = (words: string, next: ManageView | null = null) => {
+  const finished = (words: Words, next: ManageView | null = null) => {
     setDialog(null);
     setPicked(new Set());
     setDone(words);
@@ -343,7 +347,7 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
           events={chosen}
           onClose={() => setDialog(null)}
           onDone={(images, bytes) =>
-            finished(i18next.t('manage.removed', { count: images, size: formatBytes(bytes) }))
+            finished((t) => t('manage.removed', { count: images, size: formatBytes(bytes) }))
           }
           onError={setError}
         />
@@ -354,10 +358,10 @@ export function ManageEvents({ preselect, action, onBack }: Props) {
           secondPlaceChosen={view?.secondPlaceChosen ?? false}
           onClose={() => setDialog(null)}
           onDone={(n) =>
-            finished(
-              i18next.t('manage.deleted', {
+            finished((t) =>
+              t('manage.deleted', {
                 count: n,
-                bin: i18next.t(isMac ? 'manage.binMac' : 'manage.binWindows'),
+                bin: t(isMac ? 'manage.binMac' : 'manage.binWindows'),
               }),
             )
           }

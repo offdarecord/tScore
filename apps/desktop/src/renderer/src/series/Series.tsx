@@ -14,8 +14,8 @@ import {
   Title,
 } from '@mantine/core';
 import { DEFAULT_SERIES_POINTS, parsePointsScale, type SeriesRules } from '@tscore/core';
-import { useEffect, useState } from 'react';
-import { Trans } from 'react-i18next';
+import { useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type {
   AppError,
@@ -129,7 +129,10 @@ function SeriesDetail(props: {
   onChange: (v: SeriesView) => void;
   onBack: () => void;
 }) {
-  const { view } = props;
+  const { view, onChange } = props;
+  // The rounds' names and states are worded with the tally: made again in a new language (#310).
+  const { language } = useTranslation().i18n;
+  const shownIn = useRef(language);
   const [error, setError] = useState<AppError | null>(null);
   const [recent, setRecent] = useState<RecentEventInfo[]>([]);
   const [pick, setPick] = useState('');
@@ -141,6 +144,14 @@ function SeriesDetail(props: {
   useEffect(() => {
     void window.tscore.recentEvents().then(setRecent);
   }, []);
+  useEffect(() => {
+    if (shownIn.current === language) return;
+    shownIn.current = language;
+    void window.tscore.seriesView(view.file).then((r) => {
+      if (r.ok) onChange(r.value);
+      else setError(r.error);
+    });
+  }, [language, view.file, onChange]);
   async function change(c: SeriesChange) {
     setError(null);
     const r = await window.tscore.updateSeries(view.file, c);

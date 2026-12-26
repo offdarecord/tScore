@@ -3,6 +3,7 @@ import { acceptedCardTypes } from '@tscore/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppError, OpenEvent } from '../../../shared/ipc';
+import { useWords } from '../words';
 import { ErrorAlert } from '../ErrorAlert';
 
 /**
@@ -20,7 +21,7 @@ export function MissingCardTypes(props: {
   const { t } = useTranslation();
   const [missing, setMissing] = useState<string[]>([]);
   const [error, setError] = useState<AppError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useWords();
   const [version, setVersion] = useState(0);
   const ids = acceptedCardTypes(props.event.setup.event).join(',');
 
@@ -44,7 +45,7 @@ export function MissingCardTypes(props: {
     if (!r.value) return;
     const name = r.value.profile.name;
     const still = missing.filter((id) => id !== r.value?.profile.id);
-    setNote(
+    setNote((t) =>
       still.length
         ? t('missingCardType.stillMissing', { name, ids: still.join(', ') })
         : t('missingCardType.imported', { name }),

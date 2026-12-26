@@ -1,4 +1,4 @@
-<!-- translated-from: f88ac2df -->
+<!-- translated-from: 68ca6d71 -->
 
 # Dépannage <a id="troubleshooting"></a>
 
@@ -124,10 +124,11 @@ question :
 1. Notez le code d'erreur, et ce que vous faisiez quand c'est arrivé.
 2. Choisissez **À propos → Signaler un problème…**, puis **Enregistrer le rapport…**. Cela
    enregistre un fichier avec le journal de tScore (numéros de pilote, jamais de noms) et les
-   versions de tScore et de l'ordinateur. Cochez **Inclure les photos de cartons** seulement pour
+   versions de tScore et de l'ordinateur. Votre nom d'utilisateur de l'ordinateur est retiré des
+   noms de dossiers du journal. Cochez **Inclure les photos de cartons** seulement pour
    un problème de lecture de cartons : cela ajoute les photos lues en réglant un type de carton
-   d'après une photo, et les cartons de l'épreuve ouverte que le poste de scan n'a pas pu lire.
-   Une photo peut montrer le nom d'un pilote. (Pour voir le journal lui-même, **À propos →
+   d'après une photo, et les cartons de l'épreuve ouverte que le poste de scan n'a pas pu lire :
+   ouvrez donc d'abord l'épreuve. Une photo peut montrer le nom d'un pilote. (Pour voir le journal lui-même, **À propos →
    Ouvrir le dossier** à côté de **Journal** ouvre son dossier, ou dans l'Explorateur de fichiers tapez
    `%APPDATA%\tScore\logs` dans la barre d'adresse.)
 3. Ouvrez un ticket sur <https://github.com/offdarecord/tScore/issues> avec le code, ce qui

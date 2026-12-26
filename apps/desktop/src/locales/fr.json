@@ -2627,6 +2627,8 @@
     "intro": "Enregistrez un fichier à envoyer aux responsables de tScore avec une description du problème. Il contient le journal de tScore (numéros de pilote, jamais de noms) et les versions de tScore et de l'ordinateur. tScore n'envoie rien : c'est vous qui envoyez le fichier.",
     "photos": "Inclure les photos de cartons",
     "photosHelp": "Les 20 dernières photos lues en réglant un type de carton d'après une photo, et les cartons de l'épreuve ouverte que le poste de scan n'a pas pu lire. Une photo peut montrer le nom d'un pilote, elles sont donc exclues sauf si vous cochez ceci.",
+    "noEventTitle": "Aucune épreuve n'est ouverte",
+    "noEvent": "Pour inclure les cartons que le poste de scan n'a pas pu lire, ouvrez d'abord leur épreuve, puis revenez ici.",
     "save": "Enregistrer le rapport…",
     "saved": "Rapport enregistré : {{file}}",
     "close": "Fermer"

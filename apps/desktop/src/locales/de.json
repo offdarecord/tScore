@@ -2538,6 +2538,8 @@
     "intro": "Speichern Sie eine Datei, die Sie mit einer Beschreibung des Problems an die tScore-Betreuer senden. Sie enthält das Protokoll von tScore (Startnummern, nie Namen) und die Versionen von tScore und des Computers. tScore sendet nichts: Sie senden die Datei.",
     "photos": "Kartenfotos beifügen",
     "photosHelp": "Die letzten 20 Fotos, die beim Einrichten eines Kartentyps aus einem Foto gelesen wurden, und die Karten der offenen Veranstaltung, die der Scanplatz nicht lesen konnte. Ein Foto kann den Namen eines Fahrers zeigen, daher bleiben sie draußen, außer Sie haken dies an.",
+    "noEventTitle": "Keine Veranstaltung ist offen",
+    "noEvent": "Um die Karten beizufügen, die der Scanplatz nicht lesen konnte, öffnen Sie zuerst deren Veranstaltung und kommen Sie dann hierher zurück.",
     "save": "Bericht speichern …",
     "saved": "Bericht gespeichert: {{file}}",
     "close": "Schließen"

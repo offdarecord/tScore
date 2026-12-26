@@ -107,4 +107,9 @@ export {
   unreadReadingOf,
   type UnreadRecord,
 } from './unread-cards.js';
-export { packProblemReport, problemReportName, type ProblemReportParts } from './problem-report.js';
+export {
+  hideUserName,
+  packProblemReport,
+  problemReportName,
+  type ProblemReportParts,
+} from './problem-report.js';

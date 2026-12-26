@@ -107,11 +107,13 @@ export const cardSetupHandlers = {
         `${process.platform} ${process.arch}, ${os.version()} (${os.release()})`,
         `Made ${new Date().toISOString()}`,
         `Card photos: ${include ? 'included' : 'not included'}`,
+        `Event open: ${store ? 'yes' : "no, so no cards the scan desk couldn't read"}`,
         '',
       ].join('\n');
       const zip = packProblemReport({
         about,
         logs: logFolder(),
+        home: os.homedir(),
         ...(include && { setupPhotos: cardSetupPhotos().files() }),
         // The open event's frames the scan desk couldn't read (#203).
         ...(include && unread && { unreadCards: unread.files() }),
@@ -121,7 +123,7 @@ export const cardSetupHandlers = {
       log.warn('saving a problem report failed', err);
       return saveFailed(err);
     }
-    log.info('problem report saved', { withSetupPhotos: include });
+    log.info('problem report saved', { withPhotos: include, eventOpen: store !== null });
     return { ok: true, value: picked.filePath };
   },
 };

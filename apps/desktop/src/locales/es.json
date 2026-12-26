@@ -2627,6 +2627,8 @@
     "intro": "Guarda un archivo para enviarlo a los responsables de tScore con una descripción del problema. Contiene el registro de tScore (dorsales, nunca nombres) y las versiones de tScore y del ordenador. tScore no envía nada: el archivo lo envías tú.",
     "photos": "Incluir fotos de tarjetas",
     "photosHelp": "Las últimas 20 fotos leídas al configurar un tipo de tarjeta con una foto, y las tarjetas de la prueba abierta que la mesa de escaneo no pudo leer. Una foto puede mostrar el nombre de un piloto, así que se dejan fuera salvo que marques esto.",
+    "noEventTitle": "No hay ninguna prueba abierta",
+    "noEvent": "Para incluir las tarjetas que la mesa de escaneo no pudo leer, abre primero su prueba y luego vuelve aquí.",
     "save": "Guardar el informe…",
     "saved": "Informe guardado: {{file}}",
     "close": "Cerrar"

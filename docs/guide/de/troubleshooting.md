@@ -1,4 +1,4 @@
-<!-- translated-from: f88ac2df -->
+<!-- translated-from: 68ca6d71 -->
 
 # Fehlerbehebung <a id="troubleshooting"></a>
 
@@ -125,10 +125,11 @@ stellen:
 1. Notieren Sie den Fehlercode und was Sie gerade gemacht haben.
 2. Wählen Sie **Über → Problem melden …**, dann **Bericht speichern …**. Das speichert eine
    Datei mit dem Protokoll von tScore (Startnummern, nie Namen) und den Versionen von tScore und
-   des Computers. Haken Sie **Kartenfotos beifügen** nur bei einem Problem beim Lesen von Karten
+   des Computers. Ihr Benutzername am Computer wird aus den Ordnernamen im Protokoll entfernt.
+   Haken Sie **Kartenfotos beifügen** nur bei einem Problem beim Lesen von Karten
    an: das fügt die Fotos hinzu, die beim Einrichten eines Kartentyps aus einem Foto gelesen
-   wurden, und die Karten der offenen Veranstaltung, die der Scanplatz nicht lesen konnte. Ein
-   Foto kann den Namen eines Fahrers zeigen. (Um das Protokoll selbst zu sehen, öffnet **Über →
+   wurden, und die Karten der offenen Veranstaltung, die der Scanplatz nicht lesen konnte;
+   öffnen Sie also zuerst die Veranstaltung. Ein Foto kann den Namen eines Fahrers zeigen. (Um das Protokoll selbst zu sehen, öffnet **Über →
    Ordner öffnen** neben **Protokoll** seinen Ordner, oder tippen Sie im Datei-Explorer
    `%APPDATA%\tScore\logs` in die Adressleiste.)
 3. Eröffnen Sie ein Issue unter <https://github.com/offdarecord/tScore/issues> mit dem Code, was

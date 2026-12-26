@@ -1,4 +1,4 @@
-<!-- translated-from: f88ac2df -->
+<!-- translated-from: 68ca6d71 -->
 
 # Solución de problemas <a id="troubleshooting"></a>
 
@@ -121,9 +121,10 @@ pregunta:
 1. Apunta el código de error, y qué estabas haciendo cuando pasó.
 2. Elige **Acerca de → Informar de un problema…** y luego **Guardar el informe…**. Guarda un
    archivo con el registro de tScore (dorsales, nunca nombres) y las versiones de tScore y del
-   ordenador. Marca **Incluir fotos de tarjetas** solo para un problema al leer tarjetas: añade
+   ordenador. Tu nombre de usuario del ordenador se quita de los nombres de carpeta del registro.
+   Marca **Incluir fotos de tarjetas** solo para un problema al leer tarjetas: añade
    las fotos leídas al configurar un tipo de tarjeta con una foto, y las tarjetas de la prueba
-   abierta que la mesa de escaneo no pudo leer. Una foto puede mostrar el nombre de un piloto.
+   abierta que la mesa de escaneo no pudo leer, así que abre primero la prueba. Una foto puede mostrar el nombre de un piloto.
    (Para ver el propio registro, **Acerca de → Abrir la carpeta** junto a **Registro** abre su
    carpeta, o en el Explorador de archivos escribe `%APPDATA%\tScore\logs` en la barra de
    direcciones.)

@@ -43,11 +43,14 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await expect(window.getByRole('dialog')).toBeVisible();
     await report.check('About');
     await window.keyboard.press('Escape');
+    // It fades out: wait, so the next box isn't looked for while both are there.
+    await expect(window.getByRole('dialog')).toBeHidden();
 
     await button('app.display').click();
     await expect(window.getByRole('dialog')).toBeVisible();
     await report.check('Display');
     await window.keyboard.press('Escape');
+    await expect(window.getByRole('dialog')).toBeHidden();
 
     await button('home.cardTypes').click();
     await report.check('Card types');

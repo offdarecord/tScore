@@ -25,6 +25,7 @@
       "log": "Ce que tScore a fait, pour comprendre un problème. Des numéros seulement, jamais le nom des pilotes."
     },
     "licence": "Libre et open source sous licence Apache 2.0.",
+    "libraryLicences": "Licences open source",
     "source": "Code source et nouveautés",
     "suggest": "Proposer une fonction",
     "helpPanel": "Panneau d'aide",

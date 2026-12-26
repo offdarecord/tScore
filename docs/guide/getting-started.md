@@ -143,6 +143,7 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
     Printouts, PDFs and labels are always light.
 - **About → Suggest a feature** asks a few questions about an idea, then lets you email, copy
   or save it. It works without internet.
+- **About → Open-source licences** opens the licences of the libraries tScore is built with.
 
 ## Your first event
 

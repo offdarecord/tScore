@@ -25,6 +25,7 @@
       "log": "Lo que hizo tScore, para entender un problema. Solo números, nunca nombres de pilotos."
     },
     "licence": "Libre y de código abierto con la licencia Apache 2.0.",
+    "libraryLicences": "Licencias de código abierto",
     "source": "Código fuente y cambios",
     "suggest": "Sugerir una función",
     "helpPanel": "Panel de ayuda",

@@ -1,4 +1,4 @@
-<!-- translated-from: 31976cf5 -->
+<!-- translated-from: dc482f06 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -162,6 +162,8 @@ Version.
     und Etiketten sind immer hell.
 - **Über → Funktion vorschlagen** stellt ein paar Fragen zu einer Idee und lässt Sie sie dann
   per E-Mail senden, kopieren oder speichern. Funktioniert ohne Internet.
+- **Über → Open-Source-Lizenzen** öffnet die Lizenzen der Bibliotheken, mit denen tScore gebaut
+  ist.
 
 ## Ihre erste Veranstaltung <a id="your-first-event"></a>
 

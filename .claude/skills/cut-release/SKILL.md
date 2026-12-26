@@ -1,6 +1,6 @@
 ---
 name: cut-release
-description: Ship a tScore release. Runs the security sweep, finds release-please's open release PR, rewrites the changelog for club volunteers, checks event-file and results-format notes, gets CI to run, merges only after the maintainer confirms, then verifies the published installer and update metadata and drafts a short announcement. Use when a maintainer says "cut a release", "ship it", "publish the next version" or runs /cut-release.
+description: Ship a tScore release. Runs the security sweep, finds release-please's open release PR, rewrites the changelog for club volunteers, checks event-file and results-format notes, gets CI to run, merges only after the maintainer confirms, then verifies the published installer and update metadata and drafts a short announcement and, for bigger releases, an email update. Use when a maintainer says "cut a release", "ship it", "publish the next version" or runs /cut-release.
 disable-model-invocation: true
 ---
 
@@ -203,14 +203,29 @@ installed, start tScore while online with no event open, wait about a minute, th
 and confirm Help → About shows X.Y.Z. If the maintainer prefers, give them these steps instead
 of doing it.
 
-## 10. Draft an announcement
+## 10. Draft the announcement and the email update
 
-Write 3–5 plain sentences for the trials.au tScore page or a club email: what's new for clubs,
-anything they must do, the download link
-(`https://github.com/offdarecord/tScore/releases/tag/vX.Y.Z`). **Don't post or send it**;
-hand it to the maintainer.
+**Announcement, every release.** Write 3–5 plain sentences for the trials.au tScore page or a
+Facebook post: what's new for clubs, anything they must do, the download link
+(`https://github.com/offdarecord/tScore/releases/tag/vX.Y.Z`).
+
+**Email update, bigger releases only.** People who sign up on the website
+(<https://offdarecord.github.io/tScore/#updates>) are promised emails about bigger releases, once
+a month at most. Recommend an email, with the reason in one line, only when both are true:
+
+- the release has something clubs will notice or must act on, not just small fixes;
+- the last email went out at least a month ago. Ask the maintainer for the date, or see the
+  [archive](https://buttondown.com/tScore/archive/).
+
+If so, draft a subject line and a short body: what's new since the last **email** (not just since
+the last release), anything clubs must do, and the download link. If not, say "no email this time";
+its news goes in the next one.
+
+**Don't post or send either**; hand both to the maintainer, who sends the email from Buttondown.
+Never ask for the subscriber list, and never put an address in the repository, an issue or a log.
+Email only people who signed up: don't add clubs from anywhere else.
 
 ## Finish
 
 Report: version, release link, the security sweep's table, verification results (and anything
-skipped), and the draft announcement.
+skipped), the draft announcement, and the draft email update or why there isn't one.

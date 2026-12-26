@@ -33,7 +33,8 @@ async function looksLike(name: string) {
     for (const el of document.querySelectorAll('*')) if (el.scrollTop) el.scrollTop = 0;
     document.scrollingElement?.scrollTo(0, 0);
   });
-  await expect(window).toHaveScreenshot(`${name}.png`, {
+  // Soft: one run then shows every picture that changed, not only a test's first. It still fails.
+  await expect.soft(window).toHaveScreenshot(`${name}.png`, {
     mask: [
       window.getByText(run.eventsDir, { exact: false }),
       window.getByText(/\b\d+\.\d+\.\d+\b/),

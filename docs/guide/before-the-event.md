@@ -170,7 +170,8 @@ addresses, phone numbers, medical and emergency details stay in the entry system
 ### Import from Entry Place
 
 If your club takes entries on Entry Place, tScore can fetch the riders itself, with no file to
-download. It needs the internet, so do it before the event.
+download. It needs the internet, so do it before the event. Buttons that go to Entry Place show
+the Entry Place logo.
 
 1. On **Riders**, choose **Import from Entry Place…**.
 2. The first time, choose **Sign in to Entry Place**. Your web browser opens: sign in as

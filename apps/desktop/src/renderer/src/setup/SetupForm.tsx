@@ -43,6 +43,7 @@ import { RemoveButton } from '../RemoveButton';
 import { ComingSoonButton } from '../ComingSoonButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
+import { EntryPlaceButton } from '../EntryPlaceButton';
 import { EntryPlaceDialog } from '../riders/EntryPlaceDialog';
 import { dateRegionChoices } from '../format';
 import i18next, { laptopRegion } from '../i18n';
@@ -323,9 +324,9 @@ export function SetupForm({
         </div>
         <Group gap="sm">
           {mode === 'new' && onStartFromList && (
-            <Button variant="default" onClick={() => setChoosing(true)}>
+            <EntryPlaceButton variant="default" onClick={() => setChoosing(true)}>
               {t('setup.fromEntryPlace')}
-            </Button>
+            </EntryPlaceButton>
           )}
           <ComingSoonButton variant="default">{t('setup.copyPrevious')}</ComingSoonButton>
           <ComingSoonButton variant="default">{t('setup.saveTemplate')}</ComingSoonButton>
@@ -500,14 +501,14 @@ export function SetupForm({
           <Text>{t(entryPlace ? 'setup.ridersFromEntryPlaceHelp' : 'setup.fromListHelp')}</Text>
           <Group>
             {entryPlace && (
-              <Button
+              <EntryPlaceButton
                 size="md"
                 loading={starting === 'entryPlace'}
                 disabled={starting === 'file'}
                 onClick={() => void startFromList('entryPlace')}
               >
                 {t('setup.ridersFromEntryPlace')}
-              </Button>
+              </EntryPlaceButton>
             )}
             <Button
               size="md"

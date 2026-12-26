@@ -1,0 +1,12 @@
+Entry Place logo: used with permission, all rights reserved
+
+entry-place-mark.png is the Entry Place logo mark. It belongs to Entry Place
+(entryplace.com.au), not to tScore. Entry Place gave tScore written permission
+(26 Dec 2026) to show it beside the words on tScore's Entry Place buttons.
+
+It is NOT licensed under the Apache License 2.0 that covers tScore's code, nor
+under the licences for schemas/ (MIT) or docs/ (CC BY 4.0). Don't use it for
+anything else, change it, or use it in a modified version of tScore, without
+Entry Place's own permission.
+
+It is shown only by EntryPlaceButton (apps/desktop/src/renderer/src/EntryPlaceButton.tsx).

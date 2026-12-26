@@ -36,6 +36,7 @@ import type {
 import { ErrorAlert } from '../ErrorAlert';
 import { canMove, PenaltyMove, type PenaltyChoice } from '../PenaltyMove';
 import { andList } from '../setup/ShortenDialog';
+import { EntryPlaceButton } from '../EntryPlaceButton';
 import { EntryPlaceDialog } from './EntryPlaceDialog';
 import { dayToday, formatDate } from '../format';
 import { StatusBadge, statusBar, statusRow } from './RiderStatus';
@@ -131,9 +132,9 @@ export function Riders({ event, justImported, onImport, onLabels, onEventChange 
           <Button variant={count ? 'default' : 'filled'} onClick={() => void choose()}>
             {t('riders.import')}
           </Button>
-          <Button variant="default" onClick={() => setFromEntryPlace(true)}>
+          <EntryPlaceButton variant="default" onClick={() => setFromEntryPlace(true)}>
             {t('riders.importEntryPlace')}
-          </Button>
+          </EntryPlaceButton>
           <Button variant="default" onClick={() => void saveSample()}>
             {t('riders.saveSample')}
           </Button>

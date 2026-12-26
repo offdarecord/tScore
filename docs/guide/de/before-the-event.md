@@ -1,4 +1,4 @@
-<!-- translated-from: c35f5918 -->
+<!-- translated-from: 78cb1b3a -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -196,7 +196,7 @@ Nennsystem.
 
 ### Aus Entry Place importieren <a id="import-from-entry-place"></a>
 
-Nimmt Ihr Club die Nennungen über Entry Place an, kann tScore die Fahrer selbst abrufen, ohne Datei zum Herunterladen. Dafür braucht es Internet, also erledigen Sie es vor der Veranstaltung.
+Nimmt Ihr Club die Nennungen über Entry Place an, kann tScore die Fahrer selbst abrufen, ohne Datei zum Herunterladen. Dafür braucht es Internet, also erledigen Sie es vor der Veranstaltung. Schaltflächen, die zu Entry Place führen, zeigen das Entry-Place-Logo.
 
 1. Wählen Sie unter **Fahrer** **Aus Entry Place importieren …**.
 2. Beim ersten Mal wählen Sie **Bei Entry Place anmelden**. Ihr Webbrowser öffnet sich: Melden Sie sich als jemand an, der die Veranstaltungen des Clubs betreut, und kehren Sie dann zu tScore zurück. tScore sieht Ihr Passwort nie und bleibt auf diesem Laptop angemeldet, bis Sie **Von Entry Place abmelden** wählen.

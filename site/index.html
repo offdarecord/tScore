@@ -533,6 +533,40 @@
         </p>
       </section>
 
+      <section id="updates" class="wrap" aria-labelledby="updates-h">
+        <div class="signup">
+          <div>
+            <h2 id="updates-h">Get updates by email</h2>
+            <p>
+              We'll email you when a bigger release of tScore comes out: what's new and what it
+              means for your club. That's once a month at most.
+            </p>
+          </div>
+          <!-- Posts straight to Buttondown, which keeps the list. Not sent by script: Buttondown's
+               own page may ask the visitor to prove they're a person. -->
+          <form action="https://buttondown.com/api/emails/embed-subscribe/tScore" method="post">
+            <label for="updates-email">Your email address</label>
+            <div class="signup-row">
+              <input
+                id="updates-email"
+                type="email"
+                name="email"
+                autocomplete="email"
+                required
+                aria-describedby="updates-help"
+              />
+              <input type="hidden" name="embed" value="1" />
+              <button class="button primary" type="submit">Email me updates</button>
+            </div>
+            <p class="small" id="updates-help">
+              You'll get an email asking you to confirm. Every update has an unsubscribe link. Your
+              address is kept by Buttondown, our email service, and used only for tScore updates.
+              <a href="#privacy">Privacy</a>
+            </p>
+          </form>
+        </div>
+      </section>
+
       <section id="safe-download" class="wrap" aria-labelledby="safe-h">
         <h2 id="safe-h">Is the download safe?</h2>
         <p>
@@ -574,6 +608,15 @@
           country, the browser and the screen size, so we can see how many people visit and from
           where. The video at the top comes from YouTube only when you press play, in YouTube's
           privacy-enhanced mode; from then on, YouTube's own privacy policy applies to it.
+        </p>
+        <p>
+          If you sign up for <a href="#updates">email updates</a>, your email address goes to
+          <a href="https://buttondown.com/legal/privacy">Buttondown</a>, a newsletter service based
+          in the United States, which keeps the list and sends the emails for us. It also records
+          the IP address you signed up from and the page that sent you. We use your address only for
+          tScore updates, and never sell it or pass it to anyone else. To come off the list, use the
+          unsubscribe link in any update, or email
+          <a href="mailto:tscoreapp@outlook.com">tscoreapp@outlook.com</a>.
         </p>
       </section>
 

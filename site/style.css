@@ -707,26 +707,26 @@ h2 .icon {
 }
 
 /* What's needed at home before the event, and at the scan desk on the day. */
-.steps {
+.stages {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   gap: 16px;
   margin: 8px 0 16px;
 }
 
-.steps > section {
+.stages > section {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 18px 20px;
 }
 
-.steps h2 {
+.stages h2 {
   font-size: 22px;
   margin: 0 0 16px;
 }
 
-.steps ul {
+.stages ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -735,7 +735,7 @@ h2 .icon {
   align-items: flex-start;
 }
 
-.steps li {
+.stages li {
   flex: 1 1 0;
   min-width: 0;
   position: relative;
@@ -748,7 +748,7 @@ h2 .icon {
 }
 
 /* "Laptop + printer + labels": the plus sits in the gap, beside the icons. */
-.steps li + li::before {
+.stages li + li::before {
   content: '+';
   position: absolute;
   left: -16px;
@@ -758,7 +758,7 @@ h2 .icon {
   color: var(--muted);
 }
 
-.steps li > a:first-child {
+.stages li > a:first-child {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -767,7 +767,7 @@ h2 .icon {
   text-decoration: none;
 }
 
-.steps li .icon {
+.stages li .icon {
   width: 58px;
   height: 58px;
   padding: 8px;
@@ -776,40 +776,96 @@ h2 .icon {
   border-radius: 12px;
 }
 
-.steps li strong {
+.stages li strong {
   font-size: 16px;
   margin-top: 4px;
 }
 
-.steps li span {
+.stages li span {
   color: var(--muted);
   font-size: 14px;
 }
 
-.steps .more {
+.stages .more {
   font-size: 14px;
   padding: 3px 0;
 }
 
-.steps p {
+.stages p {
   margin: 16px 0 0;
   font-size: 16px;
 }
 
 @media (max-width: 500px) {
-  .steps > section {
+  .stages > section {
     padding: 14px;
   }
 
-  .steps h2 {
+  .stages h2 {
     font-size: 20px;
   }
 
-  .steps ul {
+  .stages ul {
     gap: 14px;
   }
 
-  .steps li + li::before {
+  .stages li + li::before {
     left: -12px;
   }
+}
+
+/* Email updates sign-up: the words beside the box, stacked on a phone. */
+.signup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 16px 40px;
+  align-items: start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 56px;
+}
+
+.signup h2 {
+  margin: 0 0 8px;
+}
+
+.signup p {
+  margin: 0;
+}
+
+.signup label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.signup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.signup input[type='email'] {
+  flex: 1 1 220px;
+  min-width: 0;
+  font: inherit;
+  padding: 10px 14px;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--muted);
+  border-radius: 8px;
+}
+
+.signup input[type='email']:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.signup button {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }

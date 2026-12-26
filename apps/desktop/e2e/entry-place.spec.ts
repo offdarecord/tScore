@@ -147,12 +147,20 @@ async function newEventAtRiders() {
   await expect(window.getByRole('heading', { name: 'Riders', level: 2 })).toBeVisible();
 }
 
+/** An Entry Place button shows Entry Place's logo mark beside its words, loaded (#543). */
+async function showsLogo(name: string): Promise<void> {
+  const mark = window.getByRole('button', { name }).locator('img[data-entry-place-mark]');
+  await expect(mark).toBeVisible();
+  expect(await mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(80);
+}
+
 test('riders come from Entry Place after signing in, with only the scoring details', async () => {
   entryPlace = await startEntryPlace();
   run = await launchApp(undefined, { TSCORE_TEST_ENTRY_PLACE: entryPlace.url });
   ({ window } = run);
   await newEventAtRiders();
 
+  await showsLogo('Import from Entry Place…');
   await window.getByRole('button', { name: 'Import from Entry Place…' }).click();
   const dialog = window.getByRole('dialog', { name: 'Import from Entry Place' });
   await expect(dialog.getByText(/tScore never sees your password/)).toBeVisible();
@@ -190,6 +198,7 @@ test('a new event is filled in from Entry Place, then made with its riders', asy
   run = await launchApp(undefined, { TSCORE_TEST_ENTRY_PLACE: entryPlace.url });
   ({ window } = run);
   await window.getByRole('button', { name: 'New event' }).click();
+  await showsLogo('Fill in from Entry Place…');
   await window.getByRole('button', { name: 'Fill in from Entry Place…' }).click();
   const dialog = window.getByRole('dialog', { name: 'New event from Entry Place' });
   await dialog.getByRole('button', { name: 'Sign in to Entry Place' }).click();
@@ -215,6 +224,7 @@ test('a new event is filled in from Entry Place, then made with its riders', asy
   await expect(window.getByLabel(/^Date\b/)).toHaveValue('2027-02-14');
   await expect(window.getByRole('checkbox', { name: 'VIC 16 sections' })).toBeChecked();
 
+  await showsLogo('Get riders from Entry Place');
   await window.getByRole('button', { name: 'Get riders from Entry Place' }).click();
   await expect(window.getByRole('table', { name: 'New riders' })).toContainText('Avery');
   // Back on the form, the event and where it came from are still there.

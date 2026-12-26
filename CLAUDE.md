@@ -52,6 +52,7 @@ If nothing fits, make it shared (renderer root, documented here and in
 | Previous / next step in a wizard                                  | `StepButtons`                                    |
 | A main button that shows progress, then what's next               | `ProgressButton`                                 |
 | Tabs                                                              | Mantine `Tabs` with `GlidingTabsList`            |
+| A button that goes to Entry Place (shows their logo)              | `EntryPlaceButton`                               |
 | A feature not built yet                                           | `ComingSoonButton`                               |
 | Show an `AppError` to the user                                    | `ErrorAlert`                                     |
 | Mark a required box with no field label (table header)            | `RequiredMark`                                   |

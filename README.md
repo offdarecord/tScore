@@ -148,6 +148,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 - Documentation in `docs/`: [CC BY 4.0](docs/LICENSE).
 - The tScore logo, app icon and banner (`assets/`, `apps/desktop/build/icon.*`): **all rights
   reserved**, not covered by the licences above ([details](assets/LICENSE)).
+- The Entry Place logo on Entry Place buttons belongs to Entry Place and is used with their
+  permission; it isn't covered by the licences above
+  ([details](apps/desktop/src/renderer/src/assets/entry-place/LICENSE)).
 
 "tScore" is the name of this project; modified versions should use a different name and their
 own icon.

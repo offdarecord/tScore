@@ -1,4 +1,4 @@
-<!-- translated-from: ccaae53b -->
+<!-- translated-from: fa5f16cd -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -192,7 +192,7 @@ direcciones, teléfonos y datos médicos y de emergencia se quedan en el sistema
 
 ### Importar desde Entry Place <a id="import-from-entry-place"></a>
 
-Si tu club recibe las inscripciones en Entry Place, tScore puede traer los pilotos por sí mismo, sin descargar ningún archivo. Necesita internet, así que hazlo antes de la prueba.
+Si tu club recibe las inscripciones en Entry Place, tScore puede traer los pilotos por sí mismo, sin descargar ningún archivo. Necesita internet, así que hazlo antes de la prueba. Los botones que van a Entry Place muestran el logotipo de Entry Place.
 
 1. En **Pilotos**, elige **Importar desde Entry Place…**.
 2. La primera vez, elige **Iniciar sesión en Entry Place**. Se abre el navegador: inicia sesión como alguien que organiza las pruebas del club y vuelve a tScore. tScore nunca ve tu contraseña y mantiene la sesión abierta en este portátil hasta que elijas **Cerrar sesión en Entry Place**.

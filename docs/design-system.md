@@ -74,6 +74,8 @@ These pictures are the bar. They're the screenshot tests' baselines
   column of them isn't the loudest thing on the screen.
 - **Keys:** a desk action shows its key on the button (`Kbd`, never the key in brackets in the
   label), and the key works anywhere on the screen. Key names come from `keys.*`.
+- **Goes to Entry Place:** `EntryPlaceButton`, which puts Entry Place's logo mark beside the
+  words. Entry Place allowed this use only, so the logo goes nowhere else.
 - **Not built yet:** `ComingSoonButton`. Can't be used right now: disabled, with the reason
   shown nearby.
 

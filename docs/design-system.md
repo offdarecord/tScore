@@ -5,6 +5,10 @@ stack (React + Mantine) and the hard requirements; this page is the working deta
 consistency review and `/add-lesson` compare screens against it. When a screen and this page
 disagree, fix the screen, or change this page on purpose in the same pull request.
 
+Whether a screen works well for the desk, not only whether it matches, is the
+[design review](maintainers/design-review.md): 20 design laws as questions, checked weekly on changed
+screens and monthly on all of them.
+
 ## Who it's for
 
 Volunteers in a tent: daylight glare, cold hands, a queue of riders, often a borrowed laptop.
@@ -131,3 +135,4 @@ It lives in `motion.css` and `theme.ts`, so a screen gets it by using the shared
 2. `npm run test:e2e`: the axe check, and the screenshot test if the screen is one of the
    reference screens (update the picture on purpose with `--update-snapshots`, on Windows).
 3. Run it with `TSCORE_TEST_LOCALE=en-XA` to catch untranslated or clipped text.
+4. Go through the questions in the [design review](maintainers/design-review.md#the-20-laws).

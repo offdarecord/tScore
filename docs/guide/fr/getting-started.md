@@ -1,4 +1,4 @@
-<!-- translated-from: 89bdbbd2 -->
+<!-- translated-from: dc482f06 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -136,9 +136,11 @@ vers la dernière version.
   de résultats), **Cet ordinateur** (types de carton, réglage de la caméra) et **Fichiers des
   épreuves** (faire le ménage et restaurer une sauvegarde).
 - Avec une épreuve ouverte, la liste à gauche a les écrans dans l'ordre où vous en avez besoin :
-  **Avant l'épreuve** (Contrôle préalable, Réglages de l'épreuve, Pilotes, Étiquettes
-  de carton), puis **Le jour J** (Poste de scan, Saisie manuelle, À vérifier, Avancement, Encore
+  **Avant l'épreuve** (Réglages de l'épreuve, Pilotes, Étiquettes de carton, Contrôle
+  préalable), puis **Le jour J** (Poste de scan, Saisie manuelle, À vérifier, Avancement, Encore
   en piste, Résultats). **← Toutes les épreuves** revient à l'Accueil.
+  Avant l'épreuve, une coche marque chaque étape faite, et **Étiquettes de carton** dit combien il en
+  reste à imprimer. Si votre club n'utilise pas d'étiquettes, laissez.
 - **Aide** (ou **F1**) en haut ouvre ce guide à côté de l'écran où vous êtes. **Chercher dans
   l'aide**, en haut du guide, trouve des mots dans toutes les pages : tapez un mot comme
   "sauvegarde" ou "F11" et choisissez une page ou un titre dans la liste. **Ctrl+F** (**Cmd+F**
@@ -155,8 +157,6 @@ vers la dernière version.
   - **Couleurs** est **Clair**, **Sombre** ou **Comme Windows**. Clair se lit le mieux en plein jour ;
     Sombre repose les yeux dans un local ou une remorque peu éclairés. Les impressions, PDF et
     étiquettes sont toujours clairs.
-- Les boutons gris qui disent "Prévu dans une prochaine version de tScore" sont des fonctions
-  pas encore faites.
 - **À propos → Proposer une fonction** pose quelques questions sur une idée, puis vous laisse
   l'envoyer par e-mail, la copier ou l'enregistrer. Fonctionne sans internet.
 - **À propos → Licences open source** ouvre les licences des bibliothèques avec lesquelles tScore

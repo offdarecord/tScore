@@ -93,8 +93,13 @@ test('a Ridernet export is checked, matched and imported, without personal detai
   await expect(importButton).toBeEnabled();
   await importButton.click();
 
-  await expect(window.getByRole('status')).toHaveText('5 riders imported.');
+  await expect(window.getByRole('status')).toContainText('5 riders imported.');
   await expect(window.getByText('5 riders.')).toBeVisible();
+  // The next step is offered, and the sample list is out of the way now there are riders.
+  await expect(window.getByRole('button', { name: 'Go to Card labels' })).toBeVisible();
+  await window.getByRole('button', { name: 'More for riders' }).click();
+  await expect(window.getByRole('menuitem', { name: 'Save a sample rider list…' })).toBeVisible();
+  await window.keyboard.press('Escape');
   const list = window.getByRole('region', { name: 'Rider list' });
   // Numbered by class order (Trial 4, then Trial 5), then surname.
   await expect(list.getByRole('row').nth(1)).toContainText('1Casey Hill');
@@ -162,7 +167,7 @@ test('the entry list adds its classes, and the desk merges, undoes and renames t
   const importButton = window.getByRole('button', { name: 'Import 6 riders' });
   await expect(importButton).toBeEnabled();
   await importButton.click();
-  await expect(window.getByRole('status')).toHaveText('6 riders imported.');
+  await expect(window.getByRole('status')).toContainText('6 riders imported.');
   const list = window.getByRole('region', { name: 'Rider list' });
   await expect(list.getByRole('row', { name: /Casey Hill/ })).toContainText('Twinshock');
   await expect(list.getByRole('row', { name: /Drew Field/ })).toContainText('Juniors');

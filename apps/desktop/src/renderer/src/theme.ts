@@ -89,10 +89,16 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     // A light blue button (Help, All events) darkens to blue 2 on hover by default, and its
     // blue 9 text is then 4.0:1. Lighten to blue 0 instead: 5.6:1, and still a visible change.
     '--mantine-color-blue-light-hover': 'var(--mantine-color-blue-0)',
+    // Mantine's own red, for what's wrong under a box, is only 3.3:1 on white.
+    '--mantine-color-error': 'var(--ts-error-fg)',
     ...STATUS.light,
   },
   // Mantine's dark "dimmed" (#828282) is about 4:1 on the dark background; this is about 7.8:1.
-  dark: { '--mantine-color-dimmed': 'var(--mantine-color-dark-1)', ...STATUS.dark },
+  dark: {
+    '--mantine-color-dimmed': 'var(--mantine-color-dark-1)',
+    '--mantine-color-error': 'var(--ts-error-fg)',
+    ...STATUS.dark,
+  },
 });
 
 /**

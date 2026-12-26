@@ -9,7 +9,8 @@ While any card is missing or any score is undecided, results are **provisional**
 the screen says what's missing (for example "2 cards still missing. Positions may change."):
 choose **See what's missing** for the list. Riders waiting for a lap say so in their row.
 
-When every card is in, it says **All cards are in**. Check the results, then mark them final.
+When every card is in, it says **All cards are in**. Check the results, then
+[mark them final](#mark-results-final) before you save them to share.
 
 ## Ranking and ties
 

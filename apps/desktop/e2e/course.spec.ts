@@ -98,6 +98,7 @@ test('who is overdue and still on course follows the cards in, with Mark DNF and
   await expect(overdue).toContainText('Rider 3');
   await expect(overdue).toContainText('Trial 3 laps average 10 min');
   await expect(window.getByText('3 of 6')).toBeVisible();
+  await expect(window.getByText('3 to go')).toBeVisible();
 
   // Mark rider 3 DNF, undo it, then mark again.
   const row3 = overdue

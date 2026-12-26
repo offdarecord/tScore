@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { launchApp, openMoreSettings, type Launched } from './app';
 
 // Gate trials (ADR 0018, #475): each section scores the sum of the gates punched, 0 to 11, and
 // the highest total wins. Invented riders only. Practice cards stand in for the camera.
@@ -40,12 +40,16 @@ async function gateEvent() {
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Gate Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await openMoreSettings(window);
   await window
     .getByLabel('Type of trial')
     .selectOption({ label: 'Gate trial: highest total wins' });
   await expect(
     window.getByText(/Each section scores the sum of the gates cleared \(0 to 11\)/),
   ).toBeVisible();
+  // Folded away again, the line still says it's a gate trial.
+  await window.getByRole('button', { name: 'Hide more settings' }).click();
+  await expect(window.getByText(/^Gate trial · Numbers from 1 · /)).toBeVisible();
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
   const csv = join(run.userData, 'riders.csv');
@@ -76,7 +80,7 @@ test('a gate card reads each section as the sum of its gates and always waits fo
     .getByRole('switch', { name: 'Save clear cards automatically' })
     .click({ force: true });
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
-  await expect(read.getByRole('button', { name: 'Save this reading (Enter)' })).toBeVisible({
+  await expect(read.getByRole('button', { name: 'Save this reading' })).toBeVisible({
     timeout: 10_000,
   });
   await expect(window.getByTestId('auto-save-countdown')).toHaveCount(0);

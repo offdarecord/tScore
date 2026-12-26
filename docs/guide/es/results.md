@@ -1,4 +1,4 @@
-<!-- translated-from: 8e51c2c6 -->
+<!-- translated-from: 00558958 -->
 
 # Resultados <a id="results"></a>
 
@@ -14,7 +14,8 @@ tarjetas. Las posiciones pueden cambiar."): elige **Ver lo que falta** para ver 
 pilotos a los que les falta una vuelta lo indican en su fila.
 
 Cuando han llegado todas las tarjetas, dice **Todas las tarjetas han llegado**. Revisa los
-resultados y después márcalos como definitivos.
+resultados y después [márcalos como definitivos](#mark-results-final) antes de guardarlos para
+compartirlos.
 
 ## Clasificación y empates <a id="ranking-and-ties"></a>
 

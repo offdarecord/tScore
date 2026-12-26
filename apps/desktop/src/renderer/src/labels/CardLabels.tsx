@@ -55,7 +55,14 @@ const SKIP_WORDS = {
 type Which = 'all' | 'unprinted' | 'rider';
 
 /** Card labels: one sticky label per rider for each lap their class rides (architecture §8.1). */
-export function CardLabels({ event }: { readonly event: OpenEvent }) {
+export function CardLabels({
+  event,
+  onPrinted,
+}: {
+  readonly event: OpenEvent;
+  /** Labels were saved for printing: the count of labels left to print has changed. */
+  readonly onPrinted?: () => void;
+}) {
   const [layout, setLayout] = useState<LabelLayoutChoice>(event.setup.labels?.layout ?? 'auto');
   const [start, setStart] = useState(1);
   const [qr, setQr] = useState(event.setup.labels?.qr ?? true);
@@ -106,6 +113,7 @@ export function CardLabels({ event }: { readonly event: OpenEvent }) {
       setSaved((t) => t('labels.saved', { labels, path }));
       const again = await window.tscore.labels(request);
       if (again.ok) setView(again.value);
+      onPrinted?.();
     }
   }
 

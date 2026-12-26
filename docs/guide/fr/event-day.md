@@ -1,4 +1,4 @@
-<!-- translated-from: 50ff5b46 -->
+<!-- translated-from: 10ba0620 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -142,7 +142,7 @@ les scores enregistrés et cette lecture s'affichent l'un au-dessus de l'autre, 
 diffèrent marquées. Pour garder cette lecture, choisissez **Remplacer les scores enregistrés par
 cette lecture…** et confirmez : elle est enregistrée comme une modification, et les anciens scores
 restent dans l'historique du carton, comme pour une modification dans la Saisie manuelle.
-**Entrée** ne remplace jamais un carton enregistré. **Relire (Échap)** le relit, et **Ouvrir en
+**Entrée** ne remplace jamais un carton enregistré. **Relire** (Échap) le relit, et **Ouvrir en
 Saisie manuelle** y ouvre le carton.
 
 Quand un carton est sur le tapis et que tScore ne peut pas le lire, le poste dit **Un carton est là
@@ -414,7 +414,7 @@ inscrits au journal.
 Dans un trial à portes, chaque zone a des portes qui valent 1, 2, 3 et 5, marquées sur le carton
 habituel. Le contrôleur poinçonne chaque porte franchie par le pilote, et la zone compte leur
 somme, de 0 à 11. Le total le plus haut gagne. Choisissez **Trial à portes** comme **Type de
-trial** dans les [Réglages de l'épreuve](before-the-event.md#event-setup). Toute l'épreuve est d'un
+trial**, sous **Autres réglages** dans les [Réglages de l'épreuve](before-the-event.md#event-setup). Toute l'épreuve est d'un
 seul type : pour un week-end avec un jour normal et un jour à portes, créez deux épreuves et
 réunissez-les dans un [championnat](series.md).
 
@@ -535,7 +535,8 @@ Quels cartons sont rendus, pour chaque pilote et chaque tour, mis à jour à cha
 de carton et toutes les 30 secondes.
 
 - Les compteurs en haut : **Cartons rendus**, **En retard**, **Encore en piste**, et **DNF /
-  DNS**.
+  DNS**. **Cartons rendus** dit aussi combien il en reste. **En retard** passe en rouge plein dès qu'un
+  pilote l'est.
 - Affichez **Tous les pilotes**, seulement les **Tours manquants**, ou seulement les pilotes **En
   retard**.
 - Chaque tour affiche son total dès que le carton est rendu, ou **…** tant qu'il manque un score. **Retard** veut dire en retard : le

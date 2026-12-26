@@ -123,8 +123,10 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
   **After the event** (series points, a results file), **This laptop** (card types, camera setup)
   and **Event files** (tidying up, and restoring from a backup).
 - With an event open, the list on the left has the screens in the order you need them: **Before
-  the event** (Pre-event check, Event setup, Riders, Card labels), then **On the day** (Scan
+  the event** (Event setup, Riders, Card labels, Pre-event check), then **On the day** (Scan
   desk, Manual entry, Review queue, Progress, Still on course, Results). **← All events** goes back to Home.
+  Before the event, a tick marks each step that's done, and **Card labels** says how many are left to
+  print. If your club doesn't use labels, leave that one.
 - **Help** (or **F1**) at the top opens this guide beside the screen you're on.
   **Search help** at the top of the guide finds key words in every page: type a word such as
   "backup" or "F11" and choose a page or heading from the list. **Ctrl+F** (**Cmd+F** on a Mac)
@@ -139,7 +141,6 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
   - **Colour scheme** is **Light**, **Dark** or **Match Windows**. Light is clearest in daylight;
     Dark is easier on the eyes in a dim clubroom or trailer.
     Printouts, PDFs and labels are always light.
-- Grey buttons that say "Coming in a later version" are features not built yet.
 - **About → Suggest a feature** asks a few questions about an idea, then lets you email, copy
   or save it. It works without internet.
 - **About → Open-source licences** opens the licences of the libraries tScore is built with.

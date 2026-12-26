@@ -152,7 +152,7 @@ test('a hole punched off-centre is offered as a probable score, highlighted, and
   ).toBeVisible();
   // The likely score is filled in, in its own colour: a 1, punched off-centre.
   await expect(read.locator('span[title="Probable: check it against the card"]')).toHaveText('1');
-  await expect(read.getByRole('button', { name: 'Save this reading (Enter)' })).toBeVisible();
+  await expect(read.getByRole('button', { name: 'Save this reading' })).toBeVisible();
   await window.screenshot({ path: test.info().outputPath('probable-reading.png') });
   await accessible('Scan desk: a probable reading');
   // Nothing is saved until a person does.
@@ -242,7 +242,7 @@ test('a probable score still shows when another section is unclear, and goes to 
     ),
   ).toHaveText('0');
   await expect(read.locator('span[title="MULTI_PUNCH"]')).toHaveText('?');
-  await expect(read.getByRole('button', { name: 'Send to Review queue (Enter)' })).toBeVisible();
+  await expect(read.getByRole('button', { name: 'Send to Review queue' })).toBeVisible();
   await accessible('Scan desk: a probable score beside an unclear one');
   await window.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await window.keyboard.press('Enter');
@@ -271,7 +271,7 @@ test('a probable reading can go to the Review queue with R, to check later', asy
     { timeout: 15_000 },
   );
   const read = window.getByRole('region', { name: 'Card read' });
-  const send = read.getByRole('button', { name: 'Send to Review queue (R)' });
+  const send = read.getByRole('button', { name: 'Send to Review queue' });
   await expect(send).toBeVisible();
   await expect(send).toHaveAttribute('aria-keyshortcuts', 'R');
   await window.screenshot({ path: test.info().outputPath('send-probable.png') });

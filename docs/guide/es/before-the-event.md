@@ -1,4 +1,4 @@
-<!-- translated-from: 78cb1b3a -->
+<!-- translated-from: fa5f16cd -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -34,7 +34,9 @@ categoría sin usar en los resultados ni en las etiquetas.
 
 - **Nombre de la prueba** y **Código de la prueba**: un código corto hecho a partir del nombre.
   Va en el código QR de cada etiqueta de tarjeta, así que fíjalo antes de imprimir las etiquetas.
-- **Club** y el número de **Días**.
+- **Club**.
+- **Fecha** de cada día, **Inicio de la vuelta 1** y el número de **Días**. Los pilotos con su propia
+  hora de salida la conservan.
 - **Tipos de tarjeta**: las tarjetas de puntuación que pueden usar los comisarios en esta prueba.
   tScore marca las que usa el **Club** cuando las conoce, o VIC 16 sections cuando no, y todos los
   tipos de tarjeta enseñados o importados en este portátil (consulta
@@ -54,9 +56,12 @@ categoría sin usar en los resultados ni en las etiquetas.
   de la vuelta 1, o en la primera fila de la segunda mitad de la tarjeta. Pregunta al club cuál
   usan sus comisarios. Consulta
   [Dos vueltas en una tarjeta](event-day.md#two-laps-on-one-card).
+- **Más ajustes**: los que la mayoría de los clubes nunca cambia, resumidos en una línea que dice cómo
+  están. Elige **Cambiar** para abrirlos.
+
+En **Más ajustes**:
+
 - **Primer dorsal**: dónde empieza la numeración al importar la lista de inscritos.
-- **Fecha** de cada día, e **Inicio de la vuelta 1**. Los pilotos con su propia hora de salida la
-  conservan.
 - **Tipo de trial**: un trial normal (gana el total más bajo) o un trial de puertas, donde cada
   zona puntúa la suma de las puertas superadas y gana el total más alto (consulta
   [Trials de puertas](event-day.md#gate-trials)). Cuando ya hay una tarjeta, el tipo no se puede
@@ -223,7 +228,8 @@ Avery,Stone,Trial 1,Example MCC,100001,,,Beta Evo 300
 Drew,Field,Trial 2,Sample Trials Club,100004,,NC,Sherco ST 300
 ```
 
-La forma fácil: en **Pilotos**, elige **Guardar una lista de pilotos de ejemplo…**. Guarda una
+La forma fácil: en **Pilotos**, elige **Guardar una lista de pilotos de ejemplo…**
+(cuando la prueba ya tiene pilotos, está en **⋯**). Guarda una
 lista de diez pilotos inventados en las categorías predeterminadas, sin necesidad de internet.
 Ábrela en Excel, cambia los pilotos por los tuyos, y después **Archivo → Guardar como** y elige
 **CSV UTF-8 (delimitado por comas)**. El "CSV" normal puede estropear los nombres con acentos.

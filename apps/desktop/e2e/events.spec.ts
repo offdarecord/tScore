@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { launchApp, openMoreSettings, type Launched } from './app';
 
 let run: Launched;
 let window: Page;
@@ -207,9 +207,39 @@ test('a new event starts with no classes; the usual ones and single ones are add
   await expect(window.getByLabel('Name of Minder')).toBeVisible();
 });
 
+test('settings a club rarely changes are folded into a line, which opens when one is wrong', async () => {
+  await fillNewEvent(window);
+  const line = window.getByText(
+    'Normal trial · Numbers from 1 · Overdue after 30 min · Printed in English · Australia (Sat 6 Feb 2027)',
+  );
+  await expect(line).toBeVisible();
+  await expect(window.getByLabel('Overdue after (minutes)')).toHaveCount(0);
+
+  await openMoreSettings(window);
+  await expect(line).toHaveCount(0);
+  await window.getByLabel('Overdue after (minutes)').fill('45');
+  await window.getByLabel('First rider number').fill('');
+  await window.getByRole('button', { name: 'Hide more settings' }).click();
+
+  // Leaving the box marked it wrong, so it stays open to be fixed.
+  const first = window.getByLabel('First rider number');
+  await expect(first).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Hide more settings' })).toBeDisabled();
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  await first.fill('100');
+  await window.getByRole('button', { name: 'Hide more settings' }).click();
+  await expect(window.getByText(/Numbers from 100 · Overdue after 45 min/)).toBeVisible();
+});
+
 test("printed dates follow the event's region; screens follow the laptop's (#65)", async () => {
   // Made on an Australian laptop, so it prints Australian dates.
   await fillNewEvent(window);
+  await openMoreSettings(window);
   await expect(window.getByLabel('Printing region')).toHaveValue('AU');
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
@@ -221,6 +251,7 @@ test("printed dates follow the event's region; screens follow the laptop's (#65)
   await window.getByRole('button', { name: 'Open Example Club Trial' }).click();
   const nav = window.getByRole('navigation', { name: 'Event' });
   await expect(nav.getByText('ECT · Sat Feb 6 2027')).toBeVisible();
+  await openMoreSettings(window);
   const region = window.getByLabel('Printing region');
   await expect(region).toHaveValue('AU');
   await expect(region.locator('option:checked')).toHaveText('Australia (Sat 6 Feb 2027)');
@@ -233,5 +264,6 @@ test("printed dates follow the event's region; screens follow the laptop's (#65)
   // A new event on this laptop starts with its region.
   await window.getByRole('button', { name: 'All events' }).click();
   await window.getByRole('button', { name: 'New event' }).click();
+  await openMoreSettings(window);
   await expect(window.getByLabel('Printing region')).toHaveValue('US');
 });

@@ -118,6 +118,9 @@ export function Results({ event }: { readonly event: OpenEvent }) {
   const tied = (className: string) =>
     new Set(needed.filter((t) => t.className === className).flatMap((t) => t.numbers));
 
+  // Every card in, not final yet: marking them final (or the ride-off) comes before saving.
+  const saveLater = !locked && classes.length > 0 && gaps.length === 0;
+
   return (
     <Stack gap="lg" maw={1300}>
       <Group justify="space-between" wrap="wrap" align="flex-start">
@@ -130,6 +133,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
           <LiveScreenButton />
           {/* Everything for sharing results, into one folder (#551). */}
           <Button
+            variant={saveLater ? 'default' : 'filled'}
             onClick={() => setSaving(true)}
             disabled={classes.length === 0}
             rightSection={<Kbd>{i18next.t(isMac ? 'saveResults.keyMac' : 'saveResults.key')}</Kbd>}
@@ -314,13 +318,8 @@ export function Results({ event }: { readonly event: OpenEvent }) {
 
 function Status(props: { gaps: readonly ResultsGapInfo[]; open: boolean; onToggle: () => void }) {
   const { gaps } = props;
-  if (gaps.length === 0) {
-    return (
-      <Alert color="green" role="status" title={i18next.t('results.allIn')}>
-        {i18next.t('results.allInHelp')}
-      </Alert>
-    );
-  }
+  // Every card in: FinalPanel says so, with what to do next.
+  if (gaps.length === 0) return null;
   // One line per card (a rider in two classes appears once).
   const lines = [
     ...new Map(
@@ -529,8 +528,8 @@ const when = (iso: string) =>
 
 /**
  * Final results: mark them final once every card is in (a numbered revision), or, when final,
- * reopen them with a reason to correct something. Until they can be marked, it isn't shown: the
- * line above says what's missing. Nothing that affects results can change
+ * reopen them with a reason to correct something. One line, like PROVISIONAL, with the one thing
+ * to do next. Until they can be marked, it isn't shown: the line above says what's missing. Nothing that affects results can change
  * while they're final.
  */
 function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) => void }) {
@@ -541,6 +540,8 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
   const [busy, setBusy] = useState(false);
   const final = view.final && !view.final.reopened ? view.final : null;
   const reopened = view.final?.reopened ? view.final : null;
+  // A rider in two classes counts once.
+  const riders = new Set(view.results.classes.flatMap((c) => c.entries.map((e) => e.number))).size;
   // Every card in, and every podium tie after count-back decided (#437).
   const rideOffs = view.rideOffs.needed.length;
   const complete =
@@ -567,24 +568,28 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
     return (
       <Paper
         radius="md"
-        p="md"
+        px="md"
+        py="xs"
         component="section"
         aria-label={i18next.t('results.finalRegion')}
-        style={{
-          background: 'var(--ts-ok-bg)',
-          color: 'var(--ts-ok-fg)',
-          border: '2px solid var(--ts-ok-fg)',
-        }}
+        bg="var(--ts-ok-solid)"
+        c="white"
       >
-        <Group justify="space-between" wrap="wrap" gap="sm" align="flex-start">
-          <div>
+        <Group justify="space-between" gap="sm">
+          <Group gap="md" align="baseline">
             <Text fw={800} fz="xl">
+              <span aria-hidden="true">✓ </span>
               {final.revision > 1
                 ? i18next.t('results.finalRevision', { revision: final.revision })
                 : i18next.t('results.final')}
             </Text>
-            <Text>{i18next.t('results.markedFinal', { when: when(final.markedAt) })}</Text>
-          </div>
+            <Text>
+              {i18next.t('results.markedFinal', {
+                when: when(final.markedAt),
+                riders: i18next.t('riders.count', { count: riders }),
+              })}
+            </Text>
+          </Group>
           <Button variant="default" onClick={() => setAsking('reopen')}>
             {i18next.t('results.reopenButton')}
           </Button>
@@ -632,9 +637,15 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
     <Paper
       withBorder
       radius="md"
-      p="md"
+      px="md"
+      py={complete ? 'xs' : 'md'}
       component="section"
       aria-label={i18next.t('results.markRegion')}
+      {...(complete && {
+        bg: 'var(--ts-ok-bg)',
+        c: 'var(--ts-ok-fg)',
+      })}
+      bd={complete ? '2px solid var(--ts-ok-solid)' : undefined}
     >
       <Stack gap="sm">
         {reopened && (
@@ -666,15 +677,24 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
           </div>
         )}
         <Group justify="space-between" wrap="wrap" gap="sm">
-          <Text>
-            {rideOffs > 0
-              ? i18next.t('results.notYetRideOff', { count: rideOffs })
-              : complete
-                ? view.nextRevision > 1
+          {complete ? (
+            <Group gap="md" align="baseline" role="status">
+              <Text fw={800} fz="xl">
+                {i18next.t('results.allIn')}
+              </Text>
+              <Text>
+                {view.nextRevision > 1
                   ? i18next.t('results.whenConfirmedRevision', { revision: view.nextRevision })
-                  : i18next.t('results.whenConfirmed')
+                  : i18next.t('results.whenConfirmed')}
+              </Text>
+            </Group>
+          ) : (
+            <Text>
+              {rideOffs > 0
+                ? i18next.t('results.notYetRideOff', { count: rideOffs })
                 : i18next.t('results.notYet')}
-          </Text>
+            </Text>
+          )}
           {complete && (
             <Button onClick={() => setAsking('final')}>
               {view.nextRevision > 1

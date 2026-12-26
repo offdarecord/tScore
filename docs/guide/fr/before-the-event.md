@@ -1,4 +1,4 @@
-<!-- translated-from: 78cb1b3a -->
+<!-- translated-from: fa5f16cd -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -37,7 +37,9 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
 
 - **Nom de l'épreuve**, et **Code de l'épreuve** : un code court tiré du nom. Il figure dans le
   code QR de chaque étiquette de carton : fixez-le donc avant d'imprimer les étiquettes.
-- **Club**, et le nombre de **Jours**.
+- **Club**.
+- **Date** de chaque jour, **Départ du tour 1**, et le nombre de **Jours**. Les pilotes qui ont leur
+  propre heure de départ la gardent.
 - **Types de carton** : les cartons de pointage que les commissaires peuvent utiliser à cette
   épreuve. tScore coche ceux que le **Club** utilise quand il les connaît, ou VIC 16 sections
   sinon, et tous les types de carton appris ou importés sur cet ordinateur (voir
@@ -56,10 +58,13 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
   moitié du carton, tScore demande où la zone 1 du tour 2 est poinçonnée : juste après le
   tour 1, ou sur la première ligne de la seconde moitié du carton. Demandez au club ce que font
   ses commissaires. Voir [Deux tours sur un carton](event-day.md#two-laps-on-one-card).
+- **Autres réglages** : ceux que la plupart des clubs ne changent jamais, résumés en une ligne qui dit
+  comment ils sont réglés. Choisissez **Modifier** pour les ouvrir.
+
+Dans **Autres réglages** :
+
 - **Premier numéro de pilote** : le point de départ de la numérotation à l'import de la liste des
   engagés.
-- **Date** de chaque jour, et **Départ du tour 1**. Les pilotes qui ont leur propre heure de
-  départ la gardent.
 - **Type de trial** : un trial normal (le plus petit total gagne) ou un trial à portes, où chaque
   zone compte la somme des portes franchies et le plus grand total gagne (voir
   [Trials à portes](event-day.md#gate-trials)). Dès qu'un carton est rendu, le type ne peut plus
@@ -233,7 +238,8 @@ Avery,Stone,Trial 1,Example MCC,100001,,,Beta Evo 300
 Drew,Field,Trial 2,Sample Trials Club,100004,,NC,Sherco ST 300
 ```
 
-Le plus simple : dans **Pilotes**, choisissez **Enregistrer un exemple de liste de pilotes…**.
+Le plus simple : dans **Pilotes**, choisissez **Enregistrer un exemple de liste de pilotes…**
+(dès que l'épreuve a des pilotes, c'est sous **⋯**).
 Une liste de dix pilotes inventés dans les catégories par défaut est enregistrée, sans besoin
 d'internet. Ouvrez-la dans Excel, remplacez les pilotes par les vôtres, puis **Fichier →
 Enregistrer sous** et choisissez **CSV UTF-8 (délimité par des virgules)**. Le « CSV » simple

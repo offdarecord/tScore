@@ -1,4 +1,4 @@
-<!-- translated-from: 89bdbbd2 -->
+<!-- translated-from: dc482f06 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -138,10 +138,12 @@ Version.
   Ergebnisdatei), **Dieser Laptop** (Kartentypen, Kameraeinrichtung) und **Veranstaltungsdateien**
   (aufräumen und aus einer Sicherung wiederherstellen).
 - Bei offener Veranstaltung hat die Liste links die Bildschirme in der Reihenfolge, in der Sie
-  sie brauchen: **Vor der Veranstaltung** (Vorab-Prüfung, Einrichtung, Fahrer,
-  Kartenetiketten), dann **Am Veranstaltungstag** (Scanplatz, Manuelle Eingabe, Zu prüfen,
+  sie brauchen: **Vor der Veranstaltung** (Einrichtung, Fahrer, Kartenetiketten,
+  Vorab-Prüfung), dann **Am Veranstaltungstag** (Scanplatz, Manuelle Eingabe, Zu prüfen,
   Fortschritt, Noch auf der Strecke, Ergebnisse). **← Alle Veranstaltungen** führt zurück zu
-  Start.
+  Start. Vor der Veranstaltung markiert ein Häkchen jeden erledigten Schritt, und
+  **Kartenetiketten** zeigt, wie viele noch zu drucken sind. Wenn Ihr Club keine Etiketten benutzt,
+  lassen Sie das aus.
 - **Hilfe** (oder **F1**) oben öffnet dieses Handbuch neben dem aktuellen Bildschirm. **Hilfe
   durchsuchen** oben im Handbuch findet Wörter auf allen Seiten: tippen Sie ein Wort wie
   "Sicherung" oder "F11" und wählen Sie eine Seite oder Überschrift aus der Liste. **Strg+F**
@@ -158,8 +160,6 @@ Version.
   - **Farben** ist **Hell**, **Dunkel** oder **Wie Windows**. Hell ist bei Tageslicht am
     deutlichsten; Dunkel schont die Augen im dämmrigen Vereinsheim oder Anhänger. Ausdrucke, PDFs
     und Etiketten sind immer hell.
-- Graue Schaltflächen mit "Kommt in einer späteren Version von tScore" sind noch nicht gebaute
-  Funktionen.
 - **Über → Funktion vorschlagen** stellt ein paar Fragen zu einer Idee und lässt Sie sie dann
   per E-Mail senden, kopieren oder speichern. Funktioniert ohne Internet.
 - **Über → Open-Source-Lizenzen** öffnet die Lizenzen der Bibliotheken, mit denen tScore gebaut

@@ -1,4 +1,4 @@
-<!-- translated-from: 8e51c2c6 -->
+<!-- translated-from: 00558958 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -14,7 +14,7 @@ auf der Seite steht, was fehlt (zum Beispiel „Noch 2 Karten fehlen. Platzierun
 haben einen Hinweis in ihrer Zeile.
 
 Wenn alle Karten da sind, steht dort **Alle Karten sind da**. Prüfen Sie die Ergebnisse und
-markieren Sie sie dann als endgültig.
+[markieren Sie sie dann als endgültig](#mark-results-final), bevor Sie sie zum Teilen speichern.
 
 ## Rangfolge und Gleichstand <a id="ranking-and-ties"></a>
 

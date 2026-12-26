@@ -1,10 +1,12 @@
 import {
+  ActionIcon,
   Alert,
   Badge,
   Box,
   Button,
   Checkbox,
   Group,
+  Menu,
   Modal,
   NativeSelect,
   Paper,
@@ -135,18 +137,35 @@ export function Riders({ event, justImported, onImport, onLabels, onEventChange 
           <EntryPlaceButton variant="default" onClick={() => setFromEntryPlace(true)}>
             {t('riders.importEntryPlace')}
           </EntryPlaceButton>
-          <Button variant="default" onClick={() => void saveSample()}>
-            {t('riders.saveSample')}
-          </Button>
           <Button variant="default" onClick={() => setAdding(true)}>
             {t('riders.late')}
           </Button>
+          {/* A start for a list with no entry system: in view until there are riders. */}
+          {count === 0 ? (
+            <Button variant="default" onClick={() => void saveSample()}>
+              {t('riders.saveSample')}
+            </Button>
+          ) : (
+            <Menu position="bottom-end" withinPortal>
+              <Menu.Target>
+                <ActionIcon variant="default" size="lg" aria-label={t('riders.more')}>
+                  ⋯
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item onClick={() => void saveSample()}>{t('riders.saveSample')}</Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+          )}
         </Group>
       </Group>
 
       {justImported !== undefined && (
-        <Alert color="green" role="status">
-          {t('riders.imported', { count: justImported })}
+        <Alert color="green" role="status" title={t('riders.imported', { count: justImported })}>
+          <Group justify="space-between" wrap="wrap" gap="sm">
+            <span>{t('riders.printNext')}</span>
+            {onLabels && <Button onClick={onLabels}>{t('riders.goToLabels')}</Button>}
+          </Group>
         </Alert>
       )}
       {error && (

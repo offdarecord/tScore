@@ -1,10 +1,11 @@
-import { Box, Button, Stack, Text } from '@mantine/core';
+import { Box, Button, Stack, Text, VisuallyHidden } from '@mantine/core';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EntryListFile, OpenEvent } from '../../shared/ipc';
 import { ManualEntry, type CardToEnter } from './cards/ManualEntry';
 import { MissingCardTypes } from './cards/MissingCardTypes';
 import { PreEventCheck } from './check/PreEventCheck';
+import { useBeforeEvent } from './check/useBeforeEvent';
 import { OnCourse } from './course/OnCourse';
 import { Progress } from './course/Progress';
 import { CardLabels } from './labels/CardLabels';
@@ -58,6 +59,7 @@ export function EventNav(props: {
   const { t } = useTranslation();
   const date = setup.days[0]?.date;
   const waiting = useReviewCount(event);
+  const before = useBeforeEvent(event);
   return (
     <Stack gap={2} component="nav" aria-label={t('nav.label')}>
       <BackButton onBack={onClose} />
@@ -73,25 +75,29 @@ export function EventNav(props: {
       <NavHeading>{t('nav.before')}</NavHeading>
       <NavGroup>
         <NavLink
-          label={t('nav.check')}
-          current={page.name === 'check'}
-          onClick={() => onNavigate({ name: 'check' })}
-        />
-        <NavLink
           label={t('nav.setup')}
+          done={before.setup}
           current={page.name === 'setup'}
           onClick={() => onNavigate({ name: 'setup' })}
         />
         <NavLink
           label={t('nav.riders')}
-          count={event.riders}
+          note={event.riders ? String(event.riders) : undefined}
+          done={before.riders}
           current={page.name === 'riders' || page.name === 'import'}
           onClick={() => onNavigate({ name: 'riders' })}
         />
         <NavLink
           label={t('nav.labels')}
+          below={before.toPrint > 0 ? t('nav.toPrint', { count: before.toPrint }) : undefined}
+          done={before.labels}
           current={page.name === 'labels'}
           onClick={() => onNavigate({ name: 'labels' })}
+        />
+        <NavLink
+          label={t('nav.check')}
+          current={page.name === 'check'}
+          onClick={() => onNavigate({ name: 'check' })}
         />
       </NavGroup>
       <NavHeading>{t('nav.onTheDay')}</NavHeading>
@@ -172,31 +178,52 @@ function NavGroup({ children }: { children: React.ReactNode }) {
 function NavLink(props: {
   label: string;
   current: boolean;
-  count?: number;
+  /** Said at the link's right: how many riders. */
+  note?: string | undefined;
+  /** Said under the link's words, where there's room in every language: "12 to print". */
+  below?: string | undefined;
+  /** This step before the event is done: a tick. */
+  done?: boolean;
   /** The link's full name for a screen reader, when it shows a badge. */
   name?: string;
-  /** Drawn at the link's right instead of the count, e.g. the Review queue's red count. */
+  /** Drawn at the link's right instead of the note, e.g. the Review queue's red count. */
   badge?: React.ReactNode;
   onClick: () => void;
 }) {
+  const { t } = useTranslation();
+  const done = props.done && <VisuallyHidden> {t('nav.done')}</VisuallyHidden>;
   const button = (
     <Button
       variant={props.current ? 'light' : 'subtle'}
       {...(!props.current && { color: 'dark' })}
       justify="space-between"
       fullWidth
+      {...(props.below && { h: 'auto', py: 'xs' })}
       {...(props.current && { 'aria-current': 'page' as const })}
       {...(props.name && { 'aria-label': props.name })}
       rightSection={
-        props.count ? (
-          <Text size="sm" c="dimmed">
-            {props.count}
+        props.note ? (
+          <Text size="sm" c="dimmed" mr={8}>
+            {props.note}
+            {done}
           </Text>
         ) : undefined
       }
       onClick={props.onClick}
     >
-      {props.label}
+      {props.below ? (
+        <Box component="span" ta="left">
+          {props.label}{' '}
+          <Text span display="block" size="xs" c="dimmed">
+            {props.below}
+          </Text>
+        </Box>
+      ) : (
+        <>
+          {props.label}
+          {!props.note && done}
+        </>
+      )}
     </Button>
   );
   // The badge sits over the link, not inside it: the link's name ("Review queue, 21 waiting")
@@ -205,6 +232,21 @@ function NavLink(props: {
   return (
     <Box pos="relative">
       {button}
+      {props.done && (
+        // In the button's own padding, so a long name (French) keeps its room.
+        <Text
+          aria-hidden
+          c="var(--ts-ok-fg)"
+          size="sm"
+          fw={700}
+          pos="absolute"
+          right={2}
+          top="50%"
+          style={{ transform: 'translateY(-50%)', pointerEvents: 'none' }}
+        >
+          ✓
+        </Text>
+      )}
       {props.badge && (
         <Box
           aria-hidden
@@ -267,7 +309,10 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard, onCamer
       />
     );
   }
-  if (page.name === 'labels') return <CardLabels event={event} />;
+  if (page.name === 'labels') {
+    // A new object, so the side menu's count of labels left to print is worked out again.
+    return <CardLabels event={event} onPrinted={() => onChange({ ...event })} />;
+  }
   if (page.name === 'check') {
     return (
       <PreEventCheck

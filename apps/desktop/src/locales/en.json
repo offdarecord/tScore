@@ -100,7 +100,9 @@
     "reviewWaiting": "Review queue, {{count}} waiting",
     "progress": "Progress",
     "course": "Still on course",
-    "results": "Results"
+    "results": "Results",
+    "done": "done",
+    "toPrint": "{{count}} to print"
   },
   "home": {
     "events": "Events",
@@ -223,8 +225,6 @@
     "filledIn": "{{name}}. Check the event, its dates and its card types, and change anything that isn't right. Then get its riders below.",
     "ridersFromEntryPlaceHelp": "Check the event above, then get its riders. The event's classes come from them. You can also choose an entry list file instead.",
     "ridersFromEntryPlace": "Get riders from Entry Place",
-    "copyPrevious": "Copy from a previous event…",
-    "saveTemplate": "Save as template",
     "event": "Event",
     "name": "Event name",
     "code": "Event code",
@@ -290,7 +290,7 @@
     "notSaved": "The event wasn't saved",
     "create": "Create event",
     "fromListTitle": "Start from the entry list",
-    "fromListHelp": "Have an entry list from Ridernet, Entryplace or a tScore rider list? Fill in the event above, then choose the list. The event's classes come from it, and its riders are imported.",
+    "fromListHelp": "Fill in the event above first. The list's classes and riders come in with it: Ridernet, Entryplace or a tScore rider list.",
     "fromList": "Start from the entry list…",
     "byHand": "No entry list? Add riders by hand: set the classes below, then choose Create event.",
     "save": "Save changes",
@@ -317,7 +317,17 @@
       "black": "Black",
       "red_white": "Red and white",
       "orange": "Orange"
-    }
+    },
+    "more": "More settings",
+    "moreChange": "Change",
+    "moreHide": "Hide",
+    "moreChangeLabel": "Change more settings",
+    "moreHideLabel": "Hide more settings",
+    "typeLow": "Normal trial",
+    "typeHigh": "Gate trial",
+    "numbersFrom": "Numbers from {{number}}",
+    "overdueAfter": "Overdue after {{minutes}} min",
+    "printedIn": "Printed in {{language}}"
   },
   "backup": {
     "title": "Copies of this event",
@@ -541,7 +551,9 @@
     "na": "NA",
     "nc": "NC",
     "imported_one": "1 rider imported.",
-    "imported_other": "{{count}} riders imported."
+    "imported_other": "{{count}} riders imported.",
+    "printNext": "Next: print a label for each card, or skip this if the desk will type rider numbers.",
+    "more": "More for riders"
   },
   "entryPlace": {
     "title": "Import from Entry Place",
@@ -815,11 +827,11 @@
     "lapLine": "{{name}} · lap {{lap}}",
     "lapHeading": "Lap {{lap}}",
     "typed": " (typed)",
-    "sendToReview": "Send to Review queue (Enter)",
-    "sendProbable": "Send to Review queue (R)",
+    "sendToReview": "Send to Review queue",
+    "sendProbable": "Send to Review queue",
     "reviewWaiting": "waiting in the Review queue",
-    "saveReading": "Save this reading (Enter)",
-    "readAgain": "Read again (Esc)",
+    "saveReading": "Save this reading",
+    "readAgain": "Read again",
     "scoreMissed_one": "Score section {{sections}} as missed: {{score}} (press {{score}})",
     "scoreMissed_other": "Score sections {{sections}} as missed: {{score}} (press {{score}})",
     "viewLabel": "Show the reading as",
@@ -866,8 +878,8 @@
     "corner4": "Mark the card's bottom-left corner (4 of 4).",
     "cornersPicture": "Card picture: mark its corners",
     "cornersHelp": "Click each corner in turn, starting top-left and going round clockwise. Or move the cross with the arrow keys (hold Shift for small steps) and press Enter at each corner. A magnifier shows the picture close up. Ctrl (Cmd on a Mac) with an arrow moves the last corner by one pixel. Backspace takes the last corner back; Esc stops.",
-    "undoCorner": "Take the last corner back (Backspace)",
-    "cancelCorners": "Stop marking (Esc)",
+    "undoCorner": "Take the last corner back",
+    "cancelCorners": "Stop marking",
     "cornersDontFit": "Those corners don't fit this card. Mark them again, starting top-left.",
     "unknownTitle": "A card tScore doesn't recognise",
     "unknownBody": "This card has a black section column, but it isn't one of the card types this event accepts. If it's a new card type, set it up from one photo of a blank card, then tick it under Card types in Event setup.",
@@ -925,8 +937,8 @@
       "counting": "Clear card: saving by itself. Enter to save now, Esc to stop.",
       "saving": "Saving in {{seconds}}… (Enter to save now, Esc to stop)",
       "progress": "Time until the card saves itself",
-      "now": "Save now (Enter)",
-      "stop": "Stop (Esc)"
+      "now": "Save now",
+      "stop": "Stop"
     },
     "rest": {
       "switch": "Rest when nothing moves",
@@ -1072,7 +1084,8 @@
     "boardKey": "Solid red = overdue · Red outline = on course · Green = final card in · Grey = DNF or did not start",
     "tile": "Rider {{number}}: {{words}}",
     "overdueWords": "on course, overdue",
-    "lateTag": "LATE"
+    "lateTag": "LATE",
+    "toGo": "{{count}} to go"
   },
   "preview": {
     "lapTotal": "Lap total",
@@ -1139,7 +1152,6 @@
     "juniorClasses": "Junior classes here: {{classes}}. Applies to the PDF and CSV. Results on this laptop always show full names.",
     "noJuniors": "The PDF and CSV show what's on screen. Non-competitive riders' scores are never included.",
     "allIn": "All cards are in",
-    "allInHelp": "No card is missing and no score is waiting. Check the results, then save the PDF.",
     "missingLap": "Rider {{number}} ({{class}}): lap {{lap}}{{day}} not in yet",
     "ofDay": " of day {{day}}",
     "undecided": "Rider {{number}} ({{class}}): lap {{lap}} section {{section}} undecided",
@@ -1166,7 +1178,7 @@
     "finalRegion": "Final results",
     "final": "FINAL",
     "finalRevision": "FINAL · REVISION {{revision}}",
-    "markedFinal": "Marked final {{when}}. Saved PDFs and CSVs say FINAL. Cards, penalties, riders and the setup can't change until the results are reopened.",
+    "markedFinal": "Marked final {{when}}. {{riders}} Save the results to print or share them.",
     "reopenButton": "Reopen…",
     "reopenTitle": "Reopen revision {{revision}}",
     "close": "Close",
@@ -1179,8 +1191,8 @@
     "reopened": "Revision {{revision}} reopened: {{reason}}",
     "changed": "Places changed since revision {{revision}}:",
     "noChanges": "No places have changed since revision {{revision}} yet.",
-    "whenConfirmed": "When the results are confirmed, mark them final.",
-    "whenConfirmedRevision": "When the results are confirmed, mark them final as revision {{revision}}.",
+    "whenConfirmed": "Check the results, then mark them final.",
+    "whenConfirmedRevision": "Check the results, then mark them final as revision {{revision}}.",
     "notYet": "Results can be marked final once every expected card is in.",
     "markFinal": "Mark results final…",
     "markFinalRevision": "Mark results final (revision {{revision}})…",
@@ -2506,7 +2518,7 @@
     "guessed": "tScore found the card but not its scores. Drag the circles onto them.",
     "place": "Drag the circles onto the scores",
     "dragHelp": "Each red circle should sit on a printed score, where the mark goes. If one doesn't, drag it:",
-    "howToClose": "Got it (Enter)",
+    "howToClose": "Got it",
     "howToDone": "Rows on sections 1 to {{rows}}",
     "howToTitle": "How to place the circles",
     "showMeHow": "Show me how",
@@ -2616,5 +2628,10 @@
     "putBack": "Put back",
     "putBackLabel": "Put back rider {{number}} lap {{lap}}",
     "listHelp": "Removed cards aren't counted. Put back returns the scores and any penalty that went with them, while that lap is still empty."
+  },
+  "keys": {
+    "enter": "Enter",
+    "esc": "Esc",
+    "backspace": "Backspace"
   }
 }

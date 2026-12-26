@@ -1,4 +1,4 @@
-<!-- translated-from: 910b1daf -->
+<!-- translated-from: 0829602f -->
 
 # Un championnat organisé par plusieurs clubs <a id="a-series-run-by-several-clubs"></a>
 
@@ -18,9 +18,7 @@ employer les mêmes mots.
 
 - **Des noms de catégorie strictement identiques** à chaque manche : « Trial 4 Plus » à une
   manche et « Trial 4+ » à une autre donnent deux catégories différentes au classement. Fixez la
-  liste par écrit avant la première manche. Un club qui a ouvert le fichier de manche d'un autre
-  club (voir plus bas) peut aussi utiliser **Copier d'une épreuve précédente…** dans les Réglages
-  de l'épreuve pour partir de ses catégories.
+  liste par écrit avant la première manche.
   Si une manche arrive quand même avec un nom de catégorie bizarre, le responsable la compte
   comme la bonne catégorie sur l'écran du championnat (voir [Catégories](series.md#classes)). Ne
   renommez pas la catégorie dans la manche du club : le changement serait perdu quand le club

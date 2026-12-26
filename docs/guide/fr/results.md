@@ -1,4 +1,4 @@
-<!-- translated-from: 8e51c2c6 -->
+<!-- translated-from: 00558958 -->
 
 # Résultats <a id="results"></a>
 
@@ -14,7 +14,8 @@ peuvent changer. ») : choisissez **Voir ce qui manque** pour la liste. Les pilo
 un tour l'indiquent sur leur ligne.
 
 Quand tous les cartons sont là, l'écran affiche **Tous les cartons sont rendus**. Vérifiez les
-résultats, puis marquez-les définitifs.
+résultats, puis [marquez-les définitifs](#mark-results-final) avant de les enregistrer pour les
+partager.
 
 ## Classement et ex aequo <a id="ranking-and-ties"></a>
 

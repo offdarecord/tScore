@@ -104,7 +104,7 @@ test('one scan saves both laps on a card; a lap 2 punch on lap 1’s row and an 
 
   // Rider 7's first card: laps 1 and 2, both read, shown lap by lap, saved together.
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
-  await expect(read.getByRole('button', { name: 'Save this reading (Enter)' })).toBeVisible({
+  await expect(read.getByRole('button', { name: 'Save this reading' })).toBeVisible({
     timeout: 10_000,
   });
   await expect(read).toContainText(/lap 1–2/);

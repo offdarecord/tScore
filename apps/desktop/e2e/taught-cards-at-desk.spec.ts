@@ -193,7 +193,7 @@ async function confirmPracticeCard(lap: number, how: 'button' | 'Enter') {
   ).toHaveCount(0);
   if (how === 'button') {
     await accessible('A taught card read at the scan desk');
-    await read.getByRole('button', { name: 'Save this reading (Enter)' }).click();
+    await read.getByRole('button', { name: 'Save this reading' }).click();
   } else {
     await window.keyboard.press('Enter');
   }

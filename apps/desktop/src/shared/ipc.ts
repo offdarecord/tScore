@@ -901,6 +901,8 @@ export interface WelcomeState {
   readonly remindTestTrial: boolean;
   /** Show "How to place the circles" by itself the next time a card is set up from a photo. */
   readonly placeHowTo: boolean;
+  /** Show the camera brightness reminder the first time the scan desk opens (each start). */
+  readonly cameraReminder: boolean;
 }
 
 export interface AppInfo {

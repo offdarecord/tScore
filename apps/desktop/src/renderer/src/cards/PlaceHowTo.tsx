@@ -1,10 +1,10 @@
 import { Box, Button, Group, Kbd, Modal, Stack, Text } from '@mantine/core';
-import { useReducedMotion } from '@mantine/hooks';
 import { cardProfile, type CardProfile } from '@tscore/core';
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { Placed } from './bubbles';
 import { builtInBlankUrl } from './builtInBlanks';
+import { ease, usePlayed } from '../usePlayed';
 import { CardBubbles, HANDLE_COLOURS, handlePlaces, type Showing } from './CardPictures';
 
 /**
@@ -65,7 +65,6 @@ export function PlaceSteps({ rows }: { rows: number }) {
 /** How long the animation takes, once round, in milliseconds. */
 const LOOP_MS = 11_000;
 
-const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
 const between = (a: number, b: number, x: number) => a + (b - a) * x;
 
 /** The built-in card the animation is drawn on, placed right. */
@@ -203,22 +202,11 @@ export function demoFrame(
 /** The pop-up: the animation beside the steps, and Got it. */
 export function PlaceHowTo({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const still = useReducedMotion();
-  const [at, setAt] = useState(0);
+  const at = usePlayed(opened, { ms: LOOP_MS, rest: 1 });
   const demo = demoCard();
   const url = builtInBlankUrl(demo?.profile.blank_image);
 
-  useEffect(() => {
-    if (!opened || still) return;
-    const started = performance.now();
-    let frame = requestAnimationFrame(function tick(now) {
-      setAt(((now - started) % LOOP_MS) / LOOP_MS);
-      frame = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [opened, still]);
-
-  const shown = demo && demoFrame(demo.profile.card, demo.placed, still ? 1 : at);
+  const shown = demo && demoFrame(demo.profile.card, demo.placed, at);
   return (
     <Modal
       opened={opened}

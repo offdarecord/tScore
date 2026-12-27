@@ -1,4 +1,4 @@
-<!-- translated-from: a8e144df -->
+<!-- translated-from: 09d92890 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -89,7 +89,8 @@ Meiden Sie Einzugsscanner (nasse, schlammige, gelochte Karten verklemmen sie), W
 Handy-App-Kameras und reine HDMI-Visualizer.
 
 Getestet und Karten lesend mit tScore 0.9.3: **Gawervan KB-700** und **INSWAN INS-1** (beide haben
-eine eingebaute Leuchte und oben eine Helligkeitstaste, die Sie beim Anschließen drücken). Siehe
+oben eine Helligkeitstaste, mit der Sie das Bild beim Anschließen dunkler stellen, und eine
+eingebaute Leuchte mit eigener Taste). Siehe
 [Kameras, Unterlage und Licht](cameras.md) für die bisher probierten Kameras, die passende
 Unterlage und Beleuchtung und worauf man beim Kauf achtet. Wo Sie sie, die Etiketten und die
 Unterlage kaufen: [Empfohlene Hardware](https://offdarecord.github.io/tScore/hardware.html) auf der tScore-Website (Englisch).

@@ -1,4 +1,4 @@
-<!-- translated-from: d246d1c5 -->
+<!-- translated-from: 031a120b -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -18,7 +18,13 @@ ninguna tarjeta: usa un tapete más grande, o mueve la cámara para que el tapet
 El tapete se compara con el blanco de la propia tarjeta, así que no pasa nada si la cámara aclara
 la imagen por sí sola y muestra el tapete gris; una mesa clara sigue sin valer.
 
-Ilumina el tapete por igual: la lámpara propia de la cámara, o una lámpara baja a un lado, no una
+La primera vez que abres **Mesa de escaneo** cada vez que se abre tScore, una ventana te recuerda
+que des sombra al tapete y luego bajes el brillo de la cámara: pulsa el sol pequeño que hay encima
+de la cámara hasta que la impresión se vea nítida y los agujeros, oscuros. **Esc** o **Empezar a
+escanear** la cierra. Mientras está abierta no se lee nada.
+
+Ilumina el tapete por igual, al principio con la luz de la cámara apagada: puede reflejarse en la
+tarjeta. Si está demasiado oscuro, usa una lámpara baja a un lado, o la luz de la cámara, no una
 sola luz justo encima, que pone la sombra del cabezal de la cámara sobre las tarjetas. Cuando se
 lee una tarjeta con una sombra sobre el papel, la mesa dice **Hay una sombra en la tarjeta** con
 la lectura (y en **Última tarjeta guardada**). Los agujeros en la sombra pueden leerse con menos

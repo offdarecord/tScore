@@ -752,6 +752,21 @@
     "penaltiesHelpGates": "Retirées du total du pilote dans les résultats : en trial à portes, le plus haut total gagne. Chaque ajout ou retrait est noté."
   },
   "scan": {
+    "remind": {
+      "title": "Avant de scanner : ombragez le tapis, puis baissez la luminosité",
+      "lead": "Trop de lumière efface les trous et le code QR. Faites-le chaque fois que vous installez la caméra.",
+      "shade": "Ombragez le tapis",
+      "shadeHelp": "Asseyez-vous dos au soleil, ou fermez le store.",
+      "brightness": "Luminosité : baissez-la",
+      "brightnessHelp": "Appuyez sur le petit soleil, sur le dessus de la caméra.",
+      "light": "Lumière de la caméra : éteinte",
+      "lightHelp": "Elle a son propre bouton. Son reflet peut cacher des trous.",
+      "check": "Vérifiez le premier carton",
+      "checkHelp": "L'impression doit être nette et les trous sombres.",
+      "start": "Commencer à scanner",
+      "tooBright": "Trop clair pour être lu",
+      "clear": "Net : se lit bien"
+    },
     "start": "Choisissez une caméra, ou entraînez-vous avec un carton d'essai.",
     "place": "Posez un carton sur le tapis.",
     "cardThere": "Un carton est là mais il ne peut pas être lu. Tenez-le immobile, à plat et bien face à la caméra.",
@@ -1561,7 +1576,7 @@
     "minders": "Laisser de côté les accompagnateurs",
     "mindersHelp": "Les accompagnateurs ne sont pas classés. Décochez pour imprimer leurs étiquettes.",
     "saveWord": "Enregistrer le document Word…",
-    "printHelp": "Ouvrez-le dans Microsoft Word et imprimez à 100 % (taille réelle), sur les planches d'étiquettes.",
+    "printHelp": "Ouvrez-le dans Microsoft Word et imprimez en qualité supérieure et à 100 % (taille réelle), sur les planches d'étiquettes.",
     "preview": "Aperçu de la planche 1",
     "previewHelp": "Les contours en pointillés montrent les bords des étiquettes ; ils ne s'impriment pas. Les étiquettes grises sont sautées.",
     "summary": "{{labels}} étiquettes sur {{sheets}} pour {{riders}}.",
@@ -1592,7 +1607,29 @@
     "scrolls": "Aperçu des étiquettes, défile sur le côté",
     "none": "Aucune étiquette à imprimer avec ces réglages.",
     "describe": "Pilote {{number}}, tour {{lap}}",
-    "describeDay": "Pilote {{number}}, jour {{day}}, tour {{lap}}"
+    "describeDay": "Pilote {{number}}, jour {{day}}, tour {{lap}}",
+    "remind": {
+      "title": "Avant d'imprimer : choisissez la meilleure qualité",
+      "lead_one": "1 étiquette enregistrée. Souvent, le poste de scan ne peut pas lire un code QR mal imprimé.",
+      "lead_many": "{{count}} étiquettes enregistrées. Souvent, le poste de scan ne peut pas lire un code QR mal imprimé.",
+      "lead_other": "{{count}} étiquettes enregistrées. Souvent, le poste de scan ne peut pas lire un code QR mal imprimé.",
+      "quality": "Qualité : supérieure",
+      "qualityHelp": "Jamais Brouillon ni économie de toner.",
+      "paper": "Type de papier : étiquettes",
+      "paperHelp": "Pas de choix Étiquettes ? Prenez Papier épais.",
+      "size": "Taille : 100 %",
+      "sizeHelp": "Taille réelle, pour que chaque impression tombe sur son étiquette.",
+      "check": "Vérifiez la première planche",
+      "checkHelp": "Le noir doit être plein, sans points blancs.",
+      "where": "Dans Word, la qualité et le type de papier sont sous <strong>Fichier → Imprimer → Propriétés de l'imprimante</strong>.",
+      "whereMac": "Dans Word, choisissez <strong>Fichier → Imprimer</strong>, puis cherchez <strong>Support et qualité</strong>.",
+      "setting": "Qualité",
+      "draft": "Brouillon",
+      "normal": "Normale",
+      "best": "Supérieure",
+      "patchy": "Noir incomplet : lecture incertaine",
+      "solid": "Noir plein : lisible"
+    }
   },
   "manage": {
     "title": "Gérer les épreuves",

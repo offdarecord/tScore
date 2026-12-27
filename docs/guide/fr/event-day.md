@@ -1,4 +1,4 @@
-<!-- translated-from: d246d1c5 -->
+<!-- translated-from: 031a120b -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -18,8 +18,14 @@ grand, ou déplacez la caméra pour que le tapis remplisse l'image. Le tapis est
 au blanc du carton lui-même : une caméra qui éclaircit l'image d'elle-même et montre le tapis gris
 convient donc ; une table claire ne convient toujours pas.
 
-Éclairez le tapis de façon égale : la lampe de la caméra elle-même, ou une lampe basse sur un
-côté, pas une seule lumière juste au-dessus, qui met l'ombre de la tête de la caméra sur les
+La première fois que vous ouvrez **Poste de scan** après chaque ouverture de tScore, une fenêtre vous
+rappelle d'ombrager le tapis, puis de baisser la luminosité de la caméra : appuyez sur le petit
+soleil, sur le dessus de la caméra, jusqu'à ce que l'impression soit nette et les trous sombres.
+**Échap** ou **Commencer à scanner** la ferme. Rien n'est lu tant qu'elle est ouverte.
+
+Éclairez le tapis de façon égale, d'abord avec la lumière de la caméra éteinte : elle peut se
+refléter sur le carton. S'il fait trop sombre, prenez une lampe basse sur un côté, ou la lumière de
+la caméra, pas une seule lumière juste au-dessus, qui met l'ombre de la tête de la caméra sur les
 cartons. Quand un carton est lu avec une ombre sur son papier, le poste dit **Il y a une ombre sur
 le carton** avec la lecture (et sous **Dernier carton enregistré**). Les trous dans l'ombre
 peuvent être lus moins sûrement : égalisez donc la lumière avant le carton suivant.

@@ -84,6 +84,14 @@ async function axeViolations(): Promise<string[]> {
   );
 }
 
+/** Saving labels with QR codes shows the print quality reminder: close it, back to the screen. */
+async function closeReminder() {
+  const reminder = window.getByRole('dialog', { name: 'Before you print: choose best quality' });
+  await expect(reminder).toBeVisible();
+  await window.keyboard.press('Escape');
+  await expect(reminder).toBeHidden();
+}
+
 const documentXml = (path: string) =>
   strFromU8(unzipSync(readFileSync(path))['word/document.xml'] ?? new Uint8Array());
 
@@ -112,6 +120,7 @@ test('labels follow the event setup, save as a Word document, and remember what 
   const docx = join(run.userData, 'labels.docx');
   await stubDialog('showSaveDialog', docx);
   await window.getByRole('button', { name: 'Save Word document…' }).click();
+  await closeReminder();
   await expect(window.getByRole('status').filter({ hasText: '12 labels saved' })).toBeVisible();
   const xml = documentXml(docx);
   expect(xml).toContain('Riley Moss');
@@ -132,6 +141,7 @@ test('labels follow the event setup, save as a Word document, and remember what 
   const late = join(run.userData, 'late.docx');
   await stubDialog('showSaveDialog', late);
   await window.getByRole('button', { name: 'Save Word document…' }).click();
+  await closeReminder();
   await expect(window.getByRole('status').filter({ hasText: '4 labels saved' })).toBeVisible();
   expect(documentXml(late)).toContain('Gray Lake');
   expect(documentXml(late)).not.toContain('Avery Stone');
@@ -149,6 +159,7 @@ test('labels follow the event setup, save as a Word document, and remember what 
   const reprint = join(run.userData, 'reprint.docx');
   await stubDialog('showSaveDialog', reprint);
   await window.getByRole('button', { name: 'Save Word document…' }).click();
+  await closeReminder();
   await expect(window.getByRole('status').filter({ hasText: '4 labels saved' })).toBeVisible();
   expect(documentXml(reprint)).toContain('Gray Lakes');
 }); // prettier-ignore
@@ -170,6 +181,7 @@ test('the alignment test page and printer offset', async () => {
   const moved = join(run.userData, 'moved.docx');
   await stubDialog('showSaveDialog', moved);
   await window.getByRole('button', { name: 'Save Word document…' }).click();
+  await closeReminder();
   await expect(window.getByRole('status').filter({ hasText: '12 labels saved' })).toBeVisible();
   // 4.7 + 1.5 mm across and 10.7 − 0.5 mm down, in twentieths of a point.
   const xml = documentXml(moved);
@@ -194,6 +206,7 @@ test('the QR code sits well in from the label edge, in the preview and in Word',
   const docx = join(run.userData, 'inset.docx');
   await stubDialog('showSaveDialog', docx);
   await window.getByRole('button', { name: 'Save Word document…' }).click();
+  await closeReminder();
   await expect(window.getByRole('status').filter({ hasText: '12 labels saved' })).toBeVisible();
   // The QR cell's left padding is 2.1 mm, in twentieths of a point.
   expect(documentXml(docx)).toContain(`<w:left w:w="${Math.round(2.1 * 56.6929)}" w:type="dxa"/>`);
@@ -223,6 +236,8 @@ test('without QR codes, labels are centred in the preview and in Word, and pass 
   await stubDialog('showSaveDialog', docx);
   await window.getByRole('button', { name: 'Save Word document…' }).click();
   await expect(window.getByRole('status').filter({ hasText: '12 labels saved' })).toBeVisible();
+  // Patchy printing matters to the QR code, so without one there's no reminder.
+  await expect(window.getByRole('dialog')).toHaveCount(0);
   const files = unzipSync(readFileSync(docx));
   expect(Object.keys(files).some((f) => f.startsWith('word/media/'))).toBe(false);
   const xml = documentXml(docx);
@@ -240,4 +255,47 @@ test('the Card labels screen meets WCAG 2.2 AA (automated check)', async () => {
   // The smallest window tScore allows, so the preview has to scroll sideways (as on CI).
   await window.setViewportSize({ width: 1024, height: 700 });
   expect(await axeViolations()).toEqual([]);
+});
+
+test('saving labels says to print at best quality, then opens Word', async () => {
+  await eventWithRiders();
+  // Stand in for Word: remember what was opened.
+  await run.app.evaluate(({ shell }) => {
+    const opened: string[] = [];
+    (globalThis as { opened?: string[] }).opened = opened;
+    shell.openPath = (path) => {
+      opened.push(path);
+      return Promise.resolve('');
+    };
+  });
+  const opened = () =>
+    run.app.evaluate(() => (globalThis as { opened?: string[] }).opened?.length ?? 0);
+  // Stand still, on the solid label.
+  await window.emulateMedia({ reducedMotion: 'reduce' });
+  const docx = join(run.userData, 'labels.docx');
+  await stubDialog('showSaveDialog', docx);
+  const save = window.getByRole('button', { name: 'Save Word document…' });
+  await save.click();
+  const reminder = window.getByRole('dialog', { name: 'Before you print: choose best quality' });
+  await expect(reminder).toContainText('12 labels saved.');
+  await expect(reminder.getByRole('listitem')).toHaveCount(4);
+  await expect(reminder.getByText('Quality: Best')).toBeVisible();
+  await expect(reminder.getByText('Solid black scans')).toBeVisible();
+  // It all fits without scrolling, in the smallest window tScore allows.
+  await window.setViewportSize({ width: 1024, height: 700 });
+  await expect(reminder.getByRole('button', { name: 'Open in Word' })).toBeInViewport({ ratio: 1 });
+  expect(await axeViolations()).toEqual([]);
+
+  // Esc closes it without opening Word, which is still offered on the screen behind.
+  await window.keyboard.press('Escape');
+  await expect(reminder).toBeHidden();
+  expect(await opened()).toBe(0);
+  await expect(window.getByRole('button', { name: 'Open in Word' })).toBeVisible();
+
+  // Enter opens Word.
+  await save.click();
+  await expect(reminder.getByRole('button', { name: 'Open in Word' })).toBeFocused();
+  await window.keyboard.press('Enter');
+  await expect(reminder).toBeHidden();
+  await expect.poll(opened).toBe(1);
 });

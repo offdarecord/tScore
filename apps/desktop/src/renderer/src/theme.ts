@@ -148,7 +148,11 @@ export const theme = createTheme({
     // A light alert's title in its own colour (green 3.8:1 on pale green, yellow worse) is too
     // faint: titles use the text colour, and the alert's colour stays in its background and icon.
     Alert: {
-      styles: { title: { color: 'var(--mantine-color-text)' } },
+      styles: {
+        title: { color: 'var(--mantine-color-text)' },
+        // Mantine's × is 20 px, under the 24 px that WCAG 2.5.8 asks for beside another button.
+        closeButton: { width: 24, height: 24, minWidth: 24, minHeight: 24 },
+      },
     },
     // A dialog's title bar stays put while its body scrolls. Mantine scrolls the whole dialog
     // under a sticky title bar, which can leave a box half hidden under it (WCAG 2.4.11 Focus

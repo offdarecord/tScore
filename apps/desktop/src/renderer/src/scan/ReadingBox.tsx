@@ -14,7 +14,7 @@ import type { CardReading, PaperLevel } from '@tscore/vision';
 import { missedSectionScore } from '@tscore/core';
 import { useTranslation } from 'react-i18next';
 import { CardPreview, PROBABLE } from '../cards/CardPreview';
-import type { CardDesk, CardPhotoView } from '../../../shared/ipc';
+import type { CardDesk, CardPhotoView, SaveScan } from '../../../shared/ipc';
 import { AlreadySaved, WarningIcon } from './AlreadySaved';
 import { savedCard } from './savedAgain';
 import type { DeskReader } from './deskCardTypes';
@@ -46,7 +46,7 @@ export interface Shown {
   /** Where the card lies in its photo, for the Review queue (#227). */
   readonly view?: CardPhotoView | null;
   /** The second look the QR code needed, for the log. */
-  readonly labelLook?: 'fullSize' | 'softened';
+  readonly labelLook?: SaveScan['labelLook'];
   /** How light its paper was in the picture (#595), for the log. */
   readonly paper?: PaperLevel;
   /** A shadow on the card's paper (#271). */

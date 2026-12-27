@@ -37,6 +37,14 @@ With the wear of 125 real labels carried across to each design, these read:
 Carrying the wear across makes every design harder to read than a real label, so only compare the
 rows with each other.
 
+## Reading a damaged code
+
+Riders carry cards in boots, pockets and bulldog clips. Mud or a crease over one of a code's three
+corner squares stopped the reader finding it, although the rest still held enough to read. When every
+other look has failed, the desk now looks for the three squares together, lines the whole grid up,
+and draws the code afresh for the reader (`label-grid.ts`). The code's own error correction and the
+whole label text still have to agree, so a damaged code reads right or not at all.
+
 ## Consequences
 
 - **tScore 0.9.17 and earlier can't read the new labels.** Every laptop that scans an event must be

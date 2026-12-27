@@ -1005,7 +1005,13 @@ export function ScanDesk({
       const c = cornersFromPose(card.pose, type.profile);
       const shadow =
         !!c && !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]).even;
-      const look = framed.softened ? 'softened' : framed.fullSize ? 'fullSize' : null;
+      const look = framed.byGrid
+        ? 'grid'
+        : framed.softened
+          ? 'softened'
+          : framed.fullSize
+            ? 'fullSize'
+            : null;
       const paper = paperLevel(got.frame, card.pose);
       const shownNow: Shown = {
         id,

@@ -29,3 +29,4 @@ Template: [`0000-template.md`](0000-template.md).
 | [0019](0019-punched-cards-only.md)                         | The scan desk reads punched cards only                               | Accepted |
 | [0020](0020-two-laps-on-one-card.md)                       | Two laps on one card: each lap still kept as its own lap             | Accepted |
 | [0021](0021-removing-a-card.md)                            | Removing a card entered by mistake                                   | Accepted |
+| [0022](0022-shorter-label-qr-code.md)                      | A shorter QR code on card labels                                     | Accepted |

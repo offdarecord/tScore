@@ -1,7 +1,9 @@
 /**
- * The rider label's QR code (card labels, architecture §8.1): `TS1;E=<event code>;R=<number>;
- * D=<day>;L=<lap>`, or `L=<first>-<last>` on a card holding two laps (#513). It gives identity only; the grid comes from the card itself, because labels
- * are stuck on by hand a few millimetres differently every time.
+ * The rider label's QR code (card labels, architecture §8.1): `T2/<event code>/<number>/<day>/
+ * <lap>`, or `<first>-<last>` for the lap on a card holding two (#513). Labels printed up to
+ * 0.9.17 say `TS1;E=<event code>;R=<number>;D=<day>;L=<lap>`, and still read (ADR 0022). It gives
+ * identity only; the grid comes from the card itself, because labels are stuck on by hand a few
+ * millimetres differently every time.
  */
 import jsQR, { type QRCode } from 'jsqr';
 import type { RgbaImage } from './image.js';
@@ -17,12 +19,16 @@ export interface LabelId {
   readonly lastLap?: number;
 }
 
-/** Parse a label's QR text, or null if it isn't one of ours. */
+/** The two label texts: `TS1;…` on labels printed up to 0.9.17, and the shorter `T2/…` since. */
+const TEXTS = [
+  /^TS1;E=([A-Z0-9][A-Z0-9-]{0,15});R=(\d{1,5});D=(\d{1,2});L=(\d{1,2})(?:-(\d{1,2}))?$/,
+  /^T2\/([A-Z0-9][A-Z0-9-]{0,15})\/(\d{1,5})\/(\d{1,2})\/(\d{1,2})(?:-(\d{1,2}))?$/,
+];
+
+/** Parse a label's QR text, old or new, or null if it isn't one of ours. */
 export function parseLabel(text: string): LabelId | null {
-  const m =
-    /^TS1;E=([A-Z0-9][A-Z0-9-]{0,15});R=(\d{1,5});D=(\d{1,2});L=(\d{1,2})(?:-(\d{1,2}))?$/.exec(
-      text.trim(),
-    );
+  const tidy = text.trim();
+  const m = TEXTS.map((t) => t.exec(tidy)).find((found) => found !== null);
   if (!m) return null;
   const id = { event: m[1] ?? '', number: Number(m[2]), day: Number(m[3]), lap: Number(m[4]) };
   if (m[5] === undefined) return id;

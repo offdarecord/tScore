@@ -39,7 +39,8 @@ The owner settled the rules in [#513](https://github.com/offdarecord/tScore/issu
   even if tScore is stopped part way (`EventStore.together`, nested transactions join the
   outer one). Each lap keeps a copy of the card's photo with its own rows marked.
 - **Labels:** one label per card, printed `LAPS 1–2`. Its QR code says `L=1-2` (first and last
-  lap); a one-lap card keeps `L=3`. Labels printed before still read, and any lap on a card is
+  lap); a one-lap card keeps `L=3` (shorter since
+  [ADR 0022](0022-shorter-label-qr-code.md)). Labels printed before still read, and any lap on a card is
   taken as that card.
 - **Scan desk:** the reader is unchanged. The desk splits the card's rows into laps, reads them
   as one card of 2 × sections, and shows each lap apart. Automatic saving needs both laps

@@ -263,7 +263,7 @@ the grid, so the desk can see whose card it is and which lap. With
 3. Keep **QR code on each label** ticked: the scan desk will read the rider and lap from it.
    The code sits about 2.5 mm in from the label's left edge, so a sheet fed slightly at an
    angle still prints all of it on the label.
-   Labels printed since 0.9.18 have a QR code that's easier to read, which **tScore 0.9.17 and
+   Labels printed since 0.10.0 have a QR code that's easier to read, which **tScore 0.9.17 and
    earlier can't read**: update every laptop that scans first. Labels you've already printed still work.
    Without the QR code, the number, name and class are centred on each label with clear space
    all round, so a sheet that feeds slightly off-line or at an angle still prints on the label.

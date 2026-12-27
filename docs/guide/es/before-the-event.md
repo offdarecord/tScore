@@ -1,4 +1,4 @@
-<!-- translated-from: be0d6762 -->
+<!-- translated-from: 647e021b -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -278,7 +278,7 @@ tarjeta, encima de la cuadrícula, para que la mesa vea de quién es la tarjeta 
 3. Deja marcado **Código QR en cada etiqueta**: la mesa de escaneo leerá de él el piloto y la
    vuelta. El código queda a unos 2,5 mm del borde izquierdo de la etiqueta, así que una hoja
    que entra un poco torcida lo imprime entero sobre la etiqueta.
-   Las etiquetas impresas desde la 0.9.18 llevan un código QR más fácil de leer, que **tScore 0.9.17
+   Las etiquetas impresas desde la 0.10.0 llevan un código QR más fácil de leer, que **tScore 0.9.17
    y anteriores no pueden leer**: actualiza antes todos los portátiles que escanean. Las etiquetas ya
    impresas siguen sirviendo. Sin el código QR, el número,
    el nombre y la categoría quedan centrados en cada etiqueta con margen libre alrededor, así que

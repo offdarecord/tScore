@@ -59,6 +59,7 @@ import {
   type CameraFound,
 } from '../camera/savedCamera';
 import './cameraFlash.css';
+import './deskAsk.css';
 import { DeskRest, glancer, type RestView } from './deskRest';
 import { LightAdjustControls, useLightAdjust } from './LightAdjust';
 import { useSavedSwitch } from './savedSwitch';
@@ -66,6 +67,7 @@ import { DeskPace, LightLog, lightSettings, meanLevel } from './lightLog';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { riderName as nameOf } from '../riders/Riders';
+import { WhoseCard } from './WhoseCard';
 import { labelDigits } from './labelDigits';
 import { CornerPicker } from './CornerPicker';
 import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
@@ -75,6 +77,8 @@ import { AutoSaving } from './AutoSaving';
 import { dayToday } from '../format';
 import {
   keepView,
+  LapChoice,
+  lapToChoose,
   ReadingBox,
   ReadingCard,
   riderName,
@@ -116,6 +120,9 @@ import {
   nextLap,
   lapFor,
   lapChoices,
+  lapForKey,
+  lapIsGuess,
+  typedNumber,
   lapsOnThisCard,
   cardLapsOf,
   stepLap,
@@ -173,7 +180,8 @@ interface Still {
 
 /**
  * What the desk is asked about a reading waiting for it: for a rider suggested from the printed
- * number (#299), whose card it is and which lap (#408); otherwise what the reading needs.
+ * number (#299), whose card it is and which lap (#408); the lap, while it's only a guess;
+ * otherwise what the reading needs.
  */
 function askFor(
   id: Identity,
@@ -182,16 +190,16 @@ function askFor(
   missedScore: number,
   perCard = 1,
 ): Said {
+  const whose = riders.find((x) => x.number === id.number);
+  const guess = v.kind === 'review' && lapIsGuess(id, whose, perCard);
   const rider =
-    id.from === 'printed' && id.suggested === id.number && v.kind === 'review'
-      ? riders.find((x) => x.number === id.number)
-      : undefined;
-  if (!rider) return readingAsk(v, missedScore);
+    id.from === 'printed' && id.suggested === id.number && v.kind === 'review' ? whose : undefined;
+  if (!rider) return guess ? said('scan.lapAsk', { lap: id.lap }) : readingAsk(v, missedScore);
   const values = { rider: `${rider.number} · ${nameOf(rider)}`, lap: id.lap };
   // One lap that day: nothing to choose, so L isn't offered.
   if (lapChoices(rider, id.day, perCard).length < 2) return said('scan.printedAsk', values);
   if (id.lapFrom === 'printed') return said('scan.printedAskLap', values);
-  if (id.lapFrom === 'next') return said('scan.printedAskNext', values);
+  if (guess) return said('scan.printedAskNext', values);
   return said('scan.printedAskChosen', values);
 }
 
@@ -442,6 +450,15 @@ export function ScanDesk({
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
+  // A card read whose label didn't: its reading, while the desk is asked whose it is.
+  const [whose, setWhose] = useState<TypedReading | null>(null);
+  const whoseRef = useRef(false);
+  // The rider box was asked for, or used for, the card on the mat: emptied once it's lifted off,
+  // so the next card is never given this one's rider.
+  const boxForCard = useRef(false);
+  const emptyRun = useRef(0);
+  // The lap chosen for a card that couldn't be read (#207), for the rider typed.
+  const [unreadLap, setUnreadLap] = useState<{ number: number; lap: number } | null>(null);
   // A reading waiting for Enter or Esc: the desk says nothing else until it's dealt with (#233).
   const shownRef = useRef<Shown | null>(null);
   useEffect(() => {
@@ -495,12 +512,7 @@ export function ScanDesk({
   const saving = useRef(false);
   const deskRef = useRef<CardDesk | null>(null);
   const typedRef = useRef('');
-  const typed =
-    picked !== null
-      ? String(picked)
-      : desk?.riders.some((r) => String(r.number) === query.trim())
-        ? query.trim()
-        : '';
+  const typed = picked !== null ? String(picked) : typedNumber(query, desk?.riders ?? []);
   useEffect(() => {
     deskRef.current = desk;
     typedRef.current = typed;
@@ -623,6 +635,8 @@ export function ScanDesk({
      */
     async (s: Shown, missed: readonly number[] = [], toReview = false) => {
       if (s.verdict.kind === 'problem' || saving.current) return;
+      // Whichever key or button asked: never on a lap nobody chose.
+      if (lapToChoose(s, deskRef.current)) return;
       if (missed.length > 0 && s.verdict.kind !== 'review') return;
       if (toReview && !canSendProbable(s.verdict)) return;
       saving.current = true;
@@ -656,6 +670,7 @@ export function ScanDesk({
           ...(s.shadow && { shadow: true }),
           ...(toReview && { probableToReview: true }),
           rider: riderFound(s.id),
+          ...(s.id.lapFrom && { lapFrom: s.id.lapFrom }),
           // A card holding two laps (#513): the rows of each lap the scores are for.
           ...(s.onCard &&
             (v.laps ?? 1) > 1 && { lapRows: s.onCard.slice(0, v.laps).map((l) => l.rows) }),
@@ -742,6 +757,7 @@ export function ScanDesk({
           reasons: Array.from({ length: sections }, () => UNREAD_REASON),
           image: jpeg,
           rider: riderFound(id),
+          ...(id.lapFrom && { lapFrom: id.lapFrom }),
           ...(onCard.length > 1 && { lapRows: onCard.map((l) => l.rows) }),
         });
       } finally {
@@ -754,6 +770,7 @@ export function ScanDesk({
       }
       setDesk(r.value);
       setUnreadable(null);
+      setUnreadLap(null);
       setQuery('');
       setPicked(null);
       setLast({ kind: 'unread', ...lastWho(r.value, id, onCard.length) });
@@ -776,23 +793,30 @@ export function ScanDesk({
     onManualEntry({ number: n, day, lap: nextLap(rider, day, current.cards), imagePath: null });
   }
 
-  /** Send the card not read to the Review queue for the rider typed (#207). */
-  function sendTyped() {
-    const current = deskRef.current;
-    const n = Number(typedRef.current);
-    const rider = current?.riders.find((x) => x.number === n);
-    if (!current || !rider || !unreadable) return;
-    const day = current.days.length > 1 ? dayToday(current.days) : 1;
-    void sendUnread(
-      {
-        number: n,
-        day,
-        lap: nextLap(rider, day, current.cards, current.lapsOnCard),
-        from: 'typed',
-      },
-      unreadable.jpeg,
-    );
+  /** Who a card not read is for (#207): the rider typed, and the lap chosen or the next one due. */
+  function unreadId(): Identity | null {
+    const rider = typed ? desk?.riders.find((x) => x.number === Number(typed)) : undefined;
+    if (!desk || !rider) return null;
+    const day = desk.days.length > 1 ? dayToday(desk.days) : 1;
+    const chosen = unreadLap?.number === rider.number ? unreadLap.lap : null;
+    return {
+      number: rider.number,
+      day,
+      lap: chosen ?? nextLap(rider, day, desk.cards, desk.lapsOnCard),
+      lapFrom: chosen === null ? 'next' : 'chosen',
+      from: 'typed',
+    };
   }
+
+  /** Empty the rider box, and stop asking whose card it is. */
+  const forgetRider = useCallback(() => {
+    boxForCard.current = false;
+    emptyRun.current = 0;
+    whoseRef.current = false;
+    setWhose(null);
+    setQuery('');
+    setPicked(null);
+  }, []);
 
   /**
    * Keep the frame of a card the desk couldn't read (#203), at the size it was read, with a
@@ -904,6 +928,7 @@ export function ScanDesk({
             );
         const suggested = current.riders.find((x) => x.number === printed?.number);
         if (rider) {
+          boxForCard.current = true;
           const was = suggestedRef.current;
           id = {
             number: n,
@@ -927,11 +952,24 @@ export function ScanDesk({
           setShown(null);
           // Looked for again on the next few steady frames before saying so (#299).
           noLabelRun.current++;
-          if (noLabelRun.current < NO_LABEL_FRAMES) say(said('scan.reading'));
-          else sayHeld(said('scan.noLabel'));
+          if (!whoseRef.current && noLabelRun.current < NO_LABEL_FRAMES) {
+            say(said('scan.reading'));
+            return;
+          }
+          say(said('scan.noLabel'));
+          if (!whoseRef.current) {
+            // Asked once, with a beep and the cursor in the rider box, ready for the number.
+            whoseRef.current = true;
+            boxForCard.current = true;
+            setWhose({ card, type });
+            beep(false);
+            if (!typingIn(document.activeElement)) riderInput.current?.focus();
+          }
           return;
         }
       }
+      whoseRef.current = false;
+      setWhose(null);
       // Saved by itself only with automatic saving on (#314), the desk's choice for every card
       // type. A rider suggested from the printed number (#299) is always confirmed by a person.
       // The laps on this card (#513): two on one card when the event says so.
@@ -948,7 +986,8 @@ export function ScanDesk({
         onCard,
       );
       const asSuggested = id.from === 'printed' && id.suggested === id.number;
-      const v = asSuggested ? confirmed(read) : read;
+      const whom = current.riders.find((x) => x.number === id.number);
+      const v = asSuggested || lapIsGuess(id, whom, current.lapsOnCard) ? confirmed(read) : read;
       // A shadow on the card's paper (#271): said with the reading, and counted.
       const c = cornersFromPose(card.pose, type.profile);
       const shadow =
@@ -1000,7 +1039,7 @@ export function ScanDesk({
         0.85,
       );
     },
-    [event.setup.event.code, save, say, sayHeld],
+    [event.setup.event.code, save, say],
   );
 
   // The reading loop.
@@ -1156,6 +1195,7 @@ export function ScanDesk({
             unread.current.reset();
             settle.current.reset();
             setShown(null);
+            if (boxForCard.current) forgetRider();
             setPhase('searching');
             say(said('scan.placeNext'));
             // The mat is clear: the moment to step the camera for the light (#326).
@@ -1177,6 +1217,9 @@ export function ScanDesk({
         const state = matState(r.ok, onMat, settled);
         if (card || onMat?.card) showed = 'card';
         else if (state === 'empty' && !r.ok && r.reason === 'NO_CARD') showed = 'empty';
+        // The card the rider box was for is gone: the next one is asked about afresh.
+        emptyRun.current = state === 'empty' ? emptyRun.current + 1 : card ? 0 : emptyRun.current;
+        if (boxForCard.current && emptyRun.current >= LIFT_FRAMES) forgetRider();
         if (unread.current.push(state) && got && !r.ok) {
           keepUnread(got, r.reason, r.tried ?? []);
         }
@@ -1229,7 +1272,7 @@ export function ScanDesk({
       alive = false;
       clearInterval(timer);
     };
-  }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread, say, sayHeld]);
+  }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread, say, sayHeld, forgetRider]);
 
   /** Esc while a clear card counts down (#314): it waits for a person, as with saving off. */
   const stopAutoSave = useCallback(
@@ -1258,7 +1301,8 @@ export function ScanDesk({
   const changeLap = useCallback(
     (s: Shown, lap: number) => {
       const current = deskRef.current;
-      if (!current || s.id.from === 'label' || lap === s.id.lap) return;
+      if (!current || s.id.from === 'label') return;
+      if (lap === s.id.lap && !lapToChoose(s, current)) return;
       const id: Identity = { ...s.id, lap, lapFrom: 'chosen' };
       const onCard = lapsOnThisCard(id, current.riders, cardLapsOf(current), s.type.profile.rows);
       const read = verdict(
@@ -1293,23 +1337,43 @@ export function ScanDesk({
     [say],
   );
 
-  // L steps the lap of a card whose lap didn't come from its QR code (#408), never while typing.
+  // L steps the lap of a card whose lap didn't come from its QR code (#408), and while the lap is
+  // still to be chosen, its number chooses it. Never while typing.
   useEffect(() => {
     if (!shown || shown.id.from === 'label' || shown.verdict.kind === 'save') return;
     const rider = deskRef.current?.riders.find((r) => r.number === shown.id.number);
     const perCard = deskRef.current?.lapsOnCard ?? 1;
     if (lapChoices(rider, shown.id.day, perCard).length < 2) return;
     const laps = rider?.rides[shown.id.day]?.laps ?? 0;
+    const guess = lapIsGuess(shown.id, rider, perCard);
     const keys = (e: KeyboardEvent) => {
-      if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === 'l' || e.key === 'L') {
         if (typingIn(e.target)) return;
         e.preventDefault();
-        changeLap(shown, stepLap(shown.id.lap, laps, perCard));
+        // The first L takes the next lap due; after that it steps on.
+        changeLap(shown, guess ? shown.id.lap : stepLap(shown.id.lap, laps, perCard));
+        return;
       }
+      const chosen = guess ? lapForKey(e.key, rider, shown.id.day, perCard) : null;
+      if (chosen === null || typingIn(e.target)) return;
+      e.preventDefault();
+      changeLap(shown, chosen);
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
   }, [shown, changeLap]);
+
+  // The rider's number typed and only the lap left: out of the rider box, so the lap's number or L
+  // chooses it at once, with no Enter first. With no lap to choose the box keeps the cursor, so an
+  // Enter meant for the number never saves the card.
+  useEffect(() => {
+    const box = riderInput.current;
+    if (!shown || !box || document.activeElement !== box) return;
+    if (typedRef.current === String(shown.id.number) && lapToChoose(shown, deskRef.current)) {
+      box.blur();
+    }
+  }, [shown]);
 
   // Enter sends a card that needs a look to review; Esc reads it again. A card already saved
   // can be read again with Esc, but Enter never replaces it (#235).
@@ -1321,8 +1385,7 @@ export function ScanDesk({
       }
       // Counting down to save by itself (#314): Enter saves now, Esc stops it for a person.
       if (shown?.verdict.kind === 'save') {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (e.key === 'Enter' && tag !== 'INPUT') {
+        if (e.key === 'Enter' && !typingIn(e.target)) {
           e.preventDefault();
           void save(shown);
         } else if (e.key === 'Escape') {
@@ -1331,8 +1394,9 @@ export function ScanDesk({
         return;
       }
       if (!shown || shown.verdict.kind !== 'review') return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (e.key === 'Enter' && tag !== 'INPUT') {
+      // The lap comes first: until it's chosen only Esc does anything, and a number is a lap.
+      if (e.key !== 'Escape' && lapToChoose(shown, deskRef.current)) return;
+      if (e.key === 'Enter' && !typingIn(e.target)) {
         e.preventDefault();
         void save(shown);
       } else if (e.key === 'Escape') {
@@ -1393,10 +1457,11 @@ export function ScanDesk({
     return () => clearInterval(tick);
   }, [shown, save]);
 
-  // A rider found for a card suggested from its printed number (#299): the card is read again
-  // for them, and kept as the suggestion changed.
+  // Another rider found for a card whose rider was typed or suggested from its printed number
+  // (#299): the card is read again for them, and kept as the suggestion changed.
   useEffect(() => {
-    if (shown?.id.from !== 'printed' || typed === '' || Number(typed) === shown.id.number) return;
+    if (!shown || shown.id.from === 'label' || typed === '' || Number(typed) === shown.id.number)
+      return;
     readAgain();
   }, [typed, shown]);
 
@@ -1462,7 +1527,10 @@ export function ScanDesk({
    * and 7 with no punch (empty, #291). At an event with two laps on one card (#513) it holds both
    * laps: unclear has lap 2's section 3 punched on lap 1's row, and empty has lap 2 not punched.
    */
-  function startPractice(kind: 'clear' | 'unclear' | 'empty' | 'printed', byCorners = false) {
+  function startPractice(
+    kind: 'clear' | 'unclear' | 'empty' | 'printed' | 'unlabelled',
+    byCorners = false,
+  ) {
     const d = deskRef.current;
     // The first rider still owed a card on day 1, so practice cards go round the riders.
     // (Only automated tests draw practice cards, #232: they import riders first.)
@@ -1524,9 +1592,10 @@ export function ScanDesk({
       {
         punches,
         // A label whose QR code doesn't read: only its printed number (#299).
-        ...(kind !== 'printed' && {
-          label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap, lastLap)),
-        }),
+        ...(kind !== 'printed' &&
+          kind !== 'unlabelled' && {
+            label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap, lastLap)),
+          }),
         ...look,
       },
       reader,
@@ -1704,6 +1773,17 @@ export function ScanDesk({
     return () => clearTimeout(timer);
   }, [flash]);
 
+  const typedFor = unreadable ? unreadId() : null;
+  const noUnreadLap =
+    !!typedFor &&
+    lapIsGuess(
+      typedFor,
+      desk?.riders.find((r) => r.number === typedFor.number),
+      desk?.lapsOnCard,
+    );
+  // The card waits for its rider: the box says so.
+  const asksRider = !shown && !typed && (!!whose || !!unreadable);
+
   return (
     <Stack gap="md" maw={1300} ref={deskBox}>
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="lg">
@@ -1856,7 +1936,10 @@ export function ScanDesk({
             </Group>
           )}
           {/* The reading's place, kept while there is none, so nothing below it jumps (#233). */}
-          {!shown && !unreadable && <div aria-hidden="true" style={{ minHeight: RESULT_SPACE }} />}
+          {whose && !shown && !unreadable && <WhoseCard reading={whose} desk={desk} />}
+          {!shown && !unreadable && !whose && (
+            <div aria-hidden="true" style={{ minHeight: RESULT_SPACE }} />
+          )}
           {/* One state at a time: a reading waiting is never shown beside "Card not read". */}
           {unreadable && !shown && (
             <Paper
@@ -1869,6 +1952,13 @@ export function ScanDesk({
               <Stack gap="xs" align="flex-start">
                 <Text fw={700}>{t('scan.unreadTitle')}</Text>
                 <Text size="sm">{t('scan.unreadBody')}</Text>
+                {typedFor && (
+                  <LapChoice
+                    id={typedFor}
+                    desk={desk}
+                    onLap={(lap) => setUnreadLap({ number: typedFor.number, lap })}
+                  />
+                )}
                 <Group gap="xs">
                   <Button
                     variant="default"
@@ -1878,7 +1968,10 @@ export function ScanDesk({
                   >
                     {t('scan.typeRider')}
                   </Button>
-                  <Button disabled={!typed} onClick={sendTyped}>
+                  <Button
+                    disabled={!typedFor || noUnreadLap}
+                    onClick={() => typedFor && void sendUnread(typedFor, unreadable.jpeg)}
+                  >
                     {t('scan.sendUnread')}
                   </Button>
                   <Button variant="subtle" color="gray" onClick={() => setUnreadable(null)}>
@@ -1939,7 +2032,10 @@ export function ScanDesk({
             onPick={(r) => {
               setPicked(r.number);
               setQuery(pickedText(r));
+              // Out of the box, so Enter, L and the lap's number work on the card at once.
+              riderInput.current?.blur();
             }}
+            {...(asksRider && { className: 'desk-ask', size: 'lg' })}
             maw={420}
           />
           {showStats && desk && <DeskStats desk={desk} />}
@@ -2045,6 +2141,9 @@ export function ScanDesk({
                 </Button>
                 <Button variant="default" onClick={() => startPractice('printed')}>
                   {t('scan.practicePrinted')}
+                </Button>
+                <Button variant="default" onClick={() => startPractice('unlabelled')}>
+                  {t('scan.practiceUnlabelled')}
                 </Button>
                 {corners && (
                   <Button variant="default" onClick={() => startPractice('clear', true)}>

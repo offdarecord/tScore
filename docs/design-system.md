@@ -113,7 +113,8 @@ Movement shows where something went or came from. It never decorates, and nobody
 It lives in `motion.css` and `theme.ts`, so a screen gets it by using the shared component.
 
 - **Short:** 100 to 300 ms, once, with nothing looping while the desk waits. It has to run well on
-  battery.
+  battery. The one exception is `deskAsk.css`: on the Scan desk, what a card is waiting for (its
+  rider or its lap) pulses three times, then keeps a steady amber outline.
 - **Off when the laptop says so.** With reduce motion on in Windows or macOS, everything changes at
   once. tScore has no setting of its own. The rule in `motion.css` covers new CSS; movement drawn in
   code checks `useReducedMotion`.

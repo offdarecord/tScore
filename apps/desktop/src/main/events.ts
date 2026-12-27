@@ -1446,6 +1446,10 @@ export const eventHandlers = {
         ...(scan.shadow === true && { shadow: true }),
         ...(missed.length > 0 && { missed }),
         ...(rider && { rider: rider.by }),
+        // From the label's printed lap, chosen by the desk, or the rider's only one.
+        ...((['printed', 'next', 'chosen'] as const).some((x) => x === scan.lapFrom) && {
+          lapFrom: scan.lapFrom,
+        }),
         ...(rider?.suggested !== undefined && { suggested: rider.suggested }),
         ...(rider?.accepted !== undefined && { accepted: rider.accepted }),
         ...(probable.length > 0 && { probable }),

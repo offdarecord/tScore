@@ -1,4 +1,4 @@
-<!-- translated-from: c0fefb7e -->
+<!-- translated-from: ad18268f -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -285,8 +285,19 @@ tarjeta, encima de la cuadrícula, para que la mesa vea de quién es la tarjeta 
    una hoja que entra un poco desplazada o torcida se imprime igualmente sobre la etiqueta.
 4. **Dejar fuera a los acompañantes** está marcado: los acompañantes no puntúan. Desmárcalo para
    imprimir también sus etiquetas.
-5. Elige **Guardar documento de Word…**, después **Abrir en Word**, e imprime al **100 % (tamaño
-   real)** en las hojas de etiquetas.
+5. Elige **Guardar documento de Word…**. tScore te recuerda cómo imprimirlas; elige **Abrir en
+   Word**.
+6. En Word, imprime en las hojas de etiquetas con estos ajustes:
+   - **Calidad: óptima** (o alta), nunca borrador ni ahorro de tóner. La mesa de escaneo a menudo no
+     puede leer un código QR impreso con puntos o rayas blancas.
+   - **Tipo de papel: etiquetas**, o papel grueso si no aparece Etiquetas.
+   - **Tamaño: 100 % (tamaño real)**, para que cada impresión caiga en su etiqueta.
+
+   En Windows, la calidad y el tipo de papel están en **Archivo → Imprimir → Propiedades de
+   impresora**. En un Mac, busca **Papel y calidad** en la ventana de impresión. Cada impresora los
+   llama de forma un poco distinta.
+
+7. Revisa la primera hoja: los cuadros negros deben ser sólidos, sin puntos blancos.
 
 La vista previa muestra cada hoja. Los contornos discontinuos muestran los bordes de las etiquetas
 y no se imprimen; las etiquetas grises se saltan.

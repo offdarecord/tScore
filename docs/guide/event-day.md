@@ -14,8 +14,13 @@ use a larger mat, or move the camera so the mat fills the picture. The mat is ju
 card's own white, so a camera that brightens the picture by itself and shows the mat grey is fine;
 a light table still isn't.
 
-Light the mat evenly: the camera's own lamp, or a lamp low to one side, not one light straight
-overhead, which puts the camera head's shadow on the cards. When a card is read with a shadow on
+The first time you open **Scan desk** each time tScore is opened, a pop-up reminds you to shade the
+mat, then turn the camera's brightness down: press the small sun on top of the camera until the
+print is clear and the holes are dark. **Esc** or **Start scanning** closes it. Nothing is read
+while it's open.
+
+Light the mat evenly, with the camera's own light off to start with: it can shine back as glare. If
+it's too dark, use a lamp low to one side, or the camera's light, not one light straight overhead, which puts the camera head's shadow on the cards. When a card is read with a shadow on
 its paper, the desk says **There's a shadow on the card** with the reading (and under **Last card
 saved**). Holes in the shadow can read less surely, so even out the light before the next card.
 

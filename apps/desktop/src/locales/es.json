@@ -752,6 +752,21 @@
     "penaltiesHelpGates": "Se restan del total del piloto en los resultados: en un trial de puertas gana el total más alto. Añadir o quitar una queda registrado."
   },
   "scan": {
+    "remind": {
+      "title": "Antes de escanear: da sombra al tapete y baja el brillo",
+      "lead": "Demasiada luz borra los agujeros y el código QR. Hazlo cada vez que montes la cámara.",
+      "shade": "Da sombra al tapete",
+      "shadeHelp": "Siéntate de espaldas al sol, o cierra la persiana.",
+      "brightness": "Brillo: bájalo",
+      "brightnessHelp": "Pulsa el sol pequeño que hay encima de la cámara.",
+      "light": "Luz de la cámara: apagada",
+      "lightHelp": "Tiene su propio botón. Su reflejo puede tapar agujeros.",
+      "check": "Revisa la primera tarjeta",
+      "checkHelp": "La impresión debe verse nítida y los agujeros, oscuros.",
+      "start": "Empezar a escanear",
+      "tooBright": "Demasiado clara para leerla",
+      "clear": "Nítida: se lee bien"
+    },
     "start": "Elige una cámara, o practica con una tarjeta de prueba.",
     "place": "Pon una tarjeta en el tapete.",
     "cardThere": "Hay una tarjeta pero no se puede leer. Sujétala quieta, plana y recta respecto a la cámara.",
@@ -1561,7 +1576,7 @@
     "minders": "Dejar fuera a los acompañantes",
     "mindersHelp": "Los acompañantes no puntúan. Desmárcalo para imprimir sus etiquetas.",
     "saveWord": "Guardar documento de Word…",
-    "printHelp": "Ábrelo en Microsoft Word e imprímelo al 100 % (tamaño real), en las hojas de etiquetas.",
+    "printHelp": "Ábrelo en Microsoft Word e imprímelo con la mejor calidad y al 100 % (tamaño real), en las hojas de etiquetas.",
     "preview": "Vista previa de la hoja 1",
     "previewHelp": "Los contornos discontinuos marcan los bordes de las etiquetas; no se imprimen. Las etiquetas grises se saltan.",
     "summary": "{{labels}} etiquetas en {{sheets}} para {{riders}}.",
@@ -1592,7 +1607,29 @@
     "scrolls": "Vista previa de etiquetas, se desplaza en horizontal",
     "none": "No hay etiquetas que imprimir con estos ajustes.",
     "describe": "Piloto {{number}}, vuelta {{lap}}",
-    "describeDay": "Piloto {{number}}, día {{day}}, vuelta {{lap}}"
+    "describeDay": "Piloto {{number}}, día {{day}}, vuelta {{lap}}",
+    "remind": {
+      "title": "Antes de imprimir: elige la mejor calidad",
+      "lead_one": "1 etiqueta guardada. La mesa de escaneo a menudo no puede leer un código QR mal impreso.",
+      "lead_many": "{{count}} etiquetas guardadas. La mesa de escaneo a menudo no puede leer un código QR mal impreso.",
+      "lead_other": "{{count}} etiquetas guardadas. La mesa de escaneo a menudo no puede leer un código QR mal impreso.",
+      "quality": "Calidad: óptima",
+      "qualityHelp": "Nunca borrador ni ahorro de tóner.",
+      "paper": "Tipo de papel: etiquetas",
+      "paperHelp": "¿No aparece Etiquetas? Elige papel grueso.",
+      "size": "Tamaño: 100 %",
+      "sizeHelp": "Tamaño real, para que cada impresión caiga en su etiqueta.",
+      "check": "Revisa la primera hoja",
+      "checkHelp": "El negro debe ser sólido, sin puntos blancos.",
+      "where": "En Word, la calidad y el tipo de papel están en <strong>Archivo → Imprimir → Propiedades de impresora</strong>.",
+      "whereMac": "En Word, elige <strong>Archivo → Imprimir</strong> y busca <strong>Papel y calidad</strong>.",
+      "setting": "Calidad",
+      "draft": "Borrador",
+      "normal": "Normal",
+      "best": "Óptima",
+      "patchy": "Con huecos: puede no leerse",
+      "solid": "Negro sólido: se lee"
+    }
   },
   "manage": {
     "title": "Gestionar pruebas",

@@ -59,6 +59,7 @@ If nothing fits, make it shared (renderer root, documented here and in
 | Warn before leaving with unsaved changes                          | `useUnsavedChanges` / `useLeave` (`unsaved.tsx`) |
 | Help button or link to a guide page                               | `HelpButton` / `HelpLink` (`help/Help.tsx`)      |
 | Penalties on laps that stop counting: move them, or the desk does | `PenaltyMove`                                    |
+| Remind the desk just before a job (moving picture, tips)          | `Reminder`                                       |
 | Event screen frame and sidebar                                    | `EventNav` / `EventMain` (`EventShell.tsx`)      |
 | Take a row out of a list (a class, an official)                   | `RemoveButton`                                   |
 | Show a date                                                       | `formatDate` (`format.ts`)                       |

@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { simulateCamera, type CameraStep } from './camera-sim.js';
 import { checkFrame } from './frame-checks.js';
 import type { RgbaImage } from './image.js';
-import { evenTones, locateLabel, locateLabelFullSize, scaledBy } from './label.js';
+import {
+  evenTones,
+  locateLabel,
+  locateLabelFullSize,
+  locateLabelSoftened,
+  scaledBy,
+} from './label.js';
 import { readCard, type FrameBox } from './reader.js';
 import { syntheticCard } from './synthetic.js';
 
@@ -114,6 +120,41 @@ describe('the label read again at full size (#299)', () => {
     if (!card.ok) throw new Error('the card should read');
     expect(locateLabelFullSize(desk, card.card.pose, (b) => fullResolution(desk, 1)(b))).toEqual({
       found: null,
+    });
+  });
+
+  /** The card at the desk's reading size, its label's print patchy: this share of its dark missing. */
+  function patchy(share: number): RgbaImage {
+    const full = { ...drawn, data: new Uint8ClampedArray(drawn.data) };
+    // A fixed run of numbers, so the same specks every time.
+    let seed = 7;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let i = 0; i < full.width * full.height; i++) {
+      const speck = next() < share;
+      const v = full.data[i * 4] ?? 0;
+      // Washed out as well: the dark no darker than mid grey.
+      const c = speck ? 235 : 120 + (v * 115) / 255;
+      full.data[i * 4] = full.data[i * 4 + 1] = full.data[i * 4 + 2] = c;
+    }
+    return scaledBy(full, 0.5);
+  }
+
+  it('reads a patchy, washed-out label once it’s softened, and says so', SLOW, () => {
+    const clear = readCard(scaledBy(drawn, 0.5));
+    if (!clear.ok) throw new Error('the card should read');
+    const desk = patchy(0.15);
+    expect(locateLabel(desk, clear.card.pose)).toBeNull();
+    expect(checkFrame(desk, clear.card)).toEqual({
+      ok: true,
+      label: { event: 'ECT', number: 26, day: 1, lap: 3 },
+      softened: true,
+    });
+    // Its corners come back in the reading frame, where the clear label's are.
+    const at = locateLabel(scaledBy(drawn, 0.5), clear.card.pose)?.corners ?? [];
+    const corners = locateLabelSoftened(desk, clear.card.pose)?.corners ?? [];
+    expect(corners).toHaveLength(4);
+    corners.forEach((c, i) => {
+      expect(Math.hypot(c.x - (at[i]?.x ?? NaN), c.y - (at[i]?.y ?? NaN))).toBeLessThan(4);
     });
   });
 

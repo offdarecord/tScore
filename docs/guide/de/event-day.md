@@ -1,4 +1,4 @@
-<!-- translated-from: d1b7d33c -->
+<!-- translated-from: d246d1c5 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -46,7 +46,8 @@ der Kamera selbst zu drücken. Siehe
    speichert aber nie eine Runde, die Sie nicht gewählt haben. **Wenn der QR-Code nicht lesbar ist**
    (Spiegelung, Knick, Fleck), liest tScore die große aufgedruckte Nummer daneben und die Runde
    dahinter und fragt: **Ist das die Karte von 26 · Alex Marsh, Runde 2?** Eine solche Karte speichert es nie selbst, wie eindeutig
-   ihre Löcher auch sind. Drücken Sie **Eingabe**, um sie für diesen Fahrer zu speichern, oder
+   ihre Löcher auch sind. Während es fragt, sucht es weiter nach dem QR-Code und nimmt ihn, sobald
+   er lesbar ist. Drücken Sie **Eingabe**, um sie für diesen Fahrer zu speichern, oder
    suchen Sie im Feld darunter den richtigen Fahrer, und die Karte wird für ihn neu gelesen. Es
    schlägt nur eine Nummer vor, die einem Fahrer dieser Veranstaltung gehört, und nur, wenn jede
    Ziffer eindeutig ist: Sonst zeigt es die gelesene Wertung und fragt **Wessen Karte ist das?**, mit

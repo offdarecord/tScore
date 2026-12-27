@@ -28,7 +28,7 @@ import {
   type Point,
 } from './reader.js';
 import { REGIONAL_EDGES } from './synthetic.js';
-import { locateLabel, locateLabelFullSize } from './label.js';
+import { locateLabel, locateLabelFullSize, locateLabelSoftened } from './label.js';
 import { readPrintedNumber, type DigitTemplate } from './printed-number.js';
 import { TEST_CARD_EVENT, TEST_CARD_PATTERN, TEST_CARD_RIDER } from './test-card.js';
 
@@ -773,7 +773,8 @@ export function checkTestCard(
   const { templates = [], fullResolution } = look;
   const id = (
     locateLabel(frame, pose) ??
-    (fullResolution ? locateLabelFullSize(frame, pose, fullResolution).found : null)
+    (fullResolution ? locateLabelFullSize(frame, pose, fullResolution).found : null) ??
+    locateLabelSoftened(frame, pose)
   )?.id;
   const label: TestLabel = {
     qr: id?.event === TEST_CARD_EVENT && id.number === TEST_CARD_RIDER,

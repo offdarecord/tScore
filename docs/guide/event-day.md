@@ -36,7 +36,8 @@ brightness button. See [Cameras, mat and light](cameras.md#when-the-light-change
    never saves a lap you haven't chosen.
    **When the QR code doesn't read** (glare, a crease, a smudge), tScore reads the large number
    printed beside it, and the lap printed after it (**LAP 2**), and asks: **Is this card 26 · Alex
-   Marsh, lap 2?** It never saves such a card by itself, however clear its punches. Press
+   Marsh, lap 2?** It never saves such a card by itself, however clear its punches. While it
+   asks, it keeps looking for the QR code, and uses it as soon as it reads. Press
    **Enter** to save it for that rider, or find the right rider in the box below and the card is
    read again for them. It only suggests a number that is a rider's in this event, and only when
    every digit is clear: otherwise it shows the scores it read and asks **Whose card is this?**, with a low beep and the

@@ -1443,6 +1443,9 @@ export const eventHandlers = {
         ...(wrongRow.length > 0 && { wrongRow }),
         undecided,
         ...(rescan && { replaced: 'unread' }),
+        ...((scan.labelLook === 'fullSize' || scan.labelLook === 'softened') && {
+          labelLook: scan.labelLook,
+        }),
         ...(scan.shadow === true && { shadow: true }),
         ...(missed.length > 0 && { missed }),
         ...(rider && { rider: rider.by }),

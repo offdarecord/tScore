@@ -26,6 +26,7 @@ import {
   syntheticCard,
   type CardCorners,
   type FrameBox,
+  type PrintedNumber,
   type RgbaImage,
   type ViewSide,
 } from '@tscore/vision';
@@ -121,6 +122,7 @@ import {
   scoredMissed,
   nextLap,
   lapFor,
+  printAgreed,
   lapChoices,
   lapForKey,
   lapIsGuess,
@@ -518,6 +520,8 @@ export function ScanDesk({
   // The rider the card's printed number suggested (#299), until the card is saved or lifted:
   // a rider typed for it instead is kept as the suggestion changed.
   const suggestedRef = useRef<number | null>(null);
+  // What the label's print read as on the last frame: suggested once two running agree.
+  const lastPrint = useRef<PrintedNumber | null>(null);
   // A save in flight: Enter pressed twice, or a second read, mustn't save the card again.
   const saving = useRef(false);
   const deskRef = useRef<CardDesk | null>(null);
@@ -944,7 +948,9 @@ export function ScanDesk({
               new Set(current.riders.map((r) => r.number)),
               got.full,
             );
-        const suggested = current.riders.find((x) => x.number === printed?.number);
+        const agreed = printAgreed(lastPrint.current, printed);
+        lastPrint.current = printed;
+        const suggested = current.riders.find((x) => x.number === agreed?.number);
         if (rider) {
           boxForCard.current = true;
           const was = suggestedRef.current;
@@ -962,7 +968,7 @@ export function ScanDesk({
           id = {
             number: suggested.number,
             day,
-            ...lapFor(suggested, day, current.cards, printed?.lap ?? null, current.lapsOnCard),
+            ...lapFor(suggested, day, current.cards, agreed?.lap ?? null, current.lapsOnCard),
             from: 'printed',
             suggested: suggested.number,
           };
@@ -1251,6 +1257,7 @@ export function ScanDesk({
             waitingForLift.current = false;
             liftRun.current = 0;
             suggestedRef.current = null;
+            lastPrint.current = null;
             labelTries.current = 0;
             gate.current.reset();
             unread.current.reset();
@@ -1294,6 +1301,7 @@ export function ScanDesk({
         if (!r.ok) {
           oneCardSaid.current = false;
           noLabelRun.current = 0;
+          lastPrint.current = null;
           gate.current.push(null);
           setPhase('searching');
           const says = notReadSays(r.reason, { moving, view: onMat, there: state === 'there' });
@@ -1668,6 +1676,10 @@ export function ScanDesk({
       {
         punches,
         // A label whose QR code doesn't read: only its printed number (#299).
+        ...(kind === 'printed' && {
+          label: qrMatrix('NO LABEL'),
+          labelPlace: { v: -1.85, top: 2.5, size: 1.33 },
+        }),
         ...(kind !== 'printed' &&
           kind !== 'unlabelled' && {
             label: qrMatrix(qrPayload(event.setup.event.code, rider.number, 1, lap, lastLap)),
@@ -1714,7 +1726,7 @@ export function ScanDesk({
       // 17 pt digits are 0.44 of the column's width high: Arial's digits are 0.716 of its size.
       const size = (0.44 * W) / 0.716;
       const after = line(`${rider.number}`, top + 1.62, -0.35, size, true);
-      line(`LAP ${lap}`, top + 1.62, after + 0.25, size / 2, true);
+      line(`LAP ${lap}`, top + 1.62, after + 0.2, size / 2, true);
       line('Practice Rider', top + 1.0, -0.35, size * 0.4, false);
     }
     const frame: RgbaImage = ctx

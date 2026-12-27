@@ -781,8 +781,8 @@ export function checkTestCard(
     printed:
       templates.length < 10
         ? null
-        : readPrintedNumber(frame, pose, templates, ANY_RIDER, fullResolution).number ===
-          TEST_CARD_RIDER,
+        : readPrintedNumber(frame, pose, templates, ANY_RIDER, fullResolution, { noLap: true })
+            .number === TEST_CARD_RIDER,
   };
   return { ok: rows.every((x) => x.ok), found: true, rows, label };
 }

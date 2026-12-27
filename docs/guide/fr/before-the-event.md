@@ -1,4 +1,4 @@
-<!-- translated-from: fa5f16cd -->
+<!-- translated-from: c7ba7926 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -298,8 +298,19 @@ de quel tour il s'agit. Avec
    même sur l'étiquette.
 4. **Laisser de côté les accompagnateurs** est coché : les accompagnateurs ne sont pas pointés.
    Décochez-le pour imprimer aussi leurs étiquettes.
-5. Choisissez **Enregistrer le document Word…**, puis **Ouvrir dans Word**, et imprimez à
-   **100 % (taille réelle)** sur les planches d'étiquettes.
+5. Choisissez **Enregistrer le document Word…**. tScore vous rappelle comment les imprimer ;
+   choisissez **Ouvrir dans Word**.
+6. Dans Word, imprimez sur les planches d'étiquettes avec ces réglages :
+   - **Qualité : supérieure** (ou élevée), jamais Brouillon ni économie de toner. Souvent, le poste de
+     scan ne peut pas lire un code QR imprimé avec des points ou des traits blancs.
+   - **Type de papier : étiquettes**, ou papier épais s'il n'y a pas de choix Étiquettes.
+   - **Taille : 100 % (taille réelle)**, pour que chaque impression tombe sur son étiquette.
+
+   Sous Windows, la qualité et le type de papier sont sous **Fichier → Imprimer → Propriétés de
+   l'imprimante**. Sur un Mac, cherchez **Support et qualité** dans la fenêtre d'impression. Chaque
+   imprimante les nomme un peu différemment.
+
+7. Vérifiez la première planche : les carrés noirs doivent être pleins, sans points blancs.
 
 L'aperçu montre chaque planche. Les contours en pointillés montrent les bords des étiquettes et
 ne s'impriment pas ; les étiquettes grises sont sautées.

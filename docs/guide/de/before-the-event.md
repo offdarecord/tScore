@@ -1,4 +1,4 @@
-<!-- translated-from: fa5f16cd -->
+<!-- translated-from: c7ba7926 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -294,8 +294,19 @@ angekreuztem [Zwei Runden auf einer Karte](#event-setup) gibt es ein Etikett pro
    schräg ein, landet der Druck trotzdem auf dem Etikett.
 4. **Betreuer weglassen** ist angekreuzt: Betreuer werden nicht gewertet. Nehmen Sie das Häkchen
    weg, um auch ihre Etiketten zu drucken.
-5. Wählen Sie **Word-Dokument speichern …**, dann **In Word öffnen**, und drucken Sie mit **100 %
-   (tatsächliche Größe)** auf die Etikettenbögen.
+5. Wählen Sie **Word-Dokument speichern …**. tScore erinnert Sie daran, wie Sie drucken sollten;
+   wählen Sie **In Word öffnen**.
+6. Drucken Sie in Word mit diesen Einstellungen auf die Etikettenbögen:
+   - **Qualität: Beste** (oder Hoch), nie Entwurf oder Tonersparmodus. Einen QR-Code mit weißen
+     Punkten oder Streifen kann der Scanplatz oft nicht lesen.
+   - **Papiertyp: Etiketten**, oder schweres Papier, wenn es „Etiketten“ nicht gibt.
+   - **Größe: 100 % (tatsächliche Größe)**, damit jeder Druck auf seinem Etikett landet.
+
+   Unter Windows finden Sie Qualität und Papiertyp unter **Datei → Drucken → Druckereigenschaften**.
+   Auf einem Mac suchen Sie im Druckfenster nach **Medien & Qualität**. Jeder Drucker nennt sie etwas
+   anders.
+
+7. Prüfen Sie den ersten Bogen: Die schwarzen Quadrate müssen satt schwarz sein, ohne weiße Punkte.
 
 Die Vorschau zeigt jeden Bogen. Gestrichelte Umrisse zeigen die Etikettenränder und werden nicht
 gedruckt; graue Etiketten werden übersprungen.

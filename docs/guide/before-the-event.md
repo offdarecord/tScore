@@ -266,8 +266,17 @@ the grid, so the desk can see whose card it is and which lap. With
    Without the QR code, the number, name and class are centred on each label with clear space
    all round, so a sheet that feeds slightly off-line or at an angle still prints on the label.
 4. **Leave out minders** is ticked: minders aren't scored. Untick it to print their labels too.
-5. Choose **Save Word document…**, then **Open in Word**, and print at **100% (actual size)** on
-   the label sheets.
+5. Choose **Save Word document…**. tScore reminds you how to print them; choose **Open in Word**.
+6. In Word, print on the label sheets with these settings:
+   - **Quality: Best** (or High), never Draft or toner save. The scan desk often can't read a QR
+     code printed with white specks or streaks.
+   - **Paper type: Labels**, or Heavyweight if there's no Labels choice.
+   - **Size: 100% (actual size)**, so each label lands on its sticker.
+
+   On Windows, quality and paper type are under **File → Print → Printer Properties**. On a Mac, look
+   for **Media & Quality** in the print window. Each printer words them a little differently.
+
+7. Check the first sheet: the black squares should be solid, with no white specks.
 
 The preview shows each sheet. Dashed outlines show the label edges and don't print; grey labels
 are skipped.

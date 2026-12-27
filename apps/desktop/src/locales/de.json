@@ -1501,7 +1501,7 @@
     "minders": "Betreuer weglassen",
     "mindersHelp": "Betreuer werden nicht gewertet. Haken entfernen, um ihre Etiketten zu drucken.",
     "saveWord": "Word-Dokument speichern …",
-    "printHelp": "In Microsoft Word öffnen und mit 100 % (tatsächliche Größe) auf die Etikettenbögen drucken.",
+    "printHelp": "In Microsoft Word öffnen und in bester Qualität mit 100 % (tatsächliche Größe) auf die Etikettenbögen drucken.",
     "preview": "Vorschau Bogen 1",
     "previewHelp": "Gestrichelte Umrisse zeigen die Etikettenränder; sie werden nicht gedruckt. Graue Etiketten werden übersprungen.",
     "summary": "{{labels}} Etiketten auf {{sheets}} für {{riders}}.",
@@ -1529,7 +1529,28 @@
     "scrolls": "Etikettenvorschau, seitlich scrollbar",
     "none": "Mit diesen Einstellungen gibt es keine Etiketten zu drucken.",
     "describe": "Fahrer {{number}}, Runde {{lap}}",
-    "describeDay": "Fahrer {{number}}, Tag {{day}}, Runde {{lap}}"
+    "describeDay": "Fahrer {{number}}, Tag {{day}}, Runde {{lap}}",
+    "remind": {
+      "title": "Vor dem Drucken: beste Qualität wählen",
+      "lead_one": "1 Etikett gespeichert. Einen lückenhaft gedruckten QR-Code kann der Scanplatz oft nicht lesen.",
+      "lead_other": "{{count}} Etiketten gespeichert. Einen lückenhaft gedruckten QR-Code kann der Scanplatz oft nicht lesen.",
+      "quality": "Qualität: Beste",
+      "qualityHelp": "Nie Entwurf oder Tonersparmodus.",
+      "paper": "Papiertyp: Etiketten",
+      "paperHelp": "Keine Auswahl „Etiketten“? Nehmen Sie schweres Papier.",
+      "size": "Größe: 100 %",
+      "sizeHelp": "Tatsächliche Größe, damit jeder Druck auf seinem Etikett landet.",
+      "check": "Ersten Bogen prüfen",
+      "checkHelp": "Das Schwarz muss satt sein, ohne weiße Punkte.",
+      "where": "In Word finden Sie Qualität und Papiertyp unter <strong>Datei → Drucken → Druckereigenschaften</strong>.",
+      "whereMac": "Wählen Sie in Word <strong>Ablage → Drucken</strong> und suchen Sie dort nach <strong>Medien & Qualität</strong>.",
+      "setting": "Druckqualität",
+      "draft": "Entwurf",
+      "normal": "Normal",
+      "best": "Beste",
+      "patchy": "Lückenhaft: oft nicht lesbar",
+      "solid": "Sattes Schwarz ist lesbar"
+    }
   },
   "manage": {
     "title": "Veranstaltungen verwalten",

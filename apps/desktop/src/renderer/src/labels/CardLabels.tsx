@@ -31,6 +31,8 @@ import type {
   OpenEvent,
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
+import { PrintReminder, type SavedLabels } from './PrintReminder';
+import { PRINT, qrPath } from './sheetDrawing';
 
 const LAYOUTS = [
   { value: 'auto', label: 'labels.auto' },
@@ -75,6 +77,9 @@ export function CardLabels({
   const [error, setError] = useState<AppError | null>(null);
   const [saved, setSaved] = useWords();
   const [busy, setBusy] = useState(false);
+  // The labels just saved, for the print quality reminder; kept while it fades out.
+  const [remind, setRemind] = useState<SavedLabels | null>(null);
+  const [reminding, setReminding] = useState(false);
 
   const request: LabelRequest | null =
     which === 'rider'
@@ -102,6 +107,8 @@ export function CardLabels({
 
   async function save() {
     if (!request) return;
+    // Before saving: once they're saved, "only labels not printed yet" has none left to draw.
+    const first = view?.firstSheet.find((l) => l !== null);
     setBusy(true);
     setSaved(null);
     setError(null);
@@ -111,6 +118,11 @@ export function CardLabels({
     else if (r.value) {
       const { labels, path } = r.value;
       setSaved((t) => t('labels.saved', { labels, path }));
+      // Patchy printing only matters to the QR code, so there's no reminder without one.
+      if (first && first.qr.length > 0) {
+        setRemind({ labels, first });
+        setReminding(true);
+      }
       const again = await window.tscore.labels(request);
       if (again.ok) setView(again.value);
       onPrinted?.();
@@ -160,6 +172,18 @@ export function CardLabels({
             </Button>
           </Group>
         </Alert>
+      )}
+
+      {remind && (
+        <PrintReminder
+          saved={remind}
+          opened={reminding}
+          onClose={() => setReminding(false)}
+          onOpenWord={() => {
+            setReminding(false);
+            void open();
+          }}
+        />
       )}
 
       <Group align="flex-start" gap="lg" wrap="wrap">
@@ -417,18 +441,6 @@ function Alignment(props: {
 /** Millimetres to preview pixels. */
 const PX = 4;
 
-/**
- * The printed sheet's own colours: a drawing of white labels in black ink, the same in Light and
- * Dark, so not the theme's (like the card preview).
- */
-const PRINT = {
-  paper: '#fff',
-  ink: '#000',
-  faint: '#404040',
-  edge: '1px dashed #adb5bd',
-  used: '#e9ecef',
-} as const;
-
 function Sheet({ view }: { view: LabelsView }) {
   const cols = view.template.columns;
   // Show the rows in use (whole rows), not the empty bottom of the sheet.
@@ -534,9 +546,6 @@ function Label({ label, days }: { label: LabelPreview; days: number }) {
 
 function Qr({ rows }: { rows: readonly string[] }) {
   const n = rows.length;
-  const path = rows
-    .flatMap((row, y) => [...row].map((c, x) => (c === '1' ? `M${x} ${y}h1v1h-1z` : '')))
-    .join('');
   return (
     // The same column, inset and size as the Word document.
     <div
@@ -558,7 +567,7 @@ function Qr({ rows }: { rows: readonly string[] }) {
         shapeRendering="crispEdges"
       >
         <rect x={-1} y={-1} width={n + 2} height={n + 2} fill={PRINT.paper} />
-        <path d={path} fill={PRINT.ink} />
+        <path d={qrPath(rows)} fill={PRINT.ink} />
       </svg>
     </div>
   );

@@ -126,6 +126,18 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await go('nav.labels');
     await expect(window.getByRole('heading', { name: w('labels.title') }).first()).toBeVisible();
     await report.check('Card labels');
+    await run.app.evaluate(
+      ({ dialog }, p) => {
+        dialog.showSaveDialog = (() =>
+          Promise.resolve({ canceled: false, filePath: p })) as typeof dialog.showSaveDialog;
+      },
+      join(run.userData, 'labels.docx'),
+    );
+    await button('labels.saveWord').click();
+    await expect(window.getByRole('dialog', { name: w('labels.remind.title') })).toBeVisible();
+    await report.check('Card labels (before you print)');
+    await window.keyboard.press('Escape');
+    await expect(window.getByRole('dialog')).toBeHidden();
 
     await go('nav.check');
     await expect(window.getByRole('heading', { name: w('check.title') }).first()).toBeVisible();

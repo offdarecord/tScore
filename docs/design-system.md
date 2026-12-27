@@ -121,6 +121,8 @@ It lives in `motion.css` and `theme.ts`, so a screen gets it by using the shared
   the same spot. Show real progress in words too.
 - **A setting that applies straight away** is a `Switch`. **Choosing what a button will act on**
   (what to save, who to print) is a `Checkbox`.
+- **A moving picture that shows how** (`Reminder`, `PlaceHowTo`) may run longer, as nobody waits for
+  it. In a `Reminder` it plays twice, then rests on the right result. The words beside it say the same.
 - **Class tabs** use `GlidingTabsList`. **Menus** grow from their button (`theme.ts`).
 - **Grey loading shapes** (`Skeleton`) are only for waits on the internet. tScore's own screens open
   too quickly to need them.

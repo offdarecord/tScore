@@ -735,6 +735,21 @@
     "penaltiesHelpGates": "Taken off the rider's total on the results: in a gate trial the highest total wins. Adding or removing one is logged."
   },
   "scan": {
+    "remind": {
+      "title": "Before you scan: shade the mat, then turn brightness down",
+      "lead": "Too much light washes out the holes and the QR code. Do this each time you set up the camera.",
+      "shade": "Shade the mat",
+      "shadeHelp": "Sit with your back to the sun, or close the blind.",
+      "brightness": "Brightness: turn it down",
+      "brightnessHelp": "Press the small sun on top of the camera.",
+      "light": "Camera light: off",
+      "lightHelp": "It has its own button. Its glare can hide holes.",
+      "check": "Check the first card",
+      "checkHelp": "Look for clear print and dark holes.",
+      "start": "Start scanning",
+      "tooBright": "Too bright to read",
+      "clear": "Clear: reads well"
+    },
     "start": "Choose a camera, or practise with a test card.",
     "place": "Place a card on the mat.",
     "cardThere": "A card is there but it can't be read. Hold it still, flat and square to the camera.",
@@ -1510,7 +1525,7 @@
     "minders": "Leave out minders",
     "mindersHelp": "Minders aren't scored. Untick to print their labels.",
     "saveWord": "Save Word document…",
-    "printHelp": "Open it in Microsoft Word and print at 100% (actual size), on the label sheets.",
+    "printHelp": "Open it in Microsoft Word and print at best quality and 100% (actual size), on the label sheets.",
     "preview": "Sheet 1 preview",
     "previewHelp": "Dashed outlines show the label edges; they don't print. Grey labels are skipped.",
     "summary": "{{labels}} labels on {{sheets}} for {{riders}}.",
@@ -1538,7 +1553,28 @@
     "scrolls": "Label preview, scrolls sideways",
     "none": "No labels to print with these settings.",
     "describe": "Rider {{number}}, lap {{lap}}",
-    "describeDay": "Rider {{number}}, day {{day}}, lap {{lap}}"
+    "describeDay": "Rider {{number}}, day {{day}}, lap {{lap}}",
+    "remind": {
+      "title": "Before you print: choose best quality",
+      "lead_one": "1 label saved. The scan desk often can't read a patchy QR code.",
+      "lead_other": "{{count}} labels saved. The scan desk often can't read a patchy QR code.",
+      "quality": "Quality: Best",
+      "qualityHelp": "Never Draft or toner save.",
+      "paper": "Paper type: Labels",
+      "paperHelp": "No Labels choice? Pick Heavyweight.",
+      "size": "Size: 100%",
+      "sizeHelp": "Actual size, so each label lands on its sticker.",
+      "check": "Check the first sheet",
+      "checkHelp": "Look for solid black, with no white specks.",
+      "where": "In Word, quality and paper type are under <strong>File → Print → Printer Properties</strong>.",
+      "whereMac": "In Word, choose <strong>File → Print</strong>, then look for <strong>Media & Quality</strong>.",
+      "setting": "Print quality",
+      "draft": "Draft",
+      "normal": "Normal",
+      "best": "Best",
+      "patchy": "Patchy: may not scan",
+      "solid": "Solid black scans"
+    }
   },
   "manage": {
     "title": "Manage events",

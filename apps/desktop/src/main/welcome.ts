@@ -2,7 +2,7 @@
  * The first-run welcome and the test-trial reminder (#156): tScore is new, so before a real event
  * the desk is asked to rehearse with the Test trial kit. Remembered per laptop in welcome.json
  * (not per update). Also the "How to place the circles" pop-up, shown the first time a card type
- * is set up from a photo. Automated tests don't see any of them unless TSCORE_TEST_WELCOME is set,
+ * is set up from a photo, and the scan desk's camera reminder, once each start. Automated tests don't see any of them unless TSCORE_TEST_WELCOME is set,
  * so they never get in the way of other tests.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -46,10 +46,14 @@ function save(change: Saved): void {
   }
 }
 
+/** TSCORE_TEST_WELCOME asking for the scan desk's camera reminder and nothing else. */
+const SCAN_ONLY = 'scan';
+
 /** An automated test run (its own throwaway settings), which doesn't ask for the welcome. */
 function quietTest(): boolean {
   if (app.isPackaged) return false;
-  return Boolean(process.env['TSCORE_TEST_USER_DATA']) && !process.env['TSCORE_TEST_WELCOME'];
+  const asked = process.env['TSCORE_TEST_WELCOME'];
+  return Boolean(process.env['TSCORE_TEST_USER_DATA']) && (!asked || asked === SCAN_ONLY);
 }
 
 /**
@@ -57,12 +61,17 @@ function quietTest(): boolean {
  * welcome existed (an update), and the welcome isn't shown.
  */
 export function welcomeState(hasEvents: () => boolean): WelcomeState {
-  if (quietTest()) return { welcome: false, remindTestTrial: false, placeHowTo: false };
+  if (quietTest()) {
+    const cameraReminder = process.env['TSCORE_TEST_WELCOME'] === SCAN_ONLY;
+    return { welcome: false, remindTestTrial: false, placeHowTo: false, cameraReminder };
+  }
   const saved = read();
   return {
     welcome: !saved.welcomed && !hasEvents(),
     remindTestTrial: !saved.testTrialPassed && !saved.noReminder,
     placeHowTo: !saved.placeHowTo,
+    // Every start: the camera is set up again at each venue. The screen shows it once.
+    cameraReminder: true,
   };
 }
 

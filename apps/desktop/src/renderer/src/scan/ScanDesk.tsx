@@ -75,6 +75,7 @@ import { deskActions, dropNewest, noteAction, undoOffer } from './deskUndo';
 import { typingIn, useUndoKey } from './undoKey';
 import { LastCard, type Last } from './LastCard';
 import { AutoSaving } from './AutoSaving';
+import { CameraReminder, useCameraReminder } from './CameraReminder';
 import { dayToday } from '../format';
 import {
   keepView,
@@ -598,6 +599,10 @@ export function ScanDesk({
   const restOnRef = useRef(restOn);
   restOnRef.current = restOn;
   const rest = useRef(new DeskRest());
+  // Nothing is read while the brightness reminder covers the desk.
+  const reminder = useCameraReminder();
+  const covered = useRef(false);
+  covered.current = reminder.opened;
   const glance = useRef<ReturnType<typeof glancer> | null>(null);
   // Reads each frame off the screen's thread; closed with the desk.
   const reader = useRef<BackgroundReader | null>(null);
@@ -1079,7 +1084,7 @@ export function ScanDesk({
     let alive = true;
     rest.current.wake();
     const pass = async () => {
-      if (busy.current) return;
+      if (busy.current || covered.current) return;
       const started = performance.now();
       // Taken before the picture is read, so anything put down meanwhile differs from it.
       const small =
@@ -1857,6 +1862,7 @@ export function ScanDesk({
 
   return (
     <Stack gap="md" maw={1300} ref={deskBox}>
+      <CameraReminder opened={reminder.opened} onClose={reminder.close} />
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="lg">
         {/* No intro line: the status line beside the picture says what to do, and F1 Help has
             the rest, leaving the height for the card drawn beside the picture. */}

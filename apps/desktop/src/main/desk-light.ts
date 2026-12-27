@@ -3,9 +3,48 @@
  * settings, numbers and short words, so nothing else from the renderer reaches the log (ADR 0012).
  * Pure, so a test can say what's kept.
  */
-import { DESK_LIGHT_SETTINGS, type DeskLightInfo } from '../shared/ipc';
+import {
+  DESK_LIGHT_SETTINGS,
+  type DeskLightInfo,
+  type DeskLightRange,
+  type SaveScan,
+} from '../shared/ipc';
 
 const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+
+const word = (x: unknown): x is string => typeof x === 'string' && /^[a-z-]{1,24}$/i.test(x);
+
+/** What the camera lets tScore change (#595): known settings, each a range or its modes. */
+function lightRanges(raw: unknown): Record<string, DeskLightRange> {
+  const from = (raw ?? {}) as Record<string, unknown>;
+  const out: Record<string, DeskLightRange> = {};
+  for (const k of DESK_LIGHT_SETTINGS) {
+    const v = from[k];
+    if (Array.isArray(v)) {
+      out[k] = v.filter(word).slice(0, 8);
+      continue;
+    }
+    const r = (v ?? {}) as Record<string, unknown>;
+    const min = num(r['min']);
+    const max = num(r['max']);
+    const step = num(r['step']);
+    if (min !== null && max !== null) out[k] = { min, max, ...(step !== null && { step }) };
+  }
+  return out;
+}
+
+/** A scanned card's part of its log line: tries at its QR code, and its paper's light (#595). */
+export function cardPictureLine(
+  scan: Pick<SaveScan, 'labelTries' | 'paper'>,
+): Pick<SaveScan, 'labelTries' | 'paper'> {
+  const tries = num(scan.labelTries);
+  const level = num(scan.paper?.level);
+  const flat = num(scan.paper?.flat);
+  return {
+    ...(tries !== null && tries > 0 && { labelTries: tries }),
+    ...(level !== null && flat !== null && { paper: { level, flat } }),
+  };
+}
 
 /** The line to log, or null if the message isn't one. */
 export function deskLightLine(info: unknown): DeskLightInfo | null {
@@ -17,7 +56,7 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
   for (const k of DESK_LIGHT_SETTINGS) {
     const v = raw[k];
     if (num(v) !== null) settings[k] = v as number;
-    else if (typeof v === 'string' && /^[a-z-]{1,24}$/i.test(v)) settings[k] = v;
+    else if (word(v)) settings[k] = v;
   }
   const l = i['level'] as Record<string, unknown> | null | undefined;
   const min = num(l?.['min']);
@@ -54,6 +93,7 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
     why,
     adjusting: i['adjusting'] === true,
     settings,
+    ...(why === 'start' && i['can'] !== undefined && { can: lightRanges(i['can']) }),
     frames: num(i['frames']) ?? 0,
     level: min !== null && mean !== null && max !== null ? { min, mean, max } : null,
     flickers: num(i['flickers']) ?? 0,

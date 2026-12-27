@@ -1,4 +1,4 @@
-<!-- translated-from: d1b7d33c -->
+<!-- translated-from: d246d1c5 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -43,7 +43,9 @@ demande d'appuyer sur le bouton de luminosité de la caméra elle-même. Voir
    ensuite le tour : tScore dit quel est le prochain pas encore rendu, mais n'enregistre jamais un
    tour que vous n'avez pas choisi. **Quand le code QR n'est pas lu** (reflet, pli, tache),
    tScore lit le grand numéro imprimé à côté, et le tour qui le suit, et demande : **Ce carton
-   est-il celui de 26 · Alex Marsh, tour 2 ?** Il n'enregistre jamais seul un tel carton, aussi nets que soient ses trous. Appuyez
+   est-il celui de 26 · Alex Marsh, tour 2 ?** Il n'enregistre jamais seul
+   un tel carton, aussi nets que soient ses trous. Pendant qu'il demande, il cherche encore le
+   code QR et l'utilise dès qu'il se lit. Appuyez
    sur **Entrée** pour l'enregistrer pour ce pilote, ou trouvez le bon pilote dans la case
    ci-dessous et le carton est relu pour lui. Il ne propose qu'un numéro qui est celui d'un pilote
    de cette épreuve, et seulement quand chaque chiffre est net : sinon il montre les

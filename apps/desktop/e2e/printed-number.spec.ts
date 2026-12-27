@@ -105,6 +105,23 @@ test('a label with only its printed number suggests the rider, and nothing is sa
   await expect(window.getByText(/printed number 2 \(100%, 1 changed\)/)).toBeVisible();
 });
 
+test('a QR code that reads while the desk is asking takes over from the printed number', async () => {
+  await deskWithTwoRiders();
+  const status = window.getByRole('status').first();
+  await window.getByRole('button', { name: 'Practice card with only a printed number' }).click();
+  await expect(status).toContainText('Is this card 26 · Avery Stone', { timeout: 10_000 });
+  // The same card, its QR code now clear: no question left, only the reading to confirm.
+  await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await expect(status).not.toContainText('Is this card', { timeout: 10_000 });
+  await expect(window.getByRole('radiogroup', { name: 'Lap (L)' })).toHaveCount(0);
+  await expect(window.getByText(/Last card saved/)).toHaveCount(0);
+  await confirmReading(window);
+  await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
+    /Last card saved: 26 · .+ · Lap 1/,
+  );
+  await expect(window.getByText(/QR code 1 \(100%\)/)).toBeVisible();
+});
+
 test('the lap of a card whose QR code did not read can be changed, and a lap already in is shown as saved (#408)', async () => {
   await deskWithTwoRiders();
   const status = window.getByRole('status').first();

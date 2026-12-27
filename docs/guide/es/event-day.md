@@ -1,4 +1,4 @@
-<!-- translated-from: d1b7d33c -->
+<!-- translated-from: d246d1c5 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -42,7 +42,9 @@ pulses el botón de brillo de la propia cámara. Consulta
    parte de su nombre, como en la pantalla Pilotos, y elígelo de la lista. Luego elige la vuelta: tScore
    dice cuál es la siguiente que falta, pero nunca guarda una vuelta que no hayas elegido. **Cuando el código QR no se lee** (reflejos, un pliegue,
    una mancha), tScore lee el número grande impreso a su lado, y la vuelta que va detrás, y
-   pregunta: **¿Es esta la tarjeta de 26 · Alex Marsh, vuelta 2?** Nunca guarda sola una tarjeta así, por claras que sean sus perforaciones.
+   pregunta: **¿Es esta la tarjeta de 26 · Alex Marsh, vuelta 2?** Nunca guarda sola una tarjeta
+   así, por claras que sean sus perforaciones. Mientras pregunta, sigue buscando el código QR y lo
+   usa en cuanto se lee.
    Pulsa **Intro** para guardarla para ese piloto, o busca el piloto correcto en el cuadro de abajo
    y la tarjeta se vuelve a leer para él. Solo propone un número que sea de un piloto de esta
    prueba, y solo cuando todos los dígitos son claros: si no, muestra la

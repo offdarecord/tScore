@@ -45,6 +45,8 @@ export interface Shown {
   readonly image: Blob | null;
   /** Where the card lies in its photo, for the Review queue (#227). */
   readonly view?: CardPhotoView | null;
+  /** The second look the QR code needed, for the log. */
+  readonly labelLook?: 'fullSize' | 'softened';
   /** A shadow on the card's paper (#271). */
   readonly shadow?: boolean;
   /** The laps on the card and their rows (#513), when it may hold two. */

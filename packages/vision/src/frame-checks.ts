@@ -12,6 +12,7 @@ import {
   findLabels,
   locateLabel,
   locateLabelFullSize,
+  locateLabelSoftened,
   type FoundLabel,
   type LabelId,
 } from './label.js';
@@ -246,9 +247,14 @@ export type FrameCheck =
   /**
    * One card, and its label (if any) on it: `label` is the card's identity, or null for none.
    * `fullSize`: the label was only read from the camera's full-size picture (#299), or (false)
-   * that was tried and it wasn't.
+   * that was tried and it wasn't. `softened`: it was only read with the header softened.
    */
-  | { readonly ok: true; readonly label: LabelId | null; readonly fullSize?: boolean }
+  | {
+      readonly ok: true;
+      readonly label: LabelId | null;
+      readonly fullSize?: boolean;
+      readonly softened?: true;
+    }
   /**
    * More than one card in view, more than one label, or the label not on the card read: refuse,
    * and say "One card at a time".
@@ -279,7 +285,13 @@ export function checkFrame(
     label = locateLabelFullSize(frame, card.pose, fullResolution).found;
     fullSize = !!label;
   }
-  const more = fullSize === undefined ? {} : { fullSize };
+  // …and a patchy or washed-out one that reads once it's softened.
+  const soft = label ? null : locateLabelSoftened(frame, card.pose);
+  label ??= soft;
+  const more = {
+    ...(fullSize !== undefined && { fullSize }),
+    ...(soft && { softened: true as const }),
+  };
   if (!label) return { ok: true, label: null, ...more };
   // Its corners inside the card, with a little room for the grid not being placed exactly.
   const room = grown(outline, 0.3 * card.pose.width);

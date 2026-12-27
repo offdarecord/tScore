@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 import { launchApp, type Launched } from './app';
-import { LAPTOP } from './fit';
 
 // The screens are drawn to fit the laptop: a 1920 × 1080 one that Windows sets to 150% has only
 // 1280 × 720 to give, less than the 1366 × 768 the screens are laid out for.
@@ -19,14 +18,19 @@ const drawn = () =>
     Number(BrowserWindow.getAllWindows()[0]?.webContents.getZoomFactor().toFixed(2)),
   );
 
-test('on a 1080p laptop at 150% every screen has the room it is laid out for', async () => {
+test('on a 1080p laptop at 150% the screens are drawn smaller to fit', async () => {
   run = await launchApp(undefined, { TSCORE_TEST_SCREEN: '1280x672' });
   const { window } = run;
   await expect(window.getByRole('button', { name: 'New event' })).toBeVisible();
   await expect.poll(drawn).toBe(0.92);
+  // The page has that much more room than the window's own size. (Not a fixed size: a test runner's
+  // screen may be smaller than the laptop's. screen-size.test.ts has the room each laptop gets.)
+  const size = await run.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0]?.getContentSize(),
+  );
   const has = await room(window);
-  expect(has.width).toBeGreaterThanOrEqual(LAPTOP.width - 20); // the test window's own frame
-  expect(has.height).toBeGreaterThanOrEqual(LAPTOP.height - 20);
+  expect(Math.abs(has.width - (size?.[0] ?? 0) / 0.92)).toBeLessThan(3);
+  expect(Math.abs(has.height - (size?.[1] ?? 0) / 0.92)).toBeLessThan(3);
 });
 
 test('the size is chosen under Display or with the keys, and is kept on this laptop', async () => {

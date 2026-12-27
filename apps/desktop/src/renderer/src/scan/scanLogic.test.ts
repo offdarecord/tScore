@@ -31,6 +31,7 @@ import {
   probableToReview,
   nextLap,
   lapFor,
+  printAgreed,
   lapForKey,
   lapIsGuess,
   typedNumber,
@@ -1332,5 +1333,23 @@ describe('two laps on one card (#513)', () => {
     expect(ordered.rows.map((r) => r.section)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
     // Rows 7 and 8, between the laps, come last.
     expect(ordered.rows.slice(12).map((r) => r.value)).toEqual([0, 1, 0, 1]);
+  });
+});
+
+describe('what two looks at a label’s print agree on', () => {
+  const print = (number: number | null, lap: number | null = null) => ({ number, lap, others: [] });
+
+  it('is nothing until the same number reads twice running', () => {
+    expect(printAgreed(null, print(26, 2))).toBeNull();
+    expect(printAgreed(print(6, 2), print(26, 2))).toBeNull();
+    expect(printAgreed(print(null), print(26, 2))).toBeNull();
+    expect(printAgreed(print(null), print(null))).toBeNull();
+    expect(printAgreed(print(26, 2), null)).toBeNull();
+    expect(printAgreed(print(26, 2), print(26, 2))).toEqual({ number: 26, lap: 2 });
+  });
+
+  it('leaves the lap to the desk when the two differ', () => {
+    expect(printAgreed(print(26, 2), print(26, 3))).toEqual({ number: 26, lap: null });
+    expect(printAgreed(print(26, null), print(26, 3))).toEqual({ number: 26, lap: null });
   });
 });

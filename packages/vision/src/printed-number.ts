@@ -30,18 +30,41 @@ const HEADER = { below: 1, above: 5.5, left: -2.4, right: 2.9 } as const;
 /** Pixels per column width the header is straightened at: the frame's own, within these. */
 const LEAST_SCALE = 48;
 const MOST_SCALE = 90;
-/** A printed digit's height, in column widths: 17 pt on a 9.8 mm column is about 0.44. */
-const LEAST_HEIGHT = 0.2;
+/**
+ * A printed digit's height, in column widths: 17 pt is 0.41 to 0.61 on the cards there are. The
+ * lap's (8.5 pt at most) are 0.31 at most, so a lap is never taken for the rider's number.
+ */
+const LEAST_HEIGHT = 0.34;
 const MOST_HEIGHT = 0.8;
-/** Ink is this much darker than the paper about it (as a share of the paper), at least. */
-const INK_SHARE = 0.62;
-const INK_LEVELS = 35;
+/** What counts as ink. */
+interface Ink {
+  /** At most this share of the paper about it, … */
+  readonly share: number;
+  /** …this many grey levels darker, … */
+  readonly levels: number;
+  /** …and a digit's this dark on average, as a share of the paper about it. */
+  readonly darkness: number;
+}
+/**
+ * The label is looked at twice: for ink as printed, then for washed-out ink too (which thickens
+ * a small digit's strokes). Either look may read it, but not if the two read it differently.
+ */
+const INKS: readonly Ink[] = [
+  { share: 0.62, levels: 35, darkness: 0.45 },
+  { share: 0.72, levels: 25, darkness: 0.35 },
+];
 /** How far about a point the paper's level is looked for, in column widths. */
 const PAPER_REACH = 0.3;
 /** A digit matches its picture this well at least (correlation, −1 to 1)… */
 const LEAST_MATCH = 0.72;
 /** …and better than any other digit's by this much… */
 const LEAST_MARGIN = 0.06;
+/**
+ * …or, washed out or patchy, less well but clearly ahead: worn print is unlike any digit's
+ * picture, yet still far more like its own than the others.
+ */
+const LEAST_MATCH_WORN = 0.5;
+const WORN_MARGIN = 0.12;
 /**
  * …or, for a digit no other comes near (a 1, by its narrow shape), less well: a narrow 1's few
  * cells correlate weakly even with its own picture.
@@ -50,10 +73,8 @@ const LEAST_MATCH_ALONE = 0.5;
 const ALONE_MARGIN = 0.5;
 /** A digit is read only when it's this many of the camera's pixels high, at least… */
 const LEAST_PIXELS = 11;
-/** …the paper about it is evenly lit (its darkest at least this share of its lightest)… */
+/** …and the paper about it is evenly lit (its darkest at least this share of its lightest). */
 const EVEN_PAPER = 0.8;
-/** …and its ink is this dark on average, as a share of the paper about it. */
-const LEAST_DARKNESS = 0.45;
 /**
  * A shape at least this share of the digits' height beside a number, up to these many heights to
  * its left (the QR code is a little further) and right, may be a digit of it not read.
@@ -61,6 +82,29 @@ const LEAST_DARKNESS = 0.45;
 const BESIDE_HEIGHT = 0.7;
 const BESIDE_LEFT = 0.25;
 const BESIDE_RIGHT = 1.2;
+/**
+ * Either side of a number the label is blank, out to its QR code on the left and its lap on the
+ * right: these many of its heights. Nearer than that, a mark is what's left of a digit; further,
+ * a digit is missing.
+ */
+const BLANK_LEFT = { least: 0.22, most: 0.85 } as const;
+const BLANK_RIGHT = { least: 0.28, most: 0.85 } as const;
+/**
+ * …unless the label was printed without a QR code: its text is centred, so blank for further than
+ * a QR code could be with two digits gone.
+ */
+const NO_QR = 2.6;
+/** Marks on this share of the number's height, in a line down the label, aren't blank. */
+const BLANK_MARKS = 0.08;
+/** A digit's own blurred edge reaches this far, in its heights. */
+const EDGE_BLUR = 0.1;
+/** The QR code is at least this wide, in the number's heights, with no gap wider than this. */
+const QR_WIDE = 1;
+const QR_BLANK = 0.2;
+/** The lap stands below this much of the number's height. */
+const LAP_BELOW = 0.35;
+/** A mark, lighter than ink: this share of the paper about it. */
+const MARK_SHARE = 0.8;
 /** Glyphs in a row: their heights within this share of each other, gaps under this many heights. */
 const SAME_HEIGHT = 0.2;
 const MOST_GAP = 1;
@@ -236,7 +280,8 @@ export interface PrintedNumber {
  * Read the rider's number printed on the card's label (#299): null unless exactly one number
  * among `riders` reads clearly in the largest digits on the card's header. `fullResolution`, when
  * given, is the camera's full-size picture cut to a box in `frame`, read in its place for more
- * detail.
+ * detail. `noLap`: the label has no lap after its number, as on the camera test card; on a rider's
+ * label a number with nothing after it may have lost a digit, and isn't read.
  */
 export function readPrintedNumber(
   frame: RgbaImage,
@@ -244,6 +289,7 @@ export function readPrintedNumber(
   templates: readonly DigitTemplate[],
   riders: ReadonlySet<number>,
   fullResolution?: (box: FrameBox) => RgbaImage | null,
+  { noLap = false }: { readonly noLap?: boolean } = {},
 ): PrintedNumber {
   const none: PrintedNumber = { number: null, others: [], lap: null };
   if (templates.length < 10) return none;
@@ -304,11 +350,49 @@ export function readPrintedNumber(
       paper[y * W + x] = m;
     }
   }
+  const header: Header = { img, paper, W, H, R, pixels: (pose.width * k) / R };
+  return together(INKS.map((ink) => readInk(header, ink, templates, riders, noLap)));
+}
+
+/** The header straightened: its grey levels and the paper's about each, R pixels to the column. */
+interface Header {
+  readonly img: Float32Array;
+  readonly paper: Float32Array;
+  readonly W: number;
+  readonly H: number;
+  readonly R: number;
+  /** The camera's pixels in each of these. */
+  readonly pixels: number;
+}
+
+/** What the looks read between them: nothing where two read different numbers, or laps. */
+function together(looks: readonly PrintedNumber[]): PrintedNumber {
+  const only = (values: readonly (number | null)[]) => {
+    const read = [...new Set(values.filter((n) => n !== null))];
+    return read.length === 1 ? (read[0] ?? null) : null;
+  };
+  const number = only(looks.map((l) => l.number));
+  const seen = looks.flatMap((l) => (l.number === null ? l.others : [l.number, ...l.others]));
+  return {
+    number,
+    others: [...new Set(seen)].filter((n) => n !== number),
+    lap: number === null ? null : only(looks.map((l) => l.lap)),
+  };
+}
+
+/** Read the straightened header, taking what's as dark as `ink` for print. */
+function readInk(
+  { img, paper, W, H, R, pixels }: Header,
+  ink: Ink,
+  templates: readonly DigitTemplate[],
+  riders: ReadonlySet<number>,
+  noLap: boolean,
+): PrintedNumber {
   const dark = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) {
     const g = img[i] ?? 0;
     const p = paper[i] ?? 0;
-    dark[i] = g < p * INK_SHARE && p - g > INK_LEVELS ? 1 : 0;
+    dark[i] = g < p * ink.share && p - g > ink.levels ? 1 : 0;
   }
   // The dark shapes (8-connected), each read as a digit if it's a digit's size.
   const label = new Int32Array(W * H);
@@ -363,7 +447,7 @@ export function readPrintedNumber(
     }
     // Its ink, from the paper about it to the darkest of it, and only its own.
     const id = next;
-    const ink = (x: number, y: number) => {
+    const inkAt = (x: number, y: number) => {
       const xi = Math.floor(x);
       const yi = Math.floor(y);
       if (xi < 0 || yi < 0 || xi >= W || yi >= H) return 0;
@@ -387,15 +471,15 @@ export function readPrintedNumber(
       }
     }
     const seen =
-      (h * pose.width * k) / R >= LEAST_PIXELS &&
-      least >= EVEN_PAPER * most &&
-      darkness / count >= LEAST_DARKNESS;
+      h * pixels >= LEAST_PIXELS && least >= EVEN_PAPER * most && darkness / count >= ink.darkness;
     const m = seen
-      ? matchDigit(toCells(ink, { x: x0, y: y0, width: w, height: h }), templates)
+      ? matchDigit(toCells(inkAt, { x: x0, y: y0, width: w, height: h }), templates)
       : null;
     const clear =
       m &&
       ((m.match >= LEAST_MATCH && m.margin >= LEAST_MARGIN) ||
+        // (A lap's 2 with its foot worn off is very like a 7.)
+        (m.match >= LEAST_MATCH_WORN && m.margin >= WORN_MARGIN && !(small && m.digit === 7)) ||
         (m.match >= LEAST_MATCH_ALONE && m.margin >= ALONE_MARGIN));
     glyphs.push({ x0, y0, x1, y1, digit: clear ? m.digit : null, ...(small && { small }) });
   }
@@ -441,6 +525,40 @@ export function readPrintedNumber(
         g.x0 <= last.x1 + BESIDE_RIGHT * h,
     );
     if (beside) return false;
+    // Whether a line down the label is marked, over these rows.
+    const marked = (x: number, y0: number, y1: number) => {
+      let marks = 0;
+      for (let y = y0; y <= y1; y++) {
+        if ((img[y * W + x] ?? 0) < MARK_SHARE * (paper[y * W + x] ?? 0)) marks++;
+      }
+      return marks > BLANK_MARKS * h;
+    };
+    // From its edge (past the edge's own blur) out to the first marks in line, in its heights.
+    const gap = (from: number, step: 1 | -1) => {
+      let blank = false;
+      for (let x = from + step; x >= 0 && x < W; x += step) {
+        if (!marked(x, first.y0, first.y1)) blank = true;
+        else if (blank || Math.abs(x - from) > EDGE_BLUR * h) return Math.abs(x - from) / h;
+      }
+      return Infinity;
+    };
+    const left = gap(first.x0, -1);
+    const right = gap(last.x1, 1);
+    const noQr = left > NO_QR;
+    if (left < BLANK_LEFT.least || (left > BLANK_LEFT.most && !noQr)) return false;
+    if (right < BLANK_RIGHT.least) return false;
+    if (right > BLANK_RIGHT.most && !noLap) return false;
+    // On the left it's the QR code, far wider than a digit; on the right the lap, half as high.
+    const qr = Math.round(first.x0 - left * h);
+    let blank = 0;
+    for (let x = qr; !noQr && x >= Math.max(0, qr - QR_WIDE * h); x--) {
+      blank = marked(x, first.y0, first.y1) ? 0 : blank + 1;
+      if (blank > QR_BLANK * h) return false;
+    }
+    const above = Math.round(first.y0 + LAP_BELOW * h);
+    for (let x = Math.round(last.x1 + EDGE_BLUR * h); x <= last.x1 + BLANK_RIGHT.most * h; x++) {
+      if (x < W && marked(x, first.y0, above)) return false;
+    }
     let least = Infinity;
     let most = 0;
     const ys = [

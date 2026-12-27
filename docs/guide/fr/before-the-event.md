@@ -1,4 +1,4 @@
-<!-- translated-from: c7ba7926 -->
+<!-- translated-from: 57bc988b -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -293,7 +293,9 @@ de quel tour il s'agit. Avec
 3. Laissez **Code QR sur chaque étiquette** coché : le poste de scan y lira le pilote et le tour.
    Le code est placé à environ 2,5 mm du bord gauche de l'étiquette : une feuille engagée un peu
    de travers l'imprime quand même en entier sur l'étiquette.
-   Sans code QR, le numéro, le nom et la catégorie sont centrés sur chaque étiquette avec une
+   Les étiquettes imprimées depuis la 0.9.18 ont un code QR plus facile à lire, que **tScore 0.9.17 et
+   les versions antérieures ne peuvent pas lire** : mettez d'abord à jour chaque ordinateur qui
+   scanne. Les étiquettes déjà imprimées marchent toujours. Sans code QR, le numéro, le nom et la catégorie sont centrés sur chaque étiquette avec une
    marge libre tout autour : une feuille engagée un peu décalée ou de travers s'imprime quand
    même sur l'étiquette.
 4. **Laisser de côté les accompagnateurs** est coché : les accompagnateurs ne sont pas pointés.

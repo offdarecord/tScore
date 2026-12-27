@@ -122,6 +122,11 @@ function competitionStatusMark(status: CompetitionStatus, t: Translate): string 
   return '';
 }
 
+/**
+ * What a label's QR code says (ADR 0022), kept short, and in the characters a QR code packs
+ * tightest, so there's room for strong error correction. The scan desk also reads the longer
+ * `TS1;…` text of labels printed up to 0.9.17.
+ */
 export function qrPayload(
   code: string,
   number: number,
@@ -130,7 +135,7 @@ export function qrPayload(
   lastLap?: number,
 ): string {
   const laps = lastLap !== undefined && lastLap > lap ? `${lap}-${lastLap}` : String(lap);
-  return `TS1;E=${code};R=${number};D=${day};L=${laps}`;
+  return `T2/${code}/${number}/${day}/${laps}`;
 }
 
 /** Laps a class rides on a day (0 when it doesn't ride that day). */

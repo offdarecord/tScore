@@ -32,7 +32,7 @@ main process.
   library compresses the PNG images.
 - **Make QR codes with
   [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)** (MIT, no
-  dependencies), at medium error correction. tScore draws the PNG itself from the module grid.
+  dependencies), at medium error correction (stronger since [ADR 0022](0022-shorter-label-qr-code.md)). tScore draws the PNG itself from the module grid.
 - **Sheet geometry is data:** `presets/label-templates/`, validated by the new
   `tscore.label_template/1` schema. L7651 is the default.
 - **Text fitting is estimated** from Arial's character widths, because Word does the layout. A

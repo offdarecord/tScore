@@ -771,6 +771,10 @@ export const DESK_LIGHT_SETTINGS = [
   'frameRate',
 ] as const;
 
+/** What a camera's control reaches: a range, or the modes it has. */
+export type DeskLightRange =
+  { readonly min: number; readonly max: number; readonly step?: number } | readonly string[];
+
 /**
  * The camera's light at the scan desk, for the log: its exposure settings and how bright its
  * picture was since the last line, so flicker or exposure hunting shows in the problem report.
@@ -783,6 +787,11 @@ export interface DeskLightInfo {
   readonly adjusting: boolean;
   /** From the camera's track: exposure, brightness, white balance, frame rate. */
   readonly settings: Readonly<Record<string, number | string>>;
+  /**
+   * When the desk starts: what the camera lets tScore change (#595), each a range or its modes.
+   * A camera's own button may move its brightness without `settings` showing it.
+   */
+  readonly can?: Readonly<Record<string, DeskLightRange>>;
   readonly frames: number;
   /** The whole picture's mean grey level (0–255) since the last line. */
   readonly level: { readonly min: number; readonly mean: number; readonly max: number } | null;
@@ -1225,6 +1234,13 @@ export interface SaveScan {
    * label softened. For the diagnostic log only.
    */
   readonly labelLook?: 'fullSize' | 'softened';
+  /** Frames of this card its label's QR code was looked for in (#595). For the log only. */
+  readonly labelTries?: number;
+  /**
+   * How light the card's paper was in the picture (#595): its commonest level (0–255), and the
+   * share of the paper on it, high when the paper is burnt out. For the log only.
+   */
+  readonly paper?: { readonly level: number; readonly flat: number };
   /** Sent to the Review queue with R: its probable sections left for a person to check there. */
   readonly probableToReview?: boolean;
   /** How the card's rider was found (#313). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deskLightLine } from './desk-light';
+import { cardPictureLine, deskLightLine } from './desk-light';
 
 describe("the scan desk's camera light line, for the log", () => {
   it('keeps the known settings and the levels', () => {
@@ -59,5 +59,39 @@ describe("the scan desk's camera light line, for the log", () => {
     expect(line?.settings).toEqual({});
     expect(line?.level).toBeNull();
     expect(line?.adjusting).toBe(false);
+  });
+
+  it('says at the start what the camera lets tScore change, and nothing else about it', () => {
+    const can = {
+      brightness: { min: -64, max: 64, step: 1, note: 'a name' },
+      exposureTime: { min: 1, max: 10_000 },
+      exposureMode: ['manual', 'continuous', 'a name, with spaces', 7],
+      contrast: { min: 'low', max: 'high' },
+      zoom: { min: 1, max: 3 },
+      deviceId: 'abc',
+    };
+    expect(deskLightLine({ why: 'start', can })?.can).toEqual({
+      brightness: { min: -64, max: 64, step: 1 },
+      exposureTime: { min: 1, max: 10_000 },
+      exposureMode: ['manual', 'continuous'],
+    });
+    // A camera that says it has none: an empty list, not a missing one.
+    expect(deskLightLine({ why: 'start', can: {} })?.can).toEqual({});
+    expect(deskLightLine({ why: 'every', can })).not.toHaveProperty('can');
+  });
+});
+
+describe("a scanned card's tries and light, for the log (#595)", () => {
+  it('keeps the numbers', () => {
+    expect(cardPictureLine({ labelTries: 4, paper: { level: 189, flat: 0.45 } })).toEqual({
+      labelTries: 4,
+      paper: { level: 189, flat: 0.45 },
+    });
+  });
+
+  it('leaves out what is missing or not a number', () => {
+    expect(cardPictureLine({})).toEqual({});
+    const odd = { labelTries: 'a name', paper: { level: 189, flat: 'a name' } };
+    expect(cardPictureLine(odd as never)).toEqual({});
   });
 });

@@ -10,7 +10,7 @@ import {
   useMantineTheme,
   VisuallyHidden,
 } from '@mantine/core';
-import type { CardReading } from '@tscore/vision';
+import type { CardReading, PaperLevel } from '@tscore/vision';
 import { missedSectionScore } from '@tscore/core';
 import { useTranslation } from 'react-i18next';
 import { CardPreview, PROBABLE } from '../cards/CardPreview';
@@ -47,6 +47,8 @@ export interface Shown {
   readonly view?: CardPhotoView | null;
   /** The second look the QR code needed, for the log. */
   readonly labelLook?: 'fullSize' | 'softened';
+  /** How light its paper was in the picture (#595), for the log. */
+  readonly paper?: PaperLevel;
   /** A shadow on the card's paper (#271). */
   readonly shadow?: boolean;
   /** The laps on the card and their rows (#513), when it may hold two. */

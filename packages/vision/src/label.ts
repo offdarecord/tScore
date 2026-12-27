@@ -85,7 +85,7 @@ function clamped(img: RgbaImage): Uint8ClampedArray {
 }
 
 /** Part of a picture. */
-function cropOf(
+export function cropOf(
   frame: RgbaImage,
   box: FrameBox,
 ): { width: number; height: number; data: Uint8ClampedArray } {

@@ -1444,7 +1444,7 @@ export const eventHandlers = {
         ...(wrongRow.length > 0 && { wrongRow }),
         undecided,
         ...(rescan && { replaced: 'unread' }),
-        ...((scan.labelLook === 'fullSize' || scan.labelLook === 'softened') && {
+        ...(['fullSize', 'softened', 'grid'].includes(scan.labelLook ?? '') && {
           labelLook: scan.labelLook,
         }),
         ...(scan.shadow === true && { shadow: true }),

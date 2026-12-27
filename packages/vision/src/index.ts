@@ -61,6 +61,7 @@ export {
   findLabels,
   locateLabel,
   locateLabelFullSize,
+  locateLabelSoftened,
   parseLabel,
   readLabel,
   type FoundLabel,

@@ -166,6 +166,9 @@ const SMALL_FRAMES = 12;
  */
 const NO_LABEL_FRAMES = 3;
 
+/** How often a QR code that didn't read is looked for again while the desk is asked. */
+const LABEL_AGAIN_MS = 1000;
+
 type Source =
   | { kind: 'camera'; deviceId: string }
   /** corners: practise marking the corners, so the card isn't found by itself. */
@@ -494,6 +497,9 @@ export function ScanDesk({
   const [smallCard, setSmallCard] = useState(false);
   const smallRun = useRef(0);
   const smallOffered = useRef(false);
+  // The reading whose QR code is being looked for again while the desk is asked whose card it is,
+  // and when it last was.
+  const labelAgain = useRef<{ readonly for: Shown; at: number } | null>(null);
   // After a card is dealt with, wait for it to be lifted off before reading the next.
   const waitingForLift = useRef(false);
   const busy = useRef(false);
@@ -666,6 +672,7 @@ export function ScanDesk({
           reasons: v.kind === 'review' ? v.reasons : v.scores.map(() => null),
           image,
           cardType: s.type.profile.id,
+          ...(s.labelLook && { labelLook: s.labelLook }),
           ...(s.view && { view: s.view }),
           ...(s.shadow && { shadow: true }),
           ...(toReview && { probableToReview: true }),
@@ -992,7 +999,17 @@ export function ScanDesk({
       const c = cornersFromPose(card.pose, type.profile);
       const shadow =
         !!c && !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]).even;
-      const shownNow: Shown = { id, card, type, verdict: v, image: null, shadow, onCard };
+      const look = framed.softened ? 'softened' : framed.fullSize ? 'fullSize' : null;
+      const shownNow: Shown = {
+        id,
+        card,
+        type,
+        verdict: v,
+        image: null,
+        shadow,
+        onCard,
+        ...(look && { labelLook: look }),
+      };
       lightRef.current.add(card.measured);
       if (v.kind === 'problem') {
         setShown(shownNow);
@@ -1181,7 +1198,26 @@ export function ScanDesk({
         const moving = !!step?.moving;
         stirring = moving;
         // A reading waits for Enter or Esc: nothing else is said until it's dealt with (#233).
-        if (shownRef.current?.verdict.kind === 'review') return;
+        const asked = shownRef.current;
+        if (asked?.verdict.kind === 'review') {
+          // …except its label's QR code, when the rider is only suggested from the printed number:
+          // the light changes and the card moves, and a QR code is surer than a person's Enter.
+          // The card is read afresh from the frames with that code, so a card swapped meanwhile
+          // never gets the last one's scores.
+          if (asked.id.from !== 'printed' || asked.id.suggested !== asked.id.number) return;
+          if (labelAgain.current?.for !== asked) {
+            labelAgain.current = { for: asked, at: performance.now() };
+            gate.current.reset();
+          }
+          const steady = r.ok ? gate.current.push(r.reading.card) : null;
+          if (!steady || !r.ok || !got || saving.current) return;
+          if (performance.now() - labelAgain.current.at < LABEL_AGAIN_MS) return;
+          labelAgain.current.at = performance.now();
+          const seen = checkFrame(got.frame, steady, r.reading.type.profile, got.full);
+          const id = seen.ok && fromLabel(seen.label, event.setup.event.code, current.lapsOnCard);
+          if (id) take({ ...r.reading, card: steady }, got);
+          return;
+        }
         if (waitingForLift.current) {
           // Lifted off once no card has been seen for a few frames running, so one frame the
           // reader misses doesn't read the same card again (#233).
@@ -1272,7 +1308,19 @@ export function ScanDesk({
       alive = false;
       clearInterval(timer);
     };
-  }, [source, grab, take, types, cornersOnly, onSetUpCard, keepUnread, say, sayHeld, forgetRider]);
+  }, [
+    source,
+    grab,
+    take,
+    types,
+    cornersOnly,
+    onSetUpCard,
+    keepUnread,
+    say,
+    sayHeld,
+    forgetRider,
+    event.setup.event.code,
+  ]);
 
   /** Esc while a clear card counts down (#314): it waits for a person, as with saving off. */
   const stopAutoSave = useCallback(

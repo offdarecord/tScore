@@ -173,6 +173,85 @@ export function scaledBy(img: RgbaImage, k: number): RgbaImage {
   return { width: w, height: h, data };
 }
 
+/** How much larger the softened look makes the header, its blur (in those pixels), and its tone. */
+const SOFTEN = { scale: 2.5, blur: 1.4, gamma: 2.4 };
+
+/**
+ * Look for the card's label a last time with its picture softened: evened, enlarged, blurred a
+ * little and its mid greys darkened. Strong light or a camera's sharpening breaks a QR code's
+ * dark modules into specks and thins their edges; this joins them up again. The text still has to
+ * pass the code's own error correction, so it's read right or not at all.
+ */
+export function locateLabelSoftened(frame: RgbaImage, pose: CardPose): FoundLabel | null {
+  const box = headerBox(frame, pose);
+  if (!box) return null;
+  const { scale } = SOFTEN;
+  const soft = softened(evenTones(cropOf(frame, box)));
+  const found = jsQR(clamped(soft), soft.width, soft.height, { inversionAttempts: 'dontInvert' });
+  const id = found && parseLabel(found.data);
+  if (!found || !id) return null;
+  const corners = cornersOf(found, 0, 0).map((c) => ({
+    x: box.x + c.x / scale,
+    y: box.y + c.y / scale,
+  }));
+  return { id, corners };
+}
+
+/** A grey picture (its red channel) enlarged, blurred and darkened in its mid tones. */
+function softened(img: RgbaImage): RgbaImage {
+  const { scale, blur, gamma } = SOFTEN;
+  const w = Math.round(img.width * scale);
+  const h = Math.round(img.height * scale);
+  const grey = (x: number, y: number) => img.data[(y * img.width + x) * 4] ?? 0;
+  /** Where an enlarged pixel lies in the picture: the pixel before it, and how far past that. */
+  const from = (i: number, size: number) => {
+    const at = Math.min(size - 1, Math.max(0, (i + 0.5) / scale - 0.5));
+    const before = Math.min(Math.max(0, size - 2), Math.floor(at));
+    return { before, past: at - before };
+  };
+  const across = Array.from({ length: w }, (_, x) => from(x, img.width));
+  let picture = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const { before: y0, past: ay } = from(y, img.height);
+    const y1 = Math.min(img.height - 1, y0 + 1);
+    across.forEach(({ before: x0, past: ax }, x) => {
+      const x1 = Math.min(img.width - 1, x0 + 1);
+      const top = (1 - ax) * grey(x0, y0) + ax * grey(x1, y0);
+      const under = (1 - ax) * grey(x0, y1) + ax * grey(x1, y1);
+      picture[y * w + x] = (1 - ay) * top + ay * under;
+    });
+  }
+  const reach = Math.ceil(blur * 2.5);
+  const weights = Array.from({ length: 2 * reach + 1 }, (_, i) =>
+    Math.exp(-((i - reach) ** 2) / (2 * blur * blur)),
+  );
+  const all = weights.reduce((a, b) => a + b, 0);
+  for (const [dx, dy] of [
+    [1, 0],
+    [0, 1],
+  ] as const) {
+    const out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        for (let i = 0; i < weights.length; i++) {
+          const px = Math.min(w - 1, Math.max(0, x + dx * (i - reach)));
+          const py = Math.min(h - 1, Math.max(0, y + dy * (i - reach)));
+          sum += (picture[py * w + px] ?? 0) * (weights[i] ?? 0);
+        }
+        out[y * w + x] = sum / all;
+      }
+    }
+    picture = out;
+  }
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = 255 * ((picture[i] ?? 0) / 255) ** gamma;
+    data[i * 4 + 3] = 255;
+  }
+  return { width: w, height: h, data };
+}
+
 /** How the full-size look for a label went (#299). */
 export type FullSizeLook =
   | { readonly found: FoundLabel; readonly how: 'asIs' | 'evened' | 'smaller' }

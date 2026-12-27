@@ -1214,6 +1214,11 @@ export interface SaveScan {
   readonly view?: CardPhotoView;
   /** The desk saw a shadow on the card's paper (#271). */
   readonly shadow?: boolean;
+  /**
+   * The QR code only read on a second look: in the camera's full-size picture (#299), or with the
+   * label softened. For the diagnostic log only.
+   */
+  readonly labelLook?: 'fullSize' | 'softened';
   /** Sent to the Review queue with R: its probable sections left for a person to check there. */
   readonly probableToReview?: boolean;
   /** How the card's rider was found (#313). */

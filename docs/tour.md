@@ -25,7 +25,7 @@ shows what it found and asks only about anything unclear. It keeps only what sco
 Everyone entered, by class and number, with late entries and name or machine changes at the desk.
 Import from an entry list file, or straight from Entry Place.
 
-![The rider list for the demo event, by class, with numbers and clubs, and buttons to import from an entry list or from Entry Place](media/riders.png)
+![The rider list for the demo event, by class, with numbers and clubs, buttons to import from an entry list or from Entry Place, and a message that 13 riders were imported with a button to go on to Card labels](media/riders.png)
 
 ### Card labels
 
@@ -98,13 +98,13 @@ it isn't sure, a person decides. It never guesses.
 
 **Finding the rider**
 
-| If this happens on a card                             | tScore           | What it does                                                                             |
-| ----------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
-| The QR code won't read (glare, a crease, a smudge)    | Checks with you  | Reads the big printed number and asks **Is this card 26, lap 2?** Never saves by itself. |
-| The printed lap won't read                            | Checks with you  | Takes the next lap not in yet and says so in amber. **L** changes it.                    |
-| No label, or a label from another event               | A person decides | **No label.** Type the rider's number or name.                                           |
-| The same lap scanned twice                            | Not saved        | **Already saved**, with a different beep. Enter never replaces a saved card.             |
-| Rider not entered, marked DNS, or not riding that lap | Not saved        | The desk says why.                                                                       |
+| If this happens on a card                             | tScore           | What it does                                                                               |
+| ----------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
+| The QR code won't read (glare, a crease, a smudge)    | Checks with you  | Reads the big printed number and asks **Is this card 26, lap 2?** Never saves by itself.   |
+| The printed lap won't read                            | Checks with you  | No lap is chosen, and nothing saves until you choose. **L** takes the next lap not in yet. |
+| No label, or a label from another event               | A person decides | Shows the scores and asks **Whose card is this?** Type the number or name, then the lap.   |
+| The same lap scanned twice                            | Not saved        | **Already saved**, with a different beep. Enter never replaces a saved card.               |
+| Rider not entered, marked DNS, or not riding that lap | Not saved        | The desk says why.                                                                         |
 
 **The card itself**
 
@@ -125,7 +125,7 @@ user guide's [Card exceptions](guide/card-exceptions.md) page.
 
 Which cards are in for every rider and lap, and who is overdue.
 
-![Progress: cards in, overdue riders and those still on course, with a grid of riders and laps](media/progress.png)
+![Progress: cards in, overdue riders and those still on course, a bar showing 18 of 26 cards in, and a grid of riders and laps](media/progress.png)
 
 ### Still on course
 

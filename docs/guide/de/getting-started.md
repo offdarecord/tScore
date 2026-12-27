@@ -1,4 +1,4 @@
-<!-- translated-from: dc482f06 -->
+<!-- translated-from: a8e144df -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -150,13 +150,17 @@ Version.
   (**Cmd+F** auf einem Mac) im Handbuch setzt den Cursor dorthin. Wörter auf der offenen Seite
   werden hervorgehoben; **Eingabe** und **Umschalt+Eingabe** springen durch sie, und **Esc**
   löscht die Suche (ein zweites **Esc** schließt die Hilfe).
-- **Anzeige** oben hat die zwei Dinge, die Sie an einem Laptop einmal einstellen. Beide bleiben auf
+- **Anzeige** oben hat die drei Dinge, die Sie an einem Laptop einmal einstellen. Sie bleiben auf
   diesem Laptop.
   - **Sprache** legt die Sprache der Bildschirme fest und gilt sofort. **Wie Windows** (**Wie
     System** auf einem Mac) nimmt die Sprache des Laptops, wenn tScore sie hat, sonst Englisch.
     Gedruckte Ergebnisse folgen stattdessen der **Sprache der Ergebnisse** der Veranstaltung und
     ihrer **Druckregion** (siehe [Veranstaltung einrichten](before-the-event.md)). Datum und Uhrzeit
     auf den Bildschirmen folgen der Regionseinstellung des Laptops.
+  - **Größe** legt fest, wie groß die Bildschirme gezeichnet werden. **Passend** ist für die meisten
+    Laptops richtig: Auf einem kleinen Bildschirm wird alles etwas kleiner, damit alles für jede Karte
+    zu sehen ist. Wählen Sie **Größer**, wenn die Schrift schwer zu lesen ist, oder **Kleiner**, um
+    mehr auf einmal zu sehen. **Strg** und **+**, **-** oder **0** (**Cmd** auf einem Mac) tun dasselbe.
   - **Farben** ist **Hell**, **Dunkel** oder **Wie Windows**. Hell ist bei Tageslicht am
     deutlichsten; Dunkel schont die Augen im dämmrigen Vereinsheim oder Anhänger. Ausdrucke, PDFs
     und Etiketten sind immer hell.

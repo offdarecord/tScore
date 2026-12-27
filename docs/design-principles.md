@@ -111,7 +111,7 @@ Windows' familiarity.
 - Does a message appear only when it has something to say?
 - Has this screen gained something since the last review that could go?
 
-**In tScore:** language and Light or Dark are under **Display**. PROVISIONAL is one line. The class note
+**In tScore:** language, size and Light or Dark are under **Display**. PROVISIONAL is one line. The class note
 is behind **Add a note…**. Event setup folds its rare settings into **More settings**.
 **Behind it:** progressive disclosure, Occam's razor, Nielsen's aesthetic and minimalist design,
 Apple's simplicity.

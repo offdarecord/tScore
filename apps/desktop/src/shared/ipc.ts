@@ -40,6 +40,8 @@ export const IPC = {
   closePlaceHowTo: 'welcome:place-how-to',
   languageChoice: 'language:choice',
   chooseLanguage: 'language:choose',
+  screenSize: 'screen-size:choice',
+  chooseScreenSize: 'screen-size:choose',
   openPlace: 'app:open-place',
   openLicences: 'app:open-licences',
   listSeries: 'series:list',
@@ -870,6 +872,10 @@ export interface LiveWindowState {
   readonly secondScreen: boolean;
 }
 
+/** How large the screens are drawn on this laptop, smallest first. `fit`: to suit its screen. */
+export const SCREEN_SIZES = ['smaller', 'fit', 'larger'] as const;
+export type ScreenSize = (typeof SCREEN_SIZES)[number];
+
 /** The screens' language on this laptop (#310). */
 export interface LanguageChoice {
   /** The language chosen in the top bar, or null to match the laptop's. */
@@ -1388,6 +1394,10 @@ export interface TscoreApi {
   languageChoice(): Promise<LanguageChoice>;
   /** Choose the screens' language on this laptop (null: match the laptop's). */
   chooseLanguage(language: string | null): Promise<LanguageChoice>;
+  /** How large the screens are drawn on this laptop. */
+  screenSize(): Promise<ScreenSize>;
+  /** Choose how large the screens are drawn on this laptop. */
+  chooseScreenSize(size: ScreenSize): Promise<void>;
   /** Open one of the places in About's "Where tScore keeps things" in the file manager. */
   openPlace(id: PlaceId): Promise<void>;
   /** Open the libraries' licences, a text file installed with tScore. */

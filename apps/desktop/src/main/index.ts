@@ -21,6 +21,8 @@ import {
   type LanguageChoice,
 } from '../shared/ipc';
 import { startBackups } from './backups';
+import { chooseSize, chosenSize, fillSmallScreen, openingSize, sizeDesk } from './desk-size';
+import { isScreenSize } from './screen-size';
 import { deskLightLine } from './desk-light';
 import { rendererErrorLine } from './diagnostics';
 import { startDiagnostics, watchWindow } from './watch';
@@ -157,6 +159,11 @@ function registerIpc(): void {
     chooseLanguage(language);
     log.info('language: screens now in', screenLanguage());
     return languageChoice();
+  });
+  handle(IPC.screenSize, () => chosenSize());
+  handle(IPC.chooseScreenSize, (_e, size: unknown) => {
+    if (!isScreenSize(size)) throw new Error('Not a size tScore has');
+    chooseSize(size);
   });
   handle(IPC.appInfo, (): AppInfo => ({
     name: app.getName(),
@@ -564,10 +571,7 @@ let desk: BrowserWindow | null = null;
 function createWindow(): void {
   const win = new BrowserWindow(
     testWindowOptions({
-      width: 1280,
-      height: 800,
-      minWidth: 1024,
-      minHeight: 700,
+      ...openingSize(),
       show: false,
       title: 'tScore',
       // An installed copy takes its icon from tScore.exe; this covers running from source.
@@ -585,7 +589,11 @@ function createWindow(): void {
 
   desk = win;
   watchWindow(win, 'desk');
-  win.once('ready-to-show', () => showWindow(win));
+  sizeDesk(win);
+  win.once('ready-to-show', () => {
+    fillSmallScreen(win);
+    showWindow(win);
+  });
   // The big screen goes when the desk does, so closing the desk still quits tScore.
   // Unsaved changes: the desk asks Save / Don't save / Keep editing, then closes (or not).
   win.on('close', (event) => {

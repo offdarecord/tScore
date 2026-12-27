@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorSchemeSwitch } from './ColorSchemeSwitch';
 import { LanguageSwitch } from './LanguageSwitch';
+import { SizeSwitch } from './SizeSwitch';
 
 /**
- * Display, in the top bar of every screen: the screens' language, and Light or Dark. They're set
+ * Display, in the top bar of every screen: the screens' language, size, and Light or Dark. They're set
  * once on a laptop, so they sit behind a button. The globe is for someone who can't read the
  * language the screens are in.
  */
@@ -36,6 +37,12 @@ export function DisplayMenu() {
         {/* A key pressed in here isn't for the screen behind: on the Scan desk, Esc reads again. */}
         <Stack gap="md" onKeyDown={(e) => e.key !== 'F1' && e.stopPropagation()}>
           <LanguageSwitch />
+          <Stack gap={4}>
+            <Text size="sm" fw={600} aria-hidden>
+              {t('size.label')}
+            </Text>
+            <SizeSwitch />
+          </Stack>
           <Stack gap={4}>
             <Text size="sm" fw={600} aria-hidden>
               {t('scheme.label')}

@@ -2,12 +2,29 @@
 import { zlibSync } from 'fflate';
 import qrcode from 'qrcode-generator';
 
-/** The QR code for `payload` as rows of dark (true) and light modules, without a quiet zone. */
+/** The only characters a QR code can hold in its tighter alphanumeric mode. */
+const ALPHANUMERIC = /^[0-9A-Z $%*+\-./:]+$/;
+/** The largest grid a label's code should have: more squares would be too fine at 13 mm. */
+const LABEL_MODULES = 25;
+
+/**
+ * The QR code for `payload` as rows of dark (true) and light modules, without a quiet zone. A
+ * label's text gets the strongest error correction that keeps the grid at 25 × 25 (ADR 0022), so
+ * patchy print, mud and creases do the least harm. Other text (a web address) gets medium.
+ */
 export function qrMatrix(payload: string): boolean[][] {
-  // Medium error correction (architecture §7): survives some mud and creases.
-  const qr = qrcode(0, 'M');
-  qr.addData(payload, 'Byte');
-  qr.make();
+  const make = (mode: 'Alphanumeric' | 'Byte', correction: 'H' | 'Q' | 'M') => {
+    const code = qrcode(0, correction);
+    code.addData(payload, mode);
+    code.make();
+    return code;
+  };
+  const strongest = ALPHANUMERIC.test(payload)
+    ? (['H', 'Q', 'M'] as const)
+        .map((c) => make('Alphanumeric', c))
+        .find((code) => code.getModuleCount() <= LABEL_MODULES)
+    : undefined;
+  const qr = strongest ?? make('Byte', 'M');
   const n = qr.getModuleCount();
   return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => qr.isDark(r, c)));
 }

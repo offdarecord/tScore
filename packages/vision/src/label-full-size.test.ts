@@ -1,4 +1,4 @@
-import { qrMatrix, qrPayload } from '@tscore/core';
+import { qrMatrix } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import { simulateCamera, type CameraStep } from './camera-sim.js';
 import { checkFrame } from './frame-checks.js';
@@ -19,9 +19,10 @@ import { syntheticCard } from './synthetic.js';
 const SLOW = { timeout: 60_000 };
 
 /** Rider 26's lap 3 card in a 2560 × 1920 camera picture, its label near the QR reader's limit once scaled to the desk's reading size. */
+// A label printed up to 0.9.17: the shorter code since (ADR 0022) reads through this glare as it is.
 const drawn = syntheticCard({
   punches: [[0], [1]],
-  label: qrMatrix(qrPayload('ECT', 26, 1, 3)),
+  label: qrMatrix('TS1;E=ECT;R=26;D=1;L=3'),
   width: 2560,
   height: 1920,
   columnWidth: 56,

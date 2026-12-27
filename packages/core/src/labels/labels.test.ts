@@ -127,7 +127,7 @@ describe('planLabels', () => {
     const all = labels(plan.slots);
     expect(all[0]?.classText.text).toBe('Trial 2 · NC');
     expect(all[4]?.classText.text).toBe('Trial 2 · NA');
-    expect(all[0]?.qr).toBe('TS1;E=DEMO1;R=5;D=1;L=1');
+    expect(all[0]?.qr).toBe('T2/DEMO1/5/1/1');
   });
 });
 
@@ -145,9 +145,9 @@ describe('two laps on one card (#513)', () => {
     ]); // prettier-ignore
     const [first, , , , , , last] = plan.slots;
     expect(first?.lapText.text).toBe('LAPS 1–2');
-    expect(first?.qr).toBe('TS1;E=DEMO1;R=1;D=1;L=1-2');
+    expect(first?.qr).toBe('T2/DEMO1/1/1/1-2');
     expect(last?.lapText.text).toBe('LAP 3');
-    expect(last?.qr).toBe('TS1;E=DEMO1;R=2;D=1;L=3');
+    expect(last?.qr).toBe('T2/DEMO1/2/1/3');
   });
 
   it('says the day on a two-day event, and groups by card', () => {
@@ -168,8 +168,8 @@ describe('two laps on one card (#513)', () => {
   });
 
   it('writes a one-lap QR code as before', () => {
-    expect(qrPayload('DEMO1', 7, 1, 2)).toBe('TS1;E=DEMO1;R=7;D=1;L=2');
-    expect(qrPayload('DEMO1', 7, 1, 2, 2)).toBe('TS1;E=DEMO1;R=7;D=1;L=2');
+    expect(qrPayload('DEMO1', 7, 1, 2)).toBe('T2/DEMO1/7/1/2');
+    expect(qrPayload('DEMO1', 7, 1, 2, 2)).toBe('T2/DEMO1/7/1/2');
   });
 });
 
@@ -188,12 +188,31 @@ describe('fitName', () => {
 });
 
 describe('QR codes', () => {
-  it('encodes the payload at medium error correction in a small code', () => {
+  it('encodes the payload in a small code', () => {
     const grid = qrMatrix(qrPayload('DEMO1', 123, 2, 4));
     expect(grid.length).toBe(25); // version 2: about 0.5 mm per module at 13 mm
   });
+  it('keeps every label at 25 × 25 squares or fewer, with the strongest correction that fits', () => {
+    // A QR code's correction level is in the two squares beside its bottom-left finder pattern.
+    const level = (grid: boolean[][]) => {
+      const n = grid.length;
+      const bits = (Number(grid[n - 1]?.[8]) << 1) | Number(grid[n - 2]?.[8]);
+      return ['M', 'L', 'H', 'Q'][bits ^ 0b10];
+    };
+    const of = (code: string, number: number, lastLap?: number) =>
+      qrMatrix(qrPayload(code, number, 1, 1, lastLap));
+    expect(of('TT', 14)).toHaveLength(25);
+    expect(level(of('TT', 14))).toBe('H');
+    expect(level(of('DEMO1', 123, 2))).toBe('H');
+    expect(level(of('CLUBTRIAL', 123, 2))).toBe('Q');
+    // The longest event code and number there can be.
+    const longest = qrMatrix(qrPayload('ABCDEFGH-1234567', 99999, 99, 10, 11));
+    expect(longest).toHaveLength(25);
+    expect(level(longest)).toBe('M');
+  });
+
   it('writes a PNG', () => {
-    const png = qrPng('TS1;E=DEMO1;R=1;D=1;L=1');
+    const png = qrPng('T2/DEMO1/1/1/1');
     expect([...png.slice(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
   });
 });

@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.9.18](https://github.com/offdarecord/tScore/compare/v0.9.17...v0.9.18) (2026-12-27)
+
+
+### Added
+
+* fit the screens to the laptop, with a size choice ([#591](https://github.com/offdarecord/tScore/issues/591)) ([d0b21a1](https://github.com/offdarecord/tScore/commit/d0b21a155a641abb3b512cdc9a272b9b530c0fb4))
+* fold away rarely used settings, and show the next step on five screens ([#587](https://github.com/offdarecord/tScore/issues/587)) ([e9494de](https://github.com/offdarecord/tScore/commit/e9494deb22f328ad07846d86431d8c298c7e17aa))
+* log QR tries, and how light the card's paper really was ([#596](https://github.com/offdarecord/tScore/issues/596)) ([e720e65](https://github.com/offdarecord/tScore/commit/e720e652cc9864ce48606a6587059d77474a0c93))
+* print an easier-to-read QR code on card labels ([#592](https://github.com/offdarecord/tScore/issues/592)) ([aaca555](https://github.com/offdarecord/tScore/commit/aaca555a91e7bbe54fb07240e8f9878e996478f1))
+* read QR codes damaged by mud, a crease or a worn edge ([#597](https://github.com/offdarecord/tScore/issues/597)) ([b7a9a1f](https://github.com/offdarecord/tScore/commit/b7a9a1fd5615ac290e304c7eb8548d18ffd1a24a))
+* remind the desk to print labels well and turn the camera's brightness down ([#593](https://github.com/offdarecord/tScore/issues/593)) ([199d04b](https://github.com/offdarecord/tScore/commit/199d04b6f405fa287921724af3ac56f9814d5267))
+* show the Entry Place logo on Entry Place buttons ([#588](https://github.com/offdarecord/tScore/issues/588)) ([a6b592b](https://github.com/offdarecord/tScore/commit/a6b592b1f908eda7175964bbb46f86798043a647))
+* **site:** add an email updates sign-up to the website ([#580](https://github.com/offdarecord/tScore/issues/580)) ([61a1a48](https://github.com/offdarecord/tScore/commit/61a1a48220a6e6d13f181ca088133009a761e336))
+
+
+### Fixed
+
+* hide the computer's user name in problem reports, and make them smaller ([#583](https://github.com/offdarecord/tScore/issues/583)) ([b42af27](https://github.com/offdarecord/tScore/commit/b42af2783693e38029885a2f92ccd9f256905567))
+* include the licences of the libraries tScore is built with ([#586](https://github.com/offdarecord/tScore/issues/586)) ([62f4436](https://github.com/offdarecord/tScore/commit/62f4436b3455ade50fb5a973efdc4d7186709b12))
+* keep everything on screen in the chosen language after switching ([#582](https://github.com/offdarecord/tScore/issues/582)) ([c88f07b](https://github.com/offdarecord/tScore/commit/c88f07b4d7110534b57995b0d30d036009b88a32))
+* never save a card on a guessed lap, and ask clearly for the rider ([#589](https://github.com/offdarecord/tScore/issues/589)) ([b90e641](https://github.com/offdarecord/tScore/commit/b90e6413a75724ee355c40ee15d8e1cd51330f79))
+* read patchy and washed-out label QR codes ([#590](https://github.com/offdarecord/tScore/issues/590)) ([2eb04fa](https://github.com/offdarecord/tScore/commit/2eb04faa34bf64490649b8b95590dcb8950f97d1))
+
+
+### Documentation
+
+* refresh the tour pictures for 0.9.18 ([a2bf5b8](https://github.com/offdarecord/tScore/commit/a2bf5b840bdca42fa4d9843d23716b53b010b713))
+
 ## [0.9.17](https://github.com/offdarecord/tScore/compare/v0.9.16...v0.9.17) (2026-12-26)
 
 

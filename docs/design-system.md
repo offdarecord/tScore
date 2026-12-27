@@ -49,7 +49,7 @@ These pictures are the bar. They're the screenshot tests' baselines
   in `style` (lint stops them, #342): use Mantine's `p`/`m` props, or `Box component="ul"` for a
   bulleted list (`m={0} pl="lg"`). A drawing of a real object (`CardPreview.tsx`) is exempt.
 - **Width:** forms and wizards are capped (`maw`) so lines stay readable; tables may be full width.
-- **Set once on a laptop** (language, Light or Dark): under **Display** in the top bar
+- **Set once on a laptop** (language, size, Light or Dark): under **Display** in the top bar
   (`DisplayMenu`), not on show on every screen.
 - **Settings a club rarely changes** fold into one line that says what they're set to, with a button to
   open them. The line opens by itself when one of them is wrong (**More settings** on Event setup).

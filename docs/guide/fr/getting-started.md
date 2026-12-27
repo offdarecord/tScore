@@ -1,4 +1,4 @@
-<!-- translated-from: c3773df3 -->
+<!-- translated-from: 09d92890 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -147,13 +147,17 @@ vers la dernière version.
   sur un Mac) dans le guide y place le curseur. Les mots de la page ouverte sont surlignés ;
   **Entrée** et **Maj+Entrée** passent de l'un à l'autre, et **Échap** efface la recherche (un
   second **Échap** ferme l'aide).
-- **Affichage** en haut a les deux choses qu'on règle une fois sur un ordinateur. Les deux restent
+- **Affichage** en haut a les trois choses qu'on règle une fois sur un ordinateur. Elles restent
   sur cet ordinateur.
   - **Langue** règle la langue des écrans et prend effet tout de suite. **Comme Windows** (**Comme le
     système** sur un Mac) utilise la langue de l'ordinateur quand tScore l'a, et l'anglais sinon. Les
     résultats imprimés suivent plutôt la **Langue des résultats** de l'épreuve et sa **Région
     d'impression** (voir [Réglages de l'épreuve](before-the-event.md)). Les dates et heures à l'écran
     suivent la région de l'ordinateur.
+  - **Taille** règle la taille d'affichage des écrans. **Ajusté** convient à la plupart des
+    ordinateurs : sur un petit écran, tout s'affiche un peu plus petit, pour garder en vue ce qui sert à
+    chaque carton. Choisissez **Plus grand** si le texte est difficile à lire, ou **Plus petit** pour en
+    voir plus à la fois. **Ctrl** et **+**, **-** ou **0** (**Cmd** sur un Mac) font la même chose.
   - **Couleurs** est **Clair**, **Sombre** ou **Comme Windows**. Clair se lit le mieux en plein jour ;
     Sombre repose les yeux dans un local ou une remorque peu éclairés. Les impressions, PDF et
     étiquettes sont toujours clairs.

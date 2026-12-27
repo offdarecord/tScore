@@ -73,6 +73,12 @@
   "language": {
     "label": "Language"
   },
+  "size": {
+    "label": "Size",
+    "smaller": "Smaller",
+    "fit": "Fit screen",
+    "larger": "Larger"
+  },
   "comingSoon": "Coming in a later version of tScore",
   "errorAlert": {
     "close": "Close",

@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.9.18](https://github.com/offdarecord/tScore/compare/v0.9.17...v0.9.18) (2026-12-27)
+
+**Update every laptop that scans before you print labels with this version.** tScore 0.9.17 and earlier can't read the new labels. This version reads both the old labels and the new ones.
+
+
+### Added
+
+* **Card labels have a tougher QR code.** It's the same size, but can lose about twice as much to dirt or patchy printing and still be read ([#592](https://github.com/offdarecord/tScore/issues/592))
+* **A reminder to print labels at best quality.** After you save card labels, a pop-up shows where to choose it in Word ([#593](https://github.com/offdarecord/tScore/issues/593))
+* **A reminder to set up the camera's light.** The first time you open the Scan desk after starting tScore, a pop-up says to shade the mat, then turn the brightness down. Esc closes it ([#593](https://github.com/offdarecord/tScore/issues/593))
+* **tScore fits smaller laptop screens.** Where there's less room, everything is drawn a little smaller. **Display** also has a **Size** choice: Smaller, Fit screen or Larger ([#591](https://github.com/offdarecord/tScore/issues/591))
+
+
+### Changed
+
+* **Event setup is shorter.** Settings you rarely change are folded under **More settings** ([#587](https://github.com/offdarecord/tScore/issues/587))
+* **The side menu shows what's done.** Steps before the event are in working order, with ticks, and a count of labels still to print ([#587](https://github.com/offdarecord/tScore/issues/587))
+* **Results: Mark results final… is the main button once every card is in** ([#587](https://github.com/offdarecord/tScore/issues/587))
+* Buttons that go to Entry Place show its logo ([#588](https://github.com/offdarecord/tScore/issues/588))
+
+
+### Fixed
+
+* **The Scan desk never guesses the lap.** If it can't read the label, it asks whose card it is, and you choose the lap before anything is saved ([#589](https://github.com/offdarecord/tScore/issues/589))
+* **More damaged, patchy and washed-out labels are read**, including ones with a crease or some mud ([#590](https://github.com/offdarecord/tScore/issues/590), [#597](https://github.com/offdarecord/tScore/issues/597))
+* Everything on screen changes when you switch language ([#582](https://github.com/offdarecord/tScore/issues/582))
+* **Problem reports hide the computer's user name**, and are smaller ([#583](https://github.com/offdarecord/tScore/issues/583))
+* The log records more about the camera's light and each label, to help find scanning problems ([#596](https://github.com/offdarecord/tScore/issues/596))
+* About has the licences of the open-source libraries tScore uses ([#586](https://github.com/offdarecord/tScore/issues/586))
+
 ## [0.9.17](https://github.com/offdarecord/tScore/compare/v0.9.16...v0.9.17) (2026-12-26)
 
 

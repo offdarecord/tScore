@@ -1233,9 +1233,9 @@ export interface SaveScan {
   readonly shadow?: boolean;
   /**
    * The QR code only read on a second look: in the camera's full-size picture (#299), or with the
-   * label softened. For the diagnostic log only.
+   * label softened, or by a damaged code's grid. For the diagnostic log only.
    */
-  readonly labelLook?: 'fullSize' | 'softened';
+  readonly labelLook?: 'fullSize' | 'softened' | 'grid';
   /** Frames of this card its label's QR code was looked for in (#595). For the log only. */
   readonly labelTries?: number;
   /**

@@ -86,3 +86,25 @@ export async function chooseLanguage(
   await window.getByRole('dialog').press('Escape');
   await expect(window.getByRole('dialog')).toBeHidden();
 }
+
+/**
+ * Wait until the page has laid itself out at its new size and every slide or fade has ended
+ * (a panel sliding in would otherwise be measured half off the window, and half-faded words fail
+ * the contrast check).
+ */
+export async function settled(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    await frame();
+    await frame();
+    for (let i = 0; i < 20; i++) {
+      const running = document.getAnimations();
+      if (running.length === 0) break;
+      await Promise.race([
+        Promise.all(running.map((a) => a.finished.catch(() => undefined))),
+        new Promise((done) => setTimeout(done, 100)),
+      ]);
+    }
+    await frame();
+  });
+}

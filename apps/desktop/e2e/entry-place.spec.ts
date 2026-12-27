@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { launchApp, settled, type Launched } from './app';
 
 // A stand-in for Entry Place's scoring API (ADR 0017): sign-in with PKCE, the event list and one
 // event's basic entry list. Every name and value is invented. Never use real entrants here.
@@ -122,6 +122,7 @@ test.afterEach(async () => {
 });
 
 async function accessible(name: string) {
+  await settled(window);
   const results = await new AxeBuilder({ page: window })
     .setLegacyMode(true)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

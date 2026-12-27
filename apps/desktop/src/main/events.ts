@@ -130,6 +130,7 @@ import { entryPlaceEntrants, isEntryPlaceId } from './entry-place';
 import { testTrialPassed } from './welcome';
 import { folderSyncedBy, movedNotNow, places, rememberNotNow } from './places';
 import { courseView } from './course';
+import { cardPictureLine } from './desk-light';
 import { keepPhotoView, photoViewFor, photoViewOf } from './photo-view';
 import { labelsView, saveLabels, saveLabelTestPage, setLabelOffset } from './labels';
 import {
@@ -1459,6 +1460,7 @@ export const eventHandlers = {
         ...(edgeNotch.length > 0 && { edgeNotch }),
         // The desk chose to check its probable sections in the Review queue (R), not at the desk.
         ...(scan.probableToReview === true && { sentBy: 'desk-r' }),
+        ...cardPictureLine(scan),
       });
       return cardDesk(store);
     });

@@ -128,6 +128,9 @@ test('with the sound off a card is saved and said without a beep; the stats coun
       timeout: 10_000,
     })
     .toMatch(/card scanned \{[^}]*rider\W+qr/);
+  // …with how often its label was looked for, and how light its paper was (#595).
+  const log = readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8');
+  expect(log).toMatch(/card scanned \{[^}]*labelTries\W+1\D[^}]*paper\W+level\W+\d+\W+flat\W+[01]/);
 
   // Sound on again: the next card beeps. Clicked where it is, not where the pointer lands: saving
   // scrolled the desk, so the switch is under the app's header.

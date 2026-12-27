@@ -56,6 +56,7 @@ export {
   type TestCardWords,
 } from './test-card.js';
 export { cardOutline, checkFrame, otherCardInView, type FrameCheck } from './frame-checks.js';
+export { paperLevel, type PaperLevel } from './paper-light.js';
 export { toGrey, type Channel, type GreyImage, type RgbaImage } from './image.js';
 export {
   findLabels,

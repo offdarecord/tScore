@@ -5,6 +5,7 @@ import {
   LIGHT_LOG_GAP_MS,
   LIGHT_LOG_MS,
   LightLog,
+  lightRanges,
   lightSettings,
   meanLevel,
 } from './lightLog';
@@ -12,6 +13,13 @@ import {
 const auto = { exposureMode: 'continuous', exposureTime: 156 };
 
 describe("the camera's light, logged", () => {
+  it('takes only the light settings from what a camera can do (#595)', () => {
+    const exposureTime = { min: 1, max: 10_000, step: 1 };
+    expect(lightRanges({ exposureTime, zoom: { min: 1, max: 3 }, deviceId: 'abc' })).toEqual({
+      exposureTime,
+    });
+  });
+
   it('logs at the first frame, then every two minutes, with the levels since the last line', () => {
     const log = new LightLog();
     const first = log.push(150, false, 0, auto);

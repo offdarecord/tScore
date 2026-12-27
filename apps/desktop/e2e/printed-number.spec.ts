@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -120,6 +120,10 @@ test('a QR code that reads while the desk is asking takes over from the printed 
     /Last card saved: 26 · .+ · Lap 1/,
   );
   await expect(window.getByText(/QR code 1 \(100%\)/)).toBeVisible();
+  // The log says it took more than one look (#595).
+  await expect
+    .poll(() => readFileSync(join(run.userData, 'logs', 'main.log'), 'utf8'))
+    .toMatch(/card scanned \{[^}]*labelTries\W+([2-9]|\d\d)/);
 });
 
 test('the lap of a card whose QR code did not read can be changed, and a lap already in is shown as saved (#408)', async () => {

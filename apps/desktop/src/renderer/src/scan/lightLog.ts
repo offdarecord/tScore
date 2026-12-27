@@ -6,7 +6,7 @@
  * Pure: the scan desk passes each frame's mean grey level, whether the frame moved, the time,
  * and the camera's settings; this says when to log and what.
  */
-import { DESK_LIGHT_SETTINGS as LIGHT_SETTINGS } from '../../../shared/ipc';
+import { DESK_LIGHT_SETTINGS as LIGHT_SETTINGS, type DeskLightRange } from '../../../shared/ipc';
 
 export type LightSetting = (typeof LIGHT_SETTINGS)[number];
 export type LightSettings = Partial<Record<LightSetting, number | string>>;
@@ -30,6 +30,13 @@ export function lightSettings(raw: Record<string, unknown>): LightSettings {
     else if (typeof v === 'string' && /^[a-z-]{1,24}$/i.test(v)) out[k] = v;
   }
   return out;
+}
+
+/** What the camera lets tScore change, from `track.getCapabilities()`: only its light's settings. */
+export function lightRanges(raw: Record<string, unknown>): Record<string, DeskLightRange> {
+  return Object.fromEntries(
+    LIGHT_SETTINGS.flatMap((k) => (raw[k] === undefined ? [] : [[k, raw[k] as DeskLightRange]])),
+  );
 }
 
 const same = (a: LightSettings, b: LightSettings) => LIGHT_SETTINGS.every((k) => a[k] === b[k]);

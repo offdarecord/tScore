@@ -18,6 +18,7 @@ import {
   MatWatch,
   measureFrame,
   offMatSides,
+  paperLevel,
   readLabel,
   readPrintedNumber,
   smallInFrame,
@@ -63,7 +64,7 @@ import './deskAsk.css';
 import { DeskRest, glancer, type RestView } from './deskRest';
 import { LightAdjustControls, useLightAdjust } from './LightAdjust';
 import { useSavedSwitch } from './savedSwitch';
-import { DeskPace, LightLog, lightSettings, meanLevel } from './lightLog';
+import { DeskPace, LightLog, lightRanges, lightSettings, meanLevel } from './lightLog';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { pickedText, RiderPicker } from '../riders/RiderPicker';
 import { riderName as nameOf } from '../riders/Riders';
@@ -510,6 +511,8 @@ export function ScanDesk({
   const [offMat, setOffMat] = useState<{ readonly sides: readonly ViewSide[] } | null>(null);
   // "One card at a time" has been said (and beeped) for the cards in view now (#202).
   const oneCardSaid = useRef(false);
+  // Frames of the card on the mat its label's QR code was looked for in (#595), for the log.
+  const labelTries = useRef(0);
   // Steady frames running in which a card read but no label was found (#299).
   const noLabelRun = useRef(0);
   // The rider the card's printed number suggested (#299), until the card is saved or lifted:
@@ -678,6 +681,8 @@ export function ScanDesk({
           image,
           cardType: s.type.profile.id,
           ...(s.labelLook && { labelLook: s.labelLook }),
+          labelTries: labelTries.current,
+          ...(s.paper && { paper: s.paper }),
           ...(s.view && { view: s.view }),
           ...(s.shadow && { shadow: true }),
           ...(toReview && { probableToReview: true }),
@@ -907,6 +912,7 @@ export function ScanDesk({
       // card, and nothing is read, so a reading never takes another card's identity.
       // A label the reading frame misses is looked for again in the camera's full-size
       // picture (#299).
+      labelTries.current++;
       const framed = checkFrame(got.frame, card, type.profile, got.full);
       if (!framed.ok) {
         setShown(null);
@@ -1005,6 +1011,7 @@ export function ScanDesk({
       const shadow =
         !!c && !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]).even;
       const look = framed.softened ? 'softened' : framed.fullSize ? 'fullSize' : null;
+      const paper = paperLevel(got.frame, card.pose);
       const shownNow: Shown = {
         id,
         card,
@@ -1014,6 +1021,7 @@ export function ScanDesk({
         shadow,
         onCard,
         ...(look && { labelLook: look }),
+        ...(paper && { paper }),
       };
       lightRef.current.add(card.measured);
       if (v.kind === 'problem') {
@@ -1123,6 +1131,9 @@ export function ScanDesk({
                 camera: camNow.current.name,
                 adjusting: lightRef.current.on,
                 ...reading,
+                ...(reading.why === 'start' && {
+                  can: lightRanges((track?.getCapabilities?.() ?? {}) as Record<string, unknown>),
+                }),
                 pace: { ...pace.current.take(), rest: rest.current.take() },
               })
               .catch(() => undefined);
@@ -1220,7 +1231,9 @@ export function ScanDesk({
           labelAgain.current.at = performance.now();
           const seen = checkFrame(got.frame, steady, r.reading.type.profile, got.full);
           const id = seen.ok && fromLabel(seen.label, event.setup.event.code, current.lapsOnCard);
+          // (Taken, the same frame is looked at again: one try, counted there.)
           if (id) take({ ...r.reading, card: steady }, got);
+          else labelTries.current++;
           return;
         }
         if (waitingForLift.current) {
@@ -1232,6 +1245,7 @@ export function ScanDesk({
             waitingForLift.current = false;
             liftRun.current = 0;
             suggestedRef.current = null;
+            labelTries.current = 0;
             gate.current.reset();
             unread.current.reset();
             settle.current.reset();
@@ -1260,7 +1274,10 @@ export function ScanDesk({
         else if (state === 'empty' && !r.ok && r.reason === 'NO_CARD') showed = 'empty';
         // The card the rider box was for is gone: the next one is asked about afresh.
         emptyRun.current = state === 'empty' ? emptyRun.current + 1 : card ? 0 : emptyRun.current;
-        if (boxForCard.current && emptyRun.current >= LIFT_FRAMES) forgetRider();
+        if (emptyRun.current >= LIFT_FRAMES) {
+          labelTries.current = 0;
+          if (boxForCard.current) forgetRider();
+        }
         if (unread.current.push(state) && got && !r.ok) {
           keepUnread(got, r.reason, r.tried ?? []);
         }

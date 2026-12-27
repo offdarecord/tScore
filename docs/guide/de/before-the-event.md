@@ -1,4 +1,4 @@
-<!-- translated-from: 57bc988b -->
+<!-- translated-from: ad18268f -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -290,7 +290,7 @@ angekreuztem [Zwei Runden auf einer Karte](#event-setup) gibt es ein Etikett pro
 3. Lassen Sie **QR-Code auf jedem Etikett** angekreuzt: Der Scanplatz liest daraus Fahrer und
    Runde. Der Code steht etwa 2,5 mm vom linken Etikettenrand entfernt: Läuft ein Bogen leicht
    schräg ein, landet er trotzdem ganz auf dem Etikett.
-   Etiketten, die ab 0.9.18 gedruckt werden, haben einen leichter lesbaren QR-Code, den **tScore
+   Etiketten haben jetzt einen leichter lesbaren QR-Code, den **tScore
    0.9.17 und älter nicht lesen kann**: Aktualisieren Sie zuerst jeden Laptop, der scannt. Bereits
    gedruckte Etiketten funktionieren weiter. Ohne QR-Code stehen Nummer, Name und
    Klasse mittig auf jedem Etikett, mit freiem Rand rundum: Läuft ein Bogen leicht versetzt oder

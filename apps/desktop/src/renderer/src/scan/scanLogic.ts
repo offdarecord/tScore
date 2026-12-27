@@ -486,6 +486,38 @@ export function lapChoices(rider: DeskRider | undefined, day: number, perCard = 
   return cardStarts(rider?.rides[day]?.laps ?? 0, perCard);
 }
 
+/**
+ * The lap is only a guess (the next one not in yet) and the rider rides more than one: the desk
+ * must choose it before the card is saved, so a card is never saved on a lap nobody looked at.
+ */
+export function lapIsGuess(id: Identity, rider: DeskRider | undefined, perCard = 1): boolean {
+  return (
+    id.from !== 'label' && id.lapFrom === 'next' && lapChoices(rider, id.day, perCard).length > 1
+  );
+}
+
+/** The lap a number key chooses: that card's first lap, or null when the rider doesn't ride it. */
+export function lapForKey(
+  key: string,
+  rider: DeskRider | undefined,
+  day: number,
+  perCard = 1,
+): number | null {
+  if (!/^[1-9]$/.test(key) || Number(key) > (rider?.rides[day]?.laps ?? 0)) return null;
+  return cardFirstLap(Number(key), perCard);
+}
+
+/**
+ * The rider number typed so far, once it can only be that rider: with riders 2 and 26, "2" may be
+ * the start of 26, so it waits for Enter (or a pick from the list). '' until then.
+ */
+export function typedNumber(query: string, riders: readonly { readonly number: number }[]): string {
+  const q = query.trim();
+  if (!q) return '';
+  const starts = riders.map((r) => String(r.number)).filter((n) => n.startsWith(q));
+  return starts.length === 1 && starts[0] === q ? q : '';
+}
+
 /** Each card's first lap, for a class riding `laps` laps: 1, 2, 3 …, or 1, 3 … (#513). */
 function cardStarts(laps: number, perCard: number): number[] {
   const step = Math.max(1, perCard);

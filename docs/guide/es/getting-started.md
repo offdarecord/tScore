@@ -1,4 +1,4 @@
-<!-- translated-from: dc482f06 -->
+<!-- translated-from: a8e144df -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -146,13 +146,17 @@ versión.
   en la guía pone el cursor ahí. Las palabras de la página abierta se resaltan; **Intro** y
   **Mayús+Intro** pasan por ellas, y **Esc** borra la búsqueda (un segundo **Esc** cierra la
   ayuda).
-- **Pantalla**, arriba, tiene las dos cosas que se ajustan una vez en un portátil. Las dos se quedan
+- **Pantalla**, arriba, tiene las tres cosas que se ajustan una vez en un portátil. Se quedan
   en este portátil.
   - **Idioma** fija el idioma de las pantallas y se aplica al momento. **Como Windows** (**Como el
     sistema** en un Mac) usa el idioma del portátil cuando tScore lo tiene, e inglés cuando no. Los
     resultados impresos siguen en cambio el **Idioma de los resultados** y la **Región de
     impresión** de la prueba (consulta [Configuración de la prueba](before-the-event.md)). Las fechas
     y horas en pantalla siguen la región del portátil.
+  - **Tamaño** es lo grandes que se ven las pantallas. **Ajustado** va bien en casi todos los portátiles:
+    en una pantalla pequeña lo muestra todo un poco más pequeño, para que se vea lo que hace falta con
+    cada tarjeta. Elige **Más grande** si cuesta leer el texto, o **Más pequeño** para ver más a la vez.
+    **Ctrl** y **+**, **-** o **0** (**Cmd** en un Mac) hacen lo mismo.
   - **Colores** es **Claro**, **Oscuro** o **Como Windows**. Claro se ve mejor a la luz del día;
     Oscuro cansa menos la vista en un local o remolque con poca luz. Las impresiones, los PDF y las
     etiquetas siempre son claros.

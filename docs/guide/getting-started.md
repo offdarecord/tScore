@@ -132,12 +132,16 @@ On a Mac, About says updates are by hand for now, with a link to the latest rele
   "backup" or "F11" and choose a page or heading from the list. **Ctrl+F** (**Cmd+F** on a Mac)
   in the guide puts the cursor there. Words on the open page are highlighted; **Enter** and
   **Shift+Enter** step through them, and **Esc** clears the search (a second **Esc** closes help).
-- **Display** at the top has the two things you set once on a laptop. Both stay on this laptop.
+- **Display** at the top has the three things you set once on a laptop. They stay on this laptop.
   - **Language** sets the language of the screens, and takes effect at once. **Match Windows**
     (**Match System** on a Mac) uses the laptop's own language when tScore has it, and English when
     it doesn't. Printed results follow the event's **Results language** and **Printing region**
     instead (see [Event setup](before-the-event.md)). Dates and times on the screens follow the
     laptop's region setting.
+  - **Size** is how large the screens are drawn. **Fit screen** suits most laptops: on a small screen it
+    draws everything a little smaller, so what you need for each card is in view. Choose **Larger** if
+    the words are hard to read, or **Smaller** to see more at once. **Ctrl** and **+**, **-** or **0**
+    (**Cmd** on a Mac) do the same.
   - **Colour scheme** is **Light**, **Dark** or **Match Windows**. Light is clearest in daylight;
     Dark is easier on the eyes in a dim clubroom or trailer.
     Printouts, PDFs and labels are always light.

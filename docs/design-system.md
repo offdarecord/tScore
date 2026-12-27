@@ -76,6 +76,8 @@ These pictures are the bar. They're the screenshot tests' baselines
   label), and the key works anywhere on the screen. Key names come from `keys.*`.
 - **Goes to Entry Place:** `EntryPlaceButton`, which puts Entry Place's logo mark beside the
   words. Entry Place allowed this use only, so the logo goes nowhere else.
+- **Brings in an entry list file:** `EntryListButton`, with a green spreadsheet mark, so it pairs
+  with the Entry Place button beside it. On Riders, Entry Place comes first.
 - **Not built yet:** `ComingSoonButton`. Can't be used right now: disabled, with the reason
   shown nearby.
 

@@ -162,6 +162,11 @@ test('riders come from Entry Place after signing in, with only the scoring detai
   await newEventAtRiders();
 
   await showsLogo('Import from Entry Place…');
+  // Entry Place comes first, then the entry list file with its spreadsheet mark.
+  const imports = window.getByRole('main').getByRole('button', { name: /^Import from/ });
+  await expect(imports).toHaveText(['Import from Entry Place…', 'Import from entry list…']);
+  await expect(imports.nth(1).locator('svg[data-entry-list-mark]')).toBeVisible();
+  await accessible('riders, none yet');
   await window.getByRole('button', { name: 'Import from Entry Place…' }).click();
   const dialog = window.getByRole('dialog', { name: 'Import from Entry Place' });
   await expect(dialog.getByText(/tScore never sees your password/)).toBeVisible();

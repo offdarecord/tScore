@@ -44,6 +44,7 @@ import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { RemoveButton } from '../RemoveButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
+import { EntryListButton } from '../EntryListButton';
 import { EntryPlaceButton } from '../EntryPlaceButton';
 import { EntryPlaceDialog } from '../riders/EntryPlaceDialog';
 import { dateRegionChoices } from '../format';
@@ -531,7 +532,7 @@ export function SetupForm({
                 {t('setup.ridersFromEntryPlace')}
               </EntryPlaceButton>
             )}
-            <Button
+            <EntryListButton
               size="md"
               variant={entryPlace ? 'default' : 'filled'}
               loading={starting === 'file'}
@@ -539,7 +540,7 @@ export function SetupForm({
               onClick={() => void startFromList('file')}
             >
               {t('setup.fromList')}
-            </Button>
+            </EntryListButton>
           </Group>
           <Text c="dimmed">{t('setup.byHand')}</Text>
         </Card>

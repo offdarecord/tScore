@@ -729,6 +729,21 @@
     "penaltiesHelpGates": "Werden in den Ergebnissen von der Summe des Fahrers abgezogen: Bei einem Tor-Trial gewinnt die höchste Summe. Hinzufügen oder Entfernen wird protokolliert."
   },
   "scan": {
+    "remind": {
+      "title": "Vor dem Scannen: Unterlage beschatten, dann Helligkeit senken",
+      "lead": "Zu viel Licht lässt die Löcher und den QR-Code verblassen. Tun Sie das jedes Mal, wenn Sie die Kamera aufbauen.",
+      "shade": "Unterlage beschatten",
+      "shadeHelp": "Setzen Sie sich mit dem Rücken zur Sonne, oder schließen Sie die Jalousie.",
+      "brightness": "Helligkeit: senken",
+      "brightnessHelp": "Drücken Sie die kleine Sonne oben auf der Kamera.",
+      "light": "Kameraleuchte: aus",
+      "lightHelp": "Sie hat eine eigene Taste. Ihr Glanz kann Löcher verdecken.",
+      "check": "Erste Karte prüfen",
+      "checkHelp": "Der Druck muss klar sein, die Löcher dunkel.",
+      "start": "Scannen beginnen",
+      "tooBright": "Zu hell zum Lesen",
+      "clear": "Klar: gut lesbar"
+    },
     "start": "Wählen Sie eine Kamera, oder üben Sie mit einer Testkarte.",
     "place": "Legen Sie eine Karte auf die Unterlage.",
     "cardThere": "Eine Karte liegt da, lässt sich aber nicht lesen. Halten Sie sie still, flach und gerade zur Kamera.",

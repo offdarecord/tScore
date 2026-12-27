@@ -746,6 +746,21 @@
     "penaltiesHelpGates": "Se restan del total del piloto en los resultados: en un trial de puertas gana el total más alto. Añadir o quitar una queda registrado."
   },
   "scan": {
+    "remind": {
+      "title": "Antes de escanear: da sombra al tapete y baja el brillo",
+      "lead": "Demasiada luz borra los agujeros y el código QR. Hazlo cada vez que montes la cámara.",
+      "shade": "Da sombra al tapete",
+      "shadeHelp": "Siéntate de espaldas al sol, o cierra la persiana.",
+      "brightness": "Brillo: bájalo",
+      "brightnessHelp": "Pulsa el sol pequeño que hay encima de la cámara.",
+      "light": "Luz de la cámara: apagada",
+      "lightHelp": "Tiene su propio botón. Su reflejo puede tapar agujeros.",
+      "check": "Revisa la primera tarjeta",
+      "checkHelp": "La impresión debe verse nítida y los agujeros, oscuros.",
+      "start": "Empezar a escanear",
+      "tooBright": "Demasiado clara para leerla",
+      "clear": "Nítida: se lee bien"
+    },
     "start": "Elige una cámara, o practica con una tarjeta de prueba.",
     "place": "Pon una tarjeta en el tapete.",
     "cardThere": "Hay una tarjeta pero no se puede leer. Sujétala quieta, plana y recta respecto a la cámara.",

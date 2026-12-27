@@ -1,4 +1,4 @@
-<!-- translated-from: dc482f06 -->
+<!-- translated-from: c3773df3 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -87,8 +87,8 @@ conditions devrait fonctionner :
 caméras Wi-Fi ou à application mobile, et les visualiseurs uniquement HDMI.
 
 Testées et lisant les cartons avec tScore 0.9.3 : **Gawervan KB-700** et **INSWAN INS-1**
-(les deux ont une lumière intégrée et, sur le dessus, un bouton luminosité à presser au
-branchement). Voir [Caméras, tapis et lumière](cameras.md) pour les caméras essayées, le tapis et la
+(les deux ont, sur le dessus, un bouton luminosité pour assombrir l'image au branchement, et une
+lumière intégrée avec son propre bouton). Voir [Caméras, tapis et lumière](cameras.md) pour les caméras essayées, le tapis et la
 lumière à utiliser, et quoi regarder à l'achat. Où les acheter, ainsi que les étiquettes et le
 tapis : [Matériel recommandé](https://offdarecord.github.io/tScore/hardware.html) sur le site de tScore (en anglais).
 

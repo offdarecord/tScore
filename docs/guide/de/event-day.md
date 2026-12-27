@@ -1,4 +1,4 @@
-<!-- translated-from: d246d1c5 -->
+<!-- translated-from: 031a120b -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -19,8 +19,14 @@ Unterlage das Bild füllt. Die Unterlage wird am Weiß der Karte selbst gemessen
 das Bild von sich aus aufhellt und die Unterlage grau zeigt, ist also in Ordnung; ein heller Tisch
 weiterhin nicht.
 
-Beleuchten Sie die Unterlage gleichmäßig: die eigene Lampe der Kamera oder eine niedrige Lampe auf
-einer Seite, nicht ein einzelnes Licht direkt darüber, das den Schatten des Kamerakopfes auf die
+Wenn Sie **Scanplatz** nach jedem Start von tScore zum ersten Mal öffnen, erinnert Sie ein Fenster
+daran, die Unterlage zu beschatten und dann die Helligkeit der Kamera zu senken: Drücken Sie die
+kleine Sonne oben auf der Kamera, bis der Druck klar ist und die Löcher dunkel sind. **Esc** oder
+**Scannen beginnen** schließt es. Solange es offen ist, wird nichts gelesen.
+
+Beleuchten Sie die Unterlage gleichmäßig, zunächst mit ausgeschalteter Kameraleuchte: Sie kann als
+Glanz zurückscheinen. Ist es zu dunkel, nehmen Sie eine niedrige Lampe auf einer Seite oder die
+Kameraleuchte, nicht ein einzelnes Licht direkt darüber, das den Schatten des Kamerakopfes auf die
 Karten wirft. Wird eine Karte mit einem Schatten auf ihrem Papier gelesen, sagt der Scanplatz **Auf
 der Karte liegt ein Schatten** bei der Lesung (und unter **Zuletzt gespeicherte Karte**). Löcher im
 Schatten werden unter Umständen weniger sicher gelesen; gleichen Sie das Licht also vor der

@@ -27,7 +27,10 @@ test.afterEach(async () => {
 
 for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
   test(`${lang}: every screen fits a laptop and the narrowest window`, async () => {
-    run = await launchApp(undefined, { TSCORE_TEST_LOCALE: lang });
+    run = await launchApp(undefined, {
+      TSCORE_TEST_LOCALE: lang,
+      TSCORE_TEST_WELCOME: 'scan',
+    });
     const { window } = run;
     const w = (key: string, values?: Record<string, string | number>) => wording(lang, key, values);
     const report = new FitReport(lang, window);
@@ -158,6 +161,10 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await window.keyboard.press('Escape');
 
     await go('nav.scan');
+    await expect(window.getByRole('dialog', { name: w('scan.remind.title') })).toBeVisible();
+    await report.check('Scan desk (before you scan)');
+    await window.keyboard.press('Escape');
+    await expect(window.getByRole('dialog')).toBeHidden();
     await button('scan.practiceUnclear').click();
     // Its name ends with its key.
     const send = window.getByRole('button', {

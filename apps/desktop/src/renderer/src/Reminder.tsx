@@ -40,23 +40,31 @@ export function Reminder({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={title}
+      title={
+        <Text span fw={700} size="xl">
+          {title}
+        </Text>
+      }
       closeButtonProps={{ 'aria-label': t('app.close') }}
       size={840}
+      // Keys pressed here never reach the screen behind.
+      onKeyDown={(e) => e.stopPropagation()}
     >
       <Stack gap="md">
-        <Text>{lead}</Text>
+        <Text size="sm" c="dimmed">
+          {lead}
+        </Text>
         <Group align="center" gap="xl" wrap="nowrap">
           <Paper
             bg="var(--ts-quiet-bg)"
             radius="md"
-            w={300}
+            w={310}
             aria-hidden="true"
             style={{ flex: 'none', overflow: 'hidden' }}
           >
             {picture}
           </Paper>
-          <Stack component="ul" gap="md" m={0} p={0} miw={0} style={{ listStyle: 'none' }}>
+          <Stack component="ul" gap="lg" m={0} p={0} miw={0} style={{ listStyle: 'none' }}>
             {tips.map((tip) => (
               <Group component="li" key={tip.title} gap="sm" wrap="nowrap" align="flex-start">
                 <Box

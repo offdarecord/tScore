@@ -1,4 +1,4 @@
-<!-- translated-from: dc482f06 -->
+<!-- translated-from: c3773df3 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -86,7 +86,8 @@ Evita los escáneres con alimentador de hojas (las tarjetas mojadas, con barro y
 atascan), las cámaras Wi-Fi o con aplicación de móvil, y los presentadores solo HDMI.
 
 Probadas y leyendo tarjetas con tScore 0.9.3: **Gawervan KB-700** e **INSWAN INS-1** (las dos
-tienen luz incorporada y un botón de brillo arriba que hay que pulsar al conectarlas). Consulta
+tienen arriba un botón de brillo para oscurecer la imagen al conectarlas, y una luz incorporada con
+su propio botón). Consulta
 [Cámaras, tapete y luz](cameras.md) para las cámaras probadas hasta ahora, el tapete y la luz que
 usar, y qué mirar al comprar. Dónde comprarlas, y las etiquetas y el tapete:
 [Hardware recomendado](https://offdarecord.github.io/tScore/hardware.html) en la web de tScore (en inglés).

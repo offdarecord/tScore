@@ -4,9 +4,10 @@ import { Trans, useTranslation } from 'react-i18next';
 import type { LabelPreview } from '../../../shared/ipc';
 import { isMac } from '../i18n';
 import { Reminder } from '../Reminder';
+import { ReminderVerdict } from '../ReminderVerdict';
 import { usePlayed } from '../usePlayed';
 import { PRINT_MS, PRINT_REST, printFrame, QUALITIES } from './printFrame';
-import { PRINT, qrPath } from './sheetDrawing';
+import { fitted, PRINT, qrPath } from './sheetDrawing';
 
 /**
  * "Before you print: choose best quality", shown each time card labels are saved. tScore can't
@@ -30,10 +31,6 @@ function specks(n: number): string {
   const streaks = Array.from({ length: 9 }, () => box(0, next() * n, n, 0.28));
   return [...spots, ...streaks].join('');
 }
-
-/** A font size that keeps `text` inside `width`, whatever the language. */
-const fitted = (text: string, size: number, width: number) =>
-  Math.min(size, width / (Math.max(1, text.length) * 0.6));
 
 function PrintPicture({ label, playing }: { label: LabelPreview; playing: boolean }) {
   const { t } = useTranslation();
@@ -97,26 +94,7 @@ function PrintPicture({ label, playing }: { label: LabelPreview; playing: boolea
       </g>
       <rect x={20} y={88} width={270} height={34} rx={10} fill={DRAWN.printer} />
       <rect x={29} y={109} width={252} height={8} rx={4} fill={DRAWN.slot} />
-      <g transform="translate(50 150)" opacity={f.verdict}>
-        <circle r={15} fill={colour} />
-        <path
-          d={best ? 'M-7 0l5 5 9-10' : 'M-5-5l10 10M5-5l-10 10'}
-          fill="none"
-          stroke={DRAWN.paper}
-          strokeWidth={3.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <text
-          x={24}
-          y={6}
-          fontSize={fitted(words, 17, 222)}
-          fontWeight={700}
-          fill={best ? 'var(--ts-ok-fg)' : 'var(--ts-error-fg)'}
-        >
-          {words}
-        </text>
-      </g>
+      <ReminderVerdict good={best} words={words} x={50} y={150} shown={f.verdict} />
       <g fill="var(--mantine-color-text)" fontSize={15} fontWeight={600}>
         <rect
           x={20}

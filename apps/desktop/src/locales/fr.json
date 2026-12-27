@@ -746,6 +746,21 @@
     "penaltiesHelpGates": "Retirées du total du pilote dans les résultats : en trial à portes, le plus haut total gagne. Chaque ajout ou retrait est noté."
   },
   "scan": {
+    "remind": {
+      "title": "Avant de scanner : ombragez le tapis, puis baissez la luminosité",
+      "lead": "Trop de lumière efface les trous et le code QR. Faites-le chaque fois que vous installez la caméra.",
+      "shade": "Ombragez le tapis",
+      "shadeHelp": "Asseyez-vous dos au soleil, ou fermez le store.",
+      "brightness": "Luminosité : baissez-la",
+      "brightnessHelp": "Appuyez sur le petit soleil, sur le dessus de la caméra.",
+      "light": "Lumière de la caméra : éteinte",
+      "lightHelp": "Elle a son propre bouton. Son reflet peut cacher des trous.",
+      "check": "Vérifiez le premier carton",
+      "checkHelp": "L'impression doit être nette et les trous sombres.",
+      "start": "Commencer à scanner",
+      "tooBright": "Trop clair pour être lu",
+      "clear": "Net : se lit bien"
+    },
     "start": "Choisissez une caméra, ou entraînez-vous avec un carton d'essai.",
     "place": "Posez un carton sur le tapis.",
     "cardThere": "Un carton est là mais il ne peut pas être lu. Tenez-le immobile, à plat et bien face à la caméra.",

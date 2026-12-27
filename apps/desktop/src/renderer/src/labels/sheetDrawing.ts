@@ -15,3 +15,7 @@ export const qrPath = (rows: readonly string[]) =>
   rows
     .flatMap((row, y) => [...row].map((c, x) => (c === '1' ? `M${x} ${y}h1v1h-1z` : '')))
     .join('');
+
+/** A font size that keeps drawn `text` inside `width`, whatever the language. */
+export const fitted = (text: string, size: number, width: number) =>
+  Math.min(size, width / (Math.max(1, text.length) * 0.6));

@@ -574,6 +574,12 @@
       "meaning": "Un message sur le grand écran peut contenir jusqu'à 90 caractères, pour rester lisible de l'autre bout de la salle.",
       "fix": "Raccourcissez le message, puis choisissez de nouveau **Afficher le message**.",
       "from": "a75b9355"
+    },
+    "TS-RES-018": {
+      "title": "tScore enregistre encore des résultats",
+      "meaning": "Les résultats s'enregistrent un dossier à la fois, et le dernier **Enregistrer les résultats…** est encore en cours.",
+      "fix": "Attendez la fin, ou choisissez **Arrêter**, puis enregistrez à nouveau. Ce qui est déjà écrit est conservé.",
+      "from": "f7a034d1"
     }
   }
 }

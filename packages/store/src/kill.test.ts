@@ -16,9 +16,9 @@ import { SETUP, tempFolder, testContext } from './test-support.js';
 const cwd = fileURLToPath(new URL('..', import.meta.url));
 const child = fileURLToPath(new URL('./kill-child.ts', import.meta.url));
 
-function runAndKill(folder: string, killAfter: number): Promise<number> {
+function runAndKill(folder: string, killAfter: number, mode: string): Promise<number> {
   return new Promise((resolve, reject) => {
-    const proc = spawn(process.execPath, ['--import', 'jiti/register', child, folder], {
+    const proc = spawn(process.execPath, ['--import', 'jiti/register', child, folder, mode], {
       cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -38,9 +38,14 @@ function runAndKill(folder: string, killAfter: number): Promise<number> {
 }
 
 describe('a crash while saving cards', () => {
-  it.each([25, 120])(
-    'keeps every card reported saved, and no half card (killed after %i)',
-    async (killAfter) => {
+  it.each([
+    ['scan', 25],
+    ['scan', 120],
+    ['review', 25],
+    ['review', 120],
+  ])(
+    'keeps every card reported saved, and no half card (%s, killed after %i)',
+    async (mode, killAfter) => {
       const folder = tempFolder();
       const setup = EventStore.create(folder, SETUP, testContext());
       for (let n = 1; n <= 400; n++) {
@@ -54,7 +59,7 @@ describe('a crash while saving cards', () => {
       }
       setup.close();
 
-      const reported = await runAndKill(folder, killAfter);
+      const reported = await runAndKill(folder, killAfter, mode);
       expect(reported).toBeGreaterThanOrEqual(killAfter);
 
       const store = EventStore.open(folder, testContext()); // runs the integrity check
@@ -62,7 +67,14 @@ describe('a crash while saving cards', () => {
       store.close();
       expect(cards.length).toBeGreaterThanOrEqual(reported);
       expect(cards.length).toBeLessThan(800); // it really was stopped part-way
-      for (const c of cards) expect(c.scores).toEqual([0, 1, 2, 3]);
+      const whole = cards.filter((c) => c.scores.every((s) => s !== null));
+      expect(whole.length).toBeGreaterThanOrEqual(reported);
+      for (const c of whole) expect(c.scores).toEqual([0, 1, 2, 3]);
+      // A card still to review has every one of its sections to decide, never some (#603).
+      for (const c of cards.filter((x) => !whole.includes(x))) {
+        expect(mode).toBe('review');
+        expect(c.scores).toEqual([0, null, null, 3]);
+      }
     },
     60_000,
   );

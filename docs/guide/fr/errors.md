@@ -554,6 +554,12 @@ Si un problème revient, voir [Dépannage](troubleshooting.md).
 
 **Que faire:** Raccourcissez le message, puis choisissez de nouveau **Afficher le message**.
 
+### TS-RES-018
+
+**tScore enregistre encore des résultats.** Les résultats s'enregistrent un dossier à la fois, et le dernier **Enregistrer les résultats…** est encore en cours.
+
+**Que faire:** Attendez la fin, ou choisissez **Arrêter**, puis enregistrez à nouveau. Ce qui est déjà écrit est conservé.
+
 ## Étiquettes de carton <a id="card-labels"></a>
 
 ### TS-LBL-001

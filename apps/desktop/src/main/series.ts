@@ -200,7 +200,9 @@ function withRiderAnswer(
 
 export function newSeries(eventsDir: string, name: string): string {
   const rules: SeriesRules = { points: DEFAULT_SERIES_POINTS, ties: 'share' };
-  return saveSeries(eventsDir, { schema: SERIES_FORMAT, name, rounds: [], rules });
+  const file = saveSeries(eventsDir, { schema: SERIES_FORMAT, name, rounds: [], rules });
+  log.info('series made');
+  return file;
 }
 
 function setupOf(eventsDir: string, file: string): SeriesSetup {
@@ -233,10 +235,13 @@ export function updateSeries(eventsDir: string, file: string, change: SeriesChan
     },
     file,
   );
+  // What changed and how many rounds there are, never their names or answers (#604).
+  log.info('series changed', { fields: Object.keys(change), rounds: rounds.length });
 }
 
 export function removeSeries(eventsDir: string, file: string): void {
   deleteSeries(eventsDir, file);
+  log.info('series deleted');
 }
 
 export async function exportSeries(
@@ -284,5 +289,6 @@ export async function exportSeries(
   if (kind === 'csv') writeFileSync(picked.filePath, seriesCsv(tally, opts), 'utf8');
   else writeFileSync(picked.filePath, await pdfOf(seriesHtml(tally, opts)));
   rememberExport(picked.filePath);
+  log.info('series points saved', { kind, rounds: labels.length, juniorInitials });
   return picked.filePath;
 }

@@ -365,6 +365,15 @@ function isLogoRole(role: unknown): role is 'event' | 'club' | 'sponsor' {
   return role === 'event' || role === 'club' || role === 'sponsor';
 }
 
+/** A penalty for the log: numbers and its reason's id, never the note, which can name a rider. */
+const penaltyLine = (p: Pick<NewPenalty, 'number' | 'points' | 'reason' | 'day' | 'lap'>) => ({
+  number: p.number,
+  points: p.points,
+  reason: p.reason,
+  ...(p.day !== undefined && { day: p.day }),
+  ...(p.lap !== undefined && { lap: p.lap }),
+});
+
 /** Add a logo, or put it in `replace`'s place (a sponsor keeps its position). */
 function putLogo(
   store: EventStore,
@@ -518,7 +527,33 @@ function fileSize(path: string): number | null {
   try {
     return statSync(path).size;
   } catch {
+    // Moved or locked since it was chosen: the size is only for the log.
     return null;
+  }
+}
+
+/**
+ * What a JSON file the desk chose holds, or undefined if it's too big, can't be read or isn't
+ * JSON. Which of those goes in the log as `message` (#604), never the file's name or contents.
+ */
+function readJsonFile(path: string, maxBytes: number, message: string): unknown {
+  const bytes = fileSize(path);
+  const notRead = (cause: string, code?: string) => {
+    log.warn(message, { bytes, cause, ...(code && { code }) });
+    return undefined;
+  };
+  if (bytes !== null && bytes > maxBytes) return notRead('too big');
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (err) {
+    return notRead("can't be read", (err as NodeJS.ErrnoException).code);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    // The parser's own message quotes the file, so it isn't logged.
+    return notRead('not JSON');
   }
 }
 
@@ -793,7 +828,9 @@ export const eventHandlers = {
             ? status.documentsCopy
             : undefined;
     if (!folder || !existsSync(folder)) return false;
-    return (await shell.openPath(folder)) === '';
+    const problem = await shell.openPath(folder);
+    if (problem) log.warn('backups: could not open the', which, 'folder:', problem);
+    return problem === '';
   },
 
   /** Only the file this event was last saved as: the renderer names no path. */
@@ -825,6 +862,7 @@ export const eventHandlers = {
     return attempt('setting the backup place', () => {
       const store = openStore();
       setSecondPlace(folder);
+      log.info('second backup place chosen', { eventId: store.eventId });
       backUp(store, 'manual');
       return backupStatus(store);
     });
@@ -841,6 +879,7 @@ export const eventHandlers = {
   clearBackupPlace(): Outcome<BackupStatus> {
     return attempt('clearing the backup place', () => {
       setSecondPlace(null);
+      log.info('second backup place cleared');
       return backupStatus(openStore());
     });
   },
@@ -883,13 +922,8 @@ export const eventHandlers = {
     const file = picked.filePaths[0];
     if (picked.canceled || !file) return { ok: true, value: null };
     return attempt('importing a results file', () => {
-      let data: unknown;
-      try {
-        if (statSync(file).size > RESULTS_FILE_MAX_BYTES) throw new Error('too big');
-        data = JSON.parse(readFileSync(file, 'utf8'));
-      } catch {
-        throw new ResultsFileError('IMPORT_NOT_RESULTS_FILE', []);
-      }
+      const data = readJsonFile(file, RESULTS_FILE_MAX_BYTES, 'results file not read');
+      if (data === undefined) throw new ResultsFileError('IMPORT_NOT_RESULTS_FILE', []);
       const imported = importResultsFile(data);
       const store = events().createFromResults(imported, `results file ${basename(file)}`);
       let final = true;
@@ -1026,63 +1060,54 @@ export const eventHandlers = {
         throw new StoreError('APP_BAD_REQUEST', 'No such rider.', {
           key: 'errors.APP_BAD_REQUEST_4',
         });
-      if (change.riders !== undefined) {
-        const ok =
-          Array.isArray(change.riders) &&
-          change.riders.every(
-            (p) => typeof p?.givenName === 'string' && typeof p?.familyName === 'string',
-          );
-        if (!ok)
-          throw new StoreError('APP_BAD_REQUEST', 'Give the rider a name.', {
-            key: 'errors.APP_BAD_REQUEST_5',
-          });
-        store.renameRiders(number, change.riders);
-      }
-      if (change.club !== undefined) {
-        if (!isText(change.club))
-          throw new StoreError('APP_BAD_REQUEST', 'Type a club.', {
-            key: 'errors.APP_BAD_REQUEST_6',
-          });
-        store.setClub(number, change.club);
-      }
-      if (change.machine !== undefined) {
-        if (!isText(change.machine))
-          throw new StoreError('APP_BAD_REQUEST', 'Type a machine.', {
-            key: 'errors.APP_BAD_REQUEST_7',
-          });
-        store.setMachine(number, change.machine);
-      }
-      if (change.classes !== undefined) {
-        if (!Array.isArray(change.classes) || !change.classes.every((c) => typeof c === 'string'))
-          throw new StoreError('APP_BAD_REQUEST', 'Choose a class.', {
-            key: 'errors.APP_BAD_REQUEST_8',
-          });
-        store.changeClasses(number, change.classes, {
-          movePenalties: change.movePenalties === true,
+      // Every field is checked before any is saved, then all are saved together (#603).
+      const { riders, club, machine, classes, competitionStatus, status, dnfDays } = change;
+      const badName = (p: { givenName: string; familyName: string } | undefined) =>
+        typeof p?.givenName !== 'string' || typeof p?.familyName !== 'string';
+      if (riders !== undefined && (!Array.isArray(riders) || riders.some(badName)))
+        throw new StoreError('APP_BAD_REQUEST', 'Give the rider a name.', {
+          key: 'errors.APP_BAD_REQUEST_5',
         });
-      }
-      if (change.competitionStatus !== undefined) {
-        if (!COMPETITION_STATUSES.includes(change.competitionStatus))
-          throw new StoreError('APP_BAD_REQUEST', 'Choose a competition status.', {
-            key: 'errors.APP_BAD_REQUEST_9',
-          });
-        store.setCompetitionStatus(number, change.competitionStatus);
-      }
-      if (change.status !== undefined) {
-        if (!STATUSES.includes(change.status))
-          throw new StoreError('APP_BAD_REQUEST', 'Choose a riding status.', {
-            key: 'errors.APP_BAD_REQUEST_10',
-          });
-        const days = change.dnfDays;
-        if (
-          days !== undefined &&
-          (!Array.isArray(days) || !days.every((d) => Number.isInteger(d) && d >= 1))
-        )
-          throw new StoreError('APP_BAD_REQUEST', "Choose the days they didn't finish.", {
-            key: 'errors.APP_BAD_REQUEST_27',
-          });
-        store.setStatus(number, change.status, days);
-      }
+      if (club !== undefined && !isText(club))
+        throw new StoreError('APP_BAD_REQUEST', 'Type a club.', {
+          key: 'errors.APP_BAD_REQUEST_6',
+        });
+      if (machine !== undefined && !isText(machine))
+        throw new StoreError('APP_BAD_REQUEST', 'Type a machine.', {
+          key: 'errors.APP_BAD_REQUEST_7',
+        });
+      if (
+        classes !== undefined &&
+        (!Array.isArray(classes) || !classes.every((c) => typeof c === 'string'))
+      )
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a class.', {
+          key: 'errors.APP_BAD_REQUEST_8',
+        });
+      if (competitionStatus !== undefined && !COMPETITION_STATUSES.includes(competitionStatus))
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a competition status.', {
+          key: 'errors.APP_BAD_REQUEST_9',
+        });
+      if (status !== undefined && !STATUSES.includes(status))
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a riding status.', {
+          key: 'errors.APP_BAD_REQUEST_10',
+        });
+      if (
+        status !== undefined &&
+        dnfDays !== undefined &&
+        (!Array.isArray(dnfDays) || !dnfDays.every((d) => Number.isInteger(d) && d >= 1))
+      )
+        throw new StoreError('APP_BAD_REQUEST', "Choose the days they didn't finish.", {
+          key: 'errors.APP_BAD_REQUEST_27',
+        });
+      store.together(() => {
+        if (riders !== undefined) store.renameRiders(number, riders);
+        if (club !== undefined) store.setClub(number, club);
+        if (machine !== undefined) store.setMachine(number, machine);
+        if (classes !== undefined)
+          store.changeClasses(number, classes, { movePenalties: change.movePenalties === true });
+        if (competitionStatus !== undefined) store.setCompetitionStatus(number, competitionStatus);
+        if (status !== undefined) store.setStatus(number, status, dnfDays);
+      });
       log.info('rider changed', {
         eventId: store.eventId,
         number,
@@ -1227,7 +1252,8 @@ export const eventHandlers = {
   hasEvents(): boolean {
     try {
       return events().recent().length > 0 || events().manageList().length > 0;
-    } catch {
+    } catch (err) {
+      log.warn('looking for events on this laptop failed', err);
       return false;
     }
   },
@@ -1246,13 +1272,7 @@ export const eventHandlers = {
     if (picked.canceled || !file) return { ok: true, value: null };
     return attempt('checking the test trial', () => {
       const store = openStore();
-      let key: unknown;
-      try {
-        if (statSync(file).size > 1_000_000) throw new Error('too big');
-        key = JSON.parse(readFileSync(file, 'utf8'));
-      } catch {
-        key = undefined;
-      }
+      const key = readJsonFile(file, 1_000_000, 'answer key not read');
       if (!isTestTrialKey(key)) {
         throw new StoreError('APP_NOT_A_KEY', "That file isn't a Test trial answer key.", {
           key: 'errors.APP_NOT_A_KEY',
@@ -1537,21 +1557,26 @@ export const eventHandlers = {
           key: 'errors.APP_BAD_REQUEST_19',
         });
       }
-      for (const s of d.scores) {
-        store.correctScore({
-          number: d.number,
-          day: d.day,
-          lap: d.lap,
-          section: s.section,
-          value: s.value,
-          source: 'review',
-          // Scored as missed (#291): recorded as such in the history and the audit log.
-          ...(s.missed === true && { reason: MISSED_REASON }),
-        });
-      }
+      // Every score decided on the card is saved, or none (#603).
+      store.together(() => {
+        for (const s of d.scores) {
+          store.correctScore({
+            number: d.number,
+            day: d.day,
+            lap: d.lap,
+            section: s.section,
+            value: s.value,
+            source: 'review',
+            // Scored as missed (#291): recorded as such in the history and the audit log.
+            ...(s.missed === true && { reason: MISSED_REASON }),
+          });
+        }
+      });
       log.info('scan reviewed', {
         eventId: store.eventId,
         number: d.number,
+        day: d.day,
+        lap: d.lap,
         sections: d.scores.length,
         ...(d.scores.some((s) => s.missed === true) && {
           missed: d.scores.filter((s) => s.missed === true).map((s) => s.section),
@@ -1723,7 +1748,7 @@ export const eventHandlers = {
         ...(p.day !== undefined && { day: p.day }),
         ...(p.lap !== undefined && { lap: p.lap }),
       });
-      log.info('penalty added', { eventId: store.eventId, number: p.number, reason: p.reason });
+      log.info('penalty added', { eventId: store.eventId, ...penaltyLine(p) });
       return cardDesk(store);
     });
   },
@@ -1735,8 +1760,9 @@ export const eventHandlers = {
         throw new StoreError('APP_BAD_REQUEST', 'No such penalty.', {
           key: 'errors.APP_BAD_REQUEST_21',
         });
+      const was = store.penaltyList().find((p) => p.id === id);
       store.removePenalty(id);
-      log.info('penalty removed', { eventId: store.eventId });
+      log.info('penalty removed', { eventId: store.eventId, ...(was && penaltyLine(was)) });
       return cardDesk(store);
     });
   },
@@ -1795,7 +1821,10 @@ export const eventHandlers = {
   moveLogo(id: string, to: number): Outcome<LogoView[]> {
     return attempt('moving the logo', () => {
       const store = openStore();
-      if (typeof id === 'string' && typeof to === 'number') store.moveLogo(id, to);
+      if (typeof id === 'string' && typeof to === 'number') {
+        store.moveLogo(id, to);
+        log.info('logo moved', { eventId: store.eventId, logo: id, to });
+      }
       return logoViews(store);
     });
   },
@@ -1803,7 +1832,10 @@ export const eventHandlers = {
   removeLogo(id: string): Outcome<LogoView[]> {
     return attempt('removing the logo', () => {
       const store = openStore();
-      if (typeof id === 'string') store.removeLogo(id);
+      if (typeof id === 'string') {
+        store.removeLogo(id);
+        log.info('logo removed', { eventId: store.eventId, logo: id });
+      }
       return logoViews(store);
     });
   },

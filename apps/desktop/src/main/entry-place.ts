@@ -116,6 +116,7 @@ function canEncrypt(): boolean {
   try {
     return safeStorage.isEncryptionAvailable();
   } catch {
+    // No keychain here: the sign-in is kept in memory only.
     return false;
   }
 }
@@ -135,8 +136,10 @@ function loadTokens(): Tokens | null {
         expiresAt: t.expiresAt,
       };
     }
-  } catch {
-    log.warn('entry place sign-in not read back; signing in again will replace it');
+  } catch (err) {
+    log.warn('entry place sign-in not read back; signing in again will replace it', {
+      code: (err as NodeJS.ErrnoException).code ?? (err as Error).name,
+    });
   }
   return held;
 }

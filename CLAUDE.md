@@ -163,6 +163,12 @@ line short; merge lines that say the same thing.
 - **Run `npm run test:real-cards` before merging any change to the card reader.** CI can't see real
   cards, and a glare fix that passed CI took a clipped hole as a score. Nothing that makes marks
   fainter may clear a row that showed two. (#534; `row-blacks.test.ts`, docs/maintainers/real-cards.md)
+- **One press of a button is one transaction.** Check every field first; more than one store write in
+  a handler goes in `store.together()`. (#603; `events.test.ts`, `kill.test.ts`)
+- **A busy flag is cleared in a `finally`** whose `try` starts on the next line, or one failure blocks
+  the job until a restart. (#602; `save-results.test.ts`)
+- **Never drop an error's reason in the main process.** Log it, or say in the `catch` why it needn't
+  be; log a place by its kind, never its path. (#604; lint `tscore/catch-says-why`)
 - **Keep messages, not finished words.** Text kept in state, or sent ready-made by the main process,
   stays in the old language after a language change: use `useWords`, send a `WordsRef`, or ask again
   when the language changes. (#310; lint bans `setX(t('…'))`, e2e `language.spec.ts`)

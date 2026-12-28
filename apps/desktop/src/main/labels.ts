@@ -36,6 +36,7 @@ export function labelOffset(): LabelOffset {
     const ok = (v: unknown) => typeof v === 'number' && Math.abs(v) <= MAX_OFFSET;
     return { x: ok(data.x) ? Number(data.x) : 0, y: ok(data.y) ? Number(data.y) : 0 };
   } catch {
+    // Never lined up, or damaged: print with no offset.
     return { x: 0, y: 0 };
   }
 }

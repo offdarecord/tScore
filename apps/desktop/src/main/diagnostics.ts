@@ -75,6 +75,7 @@ export function diskSpace(dir: string): { freeMb: number; totalMb: number } | nu
     const s = statfsSync(at);
     return { freeMb: mb(s.bavail * s.bsize), totalMb: mb(s.blocks * s.bsize) };
   } catch {
+    // The drive won't say: the log line shows null.
     return null;
   }
 }

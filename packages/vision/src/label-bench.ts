@@ -38,7 +38,7 @@ export function labelFrames(count: number): LabelFrame[] {
       ...f.drawn,
       label: qrMatrix(qrPayload('BENCH', number, 1, 1)),
       labelPlace: { v: -1.85, top: 1.9, size: 1.33 },
-      printed: { number, u: 1.4, v: -0.35, height: 0.44 },
+      printed: { number, u: 1.4, v: -0.35, height: 0.44, lap: { text: 'LAP 1', share: 0.5 } },
     };
     return { ...f, drawn, frame: syntheticCard(drawn, vic.profile), number };
   });

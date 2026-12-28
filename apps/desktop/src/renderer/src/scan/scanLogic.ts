@@ -14,6 +14,7 @@ import type {
   MatView,
   ReadResult,
   RgbaImage,
+  PrintedNumber,
 } from '@tscore/vision';
 import type { CardDesk, CardRow, DeskRider, ScanRider } from '../../../shared/ipc';
 import { EDGE_NOTCH, PROBABLE } from '@tscore/vision';
@@ -456,6 +457,18 @@ export function nextLap(
     }
   }
   return cardFirstLap(laps, perCard);
+}
+
+/**
+ * What two looks running at a label's print agree on: its number, and its lap if that's the same
+ * too. Null until they agree, so a digit misread in one flickering frame suggests nobody.
+ */
+export function printAgreed(
+  before: PrintedNumber | null,
+  now: PrintedNumber | null,
+): { readonly number: number; readonly lap: number | null } | null {
+  if (!before || !now || now.number === null || now.number !== before.number) return null;
+  return { number: now.number, lap: now.lap === before.lap ? now.lap : null };
 }
 
 /**

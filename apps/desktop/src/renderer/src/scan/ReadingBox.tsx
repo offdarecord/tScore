@@ -14,6 +14,7 @@ import type { CardReading, PaperLevel } from '@tscore/vision';
 import { missedSectionScore } from '@tscore/core';
 import { useTranslation } from 'react-i18next';
 import { CardPreview, PROBABLE } from '../cards/CardPreview';
+import { KeyLabel } from '../KeyLabel';
 import type { CardDesk, CardPhotoView, SaveScan } from '../../../shared/ipc';
 import { AlreadySaved, WarningIcon } from './AlreadySaved';
 import { savedCard } from './savedAgain';
@@ -129,7 +130,7 @@ export function LapChoice({
         </Text>
       )}
       <Text fw={600} id="scan-lap-label">
-        {t('scan.lapChoice')}
+        <KeyLabel words={t('manual.lap')} keyName="L" />
       </Text>
       <SegmentedControl
         aria-labelledby="scan-lap-label"

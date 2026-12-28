@@ -39,6 +39,7 @@ import { typingIn, useUndoKey } from '../scan/undoKey';
 import { RemoveCardDialog, RemovedCards } from './RemoveCard';
 import { ErrorAlert } from '../ErrorAlert';
 import { coreT } from '../i18n';
+import { KeyLabel } from '../KeyLabel';
 import { useWords, type Words } from '../words';
 
 export const PENALTY_LABEL = {
@@ -502,7 +503,7 @@ export function ManualEntry({
               )}
               <NativeSelect
                 ref={lapRef}
-                label={t('manual.lapKey')}
+                label={<KeyLabel words={t('manual.lap')} keyName="L" />}
                 aria-keyshortcuts="L"
                 size="md"
                 w={110}
@@ -705,6 +706,7 @@ export function ManualEntry({
                     variant="default"
                     onClick={() => void undoRemove()}
                     aria-keyshortcuts="Control+Z"
+                    rightSection={<Kbd>{t('keys.undo')}</Kbd>}
                   >
                     {t('removeCard.undo')}
                   </Button>

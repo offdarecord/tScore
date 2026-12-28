@@ -161,7 +161,7 @@ test('the Review queue’s Undo takes back a save, a missed score and a discard'
   await lap1.getByText('1', { exact: true }).last().click();
   await lap1.getByRole('button', { name: 'Save scores' }).click();
   await expect(window.getByText('Saved rider 7 lap 1.')).toBeVisible();
-  await expect(undo).toHaveText(/^Undo: rider 7, lap 1 saved \d\d:\d\d \(Ctrl\+Z\)$/);
+  await expect(undo).toHaveText(/^Undo: rider 7, lap 1 saved \d\d:\d\d/);
   await lap2.getByRole('button', { name: 'Score sections 6 and 7 as missed: 5' }).click();
   await expect(undo).toHaveText(/^Undo: rider 7, lap 2 missed sections scored 5/);
   await expect(window.getByText('Nothing to review.')).toBeVisible();

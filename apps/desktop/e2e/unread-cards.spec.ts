@@ -346,7 +346,7 @@ test('a card with no label read says so, then offers to type the rider number an
   await expect(offer.getByText("Choose the lap: it didn't read.")).toBeVisible();
   await expect(send).toBeDisabled();
   await accessible('Scan desk asking the lap of a card not read');
-  await offer.getByRole('radiogroup', { name: 'Lap (L)' }).getByText('2', { exact: true }).click();
+  await offer.getByRole('radiogroup', { name: 'Lap L' }).getByText('2', { exact: true }).click();
   await send.click();
   await expect(lastCard()).toContainText("Couldn't read the card: sent with its photo");
   await expect(offer).toHaveCount(0);

@@ -19,7 +19,7 @@ import {
   singleDigitScores,
   typeGateScores,
 } from '@tscore/core';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type {
   AppError,
@@ -147,30 +147,26 @@ export function ManualEntry({
   const scoresRef = useRef<HTMLInputElement>(null);
   const lapRef = useRef<HTMLSelectElement>(null);
   const editRef = useRef<HTMLButtonElement>(null);
-  /**
-   * The cursor goes to the scores box, or, when that lap is already in and the box is shut, to
-   * "Edit that card instead" (#491). Never left in the rider box, where L, + and − are typed.
-   */
-  const toScores = () =>
-    setTimeout(() => {
-      const box = scoresRef.current;
-      if (box && !box.disabled) box.focus();
-      else editRef.current?.focus();
-    }, 0);
   // Said to a screen reader when L changes the lap.
   const [lapSaid, setLapSaid] = useWords();
   // The photo of the card opened from the Review queue (#207), while it's being typed in.
   const [photo, setPhoto] = useState<{ where: Where; url: string } | null>(null);
 
   const rider = desk?.riders.find((r) => r.number === sel) ?? null;
-  // The scores box is to have the cursor once the rider is in and it's enabled (#158). Done after
-  // the render, when the box is open and holds the card's scores.
+  /**
+   * The cursor is to go to the scores box, or, when that lap is already in and the box is shut, to
+   * "Edit that card instead" (#491). Never left in the rider box, where L, + and − are typed.
+   * Moved as the change is drawn (#158), before the next key or click, and never on a timer: one
+   * that ran late on a slow laptop put scores in the rider box, or took the cursor back from it
+   * (#627).
+   */
   const scoresNext = useRef(false);
-  useEffect(() => {
-    const box = scoresRef.current;
-    if (!rider || !scoresNext.current || !box || box.disabled) return;
+  useLayoutEffect(() => {
+    if (!rider || !scoresNext.current) return;
     scoresNext.current = false;
-    box.focus();
+    const box = scoresRef.current;
+    if (box && !box.disabled) box.focus();
+    else editRef.current?.focus();
   });
   // The rider box is to have the cursor once a card is saved or cleared. While an earlier card
   // is being edited the box is shut, so it waits until the edit has closed and the box is open.
@@ -230,7 +226,7 @@ export function ManualEntry({
       setLap(next);
       setLapSaid((t) => t('manual.lapNow', { lap: next, laps }));
       // Back to the scores, unless that lap is already in (then to edit that card).
-      toScores();
+      scoresNext.current = true;
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
@@ -290,7 +286,7 @@ export function ManualEntry({
     setFlash(null);
     setError(null);
     // Every lap in: it lands on the last, already in, so the cursor goes to edit it (#491).
-    toScores();
+    scoresNext.current = true;
   }
 
   function edit(c: CardRow, d = desk) {

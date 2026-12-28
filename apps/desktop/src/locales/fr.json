@@ -2433,7 +2433,7 @@
   },
   "cameraSetup": {
     "title": "Réglage de la caméra",
-    "intro": "Vérifiez chaque caméra une fois sur cet ordinateur : environ une minute, en trois étapes. tScore règle la caméra quand il le peut, et garde le résultat et les réglages pour cette caméra.",
+    "intro": "Vérifiez chaque caméra une fois sur cet ordinateur : quelques minutes, en trois étapes. tScore règle la caméra quand il le peut, et garde le résultat et les réglages pour cette caméra.",
     "back": "Passer pour l'instant",
     "done": "Terminé",
     "backHome": "Accueil",
@@ -2451,7 +2451,9 @@
     "looking": "Recherche…",
     "notReady": "La caméra n'affiche pas encore d'image.",
     "mat": {
-      "intro": "Dégagez le tapis pour qu'il remplisse toute la vue de la caméra, sans rien dessus.",
+      "first": "D'abord, évitez que trop de lumière efface l'image :",
+      "brightnessHelp": "Appuyez sur le petit soleil, sur le dessus de la caméra, jusqu'à ce que le tapis paraisse noir à l'image.",
+      "intro": "Dégagez ensuite le tapis pour qu'il remplisse toute la vue de la caméra, sans rien dessus.",
       "check": "Vérifier le tapis vide",
       "ok": "Le tapis est sombre, mat et éclairé de façon égale.",
       "tooLight": "Ce tapis est trop clair pour que les trous se voient bien. Utilisez un tapis plus sombre et mat.",
@@ -2468,10 +2470,12 @@
       }
     },
     "card": {
-      "intro": "Posez un carton vierge à plat sur le tapis, droit comme au poste de scan, entièrement visible. tScore le vérifie, puis règle la caméra quand il le peut.",
+      "intro": "Posez un carton vierge à plat sur le tapis, droit comme au poste de scan, entièrement visible. tScore le vérifie, puis règle la caméra quand il le peut. Cela peut prendre une minute ou deux : ne bougez pas le carton.",
       "check": "Vérifier et régler",
       "checkAgain": "Revérifier",
-      "trying": "Réglage : essai de {{control}}…",
+      "trying": "Réglage : essai de {{control}} ({{n}} sur {{total}})…",
+      "finishing": "Vérification des réglages gardés…",
+      "progress": "Vérification du carton et réglage de la caméra",
       "ok": "La caméra montre ce carton assez nettement pour le lire.",
       "tuned": "tScore a réglé la caméra ({{count}} réglages essayés) et a gardé : {{settings}}.",
       "tunedNone": "tScore a essayé {{count}} réglages et a laissé la caméra comme elle était.",
@@ -2599,7 +2603,7 @@
         "matPatterned": "le tapis a un motif clair",
         "matShadow": "il y a une ombre sur le tapis"
       },
-      "offer": "Cette caméra n'a pas eu sa vérification Réglage de la caméra sur cet ordinateur. Cela prend environ une minute.",
+      "offer": "Cette caméra n'a pas eu sa vérification Réglage de la caméra sur cet ordinateur. Cela prend quelques minutes.",
       "check": "Vérifier cette caméra",
       "checkAgain": "Revérifier",
       "notNow": "Pas maintenant",

@@ -320,6 +320,13 @@ export function lightAtEnd(settings: TunedSettings, caps: Capabilities): 'bright
   return null;
 }
 
+/** How long each look takes, near enough, for the progress bar: a lens moving settles slowly. */
+const lookTime = (slow: boolean) => (slow ? 2 : 1);
+/** The most finer settings a control's `refine` gives (`finer`: two each side of the best). */
+const MOST_FINER = 4;
+/** The last look at what was kept, after `tune`: it settles as long as the start does. */
+export const LAST_LOOK_TIME = lookTime(true);
+
 /** What tuning found. */
 export interface Tuned<T> {
   /** The settings kept (empty: the camera as it was). */
@@ -337,7 +344,8 @@ export interface Tuned<T> {
  * settings and judges the picture, told which control changed (none: the start); null means it
  * gave no picture. `better` is told the control being tuned, and each picture's settings. When
  * two pictures are as good, `prefer` breaks the tie (#325: `preferSettings`). `trying` is told
- * each option as it is tried; `stopped` ends tuning early.
+ * each option as it is tried; `progress` how much of the work is done, out of `total`, after
+ * each option (it only goes up, and ends on `total`); `stopped` ends tuning early.
  */
 export async function tune<T>(
   plan: readonly ControlPlan[],
@@ -351,17 +359,24 @@ export async function tune<T>(
   ) => number,
   hooks: {
     readonly trying?: (control: TunedControl, option: TunedSettings) => void;
+    readonly progress?: (done: number, total: number) => void;
     readonly stopped?: () => boolean;
     readonly prefer?: (a: TunedSettings, b: TunedSettings) => number;
   } = {},
 ): Promise<Tuned<T>> {
+  const planned = (p: ControlPlan) =>
+    (p.options.length + (p.refine ? MOST_FINER : 0)) * lookTime(!!p.slow);
+  const total = plan.reduce((sum, p) => sum + planned(p), lookTime(true));
+  let done = lookTime(true);
   let settings = start;
   let seen = await look(settings);
   let tried = 1;
+  hooks.progress?.(done, total);
   const tryEach = async (p: ControlPlan, options: readonly TunedSettings[]) => {
     for (const option of options) {
       if (hooks.stopped?.()) return false;
       const candidate = { ...without(settings, p.control), ...option };
+      done += lookTime(!!p.slow);
       if (sameSettings(candidate, settings)) continue;
       hooks.trying?.(p.control, option);
       const now = await look(candidate, p);
@@ -375,12 +390,17 @@ export async function tune<T>(
         settings = candidate;
         seen = now;
       }
+      hooks.progress?.(done, total);
     }
     return true;
   };
   for (const p of plan) {
+    const after = done + planned(p);
     if (!(await tryEach(p, p.options))) break;
     if (p.refine && !(await tryEach(p, p.refine(settings)))) break;
+    // Fewer finer settings than there could be, or the last one skipped, still counts as done.
+    done = after;
+    hooks.progress?.(done, total);
   }
   return { settings, seen, tried };
 }

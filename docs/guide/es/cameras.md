@@ -1,4 +1,4 @@
-<!-- translated-from: ef29c11c -->
+<!-- translated-from: 82d3793a -->
 
 # Cámaras, tapete y luz <a id="cameras-mat-and-light"></a>
 
@@ -11,9 +11,12 @@ comprar. Para montar la cámara, consulta [Primeros pasos](getting-started.md#wh
 Comprueba cada cámara una vez en cada portátil, en casa antes de la primera prueba: **Ajuste de
 la cámara** en la pantalla de inicio. La mesa de escaneo también lo ofrece, encima de la vista de
 la cámara, para una cámara que no se ha comprobado (**Comprobar esta cámara**, o **Ahora no**).
-Tarda alrededor de un minuto, en tres pasos:
+Tarda unos minutos, en tres pasos:
 
-1. **Tapete vacío.** Despeja el tapete. tScore comprueba que el tapete llena la vista, que es lo
+1. **Tapete vacío.** Primero, evita que demasiada luz borre la imagen, como muestra la imagen en
+   movimiento junto a los consejos: da sombra al tapete, pulsa el sol pequeño que hay encima de
+   la cámara hasta que el tapete se vea negro en la imagen, y deja apagada la luz de la cámara.
+   Después despeja el tapete. tScore comprueba que el tapete llena la vista, que es lo
    bastante oscuro (los agujeros se ven como el tapete a través de la tarjeta), que es mate y
    liso (sin zonas brillantes ni trama clara), y que está iluminado de forma uniforme (sin
    sombra). Un tapete negro cuenta como negro aunque el color de la cámara lo muestre azul
@@ -30,7 +33,9 @@ Tarda alrededor de un minuto, en tres pasos:
    brillo, el contraste, la nitidez y el balance de blancos de la cámara, y se queda con los
    ajustes que muestran la columna más oscura frente al papel y la tarjeta más nítida. Cada
    ajuste se juzga con varias imágenes, y solo se conserva si es claramente mejor que el de la
-   propia cámara; una cámara nunca queda peor de lo que empezó. El balance de blancos se juzga
+   propia cámara; una cámara nunca queda peor de lo que empezó. Puede tardar uno o dos
+   minutos: no muevas la tarjeta. Una barra muestra cuánto lleva, y las palabras de debajo dicen
+   qué se está probando. El balance de blancos se juzga
    por lo neutro que se ve el papel de la tarjeta. Cuando varios ajustes leen la tarjeta igual
    de bien, tScore se queda con la exposición y el balance de blancos automáticos (siguen la
    luz a lo largo del día), un valor alejado del extremo del rango de cada control y el tamaño

@@ -177,6 +177,22 @@ describe('tuning', () => {
     expect(tried[0]).toBe('contrast {"contrast":0}');
   });
 
+  it('says how far it has got: only up, and all the way to the end', async () => {
+    // Focus tuned too, whose finer settings aren't known beforehand.
+    const plan = tuningPlan({ ...CAPS, focusMode: ['manual'] });
+    expect(plan.some((p) => p.refine)).toBe(true);
+    const shares: number[] = [];
+    await tune(plan, { contrast: 50 }, look, better, {
+      progress: (done, total) => shares.push(done / total),
+    });
+    expect(shares[0]).toBeGreaterThan(0);
+    expect(shares).toEqual([...shares].sort((a, b) => a - b));
+    expect(shares.at(-1)).toBe(1);
+    // No big jumps: each setting tried moves it a little.
+    const jumps = shares.slice(1).map((s, i) => s - (shares[i] ?? 0));
+    expect(Math.max(...jumps)).toBeLessThan(0.2);
+  });
+
   it('keeps the camera as it was when nothing is better, and skips a size giving no picture', async () => {
     const plan = tuningPlan({}, [
       { width: 3264, height: 2448 },

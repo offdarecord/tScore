@@ -33,9 +33,13 @@ import {
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '../BackButton';
+import { ProgressButton } from '../ProgressButton';
+import { ReminderPicture, ReminderTips } from '../Reminder';
 import { StepButtons } from '../StepButtons';
 import { ErrorAlert } from '../ErrorAlert';
 import type { AppError } from '../../../shared/ipc';
+import { CameraPicture } from '../scan/CameraPicture';
+import { CAMERA_TIPS } from '../scan/cameraTips';
 import { labelDigits } from '../scan/labelDigits';
 import { CameraDelivered, CameraRotate, CameraView, grabCamera, useCamera } from './camera';
 import {
@@ -80,6 +84,7 @@ import {
   compareTuned,
   exposureFixed,
   hasControls,
+  LAST_LOOK_TIME,
   preferSettings,
   lightAtEnd,
   sameSettings,
@@ -176,6 +181,8 @@ export function CameraSetup({
   const [steps, setSteps] = useState<SetupSteps>({});
   const [status, say] = useWords();
   const [busy, setBusy] = useState(false);
+  /** How far the blank card step has got, 0 to 100, while it runs. */
+  const [progress, setProgress] = useState<number | null>(null);
   const [savedPath, setSavedPath] = useState<string | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [records, setRecords] = useState(() => (store ? loadSetups(store) : {}));
@@ -329,10 +336,12 @@ export function CameraSetup({
 
   async function checkCardStep() {
     setBusy(true);
+    setProgress(0);
     say((t) => t('cameraSetup.looking'));
     const first = await look(checkBlankCard);
     if (!first) {
       setBusy(false);
+      setProgress(null);
       say((t) => t('cameraSetup.notReady'));
       return;
     }
@@ -399,11 +408,19 @@ export function CameraSetup({
         prefer: preferSettings(caps),
         trying: (control: TunedControl) =>
           say((t) =>
-            t('cameraSetup.card.trying', { control: t(`cameraSetup.card.control.${control}`) }),
+            t('cameraSetup.card.trying', {
+              control: t(`cameraSetup.card.control.${control}`),
+              n: plan.findIndex((p) => p.control === control) + 1,
+              total: plan.length,
+            }),
           ),
+        progress: (done, total) => {
+          if (!stopped.current) setProgress((100 * done) / (total + LAST_LOOK_TIME));
+        },
         stopped: () => stopped.current,
       });
       if (stopped.current) return;
+      say((t) => t('cameraSetup.card.finishing'));
       // Leave the camera on what was kept, and judge it once more.
       const putOn = async (settings: TunedSettings) => {
         try {
@@ -436,6 +453,7 @@ export function CameraSetup({
       tuned = { settings: kept, tried: r.tried };
     }
     setBusy(false);
+    setProgress(null);
     say(null);
     setCardFound({
       step,
@@ -507,6 +525,21 @@ export function CameraSetup({
 
   const matScreen = (
     <Stack gap="sm">
+      <Text>{t('cameraSetup.mat.first')}</Text>
+      <Group align="center" gap="lg" wrap="nowrap">
+        <ReminderPicture width={170}>
+          <CameraPicture playing />
+        </ReminderPicture>
+        <ReminderTips
+          tips={(['shade', 'brightness', 'light'] as const).map((tip) => ({
+            icon: CAMERA_TIPS[tip],
+            title: t(`scan.remind.${tip}`),
+            text: t(
+              tip === 'brightness' ? 'cameraSetup.mat.brightnessHelp' : `scan.remind.${tip}Help`,
+            ),
+          }))}
+        />
+      </Group>
       <Text>{t('cameraSetup.mat.intro')}</Text>
       <Group>
         <Button onClick={() => void checkMatStep()} disabled={!live || busy}>
@@ -621,12 +654,23 @@ export function CameraSetup({
   const cardScreen = (
     <Stack gap="sm">
       <Text>{t('cameraSetup.card.intro')}</Text>
-      <Group>
-        <Button onClick={() => void checkCardStep()} disabled={!live || busy}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (live && !busy) void checkCardStep();
+        }}
+      >
+        <ProgressButton
+          start
+          progress={progress}
+          progressLabel={t('cameraSetup.card.progress')}
+          disabled={!live || busy}
+        >
           {cardFound ? t('cameraSetup.card.checkAgain') : t('cameraSetup.card.check')}
-        </Button>
-      </Group>
-      {cardFound && (
+        </ProgressButton>
+      </form>
+      {/* A check running again hides what the last one found. */}
+      {cardFound && progress === null && (
         <>
           {cardFound.tuned &&
             (Object.keys(cardFound.tuned.settings).length ? (

@@ -211,6 +211,12 @@ test('Camera setup checks the mat, tunes the camera on a blank card, reads the t
 
   // 1. The empty mat.
   await expect(step).toHaveAccessibleName('Step 1 of 3: Empty mat');
+  // The light first: turn the camera's own brightness down, then clear the mat.
+  await expect(step.getByRole('listitem')).toHaveText([
+    /^Shade the mat/,
+    /^Brightness: turn it down.*until the mat looks black/,
+    /^Camera light: off/,
+  ]);
   const checkMat = step.getByRole('button', { name: 'Check the empty mat' });
   await expect(checkMat).toBeEnabled({ timeout: 10_000 });
   await window.waitForTimeout(500);
@@ -223,6 +229,15 @@ test('Camera setup checks the mat, tunes the camera on a blank card, reads the t
   await expect(step).toHaveAccessibleName('Step 2 of 3: Blank card');
   await show('greyCard');
   await step.getByRole('button', { name: 'Check and tune' }).click();
+  // A bar in the button's place shows how far tuning has got, and words say what is being tried.
+  const bar = step.getByRole('progressbar', { name: 'Checking the card and tuning the camera' });
+  await expect(window.getByText('Tuning: trying contrast (1 of 1)…')).toBeVisible({
+    timeout: 20_000,
+  });
+  const got = async () => Number(await bar.getAttribute('aria-valuenow'));
+  const early = await got();
+  expect(early).toBeGreaterThan(0);
+  await expect.poll(got, { timeout: 20_000 }).toBeGreaterThan(early);
   await expect(step.getByTestId('tuned')).toHaveText(
     'tScore tuned the camera (5 settings tried) and kept: contrast 75.',
     { timeout: 60_000 },

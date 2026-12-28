@@ -247,7 +247,7 @@ test('the top of the desk says when the camera needs something, and the settings
   // Never checked: the offer is at the top, above the camera view.
   const offer = window.getByTestId('camera-setup-status');
   await expect(offer).toContainText(
-    "This camera hasn't had its Camera setup check on this laptop. It takes about a minute.",
+    "This camera hasn't had its Camera setup check on this laptop. It takes a few minutes.",
   );
   const offerBox = await offer.boundingBox();
   const viewBox = await window.locator('[data-phase]').boundingBox();

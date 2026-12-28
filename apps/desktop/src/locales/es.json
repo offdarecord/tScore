@@ -2433,7 +2433,7 @@
   },
   "cameraSetup": {
     "title": "Ajuste de la cámara",
-    "intro": "Comprueba cada cámara una vez en este portátil: un minuto, en tres pasos. tScore ajusta la cámara donde puede y recuerda el resultado y los ajustes de esa cámara.",
+    "intro": "Comprueba cada cámara una vez en este portátil: unos minutos, en tres pasos. tScore ajusta la cámara donde puede y recuerda el resultado y los ajustes de esa cámara.",
     "back": "Saltar por ahora",
     "done": "Hecho",
     "backHome": "Inicio",
@@ -2451,7 +2451,9 @@
     "looking": "Mirando…",
     "notReady": "La cámara aún no muestra imagen.",
     "mat": {
-      "intro": "Despeja el tapete para que llene toda la vista de la cámara, sin nada encima.",
+      "first": "Primero, evita que demasiada luz borre la imagen:",
+      "brightnessHelp": "Pulsa el sol pequeño que hay encima de la cámara hasta que el tapete se vea negro en la imagen.",
+      "intro": "Después despeja el tapete para que llene toda la vista de la cámara, sin nada encima.",
       "check": "Comprobar el tapete vacío",
       "ok": "El tapete es oscuro, mate y con luz uniforme.",
       "tooLight": "Este tapete es demasiado claro para que los agujeros se vean bien. Usa un tapete más oscuro y mate.",
@@ -2468,10 +2470,12 @@
       }
     },
     "card": {
-      "intro": "Pon una tarjeta en blanco plana sobre el tapete, derecha como se leen en la mesa, entera a la vista. tScore la comprueba y luego ajusta la cámara donde puede.",
+      "intro": "Pon una tarjeta en blanco plana sobre el tapete, derecha como se leen en la mesa, entera a la vista. tScore la comprueba y luego ajusta la cámara donde puede. Puede tardar uno o dos minutos: no muevas la tarjeta.",
       "check": "Comprobar y ajustar",
       "checkAgain": "Volver a comprobar",
-      "trying": "Ajustando: probando {{control}}…",
+      "trying": "Ajustando: probando {{control}} ({{n}} de {{total}})…",
+      "finishing": "Comprobando los ajustes elegidos…",
+      "progress": "Comprobando la tarjeta y ajustando la cámara",
       "ok": "La cámara muestra esta tarjeta con claridad suficiente para leerla.",
       "tuned": "tScore ajustó la cámara ({{count}} ajustes probados) y se quedó con: {{settings}}.",
       "tunedNone": "tScore probó {{count}} ajustes y dejó la cámara como estaba.",
@@ -2599,7 +2603,7 @@
         "matPatterned": "el tapete tiene un dibujo claro",
         "matShadow": "hay una sombra en el tapete"
       },
-      "offer": "Esta cámara no ha pasado la comprobación de Ajuste de la cámara en este portátil. Lleva un minuto.",
+      "offer": "Esta cámara no ha pasado la comprobación de Ajuste de la cámara en este portátil. Lleva unos minutos.",
       "check": "Comprobar esta cámara",
       "checkAgain": "Volver a comprobar",
       "notNow": "Ahora no",

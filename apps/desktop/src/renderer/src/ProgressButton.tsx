@@ -19,6 +19,8 @@ export function ProgressButton(props: {
   readonly progress: number | null;
   readonly progressLabel: string;
   readonly disabled?: boolean;
+  /** At the start of its row (left), not the end: for a step's own button. */
+  readonly start?: boolean;
   readonly children: ReactNode;
 }) {
   const running = props.progress !== null;
@@ -55,6 +57,7 @@ export function ProgressButton(props: {
     <Box
       className="ts-progress-button"
       data-running={running || undefined}
+      data-start={props.start || undefined}
       flex={1}
       miw={0}
       style={{ '--button-width': `${width}px` } as CSSProperties}

@@ -82,6 +82,14 @@ input:checked + * > .ts-switch-thumb {
   justify-content: flex-end;
 }
 
+.ts-progress-button[data-start] {
+  justify-content: flex-start;
+}
+
+.ts-progress-button[data-start] .ts-progress-button-bar {
+  inset-inline: 0 auto;
+}
+
 .ts-progress-button > button {
   transition: opacity 140ms ease-out 140ms;
 }

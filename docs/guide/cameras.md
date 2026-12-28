@@ -78,6 +78,10 @@ again** beside it. When the settings are applied but a later step failed, it say
 camera on that laptop until it is checked again (the result stays in Camera setup's table), and
 **Not now** on the offer to check a camera is remembered the same way.
 
+You choose the camera once on each laptop. Whichever screen you choose it on (Camera setup, the
+scan desk, the pre-event check or setting up a card type), the others start with it, with its
+rotation and its settings.
+
 **Reset this camera to its own settings**, beside the camera's name in Camera setup, clears its
 check and its settings and puts its autofocus, automatic exposure and automatic white balance
 back on. Skipping is fine: the desk still works, and doubtful cards

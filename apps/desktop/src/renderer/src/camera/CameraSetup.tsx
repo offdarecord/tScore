@@ -252,6 +252,8 @@ export function CameraSetup({
     setCamera(id);
     const c = cameras.find((x) => x.deviceId === id);
     chosen.current = c ? savedOf(c) : null;
+    // The desk and every other screen start with it too.
+    if (c) rememberCamera(localStore(), c);
     setActive(0);
     setMatFound(null);
     setCardFound(null);

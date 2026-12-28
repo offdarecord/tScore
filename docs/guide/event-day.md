@@ -92,7 +92,9 @@ brightness button. See [Cameras, mat and light](cameras.md#when-the-light-change
    the last 10 minutes). Nothing is deleted: the card's history and the audit log keep both the
    save and the undo. Undo stops at a card changed since on another screen (Manual entry, the
    Review queue, a correction): change that one on Manual entry.
-5. Lift the card off, and put the next one on.
+5. Lift the card off, and put the next one on. If you put it straight down on the last one's place,
+   tScore knows it's another card by its QR code. If its QR code can't be read, lift it off for a
+   moment first.
 
 A reading waiting for **Enter** can be shown as the **Row** of score boxes, the **Card** drawn as
 it's printed (only the sections the rider rides, each score where its punch should be, unclear

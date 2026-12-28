@@ -64,6 +64,7 @@ import {
 import './cameraFlash.css';
 import './deskAsk.css';
 import { DeskRest, glancer, type RestView } from './deskRest';
+import { LiftWatch } from './liftWatch';
 import { LightAdjustControls, useLightAdjust } from './LightAdjust';
 import { useSavedSwitch } from './savedSwitch';
 import { DeskPace, LightLog, lightRanges, lightSettings, meanLevel } from './lightLog';
@@ -454,6 +455,9 @@ export function ScanDesk({
   const [breakingUp, setBreakingUp] = useState(false);
   // Frames running with no card, while waiting for a card taken to be lifted off (#233).
   const liftRun = useRef(0);
+  // Whether that card still lies where it did, or another has taken its place.
+  const lift = useRef(new LiftWatch());
+  const goneAt = useRef<number | null>(null);
   // A card with no label is for the rider found here: picked from the list, or a whole number typed.
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
@@ -1016,9 +1020,9 @@ export function ScanDesk({
       const v = asSuggested || lapIsGuess(id, whom, current.lapsOnCard) ? confirmed(read) : read;
       // A shadow on the card's paper (#271): said with the reading, and counted.
       const c = cornersFromPose(card.pose, type.profile);
-      const shadow =
-        !!c &&
-        !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft], card.pose).even;
+      const outline = c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft];
+      lift.current.taken(got.frame, outline, id);
+      const shadow = !!outline && !cardLight(got.frame, outline, card.pose).even;
       const look = framed.byGrid
         ? 'grid'
         : framed.softened
@@ -1096,6 +1100,21 @@ export function ScanDesk({
     const pass = async () => {
       if (busy.current || covered.current) return;
       const started = performance.now();
+      // The card dealt with has gone: ready for the next.
+      const nextCard = () => {
+        waitingForLift.current = false;
+        liftRun.current = 0;
+        goneAt.current = null;
+        suggestedRef.current = null;
+        lastPrint.current = null;
+        labelTries.current = 0;
+        gate.current.reset();
+        unread.current.reset();
+        settle.current.reset();
+        setShown(null);
+        if (boxForCard.current) forgetRider();
+        setPhase('searching');
+      };
       // Taken before the picture is read, so anything put down meanwhile differs from it.
       const small =
         restOnRef.current && source.kind === 'camera'
@@ -1176,6 +1195,35 @@ export function ScanDesk({
           }
           if (step.skip) return;
         }
+        // Something moving in view: a hand, or a card being slid into place (#233).
+        const moving = !!step?.moving;
+        stirring = moving;
+        const asking = shownRef.current?.verdict.kind === 'review';
+        if (asking && moving) lift.current.stir();
+        // Waiting for the card to be lifted off: only whether it still lies there, which is far
+        // quicker than reading the picture, unless its label may be another card's.
+        const lying =
+          waitingForLift.current && !asking && grabbed
+            ? lift.current.see(grabbed.frame, moving)
+            : 'unknown';
+        if (lying === 'gone') {
+          goneAt.current ??= started;
+          liftRun.current++;
+          if (liftRun.current >= LIFT_FRAMES) {
+            pace.current.lifted(performance.now() - goneAt.current);
+            nextCard();
+            say(said('scan.placeNext'));
+            // The mat is clear: the moment to step the camera for the light (#326).
+            lightRef.current.between();
+          }
+          return;
+        }
+        if (lying !== 'unknown') {
+          goneAt.current = null;
+          liftRun.current = 0;
+          showed = 'lift';
+          if (lying === 'there') return;
+        }
         // Read off the screen's thread, so the desk answers keys and buttons meanwhile. The
         // camera's whole picture is held as it is now: a label or a small card is looked up in
         // the picture the card was read from, never in a later one with another card in it.
@@ -1226,9 +1274,6 @@ export function ScanDesk({
             setSmallCard(true);
           }
         }
-        // Something moving in view: a hand, or a card being slid into place (#233).
-        const moving = !!step?.moving;
-        stirring = moving;
         // A reading waits for Enter or Esc: nothing else is said until it's dealt with (#233).
         const asked = shownRef.current;
         if (asked?.verdict.kind === 'review') {
@@ -1252,23 +1297,26 @@ export function ScanDesk({
           else labelTries.current++;
           return;
         }
+        if (lying === 'look') {
+          // Another card's QR code: the last one went without the desk seeing it go. This one is
+          // read afresh, from its own frames.
+          const seen =
+            r.ok && got && checkFrame(got.frame, r.reading.card, r.reading.type.profile, got.full);
+          const label = seen && seen.ok ? seen.label : null;
+          if (lift.current.swapped(fromLabel(label, event.setup.event.code, current.lapsOnCard))) {
+            pace.current.swapped();
+            nextCard();
+            say(said('scan.reading'));
+          }
+          return;
+        }
         if (waitingForLift.current) {
           // Lifted off once no card has been seen for a few frames running, so one frame the
           // reader misses doesn't read the same card again (#233).
           liftRun.current = card ? 0 : liftRun.current + 1;
           if (card) showed = 'lift';
           if (liftRun.current >= LIFT_FRAMES) {
-            waitingForLift.current = false;
-            liftRun.current = 0;
-            suggestedRef.current = null;
-            lastPrint.current = null;
-            labelTries.current = 0;
-            gate.current.reset();
-            unread.current.reset();
-            settle.current.reset();
-            setShown(null);
-            if (boxForCard.current) forgetRider();
-            setPhase('searching');
+            nextCard();
             say(said('scan.placeNext'));
             // The mat is clear: the moment to step the camera for the light (#326).
             lightRef.current.between();

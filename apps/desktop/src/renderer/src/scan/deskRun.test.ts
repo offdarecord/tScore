@@ -1,6 +1,7 @@
 import { cardProfile, qrMatrix, qrPayload, type CardProfile } from '@tscore/core';
 import {
   checkFrame,
+  cornersFromPose,
   REGIONAL_16,
   syntheticCard,
   type RgbaImage,
@@ -10,7 +11,16 @@ import { describe, expect, it } from 'vitest';
 import type { CardRow, DeskRider } from '../../../shared/ipc';
 import { DESK_READ_SIDE } from '../camera/cameraLogic';
 import { deskReader, readAsAccepted, type DeskReader } from './deskCardTypes';
-import { fromLabel, LIFT_FRAMES, SteadyGate, STEADY_FRAMES, verdict } from './scanLogic';
+import { LiftWatch } from './liftWatch';
+import {
+  frameThumb,
+  FrameWatch,
+  fromLabel,
+  LIFT_FRAMES,
+  SteadyGate,
+  STEADY_FRAMES,
+  verdict,
+} from './scanLogic';
 
 // The simulated desk run (#289): a fake camera plays 100 drawn cards back to back through the
 // scan desk's decisions, frame by frame, as its reading loop makes them (ScanDesk.tsx: read the
@@ -203,6 +213,10 @@ class Desk {
   #gate = new SteadyGate();
   #waitingForLift = false;
   #liftRun = 0;
+  #lift = new LiftWatch();
+  #watch = new FrameWatch();
+  /** Cards that took the last one's place before the desk saw it go. */
+  swaps = 0;
   /** A reading waiting for a person, and frames since it was shown. */
   #review: { row: CardRow; frames: number } | null = null;
   /** What the card on the mat has come to, so far. */
@@ -218,8 +232,24 @@ class Desk {
     return this.#waitingForLift;
   }
 
+  /** The card has gone: ready for the next. */
+  #next(): void {
+    this.#waitingForLift = false;
+    this.#liftRun = 0;
+    this.#gate.reset();
+  }
+
   frame(frame: RgbaImage): void {
     this.frames++;
+    // Waiting for the card to go: whether its paper still lies there, not a reading.
+    const moving = this.#watch.push(frameThumb(frame)).moving;
+    if (this.#review && moving) this.#lift.stir();
+    const lying = this.#waitingForLift && !this.#review ? this.#lift.see(frame, moving) : 'unknown';
+    if (lying === 'there' || lying === 'gone') {
+      this.#liftRun = lying === 'gone' ? this.#liftRun + 1 : 0;
+      if (this.#liftRun >= LIFT_FRAMES) this.#next();
+      return;
+    }
     let read = this.#read.get(frame);
     if (!read) {
       const started = performance.now();
@@ -230,7 +260,6 @@ class Desk {
     }
     this.frameMs.push(read.ms);
     const r = read.r;
-    const card = r.ok ? r.reading.card : null;
     // A reading waits for a person: Enter after a look sends it to review.
     if (this.#review) {
       if (++this.#review.frames >= LOOK) {
@@ -240,11 +269,10 @@ class Desk {
       return;
     }
     if (this.#waitingForLift) {
-      this.#liftRun = card ? 0 : this.#liftRun + 1;
-      if (this.#liftRun >= LIFT_FRAMES) {
-        this.#waitingForLift = false;
-        this.#liftRun = 0;
-        this.#gate.reset();
+      const seen = r.ok && checkFrame(frame, r.reading.card, r.reading.type.profile);
+      if (this.#lift.swapped(seen && seen.ok ? fromLabel(seen.label, EVENT) : null)) {
+        this.swaps++;
+        this.#next();
       }
       return;
     }
@@ -262,6 +290,9 @@ class Desk {
     }
     const id = fromLabel(framed.label, EVENT);
     if (!id) return;
+    const c = cornersFromPose(steady.pose, type.profile);
+    if (!c) throw new Error('no outline');
+    this.#lift.taken(frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft], id);
     const v = verdict(steady, id, this.riders, this.cards, type.profile, true);
     this.#waitingForLift = true;
     this.#liftRun = 0;
@@ -410,9 +441,11 @@ describe('the simulated desk run (#289)', () => {
     expect(desk.cards).toHaveLength(cards.length);
     // A card already in, put down again, is refused.
     expect(refused).toHaveLength(puts.filter((p) => p.kind === 'again').length);
-    // Only a card put down before the desk saw the last one lifted off has to be put back.
-    expect(stalls, why.join('; ')).toEqual(
-      puts.filter((p) => p.kind === 'too-quick swap').map(() => 0),
+    // No card has to be put back: one put down before the desk saw the last one lifted off is
+    // known by its own QR code.
+    expect(stalls, why.join('; ')).toEqual([]);
+    expect(desk.swaps).toBeGreaterThanOrEqual(
+      puts.filter((p) => p.kind === 'too-quick swap').length,
     );
 
     const sorted = [...desk.readMs].sort((a, b) => a - b);
@@ -454,6 +487,7 @@ describe('the simulated desk run (#289)', () => {
       `- Cards per minute at this machine's read times: **${report.cardsPerMinuteAtTheseReadTimes}**`,
       `- Read time per frame: median ${report.readMs.median} ms, 95th percentile ${report.readMs.p95} ms, slowest ${report.readMs.slowest} ms`,
       `- Sent to a person: ${report.sentToReview} (the cards with a missed section); refused as already in: ${report.refusedAlreadyIn}`,
+      `- Cards swapped before the desk saw the last one go, and read all the same: ${desk.swaps}`,
       `- Cards put back (put down before the desk saw the last one lifted off): ${report.putBack}`,
     ].join('\n');
     console.log(words);

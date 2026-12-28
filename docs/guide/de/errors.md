@@ -554,6 +554,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Kürzen Sie die Nachricht und wählen Sie dann erneut **Nachricht zeigen**.
 
+### TS-RES-018
+
+**tScore speichert noch Ergebnisse.** Ergebnisse werden Ordner für Ordner gespeichert, und das letzte **Ergebnisse speichern …** läuft noch.
+
+**Was tun:** Warten Sie, bis es fertig ist, oder wählen Sie **Stopp**, und speichern Sie dann erneut. Was schon geschrieben ist, bleibt erhalten.
+
 ## Kartenetiketten <a id="card-labels"></a>
 
 ### TS-LBL-001

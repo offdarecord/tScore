@@ -52,6 +52,7 @@ function realPath(path: string): string {
   try {
     return realpathSync.native(path);
   } catch {
+    // Doesn't exist yet: the path as given.
     return path;
   }
 }
@@ -112,6 +113,7 @@ export function movedNotNow(): boolean {
     const data = JSON.parse(readFileSync(answerFile(), 'utf8')) as { notNow?: unknown };
     return typeof data.notNow === 'string';
   } catch {
+    // Never answered, or damaged: ask again.
     return false;
   }
 }

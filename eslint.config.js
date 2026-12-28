@@ -6,6 +6,28 @@ import i18next from 'eslint-plugin-i18next';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+/**
+ * A `catch` that throws the reason away says why in a comment inside it (#604): otherwise the log
+ * can't explain a venue problem (ADR 0012).
+ */
+const catchSaysWhy = {
+  meta: {
+    type: /** @type {const} */ ('problem'),
+    schema: [],
+    messages: {
+      why: 'Say why this error can be dropped, in a comment inside the catch, or catch it (`catch (err)`) and log it. See CLAUDE.md Lessons (#604).',
+    },
+  },
+  /** @param {import('eslint').Rule.RuleContext} context */
+  create: (context) => ({
+    /** @param {import('estree').CatchClause} node */
+    CatchClause(node) {
+      if (!node.param && context.sourceCode.getCommentsInside(node.body).length === 0)
+        context.report({ node, messageId: 'why' });
+    },
+  }),
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -87,6 +109,13 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  // The main process logs what went wrong, or says why it needn't (#604).
+  {
+    files: ['apps/desktop/src/main/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    plugins: { tscore: { rules: { 'catch-says-why': catchSaysWhy } } },
+    rules: { 'tscore/catch-says-why': 'error' },
   },
   // Reuse before you build (CLAUDE.md → Lessons, #340): Mantine components and theme tokens,
   // never a hand-made button or a one-off colour. A justified exception says why on its line.

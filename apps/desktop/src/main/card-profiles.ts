@@ -14,6 +14,7 @@ import {
 } from '@tscore/core';
 import { CardProfileShelf } from '@tscore/store';
 import { app, clipboard, dialog, shell, type BrowserWindow } from 'electron';
+import log from 'electron-log/main';
 import type { BlankImageView, CardProfileInfo, CardShareSaved, Outcome } from '../shared/ipc';
 import { attempt, attemptAsync } from './events';
 import { t } from './i18n';
@@ -81,7 +82,9 @@ export const cardProfileHandlers = {
       });
       const file = picked.filePaths[0];
       if (picked.canceled || !file) return null;
-      return cardProfileShelf().importFile(file);
+      const done = cardProfileShelf().importFile(file);
+      log.info('card type imported', { cardType: done.profile.id, replaced: done.replaced });
+      return done;
     });
   },
 
@@ -92,7 +95,9 @@ export const cardProfileHandlers = {
   teach(profile: unknown, blank: unknown) {
     return attempt('keep a taught card type', () => {
       const bytes = blank instanceof Uint8Array ? blank : null;
-      return cardProfileShelf().save(profile, bytes && { type: 'png', bytes });
+      const done = cardProfileShelf().save(profile, bytes && { type: 'png', bytes });
+      log.info('card type taught', { cardType: done.profile.id, replaced: done.replaced });
+      return done;
     });
   },
 
@@ -100,7 +105,9 @@ export const cardProfileHandlers = {
   rename(id: unknown, name: unknown): Outcome<CardProfile> {
     return attempt('rename a card type', () => {
       if (!isText(id, 60) || !isText(name, 1000)) throw new Error('No card type was named.');
-      return cardProfileShelf().rename(id, name);
+      const renamed = cardProfileShelf().rename(id, name);
+      log.info('card type renamed', { cardType: renamed.id });
+      return renamed;
     });
   },
 
@@ -125,6 +132,7 @@ export const cardProfileHandlers = {
         creditOf(credit),
       );
       saved.set(picked.filePath, shared);
+      log.info('card type saved to share', { cardType: known.profile.id });
       return { file: picked.filePath, fileName: basename(picked.filePath) };
     });
   },

@@ -34,6 +34,7 @@ function read(): Saved {
       ...(data['placeHowTo'] === true && { placeHowTo: true }),
     };
   } catch {
+    // First start, or a damaged file: everything is shown again.
     return {};
   }
 }

@@ -83,6 +83,7 @@ function tellReviewCount(): void {
   try {
     count = currentStore()?.reviewCards().length ?? 0;
   } catch {
+    // The event can't be read just now: whatever was asked of it says so.
     return;
   }
   if (count === toldReviewCount) return;

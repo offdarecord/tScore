@@ -68,6 +68,7 @@ function arrived(path: string, from: number, text: string): boolean {
     // A file smaller than before was rotated by electron-log: look at all of it.
     return all.subarray(all.length >= from ? from : 0).includes(text);
   } catch {
+    // Not readable, so not written: the caller deals with a log that doesn't arrive.
     return false;
   }
 }
@@ -76,6 +77,7 @@ const sizeOf = (path: string) => {
   try {
     return statSync(path).size;
   } catch {
+    // No log file yet.
     return 0;
   }
 };

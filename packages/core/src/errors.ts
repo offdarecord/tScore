@@ -760,6 +760,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     fix: 'Shorten the message, then choose **Show message** again.',
     internal: ['STORE_LIVE_MESSAGE_TOO_LONG'],
   },
+  {
+    code: 'TS-RES-018',
+    title: 'tScore is still saving results',
+    meaning:
+      'Results are saved one folder at a time, and the last **Save results…** is still going.',
+    fix: 'Wait for it to finish, or choose **Stop**, then save again. What it has written is kept.',
+    internal: ['APP_SAVE_RUNNING'],
+  },
 
   // Card labels
   {

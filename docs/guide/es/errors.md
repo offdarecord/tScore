@@ -554,6 +554,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Acorta el mensaje y vuelve a elegir **Mostrar mensaje**.
 
+### TS-RES-018
+
+**tScore todavía está guardando resultados.** Los resultados se guardan de carpeta en carpeta, y el último **Guardar resultados…** todavía está en marcha.
+
+**Qué hacer:** Espera a que termine, o elige **Detener**, y vuelve a guardar. Lo que ya se ha escrito se conserva.
+
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
 ### TS-LBL-001

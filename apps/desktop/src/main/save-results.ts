@@ -201,23 +201,39 @@ function readWritten(folder: string): string[] {
     const v = JSON.parse(readFileSync(join(folder, WRITTEN), 'utf8')) as { files?: unknown };
     return Array.isArray(v.files) ? v.files.filter((f): f is string => typeof f === 'string') : [];
   } catch {
+    // Nothing saved here before, or the note is damaged: nothing is treated as tScore's.
     return [];
   }
 }
 
-/** Save the chosen results into the folder, telling `win` how far it has got. */
+/** Save the chosen results into the folder, telling `win` how far it has got. One at a time. */
 export async function saveResults(
   store: EventStore,
   request: SaveResultsRequest,
   win: BrowserWindow | null,
 ): Promise<SaveResultsDone> {
   if (saving) {
-    throw new StoreError('APP_BAD_REQUEST', 'Choose what to save, and where, then try again.', {
-      key: 'errors.APP_BAD_REQUEST_SAVE',
-    });
+    throw new StoreError(
+      'APP_SAVE_RUNNING',
+      'tScore is still saving results. Wait for that to finish, or stop it, then save again.',
+      { key: 'errors.APP_SAVE_RUNNING' },
+    );
   }
   saving = true;
   stopAsked = false;
+  // Cleared however the save ends, so one that fails never blocks the next (#602).
+  try {
+    return await writeResults(store, request, win);
+  } finally {
+    saving = false;
+  }
+}
+
+async function writeResults(
+  store: EventStore,
+  request: SaveResultsRequest,
+  win: BrowserWindow | null,
+): Promise<SaveResultsDone> {
   const started = performance.now();
   const { folder, items, juniorInitials } = request;
   const published = publishedResults(store, juniorInitials);
@@ -308,7 +324,6 @@ export async function saveResults(
     } catch {
       // The folder can't be written: the error above says so.
     }
-    saving = false;
   }
   const stopped = written.length < files.length;
   const counts = countsByGroup(written);

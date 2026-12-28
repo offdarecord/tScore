@@ -556,6 +556,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Shorten the message, then choose **Show message** again.
 
+### TS-RES-018
+
+**tScore is still saving results.** Results are saved one folder at a time, and the last **Save results…** is still going.
+
+**What to do:** Wait for it to finish, or choose **Stop**, then save again. What it has written is kept.
+
 ## Card labels
 
 ### TS-LBL-001

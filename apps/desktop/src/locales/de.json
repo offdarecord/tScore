@@ -2327,6 +2327,7 @@
     "APP_BAD_REQUEST_SHEETS": "Wählen Sie einen Fahrer.",
     "APP_NO_SHEETS": "Mit dieser Auswahl gibt es keine Fahrerblätter zu drucken.",
     "APP_RESULTS_FOLDER": "Die Ergebnisse konnten nicht in diesem Ordner gespeichert werden ({{problem}}). Schließen Sie geöffnete Ergebnisdateien oder wählen Sie einen anderen Ordner.",
+    "APP_SAVE_RUNNING": "tScore speichert noch Ergebnisse. Warten Sie, bis das fertig ist, oder stoppen Sie es, und speichern Sie dann erneut.",
     "APP_DISK_FULL": "Der Datenträger wurde beim Speichern der Ergebnisse voll. Was geschrieben wurde, bleibt erhalten. Schaffen Sie Platz oder wählen Sie einen anderen Ordner und speichern Sie erneut.",
     "APP_PICTURES_FAILED": "Die Klassenbilder konnten auf diesem Laptop nicht gezeichnet werden ({{problem}}). Die Dateien davor sind gespeichert. Entfernen Sie unter „Auswählen, was gespeichert wird“ das Häkchen bei Bilder und speichern Sie erneut.",
     "APP_RIDE_OFF_NEEDED": "Ein Podiumsplatz ist nach allen Gleichstandsregeln noch gleich. Erfassen Sie das Stechen oder lassen Sie den Platz geteilt.",

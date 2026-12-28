@@ -83,8 +83,8 @@ type Scene = keyof typeof SCENES;
  * A pretend document camera. `controls`: it reports a contrast control (0–100) and its picture
  * follows it: a blank card's column shows grey below 60 and dark from 60. Without, it has no
  * controls. `focus`: it also reports autofocus and a manual focus distance (#296).
- * `show(scene)` in the page changes what lies under it; `__applied` lists the constraints
- * applied.
+ * `show(scene)` in the page changes what lies under it, and `showing(scene)` says whether the
+ * camera's picture on the screen has caught up; `__applied` lists the constraints applied.
  */
 async function fakeCamera(controls: boolean, scenes: readonly Scene[], focus = false) {
   const encoded = Object.fromEntries(
@@ -113,6 +113,7 @@ async function fakeCamera(controls: boolean, scenes: readonly Scene[], focus = f
       );
       const g = globalThis as unknown as {
         show: (scene: string) => void;
+        showing: (scene: string) => boolean;
         __applied: unknown[];
         __tscoreTuneSettleMs: number;
       };
@@ -125,9 +126,9 @@ async function fakeCamera(controls: boolean, scenes: readonly Scene[], focus = f
       g.__tscoreTuneSettleMs = 400;
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
+      const painted = (s: string) => (s === 'greyCard' && contrast >= 60 ? 'darkCard' : s);
       const paint = () => {
-        const name = scene === 'greyCard' && contrast >= 60 ? 'darkCard' : scene;
-        const frame = frames[name];
+        const frame = frames[painted(scene)];
         if (!ctx || !frame) return;
         canvas.width = frame.width;
         canvas.height = frame.height;
@@ -137,6 +138,36 @@ async function fakeCamera(controls: boolean, scenes: readonly Scene[], focus = f
       // A canvas stream only sends a frame when it changes: keep painting, so a change of
       // scene or contrast shows within a frame or two.
       setInterval(paint, 100);
+      // The picture on the screen is compared, small, with every scene: the nearest is the one
+      // showing.
+      const small = document.createElement('canvas');
+      small.width = 90;
+      small.height = 120;
+      const smallCtx = small.getContext('2d', { willReadFrequently: true });
+      const shrink = (image: CanvasImageSource) => {
+        smallCtx?.drawImage(image, 0, 0, small.width, small.height);
+        return smallCtx?.getImageData(0, 0, small.width, small.height).data ?? [];
+      };
+      const looks = new Map<string, ArrayLike<number>>();
+      for (const [name, frame] of Object.entries(frames)) {
+        const whole = document.createElement('canvas');
+        whole.width = frame.width;
+        whole.height = frame.height;
+        whole.getContext('2d')?.putImageData(frame, 0, 0);
+        looks.set(name, shrink(whole));
+      }
+      g.showing = (s) => {
+        const video = document.querySelector('video');
+        if (!video?.videoWidth) return false;
+        const now = shrink(video);
+        let nearest = { name: '', apart: Infinity };
+        for (const [name, look] of looks) {
+          let apart = 0;
+          for (let i = 0; i < now.length; i++) apart += Math.abs((now[i] ?? 0) - (look[i] ?? 0));
+          if (apart < nearest.apart) nearest = { name, apart };
+        }
+        return nearest.name === painted(s);
+      };
       const open = () => {
         const stream = canvas.captureStream(10);
         const track = stream.getVideoTracks()[0] as MediaStreamTrack;
@@ -178,12 +209,25 @@ async function fakeCamera(controls: boolean, scenes: readonly Scene[], focus = f
   );
 }
 
+/**
+ * Put a scene under the camera, and wait until its picture on the screen shows it: on a busy
+ * machine the video runs behind, and a check pressed too soon judges the scene before.
+ */
 async function show(scene: Scene) {
   await window.evaluate(
     (s) => (globalThis as unknown as { show: (s: string) => void }).show(s),
     scene,
   );
-  await window.waitForTimeout(500);
+  await expect
+    .poll(
+      () =>
+        window.evaluate(
+          (s) => (globalThis as unknown as { showing: (s: string) => boolean }).showing(s),
+          scene,
+        ),
+      { timeout: 15_000, message: `the camera's picture shows ${scene}` },
+    )
+    .toBe(true);
 }
 
 const CAMERA = 'Example document camera (1234:abcd)';

@@ -3,7 +3,7 @@
  * lying still and what its frames read together, whose card it is, and whether it can be saved
  * without a person looking.
  */
-import i18next from '../i18n';
+import { listOf } from '../format';
 import type { ParseKeys } from 'i18next';
 import { cardFirstLap, lapFirstRows, lapsOfCard } from '@tscore/core';
 import type { CardProfile, Lap2Start } from '@tscore/core';
@@ -17,7 +17,7 @@ import type {
   PrintedNumber,
 } from '@tscore/vision';
 import type { CardDesk, CardRow, DeskRider, ScanRider } from '../../../shared/ipc';
-import { EDGE_NOTCH, PROBABLE } from '@tscore/vision';
+import { EDGE_NOTCH, PROBABLE, reachesSecond } from '@tscore/vision';
 
 /**
  * The card lying still this many frames running (about 0.75 s) before its readings are combined
@@ -71,7 +71,8 @@ const rowKey = (r: Row) => `${r.value}${r.inverse ? 'i' : ''}`;
  * One row from the steady frames (#209), or null to wait for another frame. A row takes the
  * score its clear readings all agree on, when at least two frames and at least half of them read
  * it clearly. Two clear readings that disagree send the row to a person (LOW_CONF), never pick a
- * score. A row no frame reads clearly keeps its flag; one read clearly too seldom waits for more
+ * score. So does a frame showing the hole reach a second number, however clear the others are: a
+ * hole between two scores is a person's to decide. A row no frame reads clearly keeps its flag; one read clearly too seldom waits for more
  * frames, then goes to a person.
  */
 function combineRow(rows: readonly Row[], last: boolean): Row | null {
@@ -79,6 +80,8 @@ function combineRow(rows: readonly Row[], last: boolean): Row | null {
   const clear = rows.filter(clearRow);
   const keys = new Set(clear.map(rowKey));
   if (keys.size > 1) return { ...latest, value: null, inverse: false, flag: 'LOW_CONF' };
+  const between = clear.length > 0 && rows.findLast((r) => !clearRow(r) && reachesSecond(r));
+  if (between) return { ...between, value: null, inverse: false, flag: 'LOW_CONF' };
   if (clear.length >= 2 && clear.length * 2 >= rows.length) {
     const best = clear[clear.length - 1] as Row;
     return { ...best, margin: Math.min(...clear.map((r) => r.margin)) };
@@ -96,6 +99,31 @@ function combineRow(rows: readonly Row[], last: boolean): Row | null {
     return { ...latest, inverse: false, flag: PROBABLE };
   }
   return { ...latest, value: null, inverse: false, flag: other?.flag ?? 'LOW_CONF' };
+}
+
+/** Rows (from 1) the steady frames didn't agree were clear, for the log. */
+export interface FramesDiffer {
+  /** Read clearly in enough frames, and not in others: the clear reading was taken. */
+  readonly outvoted: readonly number[];
+  /** Clear in some frames, with the hole reaching a second number in others: sent to a person. */
+  readonly between: readonly number[];
+}
+
+/** Which rows the frames differed on, given what they came to. Null when none. */
+function framesDiffer(
+  frames: readonly CardReading[],
+  combined: readonly Row[],
+): FramesDiffer | null {
+  const outvoted: number[] = [];
+  const between: number[] = [];
+  combined.forEach((row, i) => {
+    const rows = frames.map((f) => f.rows[i] as Row);
+    const unclear = rows.filter((r) => !clearRow(r));
+    if (unclear.length === 0 || unclear.length === rows.length) return;
+    if (clearRow(row)) outvoted.push(i + 1);
+    else if (unclear.some(reachesSecond)) between.push(i + 1);
+  });
+  return outvoted.length + between.length > 0 ? { outvoted, between } : null;
 }
 
 /**
@@ -120,6 +148,7 @@ export class SteadyGate {
   #sharpness: number[] = [];
   #blurredRun = 0;
   #blurred = 0;
+  #differ: FramesDiffer | null = null;
   /**
    * Add a frame's reading (null = no card in this frame). The combined reading once the card has
    * been still long enough and every row is settled, else null.
@@ -145,7 +174,12 @@ export class SteadyGate {
       if (!row) return null;
       rows.push(row);
     }
+    this.#differ = framesDiffer(this.#frames, rows);
     return { ...card, rows };
+  }
+  /** The rows the frames of the last combined reading differed on, for the log. */
+  get differ(): FramesDiffer | null {
+    return this.#differ;
   }
   /** Whether to leave this frame out as blurred (#397), and remember its sharpness. */
   #isBlurred(card: CardReading): boolean {
@@ -895,9 +929,7 @@ export function scoredMissed(
 
 /** Sections as words, in the app's language: "6 and 7", "3, 6 and 7". */
 export function sectionList(sections: readonly number[]): string {
-  return new Intl.ListFormat(i18next.language || 'en', { type: 'conjunction' }).format(
-    sections.map(String),
-  );
+  return listOf(sections.map(String));
 }
 
 /** The reason kept with a section scored as missed (#291), as the store has it. */

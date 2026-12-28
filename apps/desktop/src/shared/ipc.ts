@@ -1246,6 +1246,15 @@ export interface SaveScan {
    * share of the paper on it, high when the paper is burnt out. For the log only.
    */
   readonly paper?: { readonly level: number; readonly flat: number };
+  /**
+   * The card's rows (from 1) its frames differed on: `outvoted`, unclear in some, and the clear
+   * reading taken; `between`, the hole reaching a second number in some, so sent to a person. For
+   * the log only.
+   */
+  readonly framesDiffer?: {
+    readonly outvoted: readonly number[];
+    readonly between: readonly number[];
+  };
   /** Sent to the Review queue with R: its probable sections left for a person to check there. */
   readonly probableToReview?: boolean;
   /** How the card's rider was found (#313). */

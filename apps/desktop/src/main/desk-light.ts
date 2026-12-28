@@ -33,16 +33,29 @@ function lightRanges(raw: unknown): Record<string, DeskLightRange> {
   return out;
 }
 
-/** A scanned card's part of its log line: tries at its QR code, and its paper's light (#595). */
+/** Row numbers, whole and in reach, or null when there are none. */
+const rowNumbers = (x: unknown): number[] | null => {
+  const rows = Array.isArray(x) ? x.filter((n) => Number.isInteger(n) && n > 0 && n <= 99) : [];
+  return rows.length > 0 ? rows.slice(0, 40) : null;
+};
+
+/**
+ * A scanned card's part of its log line: tries at its QR code, its paper's light (#595), and the
+ * rows its frames differed on.
+ */
 export function cardPictureLine(
-  scan: Pick<SaveScan, 'labelTries' | 'paper'>,
-): Pick<SaveScan, 'labelTries' | 'paper'> {
+  scan: Pick<SaveScan, 'labelTries' | 'paper' | 'framesDiffer'>,
+): Pick<SaveScan, 'labelTries' | 'paper'> & { outvoted?: number[]; between?: number[] } {
   const tries = num(scan.labelTries);
   const level = num(scan.paper?.level);
   const flat = num(scan.paper?.flat);
+  const outvoted = rowNumbers(scan.framesDiffer?.outvoted);
+  const between = rowNumbers(scan.framesDiffer?.between);
   return {
     ...(tries !== null && tries > 0 && { labelTries: tries }),
     ...(level !== null && flat !== null && { paper: { level, flat } }),
+    ...(outvoted && { outvoted }),
+    ...(between && { between }),
   };
 }
 

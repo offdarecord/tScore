@@ -93,6 +93,12 @@ describe("a scanned card's tries and light, for the log (#595)", () => {
     });
   });
 
+  it('keeps the rows its frames differed on, as whole numbers', () => {
+    const framesDiffer = { outvoted: [4, 'a name', 2.5], between: [2] };
+    expect(cardPictureLine({ framesDiffer } as never)).toEqual({ outvoted: [4], between: [2] });
+    expect(cardPictureLine({ framesDiffer: { outvoted: [], between: [] } })).toEqual({});
+  });
+
   it('leaves out what is missing or not a number', () => {
     expect(cardPictureLine({})).toEqual({});
     const odd = { labelTries: 'a name', paper: { level: 189, flat: 'a name' } };

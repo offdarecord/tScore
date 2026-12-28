@@ -691,6 +691,7 @@ export function ScanDesk({
           ...(s.labelLook && { labelLook: s.labelLook }),
           labelTries: labelTries.current,
           ...(s.paper && { paper: s.paper }),
+          ...(s.framesDiffer && { framesDiffer: s.framesDiffer }),
           ...(s.view && { view: s.view }),
           ...(s.shadow && { shadow: true }),
           ...(toReview && { probableToReview: true }),
@@ -1039,6 +1040,7 @@ export function ScanDesk({
         onCard,
         ...(look && { labelLook: look }),
         ...(paper && { paper }),
+        ...(gate.current.differ && { framesDiffer: gate.current.differ }),
       };
       lightRef.current.add(card.measured);
       if (v.kind === 'problem') {

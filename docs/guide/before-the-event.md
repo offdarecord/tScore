@@ -88,6 +88,13 @@ One row per class: its name, and its **Sections per lap** and **Laps** for each 
 show those riders' surnames as an initial (see
 [Saving results to share](results.md#saving-results-to-share)).
 
+**All classes**, the top row, sets every class at once. For 8 sections and 5 laps, type 8 under
+**Sections per lap**, press Tab, and type 5 under **Laps**. Then change the odd class in its own
+row, such as Trial 1 riding one lap fewer. Its box is highlighted, and the top row says which
+classes differ. Setting all classes again changes those too; **Undo** puts back what each class
+had. On an event of more than one day, each day has its own boxes. Classes with 0 laps are left
+alone.
+
 - Set **Laps** to 0 for a class that isn't scored, such as minders. They are still entered, but
   get no labels or scores.
 - **Add class** adds a row. A class with riders can't be removed or renamed: move its riders

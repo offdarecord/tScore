@@ -83,11 +83,16 @@ function cardFrame(extra: Partial<SyntheticCard> = {}): RgbaImage {
 
 /** The card's outline as the desk places it: from where the reader found its grid. */
 function outline(frame: RgbaImage): readonly Point[] {
+  return placed(frame).outline;
+}
+
+/** The outline, and where the reader found the black column. */
+function placed(frame: RgbaImage) {
   const r = readCard(frame);
   if (!r.ok) throw new Error(`not read: ${r.reason}`);
   const c = cornersFromPose(r.card.pose, REGIONAL);
   if (!c) throw new Error('no corners');
-  return [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft];
+  return { outline: [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft], pose: r.card.pose };
 }
 
 describe('the light on a card read (#271)', () => {
@@ -98,9 +103,10 @@ describe('the light on a card read (#271)', () => {
     { lean: 0.004, angle: 3, noise: 6, seed: 5 },
     { columnWidth: 34, width: 1280, height: 720, at: { x: 0.6, y: 0.55 } },
     { columnInk: 60, mat: 5 },
-  ])('never notes a shadow on an evenly lit card: %o', { timeout: 30_000 }, (placed) => {
-    const frame = cardFrame(placed);
-    expect(cardLight(frame, outline(frame)).even).toBe(true);
+  ])('never notes a shadow on an evenly lit card: %o', { timeout: 30_000 }, (extra) => {
+    const frame = cardFrame(extra);
+    const at = placed(frame);
+    expect(cardLight(frame, at.outline, at.pose).even).toBe(true);
   });
 
   it.each<[string, Partial<SyntheticCard>]>([
@@ -113,13 +119,60 @@ describe('the light on a card read (#271)', () => {
     ['a strong gradient from end to end', { shade: 1.2 }],
   ])('notes %s', { timeout: 30_000 }, (_name, extra) => {
     const frame = cardFrame(extra);
-    const light = cardLight(frame, outline(frame));
+    const at = placed(frame);
+    const light = cardLight(frame, at.outline, at.pose);
     expect(light.even).toBe(false);
     expect(light.ratio).toBeLessThan(0.72);
   });
 
+  describe('on a small card, whose black column fills most of a cell', () => {
+    const corners = [
+      { x: 100, y: 50 },
+      { x: 300, y: 50 },
+      { x: 300, y: 650 },
+      { x: 100, y: 650 },
+    ];
+    const pose = {
+      bottom: { x: 178, y: 560 },
+      up: { x: 0, y: -1 },
+      right: { x: 1, y: 0 },
+      width: 36,
+      length: 400,
+    };
+    /** Paper with a column a camera greys, soft at its edges, in light that is `lit` at (x, y). */
+    const small = (lit: (x: number, y: number) => number): RgbaImage => {
+      const [width, height] = [400, 700];
+      const data = new Uint8ClampedArray(width * height * 4);
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const onCard = x >= 100 && x < 300 && y >= 50 && y < 650;
+          const off = Math.abs(x - pose.bottom.x) - pose.width / 2;
+          const ink = y > 160 && y <= 560 ? Math.min(1, Math.max(0, (3 - off) / 6)) : 0;
+          const level = onCard ? (185 - 115 * ink) * lit(x, y) : 8;
+          data.set([level, level, level, 255], (y * width + x) * 4);
+        }
+      }
+      return { width, height, data };
+    };
+
+    it('doesn’t take the column for a shadow', () => {
+      const frame = small(() => 1);
+      // The column is what the check would otherwise see.
+      expect(cardLight(frame, corners, null).even).toBe(false);
+      expect(cardLight(frame, corners, pose).even).toBe(true);
+    });
+
+    it.each<[string, (x: number, y: number) => number]>([
+      ['across its top', (_x, y) => (y < 230 ? 0.55 : 1)],
+      ['down one side', (x) => (x > 235 ? 0.55 : 1)],
+      ['in its middle, over the column', (x, y) => (Math.hypot(x - 178, y - 350) < 90 ? 0.55 : 1)],
+    ])('still notes a shadow %s', (_where, lit) => {
+      expect(cardLight(small(lit), corners, pose).even).toBe(false);
+    });
+  });
+
   it('says nothing without an outline', () => {
-    expect(cardLight(cardFrame(), []).even).toBe(true);
+    expect(cardLight(cardFrame(), [], null).even).toBe(true);
   });
 });
 

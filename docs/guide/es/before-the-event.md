@@ -1,4 +1,4 @@
-<!-- translated-from: ad18268f -->
+<!-- translated-from: ee873e90 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -97,6 +97,13 @@ Una fila por categoría: su nombre, y sus **Zonas por vuelta** y **Vueltas** de 
 **Categoría juvenil** en las categorías juveniles: los resultados que compartas pueden mostrar el
 apellido de esos pilotos como inicial (consulta
 [Guardar los resultados para compartirlos](results.md#saving-results-to-share)).
+
+**Todas las categorías**, la primera fila, cambia todas a la vez. Para 8 zonas y 5 vueltas, escribe 8
+en **Zonas por vuelta**, pulsa Tab y escribe 5 en **Vueltas**. Después cambia la categoría que sea
+distinta en su propia fila, como Trial 1 con una vuelta menos. Su casilla se resalta, y la primera
+fila dice qué categorías son distintas. Si vuelves a cambiarlas todas, esas también cambian;
+**Deshacer** devuelve a cada categoría lo que tenía. En una prueba de varios días, cada día tiene
+sus casillas. Las categorías con 0 vueltas no cambian.
 
 - Pon **Vueltas** a 0 en una categoría que no puntúa, como los acompañantes. Se siguen inscribiendo,
   pero no tienen etiquetas ni puntuaciones.

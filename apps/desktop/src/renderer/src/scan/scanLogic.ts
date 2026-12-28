@@ -3,7 +3,7 @@
  * lying still and what its frames read together, whose card it is, and whether it can be saved
  * without a person looking.
  */
-import i18next from '../i18n';
+import { listOf } from '../format';
 import type { ParseKeys } from 'i18next';
 import { cardFirstLap, lapFirstRows, lapsOfCard } from '@tscore/core';
 import type { CardProfile, Lap2Start } from '@tscore/core';
@@ -929,9 +929,7 @@ export function scoredMissed(
 
 /** Sections as words, in the app's language: "6 and 7", "3, 6 and 7". */
 export function sectionList(sections: readonly number[]): string {
-  return new Intl.ListFormat(i18next.language || 'en', { type: 'conjunction' }).format(
-    sections.map(String),
-  );
+  return listOf(sections.map(String));
 }
 
 /** The reason kept with a section scored as missed (#291), as the store has it. */

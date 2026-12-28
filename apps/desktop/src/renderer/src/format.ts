@@ -24,6 +24,11 @@ export function formatPercent(part: number, locale: string = dateLocaleNow()): s
   return new Intl.NumberFormat(locale, { style: 'percent' }).format(part);
 }
 
+/** Names as words, in the screens' language: "Trial 1, Trial 2 and Juniors". */
+export function listOf(words: readonly string[]): string {
+  return new Intl.ListFormat(i18next.language || 'en', { type: 'conjunction' }).format(words);
+}
+
 /** Today in the laptop's time zone, as YYYY-MM-DD. */
 export function today(): string {
   const d = new Date();

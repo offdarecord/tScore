@@ -128,7 +128,7 @@ async function scanDesk(first: RgbaImage) {
   });
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByLabel('Camera', { exact: true }).selectOption('example-camera');
-  await window.getByRole('switch', { name: 'Show stats' }).click({ force: true });
+  await window.getByRole('switch', { name: 'Show stats' }).click();
 }
 
 test('a card read with a shadow on it says so, and the stats count it', async () => {

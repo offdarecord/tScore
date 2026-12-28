@@ -475,7 +475,7 @@ test('a card type from a photo is confirmed with Enter, and saves by itself once
   // The desk decides, not the card type: a card type added on this laptop saves by itself too.
   const autoSave = window.getByRole('switch', { name: 'Save clear cards automatically' });
   await expect(autoSave).toBeEnabled();
-  await autoSave.click({ force: true });
+  await autoSave.click();
   await expect(autoSave).toBeChecked();
   await accessible('Automatic saving on for a card type added on this laptop');
   const delay = window.getByLabel('After a delay of (seconds)');

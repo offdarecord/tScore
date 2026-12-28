@@ -127,7 +127,7 @@ async function scanDesk(first: RgbaImage) {
   });
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByLabel('Camera', { exact: true }).selectOption('example-camera');
-  await window.getByRole('switch', { name: 'Show stats' }).click({ force: true });
+  await window.getByRole('switch', { name: 'Show stats' }).click();
 }
 
 test('a hole punched off-centre is offered as a probable score, highlighted, and saved with Enter (#315)', async () => {

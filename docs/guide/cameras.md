@@ -8,9 +8,12 @@ and [Camera setup](#camera-setup) below.
 
 Check each camera once on each laptop, at home before the first event: **Camera setup** on the
 home screen. The scan desk offers it too, above the camera view, for a camera that hasn't been checked (**Check this
-camera**, or **Not now**). It takes about a minute, in three steps:
+camera**, or **Not now**). It takes a few minutes, in three
+steps:
 
-1. **Empty mat.** Clear the mat. tScore checks the mat fills the view, is dark enough (holes
+1. **Empty mat.** First, stop too much light washing out the picture, as the moving picture
+   beside the tips shows: shade the mat, press the small sun on top of the camera until the mat
+   looks black in the picture, and leave the camera's own light off. Then clear the mat. tScore checks the mat fills the view, is dark enough (holes
    show as the mat through the card), is matte and plain (no shiny patch, no light weave), and
    is evenly lit (no shadow). A black mat counts as black even when the camera's colour shows
    it dark blue or orange; a dark blue or red cloth still fails. When the picture has a strong
@@ -25,7 +28,9 @@ camera**, or **Not now**). It takes about a minute, in three steps:
    the camera's picture size, exposure, brightness, contrast, sharpness and white balance, and
    keeps the settings that show the darkest column against the paper and the sharpest card. Each
    setting is judged on several pictures, and kept only when clearly better than the camera's
-   own; a camera is never left worse than it started. White balance is judged by how neutral the
+   own; a camera is never left worse than it started. This can take
+   a minute or two: leave the card still. A bar shows how far it has got, and the words under it
+   say what is being tried. White balance is judged by how neutral the
    card's paper looks. When settings read the card equally well, tScore keeps automatic exposure
    and white balance (they follow the light through the day), a value away from the very end
    of a control's range, and the largest picture size. Between fixed exposures that both show

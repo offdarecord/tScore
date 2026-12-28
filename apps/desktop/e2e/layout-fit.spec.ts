@@ -25,6 +25,28 @@ test.afterEach(async () => {
   await run?.app.close();
 });
 
+/** A pretend camera for Camera setup, whose steps show only with one; put away afterwards. */
+async function cameraSetup(window: Page, on: boolean) {
+  await window.evaluate((pretend) => {
+    const media = navigator.mediaDevices;
+    if (!pretend) {
+      // The page's own, from its prototype, show through again.
+      Reflect.deleteProperty(media, 'enumerateDevices');
+      Reflect.deleteProperty(media, 'getUserMedia');
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 720;
+    canvas.height = 960;
+    const paint = () => canvas.getContext('2d')?.fillRect(0, 0, canvas.width, canvas.height);
+    paint();
+    setInterval(paint, 200);
+    const camera = { kind: 'videoinput', deviceId: 'example', groupId: '', label: 'Example' };
+    media.enumerateDevices = () => Promise.resolve([camera as MediaDeviceInfo]);
+    media.getUserMedia = () => Promise.resolve(canvas.captureStream(5));
+  }, on);
+}
+
 for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
   test(`${lang}: every screen fits a laptop and the narrowest window`, async () => {
     run = await launchApp(undefined, {
@@ -54,6 +76,17 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await report.check('Display');
     await window.keyboard.press('Escape');
     await expect(window.getByRole('dialog')).toBeHidden();
+
+    await cameraSetup(window, true);
+    await button('home.cameraSetup').click();
+    await window.getByLabel(w('scan.camera'), { exact: true }).selectOption('example');
+    await expect(button('cameraSetup.mat.check')).toBeEnabled({ timeout: 10_000 });
+    await report.check('Camera setup (empty mat)');
+    await button('common.nextStep').click();
+    await expect(window.getByText(w('cameraSetup.card.intro'))).toBeVisible();
+    await report.check('Camera setup (blank card)');
+    await window.locator('[data-back-button]').click();
+    await cameraSetup(window, false);
 
     await button('home.cardTypes').click();
     await report.check('Card types');

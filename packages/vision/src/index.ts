@@ -75,6 +75,7 @@ export {
   decideCard,
   decideRow,
   probableCell,
+  reachesSecond,
   PROBABLE_RATIO,
   PROBABLE_SHARE,
   findRows,

@@ -598,6 +598,9 @@
     "more": "Más opciones para pilotos"
   },
   "entryPlace": {
+    "signedInPage": "Sesión iniciada en Entry Place",
+    "notFinishedPage": "Inicio de sesión sin terminar",
+    "closeTab": "Puedes cerrar esta pestaña y volver a tScore.",
     "title": "Importar desde Entry Place",
     "newTitle": "Nueva prueba desde Entry Place",
     "useEvent": "Usar esta prueba",
@@ -1954,6 +1957,7 @@
     "done": "Hecho"
   },
   "suggest": {
+    "pasteHere": "La sugerencia está en el portapapeles: pégala aquí ({{paste}}).",
     "email": "Tu programa de correo debería estar abierto con la sugerencia. Revísala y envía.",
     "emailAndClipboard": "Era demasiado larga para un enlace de correo, así que está en el portapapeles: pégala en el correo ({{paste}}) y envía.",
     "clipboard": "Copiado. Pégalo en un correo a {{email}}, o en un mensaje.",
@@ -2797,7 +2801,16 @@
     "putBackLabel": "Reponer piloto {{number}} vuelta {{lap}}",
     "listHelp": "Las tarjetas quitadas no cuentan. Reponer devuelve las puntuaciones y cualquier penalización que se fue con ellas, mientras esa vuelta siga vacía."
   },
+  "fileNames": {
+    "labels": "{{code}} etiquetas de tarjetas",
+    "labelsNotPrinted": "{{code}} etiquetas de tarjetas sin imprimir",
+    "labelsRider": "{{code}} etiquetas de tarjetas piloto {{number}}",
+    "labelTest": "prueba de alineación de etiquetas {{template}}",
+    "seriesPoints": "{{name}} puntos",
+    "suggestion": "sugerencia para tScore"
+  },
   "keys": {
+    "paste": "Ctrl+V",
     "enter": "Intro",
     "esc": "Esc",
     "backspace": "Retroceso",

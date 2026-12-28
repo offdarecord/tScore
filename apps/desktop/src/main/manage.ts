@@ -5,10 +5,11 @@
  */
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { app, BrowserWindow, dialog, nativeImage, shell } from 'electron';
+import { app, BrowserWindow, nativeImage, shell } from 'electron';
 import { EVENT_FILE, MOVE_EXTENSION, type ManagedEvent } from '@tscore/store';
 import type { ManageView, ManagedEventInfo, Outcome } from '../shared/ipc';
 import { secondPlace } from './backups';
+import { chooseSave } from './dialogs';
 import { attempt, attemptAsync, events, moveOffer, oneFileName } from './events';
 import { t } from './i18n';
 import log from 'electron-log/main';
@@ -110,19 +111,15 @@ export const manageHandlers = {
     const found = events()
       .manageList()
       .find((e) => key(e.folder) === key(String(folder)));
-    const options: Electron.SaveDialogOptions = {
+    const file = await chooseSave(win, {
       title: t('dialog.saveCopy'),
       defaultPath: join(
         app.getPath('documents'),
         oneFileName(found?.firstDate, found?.code ?? '', found?.name ?? ''),
       ),
       filters: [{ name: t('dialog.tscoreEvent'), extensions: [MOVE_EXTENSION] }],
-    };
-    const picked = win
-      ? await dialog.showSaveDialog(win, options)
-      : await dialog.showSaveDialog(options);
-    if (picked.canceled || !picked.filePath) return { ok: true, value: null };
-    const file = picked.filePath;
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('saving a copy of the event', () => {
       const saved = events().saveCopyOf(folder, file);
       log.info('event copy saved before tidying', { folder: basename(folder), bytes: saved.bytes });

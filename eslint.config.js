@@ -117,6 +117,21 @@ export default tseslint.config(
     plugins: { tscore: { rules: { 'catch-says-why': catchSaysWhy } } },
     rules: { 'tscore/catch-says-why': 'error' },
   },
+  // One place opens the laptop's file windows (#606).
+  {
+    files: ['apps/desktop/src/main/**/*.ts'],
+    ignores: ['**/*.test.ts', 'apps/desktop/src/main/dialogs.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'MemberExpression[property.name=/^show(Open|Save)Dialog$/]',
+          message:
+            'Use chooseFile or chooseSave (dialogs.ts), and safeName (file-name.ts) for a suggested name. See CLAUDE.md Lessons (#606).',
+        },
+      ],
+    },
+  },
   // Reuse before you build (CLAUDE.md → Lessons, #340): Mantine components and theme tokens,
   // never a hand-made button or a one-off colour. A justified exception says why on its line.
   {
@@ -143,6 +158,12 @@ export default tseslint.config(
               "Don't keep finished words: they stay in the old language when it's changed. Use useWords() and give it (t) => t('…') (words.ts). See CLAUDE.md Lessons (#310).",
           })),
         ),
+        {
+          selector:
+            "JSXElement[openingElement.name.name='Kbd'] :matches(JSXText, Literal)[value=/^\\s*(Enter|Esc|Escape|Backspace)\\s*$/]",
+          message:
+            "A named key is t('keys.enter'), t('keys.esc') or t('keys.backspace'): keyboards name them differently. Single letters are fine. See docs/design-system.md → Keys (#605).",
+        },
         {
           selector: "JSXAttribute[name.name='style'] Literal[value=/#[0-9a-fA-F]{3}/]",
           message:

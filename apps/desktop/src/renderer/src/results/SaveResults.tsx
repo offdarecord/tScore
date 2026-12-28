@@ -229,7 +229,7 @@ export function SaveResults(props: {
                 {t('saveResults.stop')}
               </Button>
             ) : (
-              <Button variant="default" onClick={close} rightSection={<Kbd>Esc</Kbd>}>
+              <Button variant="default" onClick={close} rightSection={<Kbd>{t('keys.esc')}</Kbd>}>
                 {done ? t('saveResults.close') : t('saveResults.cancel')}
               </Button>
             )}

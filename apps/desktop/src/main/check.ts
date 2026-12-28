@@ -11,11 +11,7 @@ import { cardProfileShelf } from './card-profiles';
 import { t } from './i18n';
 import { labelsView } from './labels';
 import { folderSyncedBy, inOldEventsFolder, places } from './places';
-
-function todayIso(now: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
-}
+import { todayIso } from './today';
 
 export function preEventCheck(store: EventStore, now = new Date()): PreEventCheck {
   const setup = store.setup;

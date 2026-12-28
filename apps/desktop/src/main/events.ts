@@ -62,9 +62,11 @@ import {
   type EventStore,
   type BroughtCardTypes,
 } from '@tscore/store';
-import { app, dialog, shell, type BrowserWindow } from 'electron';
+import { app, shell, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import { cardProfileShelf } from './card-profiles';
+import { chooseFile, chooseSave } from './dialogs';
+import { safeName } from './file-name';
 import { t } from './i18n';
 import type {
   AppError,
@@ -473,16 +475,8 @@ export function closeEvents(): void {
  * recognisable in an email. Characters a file name can't hold are left out.
  */
 export function oneFileName(date: string | undefined, code: string, name: string): string {
-  const words = [date ?? '', code, name !== code ? name : '']
-    .join(' ')
-    // eslint-disable-next-line no-control-regex
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/[. ]+$/, '')
-    .slice(0, 150)
-    .trim();
-  return `${words || 'event'}.${MOVE_EXTENSION}`;
+  const words = [date ?? '', code, name !== code ? name : ''].join(' ');
+  return `${safeName(words, 'event')}.${MOVE_EXTENSION}`;
 }
 
 /**
@@ -712,17 +706,13 @@ export const eventHandlers = {
   },
 
   async openFile(win: BrowserWindow | null): Promise<Outcome<OpenEvent | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.openEvent'),
       defaultPath: eventsDir(),
       properties: ['openFile'],
       filters: [{ name: t('dialog.tscoreEvent'), extensions: ['sqlite', MOVE_EXTENSION] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     if (extname(file).toLowerCase() === `.${MOVE_EXTENSION}`) {
       return attempt('opening the event from another laptop', () => {
         let brought: BroughtCardTypes | null = null;
@@ -761,19 +751,15 @@ export const eventHandlers = {
   ): Promise<Outcome<{ file: string; bytes: number; files: number } | null>> {
     const store = library?.current;
     const date = store?.setup.days[0]?.date ?? '';
-    const options: Electron.SaveDialogOptions = {
+    const file = await chooseSave(win, {
       title: t('dialog.saveForMove'),
       defaultPath: join(
         app.getPath('documents'),
         oneFileName(date, store?.setup.event.code ?? '', store?.setup.event.name ?? ''),
       ),
       filters: [{ name: t('dialog.tscoreEvent'), extensions: [MOVE_EXTENSION] }],
-    };
-    const picked = win
-      ? await dialog.showSaveDialog(win, options)
-      : await dialog.showSaveDialog(options);
-    if (picked.canceled || !picked.filePath) return { ok: true, value: null };
-    const file = picked.filePath;
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('saving a copy for another laptop', () => {
       const saved = events().saveForMove(file);
       noteSavedAsFile(openStore().folder, file);
@@ -850,15 +836,11 @@ export const eventHandlers = {
   },
 
   async chooseBackupPlace(win: BrowserWindow | null): Promise<Outcome<BackupStatus | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const folder = await chooseFile(win, {
       title: t('dialog.secondPlace'),
       properties: ['openDirectory', 'createDirectory'],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const folder = picked.filePaths[0];
-    if (picked.canceled || !folder) return { ok: true, value: null };
+    });
+    if (!folder) return { ok: true, value: null };
     return attempt('setting the backup place', () => {
       const store = openStore();
       setSecondPlace(folder);
@@ -887,17 +869,13 @@ export const eventHandlers = {
   async restoreFromBackup(
     win: BrowserWindow | null,
   ): Promise<Outcome<{ event: OpenEvent; from: string } | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.restore'),
       defaultPath: library?.current ? join(library.current.folder, 'backups') : eventsDir(),
       properties: ['openFile'],
       filters: [{ name: t('dialog.tscoreBackup'), extensions: ['sqlite'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('restoring from a backup', () => {
       const store = events().restore(file);
       log.info('event restored from a backup', { eventId: store.eventId, folder: store.folder });
@@ -911,16 +889,12 @@ export const eventHandlers = {
    * left out, and its differences where tScore's places differ from the printed ones.
    */
   async importResultsFile(win: BrowserWindow | null): Promise<Outcome<ImportedResultsInfo | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.resultsFile'),
       properties: ['openFile'],
       filters: [{ name: t('dialog.resultsFileType'), extensions: ['json'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('importing a results file', () => {
       const data = readJsonFile(file, RESULTS_FILE_MAX_BYTES, 'results file not read');
       if (data === undefined) throw new ResultsFileError('IMPORT_NOT_RESULTS_FILE', []);
@@ -1199,17 +1173,13 @@ export const eventHandlers = {
     win: BrowserWindow | null,
     forNewEvent = false,
   ): Promise<Outcome<EntryListFile | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.importRiders'),
       defaultPath: app.getPath('downloads'),
       properties: ['openFile'],
       filters: [{ name: t('dialog.entryList'), extensions: ['xlsx', 'xls', 'csv'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('reading the entry list', () => {
       const eventId = forNewEvent ? null : openStore().eventId;
       // Only the preset's columns survive this line; the rest of the file is dropped here.
@@ -1260,16 +1230,12 @@ export const eventHandlers = {
 
   /** Check a Test trial rehearsal against the kit's answer key (#81). */
   async checkTestTrial(win: BrowserWindow | null): Promise<Outcome<TestTrialCheck | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.answerKey'),
       properties: ['openFile'],
       filters: [{ name: t('dialog.answerKeyType'), extensions: ['json'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('checking the test trial', () => {
       const store = openStore();
       const key = readJsonFile(file, 1_000_000, 'answer key not read');
@@ -1777,7 +1743,7 @@ export const eventHandlers = {
     replace?: string,
   ): Promise<Outcome<LogoView[] | null>> {
     if (!isLogoRole(role)) return { ok: true, value: null };
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title:
         role === 'event'
           ? t('dialog.eventLogo')
@@ -1786,12 +1752,8 @@ export const eventHandlers = {
             : t('dialog.sponsorLogo'),
       properties: ['openFile'],
       filters: [{ name: t('dialog.picture'), extensions: ['png', 'jpg', 'jpeg'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('adding the logo', () => {
       const store = openStore();
       const size = statSync(file).size;
@@ -1907,17 +1869,13 @@ export const eventHandlers = {
     file: string,
     win: BrowserWindow | null,
   ): Promise<Outcome<SeriesView | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const chosen = await chooseFile(win, {
       title: t('dialog.addRound'),
       defaultPath: eventsDir(),
       properties: ['openFile'],
       filters: [{ name: t('dialog.tscoreEvent'), extensions: ['sqlite'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const chosen = picked.filePaths[0];
-    if (picked.canceled || !chosen) return { ok: true, value: null };
+    });
+    if (!chosen) return { ok: true, value: null };
     return attempt('adding the round', () => {
       updateSeries(seriesDir(), String(file), { addRound: dirname(chosen) });
       return seriesView(seriesDir(), String(file));

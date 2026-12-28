@@ -170,6 +170,11 @@ line short; merge lines that say the same thing.
   the job until a restart. (#602; `save-results.test.ts`)
 - **Never drop an error's reason in the main process.** Log it, or say in the `catch` why it needn't
   be; log a place by its kind, never its path. (#604; lint `tscore/catch-says-why`)
+- **The main process has shared helpers too:** `chooseFile` / `chooseSave` (`dialogs.ts`) for the
+  laptop's file windows, `safeName` (`file-name.ts`) for a file's name, `todayIso` (`today.ts`), and
+  `t()` for every word, file names included. (#605, #606; lint bans `dialog.showOpenDialog` elsewhere)
+- **Named keys come from `keys.*`:** `<Kbd>{t('keys.enter')}</Kbd>`, never `<Kbd>Enter</Kbd>`. (#605;
+  lint, e2e `language.spec.ts`)
 - **Keep messages, not finished words.** Text kept in state, or sent ready-made by the main process,
   stays in the old language after a language change: use `useWords`, send a `WordsRef`, or ask again
   when the language changes. (#310; lint bans `setX(t('…'))`, e2e `language.spec.ts`)

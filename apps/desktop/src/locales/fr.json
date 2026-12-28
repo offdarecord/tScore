@@ -598,6 +598,9 @@
     "more": "Plus pour les pilotes"
   },
   "entryPlace": {
+    "signedInPage": "Connecté à Entry Place",
+    "notFinishedPage": "Connexion non terminée",
+    "closeTab": "Vous pouvez fermer cet onglet et revenir à tScore.",
     "title": "Importer depuis Entry Place",
     "newTitle": "Nouvelle épreuve depuis Entry Place",
     "useEvent": "Utiliser cette épreuve",
@@ -1954,6 +1957,7 @@
     "done": "Terminé"
   },
   "suggest": {
+    "pasteHere": "La suggestion est dans le presse-papiers : collez-la ici ({{paste}}).",
     "email": "Votre messagerie devrait être ouverte avec la suggestion. Vérifiez-la, puis envoyez.",
     "emailAndClipboard": "C'était trop long pour un lien e-mail, c'est donc dans le presse-papiers : collez-le dans l'e-mail ({{paste}}), puis envoyez.",
     "clipboard": "Copié. Collez-le dans un e-mail à {{email}}, ou dans un message.",
@@ -2797,7 +2801,16 @@
     "putBackLabel": "Remettre pilote {{number}} tour {{lap}}",
     "listHelp": "Les cartons retirés ne comptent pas. Remettre rend les scores et toute pénalité partie avec eux, tant que ce tour est encore vide."
   },
+  "fileNames": {
+    "labels": "{{code}} étiquettes de cartons",
+    "labelsNotPrinted": "{{code}} étiquettes de cartons pas encore imprimées",
+    "labelsRider": "{{code}} étiquettes de cartons pilote {{number}}",
+    "labelTest": "test d'alignement des étiquettes {{template}}",
+    "seriesPoints": "{{name}} points",
+    "suggestion": "suggestion pour tScore"
+  },
   "keys": {
+    "paste": "Ctrl+V",
     "enter": "Entrée",
     "esc": "Échap",
     "backspace": "Retour arrière",

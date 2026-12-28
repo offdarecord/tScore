@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A form's main button that turns into a progress bar while its work runs, then back into a
@@ -23,6 +24,7 @@ export function ProgressButton(props: {
   readonly start?: boolean;
   readonly children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const running = props.progress !== null;
   const disabled = props.disabled ?? false;
   const button = useRef<HTMLButtonElement>(null);
@@ -74,7 +76,7 @@ export function ProgressButton(props: {
         type="submit"
         ref={button}
         disabled={disabled}
-        rightSection={<Kbd>Enter</Kbd>}
+        rightSection={<Kbd>{t('keys.enter')}</Kbd>}
         // A dialog gives the focus to what's marked with this, just after it opens.
         data-autofocus
       >

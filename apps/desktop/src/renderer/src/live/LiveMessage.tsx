@@ -63,7 +63,11 @@ export function LiveMessage() {
               onChange={(e) => setDraft(e.currentTarget.value)}
             />
             <Group gap="sm">
-              <Button type="submit" disabled={!canShow} rightSection={<Kbd>Enter</Kbd>}>
+              <Button
+                type="submit"
+                disabled={!canShow}
+                rightSection={<Kbd>{i18next.t('keys.enter')}</Kbd>}
+              >
                 {i18next.t('live.showMessage')}
               </Button>
               <Button

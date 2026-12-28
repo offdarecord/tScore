@@ -1,4 +1,4 @@
-<!-- translated-from: 7ae89f6b -->
+<!-- translated-from: cc8c56db -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -560,9 +560,11 @@ alle 30 Sekunden.
 - Zeigen Sie **Alle Fahrer**, nur **Fehlende Runden** oder nur **Überfällig**e Fahrer.
 - Jede Runde zeigt ihre Summe, sobald die Karte da ist, oder **…**, solange Wertungen fehlen. **Spät** heißt überfällig: Der Fahrer ist
   um mehr als den in der Einrichtung festgelegten Spielraum später als die durchschnittliche Runde
-  seiner Klasse. Überfällige Fahrer stehen mit **Als DNF markieren …** in der Liste, und mit **Als
-  DNS markieren …**, solange sie an keinem Tag eine Karte abgegeben haben. tScore markiert nie
-  jemanden selbst als DNF oder DNS: Die Auswertung entscheidet.
+  seiner Klasse. Überfällige Fahrer stehen auch über den Runden.
+- Jeder Fahrer, der noch auf der Strecke ist, hat in seiner Zeile **Als DNF markieren …**, und auch
+  **Als DNS markieren …**, solange er an keinem Tag eine Karte abgegeben hat. Klicken
+  Sie darauf und drücken Sie dann **Eingabe**, um ihn zu markieren, oder **Esc** zum Abbrechen.
+  tScore markiert nie jemanden selbst als DNF oder DNS: Die Auswertung entscheidet.
 
 ## Noch auf der Strecke <a id="still-on-course"></a>
 

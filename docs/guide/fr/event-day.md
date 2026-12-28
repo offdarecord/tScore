@@ -1,4 +1,4 @@
-<!-- translated-from: 7ae89f6b -->
+<!-- translated-from: cc8c56db -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -557,9 +557,11 @@ de carton et toutes les 30 secondes.
   retard**.
 - Chaque tour affiche son total dès que le carton est rendu, ou **…** tant qu'il manque un score. **Retard** veut dire en retard : le
   pilote a dépassé le tour moyen de sa catégorie de plus que la marge réglée dans les Réglages de
-  l'épreuve. Les pilotes en retard sont listés avec **Marquer DNF…**, et aussi **Marquer DNS…**
-  tant qu'ils n'ont rendu aucun carton, quel que soit le jour. tScore ne marque jamais personne DNF
-  ou DNS de lui-même : c'est le secrétariat qui décide.
+  l'épreuve. Les pilotes en retard sont aussi listés au-dessus des tours.
+- Chaque pilote encore en piste a **Marquer DNF…** sur sa ligne, et aussi **Marquer DNS…** tant
+  qu'il n'a rendu aucun carton, quel que soit le jour. Cliquez dessus, puis appuyez
+  sur **Entrée** pour le marquer, ou sur **Échap** pour annuler. tScore ne marque jamais personne
+  DNF ou DNS de lui-même : c'est le secrétariat qui décide.
 
 ## Encore en piste <a id="still-on-course"></a>
 

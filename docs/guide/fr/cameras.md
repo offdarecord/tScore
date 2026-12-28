@@ -1,4 +1,4 @@
-<!-- translated-from: 717470b1 -->
+<!-- translated-from: 82d3793a -->
 
 # Caméras, tapis et lumière <a id="cameras-mat-and-light"></a>
 
@@ -98,6 +98,11 @@ vérification non réussie : le carton de test n'a pas été bien lu ». **Ignor
 ligne pour cette caméra sur cet ordinateur jusqu'à la prochaine vérification (le résultat reste
 dans le tableau du Réglage de la caméra), et **Pas maintenant**, en réponse à l'offre de vérifier
 une caméra, est mémorisé de la même façon.
+
+La caméra se choisit une seule fois sur chaque ordinateur. Quel que soit l'écran où vous la
+choisissez (le Réglage de la caméra, le poste de scan, le Contrôle préalable ou la
+configuration d'un type de carton), les autres commencent avec elle, avec sa rotation et ses
+réglages.
 
 **Remettre cette caméra sur ses propres réglages**, à côté du nom de la caméra dans le Réglage de
 la caméra, efface sa vérification et ses réglages, et réactive son autofocus, son exposition

@@ -1,4 +1,4 @@
-<!-- translated-from: 7ae89f6b -->
+<!-- translated-from: cc8c56db -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -548,9 +548,11 @@ cada 30 segundos.
   retraso**.
 - Cada vuelta muestra su total en cuanto se entrega la tarjeta, o **…** mientras falte alguna puntuación. **Retraso** significa con
   retraso: el piloto va más tarde que la vuelta media de su categoría en más del margen fijado en
-  Configuración. Los pilotos con retraso aparecen con **Marcar DNF…**, y también con **Marcar
-  DNS…** mientras no hayan entregado ninguna tarjeta en ningún día. tScore nunca marca a nadie como
-  DNF o DNS por su cuenta: decide la mesa.
+  Configuración. Los pilotos con retraso también aparecen encima de las vueltas.
+- Cada piloto que sigue en el recorrido tiene **Marcar DNF…** en su fila, y también **Marcar DNS…**
+  mientras no haya entregado ninguna tarjeta en ningún día. Haz clic y pulsa
+  **Intro** para marcarlo, o **Esc** para cancelar. tScore nunca marca a nadie como DNF o DNS por
+  su cuenta: decide la mesa.
 
 ## Aún en el recorrido <a id="still-on-course"></a>
 

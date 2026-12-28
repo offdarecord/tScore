@@ -21,6 +21,8 @@ describe("the scan desk's camera light line, for the log", () => {
           slowFrames: 1,
           cards: 3,
           saveMs: null,
+          liftMs: { mean: 600, max: 800, note: 'a name' },
+          swaps: 1,
           rest: { restedMs: 90_000, woke: 2, missed: 0, stopped: false, note: 'a name' },
         },
       }),
@@ -41,6 +43,8 @@ describe("the scan desk's camera light line, for the log", () => {
         slowFrames: 1,
         cards: 3,
         saveMs: null,
+        liftMs: { mean: 600, max: 800 },
+        swaps: 1,
         rest: { restedMs: 90_000, woke: 2, missed: 0, stopped: false },
       },
     });

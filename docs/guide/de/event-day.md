@@ -1,4 +1,4 @@
-<!-- translated-from: 031a120b -->
+<!-- translated-from: 7ae89f6b -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -110,7 +110,9 @@ der Kamera selbst zu drücken. Siehe
    Verlauf der Karte und das Prüfprotokoll behalten sowohl das Speichern als auch das Rückgängig.
    Rückgängig hält bei einer Karte an, die seitdem auf einer anderen Seite geändert wurde
    (Manuelle Eingabe, Zu prüfen, eine Korrektur): Ändern Sie diese unter Manuelle Eingabe.
-5. Nehmen Sie die Karte weg und legen Sie die nächste auf.
+5. Nehmen Sie die Karte weg und legen Sie die nächste auf. Legen Sie sie direkt an die Stelle der
+   letzten, erkennt tScore am QR-Code, dass es eine andere Karte ist. Ist ihr QR-Code nicht lesbar,
+   nehmen Sie sie erst kurz weg.
 
 Eine Lesung, die auf **Eingabe** wartet, lässt sich als **Zeile** von Wertungsfeldern zeigen, als
 **Karte**, gezeichnet wie gedruckt (nur die Sektionen, die der Fahrer fährt, jede Wertung dort, wo

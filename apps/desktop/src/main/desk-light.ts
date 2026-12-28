@@ -78,6 +78,8 @@ export function deskLightLine(info: unknown): DeskLightInfo | null {
         slowFrames: num(p['slowFrames']) ?? 0,
         cards: num(p['cards']) ?? 0,
         saveMs: span(p['saveMs']),
+        ...(p['liftMs'] !== undefined && { liftMs: span(p['liftMs']) }),
+        ...(num(p['swaps']) !== null && { swaps: num(p['swaps']) ?? 0 }),
         ...(rest && {
           rest: {
             restedMs: num(rest['restedMs']) ?? 0,

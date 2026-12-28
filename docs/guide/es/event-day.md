@@ -1,4 +1,4 @@
-<!-- translated-from: 031a120b -->
+<!-- translated-from: 7ae89f6b -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -103,7 +103,9 @@ pulses el botón de brillo de la propia cámara. Consulta
    tanto el guardado como la acción de deshacer. Deshacer se detiene en una tarjeta cambiada desde
    entonces en otra pantalla (Entrada manual, la Cola de revisión, una corrección): cambia esa en
    Entrada manual.
-5. Retira la tarjeta y pon la siguiente.
+5. Retira la tarjeta y pon la siguiente. Si la pones directamente en el lugar de la anterior,
+   tScore sabe por su código QR que es otra tarjeta. Si su código QR no se puede leer, retírala
+   antes un momento.
 
 Una lectura que espera **Intro** se puede mostrar como la **Fila** de casillas de puntuación, la
 **Tarjeta** dibujada como está impresa (solo las zonas que corre el piloto, cada puntuación donde

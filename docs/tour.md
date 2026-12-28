@@ -11,7 +11,7 @@ so they show the current version.
 Name, date and the classes with their sections and laps. Help sits under each box. Changes are
 saved as they're made, with automatic backups.
 
-![Event setup: the table of classes, each with its sections per lap, laps, whether it's a junior class, and its line colour](media/event-setup.png)
+![Event setup: the table of classes, with an All classes row first that sets every class at once, then each class with its sections per lap, laps, whether it's a junior class, and its line colour](media/event-setup.png)
 
 ### Import the entry list
 
@@ -23,9 +23,9 @@ shows what it found and asks only about anything unclear. It keeps only what sco
 ### Riders
 
 Everyone entered, by class and number, with late entries and name or machine changes at the desk.
-Import from an entry list file, or straight from Entry Place.
+Import straight from Entry Place, or from an entry list file.
 
-![The rider list for the demo event, by class, with numbers and clubs, buttons to import from an entry list or from Entry Place, and a message that 13 riders were imported with a button to go on to Card labels](media/riders.png)
+![The rider list for the demo event, by class, with numbers and clubs, buttons to import from Entry Place or from an entry list, and a message that 13 riders were imported with a button to go on to Card labels](media/riders.png)
 
 ### Card labels
 
@@ -125,7 +125,7 @@ user guide's [Card exceptions](guide/card-exceptions.md) page.
 
 Which cards are in for every rider and lap, and who is overdue.
 
-![Progress: cards in, overdue riders and those still on course, a bar showing 18 of 26 cards in, and a grid of riders and laps](media/progress.png)
+![Progress: cards in, overdue riders and those still on course, a bar showing 18 of 26 cards in, and a grid of riders and laps with a Mark DNF button for each rider still out](media/progress.png)
 
 ### Still on course
 

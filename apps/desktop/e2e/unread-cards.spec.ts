@@ -520,7 +520,7 @@ test('the desk stats count a card as not read only once it has lain still (#272)
   await deskWithOneRider();
   const labelled = matFrame(true, label());
   await scanDesk(withHand(labelled, { from: 'bottom', at: 0.55, reach: 0.3 }));
-  await window.getByRole('switch', { name: 'Show stats' }).click({ force: true });
+  await window.getByRole('switch', { name: 'Show stats' }).click();
   const stats = window.getByRole('region', { name: 'Scan desk stats for this event' });
   await expect(stats).toContainText('Cards not read at all0');
   await expect(status()).toHaveText('Take your hand away.', { timeout: 5_000 });

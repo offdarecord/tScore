@@ -76,9 +76,7 @@ test('a gate card reads each section as the sum of its gates and always waits fo
   const lastCard = window.getByRole('log', { name: 'Last card' });
 
   // Automatic saving on: a gate card still waits for Enter.
-  await window
-    .getByRole('switch', { name: 'Save clear cards automatically' })
-    .click({ force: true });
+  await window.getByRole('switch', { name: 'Save clear cards automatically' }).click();
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   await expect(read.getByRole('button', { name: 'Save this reading' })).toBeVisible({
     timeout: 10_000,

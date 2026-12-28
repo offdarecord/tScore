@@ -220,7 +220,7 @@ test('cards coming out too bright step the camera down between cards, and off pu
   await accessible('Scan desk: the camera adjusted for the light');
 
   // Off: back where the desk found it, and nothing more said.
-  await window.getByRole('switch', { name: SWITCH }).click({ force: true });
+  await window.getByRole('switch', { name: SWITCH }).click();
   await expect.poll(() => setTo('brightness')).toEqual([-8, 0]);
   await expect(window.getByTestId('light-note')).toHaveCount(0);
 });
@@ -332,7 +332,7 @@ test('the desk rests on an empty mat, still reads a card put down, and can be sw
   await readCards(235, [2]);
 
   // Off: every picture is read, as before there was a switch; and it's remembered.
-  await rests.click({ force: true });
+  await rests.click();
   await window.waitForTimeout(4_000);
   expect(await readsIn(5_000)).toBeGreaterThan(5);
   await nav()

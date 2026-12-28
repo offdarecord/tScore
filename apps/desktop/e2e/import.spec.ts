@@ -272,6 +272,9 @@ test('the desk corrects a rider’s name, club and machine, and it is kept', asy
   await before.getByRole('button', { name: /Change rider/ }).click();
   const dialog = window.getByRole('dialog');
   await expect(dialog.getByLabel('Machine')).toHaveValue('Beta Evo 300');
+  // The cursor goes to the dialog's Close button just after it opens. Emptying a box presses
+  // Delete, so one emptied before then can lose that key to the button.
+  await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
   await dialog.getByLabel('First name').fill('');
   await dialog.getByLabel('Surname').fill('');
   await expect(dialog.getByRole('alert')).toContainText('needs a first name or a surname');

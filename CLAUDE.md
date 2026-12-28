@@ -56,6 +56,7 @@ If nothing fits, make it shared (renderer root, documented here and in
 | A button that brings in an entry list file (spreadsheet mark)     | `EntryListButton`                                |
 | A feature not built yet                                           | `ComingSoonButton`                               |
 | Show an `AppError` to the user                                    | `ErrorAlert`                                     |
+| Show a box's key beside its label (Lap `L`)                       | `KeyLabel`                                       |
 | Mark a required box with no field label (table header)            | `RequiredMark`                                   |
 | Warn before leaving with unsaved changes                          | `useUnsavedChanges` / `useLeave` (`unsaved.tsx`) |
 | Help button or link to a guide page                               | `HelpButton` / `HelpLink` (`help/Help.tsx`)      |

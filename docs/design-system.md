@@ -73,7 +73,8 @@ These pictures are the bar. They're the screenshot tests' baselines
 - **Taking a row out of a list** is a `RemoveButton`: grey, and red once it's pointed at, so a
   column of them isn't the loudest thing on the screen.
 - **Keys:** a desk action shows its key on the button (`Kbd`, never the key in brackets in the
-  label), and the key works anywhere on the screen. Key names come from `keys.*`.
+  label), and the key works anywhere on the screen. Key names come from `keys.*`. A box or choice
+  with its own key shows it beside its label with `KeyLabel`.
 - **Goes to Entry Place:** `EntryPlaceButton`, which puts Entry Place's logo mark beside the
   words. Entry Place allowed this use only, so the logo goes nowhere else.
 - **Brings in an entry list file:** `EntryListButton`, with a green spreadsheet mark, so it pairs

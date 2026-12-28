@@ -842,9 +842,9 @@
     "edgeNotchLine_other": "Leídas de medias lunas en los bordes de la tarjeta: zonas {{sections}}.",
     "undoWho": "piloto {{number}}, vuelta {{lap}}",
     "undoWhoDay": "piloto {{number}}, día {{day}} vuelta {{lap}}",
-    "undo_saved": "Deshacer: {{who}} guardada {{time}} (Ctrl+Z)",
-    "undo_review": "Deshacer: {{who}} enviada a revisión {{time}} (Ctrl+Z)",
-    "undo_missed": "Deshacer: {{who}} zonas no hechas puntuadas con 5 {{time}} (Ctrl+Z)",
+    "undo_saved": "Deshacer: {{who}} guardada {{time}}",
+    "undo_review": "Deshacer: {{who}} enviada a revisión {{time}}",
+    "undo_missed": "Deshacer: {{who}} zonas no hechas puntuadas con 5 {{time}}",
     "undoChanged": "No se puede deshacer {{who}}: se cambió después en otra pantalla. Cámbiala en Entrada manual.",
     "undone": "Tarjeta del piloto {{number}}, vuelta {{lap}} deshecha. Escanéala otra vez o entrala a mano.",
     "undoneChoose": "Tarjeta del piloto {{number}}, vuelta {{lap}} deshecha: elige otra vez.",
@@ -916,7 +916,7 @@
     "replaceBodyDay_other": "Piloto {{number}} día {{day}} vuelta {{lap}}: las zonas {{sections}} cambian a esta lectura. Las puntuaciones antiguas se guardan en el historial de la tarjeta.",
     "keepSaved": "Mantener las puntuaciones guardadas",
     "replaceConfirm": "Sustituir",
-    "markCorners": "Marcar las esquinas (M)",
+    "markCorners": "Marcar las esquinas",
     "cornersHint": "Si una tarjeta no se encuentra sola, marca sus cuatro esquinas en la imagen.",
     "cornersOnlyHint": "Este tipo de tarjeta se lee por sus cuatro esquinas: márcalas en la imagen.",
     "markCornersPrompt": "Pon una tarjeta en el tapete y pulsa Marcar las esquinas (M).",
@@ -1044,9 +1044,9 @@
     "discardClose": "Cerrar",
     "discardConfirm": "Descartarla",
     "discarded": "Tarjeta quitada. Escanea otra vez la tarjeta del piloto {{number}}, día {{day}} vuelta {{lap}}, en la Mesa de escaneo.",
-    "undo_decided": "Deshacer: {{who}} guardada {{time}} (Ctrl+Z)",
-    "undo_missed": "Deshacer: {{who}} zonas no hechas puntuadas con 5 {{time}} (Ctrl+Z)",
-    "undo_discarded": "Deshacer: {{who}} descartada {{time}} (Ctrl+Z)",
+    "undo_decided": "Deshacer: {{who}} guardada {{time}}",
+    "undo_missed": "Deshacer: {{who}} zonas no hechas puntuadas con 5 {{time}}",
+    "undo_discarded": "Deshacer: {{who}} descartada {{time}}",
     "undone": "La vuelta {{lap}} del piloto {{number}} vuelve a la cola: elige otra vez.",
     "toDecide": "Zonas por decidir",
     "sectionScore": "Zona {{section}}: {{score}}",
@@ -2760,7 +2760,7 @@
     "keep": "Conservar la tarjeta",
     "remove": "Quitar tarjeta",
     "done": "Tarjeta de la vuelta {{lap}} del piloto {{number}} quitada. Queda en el historial de la tarjeta.",
-    "undo": "Deshacer (Ctrl+Z)",
+    "undo": "Deshacer",
     "putBackDone": "Tarjeta de la vuelta {{lap}} del piloto {{number}} repuesta.",
     "listTitle": "Tarjetas quitadas",
     "removedCol": "Quitada",
@@ -2775,6 +2775,7 @@
   "keys": {
     "enter": "Intro",
     "esc": "Esc",
-    "backspace": "Retroceso"
+    "backspace": "Retroceso",
+    "undo": "Ctrl+Z"
   }
 }

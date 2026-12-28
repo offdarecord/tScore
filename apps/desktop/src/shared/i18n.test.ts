@@ -191,3 +191,42 @@ describe('times put inside a sentence', () => {
     }
   });
 });
+
+describe('a label that has a shortcut', () => {
+  // Spoken names of arrow buttons: there's no visible label to put a drawn key beside.
+  const SPOKEN = new Set(['help.previousHit', 'help.nextHit']);
+  // "(L)", "(F1)", "(Ctrl+Z)", "(Umschalt+Eingabe)"; `named` is the language's own key names.
+  const bracketedKey = (named: readonly string[]) =>
+    new RegExp(
+      `\\((?:[\\p{L}⌘⌥⇧]+ ?\\+ ?)*(?:[A-Z]|F\\d{1,2}|[←→↑↓]|${named
+        .map((k) => k.replace('+', '\\+'))
+        .join('|')})\\)`,
+      'u',
+    );
+  const flat = (o: object, at = ''): [string, string][] =>
+    Object.entries(o).flatMap(([k, v]: [string, unknown]) =>
+      typeof v === 'string' ? [[at + k, v] as [string, string]] : flat(v as object, `${at}${k}.`),
+    );
+
+  it('never has its key in brackets: draw it with Kbd or KeyLabel (#617)', () => {
+    const found = Object.keys(LANGUAGES).flatMap((lang) => {
+      const messages = messagesFor(lang) as typeof en;
+      const key = bracketedKey(Object.values(messages.keys));
+      // A sentence may name a key in brackets; a label (no full stop) may not.
+      return flat(messages)
+        .filter(([k, words]) => !SPOKEN.has(k) && !words.endsWith('.') && key.test(words))
+        .map(([k, words]) => `${lang} ${k}: ${words}`);
+    });
+    expect(found).toEqual([]);
+  });
+
+  it('is recognised whichever way the key is written', () => {
+    const key = bracketedKey(['Eingabe']);
+    for (const s of ['Lap (L)', 'Help (F1)', 'Undo (Ctrl+Z)', 'Vor (Umschalt+Eingabe)']) {
+      expect([s, key.test(s)]).toEqual([s, true]);
+    }
+    for (const s of ['Total (points)', 'Lap ({{lap}})', 'Results (PDF)']) {
+      expect([s, key.test(s)]).toEqual([s, false]);
+    }
+  });
+});

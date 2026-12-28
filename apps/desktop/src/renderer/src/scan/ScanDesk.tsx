@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   Group,
+  Kbd,
   NativeSelect,
   Paper,
   Stack,
@@ -2016,7 +2017,12 @@ export function ScanDesk({
           )}
           {corners && source && !still && (
             <Group>
-              <Button variant="default" onClick={markCorners}>
+              <Button
+                variant="default"
+                onClick={markCorners}
+                aria-keyshortcuts="M"
+                rightSection={<Kbd>M</Kbd>}
+              >
                 {t('scan.markCorners')}
               </Button>
               <Text size="sm" c="dimmed">

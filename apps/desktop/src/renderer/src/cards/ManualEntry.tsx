@@ -706,6 +706,7 @@ export function ManualEntry({
                     variant="default"
                     onClick={() => void undoRemove()}
                     aria-keyshortcuts="Control+Z"
+                    rightSection={<Kbd>{t('keys.undo')}</Kbd>}
                   >
                     {t('removeCard.undo')}
                   </Button>

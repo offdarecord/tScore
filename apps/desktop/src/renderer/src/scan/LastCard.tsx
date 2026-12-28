@@ -1,4 +1,4 @@
-import { Button, Group, Paper, Text } from '@mantine/core';
+import { Button, Group, Kbd, Paper, Text } from '@mantine/core';
 import { Trans, useTranslation } from 'react-i18next';
 import i18next from '../i18n';
 import type { Words } from '../words';
@@ -137,6 +137,7 @@ export function LastCard({
           variant="default"
           onClick={onUndo}
           aria-keyshortcuts="Control+Z"
+          rightSection={<Kbd>{t('keys.undo')}</Kbd>}
           h="auto"
           py={6}
           maw="100%"

@@ -842,9 +842,9 @@
     "edgeNotchLine_other": "Lus sur des demi-lunes aux bords du carton : zones {{sections}}.",
     "undoWho": "pilote {{number}}, tour {{lap}}",
     "undoWhoDay": "pilote {{number}}, jour {{day}} tour {{lap}}",
-    "undo_saved": "Annuler : {{who}} enregistré {{time}} (Ctrl+Z)",
-    "undo_review": "Annuler : {{who}} envoyé à vérifier {{time}} (Ctrl+Z)",
-    "undo_missed": "Annuler : {{who}} zones oubliées notées 5 {{time}} (Ctrl+Z)",
+    "undo_saved": "Annuler : {{who}} enregistré {{time}}",
+    "undo_review": "Annuler : {{who}} envoyé à vérifier {{time}}",
+    "undo_missed": "Annuler : {{who}} zones oubliées notées 5 {{time}}",
     "undoChanged": "Impossible d'annuler {{who}} : il a été modifié depuis sur un autre écran. Modifiez-le en Saisie manuelle.",
     "undone": "Carton du pilote {{number}}, tour {{lap}} annulé. Scannez-le à nouveau ou saisissez-le à la main.",
     "undoneChoose": "Carton du pilote {{number}}, tour {{lap}} annulé : choisissez à nouveau.",
@@ -916,7 +916,7 @@
     "replaceBodyDay_other": "Pilote {{number}} jour {{day}} tour {{lap}} : les zones {{sections}} prennent les valeurs de cette lecture. Les anciens scores sont gardés dans l'historique du carton.",
     "keepSaved": "Garder les scores enregistrés",
     "replaceConfirm": "Remplacer",
-    "markCorners": "Marquer les coins (M)",
+    "markCorners": "Marquer les coins",
     "cornersHint": "Si un carton n'est pas trouvé tout seul, marquez ses quatre coins sur l'image.",
     "cornersOnlyHint": "Ce type de carton se lit à partir de ses quatre coins : marquez-les sur l'image.",
     "markCornersPrompt": "Posez un carton sur le tapis, puis appuyez sur Marquer les coins (M).",
@@ -1044,9 +1044,9 @@
     "discardClose": "Fermer",
     "discardConfirm": "L'écarter",
     "discarded": "Carton retiré. Scannez à nouveau au Poste de scan le carton du pilote {{number}}, jour {{day}} tour {{lap}}.",
-    "undo_decided": "Annuler : {{who}} enregistré {{time}} (Ctrl+Z)",
-    "undo_missed": "Annuler : {{who}} zones oubliées notées 5 {{time}} (Ctrl+Z)",
-    "undo_discarded": "Annuler : {{who}} écarté {{time}} (Ctrl+Z)",
+    "undo_decided": "Annuler : {{who}} enregistré {{time}}",
+    "undo_missed": "Annuler : {{who}} zones oubliées notées 5 {{time}}",
+    "undo_discarded": "Annuler : {{who}} écarté {{time}}",
     "undone": "Pilote {{number}} tour {{lap}} de retour à vérifier : choisissez à nouveau.",
     "toDecide": "Zones à décider",
     "sectionScore": "Zone {{section}} : {{score}}",
@@ -2760,7 +2760,7 @@
     "keep": "Garder le carton",
     "remove": "Retirer le carton",
     "done": "Carton du tour {{lap}} du pilote {{number}} retiré. Gardé dans l'historique du carton.",
-    "undo": "Annuler (Ctrl+Z)",
+    "undo": "Annuler",
     "putBackDone": "Carton du tour {{lap}} du pilote {{number}} remis.",
     "listTitle": "Cartons retirés",
     "removedCol": "Retiré",
@@ -2775,6 +2775,7 @@
   "keys": {
     "enter": "Entrée",
     "esc": "Échap",
-    "backspace": "Retour arrière"
+    "backspace": "Retour arrière",
+    "undo": "Ctrl+Z"
   }
 }

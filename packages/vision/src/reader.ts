@@ -283,6 +283,15 @@ export const MIN_MARGIN = REGIONAL_16.minMargin;
 const PARTIAL = 0.5;
 
 /**
+ * Whether a row's hole reaches a second number: two cells changed by more than an unmarked cell
+ * may be. A hole at the card's edge, or a faint one, marks only one cell, so it isn't one.
+ */
+export function reachesSecond(row: RowReading): boolean {
+  const least = (row.threshold?.value ?? PUNCH_THRESHOLD) * PARTIAL;
+  return row.darkness.filter((d) => d > least).length > 1;
+}
+
+/**
  * A row not read clearly is probable (#315) when one cell is at least this share of the mark
  * (0.4 on a punched card), at least PROBABLE_RATIO times the next cell, and every other cell is
  * near blank (under the floor). Starting numbers, to be set on the bench.

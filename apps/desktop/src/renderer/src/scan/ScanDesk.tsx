@@ -1020,7 +1020,7 @@ export function ScanDesk({
       const c = cornersFromPose(card.pose, type.profile);
       const outline = c && [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft];
       lift.current.taken(got.frame, outline, id);
-      const shadow = !!outline && !cardLight(got.frame, outline).even;
+      const shadow = !!outline && !cardLight(got.frame, outline, card.pose).even;
       const look = framed.byGrid
         ? 'grid'
         : framed.softened

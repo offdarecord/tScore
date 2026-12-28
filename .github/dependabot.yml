@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Versions must be at least 14 days old (CONTRIBUTING.md). Security updates don't wait.
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 5
     commit-message:
       prefix: build
@@ -26,6 +29,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Versions must be at least 14 days old (CONTRIBUTING.md). Security updates don't wait.
+    cooldown:
+      default-days: 14
     commit-message:
       prefix: ci
     groups:

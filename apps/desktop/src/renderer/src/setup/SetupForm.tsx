@@ -51,6 +51,8 @@ import { dateRegionChoices } from '../format';
 import i18next, { laptopRegion } from '../i18n';
 import { useUnsavedChanges } from '../unsaved';
 import { errorWords } from '../words';
+import { AllClassesRow } from './AllClassesRow';
+import { classNumber, ridingOnDay, usualNumber, type ClassNumber } from './allClasses';
 import { LineSelect } from './LineSelect';
 import { SectionsCard } from './SectionsCard';
 import { needsAsking, ShortenDialog } from './ShortenDialog';
@@ -74,6 +76,15 @@ import {
 
 /** The boxes under More settings that can be wrong: it opens by itself to show them. */
 const MORE_SETTINGS = ['event.first_rider_number', 'overdue_margin_minutes'];
+
+/** A box whose number isn't what most classes have. */
+const DIFFERENT = {
+  input: {
+    background: 'var(--mantine-color-blue-light)',
+    borderColor: 'var(--mantine-color-blue-filled)',
+    fontWeight: 700,
+  },
+};
 
 interface Props {
   /** The setup to start from: a new event's defaults, or the open event's. */
@@ -316,6 +327,18 @@ export function SetupForm({
   const addFromCatalogue = (names: readonly string[]) =>
     update({ classes: withCatalogueClasses(draft, names).classes });
 
+  // A class with other sections or laps than most: its box stands out (its number is bold too).
+  const usual = draft.days.map((_, j) => ({
+    sections: usualNumber(draft, j, 'sections'),
+    laps: usualNumber(draft, j, 'laps'),
+    riding: new Set(ridingOnDay(draft, j).map((c) => c.key)),
+  }));
+  const differs = (c: DraftClass, day: number, field: ClassNumber) => {
+    const n = classNumber(c, day, field);
+    const u = usual[day];
+    return !!u && u.riding.has(c.key) && !Number.isNaN(n) && n !== u[field];
+  };
+
   return (
     <Stack gap="lg" maw={1200}>
       {asking && <ShortenDialog changes={asking.changes} onDone={asking.done} />}
@@ -551,7 +574,7 @@ export function SetupForm({
         action={
           <Button
             variant="default"
-            onClick={() => update({ classes: [...draft.classes, newClass(days)] })}
+            onClick={() => update({ classes: [...draft.classes, newClass(draft)] })}
           >
             {t('setup.addClass')}
           </Button>
@@ -588,6 +611,13 @@ export function SetupForm({
                 {days > 1 && <Table.Tr>{draft.days.flatMap((_, j) => dayHeads(j))}</Table.Tr>}
               </Table.Thead>
               <Table.Tbody>
+                {draft.classes.length > 1 && (
+                  <AllClassesRow
+                    draft={draft}
+                    onChange={(classes) => update({ classes })}
+                    columnsAfter={2 + (draft.lines ? 1 : 0) + (anyRiders ? 2 : 0)}
+                  />
+                )}
                 {draft.classes.map((c, i) => {
                   const label = c.name.trim() || t('setup.classN', { n: i + 1 });
                   const inUse = (ridersByClass[c.original?.name ?? ''] ?? 0) > 0;
@@ -621,6 +651,7 @@ export function SetupForm({
                                 updateClassDay(i, j, { sections: e.currentTarget.value })
                               }
                               error={!!problems.find((p) => p.field === `${f}.sections`)}
+                              styles={differs(c, j, 'sections') ? DIFFERENT : {}}
                               w={64}
                             />
                           </Table.Td>,
@@ -635,6 +666,7 @@ export function SetupForm({
                                 updateClassDay(i, j, { laps: e.currentTarget.value })
                               }
                               error={!!problems.find((p) => p.field === `${f}.laps`)}
+                              styles={differs(c, j, 'laps') ? DIFFERENT : {}}
                               w={60}
                             />
                           </Table.Td>,

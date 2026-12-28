@@ -28,7 +28,7 @@ import type {
 } from '../../../shared/ipc';
 import { ErrorAlert } from '../ErrorAlert';
 import { GlidingTabsList } from '../GlidingTabsList';
-import { formatDate } from '../format';
+import { formatDate, listOf } from '../format';
 import { BackButton } from '../BackButton';
 
 /**
@@ -390,9 +390,7 @@ function SeriesDetail(props: {
                 c.kind === 'licence_names'
                   ? i18next.t('series.checkLicenceNames', {
                       class: c.class,
-                      names: new Intl.ListFormat(i18next.language, { type: 'conjunction' }).format(
-                        c.names,
-                      ),
+                      names: listOf(c.names),
                     })
                   : i18next.t('series.checkNameLicences', { class: c.class, name: c.names[0] });
               return (

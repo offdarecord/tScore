@@ -1,4 +1,4 @@
-<!-- translated-from: ad18268f -->
+<!-- translated-from: ee873e90 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -101,6 +101,13 @@ Eine Zeile pro Klasse: ihr Name, und ihre **Sektionen pro Runde** und **Runden**
 Kreuzen Sie **Jugendklasse** für Jugendklassen an: Die Ergebnisse, die Sie weitergeben, können
 die Nachnamen dieser Fahrer als Initiale zeigen (siehe
 [Ergebnisse zum Weitergeben speichern](results.md#saving-results-to-share)).
+
+**Alle Klassen**, die oberste Zeile, setzt jede Klasse auf einmal. Für 8 Sektionen und 5 Runden
+geben Sie 8 unter **Sektionen pro Runde** ein, drücken Tab und geben 5 unter **Runden** ein. Dann
+ändern Sie einzelne Klassen in ihrer eigenen Zeile, etwa Trial 1 mit einer Runde weniger. Das Feld
+wird hervorgehoben, und die oberste Zeile sagt, welche Klassen abweichen. Setzen Sie wieder alle
+Klassen, ändern sich auch diese; **Rückgängig** stellt wieder her, was jede Klasse hatte. Bei
+mehreren Tagen hat jeder Tag eigene Felder. Klassen mit 0 Runden bleiben unverändert.
 
 - Setzen Sie **Runden** auf 0 für eine Klasse, die nicht gewertet wird, etwa Betreuer. Sie werden
   trotzdem genannt, bekommen aber keine Etiketten und keine Wertungen.

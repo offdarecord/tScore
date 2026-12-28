@@ -102,6 +102,59 @@ test('a two-day event asks for each day, with the second day following the first
   await expect(window.getByLabel('Laps for Juniors on day 1')).toHaveValue('4');
 });
 
+test('sections and laps are set for every class at once, then changed for one', async () => {
+  await fillNewEvent(window);
+  await window.getByLabel('Add a class from the list').selectOption('Minder');
+  const classes = window.getByRole('region', { name: 'Classes' });
+  const all = classes.getByRole('row', { name: /^All classes/ });
+  await expect(all).toContainText('Type a number here to change every class.');
+
+  const lapsBox = () => window.getByLabel('Laps for Trial 1').boundingBox();
+  const wasAt = (await lapsBox())?.x;
+
+  // From the keyboard: a number, Tab, a number.
+  await window.getByLabel('Sections per lap for All classes').focus();
+  await window.keyboard.type('8');
+  await window.keyboard.press('Tab');
+  await window.keyboard.type('5');
+  await window.keyboard.press('Tab');
+  await expect(window.getByLabel('Sections per lap for Trial 1')).toHaveValue('8');
+  await expect(window.getByLabel('Laps for Sub Junior')).toHaveValue('5');
+  await expect(window.getByLabel('Laps for Minder')).toHaveValue('0');
+  await expect(all).toContainText('12 classes set to 5 laps. Classes with 0 laps are left alone.');
+
+  // What it says never moves the boxes sideways.
+  expect((await lapsBox())?.x).toBeCloseTo(wasAt ?? 0, 0);
+
+  // Then the exceptions, named in the top row.
+  await window.getByLabel('Laps for Trial 1').fill('4');
+  await window.getByLabel('Laps for Juniors').fill('4');
+  await expect(all).toContainText('Trial 1 and Juniors: 4 laps');
+  const axe = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  // Setting them all again says which exceptions went, and Undo brings those back.
+  await window.getByLabel('Laps for All classes').fill('3');
+  await expect(all).toContainText('12 classes set to 3 laps, including Trial 1 and Juniors.');
+  await all.getByRole('button', { name: 'Undo' }).click();
+  await expect(window.getByLabel('Laps for Trial 1')).toHaveValue('4');
+  await expect(window.getByLabel('Laps for Trial 2')).toHaveValue('5');
+  await expect(all).toContainText('Trial 1 and Juniors: 4 laps');
+
+  // 0 laps would score nobody: nothing changes.
+  await window.getByLabel('Laps for All classes').fill('0');
+  await expect(all).toContainText('Type a whole number, 1 or more.');
+  await expect(window.getByLabel('Laps for Trial 2')).toHaveValue('5');
+
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
+  await expect(window.getByLabel('Laps for All classes')).toHaveValue('5');
+  await expect(window.getByLabel('Laps for Juniors')).toHaveValue('4');
+});
+
 test('"All events" closes the event and goes back to the start screen', async () => {
   await fillNewEvent(window);
   await window.getByRole('button', { name: 'Create event' }).click();

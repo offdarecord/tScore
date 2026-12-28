@@ -10,7 +10,7 @@
  */
 import type { RgbaImage } from './image.js';
 import { matColoured } from './mat.js';
-import type { Point } from './reader.js';
+import type { CardPose, Point } from './reader.js';
 
 /** Where in the picture, in nine parts. */
 export type PictureArea =
@@ -95,6 +95,13 @@ export const CARD_EVEN_LEVELS = 25;
  * column's, so ink, printing and holes fall below it.
  */
 const PAPER_SHARE = 0.9;
+/**
+ * The black column and this much round it, in column widths, isn't paper: its white numbers and
+ * blurred edges read as grey as paper in shadow, on a card whose column fills most of a cell.
+ */
+const COLUMN_ROOM = 0.15;
+/** A cell with less than this share of its points on paper is left out. */
+const CARD_CELL_SHARE = 0.25;
 /** A cell whose paper reads below this share of the best is ink (the black column), not paper. */
 const CARD_INK = 0.35;
 
@@ -203,9 +210,14 @@ export function matLight(frame: RgbaImage): MatLight {
  * The light on a card read (#271), from its outline in the frame (top left, top right, bottom
  * right, bottom left, as `cornersFromPose` gives them). Each cell's paper level is a high
  * quantile of its points, so ink, holes and printing don't count; a cell that is nearly all ink
- * (on the black column) is left out. Uneven when the darkest paper is well below the best lit.
+ * (on the black column) is left out. So is the column itself, given where it lies. Uneven when the
+ * darkest paper is well below the best lit.
  */
-export function cardLight(frame: RgbaImage, outline: readonly Point[]): CardLight {
+export function cardLight(
+  frame: RgbaImage,
+  outline: readonly Point[],
+  column: Pick<CardPose, 'bottom' | 'up' | 'right' | 'width' | 'length'> | null,
+): CardLight {
   const [tl, tr, br, bl] = outline;
   if (!tl || !tr || !br || !bl) return { even: true, lit: 0, darkest: 0, ratio: 1 };
   // A point of the card: s across (0 = left edge), t along (0 = top).
@@ -213,6 +225,19 @@ export function cardLight(frame: RgbaImage, outline: readonly Point[]): CardLigh
     x: (1 - t) * ((1 - s) * tl.x + s * tr.x) + t * ((1 - s) * bl.x + s * br.x),
     y: (1 - t) * ((1 - s) * tl.y + s * tr.y) + t * ((1 - s) * bl.y + s * br.y),
   });
+  const onColumn = (p: Point) => {
+    if (!column) return false;
+    const { bottom, up, right, width, length } = column;
+    const dx = p.x - bottom.x;
+    const dy = p.y - bottom.y;
+    const room = COLUMN_ROOM * width;
+    const along = dx * up.x + dy * up.y;
+    return (
+      Math.abs(dx * right.x + dy * right.y) < width / 2 + room &&
+      along > -room &&
+      along < length + room
+    );
+  };
   const span = 1 - 2 * CARD_INSET;
   const levels: number[] = [];
   for (let j = 0; j < CARD_ALONG; j++) {
@@ -224,10 +249,11 @@ export function cardLight(frame: RgbaImage, outline: readonly Point[]): CardLigh
           const t = CARD_INSET + (span * (j + (b + 0.5) / CARD_SAMPLES)) / CARD_ALONG;
           const p = at(s, t);
           if (p.x < 0 || p.y < 0 || p.x >= frame.width || p.y >= frame.height) continue;
+          if (onColumn(p)) continue;
           values.push(lumaAt(frame, p.x, p.y));
         }
       }
-      if (values.length < (CARD_SAMPLES * CARD_SAMPLES) / 2) continue;
+      if (values.length < CARD_SAMPLES * CARD_SAMPLES * CARD_CELL_SHARE) continue;
       levels.push(quantile(values, PAPER_SHARE));
     }
   }

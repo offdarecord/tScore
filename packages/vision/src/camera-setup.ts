@@ -508,7 +508,7 @@ export function checkBlankCard(frame: RgbaImage, marks: PassMarks = passMarks())
     );
     // Uneven paper (#271's measure) is glare when only a few parts (under a third) are well above
     // the paper's typical level; a shadow when the brighter parts are as many as the rest.
-    const light = cardLight(frame, outline);
+    const light = cardLight(frame, outline, pose);
     const above = sorted.filter((v) => v > typical + (marks.glare ?? 60) / 2).length;
     const brightOdd = glare.state === 'fail' && above < sorted.length / 3;
     if (clipped > 0) problems.push({ kind: 'clipped', share: clipped });

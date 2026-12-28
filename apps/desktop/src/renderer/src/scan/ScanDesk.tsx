@@ -1016,7 +1016,8 @@ export function ScanDesk({
       // A shadow on the card's paper (#271): said with the reading, and counted.
       const c = cornersFromPose(card.pose, type.profile);
       const shadow =
-        !!c && !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]).even;
+        !!c &&
+        !cardLight(got.frame, [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft], card.pose).even;
       const look = framed.byGrid
         ? 'grid'
         : framed.softened

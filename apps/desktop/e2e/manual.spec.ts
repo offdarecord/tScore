@@ -227,6 +227,39 @@ test('a rider with every lap in: Enter goes to edit the card, and L, + and − s
   await expect(rider).toBeFocused();
 });
 
+test('on a slow laptop, the cursor never leaves the box being typed in (#627)', async () => {
+  await eventAtManualEntry();
+  const rider = window.getByLabel('Rider: number or name');
+  const scores = window.getByLabel('Scores, section 1 onwards');
+  const lap = window.getByLabel('Lap L');
+
+  // A busy laptop runs its timers late: any cursor move left to one comes after the next key.
+  const late = 400;
+  await window.evaluate((ms) => {
+    const real = globalThis.setTimeout.bind(globalThis);
+    globalThis.setTimeout = ((run: () => void, wait = 0) =>
+      real(run, wait + ms)) as typeof setTimeout;
+  }, late);
+
+  // Number, Enter, scores, with no wait between them: every score lands in the scores box.
+  await rider.fill('21');
+  await window.keyboard.press('Enter');
+  await window.keyboard.type('0102530010');
+  await expect(scores).toHaveValue('0102530010');
+  await expect(rider).toHaveValue('21 Jamie Sample');
+
+  // Change the lap, then go straight back to the rider box: the cursor stays there, so a hyphen
+  // is typed, not taken as "previous lap".
+  await rider.focus();
+  await window.keyboard.press('NumpadAdd');
+  await expect(lap).toHaveValue('2');
+  await rider.focus();
+  await window.waitForTimeout(late * 2);
+  await window.keyboard.press('End');
+  await window.keyboard.press('Minus');
+  await expect(rider).toHaveValue('21 Jamie Sample-');
+});
+
 test('a card is typed in with the keyboard alone, checked as it is typed, and saved', async () => {
   await eventAtManualEntry();
   const rider = window.getByLabel('Rider: number or name');

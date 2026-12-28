@@ -181,3 +181,5 @@ line short; merge lines that say the same thing.
 - **A shortcut key is drawn, never written in brackets.** Not "Undo (Ctrl+Z)" on a visible label:
   `Kbd` in a button's `rightSection`, `KeyLabel` beside a box's label. (#617; `i18n.test.ts` checks
   every language's messages)
+- **Never move the cursor on a timer.** A `setTimeout` runs late on a slow laptop, so keys go in the
+  wrong box: move it in a `useLayoutEffect`, as the change is drawn. (#627; e2e `manual.spec.ts`)

@@ -49,6 +49,8 @@ export interface Shown {
   readonly labelLook?: SaveScan['labelLook'];
   /** How light its paper was in the picture (#595), for the log. */
   readonly paper?: PaperLevel;
+  /** The rows its frames differed on, for the log. */
+  readonly framesDiffer?: SaveScan['framesDiffer'];
   /** A shadow on the card's paper (#271). */
   readonly shadow?: boolean;
   /** The laps on the card and their rows (#513), when it may hold two. */

@@ -13,7 +13,7 @@ import {
 import { useState, type ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 import i18next from '../i18n';
-import type { CourseLap, OpenEvent } from '../../../shared/ipc';
+import type { CourseLap, CourseView, OpenEvent } from '../../../shared/ipc';
 import { DayPicker, MarkDnf, minutes, useCourse, useDnf } from './shared';
 import { ErrorAlert } from '../ErrorAlert';
 import { StatusBadge, statusBar, statusRow } from '../riders/RiderStatus';
@@ -81,6 +81,10 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
         ? r.overdue
         : true,
   );
+
+  // As on Still on course: anyone still out can be marked, once the event has started.
+  const canMark = (r: CourseView['riders'][number]) => view.started && r.state === 'out';
+  const marking = rows.some(canMark);
 
   return (
     <Stack gap="lg" maw={1300}>
@@ -245,6 +249,11 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
                   <Table.Th key={i}>{i18next.t('course.lapN', { lap: i + 1 })}</Table.Th>
                 ))}
                 <Table.Th>{i18next.t('course.totalSoFar')}</Table.Th>
+                {marking && (
+                  <Table.Th>
+                    <VisuallyHidden>{i18next.t('course.actions')}</VisuallyHidden>
+                  </Table.Th>
+                )}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -265,6 +274,20 @@ export function Progress(props: { event: OpenEvent; onStillOnCourse: () => void 
                   <Table.Td fw={700}>
                     {r.state === 'dns' ? i18next.t('course.dnsShort') : r.total}
                   </Table.Td>
+                  {marking && (
+                    <Table.Td>
+                      {canMark(r) && (
+                        <Group justify="flex-end">
+                          <MarkDnf
+                            number={r.number}
+                            name={r.name}
+                            noCards={r.noCards === true}
+                            onMark={mark}
+                          />
+                        </Group>
+                      )}
+                    </Table.Td>
+                  )}
                 </Table.Tr>
               ))}
             </Table.Tbody>

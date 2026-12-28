@@ -180,7 +180,7 @@ test('on a two-day event, a rider who didn’t finish day 1 rides day 2 and is u
   );
   const out = window.getByRole('row', { name: /Avery Stone/ });
   await out.getByRole('button', { name: 'Mark DNF…' }).click();
-  await out.getByRole('button', { name: 'Mark DNF', exact: true }).click();
+  await out.getByRole('button', { name: /^Mark DNF( Enter)?$/ }).click();
   await expect(window.getByText(/Rider 1 .* marked DNF/)).toBeVisible();
   await expect(board.getByRole('img', { name: 'Rider 1: did not finish' })).toHaveAttribute(
     'data-rider-status',

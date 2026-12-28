@@ -2344,7 +2344,7 @@
   },
   "cameraSetup": {
     "title": "Camera setup",
-    "intro": "Check each camera once on this laptop: about a minute, in three steps. tScore tunes the camera where it can, and remembers the result and settings for that camera.",
+    "intro": "Check each camera once on this laptop: a few minutes, in three steps. tScore tunes the camera where it can, and remembers the result and settings for that camera.",
     "back": "Skip for now",
     "done": "Done",
     "backHome": "Home",
@@ -2362,7 +2362,9 @@
     "looking": "Looking…",
     "notReady": "The camera isn't showing a picture yet.",
     "mat": {
-      "intro": "Clear the mat so it fills the camera's whole view, with nothing on it.",
+      "first": "First, stop too much light washing out the picture:",
+      "brightnessHelp": "Press the small sun on top of the camera until the mat looks black in the picture.",
+      "intro": "Then clear the mat so it fills the camera's whole view, with nothing on it.",
       "check": "Check the empty mat",
       "ok": "The mat is dark, matte and evenly lit.",
       "tooLight": "This mat is too light for holes to show clearly. Use a darker, matte mat.",
@@ -2379,10 +2381,12 @@
       }
     },
     "card": {
-      "intro": "Lay a blank scorecard flat on the mat, upright as cards are read at the desk, all of it in view. tScore checks it, then tunes the camera where it can.",
+      "intro": "Lay a blank scorecard flat on the mat, upright as cards are read at the desk, all of it in view. tScore checks it, then tunes the camera where it can. This can take a minute or two: leave the card still.",
       "check": "Check and tune",
       "checkAgain": "Check again",
-      "trying": "Tuning: trying {{control}}…",
+      "trying": "Tuning: trying {{control}} ({{n}} of {{total}})…",
+      "finishing": "Checking the settings kept…",
+      "progress": "Checking the card and tuning the camera",
       "ok": "The camera shows this card clearly enough to read.",
       "tuned": "tScore tuned the camera ({{count}} settings tried) and kept: {{settings}}.",
       "tunedNone": "tScore tried {{count}} settings and kept the camera as it was.",
@@ -2510,7 +2514,7 @@
         "matPatterned": "the mat has a light pattern",
         "matShadow": "there's a shadow on the mat"
       },
-      "offer": "This camera hasn't had its Camera setup check on this laptop. It takes about a minute.",
+      "offer": "This camera hasn't had its Camera setup check on this laptop. It takes a few minutes.",
       "check": "Check this camera",
       "checkAgain": "Check again",
       "notNow": "Not now",

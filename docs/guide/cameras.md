@@ -8,9 +8,12 @@ and [Camera setup](#camera-setup) below.
 
 Check each camera once on each laptop, at home before the first event: **Camera setup** on the
 home screen. The scan desk offers it too, above the camera view, for a camera that hasn't been checked (**Check this
-camera**, or **Not now**). It takes about a minute, in three steps:
+camera**, or **Not now**). It takes a few minutes, in three
+steps:
 
-1. **Empty mat.** Clear the mat. tScore checks the mat fills the view, is dark enough (holes
+1. **Empty mat.** First, stop too much light washing out the picture, as the moving picture
+   beside the tips shows: shade the mat, press the small sun on top of the camera until the mat
+   looks black in the picture, and leave the camera's own light off. Then clear the mat. tScore checks the mat fills the view, is dark enough (holes
    show as the mat through the card), is matte and plain (no shiny patch, no light weave), and
    is evenly lit (no shadow). A black mat counts as black even when the camera's colour shows
    it dark blue or orange; a dark blue or red cloth still fails. When the picture has a strong
@@ -25,7 +28,9 @@ camera**, or **Not now**). It takes about a minute, in three steps:
    the camera's picture size, exposure, brightness, contrast, sharpness and white balance, and
    keeps the settings that show the darkest column against the paper and the sharpest card. Each
    setting is judged on several pictures, and kept only when clearly better than the camera's
-   own; a camera is never left worse than it started. White balance is judged by how neutral the
+   own; a camera is never left worse than it started. This can take
+   a minute or two: leave the card still. A bar shows how far it has got, and the words under it
+   say what is being tried. White balance is judged by how neutral the
    card's paper looks. When settings read the card equally well, tScore keeps automatic exposure
    and white balance (they follow the light through the day), a value away from the very end
    of a control's range, and the largest picture size. Between fixed exposures that both show
@@ -77,6 +82,10 @@ again** beside it. When the settings are applied but a later step failed, it say
 "Camera tuned on 8 Dec 2026; check not passed: the test card didn't read right". **Dismiss** hides that line for that
 camera on that laptop until it is checked again (the result stays in Camera setup's table), and
 **Not now** on the offer to check a camera is remembered the same way.
+
+You choose the camera once on each laptop. Whichever screen you choose it on (Camera setup, the
+scan desk, the pre-event check or setting up a card type), the others start with it, with its
+rotation and its settings.
 
 **Reset this camera to its own settings**, beside the camera's name in Camera setup, clears its
 check and its settings and puts its autofocus, automatic exposure and automatic white balance

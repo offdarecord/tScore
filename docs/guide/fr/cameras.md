@@ -1,4 +1,4 @@
-<!-- translated-from: 62f126eb -->
+<!-- translated-from: 82d3793a -->
 
 # Caméras, tapis et lumière <a id="cameras-mat-and-light"></a>
 
@@ -12,9 +12,12 @@ ci-dessous.
 Vérifiez chaque caméra une fois sur chaque ordinateur, chez vous avant la première épreuve :
 **Réglage de la caméra** sur l'écran d'accueil. Le poste de scan le propose aussi, au-dessus de
 la vue de la caméra, pour une caméra pas encore vérifiée (**Vérifier cette caméra**, ou **Pas
-maintenant**). Cela prend environ une minute, en trois étapes :
+maintenant**). Cela prend quelques minutes, en trois étapes :
 
-1. **Tapis vide.** Dégagez le tapis. tScore vérifie que le tapis remplit la vue, qu'il est assez
+1. **Tapis vide.** D'abord, évitez que trop de lumière efface l'image, comme le montre l'image
+   animée à côté des conseils : ombragez le tapis, appuyez sur le petit soleil, sur le dessus de
+   la caméra, jusqu'à ce que le tapis paraisse noir à l'image, et laissez la lumière de la caméra
+   éteinte. Dégagez ensuite le tapis. tScore vérifie que le tapis remplit la vue, qu'il est assez
    sombre (les trous apparaissent comme le tapis à travers le carton), qu'il est mat et uni (pas
    de zone brillante, pas de trame claire), et qu'il est éclairé de façon régulière (pas
    d'ombre). Un tapis noir compte comme noir même quand la couleur de la caméra le montre bleu
@@ -31,7 +34,9 @@ maintenant**). Cela prend environ une minute, en trois étapes :
    luminosité, le contraste, la netteté et la balance des blancs de la caméra, et garde les
    réglages qui montrent la colonne la plus sombre par rapport au papier et le carton le plus
    net. Chaque réglage est jugé sur plusieurs images, et gardé seulement s'il est nettement
-   meilleur que celui de la caméra ; une caméra n'est jamais laissée moins bonne qu'au départ.
+   meilleur que celui de la caméra ; une caméra n'est jamais laissée moins bonne qu'au départ. Cela peut
+   prendre une minute ou deux : ne bougez pas le carton. Une barre montre où il en est, et les
+   mots dessous disent ce qui est essayé.
    La balance des blancs est jugée à la neutralité du papier du carton. Quand des réglages lisent
    le carton aussi bien, tScore garde l'exposition et la balance des blancs automatiques (elles
    suivent la lumière au fil de la journée), une valeur éloignée de l'extrémité de la plage de
@@ -93,6 +98,11 @@ vérification non réussie : le carton de test n'a pas été bien lu ». **Ignor
 ligne pour cette caméra sur cet ordinateur jusqu'à la prochaine vérification (le résultat reste
 dans le tableau du Réglage de la caméra), et **Pas maintenant**, en réponse à l'offre de vérifier
 une caméra, est mémorisé de la même façon.
+
+La caméra se choisit une seule fois sur chaque ordinateur. Quel que soit l'écran où vous la
+choisissez (le Réglage de la caméra, le poste de scan, le Contrôle préalable ou la
+configuration d'un type de carton), les autres commencent avec elle, avec sa rotation et ses
+réglages.
 
 **Remettre cette caméra sur ses propres réglages**, à côté du nom de la caméra dans le Réglage de
 la caméra, efface sa vérification et ses réglages, et réactive son autofocus, son exposition

@@ -1,4 +1,4 @@
-<!-- translated-from: 62f126eb -->
+<!-- translated-from: 82d3793a -->
 
 # Kameras, Unterlage und Licht <a id="cameras-mat-and-light"></a>
 
@@ -11,10 +11,13 @@ unten.
 
 Prüfen Sie jede Kamera einmal auf jedem Laptop, zu Hause vor der ersten Veranstaltung: **Kamera
 einrichten** auf der Startseite. Der Scanplatz bietet es auch an, über dem Kamerabild, für eine
-noch nicht geprüfte Kamera (**Diese Kamera prüfen** oder **Jetzt nicht**). Es dauert etwa eine
-Minute, in drei Schritten:
+noch nicht geprüfte Kamera (**Diese Kamera prüfen** oder **Jetzt nicht**). Es dauert ein paar
+Minuten, in drei Schritten:
 
-1. **Leere Unterlage.** Räumen Sie die Unterlage frei. tScore prüft, ob die Unterlage das Bild
+1. **Leere Unterlage.** Verhindern Sie zuerst, dass zu viel Licht das Bild verblassen lässt, wie
+   das bewegte Bild neben den Tipps zeigt: Beschatten Sie die Unterlage, drücken Sie die kleine
+   Sonne oben auf der Kamera, bis die Unterlage im Bild schwarz aussieht, und lassen Sie die
+   Leuchte der Kamera aus. Räumen Sie dann die Unterlage frei. tScore prüft, ob die Unterlage das Bild
    füllt, dunkel genug ist (Löcher erscheinen als die Unterlage durch die Karte), matt und
    einfarbig ist (keine glänzende Stelle, kein helles Gewebe) und gleichmäßig beleuchtet ist
    (kein Schatten). Eine schwarze Unterlage zählt als schwarz, auch wenn die Farbe der Kamera sie
@@ -31,7 +34,9 @@ Minute, in drei Schritten:
    Helligkeit, Kontrast, Schärfe und Weißabgleich der Kamera aus und behält die Einstellungen,
    die die dunkelste Spalte gegenüber dem Papier und die schärfste Karte zeigen. Jede Einstellung
    wird an mehreren Bildern beurteilt und nur behalten, wenn sie klar besser ist als die der
-   Kamera selbst; eine Kamera wird nie schlechter hinterlassen, als sie anfing. Der Weißabgleich
+   Kamera selbst; eine Kamera wird nie schlechter hinterlassen, als sie anfing. Das kann ein bis
+   zwei Minuten dauern: Lassen Sie die Karte ruhig liegen. Ein Balken zeigt, wie weit es ist, und
+   die Worte darunter sagen, was gerade probiert wird. Der Weißabgleich
    wird danach beurteilt, wie neutral das Papier der Karte aussieht. Wenn Einstellungen die Karte
    gleich gut lesen, behält tScore automatische Belichtung und automatischen Weißabgleich (sie
    folgen dem Licht im Lauf des Tages), einen Wert abseits des äußersten Endes des
@@ -95,6 +100,10 @@ nicht bestanden: die Testkarte wurde nicht richtig gelesen“. **Ausblenden** ve
 für diese Kamera auf diesem Laptop, bis sie erneut geprüft wird (das Ergebnis bleibt in der
 Tabelle von Kamera einrichten), und **Jetzt nicht** beim Angebot, eine Kamera zu prüfen, wird
 genauso gemerkt.
+
+Die Kamera wählen Sie auf jedem Laptop nur einmal. Egal auf welcher Seite Sie sie wählen (Kamera
+einrichten, der Scanplatz, die Vorab-Prüfung oder beim Einrichten eines
+Kartentyps): Die anderen beginnen mit ihr, mit ihrer Drehung und ihren Einstellungen.
 
 **Diese Kamera auf ihre eigenen Einstellungen zurücksetzen**, neben dem Namen der Kamera in
 Kamera einrichten, löscht ihre Prüfung und ihre Einstellungen und schaltet Autofokus,

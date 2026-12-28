@@ -211,6 +211,12 @@ test('Camera setup checks the mat, tunes the camera on a blank card, reads the t
 
   // 1. The empty mat.
   await expect(step).toHaveAccessibleName('Step 1 of 3: Empty mat');
+  // The light first: turn the camera's own brightness down, then clear the mat.
+  await expect(step.getByRole('listitem')).toHaveText([
+    /^Shade the mat/,
+    /^Brightness: turn it down.*until the mat looks black/,
+    /^Camera light: off/,
+  ]);
   const checkMat = step.getByRole('button', { name: 'Check the empty mat' });
   await expect(checkMat).toBeEnabled({ timeout: 10_000 });
   await window.waitForTimeout(500);
@@ -223,6 +229,15 @@ test('Camera setup checks the mat, tunes the camera on a blank card, reads the t
   await expect(step).toHaveAccessibleName('Step 2 of 3: Blank card');
   await show('greyCard');
   await step.getByRole('button', { name: 'Check and tune' }).click();
+  // A bar in the button's place shows how far tuning has got, and words say what is being tried.
+  const bar = step.getByRole('progressbar', { name: 'Checking the card and tuning the camera' });
+  await expect(window.getByText('Tuning: trying contrast (1 of 1)…')).toBeVisible({
+    timeout: 20_000,
+  });
+  const got = async () => Number(await bar.getAttribute('aria-valuenow'));
+  const early = await got();
+  expect(early).toBeGreaterThan(0);
+  await expect.poll(got, { timeout: 20_000 }).toBeGreaterThan(early);
   await expect(step.getByTestId('tuned')).toHaveText(
     'tScore tuned the camera (5 settings tried) and kept: contrast 75.',
     { timeout: 60_000 },
@@ -381,6 +396,48 @@ test('a black mat under a blue colour cast passes, and the cast is pointed out w
     cast.getByRole('button', { name: 'Reset this camera to its own settings' }),
   ).toBeVisible();
   await accessible('Camera setup: a colour cast');
+});
+
+test('a camera chosen and tuned in Camera setup is the one the other screens start with', async () => {
+  test.setTimeout(120_000);
+  await fakeCamera(true, ['greyCard']);
+  // Another camera, used on this laptop before and not plugged in now.
+  await window.evaluate(() => {
+    const label = 'Older document camera (5678:cdef)';
+    localStorage.setItem('tscore.scan.camera', 'older-camera');
+    localStorage.setItem(
+      'tscore.scan.cameraInfo',
+      JSON.stringify({ deviceId: 'older-camera', label, usb: '5678:cdef' }),
+    );
+  });
+  const select = window.getByLabel('Camera', { exact: true });
+  await openCameraSetup();
+  await window.getByLabel('Rotate', { exact: true }).selectOption('180');
+  await window.getByRole('button', { name: 'Next step' }).click();
+  const step = window.getByRole('region', { name: /^Step 2 of 3/ });
+  await step.getByRole('button', { name: 'Check and tune' }).click();
+  await expect(step.getByTestId('tuned')).toContainText('contrast 75', { timeout: 60_000 });
+  await window.getByRole('button', { name: 'Home', exact: true }).click();
+
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const nav = window.getByRole('navigation', { name: 'Event' });
+  await window.evaluate(() => {
+    (globalThis as unknown as { __applied: unknown[] }).__applied = [];
+  });
+
+  // The scan desk: the same camera, its turn and its tuning, nothing chosen again.
+  await nav.getByRole('button', { name: 'Scan desk' }).click();
+  await expect(select).toHaveValue('example-camera');
+  await expect(window.getByLabel('Rotate', { exact: true })).toHaveValue('180');
+  await expect.poll(advancedSets, { timeout: 15_000 }).toContainEqual({ contrast: 75 });
+
+  // The pre-event check too.
+  await nav.getByRole('button', { name: 'Pre-event check' }).click();
+  await expect(select).toHaveValue('example-camera');
 });
 
 test('the scan desk offers the check for a camera not checked, and says when one passed', async () => {

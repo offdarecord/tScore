@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { launchApp, settled, type Launched } from './app';
 
 // The camera brightness reminder, the first time the Scan desk opens each time tScore starts.
 // Other tests never see it: it shows only with TSCORE_TEST_WELCOME.
@@ -39,6 +39,7 @@ test('the scan desk reminds once each start; Esc closes it and the desk carries 
   await expect(reminder()).toBeVisible();
   await expect(reminder()).toContainText('Press the small sun on top of the camera.');
   await expect(window.getByRole('button', { name: /Start scanning/ })).toBeFocused();
+  await settled(window);
   const results = await new AxeBuilder({ page: window })
     .setLegacyMode(true)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

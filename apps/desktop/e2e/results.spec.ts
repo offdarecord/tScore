@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { launchApp, settled, type Launched } from './app';
 import { filesIn, saveResultsTo } from './save-results';
 
 // Invented riders only.
@@ -264,6 +264,8 @@ test('Save all turns into a bar with Stop beside it, then into Open folder, in o
       g.hold = h;
     }, on);
 
+  // The key does nothing until the results have loaded and the button shows.
+  await expect(window.getByRole('button', { name: /^Save results…/ })).toBeEnabled();
   await window.keyboard.press('ControlOrMeta+s');
   const dialog = window.getByRole('dialog', { name: 'Save results' });
   await expect(dialog.getByText(/^Results are provisional/)).toBeVisible();
@@ -382,6 +384,7 @@ test("a rider's score sheet is saved from their row", async () => {
 });
 
 async function expectAccessible() {
+  await settled(window);
   const results = await new AxeBuilder({ page: window })
     .setLegacyMode(true)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

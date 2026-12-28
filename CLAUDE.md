@@ -56,6 +56,7 @@ If nothing fits, make it shared (renderer root, documented here and in
 | A button that brings in an entry list file (spreadsheet mark)     | `EntryListButton`                                |
 | A feature not built yet                                           | `ComingSoonButton`                               |
 | Show an `AppError` to the user                                    | `ErrorAlert`                                     |
+| Show a box's key beside its label (Lap `L`)                       | `KeyLabel`                                       |
 | Mark a required box with no field label (table header)            | `RequiredMark`                                   |
 | Warn before leaving with unsaved changes                          | `useUnsavedChanges` / `useLeave` (`unsaved.tsx`) |
 | Help button or link to a guide page                               | `HelpButton` / `HelpLink` (`help/Help.tsx`)      |
@@ -166,3 +167,6 @@ line short; merge lines that say the same thing.
 - **Keep messages, not finished words.** Text kept in state, or sent ready-made by the main process,
   stays in the old language after a language change: use `useWords`, send a `WordsRef`, or ask again
   when the language changes. (#310; lint bans `setX(t('…'))`, e2e `language.spec.ts`)
+- **A shortcut key is drawn, never written in brackets.** Not "Undo (Ctrl+Z)" on a visible label:
+  `Kbd` in a button's `rightSection`, `KeyLabel` beside a box's label. (#617; `i18n.test.ts` checks
+  every language's messages)

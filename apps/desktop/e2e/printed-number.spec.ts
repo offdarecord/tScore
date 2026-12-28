@@ -56,7 +56,7 @@ async function deskWithTwoRiders(second = 62) {
  */
 async function chooseLap(lap: string) {
   const radio = window
-    .getByRole('radiogroup', { name: 'Lap (L)' })
+    .getByRole('radiogroup', { name: 'Lap L' })
     .getByRole('radio', { name: lap, exact: true });
   await expect(radio).toBeAttached();
   if (!(await radio.isChecked())) await window.keyboard.press(lap);
@@ -113,7 +113,7 @@ test('a QR code that reads while the desk is asking takes over from the printed 
   // The same card, its QR code now clear: no question left, only the reading to confirm.
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();
   await expect(status).not.toContainText('Is this card', { timeout: 10_000 });
-  await expect(window.getByRole('radiogroup', { name: 'Lap (L)' })).toHaveCount(0);
+  await expect(window.getByRole('radiogroup', { name: 'Lap L' })).toHaveCount(0);
   await expect(window.getByText(/Last card saved/)).toHaveCount(0);
   await confirmReading(window);
   await expect(window.getByRole('log', { name: 'Last card' })).toContainText(
@@ -144,7 +144,7 @@ test('the lap of a card whose QR code did not read can be changed, and a lap alr
   await expect(status).toContainText('Is this card 26 · Avery Stone', { timeout: 10_000 });
   await chooseLap('2');
   const reading = window.getByRole('region', { name: 'Card read' });
-  const lap = window.getByRole('radiogroup', { name: 'Lap (L)' });
+  const lap = window.getByRole('radiogroup', { name: 'Lap L' });
   await expect(lap.getByRole('radio', { name: '2' })).toBeChecked();
 
   // L steps the lap; round past the last lap back to lap 1, which is already in.
@@ -174,7 +174,7 @@ test('a card with no label asks for the rider, then the lap, and never saves a l
   const whose = window.getByRole('region', { name: 'Whose card is this?' });
   const find = window.getByLabel('Rider for a card with no label: number or name');
   const save = window.getByRole('button', { name: 'Save this reading' });
-  const lap = window.getByRole('radiogroup', { name: 'Lap (L)' });
+  const lap = window.getByRole('radiogroup', { name: 'Lap L' });
 
   // The scores show, and the cursor is already in the rider box.
   await practice.click();

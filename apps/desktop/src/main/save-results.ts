@@ -10,7 +10,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pictureParts, type ResultsTypes } from '@tscore/core';
 import { StoreError, type EventStore } from '@tscore/store';
-import { dialog, shell, type BrowserWindow } from 'electron';
+import { shell, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import {
   IPC,
@@ -21,6 +21,7 @@ import {
   type SaveResultsProgress,
   type SaveResultsRequest,
 } from '../shared/ipc';
+import { chooseFile } from './dialogs';
 import { resultsWords, t } from './i18n';
 import {
   finalRevision,
@@ -124,16 +125,12 @@ export async function chooseResultsFolder(
   store: EventStore,
   win: BrowserWindow | null,
 ): Promise<string | null> {
-  const options: Electron.OpenDialogOptions = {
+  const folder = await chooseFile(win, {
     title: t('dialog.resultsFolder'),
     defaultPath: dirname(defaultFolder(store)),
     properties: ['openDirectory', 'createDirectory'],
-  };
-  const picked = win
-    ? await dialog.showOpenDialog(win, options)
-    : await dialog.showOpenDialog(options);
-  const folder = picked.filePaths[0];
-  if (picked.canceled || !folder) return null;
+  });
+  if (!folder) return null;
   allowed.add(key(folder));
   return folder;
 }

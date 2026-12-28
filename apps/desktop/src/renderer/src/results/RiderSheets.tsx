@@ -138,14 +138,18 @@ export function RiderSheets(props: {
 
           <Group justify="flex-end" wrap="wrap" gap="sm">
             <Group gap="sm">
-              <Button variant="default" onClick={props.onClose} rightSection={<Kbd>Esc</Kbd>}>
+              <Button
+                variant="default"
+                onClick={props.onClose}
+                rightSection={<Kbd>{t('keys.esc')}</Kbd>}
+              >
                 {t('sheets.cancel')}
               </Button>
               <Button
                 type="submit"
                 loading={busy}
                 disabled={!plan || plan.riders === 0}
-                rightSection={<Kbd>Enter</Kbd>}
+                rightSection={<Kbd>{t('keys.enter')}</Kbd>}
               >
                 {t('sheets.save')}
               </Button>

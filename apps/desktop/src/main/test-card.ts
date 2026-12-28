@@ -5,8 +5,9 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { testCardSvg } from '@tscore/vision';
-import { app, dialog, type BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 import type { Outcome } from '../shared/ipc';
+import { chooseSave } from './dialogs';
 import { attemptAsync } from './events';
 import { t } from './i18n';
 import { pdfOf } from './results';
@@ -25,16 +26,13 @@ function sheet(): string {
 /** Ask where to save the test card, then save it. The path, or null if cancelled. */
 export function saveTestCard(win: BrowserWindow | null): Promise<Outcome<string | null>> {
   return attemptAsync('save the test card', async () => {
-    const options: Electron.SaveDialogOptions = {
+    const file = await chooseSave(win, {
       title: t('dialog.testCard'),
       defaultPath: join(app.getPath('documents'), `${t('cameraSetup.sheet.title')}.pdf`),
       filters: [{ name: t('dialog.pdf'), extensions: ['pdf'] }],
-    };
-    const picked = win
-      ? await dialog.showSaveDialog(win, options)
-      : await dialog.showSaveDialog(options);
-    if (picked.canceled || !picked.filePath) return null;
-    writeFileSync(picked.filePath, await pdfOf(sheet()));
-    return picked.filePath;
+    });
+    if (!file) return null;
+    writeFileSync(file, await pdfOf(sheet()));
+    return file;
   });
 }

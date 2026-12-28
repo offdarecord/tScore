@@ -580,6 +580,9 @@
     "more": "More for riders"
   },
   "entryPlace": {
+    "signedInPage": "Signed in to Entry Place",
+    "notFinishedPage": "Sign-in not finished",
+    "closeTab": "You can close this tab and go back to tScore.",
     "title": "Import from Entry Place",
     "newTitle": "New event from Entry Place",
     "useEvent": "Use this event",
@@ -1883,6 +1886,7 @@
     "done": "Done"
   },
   "suggest": {
+    "pasteHere": "The suggestion is on the clipboard: paste it here ({{paste}}).",
     "email": "Your mail app should now be open with the suggestion in it. Check it, then send.",
     "emailAndClipboard": "It was too long to fit in an email link, so it’s on the clipboard: paste it into the email ({{paste}}), then send.",
     "clipboard": "Copied. Paste it into an email to {{email}}, or a message.",
@@ -2695,7 +2699,16 @@
     "putBackLabel": "Put back rider {{number}} lap {{lap}}",
     "listHelp": "Removed cards aren't counted. Put back returns the scores and any penalty that went with them, while that lap is still empty."
   },
+  "fileNames": {
+    "labels": "{{code}} card labels",
+    "labelsNotPrinted": "{{code}} card labels not yet printed",
+    "labelsRider": "{{code}} card labels rider {{number}}",
+    "labelTest": "label alignment test {{template}}",
+    "seriesPoints": "{{name}} points",
+    "suggestion": "tScore feature suggestion"
+  },
   "keys": {
+    "paste": "Ctrl+V",
     "enter": "Enter",
     "esc": "Esc",
     "backspace": "Backspace",

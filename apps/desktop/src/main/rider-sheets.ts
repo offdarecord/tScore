@@ -16,9 +16,11 @@ import {
 } from '@tscore/core';
 import { StoreError, type EventStore, type RiderCard } from '@tscore/store';
 import { straightenColour, straightScale } from '@tscore/vision';
-import { app, dialog, nativeImage, type BrowserWindow } from 'electron';
+import { app, nativeImage, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import type { CardPhotoView, RiderSheetsPlan, RiderSheetsRequest } from '../shared/ipc';
+import { chooseSave } from './dialogs';
+import { safeName } from './file-name';
 import { t } from './i18n';
 import { photoViewFor } from './photo-view';
 import { eventDates, logoUris, pdfOf, rememberExport, report } from './results';
@@ -187,7 +189,7 @@ function straightened(image: Electron.NativeImage, view: CardPhotoView) {
 /** A safe file name: "DEMO1 rider 14 score sheet.pdf". */
 function fileName(store: EventStore, request: RiderSheetsRequest): string {
   const base = t('sheets.fileOne', { code: store.setup.event.code, number: request.number });
-  return `${base.replace(/[<>:"/\\|?*]/g, '')}.pdf`;
+  return `${safeName(base)}.pdf`;
 }
 
 /**
@@ -247,15 +249,12 @@ export async function saveRiderSheets(
 ): Promise<string | null> {
   const { riders, provisional } = chosen(store, request);
   if (riders.length === 0) throw noSheets();
-  const options: Electron.SaveDialogOptions = {
+  const file = await chooseSave(win, {
     title: t('dialog.riderSheets'),
     defaultPath: join(store.folder, 'exports', fileName(store, request)),
     filters: [{ name: t('dialog.pdf'), extensions: ['pdf'] }],
-  };
-  const picked = win
-    ? await dialog.showSaveDialog(win, options)
-    : await dialog.showSaveDialog(options);
-  if (picked.canceled || !picked.filePath) return null;
+  });
+  if (!file) return null;
 
   const started = performance.now();
   const { html, photos, pages } = sheetsHtml(
@@ -264,8 +263,8 @@ export async function saveRiderSheets(
     provisional,
     request.juniorInitials === true,
   );
-  writeFileSync(picked.filePath, await pdfOf(html));
-  rememberExport(picked.filePath);
+  writeFileSync(file, await pdfOf(html));
+  rememberExport(file);
   log.info('rider score sheet saved', {
     eventId: store.eventId,
     number: request.number,
@@ -273,5 +272,5 @@ export async function saveRiderSheets(
     photos,
     ms: Math.round(performance.now() - started),
   });
-  return picked.filePath;
+  return file;
 }

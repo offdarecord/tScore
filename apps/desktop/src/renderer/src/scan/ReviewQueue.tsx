@@ -662,7 +662,7 @@ function ReviewCard(props: {
           disabled={!ready}
           loading={busy}
           onClick={save}
-          rightSection={<Kbd style={hint}>Enter</Kbd>}
+          rightSection={<Kbd style={hint}>{t('keys.enter')}</Kbd>}
         >
           {t('review.save')}
         </Button>

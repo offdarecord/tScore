@@ -27,8 +27,10 @@ import {
   type SeriesRoundInfo,
   type SeriesSetup,
 } from '@tscore/store';
-import { app, dialog, type BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 import type { SeriesChange, SeriesSummary, SeriesView } from '../shared/ipc';
+import { chooseSave } from './dialogs';
+import { safeName } from './file-name';
 import { pdfOf, rememberExport } from './results';
 import { coreT, pageDateLocale, pageLanguage, t } from './i18n';
 
@@ -252,21 +254,18 @@ export async function exportSeries(
   win: BrowserWindow | null,
 ): Promise<string | null> {
   const setup = setupOf(eventsDir, file);
-  const options: Electron.SaveDialogOptions = {
+  const path = await chooseSave(win, {
     title: kind === 'pdf' ? t('dialog.seriesPdf') : t('dialog.seriesCsv'),
     defaultPath: join(
       app.getPath('documents'),
-      `${setup.name.replace(/[<>:"/\\|?*]/g, '')} points.${kind}`,
+      `${safeName(t('fileNames.seriesPoints', { name: setup.name }))}.${kind}`,
     ),
     filters:
       kind === 'pdf'
         ? [{ name: t('dialog.pdf'), extensions: ['pdf'] }]
         : [{ name: t('dialog.csv'), extensions: ['csv'] }],
-  };
-  const picked = win
-    ? await dialog.showSaveDialog(win, options)
-    : await dialog.showSaveDialog(options);
-  if (picked.canceled || !picked.filePath) return null;
+  });
+  if (!path) return null;
   const { tally, labels, notCounted, clubLogo } = build(setup, juniorInitials);
   const opts = {
     name: setup.name,
@@ -286,9 +285,9 @@ export async function exportSeries(
     lang: pageLanguage(),
     ...(clubLogo && { clubLogo }),
   };
-  if (kind === 'csv') writeFileSync(picked.filePath, seriesCsv(tally, opts), 'utf8');
-  else writeFileSync(picked.filePath, await pdfOf(seriesHtml(tally, opts)));
-  rememberExport(picked.filePath);
+  if (kind === 'csv') writeFileSync(path, seriesCsv(tally, opts), 'utf8');
+  else writeFileSync(path, await pdfOf(seriesHtml(tally, opts)));
+  rememberExport(path);
   log.info('series points saved', { kind, rounds: labels.length, juniorInitials });
-  return picked.filePath;
+  return path;
 }

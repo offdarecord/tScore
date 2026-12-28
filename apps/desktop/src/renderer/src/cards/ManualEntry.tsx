@@ -562,7 +562,7 @@ export function ManualEntry({
                     ref={editRef}
                     variant="default"
                     onClick={() => edit(existing)}
-                    rightSection={<Kbd>Enter</Kbd>}
+                    rightSection={<Kbd>{t('keys.enter')}</Kbd>}
                   >
                     {t('manual.editInstead')}
                   </Button>
@@ -631,7 +631,7 @@ export function ManualEntry({
                 size="md"
                 disabled={!rider || !typed.complete || existing !== undefined}
                 onClick={() => void save()}
-                rightSection={<Kbd>Enter</Kbd>}
+                rightSection={<Kbd>{t('keys.enter')}</Kbd>}
               >
                 {editing ? t('manual.saveChange') : t('manual.saveCard')}
               </Button>
@@ -639,7 +639,7 @@ export function ManualEntry({
                 size="md"
                 variant="default"
                 onClick={() => clear()}
-                rightSection={<Kbd>Esc</Kbd>}
+                rightSection={<Kbd>{t('keys.esc')}</Kbd>}
               >
                 {editing ? t('manual.cancelEdit') : t('manual.clear')}
               </Button>

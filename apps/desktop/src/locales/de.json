@@ -580,6 +580,9 @@
     "more": "Mehr zu Fahrern"
   },
   "entryPlace": {
+    "signedInPage": "Bei Entry Place angemeldet",
+    "notFinishedPage": "Anmeldung nicht abgeschlossen",
+    "closeTab": "Sie können diesen Tab schließen und zu tScore zurückkehren.",
     "title": "Aus Entry Place importieren",
     "newTitle": "Neue Veranstaltung aus Entry Place",
     "useEvent": "Diese Veranstaltung verwenden",
@@ -1883,6 +1886,7 @@
     "done": "Fertig"
   },
   "suggest": {
+    "pasteHere": "Der Vorschlag ist in der Zwischenablage: Fügen Sie ihn hier ein ({{paste}}).",
     "email": "Ihr Mailprogramm sollte jetzt mit dem Vorschlag offen sein. Prüfen, dann senden.",
     "emailAndClipboard": "Er war zu lang für einen E-Mail-Link und liegt daher in der Zwischenablage: in die E-Mail einfügen ({{paste}}), dann senden.",
     "clipboard": "Kopiert. In eine E-Mail an {{email}} oder eine Nachricht einfügen.",
@@ -2695,7 +2699,16 @@
     "putBackLabel": "Fahrer {{number}} Runde {{lap}} zurückholen",
     "listHelp": "Entfernte Karten zählen nicht. Zurückholen bringt die Wertungen und jede mit ihnen entfernte Strafe zurück, solange diese Runde noch leer ist."
   },
+  "fileNames": {
+    "labels": "{{code}} Kartenetiketten",
+    "labelsNotPrinted": "{{code}} Kartenetiketten noch nicht gedruckt",
+    "labelsRider": "{{code}} Kartenetiketten Fahrer {{number}}",
+    "labelTest": "Etiketten-Ausrichtungstest {{template}}",
+    "seriesPoints": "{{name}} Punkte",
+    "suggestion": "tScore Funktionsvorschlag"
+  },
   "keys": {
+    "paste": "Strg+V",
     "enter": "Eingabe",
     "esc": "Esc",
     "backspace": "Rücktaste",

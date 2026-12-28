@@ -16,6 +16,7 @@
  */
 import { sectionsCsvPath } from '@tscore/core';
 import { SAVE_RESULTS_GROUPS, SAVE_RESULTS_ITEMS, type SaveResultsItem } from '../shared/ipc';
+import { safeName } from './file-name';
 
 /** The words a folder's files are named with, in the event's results language. */
 export interface SaveWords {
@@ -54,25 +55,6 @@ export interface SheetRider {
   readonly number: number;
   /** As published: a junior's surname may already be an initial. */
   readonly name: string;
-}
-
-/** Windows' reserved device names, which can't be a file's name whatever its ending. */
-const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
-
-/**
- * A name that's safe as a file or folder name on Windows and macOS: no `<>:"/\|?*` or control
- * characters, no trailing dots or spaces, no reserved device name, at most 100 characters.
- */
-export function safeName(name: string, fallback = 'results'): string {
-  const cleaned = name
-    // eslint-disable-next-line no-control-regex -- control characters aren't allowed in names
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 100)
-    .replace(/[. ]+$/, '');
-  if (!cleaned) return fallback;
-  return RESERVED.test(cleaned.split('.')[0] ?? '') ? `_${cleaned}` : cleaned;
 }
 
 /** "DEMO1 results 2027-02-06", "DEMO1 summary results FINAL rev 2 2027-02-06". */

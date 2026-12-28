@@ -4,33 +4,31 @@
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { app, dialog, type BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import sample from '../../../../site/tscore-rider-list-sample.csv?raw';
 import type { Outcome } from '../shared/ipc';
 import { saveFailed } from './app-error';
+import { chooseSave } from './dialogs';
 import { t } from './i18n';
 
 /** Shows the save dialog, then saves the sample. The saved path, or null if cancelled. */
 export async function saveSampleRiderList(
   win: BrowserWindow | null,
 ): Promise<Outcome<string | null>> {
-  const options: Electron.SaveDialogOptions = {
+  const file = await chooseSave(win, {
     title: t('dialog.saveSampleRiderList'),
     defaultPath: join(app.getPath('documents'), 'tscore-rider-list-sample.csv'),
     filters: [{ name: t('dialog.csv'), extensions: ['csv'] }],
-  };
-  const picked = win
-    ? await dialog.showSaveDialog(win, options)
-    : await dialog.showSaveDialog(options);
-  if (picked.canceled || !picked.filePath) return { ok: true, value: null };
+  });
+  if (!file) return { ok: true, value: null };
   try {
     // As it is, byte for byte: UTF-8 with its byte-order mark, so Excel reads it as UTF-8.
-    writeFileSync(picked.filePath, sample, 'utf8');
+    writeFileSync(file, sample, 'utf8');
   } catch (err) {
     log.warn('saving the sample rider list failed', err);
     return saveFailed(err);
   }
   log.info('sample rider list saved');
-  return { ok: true, value: picked.filePath };
+  return { ok: true, value: file };
 }

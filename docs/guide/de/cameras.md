@@ -1,4 +1,4 @@
-<!-- translated-from: 717470b1 -->
+<!-- translated-from: 82d3793a -->
 
 # Kameras, Unterlage und Licht <a id="cameras-mat-and-light"></a>
 
@@ -100,6 +100,10 @@ nicht bestanden: die Testkarte wurde nicht richtig gelesen“. **Ausblenden** ve
 für diese Kamera auf diesem Laptop, bis sie erneut geprüft wird (das Ergebnis bleibt in der
 Tabelle von Kamera einrichten), und **Jetzt nicht** beim Angebot, eine Kamera zu prüfen, wird
 genauso gemerkt.
+
+Die Kamera wählen Sie auf jedem Laptop nur einmal. Egal auf welcher Seite Sie sie wählen (Kamera
+einrichten, der Scanplatz, die Vorab-Prüfung oder beim Einrichten eines
+Kartentyps): Die anderen beginnen mit ihr, mit ihrer Drehung und ihren Einstellungen.
 
 **Diese Kamera auf ihre eigenen Einstellungen zurücksetzen**, neben dem Namen der Kamera in
 Kamera einrichten, löscht ihre Prüfung und ihre Einstellungen und schaltet Autofokus,

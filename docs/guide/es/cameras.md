@@ -1,4 +1,4 @@
-<!-- translated-from: 717470b1 -->
+<!-- translated-from: 82d3793a -->
 
 # Cámaras, tapete y luz <a id="cameras-mat-and-light"></a>
 
@@ -98,6 +98,10 @@ al lado. Cuando los ajustes se aplican pero un paso posterior falló, dice las d
 **Descartar** oculta esa línea para esa cámara en ese portátil hasta que se vuelva a comprobar
 (el resultado sigue en la tabla del Ajuste de la cámara), y **Ahora no** en la oferta de
 comprobar una cámara se recuerda de la misma manera.
+
+La cámara se elige una sola vez en cada portátil. La elijas en la pantalla que la elijas (el Ajuste
+de la cámara, la mesa de escaneo, la Revisión previa o al configurar un tipo de tarjeta), las
+demás empiezan con ella, con su giro y sus ajustes.
 
 **Devolver esta cámara a sus propios ajustes**, junto al nombre de la cámara en el Ajuste de la
 cámara, borra su comprobación y sus ajustes y vuelve a activar su enfoque automático, su

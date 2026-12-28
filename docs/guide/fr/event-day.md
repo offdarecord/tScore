@@ -1,4 +1,4 @@
-<!-- translated-from: df63b07b -->
+<!-- translated-from: cc8c56db -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -104,7 +104,9 @@ demande d'appuyer sur le bouton de luminosité de la caméra elle-même. Voir
    n'est supprimé : l'historique du carton et le journal d'audit gardent l'enregistrement et
    l'annulation. Annuler s'arrête à un carton modifié depuis sur un autre écran (Saisie manuelle,
    À vérifier, une correction) : modifiez celui-là dans la Saisie manuelle.
-5. Retirez le carton, et posez le suivant.
+5. Retirez le carton, et posez le suivant. Si vous le posez directement à la place du précédent,
+   tScore reconnaît à son code QR que c'est un autre carton. Si son code QR est illisible,
+   retirez-le d'abord un instant.
 
 Une lecture qui attend **Entrée** peut s'afficher comme la **Ligne** de cases de score, le
 **Carton** dessiné tel qu'il est imprimé (seulement les zones que roule le pilote, chaque score à

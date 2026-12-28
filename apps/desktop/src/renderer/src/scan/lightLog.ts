@@ -139,6 +139,10 @@ export interface DeskPaceReading {
   readonly cards: number;
   /** Saving a card, from the desk asking to its answer, in ms. */
   readonly saveMs: { readonly mean: number; readonly max: number } | null;
+  /** From the first frame a card dealt with was gone from, to the desk being ready again, in ms. */
+  readonly liftMs: { readonly mean: number; readonly max: number } | null;
+  /** Cards swapped for the next without the desk seeing the first go: known by the QR code. */
+  readonly swaps: number;
 }
 
 /** The scan desk's pace (#413), counted between the light's lines and taken with each. */
@@ -146,6 +150,8 @@ export class DeskPace {
   #loop: number[] = [];
   #screen: number[] = [];
   #save: number[] = [];
+  #lift: number[] = [];
+  #swaps = 0;
 
   frame(ms: number, onScreen: number): void {
     this.#loop.push(ms);
@@ -154,6 +160,14 @@ export class DeskPace {
 
   saved(ms: number): void {
     this.#save.push(ms);
+  }
+
+  lifted(ms: number): void {
+    this.#lift.push(ms);
+  }
+
+  swapped(): void {
+    this.#swaps++;
   }
 
   take(): DeskPaceReading {
@@ -171,10 +185,14 @@ export class DeskPace {
       slowFrames: this.#loop.filter((ms) => ms > SLOW_FRAME_MS).length,
       cards: this.#save.length,
       saveMs: stats(this.#save),
+      liftMs: stats(this.#lift),
+      swaps: this.#swaps,
     };
     this.#loop = [];
     this.#screen = [];
     this.#save = [];
+    this.#lift = [];
+    this.#swaps = 0;
     return r;
   }
 }

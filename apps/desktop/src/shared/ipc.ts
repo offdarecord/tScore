@@ -808,6 +808,9 @@ export interface DeskLightInfo {
     readonly slowFrames: number;
     readonly cards: number;
     readonly saveMs: { readonly mean: number; readonly max: number } | null;
+    /** From a card's going to the desk being ready again; and cards swapped before it saw that. */
+    readonly liftMs?: { readonly mean: number; readonly max: number } | null;
+    readonly swaps?: number;
     /** How long the desk rested, what woke it, and cards it was slow to notice. */
     readonly rest?: {
       readonly restedMs: number;

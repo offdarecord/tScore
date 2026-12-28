@@ -5,27 +5,28 @@
 
 ### Added
 
-* mark DNF from any row on Progress, and confirm with Enter ([#612](https://github.com/offdarecord/tScore/issues/612)) ([52443f8](https://github.com/offdarecord/tScore/commit/52443f86a5509ce5faef75e93c2fe77aa6d8f6af))
-* put Entry Place first and give the entry list button an icon ([#607](https://github.com/offdarecord/tScore/issues/607)) ([3bc58b0](https://github.com/offdarecord/tScore/commit/3bc58b0262ca54a1549ab813841ed04a9a7018f8))
-* read worn printed numbers and laps when the QR code won't ([#608](https://github.com/offdarecord/tScore/issues/608)) ([d302fc4](https://github.com/offdarecord/tScore/commit/d302fc4a124e6efb11a0abc6eb99cb465aaec5f0))
-* set sections and laps for every class at once ([#613](https://github.com/offdarecord/tScore/issues/613)) ([255af69](https://github.com/offdarecord/tScore/commit/255af69fd68af3fd3283d626cfffc31dcc024a8e))
-* show brightness tips and a progress bar in Camera setup ([#610](https://github.com/offdarecord/tScore/issues/610)) ([ca0145d](https://github.com/offdarecord/tScore/commit/ca0145d1f945f874684e3a8c85a133bee2441e39))
+* **Set sections and laps for every class at once.** The Classes table on New event and Event setup starts with an **All classes** row. Change any class that differs in its own row. Undo puts back what was there ([#613](https://github.com/offdarecord/tScore/issues/613))
+* **Mark DNF from any row on Progress.** Riders still out also have **Mark DNS…** until their first card is in. Press Enter to confirm, or Esc to cancel ([#612](https://github.com/offdarecord/tScore/issues/612))
+* **The Scan desk reads more worn labels.** When the QR code won't read, it reads the printed rider number and lap more often. It only suggests the rider: you still press Enter ([#608](https://github.com/offdarecord/tScore/issues/608))
+* **Camera setup shows how to turn the brightness down**, with a moving picture, and a progress bar while it tunes ([#610](https://github.com/offdarecord/tScore/issues/610))
+
+
+### Changed
+
+* **Riders: Entry Place comes first**, and the entry list button has a spreadsheet picture ([#607](https://github.com/offdarecord/tScore/issues/607))
+* Shortcuts are drawn as keys on buttons and boxes ([#617](https://github.com/offdarecord/tScore/issues/617))
 
 
 ### Fixed
 
-* ask a person when any picture shows a hole between two scores ([#614](https://github.com/offdarecord/tScore/issues/614)) ([08b2163](https://github.com/offdarecord/tScore/commit/08b21630a91b664f23f1d6b01f586448eb020ddf))
-* key names and suggested file names in the chosen language ([#621](https://github.com/offdarecord/tScore/issues/621)) ([946087d](https://github.com/offdarecord/tScore/commit/946087d5a7807b8718319880d4e0fad6389bc276))
-* remember the camera chosen in Camera setup on every screen ([#611](https://github.com/offdarecord/tScore/issues/611)) ([cf11722](https://github.com/offdarecord/tScore/commit/cf1172289a99c1be17a853e346626a79e216762f))
-* save each press whole, and log why a backup copy failed ([#618](https://github.com/offdarecord/tScore/issues/618)) ([f59641a](https://github.com/offdarecord/tScore/commit/f59641a6a85975b397f78f999d8ac8a840c0c59d))
-* see sooner that a card has been lifted off, or swapped for the next ([#616](https://github.com/offdarecord/tScore/issues/616)) ([5526f94](https://github.com/offdarecord/tScore/commit/5526f94b550690a24515a5f145a5bbb45e3f97f2))
-* show shortcuts as keys, not in brackets ([#617](https://github.com/offdarecord/tScore/issues/617)) ([ff58b6b](https://github.com/offdarecord/tScore/commit/ff58b6be398526c0b49b14418928602f232ca751))
-* stop taking a small card's black column for a shadow ([#615](https://github.com/offdarecord/tScore/issues/615)) ([f33771f](https://github.com/offdarecord/tScore/commit/f33771fc63f400d20145fbaf7843ba93c01e0b89))
-
-
-### Documentation
-
-* refresh the tour pictures for 0.9.19 ([9f17db2](https://github.com/offdarecord/tScore/commit/9f17db2bda8a81ca042f14632082a408f276b387))
+* **The Scan desk asks you when a hole sits between two scores**, even if only one of its pictures shows it ([#614](https://github.com/offdarecord/tScore/issues/614))
+* **The Scan desk notices sooner when a card is lifted off**, or swapped for the next one ([#616](https://github.com/offdarecord/tScore/issues/616))
+* The Scan desk no longer warns of a shadow on small Tasmanian cards in even light ([#615](https://github.com/offdarecord/tScore/issues/615))
+* The camera you choose in Camera setup is used on every screen ([#611](https://github.com/offdarecord/tScore/issues/611))
+* **Save results… works again after a save fails.** Some failures used to block every later save until tScore was restarted ([#618](https://github.com/offdarecord/tScore/issues/618))
+* **A card decided in the Review queue, or a rider's changes, saves completely or not at all** ([#618](https://github.com/offdarecord/tScore/issues/618))
+* The log says why a backup copy failed ([#618](https://github.com/offdarecord/tScore/issues/618))
+* In German, Spanish and French, key names, suggested file names and the page after signing in to Entry Place are translated ([#621](https://github.com/offdarecord/tScore/issues/621))
 
 ## [0.9.18](https://github.com/offdarecord/tScore/compare/v0.9.17...v0.9.18) (2026-12-27)
 

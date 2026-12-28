@@ -1,5 +1,6 @@
 import { cardProfile, checkCardProfile, type CardProfile } from '@tscore/core';
 import {
+  decideRow,
   lookOnMat,
   readCard,
   REGIONAL_16,
@@ -468,6 +469,7 @@ describe('combining a still card’s frames row by row (#209)', () => {
     expect(got).not.toBeNull();
     expect(got?.rows[4]).toMatchObject({ value: 3 });
     expect(got?.rows[4]?.flag).toBeUndefined();
+    expect(gate.differ).toEqual({ outvoted: [5], between: [] });
   });
 
   it('waits one more frame (within a second) when the row reads clearly only once so far', () => {
@@ -501,6 +503,36 @@ describe('combining a still card’s frames row by row (#209)', () => {
         REGIONAL,
       ).kind,
     ).toBe('review');
+  });
+
+  describe('a hole between two scores, clear in some frames and not in others', () => {
+    // The cells of a hole between 0 and 1, as the camera read it: once just clear, once not.
+    const cells = (darkness: number[], threshold: number) =>
+      decideRow(3, darkness, REGIONAL_16, {
+        source: 'row',
+        value: threshold,
+      });
+    const clear = cells([0.828, 0.156, 0, 0, 0], 0.492);
+    const between = cells([0.785, 0.341, 0, 0, 0], 0.55);
+
+    it('reads each way on its own', () => {
+      expect(clear).toMatchObject({ value: 0 });
+      expect(clear.flag).toBeUndefined();
+      expect(between).toMatchObject({ value: null, flag: 'LOW_CONF' });
+    });
+
+    it.each([
+      ['first', [between, clear, clear]],
+      ['in the middle', [clear, between, clear]],
+      ['last', [clear, clear, between]],
+    ])('goes to a person when the unclear frame comes %s', (_when, rows) => {
+      const gate = new SteadyGate();
+      const got = rows.map((r) => gate.push(withRow(still, 2, r))).at(-1);
+      expect(got?.rows[2]).toMatchObject({ value: null, flag: 'LOW_CONF' });
+      // The rest of the card is read as it was.
+      expect(got?.rows[4]).toMatchObject({ value: 3 });
+      expect(gate.differ).toEqual({ outvoted: [], between: [3] });
+    });
   });
 
   it('keeps a row every frame flags (two holes) for review', () => {

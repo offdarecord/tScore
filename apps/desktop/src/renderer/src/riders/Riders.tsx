@@ -38,6 +38,7 @@ import type {
 import { ErrorAlert } from '../ErrorAlert';
 import { canMove, PenaltyMove, type PenaltyChoice } from '../PenaltyMove';
 import { andList } from '../setup/ShortenDialog';
+import { EntryListButton } from '../EntryListButton';
 import { EntryPlaceButton } from '../EntryPlaceButton';
 import { EntryPlaceDialog } from './EntryPlaceDialog';
 import { dayToday, formatDate } from '../format';
@@ -131,12 +132,15 @@ export function Riders({ event, justImported, onImport, onLabels, onEventChange 
           </Text>
         </div>
         <Group gap="sm">
-          <Button variant={count ? 'default' : 'filled'} onClick={() => void choose()}>
-            {t('riders.import')}
-          </Button>
-          <EntryPlaceButton variant="default" onClick={() => setFromEntryPlace(true)}>
+          <EntryPlaceButton
+            variant={count ? 'default' : 'filled'}
+            onClick={() => setFromEntryPlace(true)}
+          >
             {t('riders.importEntryPlace')}
           </EntryPlaceButton>
+          <EntryListButton variant="default" onClick={() => void choose()}>
+            {t('riders.import')}
+          </EntryListButton>
           <Button variant="default" onClick={() => setAdding(true)}>
             {t('riders.late')}
           </Button>

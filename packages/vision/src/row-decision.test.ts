@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { decodeRow, sumRow } from './row-decision.js';
 
@@ -65,8 +65,8 @@ describe('sumRow (gate trial, gates 1 2 3 5, ADR 0018)', () => {
     expect(sumRow(VALUES, row(cells))).toEqual({ kind: 'flag', flag: 'MULTI_PUNCH' });
   });
 
-  it('the score is always the sum of the punched gates', () => {
-    fc.assert(
+  it('the score is always the sum of the punched gates', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.boolean(), { minLength: 4, maxLength: 4 }), (gates) => {
         const punched = [false, ...gates];
         const d = sumRow(VALUES, punched);

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { computeResults } from './compute.js';
 import { DEMO_EVENT, DEMO_OPTIONS } from './demo-event.test-fixture.js';
@@ -157,8 +157,8 @@ describe('ride-off properties', () => {
       cards: rows.map((scores, i) => ({ number: i + 1, day: 1, lap: 1, scores })),
     }));
 
-  it('recording every ride-off leaves none needed and moves nobody else', () => {
-    fc.assert(
+  it('recording every ride-off leaves none needed and moves nobody else', async () => {
+    await fc.assert(
       fc.property(events, (input) => {
         const before = results(input);
         const ties = rideOffTies(before);

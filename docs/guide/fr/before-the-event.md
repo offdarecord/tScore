@@ -1,4 +1,4 @@
-<!-- translated-from: ad18268f -->
+<!-- translated-from: ee873e90 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -100,6 +100,13 @@ Une ligne par catégorie : son nom, et ses **Zones par tour** et **Tours** pour 
 Cochez **Catégorie jeunes** pour les catégories jeunes : les résultats que vous partagez peuvent
 alors montrer le nom de ces pilotes en initiale (voir
 [Enregistrer les résultats pour les partager](results.md#saving-results-to-share)).
+
+**Toutes les catégories**, la première ligne, les règle toutes d'un coup. Pour 8 zones et 5 tours,
+saisissez 8 sous **Zones par tour**, appuyez sur Tab et saisissez 5 sous **Tours**. Changez ensuite
+la catégorie qui diffère sur sa propre ligne, comme Trial 1 avec un tour de moins. Sa case est mise
+en couleur, et la première ligne dit quelles catégories diffèrent. Régler à nouveau toutes les
+catégories change aussi celles-là ; **Annuler** rend à chacune ce qu'elle avait. Sur plusieurs
+jours, chaque jour a ses cases. Les catégories à 0 tour ne changent pas.
 
 - Mettez **Tours** à 0 pour une catégorie qui n'est pas pointée, comme les accompagnateurs. Ils
   sont quand même engagés, mais n'ont ni étiquettes ni scores.

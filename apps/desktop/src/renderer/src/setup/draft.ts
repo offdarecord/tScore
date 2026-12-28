@@ -170,13 +170,14 @@ export function isJunior(c: DraftClass): boolean {
   return c.junior ?? isJuniorClassName(c.name);
 }
 
-export function newClass(dayCount: number): DraftClass {
+/** An empty row for a class, riding what most of the other classes ride. */
+export function newClass(draft: Draft): DraftClass {
   return {
     key: newKey(),
     name: '',
     junior: undefined,
     line: undefined,
-    days: Array.from({ length: dayCount }, () => ({ sections: '10', laps: '4', session: 'full' })),
+    days: usualClassDays(draft),
   };
 }
 
@@ -252,7 +253,7 @@ function nextDate(date: string): string {
 }
 
 /** A whole number from a text box, or NaN (so validation reports it). */
-function whole(text: string): number {
+export function whole(text: string): number {
   return /^\s*\d+\s*$/.test(text) ? Number(text) : Number.NaN;
 }
 

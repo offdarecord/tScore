@@ -486,8 +486,10 @@ Which cards are in, for every rider and lap, updated as cards are saved and ever
 - Show **All riders**, only **Missing laps**, or only **Overdue** riders.
 - Each lap shows its total once the card is in, or **…** while any of its scores are missing. **Late** means overdue: the rider is later than
   their class's average lap by more than the margin set in Event setup. Overdue riders are
-  listed with **Mark DNF…**, and with **Mark DNS…** too while they have no card in on any day.
-  tScore never marks anyone DNF or DNS by itself: the desk decides.
+  also listed above the laps.
+- Every rider still out has **Mark DNF…** on their row, and **Mark DNS…** too while they have no
+  card in on any day. Click it, then press **Enter** to mark them, or **Esc** to cancel. tScore never marks anyone
+  DNF or DNS by itself: the desk decides.
 
 ## Still on course
 

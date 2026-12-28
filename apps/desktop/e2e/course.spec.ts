@@ -106,14 +106,14 @@ test('who is overdue and still on course follows the cards in, with Mark DNF and
     .filter({ hasText: /^Rider 3/ })
     .first();
   await row3.getByRole('button', { name: 'Mark DNF…' }).click();
-  await row3.getByRole('button', { name: 'Mark DNF', exact: true }).click();
+  await row3.getByRole('button', { name: /^Mark DNF( Enter)?$/ }).click();
   await expect(
     window.getByRole('status').filter({ hasText: 'Rider 3 (Casey Hill) marked DNF' }),
   ).toBeVisible();
   await window.getByRole('button', { name: 'Undo' }).click();
   await expect(overdue).toContainText('Rider 3');
   await row3.getByRole('button', { name: 'Mark DNF…' }).click();
-  await row3.getByRole('button', { name: 'Mark DNF', exact: true }).click();
+  await row3.getByRole('button', { name: /^Mark DNF( Enter)?$/ }).click();
   await expect(overdue).not.toContainText('Rider 3');
 
   // Still on course: only rider 2 is out.
@@ -161,7 +161,20 @@ test('a rider with no card in can be marked DNS as well as DNF, with Undo', asyn
 
   await row(3).getByRole('button', { name: 'Mark DNS…' }).click();
   await expect(row(3)).toContainText('Mark rider 3 DNS?');
-  await row(3).getByRole('button', { name: 'Mark DNS', exact: true }).click();
+  // Esc goes back a step; then Enter marks them, with the key shown on the button.
+  await window.keyboard.press('Escape');
+  await expect(row(3)).not.toContainText('Mark rider 3 DNS?');
+  await row(3).getByRole('button', { name: 'Mark DNS…' }).click();
+  const confirm = row(3).getByRole('button', { name: /^Mark DNS( Enter)?$/ });
+  await expect(confirm).toBeFocused();
+  await expect(confirm.getByText('Enter', { exact: true })).toBeVisible();
+  // With another rider at the same step, only the one Enter would mark shows the key.
+  await row(2).getByRole('button', { name: 'Mark DNF…' }).click();
+  await expect(confirm.getByText('Enter', { exact: true })).toBeHidden();
+  await window.keyboard.press('Escape');
+  await expect(row(2)).not.toContainText('Mark rider 2 DNF?');
+  await confirm.focus();
+  await window.keyboard.press('Enter');
   await expect(
     window.getByRole('status').filter({ hasText: 'Rider 3 (Casey Hill) marked DNS' }),
   ).toBeVisible();
@@ -175,7 +188,7 @@ test('a rider with no card in can be marked DNS as well as DNF, with Undo', asyn
   const onCourse = window.getByRole('region', { name: 'Riders on course', exact: true });
   const casey = onCourse.getByRole('row').filter({ hasText: 'Casey Hill' });
   await casey.getByRole('button', { name: 'Mark DNS…' }).click();
-  await casey.getByRole('button', { name: 'Mark DNS', exact: true }).click();
+  await casey.getByRole('button', { name: /^Mark DNS( Enter)?$/ }).click();
   const board = window.getByRole('list', { name: "Every rider's state" });
   await expect(board.getByRole('img', { name: 'Rider 3: did not start' })).toBeVisible();
   await expect(
@@ -184,6 +197,30 @@ test('a rider with no card in can be marked DNS as well as DNF, with Undo', asyn
       .filter({ hasText: 'Blake River' })
       .getByRole('button', { name: 'Mark DNS…' }),
   ).toHaveCount(0);
+});
+
+test('Progress marks a rider with only some cards in DNF, from their row, with Enter', async () => {
+  await eventEarlier();
+  await typeCards([
+    [1, 1, at(10)],
+    [1, 2, at(20)],
+    [2, 1, at(10)],
+  ]);
+  await nav().getByRole('button', { name: 'Progress' }).click();
+  const laps = window.getByRole('region', { name: 'Laps by rider' });
+  const row = (n: number) => laps.getByRole('row', { name: new RegExp(`^${n} `) });
+  // Every card in: nothing to mark. Some in: DNF only. None in: DNS as well.
+  await expect(row(1).getByRole('button')).toHaveCount(0);
+  await expect(row(2).getByRole('button')).toHaveText(['Mark DNF…']);
+  await expect(row(3).getByRole('button')).toHaveText(['Mark DNS…', 'Mark DNF…']);
+
+  await row(2).getByRole('button', { name: 'Mark DNF…' }).click();
+  await expect(row(2)).toContainText('Mark rider 2 DNF?');
+  await window.keyboard.press('Enter');
+  await expect(row(2)).toHaveAttribute('data-rider-status', 'dnf');
+  await expect(row(2).getByRole('button')).toHaveCount(0);
+  await window.getByRole('button', { name: 'Undo' }).click();
+  await expect(row(2)).not.toHaveAttribute('data-rider-status');
 });
 
 test('the Progress and Still on course screens meet WCAG 2.2 AA (automated check)', async () => {

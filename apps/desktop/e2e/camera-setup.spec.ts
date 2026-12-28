@@ -398,6 +398,48 @@ test('a black mat under a blue colour cast passes, and the cast is pointed out w
   await accessible('Camera setup: a colour cast');
 });
 
+test('a camera chosen and tuned in Camera setup is the one the other screens start with', async () => {
+  test.setTimeout(120_000);
+  await fakeCamera(true, ['greyCard']);
+  // Another camera, used on this laptop before and not plugged in now.
+  await window.evaluate(() => {
+    const label = 'Older document camera (5678:cdef)';
+    localStorage.setItem('tscore.scan.camera', 'older-camera');
+    localStorage.setItem(
+      'tscore.scan.cameraInfo',
+      JSON.stringify({ deviceId: 'older-camera', label, usb: '5678:cdef' }),
+    );
+  });
+  const select = window.getByLabel('Camera', { exact: true });
+  await openCameraSetup();
+  await window.getByLabel('Rotate', { exact: true }).selectOption('180');
+  await window.getByRole('button', { name: 'Next step' }).click();
+  const step = window.getByRole('region', { name: /^Step 2 of 3/ });
+  await step.getByRole('button', { name: 'Check and tune' }).click();
+  await expect(step.getByTestId('tuned')).toContainText('contrast 75', { timeout: 60_000 });
+  await window.getByRole('button', { name: 'Home', exact: true }).click();
+
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  const nav = window.getByRole('navigation', { name: 'Event' });
+  await window.evaluate(() => {
+    (globalThis as unknown as { __applied: unknown[] }).__applied = [];
+  });
+
+  // The scan desk: the same camera, its turn and its tuning, nothing chosen again.
+  await nav.getByRole('button', { name: 'Scan desk' }).click();
+  await expect(select).toHaveValue('example-camera');
+  await expect(window.getByLabel('Rotate', { exact: true })).toHaveValue('180');
+  await expect.poll(advancedSets, { timeout: 15_000 }).toContainEqual({ contrast: 75 });
+
+  // The pre-event check too.
+  await nav.getByRole('button', { name: 'Pre-event check' }).click();
+  await expect(select).toHaveValue('example-camera');
+});
+
 test('the scan desk offers the check for a camera not checked, and says when one passed', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
   await window.getByRole('button', { name: 'Add the usual classes' }).click();

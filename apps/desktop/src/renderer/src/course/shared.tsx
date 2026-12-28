@@ -1,5 +1,5 @@
-import { Alert, Button, Group, NativeSelect, Text } from '@mantine/core';
-import { useCallback, useEffect, useState } from 'react';
+import { Alert, Button, Group, Kbd, NativeSelect, Text } from '@mantine/core';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import i18next, { dateLocaleNow } from '../i18n';
 import type { AppError, CourseView, Outcome, RiderChange } from '../../../shared/ipc';
 
@@ -135,7 +135,9 @@ const ASK = {
 
 /**
  * "Mark DNF…", then a confirm step in place. With `noCards` (no card in on any day), "Mark DNS…"
- * beside it: a rider who never handed in a card may not have started at all.
+ * beside it: a rider who never handed in a card may not have started at all. The confirm button
+ * takes the focus, so Enter marks them and Esc cancels; the keys show only while it has it, as two
+ * riders can be at this step at once.
  */
 export function MarkDnf(props: {
   number: number;
@@ -144,6 +146,20 @@ export function MarkDnf(props: {
   onMark: (number: number, name: string, as: OutMark) => Promise<void>;
 }) {
   const [asking, setAsking] = useState<OutMark | null>(null);
+  const [focused, setFocused] = useState(false);
+  const marking = useRef(false);
+
+  /** Once only: a second Enter would record "already marked" as what Undo goes back to. */
+  async function confirm(as: OutMark) {
+    if (marking.current) return;
+    marking.current = true;
+    try {
+      await props.onMark(props.number, props.name, as);
+    } finally {
+      marking.current = false;
+    }
+  }
+
   if (!asking) {
     const offer: OutMark[] = props.noCards ? ['dns', 'dnf'] : ['dnf'];
     return (
@@ -156,15 +172,34 @@ export function MarkDnf(props: {
       </Group>
     );
   }
+  // Hidden, not taken out, so the buttons don't move as the focus comes and goes.
+  const key = (name: 'keys.enter' | 'keys.esc') => (
+    <Kbd style={{ visibility: focused ? 'visible' : 'hidden' }}>{i18next.t(name)}</Kbd>
+  );
   return (
-    <Group gap="xs" wrap="nowrap">
+    <Group
+      gap="xs"
+      wrap="nowrap"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setAsking(null);
+        // Enter still held down from the first step doesn't confirm the second.
+        if (e.key === 'Enter' && e.repeat) e.preventDefault();
+      }}
+    >
       <Text fw={600} size="sm">
         {i18next.t(ASK[asking].confirm, { number: props.number })}
       </Text>
-      <Button color="red.9" onClick={() => void props.onMark(props.number, props.name, asking)}>
+      <Button
+        color="red.9"
+        autoFocus
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onClick={() => void confirm(asking)}
+        rightSection={key('keys.enter')}
+      >
         {i18next.t(ASK[asking].mark)}
       </Button>
-      <Button variant="default" onClick={() => setAsking(null)}>
+      <Button variant="default" onClick={() => setAsking(null)} rightSection={key('keys.esc')}>
         {i18next.t('course.cancel')}
       </Button>
     </Group>

@@ -177,7 +177,12 @@ export function ReviewQueue({
             {saved}
           </Text>
           {undo && (
-            <Button variant="default" onClick={() => void undoLast()} aria-keyshortcuts="Control+Z">
+            <Button
+              variant="default"
+              onClick={() => void undoLast()}
+              aria-keyshortcuts="Control+Z"
+              rightSection={<Kbd>{t('keys.undo')}</Kbd>}
+            >
               {undoWords(`review.undo_${undo.action}`, undo, event.setup.days.length <= 1)}
             </Button>
           )}

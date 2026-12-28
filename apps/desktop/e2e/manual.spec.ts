@@ -63,7 +63,7 @@ test('L changes the lap from the keyboard, for cards handed in out of order', as
   await eventAtManualEntry();
   const rider = window.getByLabel('Rider: number or name');
   const scores = window.getByLabel('Scores, section 1 onwards');
-  const lap = window.getByLabel('Lap (L)');
+  const lap = window.getByLabel('Lap L');
   await expect(
     window.getByText(/To change the lap, press L, or \+ and − on the number pad\./),
   ).toBeVisible();
@@ -108,7 +108,7 @@ test('a card is typed in from a number pad alone, with + and − to change the l
   await eventAtManualEntry();
   const rider = window.getByLabel('Rider: number or name');
   const scores = window.getByLabel('Scores, section 1 onwards');
-  const lap = window.getByLabel('Lap (L)');
+  const lap = window.getByLabel('Lap L');
 
   // Number, number pad Enter, + to lap 2, scores, number pad Enter: no letters, no mouse. The
   // digits are typed as plain digits, which is what a number pad sends with Num Lock on.
@@ -148,7 +148,7 @@ test('a rider with every lap in: Enter goes to edit the card, and L, + and − s
   await eventAtManualEntry();
   const rider = window.getByLabel('Rider: number or name');
   const scores = window.getByLabel('Scores, section 1 onwards');
-  const lap = window.getByLabel('Lap (L)');
+  const lap = window.getByLabel('Lap L');
   const editInstead = window.getByRole('button', { name: /Edit that card instead/ });
 
   // All four of rider 21's laps in.
@@ -234,7 +234,7 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
 
   await rider.fill('17');
   await rider.press('Enter');
-  await expect(window.getByLabel('Lap (L)')).toHaveValue('1');
+  await expect(window.getByLabel('Lap L')).toHaveValue('1');
   await expect(scores).toBeFocused();
 
   await scores.fill('0104');
@@ -257,10 +257,10 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
   // The next card for the same rider goes to lap 2.
   await rider.fill('Spec');
   await window.getByRole('option', { name: /17 Sam Specimen/ }).click();
-  await expect(window.getByLabel('Lap (L)')).toHaveValue('2');
+  await expect(window.getByLabel('Lap L')).toHaveValue('2');
 
   // Typing a lap that's already in offers to edit it instead.
-  await window.getByLabel('Lap (L)').selectOption('1');
+  await window.getByLabel('Lap L').selectOption('1');
   await expect(window.getByText('Lap 1 for rider 17 is already in.')).toBeVisible();
   // The preview shows that card as saved, view only, without pressing Edit (#238).
   const preview = window.getByRole('region', { name: 'Card preview' });
@@ -276,10 +276,10 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
   await window.screenshot({ path: test.info().outputPath('saved-card-preview-dark.png') });
   await chooseColours(window, 'Light');
   // Back to a lap not in yet: the blank draft again.
-  await window.getByLabel('Lap (L)').selectOption('2');
+  await window.getByLabel('Lap L').selectOption('2');
   await expect(preview.getByText('View only')).toHaveCount(0);
   await expect(window.getByTestId('card-preview')).not.toContainText('Lap total12');
-  await window.getByLabel('Lap (L)').selectOption('1');
+  await window.getByLabel('Lap L').selectOption('1');
   await window.getByRole('button', { name: 'Edit that card instead' }).click();
   await expect(preview.getByText('View only')).toHaveCount(0);
   await expect(window.getByText(/Editing an earlier card: rider 17, lap 1/)).toBeVisible();
@@ -445,7 +445,7 @@ test('a card typed against the wrong rider is removed, with its penalty, and put
   const removed = window.getByRole('region', { name: 'Removed cards' });
   await expect(removed).toContainText('Wrong rider · its penalty too');
   await accessible('Manual entry after removing a card');
-  await expect(window.getByRole('button', { name: 'Undo (Ctrl+Z)' })).toBeFocused();
+  await expect(window.getByRole('button', { name: /^Undo/ })).toBeFocused();
   await window.keyboard.press('Control+z');
   await expect(window.getByText("✓ Rider 21's lap 1 card put back.")).toBeVisible();
   await expect(removed).toHaveCount(0);

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "SGuD8sDebBY",
+    "title": "Set up a trial and import your entry list",
+    "length": "2:41",
+    "text": "Before the event: create the trial, set its classes, sections and laps, and bring in your riders.",
+    "picture": "event-setup.png",
+    "guide": "before-the-event.md#event-setup"
+  },
+  {
+    "id": "Si9fAZ5M7J8",
+    "title": "Print your card labels",
+    "length": "1:40",
+    "text": "Before the event: print a QR code label for every rider and lap, ready to stick on the cards.",
+    "picture": "card-labels.png",
+    "guide": "before-the-event.md#card-labels"
+  },
+  {
+    "id": "euJlGKdN6Wo",
+    "title": "Scan cards at the scan desk",
+    "length": "2:49",
+    "text": "For the volunteer on the scan desk: put each card down, check what tScore read, and press Enter.",
+    "picture": "scan-desk.png",
+    "guide": "event-day.md#scan-desk"
+  },
+  {
+    "id": "38kvxLbUa8g",
+    "title": "Type cards in by hand",
+    "length": "2:30",
+    "text": "No camera needed: type a rider's number and scores with the keyboard alone, and undo a mistake.",
+    "picture": "manual-entry.png",
+    "guide": "event-day.md#manual-entry"
+  }
+]

@@ -1,4 +1,4 @@
-<!-- translated-from: 00558958 -->
+<!-- translated-from: 3f93c15d -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -319,6 +319,11 @@ Wenn die Ergebnisse geprüft sind, wählen Sie **Ergebnisse als endgültig marki
 korrigiert wird). Solange die Ergebnisse endgültig sind, können sich Karten, Strafpunkte, Fahrer
 und Einrichtung nicht ändern; nichts kann also versehentlich einen Platz verschieben. Speichern
 Sie das PDF danach erneut: Es zeigt jetzt ENDGÜLTIG.
+
+Endgültige Ergebnisse können Sie weiterhin weitergeben:
+[Speichern Sie die Veranstaltung als eine Datei](backups.md#share-or-move-this-event) für die
+verantwortliche Person der Meisterschaft oder einen anderen Club, ohne die Ergebnisse wieder zu
+öffnen.
 
 ## Zum Korrigieren wieder öffnen <a id="reopen-to-correct-something"></a>
 

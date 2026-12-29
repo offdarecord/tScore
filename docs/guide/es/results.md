@@ -1,4 +1,4 @@
-<!-- translated-from: 00558958 -->
+<!-- translated-from: 3f93c15d -->
 
 # Resultados <a id="results"></a>
 
@@ -309,6 +309,10 @@ después **Marcar como definitivos**. Así se crea una revisión numerada (revis
 si se corrigen más tarde). Mientras los resultados son definitivos, no pueden cambiar tarjetas,
 penalizaciones, pilotos ni configuración, así que nada puede mover un puesto por accidente.
 Vuelve a guardar el PDF después: ahora dice DEFINITIVOS.
+
+Los resultados definitivos se pueden seguir compartiendo:
+[guarda la prueba como un solo archivo](backups.md#share-or-move-this-event) para el
+responsable del campeonato o para otro club, sin necesidad de reabrirlos.
 
 ## Reabrir para corregir algo <a id="reopen-to-correct-something"></a>
 

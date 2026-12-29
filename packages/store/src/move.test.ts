@@ -100,6 +100,25 @@ describe('moving an event to another laptop', () => {
     expect(b.lib.recent()[0]?.folder).toBe(moved.folder);
   });
 
+  it('saves an event whose results are final, open or closed, and it stays final', () => {
+    const a = laptop();
+    const store = eventWithARider(a.lib);
+    store.markFinal(1, { revision: 1 });
+    const open = join(a.root, 'open.tscore');
+    a.lib.saveForMove(open);
+    // Closed, as Manage events saves it.
+    const { folder } = store;
+    a.lib.close();
+    const closed = join(a.root, 'closed.tscore');
+    a.lib.saveCopyOf(folder, closed);
+
+    for (const file of [open, closed]) {
+      const moved = laptop().lib.openMoved(file);
+      expect(moved.finalState()).toMatchObject({ revision: 1, reopened: false });
+      expect(moved.finalResults(1)).toEqual({ revision: 1 });
+    }
+  });
+
   it("never overwrites an event that's already on the laptop", () => {
     const a = laptop();
     eventWithARider(a.lib);

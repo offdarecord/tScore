@@ -5,17 +5,13 @@
 
 ### Added
 
-* look over cards already reviewed, and change a score ([b87afb2](https://github.com/offdarecord/tScore/commit/b87afb2b5362bf3a9ef62cc9b86bdd84c3f35f8e))
+* **Look back over cards already reviewed.** The Review queue has an **Already reviewed** list, folded away at the bottom. Look again at one card or go through them all, and change a score if it needs it. Undo puts the old score back. Once every card is in, Results has a button to look over them too ([#635](https://github.com/offdarecord/tScore/issues/635))
+* **How-to videos in Help.** Before the event and Event day link to short videos showing how to do the job. They open in your web browser, so they need the internet ([#637](https://github.com/offdarecord/tScore/issues/637))
 
 
 ### Fixed
 
-* save an event with final results as one file without reopening it ([#633](https://github.com/offdarecord/tScore/issues/633)) ([fb0823a](https://github.com/offdarecord/tScore/commit/fb0823a4d49aa287f5c550331899720df16476c7))
-
-
-### Documentation
-
-* refresh the tour pictures for 0.9.21 ([#638](https://github.com/offdarecord/tScore/issues/638)) ([3ce22ec](https://github.com/offdarecord/tScore/commit/3ce22ecae2cfe61b9e18d636624489c9a4f94df1))
+* **An event with final results saves as one file.** You no longer have to reopen the results first to send the event to your series keeper ([#633](https://github.com/offdarecord/tScore/issues/633))
 
 ## [0.9.20](https://github.com/offdarecord/tScore/compare/v0.9.19...v0.9.20) (2026-12-29)
 

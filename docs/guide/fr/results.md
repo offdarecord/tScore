@@ -1,4 +1,4 @@
-<!-- translated-from: 6f57a347 -->
+<!-- translated-from: 69281272 -->
 
 # Résultats <a id="results"></a>
 
@@ -323,6 +323,10 @@ Une fois les résultats vérifiés, choisissez **Marquer les résultats définit
 plus tard). Tant que les résultats sont définitifs, les cartons, pénalités, pilotes et réglages
 ne peuvent pas changer : rien ne peut modifier une place par accident. Enregistrez de nouveau le
 PDF ensuite : il indique maintenant DÉFINITIFS.
+
+Les résultats définitifs peuvent toujours être partagés :
+[enregistrez l'épreuve en un seul fichier](backups.md#share-or-move-this-event) pour le
+responsable du championnat ou un autre club, sans avoir à les rouvrir.
 
 ## Rouvrir pour corriger quelque chose <a id="reopen-to-correct-something"></a>
 

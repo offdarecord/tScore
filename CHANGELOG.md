@@ -5,17 +5,12 @@
 
 ### Added
 
-* undo a card straight after saving it on Manual entry ([8268b4b](https://github.com/offdarecord/tScore/commit/8268b4b328e19d0882f70edbe2cc2d2eaa837dc0))
+* **Undo a card you've just typed in.** On Manual entry, press Ctrl+Z or choose **Undo** beside the "Saved" message, and the card comes straight back out. Undo is there until you choose the next rider. Penalties already on that lap stay ([#631](https://github.com/offdarecord/tScore/issues/631))
 
 
 ### Fixed
 
-* keep the cursor in the box being typed in on Manual entry ([#628](https://github.com/offdarecord/tScore/issues/628)) ([3dbc44f](https://github.com/offdarecord/tScore/commit/3dbc44f6b3486b06f02f7fa75091eb7b610a3bbf))
-
-
-### Documentation
-
-* refresh the tour pictures for 0.9.20 ([#632](https://github.com/offdarecord/tScore/issues/632)) ([0ea9e75](https://github.com/offdarecord/tScore/commit/0ea9e75bca5f9c8919da9ef7133b92e1a503a386))
+* **Manual entry keeps the cursor in the box you're typing in.** On a slow laptop, it could jump to another box as you typed ([#628](https://github.com/offdarecord/tScore/issues/628))
 
 ## [0.9.19](https://github.com/offdarecord/tScore/compare/v0.9.18...v0.9.19) (2026-12-28)
 

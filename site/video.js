@@ -11,9 +11,9 @@
     if (!id || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     const frame = doc.createElement('iframe');
-    // cc_load_policy=0: start with YouTube's captions off, because the promo has its captions
-    // burnt into the picture. A visitor can still turn them on with the player's CC button.
-    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&cc_load_policy=0`;
+    // cc_load_policy=1: start with YouTube's captions on. The promo's captions are a caption
+    // track, not burnt into the picture, so a visitor can turn them off with the CC button.
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&cc_load_policy=1`;
     frame.title = link.dataset.title || 'Video';
     frame.className = 'promo-frame';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';

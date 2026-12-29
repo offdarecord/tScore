@@ -1,4 +1,4 @@
-<!-- translated-from: a8d485a7 -->
+<!-- translated-from: b6e65f66 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -7,6 +7,9 @@ que les pilotes rendent leurs cartons, saisissez chacun d'eux. Les écrans de **
 à cela.
 
 ## Poste de scan <a id="scan-desk"></a>
+
+[▶ Vidéo : Scanner les cartons au poste de scan](https://youtu.be/euJlGKdN6Wo)
+(moins de 3 minutes, en anglais, sur YouTube : il faut Internet).
 
 Lisez les cartons avec une caméra de documents USB pointée vers le bas sur un tapis noir mat.
 tScore lit un trou comme le tapis vu à travers : le tour de chaque carton doit donc être le tapis
@@ -363,6 +366,9 @@ ou un nouveau scan) : modifiez-le en Saisie manuelle. Ctrl+Z dans une case où v
 annule la saisie, comme d'habitude.
 
 ## Saisie manuelle <a id="manual-entry"></a>
+
+[▶ Vidéo : Saisir les cartons à la main](https://youtu.be/38kvxLbUa8g)
+(2 minutes 30, en anglais, sur YouTube : il faut Internet).
 
 Saisissez un carton à la main. C'est rapide au clavier seul :
 

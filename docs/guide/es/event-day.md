@@ -1,4 +1,4 @@
-<!-- translated-from: a8d485a7 -->
+<!-- translated-from: b6e65f66 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -7,6 +7,9 @@ los pilotos entregan sus tarjetas, introduce cada una. Las pantallas de **El dí
 son para esto.
 
 ## Mesa de escaneo <a id="scan-desk"></a>
+
+[▶ Vídeo: Escanear tarjetas en la mesa de escaneo](https://youtu.be/euJlGKdN6Wo)
+(menos de 3 minutos, en inglés, en YouTube: necesita internet).
 
 Lee las tarjetas con una cámara de documentos USB que apunte hacia abajo sobre un tapete negro
 mate. tScore lee un agujero como el tapete que se ve a través de él, así que lo que rodea cada
@@ -359,6 +362,9 @@ nuevo escaneo): cámbiala en Entrada manual. Ctrl+Z en una casilla en la que esc
 escrito, como siempre.
 
 ## Entrada manual <a id="manual-entry"></a>
+
+[▶ Vídeo: Introducir tarjetas a mano](https://youtu.be/38kvxLbUa8g)
+(2 minutos y medio, en inglés, en YouTube: necesita internet).
 
 Escribe una tarjeta a mano. Es rápido solo con el teclado:
 

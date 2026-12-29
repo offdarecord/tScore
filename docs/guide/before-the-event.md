@@ -5,6 +5,9 @@ Do these at home in the week before the event, in this order. Each step is a scr
 
 ## Event setup
 
+[▶ Watch: Set up a trial and import your entry list](https://youtu.be/SGuD8sDebBY)
+(under 3 minutes, on YouTube, so it needs the internet).
+
 Everything else (labels, cards, results) follows from this page. Make a new event with **New
 event** on Home; change it later on **Event setup**.
 
@@ -145,6 +148,9 @@ and a copy moved to another laptop have them too.
 
 ## Import the entry list
 
+[▶ Watch: Set up a trial and import your entry list](https://youtu.be/SGuD8sDebBY)
+(under 3 minutes, on YouTube, so it needs the internet).
+
 On **Riders**, choose **Import from entry list…** and pick the export from your entry system.
 tScore reads **Entryplace** and **Ridernet** exports as they come; don't edit them in Excel
 first. For any other source, copy the riders into a [tScore rider list](#tscore-rider-list)
@@ -259,6 +265,9 @@ on GitHub has the details.
 After a name change or late entry, tScore says which labels to print or reprint.
 
 ## Card labels
+
+[▶ Watch: Print your card labels](https://youtu.be/Si9fAZ5M7J8)
+(under 2 minutes, on YouTube, so it needs the internet).
 
 One sticky label per rider for each lap their class rides. It goes on the card's header, above
 the grid, so the desk can see whose card it is and which lap. With

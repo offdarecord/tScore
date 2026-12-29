@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { loadHardware, renderHardwarePage } from './hardware.mjs';
 import { writeSiteIcons } from './site-icons.mjs';
 import { loadSupportedCards, renderCardsPage } from './supported-cards.mjs';
+import { loadVideos, renderHomePage } from './videos.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '_site');
@@ -17,8 +18,13 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'media'), { recursive: true });
 cpSync(join(root, 'site'), out, {
   recursive: true,
-  filter: (src) => !src.endsWith('hardware.json'),
+  filter: (src) => !src.endsWith('hardware.json') && !src.endsWith('videos.json'),
 });
+// The home page's how-to videos, from site/videos.json.
+writeFileSync(
+  join(out, 'index.html'),
+  renderHomePage(readFileSync(join(root, 'site/index.html'), 'utf8'), loadVideos(root)),
+);
 // Your club's card: the Supported cards list and its blank card pictures, from
 // presets/card-profiles/, so a card type built in later shows with no change here.
 const cards = loadSupportedCards(root);

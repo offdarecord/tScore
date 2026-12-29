@@ -627,6 +627,7 @@ function ReviewCard(props: {
   const [at, setAt] = useState(0);
   const [busy, setBusy] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
+  const buttonsRef = useRef<HTMLDivElement>(null);
   /** The row's words and close-up: what the desk judges the score from. */
   const lookRef = useRef<HTMLDivElement>(null);
 
@@ -668,17 +669,17 @@ function ReviewCard(props: {
     );
   }
 
-  // A card looked over again opens at the bottom of the screen: bring it into view, once it's
-  // drawn and again when its photo has made it taller, with the focus on it.
+  // A card looked over again opens at the bottom of the screen: bring its buttons into view, once
+  // it's drawn and again when its photo, then the close-up, make it taller. The focus goes to it.
   const looking = again !== undefined;
-  const drawn = photo !== null;
-  const id = cardId(item);
+  const whole = photo?.whole;
+  const straight = photo?.straight;
   useLayoutEffect(() => {
     if (looking) rowRef.current?.focus({ preventScroll: true });
   }, [looking]);
   useLayoutEffect(() => {
-    if (looking) document.getElementById(id)?.scrollIntoView?.({ block: 'nearest' });
-  }, [looking, drawn, id]);
+    if (looking) buttonsRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [looking, whole, straight]);
 
   /** Show a row, with the focus on it rather than on a button from the row before. */
   function show(i: number) {
@@ -812,7 +813,7 @@ function ReviewCard(props: {
           </Text>
         </Stack>
       )}
-      <Group>
+      <Group ref={buttonsRef}>
         <Button
           disabled={!ready}
           loading={busy}

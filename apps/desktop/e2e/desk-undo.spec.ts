@@ -242,7 +242,9 @@ test('cards already reviewed can be looked over again, and a score changed (#634
   await accessible('Cards already reviewed');
   await window.screenshot({ path: test.info().outputPath('reviewed-list.png') });
 
-  // Look at lap 1 again, and change its score with the keys.
+  // Look at lap 1 again, and change its score with the keys. On a small window, as on a small
+  // laptop, what to press is still in view once the photo has loaded.
+  await window.setViewportSize({ width: 1024, height: 690 });
   await reviewed.getByRole('button', { name: /^Look again: .*lap 1$/ }).click();
   await expect(reviewed).toContainText('Already reviewed: card 1 of 3');
   await expect(lap(1)).toContainText(/Section 3: More than one hole\. Scored 1 at \d\d:\d\d\./);

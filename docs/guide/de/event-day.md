@@ -1,4 +1,4 @@
-<!-- translated-from: a8d485a7 -->
+<!-- translated-from: b6e65f66 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -7,6 +7,9 @@ Sie dann jede Karte ein, sobald die Fahrer sie abgeben. Dafür sind die Seiten u
 Veranstaltungstag** da.
 
 ## Scanplatz <a id="scan-desk"></a>
+
+[▶ Video: Karten am Scanplatz scannen](https://youtu.be/euJlGKdN6Wo)
+(knapp 3 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Lesen Sie Karten mit einer USB-Dokumentenkamera, die nach unten auf eine matte schwarze Unterlage
 zeigt. tScore liest ein Loch als die durchscheinende Unterlage; die Fläche um jede Karte muss also
@@ -368,6 +371,9 @@ Manuelle Eingabe ändern. Strg+Z in einem Feld, in das Sie tippen, nimmt wie gew
 zurück.
 
 ## Manuelle Eingabe <a id="manual-entry"></a>
+
+[▶ Video: Karten von Hand eingeben](https://youtu.be/38kvxLbUa8g)
+(2½ Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Tippen Sie eine Karte von Hand ein. Mit der Tastatur allein geht das schnell:
 

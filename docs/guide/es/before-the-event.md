@@ -1,4 +1,4 @@
-<!-- translated-from: ee873e90 -->
+<!-- translated-from: 24d8874d -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -6,6 +6,9 @@ Haz esto en casa la semana anterior a la prueba, en este orden. Cada paso es una
 lista **Antes de la prueba**, a la izquierda.
 
 ## Configuración de la prueba <a id="event-setup"></a>
+
+[▶ Vídeo: Preparar un trial e importar la lista de inscritos](https://youtu.be/SGuD8sDebBY)
+(menos de 3 minutos, en inglés, en YouTube: necesita internet).
 
 Todo lo demás (etiquetas, tarjetas, resultados) sale de esta página. Crea una prueba nueva con
 **Nueva prueba** en Inicio; cámbiala después en **Configuración**.
@@ -160,6 +163,9 @@ también los tienen.
 
 ## Importar la lista de inscritos <a id="import-the-entry-list"></a>
 
+[▶ Vídeo: Preparar un trial e importar la lista de inscritos](https://youtu.be/SGuD8sDebBY)
+(menos de 3 minutos, en inglés, en YouTube: necesita internet).
+
 En **Pilotos**, elige **Importar de la lista de inscritos…** y elige la exportación de tu sistema
 de inscripciones. tScore lee las exportaciones de **Entryplace** y **Ridernet** tal como vienen;
 no las edites antes en Excel. Para cualquier otro origen, copia antes los pilotos en una
@@ -272,6 +278,9 @@ Después de un cambio de nombre o una inscripción tardía, tScore dice qué eti
 reimprimir.
 
 ## Etiquetas de tarjeta <a id="card-labels"></a>
+
+[▶ Vídeo: Imprimir las etiquetas de tarjeta](https://youtu.be/Si9fAZ5M7J8)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 Una etiqueta adhesiva por piloto para cada vuelta que corre su categoría. Va en la cabecera de la
 tarjeta, encima de la cuadrícula, para que la mesa vea de quién es la tarjeta y de qué vuelta. Con

@@ -1,4 +1,4 @@
-<!-- translated-from: ee873e90 -->
+<!-- translated-from: 24d8874d -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -6,6 +6,9 @@ Erledigen Sie das in der Woche vor der Veranstaltung zu Hause, in dieser Reihenf
 Schritt ist eine Seite in der Liste **Vor der Veranstaltung** links.
 
 ## Veranstaltung einrichten <a id="event-setup"></a>
+
+[▶ Video: Ein Trial einrichten und die Nennliste importieren](https://youtu.be/SGuD8sDebBY)
+(knapp 3 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Alles andere (Etiketten, Karten, Ergebnisse) ergibt sich aus dieser Seite. Legen Sie mit **Neue
 Veranstaltung** auf der Startseite eine neue Veranstaltung an; ändern Sie sie später unter
@@ -165,6 +168,9 @@ auch.
 
 ## Die Nennliste importieren <a id="import-the-entry-list"></a>
 
+[▶ Video: Ein Trial einrichten und die Nennliste importieren](https://youtu.be/SGuD8sDebBY)
+(knapp 3 Minuten, auf Englisch, bei YouTube: braucht Internet).
+
 Wählen Sie unter **Fahrer** **Aus Nennliste importieren …** und wählen Sie den Export aus Ihrem
 Nennsystem. tScore liest Exporte von **Entryplace** und **Ridernet** so, wie sie kommen;
 bearbeiten Sie sie vorher nicht in Excel. Für jede andere Quelle übertragen Sie die Fahrer
@@ -283,6 +289,9 @@ Nach einer Namensänderung oder Nachnennung sagt tScore, welche Etiketten zu dru
 nachzudrucken sind.
 
 ## Kartenetiketten <a id="card-labels"></a>
+
+[▶ Video: Kartenetiketten drucken](https://youtu.be/Si9fAZ5M7J8)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Ein Klebeetikett pro Fahrer für jede Runde, die seine Klasse fährt. Es kommt auf den Kopf der
 Karte, über das Raster, damit die Auswertung sieht, wessen Karte es ist und welche Runde. Mit

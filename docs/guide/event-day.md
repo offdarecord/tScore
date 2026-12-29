@@ -5,6 +5,9 @@ hand in their cards, enter each one. The screens under **On the day** are for th
 
 ## Scan desk
 
+[▶ Watch: Scan cards at the scan desk](https://youtu.be/euJlGKdN6Wo)
+(under 3 minutes, on YouTube, so it needs the internet).
+
 Read cards with a USB document camera pointing down at a matte black mat. tScore reads a hole as
 the mat showing through, so the area round each card must be the dark mat: on a light, coloured or
 patterned surface, the desk says **Put the card on the black mat**. When only part of the picture
@@ -321,6 +324,9 @@ correction, or scanned again): change that one on Manual entry. Ctrl+Z in a box 
 in undoes the typing, as usual.
 
 ## Manual entry
+
+[▶ Watch: Type cards in by hand](https://youtu.be/38kvxLbUa8g)
+(2½ minutes, on YouTube, so it needs the internet).
 
 Type a card in by hand. It's quick with the keyboard alone:
 

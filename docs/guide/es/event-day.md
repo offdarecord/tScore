@@ -1,4 +1,4 @@
-<!-- translated-from: 201cc58b -->
+<!-- translated-from: a8d485a7 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -335,10 +335,24 @@ ya no cuenta. Si vuelves a poner la vuelta o el día, pregunta de nuevo. Para un
 elige **Editar** junto a la tarjeta en Entrada manual y escribe de nuevo todas sus puntuaciones;
 hasta entonces, Progreso muestra **…** en esa vuelta.
 
+**Ya revisadas**, plegado abajo, guarda todas las tarjetas que han pasado por la cola. Elige
+**Mostrar** para verlas: de quién es la tarjeta, qué estaba en duda, qué puntuación recibió y
+cuándo. Quien la decidió, o un oficial, puede volver a mirar cualquiera:
+
+- **Volver a mirar** abre una tarjeta, con su foto y la puntuación que tiene. **Intro** la
+  mantiene. Para cambiarla, pulsa otro número y luego **Intro**. **Esc** vuelve a la lista.
+- **Repasarlas todas** las muestra una tras otra.
+
+Una puntuación cambiada cuenta enseguida en los resultados, y el historial de la tarjeta conserva
+la anterior. Cuando han llegado todas las tarjetas, Resultados también dice cuántas pasaron por la
+cola, con un botón para [repasarlas](results.md#mark-results-final). Está ahí para los clubes que lo
+quieran: nada espera a que se haga, y los resultados se pueden marcar como definitivos sin ello.
+
 **Deshacer (Ctrl+Z)**, junto al último mensaje, retira lo último que se guardó, se puntuó como
 no hecho o se descartó en la cola, y dice exactamente qué deshará, por ejemplo **Deshacer:
 piloto 19, vuelta 3 guardada 14:32**. La tarjeta vuelve a la cola tal como se leyó, para decidir
-otra vez; púlsalo de nuevo para la anterior (hasta 10, de los últimos 10 minutos). El historial
+otra vez; púlsalo de nuevo para la anterior (hasta 10, de los últimos 10 minutos). Una puntuación cambiada
+vuelve a la anterior. El historial
 de la tarjeta y el registro de auditoría conservan la elección y el deshacer. Deshacer se
 detiene en una tarjeta cambiada después en otra pantalla (Entrada manual, una corrección o un
 nuevo escaneo): cámbiala en Entrada manual. Ctrl+Z en una casilla en la que escribes deshace lo

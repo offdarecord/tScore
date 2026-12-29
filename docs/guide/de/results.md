@@ -1,4 +1,4 @@
-<!-- translated-from: 00558958 -->
+<!-- translated-from: 6f57a347 -->
 
 # Ergebnisse <a id="results"></a>
 
@@ -313,6 +313,9 @@ das Stechen nicht mehr; sind andere Fahrer gleich, fragt der rote Kasten erneut.
 > sie zuerst mit einem Grund wieder (siehe [Zum Korrigieren wieder öffnen](#reopen-to-correct-something)).
 
 ## Ergebnisse als endgültig markieren <a id="mark-results-final"></a>
+
+Waren Karten zu prüfen, sagt das Feld **Alle Karten sind da**, wie viele. **Ansehen** öffnet
+[die schon geprüften Karten](event-day.md#review-queue), falls jemand sie vorher durchsehen möchte.
 
 Wenn die Ergebnisse geprüft sind, wählen Sie **Ergebnisse als endgültig markieren …** und dann
 **Als endgültig markieren**. Das erzeugt einen nummerierten Stand (Stand 1, dann 2, wenn später

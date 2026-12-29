@@ -1,4 +1,4 @@
-<!-- translated-from: 00558958 -->
+<!-- translated-from: 6f57a347 -->
 
 # Resultados <a id="results"></a>
 
@@ -303,6 +303,10 @@ desempate deja de aplicarse; si quedan empatados otros pilotos, el recuadro rojo
 > reábralos primero con un motivo (vea [Reabrir para corregir algo](#reopen-to-correct-something)).
 
 ## Marcar los resultados como definitivos <a id="mark-results-final"></a>
+
+Si alguna tarjeta pasó por la Cola de revisión, el recuadro **Todas las tarjetas han llegado** dice
+cuántas. **Repasarlas** abre [las tarjetas ya revisadas](event-day.md#review-queue), por si alguien
+quiere mirarlas antes.
 
 Cuando los resultados estén revisados, elige **Marcar los resultados como definitivos…** y
 después **Marcar como definitivos**. Así se crea una revisión numerada (revisión 1, y después 2

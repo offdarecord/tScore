@@ -91,6 +91,7 @@ const api: TscoreApi = {
   saveScan: call(IPC.saveScan),
   keepUnreadCard: call(IPC.keepUnreadCard),
   reviewQueue: call(IPC.reviewQueue),
+  reviewedCards: call(IPC.reviewedCards),
   cardImage: call(IPC.cardImage),
   decideScores: call(IPC.decideScores),
   discardCard: call(IPC.discardCard),

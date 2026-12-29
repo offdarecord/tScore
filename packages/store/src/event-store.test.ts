@@ -1350,6 +1350,138 @@ describe('a review-queue card discarded to be scanned again (#228)', () => {
   });
 });
 
+describe('looking over reviewed cards again (#634)', () => {
+  const at = { number: 1, day: 1, lap: 1 };
+  const doubtful = {
+    ...at,
+    scores: [0, null, 1, null],
+    source: 'scan' as const,
+    reasons: [null, 'MULTI_PUNCH', null, 'NO_PUNCH'],
+    imagePath: 'cards/1-1-1-a.jpg',
+  };
+  const decide = (store: EventStore, section: number, value: number) =>
+    store.correctScore({ ...at, section, value, source: 'review' });
+  const reviewed = () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(doubtful);
+    decide(store, 2, 3);
+    decide(store, 4, 5);
+    return store;
+  };
+
+  it('lists a card once every section in doubt has a score, with why it was in doubt', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.addEntry(rider(2));
+    // Read clearly: never in the queue.
+    store.recordCard({ ...doubtful, number: 2, scores: [0, 1, 1, 0], reasons: [] });
+    store.recordCard(doubtful);
+    decide(store, 2, 3);
+    expect(store.reviewedCards()).toEqual([]);
+    decide(store, 4, 5);
+    const last = store.scoreHistory(1, 1, 1, 4).at(-1);
+    expect(store.reviewedCards()).toMatchObject([
+      {
+        ...at,
+        imagePath: 'cards/1-1-1-a.jpg',
+        decidedAt: last?.createdAt,
+        sections: [
+          { section: 2, reason: 'MULTI_PUNCH' },
+          { section: 4, reason: 'NO_PUNCH' },
+        ],
+      },
+    ]);
+  });
+
+  it('keeps a card whose score was changed, there or on Manual entry', () => {
+    const store = reviewed();
+    decide(store, 2, 1);
+    expect(store.reviewedCards()).toHaveLength(1);
+    store.amendCard({ ...at, scores: [0, 2, 1, 5], source: 'amend' });
+    expect(store.reviewedCards()).toMatchObject([{ sections: [{ section: 2 }, { section: 4 }] }]);
+  });
+
+  it('lists a card the desk could not read, once typed in', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard({
+      ...doubtful,
+      scores: [null, null, null, null],
+      reasons: Array(4).fill(UNREAD_REASON),
+    });
+    expect(store.reviewedCards()).toEqual([]);
+    store.amendCard({ ...at, scores: [0, 1, 2, 3], source: 'amend' });
+    expect(store.reviewedCards()[0]?.sections).toHaveLength(4);
+  });
+
+  it('leaves out a discarded card, however it comes back in', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(doubtful);
+    store.discardCard(1, 1, 1);
+    expect(store.reviewedCards()).toEqual([]);
+    // Typed in afresh.
+    store.recordCard({ ...at, scores: [1, 1, 1, 1], source: 'manual' });
+    expect(store.reviewedCards()).toEqual([]);
+
+    // Scanned again, and read clearly this time.
+    store.addEntry(rider(2));
+    store.recordCard({ ...doubtful, number: 2 });
+    store.discardCard(2, 1, 1);
+    store.recordCard({ ...doubtful, number: 2, scores: [0, 2, 1, 3], reasons: [] });
+    expect(store.reviewedCards()).toEqual([]);
+  });
+
+  it('lists a card whose discard was undone, then decided', () => {
+    const store = newEvent();
+    store.addEntry(rider(1));
+    store.recordCard(doubtful);
+    store.discardCard(1, 1, 1);
+    store.undoDiscard(1, 1, 1);
+    decide(store, 2, 3);
+    decide(store, 4, 5);
+    expect(store.reviewedCards()).toHaveLength(1);
+  });
+
+  it('undoes a change, then the first decision', () => {
+    const store = reviewed();
+    decide(store, 2, 1);
+    store.undoReviewChange(1, 1, 1, [2]);
+    expect(store.cardLog()[0]?.scores).toEqual([0, 3, 1, 5]);
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'review.undo',
+      detail: { action: 'changed', sections: [{ section: 2, from: 1, to: 3 }] },
+    });
+    store.undoDecision(1, 1, 1, [2, 4]);
+    expect(store.reviewCards()).toMatchObject([
+      {
+        sections: [
+          { section: 2, reason: 'MULTI_PUNCH' },
+          { section: 4, reason: 'NO_PUNCH' },
+        ],
+      },
+    ]);
+    expect(store.scoreHistory(1, 1, 1, 2).map((v) => v.value)).toEqual([null, 3, 1, 3, null]);
+  });
+
+  it("won't undo a change since corrected on Manual entry, or a first decision as a change", () => {
+    const store = reviewed();
+    expect(code(() => store.undoReviewChange(1, 1, 1, [2]))).toBe('STORE_NOT_AS_REVIEWED');
+    decide(store, 2, 1);
+    store.amendCard({ ...at, scores: [0, 2, 1, 5], source: 'amend' });
+    expect(code(() => store.undoReviewChange(1, 1, 1, [2]))).toBe('STORE_NOT_AS_REVIEWED');
+    expect(code(() => store.undoDecision(1, 1, 1, [2]))).toBe('STORE_NOT_AS_REVIEWED');
+  });
+
+  it("won't change a score while results are final, but still lists the cards", () => {
+    const store = reviewed();
+    store.markFinal(1, {});
+    expect(code(() => decide(store, 2, 1))).toBe('STORE_RESULTS_FINAL');
+    expect(store.reviewedCards()).toHaveLength(1);
+  });
+});
+
 describe('a card entered again after its class changed how many sections it rides (#497)', () => {
   const withSections = (sections: number) => ({
     ...SETUP,

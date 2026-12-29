@@ -196,3 +196,104 @@ test('the Review queue’s Undo takes back a save, a missed score and a discard'
   await expect(reviewLink()).toHaveAccessibleName('Review queue, 2 waiting');
   await expect(undo).toHaveCount(0);
 });
+
+test('cards already reviewed can be looked over again, and a score changed (#634)', async () => {
+  await eventWithRider();
+  const status = window.getByRole('status').first();
+  // Laps 1 and 3 have an unclear row; lap 2 has two empty ones.
+  for (const card of ['with an unclear row', 'with empty rows', 'with an unclear row']) {
+    await window.getByRole('button', { name: `Practice card ${card}` }).click();
+    await expect(status).toContainText(/Needs a look|no punch/, { timeout: 10_000 });
+    await window.keyboard.press('Enter');
+    await expect(window.getByRole('log', { name: 'Last card' })).toContainText(/sent to review/);
+    await liftOff();
+  }
+  await nav()
+    .getByRole('button', { name: /^Review queue/ })
+    .click();
+  const lap = (n: number) =>
+    window.getByRole('region', { name: new RegExp(`^Rider 7 .*day 1 lap ${n}$`) });
+  const reviewed = window.getByRole('region', { name: 'Already reviewed' });
+  await expect(lap(1)).toBeVisible();
+  await expect(reviewed).toHaveCount(0);
+
+  // One settled: it's under the cards still waiting, folded away.
+  await expect(lap(1).getByText('Press the number, or click it.')).toBeVisible();
+  await window.keyboard.press('1');
+  await window.keyboard.press('Enter');
+  await expect(reviewed).toContainText('Already reviewed: 1 card');
+  await expect(reviewed.getByRole('table')).toHaveCount(0);
+  await lap(2).getByRole('button', { name: 'Score sections 6 and 7 as missed: 5' }).click();
+  await expect(lap(2)).toHaveCount(0);
+  await lap(3).getByRole('button', { name: '0', exact: true }).click();
+  await lap(3).getByRole('button', { name: 'Save scores' }).click();
+  await expect(window.getByText('Nothing to review.')).toBeVisible();
+
+  // Unfolded: each card, what was in doubt and its score.
+  await reviewed.getByRole('button', { name: 'Show' }).click();
+  await expect(reviewed).toContainText('Already reviewed: 3 cards');
+  await expect(reviewed.getByRole('row')).toHaveCount(4);
+  await expect(reviewed.getByRole('row').first()).toContainText(
+    /lap 1.*Section 3: More than one hole.*Scored 1.*\d\d:\d\d/,
+  );
+  await expect(reviewed.getByRole('row').nth(1)).toContainText(
+    /Section 6: No hole found.*Scored 5/,
+  );
+  await accessible('Cards already reviewed');
+  await window.screenshot({ path: test.info().outputPath('reviewed-list.png') });
+
+  // Look at lap 1 again, and change its score with the keys. On a small window, as on a small
+  // laptop, what to press is still in view once the photo has loaded.
+  await window.setViewportSize({ width: 1024, height: 690 });
+  await reviewed.getByRole('button', { name: /^Look again: .*lap 1$/ }).click();
+  await expect(reviewed).toContainText('Already reviewed: card 1 of 3');
+  await expect(lap(1)).toContainText(/Section 3: More than one hole\. Scored 1 at \d\d:\d\d\./);
+  await expect(lap(1).getByRole('img', { name: 'Close-up of section 3' })).toBeVisible();
+  await expect(lap(1).getByRole('button', { name: '1', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(lap(1).getByRole('button', { name: /^Keep 1/ })).toBeInViewport();
+  await accessible('A reviewed card looked over again');
+  await window.screenshot({ path: test.info().outputPath('reviewed-card.png') });
+  await window.keyboard.press('2');
+  await expect(lap(1).getByRole('button', { name: /^Change to 2/ })).toBeVisible();
+  await window.keyboard.press('Enter');
+  await expect(status).toHaveText('Changed rider 7 lap 1.');
+  await expect(reviewed.getByRole('row').first()).toContainText('Scored 2');
+
+  // Undo puts the first score back.
+  await expect(window.getByRole('button', { name: /^Undo: rider 7, lap 1 changed/ })).toBeVisible();
+  await window.keyboard.press('Control+z');
+  await expect(status).toHaveText('Rider 7 lap 1 has its earlier score back.');
+  await expect(reviewed.getByRole('row').first()).toContainText('Scored 1');
+
+  // From Results, once every card is in: open on the list, then go through them all.
+  await nav().getByRole('button', { name: 'Results' }).click();
+  const final = window.getByRole('region', { name: 'Mark results final' });
+  await expect(final).toContainText('3 cards went through the Review queue.');
+  await accessible('Results with reviewed cards');
+  await window.screenshot({ path: test.info().outputPath('reviewed-results.png') });
+  await final.getByRole('button', { name: 'Look over them' }).click();
+  await reviewed.getByRole('button', { name: 'Go through them all' }).click();
+  await expect(lap(1).getByRole('button', { name: /^Keep 1, next card/ })).toBeVisible();
+  await window.keyboard.press('Enter');
+  // Two sections: change the second one only.
+  await expect(reviewed).toContainText('card 2 of 3');
+  await lap(2).getByRole('button', { name: 'Section 7: 5' }).click();
+  await window.keyboard.press('3');
+  await lap(2)
+    .getByRole('button', { name: /^Save changes, next card/ })
+    .click();
+  await expect(reviewed).toContainText('card 3 of 3');
+  await window.keyboard.press('Enter');
+  await expect(status).toHaveText("That's all 3 cards looked over.");
+  await expect(reviewed.getByRole('row').nth(1)).toContainText('Scored 5');
+  await expect(reviewed.getByRole('row').nth(2)).toContainText('Scored 3');
+
+  // Esc goes back to the list with nothing changed.
+  await reviewed.getByRole('button', { name: /^Look again: .*lap 3$/ }).click();
+  await window.keyboard.press('5');
+  await window.keyboard.press('Escape');
+  await expect(reviewed.getByRole('row').nth(3)).toContainText('Scored 0');
+});

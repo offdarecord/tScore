@@ -65,7 +65,14 @@ type ClassResults = ResultsTypes.ClassResults;
  * all). Save results… saves the PDFs, rider sheets and CSVs into one folder to print, email or
  * upload.
  */
-export function Results({ event }: { readonly event: OpenEvent }) {
+export function Results({
+  event,
+  onReviewed,
+}: {
+  readonly event: OpenEvent;
+  /** Look over the cards that went through the Review queue (#634). */
+  readonly onReviewed: () => void;
+}) {
   const [view, setView] = useState<ResultsView | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [tab, setTab] = useState<string | null>(null);
@@ -225,7 +232,7 @@ export function Results({ event }: { readonly event: OpenEvent }) {
               }}
             />
           )}
-          <FinalPanel view={view} onChange={setView} />
+          <FinalPanel view={view} onChange={setView} onReviewed={onReviewed} />
 
           <Paper
             withBorder
@@ -532,7 +539,11 @@ const when = (iso: string) =>
  * to do next. Until they can be marked, it isn't shown: the line above says what's missing. Nothing that affects results can change
  * while they're final.
  */
-function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) => void }) {
+function FinalPanel(props: {
+  view: ResultsView;
+  onChange: (view: ResultsView) => void;
+  onReviewed: () => void;
+}) {
   const { view } = props;
   const [asking, setAsking] = useState<'final' | 'reopen' | null>(null);
   const [reason, setReason] = useState('');
@@ -703,6 +714,15 @@ function FinalPanel(props: { view: ResultsView; onChange: (view: ResultsView) =>
             </Button>
           )}
         </Group>
+        {/* For whoever wants to look over the doubtful cards first (#634). Never in the way. */}
+        {complete && view.reviewed > 0 && (
+          <Group justify="space-between" wrap="wrap" gap="sm">
+            <Text>{i18next.t('results.reviewed', { count: view.reviewed })}</Text>
+            <Button size="compact-sm" variant="default" onClick={props.onReviewed}>
+              {i18next.t('results.lookOver')}
+            </Button>
+          </Group>
+        )}
         {asking !== 'final' && error && <ErrorAlert error={error} />}
       </Stack>
       <Modal

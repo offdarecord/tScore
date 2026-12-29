@@ -1,4 +1,4 @@
-<!-- translated-from: 201cc58b -->
+<!-- translated-from: a8d485a7 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -340,11 +340,24 @@ ou un jour qui ne compte plus. Remettez le tour ou le jour et elle redemande. Po
 choisissez **Modifier** à côté du carton dans la Saisie manuelle et retapez toutes ses notes ;
 d'ici là, l'Avancement affiche **…** pour ce tour.
 
+**Déjà vérifiés**, replié en bas, garde tous les cartons passés par À vérifier. Choisissez
+**Afficher** pour les voir : à qui est le carton, ce qui était douteux, le score donné et quand. La
+personne qui l'a décidé, ou un officiel, peut revoir n'importe lequel :
+
+- **Revoir** ouvre un carton, avec sa photo et son score. **Entrée** le garde. Pour le changer,
+  appuyez sur un autre chiffre, puis sur **Entrée**. **Échap** revient à la liste.
+- **Tous les revoir** les montre l'un après l'autre.
+
+Un score changé compte tout de suite dans les résultats, et l'historique du carton garde l'ancien.
+Quand tous les cartons sont rendus, les Résultats disent aussi combien sont passés par À vérifier,
+avec un bouton pour [les revoir](results.md#mark-results-final). C'est là pour les clubs qui le
+souhaitent : rien n'attend que ce soit fait, et les résultats peuvent être marqués définitifs sans.
+
 **Annuler (Ctrl+Z)**, à côté du dernier message, reprend le dernier enregistrement, la dernière
 note « oubliée » ou le dernier carton écarté, et dit exactement ce qu'il annulera, par exemple
 **Annuler : pilote 19, tour 3 enregistré 14:32**. Le carton revient à vérifier tel qu'il a été
 lu, pour décider à nouveau ; appuyez encore pour le précédent (jusqu'à 10, des 10 dernières
-minutes). L'historique du carton et le journal d'audit gardent le choix et l'annulation.
+minutes). Un score changé revient au précédent. L'historique du carton et le journal d'audit gardent le choix et l'annulation.
 Annuler s'arrête à un carton modifié depuis sur un autre écran (Saisie manuelle, une correction
 ou un nouveau scan) : modifiez-le en Saisie manuelle. Ctrl+Z dans une case où vous écrivez
 annule la saisie, comme d'habitude.

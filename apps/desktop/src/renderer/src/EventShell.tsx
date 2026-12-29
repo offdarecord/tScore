@@ -31,7 +31,8 @@ export type EventPage =
   | { readonly name: 'scan' }
   /** card: open one on Manual entry, as the Review queue does for a card not read (#207). */
   | { readonly name: 'manual'; readonly card?: CardToEnter }
-  | { readonly name: 'review' }
+  /** reviewed: open on the cards already reviewed, as Results does (#634). */
+  | { readonly name: 'review'; readonly reviewed?: true }
   | { readonly name: 'progress' }
   | { readonly name: 'course' }
   | { readonly name: 'results' };
@@ -305,6 +306,7 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard, onCamer
     return (
       <ReviewQueue
         event={event}
+        showReviewed={page.reviewed === true}
         onManualEntry={(card) => onNavigate(card ? { name: 'manual', card } : { name: 'manual' })}
       />
     );
@@ -330,7 +332,11 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard, onCamer
   if (page.name === 'course') {
     return <OnCourse event={event} onCloseEvent={() => onNavigate({ name: 'results' })} />;
   }
-  if (page.name === 'results') return <Results event={event} />;
+  if (page.name === 'results') {
+    return (
+      <Results event={event} onReviewed={() => onNavigate({ name: 'review', reviewed: true })} />
+    );
+  }
   if (page.name === 'riders') {
     return (
       <Riders

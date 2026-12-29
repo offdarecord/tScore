@@ -268,6 +268,9 @@ different riders end up level, the red box asks again.
 
 ## Mark results final
 
+If any cards went through the Review queue, the **All cards are in** box says how many. **Look over
+them** opens [the cards already reviewed](event-day.md#review-queue), if someone wants to check them first.
+
 When the results are checked, choose **Mark results final…**, then **Mark final**. This makes a
 numbered revision (revision 1, then 2 if they're corrected later). While results are final,
 cards, penalties, riders and the setup can't change, so nothing can move a place by accident.

@@ -1,4 +1,4 @@
-<!-- translated-from: 3f93c15d -->
+<!-- translated-from: 69281272 -->
 
 # Résultats <a id="results"></a>
 
@@ -313,6 +313,10 @@ réapparaît.
 > d'abord avec une raison (voir [Rouvrir pour corriger quelque chose](#reopen-to-correct-something)).
 
 ## Marquer les résultats définitifs <a id="mark-results-final"></a>
+
+Si des cartons sont passés par À vérifier, le cadre **Tous les cartons sont rendus** dit combien.
+**Les revoir** ouvre [les cartons déjà vérifiés](event-day.md#review-queue), si quelqu'un veut les
+revoir avant.
 
 Une fois les résultats vérifiés, choisissez **Marquer les résultats définitifs…**, puis
 **Marquer définitifs**. Cela crée une révision numérotée (révision 1, puis 2 s'ils sont corrigés

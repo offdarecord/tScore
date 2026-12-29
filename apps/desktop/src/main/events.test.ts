@@ -108,6 +108,24 @@ describe('event handlers', () => {
       expect(line('scan reviewed')).toMatchObject({ number: 7, day: 1, lap: 2, sections: 2 });
     });
 
+    it('lists a reviewed card to look over again, and logs a change to it as one (#634)', () => {
+      const card = { number: 7, day: 1, lap: 2 };
+      const decide = (section: number, value: number) =>
+        handlers.decideScores({ ...card, scores: [{ section, value }] });
+      decide(2, 3);
+      expect(handlers.reviewedCards()).toMatchObject({ ok: true, value: [] });
+      decide(3, 1);
+      expect(handlers.reviewedCards()).toMatchObject({
+        ok: true,
+        value: [{ ...card, scores: [0, 3, 1, 1], sections: [{ section: 2 }, { section: 3 }] }],
+      });
+      expect(line('reviewed card changed')).toBeUndefined();
+      expect(decide(2, 2).ok).toBe(true);
+      expect(line('reviewed card changed')).toMatchObject({ ...card, sections: 1 });
+      expect(handlers.undoReview({ ...card, action: 'changed', sections: [2] }).ok).toBe(true);
+      expect(handlers.reviewedCards()).toMatchObject({ value: [{ scores: [0, 3, 1, 1] }] });
+    });
+
     it.each([
       ['a class the event does not have', { classes: ['No such class'] }],
       ['a day the event does not have', { status: 'dnf' as const, dnfDays: [5] }],

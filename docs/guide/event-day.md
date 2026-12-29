@@ -299,10 +299,23 @@ for a section the class no longer rides, or about a card for a lap or day that n
 the lap or day back and it asks again. For a section you add, choose **Edit** beside the card on
 Manual entry and type all its scores again; until then Progress shows **…** for that lap.
 
+**Already reviewed**, folded away at the bottom, holds every card that has been through the queue.
+Choose **Show** to see them: whose card, what was in doubt, the score it was given and when. The
+scorer who decided it, or an official, can look over any of them again:
+
+- **Look again** opens one card, with its photo and the score it has. **Enter** keeps it. To
+  change it, press another number, then **Enter**. **Esc** goes back to the list.
+- **Go through them all** shows them one after another.
+
+A changed score counts in the results straight away, and the card's history keeps the old one.
+Once every card is in, Results also says how many cards went through the queue, with a button to
+[look over them](results.md#mark-results-final). It's there for clubs that want it: nothing waits for
+it, and results can be marked final without it.
+
 **Undo (Ctrl+Z)**, beside the last message, takes back the queue's last save, missed score or
 discard, and says exactly what it will undo, for example **Undo: rider 19, lap 3 saved 14:32**.
 The card comes back to the queue as it was read, to decide again; press it again for the one
-before (up to 10, from the last 10 minutes). The card's history and the audit log keep the
+before (up to 10, from the last 10 minutes). A changed score goes back to the one before it. The card's history and the audit log keep the
 choice and the undo. Undo stops at a card changed since on another screen (Manual entry, a
 correction, or scanned again): change that one on Manual entry. Ctrl+Z in a box you're typing
 in undoes the typing, as usual.

@@ -6,8 +6,11 @@
 import type { UndoReview } from '../../../shared/ipc';
 import { UNDO_MINUTES, UNDO_MOST } from './deskUndo';
 
-/** What the queue did with a card: saved its scores, scored sections as missed, or discarded it. */
-export type ReviewAction = 'decided' | 'missed' | 'discarded';
+/**
+ * What the queue did with a card: saved its scores, scored sections as missed, changed a score
+ * on one looked over again (#634), or discarded it.
+ */
+export type ReviewAction = 'decided' | 'missed' | 'changed' | 'discarded';
 
 export interface ReviewUndoEntry {
   readonly number: number;
@@ -47,5 +50,9 @@ export function undoRequest(e: ReviewUndoEntry): UndoReview {
   const card = { number: e.number, day: e.day, lap: e.lap };
   return e.action === 'discarded'
     ? { ...card, action: 'discarded' }
-    : { ...card, action: 'decided', sections: e.sections };
+    : {
+        ...card,
+        action: e.action === 'changed' ? 'changed' : 'decided',
+        sections: e.sections,
+      };
 }

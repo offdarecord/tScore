@@ -1,4 +1,4 @@
-<!-- translated-from: 201cc58b -->
+<!-- translated-from: a8d485a7 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -344,11 +344,24 @@ zurück, fragt sie wieder. Für eine hinzugefügte Sektion wählen Sie unter Man
 Karte **Bearbeiten** und geben alle Wertungen neu ein; bis dahin zeigt Fortschritt für diese Runde
 **…**.
 
+**Schon geprüft**, unten eingeklappt, enthält jede Karte, die unter Zu prüfen war. Wählen Sie
+**Anzeigen**, um sie zu sehen: wessen Karte, was unklar war, welche Wertung sie bekam und wann. Wer
+sie entschieden hat, oder ein Offizieller, kann jede davon noch einmal ansehen:
+
+- **Noch einmal ansehen** öffnet eine Karte mit ihrem Foto und ihrer Wertung. **Eingabe** behält
+  sie. Zum Ändern eine andere Zahl drücken, dann **Eingabe**. **Esc** führt zurück zur Liste.
+- **Alle durchgehen** zeigt sie nacheinander.
+
+Eine geänderte Wertung zählt sofort in den Ergebnissen, und der Verlauf der Karte behält die alte.
+Sobald alle Karten da sind, sagen auch die Ergebnisse, wie viele Karten zu prüfen waren, mit einer
+Schaltfläche, um [sie anzusehen](results.md#mark-results-final). Das ist ein Angebot für Vereine, die es
+möchten: Nichts wartet darauf, und Ergebnisse lassen sich auch ohne das als endgültig markieren.
+
 **Rückgängig (Strg+Z)**, neben der letzten Meldung, nimmt das letzte Speichern, die letzte
 Wertung als ausgelassen oder das letzte Verwerfen zurück und sagt genau, was es zurücknimmt, zum
 Beispiel **Rückgängig: Fahrer 19, Runde 3 gespeichert 14:32**. Die Karte kommt so, wie sie
 gelesen wurde, zurück zu Zu prüfen, um neu zu entscheiden; erneut drücken für die davor (bis zu
-10, aus den letzten 10 Minuten). Der Verlauf der Karte und das Prüfprotokoll behalten die Wahl
+10, aus den letzten 10 Minuten). Eine geänderte Wertung geht auf die vorherige zurück. Der Verlauf der Karte und das Prüfprotokoll behalten die Wahl
 und das Rückgängigmachen. Rückgängig hält bei einer Karte an, die seitdem auf einem anderen
 Bildschirm geändert wurde (Manuelle Eingabe, eine Korrektur oder erneutes Scannen): diese unter
 Manuelle Eingabe ändern. Strg+Z in einem Feld, in das Sie tippen, nimmt wie gewohnt das Getippte

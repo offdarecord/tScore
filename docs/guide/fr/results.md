@@ -1,6 +1,9 @@
-<!-- translated-from: 69281272 -->
+<!-- translated-from: ee68c645 -->
 
 # Résultats <a id="results"></a>
+
+[▶ Vidéo : Vérifier et partager les résultats](https://youtu.be/cGECzBAWNVk)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
 
 **Résultats** montre chaque catégorie dans son propre onglet, calculée à partir de tous les
 cartons rendus jusque-là. L'écran se met à jour à chaque carton enregistré : vous le voyez se

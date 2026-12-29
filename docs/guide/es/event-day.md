@@ -1,4 +1,4 @@
-<!-- translated-from: b6e65f66 -->
+<!-- translated-from: 851b5a8e -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -507,11 +507,17 @@ tarjetas como siempre.
 
 ## Inscripciones tardías <a id="late-entries"></a>
 
+[▶ Vídeo: Inscripciones tardías y pilotos que no terminan](https://youtu.be/LzfZW37Uk4U)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
+
 Añade a un piloto que se presenta el mismo día con **Inscripción tardía…** en **Pilotos**
 (consulta [Pilotos](before-the-event.md#riders)), y después imprime sus etiquetas: en
 **Etiquetas de tarjeta**, elige **Solo etiquetas aún sin imprimir**.
 
 ## DNF y DNS <a id="dnf-and-dns"></a>
+
+[▶ Vídeo: Inscripciones tardías y pilotos que no terminan](https://youtu.be/LzfZW37Uk4U)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 En **Pilotos**, elige **Cambiar** y pon **Estado en carrera** en **No terminó** (DNF) o **No tomó
 la salida** (DNS). También puedes marcar a un piloto como DNF desde **Progreso** o **Aún en el

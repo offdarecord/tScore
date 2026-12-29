@@ -18,13 +18,13 @@ describe('How-to videos', () => {
       for (const v of videos) {
         const [page, heading] = v.guide.split('#');
         const text = readFileSync(join(guide, folder, page), 'utf8');
-        // Each `## ` section: its heading id is written out in translations, and is the
+        // Each `# ` or `## ` section: its heading id is written out in translations, and is the
         // heading's words in English.
-        const section = text.split(/^(?=## )/m).find((s) => {
+        const section = text.split(/^(?=##? )/m).find((s) => {
           const line = s.split('\n', 1)[0];
           return (
             line.includes(`id="${heading}"`) ||
-            line.slice(3).toLowerCase().replaceAll(' ', '-') === heading
+            line.replace(/^#+ /, '').toLowerCase().replaceAll(' ', '-') === heading
           );
         });
         if (!section?.includes(`https://youtu.be/${v.id}`))

@@ -1,5 +1,8 @@
 # Results
 
+[▶ Watch: Check and share the results](https://youtu.be/cGECzBAWNVk)
+(under 2 minutes, on YouTube, so it needs the internet).
+
 **Results** shows each class on its own tab, worked out from every card in so far. It updates
 as cards are saved, so you can watch it fill in during the day.
 

@@ -1,6 +1,9 @@
-<!-- translated-from: 69281272 -->
+<!-- translated-from: ee68c645 -->
 
 # Resultados <a id="results"></a>
+
+[▶ Vídeo: Revisar y compartir los resultados](https://youtu.be/cGECzBAWNVk)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 **Resultados** muestra cada categoría en su propia pestaña, calculada a partir de todas las
 tarjetas recibidas hasta el momento. Se actualiza al guardar las tarjetas, así que puedes verla

@@ -1,4 +1,4 @@
-<!-- translated-from: b6e65f66 -->
+<!-- translated-from: 851b5a8e -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -516,11 +516,17 @@ Karten wie immer.
 
 ## Nachnennungen <a id="late-entries"></a>
 
+[▶ Video: Nachnennungen und Fahrer, die nicht ins Ziel kommen](https://youtu.be/LzfZW37Uk4U)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
+
 Fügen Sie einen Fahrer, der am Tag auftaucht, mit **Nachnennung …** unter **Fahrer** hinzu (siehe
 [Fahrer](before-the-event.md#riders)) und drucken Sie dann seine Etiketten: Wählen Sie unter
 **Kartenetiketten** **Nur noch nicht gedruckte Etiketten**.
 
 ## DNF und DNS <a id="dnf-and-dns"></a>
+
+[▶ Video: Nachnennungen und Fahrer, die nicht ins Ziel kommen](https://youtu.be/LzfZW37Uk4U)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Wählen Sie unter **Fahrer** **Ändern** und stellen Sie **Fahrstatus** auf **Ausgefallen** (DNF)
 oder **Nicht gestartet** (DNS). Sie können einen Fahrer auch unter **Fortschritt** oder **Noch auf

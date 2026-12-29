@@ -306,6 +306,9 @@ for this laptop.
 
 ## Pre-event check
 
+[▶ Watch: Run the pre-event check](https://youtu.be/krSYoRvtaeE)
+(under 2 minutes, on YouTube, so it needs the internet).
+
 Run **Pre-event check** when you arrive at the venue, before the first card comes in. It
 checks:
 

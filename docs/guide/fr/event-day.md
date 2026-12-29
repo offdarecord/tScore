@@ -1,4 +1,4 @@
-<!-- translated-from: b6e65f66 -->
+<!-- translated-from: 851b5a8e -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -513,11 +513,17 @@ toujours.
 
 ## Engagements tardifs <a id="late-entries"></a>
 
+[▶ Vidéo : Engagements tardifs et pilotes qui ne terminent pas](https://youtu.be/LzfZW37Uk4U)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
+
 Ajoutez un pilote qui se présente le jour même avec **Engagement tardif…** dans **Pilotes** (voir
 [Pilotes](before-the-event.md#riders)), puis imprimez ses étiquettes : dans **Étiquettes de
 carton**, choisissez **Seulement les étiquettes pas encore imprimées**.
 
 ## DNF et DNS <a id="dnf-and-dns"></a>
+
+[▶ Vidéo : Engagements tardifs et pilotes qui ne terminent pas](https://youtu.be/LzfZW37Uk4U)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
 
 Dans **Pilotes**, choisissez **Modifier** et réglez **État en course** sur **Abandon** (DNF) ou
 **Non partant** (DNS). Vous pouvez aussi marquer un pilote DNF depuis **Avancement** ou **Encore

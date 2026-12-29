@@ -279,9 +279,9 @@ test('a card is typed in with the keyboard alone, checked as it is typed, and sa
   await expect(window.getByTestId('card-preview')).toContainText('Lap total12');
   await scores.press('Enter');
 
-  await expect(window.getByRole('status').filter({ hasText: 'Saved rider 17 lap 1' })).toHaveText(
-    '✓ Saved rider 17 lap 1: total 12. Next card.',
-  );
+  await expect(
+    window.getByRole('status').filter({ hasText: 'Saved rider 17 lap 1' }),
+  ).toContainText('✓ Saved rider 17 lap 1: total 12. Next card.');
   await expect(rider).toBeFocused();
   const earlier = window.getByRole('region', { name: 'Earlier cards' });
   await expect(earlier.getByRole('row').nth(1)).toContainText('1710102530010');
@@ -435,6 +435,66 @@ test('the Manual entry screen meets WCAG 2.2 AA (automated check)', async () => 
       (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
     ),
   ).toEqual([]);
+});
+
+test('Ctrl+Z or Undo straight after a save takes the card back out', async () => {
+  await eventAtManualEntry();
+  const rider = window.getByLabel('Rider: number or name');
+  const scores = window.getByLabel('Scores, section 1 onwards');
+  const undo = window.getByRole('button', { name: /^Undo/ });
+  const earlier = window.getByRole('region', { name: 'Earlier cards' });
+  const type = async (number: string, card: string) => {
+    await rider.fill(number);
+    await rider.press('Enter');
+    await scores.fill(card);
+    await scores.press('Enter');
+  };
+  const takenOut = window.getByText(
+    "✓ Rider 21's lap 1 card taken back out. Type it again for the right rider.",
+  );
+
+  // Saved on the wrong rider: Ctrl+Z from the empty rider box, where the cursor waits.
+  await type('21', '0100300105');
+  await expect(window.getByText('✓ Saved rider 21 lap 1: total 10. Next card.')).toBeVisible();
+  await expect(undo).toBeVisible();
+  await accessible('Manual entry after a save, with Undo');
+  await expect(rider).toBeFocused();
+  await window.keyboard.press('Control+z');
+  await expect(takenOut).toBeVisible();
+  await expect(undo).toHaveCount(0);
+  await expect(earlier).toContainText('No cards yet.');
+  await expect(window.getByRole('region', { name: 'Removed cards' })).toHaveCount(0);
+  await expect(rider).toBeFocused();
+  // Pressed again, there's nothing left to undo.
+  await window.keyboard.press('Control+z');
+  await expect(takenOut).toBeVisible();
+
+  // The lap is open again. Undo stays while the next number is typed, and works by mouse.
+  await type('21', '0000000000');
+  await expect(window.getByText('✓ Saved rider 21 lap 1: total 0. Next card.')).toBeVisible();
+  await rider.pressSequentially('2');
+  await undo.click();
+  await expect(takenOut).toBeVisible();
+  await expect(rider).toHaveValue('');
+  await expect(rider).toBeFocused();
+
+  // Once the next rider is chosen it's gone, and Ctrl+Z leaves the saved card alone.
+  await type('21', '0000000000');
+  await expect(undo).toBeVisible();
+  await rider.fill('23');
+  await rider.press('Enter');
+  await expect(undo).toHaveCount(0);
+  await window.keyboard.press('Control+z');
+  await window.keyboard.press('Escape');
+  await window.keyboard.press('Control+z');
+  await expect(earlier.getByRole('button', { name: 'Edit rider 21 lap 1' })).toBeVisible();
+
+  // Changing an earlier card offers no Undo.
+  await earlier.getByRole('button', { name: 'Edit rider 21 lap 1' }).click();
+  await scores.fill('0000000001');
+  await scores.press('Enter');
+  await expect(window.getByText('✓ Changed rider 21 lap 1: total now 1.')).toBeVisible();
+  await expect(undo).toHaveCount(0);
 });
 
 test('a card typed against the wrong rider is removed, with its penalty, and put back', async () => {

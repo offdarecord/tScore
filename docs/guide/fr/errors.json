@@ -449,6 +449,12 @@
       "fix": "Comparez les deux dans **Saisie manuelle** et modifiez le carton enregistré si besoin.",
       "from": "3549854c"
     },
+    "TS-CARD-021": {
+      "title": "Ce carton a changé depuis sa saisie",
+      "meaning": "**Annuler** juste après un enregistrement dans la **Saisie manuelle** ne reprend un carton que tel qu'il a été saisi. Ce carton a été modifié depuis : il n'a pas été annulé.",
+      "fix": "Trouvez le carton sous **Cartons précédents** dans la **Saisie manuelle**, puis modifiez-le ou choisissez **Retirer ce carton…**.",
+      "from": "244e19a5"
+    },
     "TS-RES-001": {
       "title": "Les résultats sont définitifs",
       "meaning": "Les résultats ont été marqués définitifs : rien de ce qui les modifierait ne peut être enregistré.",

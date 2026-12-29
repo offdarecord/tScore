@@ -14,19 +14,23 @@ export function typingIn(target: EventTarget | null): boolean {
 
 /**
  * Ctrl+Z calls `undo` (the scan desk's Undo, #292, and the Review queue's), unless typing in a
- * box, which keeps its own undo.
+ * box, which keeps its own undo. `boxToo` says a box may be undone from all the same: Manual
+ * entry's empty rider box, where the cursor waits after a save.
  */
-export function useUndoKey(undo: () => void): void {
-  const ref = useRef(undo);
+export function useUndoKey(
+  undo: () => void,
+  boxToo: (target: EventTarget | null) => boolean = () => false,
+): void {
+  const ref = useRef({ undo, boxToo });
   useEffect(() => {
-    ref.current = undo;
+    ref.current = { undo, boxToo };
   });
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey && !e.altKey && !e.shiftKey) {
-        if (typingIn(e.target)) return;
+        if (typingIn(e.target) && !ref.current.boxToo(e.target)) return;
         e.preventDefault();
-        ref.current();
+        ref.current.undo();
       }
     };
     window.addEventListener('keydown', keys);

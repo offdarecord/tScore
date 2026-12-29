@@ -34,6 +34,10 @@ So the wrong rider kept someone else's scores, and the lap counted as in.
 - **Undo (Ctrl+Z) and Put back** return the scores and those penalties as new versions, while the
   lap is still empty. The audit log records `card.restore`. Once a card for that lap is scanned or
   typed, the removed one stays out.
+- **Amended 2026-12-29: a card just typed in can be undone** (the owner's choice). Until the next
+  rider is chosen, **Undo (Ctrl+Z)** beside "Saved…" takes it back out, like the scan desk's Undo:
+  no reason asked, penalties on that lap stay, and the audit log records `card.undo`. It isn't
+  listed under Removed cards. Changing an earlier card has no Undo: it's edited again.
 - The diagnostic log records the removal and any putting back, with numbers and ids only.
 
 ## Consequences

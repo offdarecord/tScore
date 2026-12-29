@@ -326,6 +326,10 @@ Type a card in by hand. It's quick with the keyboard alone:
    places.
 4. Press **Enter** (**Save card**). tScore says "Saved rider 12 lap 2: total 7. Next card." and
    is ready for the next one.
+5. Saved it on the wrong rider? Press **Ctrl+Z** straight away, or choose **Undo** beside that
+   message. The card comes back out, and you can type it again for the right rider. Undo is there
+   until you choose the next rider; after that, [remove the
+   card](#remove-a-card-entered-by-mistake) instead.
 
 **Esc** (**Clear**) empties the form without saving.
 
@@ -350,7 +354,8 @@ are kept in the audit log. If results are already final, reopen them first (see
 ### Remove a card entered by mistake
 
 Typing on autopilot, it's easy to put a score in the rider box: type `5`, press **Enter**, and
-the next rider's scores go onto rider 5. When a card is on the wrong rider, lap or day, or is in
+the next rider's scores go onto rider 5. If you notice straight after saving, press **Ctrl+Z**. Later,
+when a card is on the wrong rider, lap or day, or is in
 twice, take it out:
 
 1. **Edit** the card, then choose **Remove this card…**.

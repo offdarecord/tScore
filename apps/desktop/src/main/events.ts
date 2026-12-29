@@ -640,6 +640,26 @@ function failed(what: string, err: unknown): { ok: false; error: AppError } {
   return { ok: false, error };
 }
 
+/** Take back a card the scan desk or Manual entry has just saved, and log it. */
+function undoSaved(c: CardKey, from: 'scan' | 'manual'): CardDesk {
+  const store = openStore();
+  if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
+    throw new StoreError('APP_BAD_REQUEST', 'Choose a card to undo.', {
+      key: 'errors.APP_BAD_REQUEST_UNDO',
+    });
+  }
+  const { number, day, lap } = c;
+  if (from === 'scan') store.undoScan(number, day, lap);
+  else store.undoTyped(number, day, lap);
+  log.info(from === 'scan' ? 'card undone at the scan desk' : 'card undone on Manual entry', {
+    eventId: store.eventId,
+    number,
+    day,
+    lap,
+  });
+  return cardDesk(store);
+}
+
 export const eventHandlers = {
   recent(): RecentEventInfo[] {
     return events().recent();
@@ -1603,22 +1623,12 @@ export const eventHandlers = {
 
   /** Undo a card the scan desk saved (#292), if nothing has changed it since. */
   undoScan(c: CardKey): Outcome<CardDesk> {
-    return attempt('undoing a card at the scan desk', () => {
-      const store = openStore();
-      if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
-        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to undo.', {
-          key: 'errors.APP_BAD_REQUEST_UNDO',
-        });
-      }
-      store.undoScan(c.number, c.day, c.lap);
-      log.info('card undone at the scan desk', {
-        eventId: store.eventId,
-        number: c.number,
-        day: c.day,
-        lap: c.lap,
-      });
-      return cardDesk(store);
-    });
+    return attempt('undoing a card at the scan desk', () => undoSaved(c, 'scan'));
+  },
+
+  /** Undo a card just typed in on Manual entry, if nothing has changed it since. */
+  undoTyped(c: CardKey): Outcome<CardDesk> {
+    return attempt('undoing a card on Manual entry', () => undoSaved(c, 'manual'));
   },
 
   /** Take a card out on Manual entry (wrong rider, lap or day, or twice), with a reason. */

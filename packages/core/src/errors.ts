@@ -593,6 +593,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     internal: ['STORE_NOT_REMOVED'],
   },
   {
+    code: 'TS-CARD-021',
+    title: 'That card was changed since it was typed in',
+    meaning:
+      "**Undo** straight after a save on **Manual entry** only takes back a card as it was typed. This card has been changed since, so it wasn't undone.",
+    fix: 'Find the card under **Earlier cards** on **Manual entry**, then edit it or choose **Remove this card…**.',
+    internal: ['STORE_NOT_AS_TYPED'],
+  },
+  {
     code: 'TS-CARD-016',
     title: "Automatic saving couldn't be changed",
     meaning:

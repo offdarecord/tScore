@@ -121,6 +121,7 @@ export const IPC = {
   decideScores: 'scan:decide',
   discardCard: 'scan:discard',
   undoScan: 'scan:undo',
+  undoTyped: 'cards:undo',
   removeCard: 'cards:remove',
   restoreCard: 'cards:restore',
   undoReview: 'scan:undo-review',
@@ -1615,6 +1616,8 @@ export interface TscoreApi {
   discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
   /** Undo a card the scan desk saved, still as it saved it (#292). */
   undoScan(card: CardKey): Promise<Outcome<CardDesk>>;
+  /** Undo a card just typed in on Manual entry, still as it was typed. Penalties stay. */
+  undoTyped(card: CardKey): Promise<Outcome<CardDesk>>;
   /**
    * Take a card out on Manual entry: entered against the wrong rider, lap or day, or twice. The
    * lap is then not in; penalties on it go too. Kept in the history and audited.

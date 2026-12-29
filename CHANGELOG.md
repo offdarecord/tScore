@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.20](https://github.com/offdarecord/tScore/compare/v0.9.19...v0.9.20) (2026-12-29)
+
+
+### Added
+
+* **Undo a card you've just typed in.** On Manual entry, press Ctrl+Z or choose **Undo** beside the "Saved" message, and the card comes straight back out. Undo is there until you choose the next rider. Penalties already on that lap stay ([#631](https://github.com/offdarecord/tScore/issues/631))
+
+
+### Fixed
+
+* **Manual entry keeps the cursor in the box you're typing in.** On a slow laptop, it could jump to another box as you typed ([#628](https://github.com/offdarecord/tScore/issues/628))
+
 ## [0.9.19](https://github.com/offdarecord/tScore/compare/v0.9.18...v0.9.19) (2026-12-28)
 
 

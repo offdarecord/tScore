@@ -1,6 +1,9 @@
-<!-- translated-from: 69281272 -->
+<!-- translated-from: ee68c645 -->
 
 # Ergebnisse <a id="results"></a>
+
+[▶ Video: Ergebnisse prüfen und weitergeben](https://youtu.be/cGECzBAWNVk)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 **Ergebnisse** zeigt jede Klasse auf einem eigenen Reiter, berechnet aus allen Karten, die bisher
 da sind. Die Seite aktualisiert sich, sobald Karten gespeichert werden; Sie können also zusehen,

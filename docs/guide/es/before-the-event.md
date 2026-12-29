@@ -1,4 +1,4 @@
-<!-- translated-from: 24d8874d -->
+<!-- translated-from: d2a966e3 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -324,6 +324,9 @@ desvían los contornos. Escríbelo en **Mover a la derecha (mm)** y **Mover haci
 elige **Guardar el desplazamiento**. Se guarda para este portátil.
 
 ## Revisión previa <a id="pre-event-check"></a>
+
+[▶ Vídeo: Hacer la revisión previa](https://youtu.be/krSYoRvtaeE)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 Haz la **Revisión previa** al llegar al lugar de la prueba, antes de que llegue la primera
 tarjeta. Comprueba:

@@ -456,11 +456,17 @@ always has.
 
 ## Late entries
 
+[▶ Watch: Late entries and riders who don't finish](https://youtu.be/LzfZW37Uk4U)
+(under 2 minutes, on YouTube, so it needs the internet).
+
 Add a rider who turns up on the day with **Late entry…** on **Riders** (see
 [Riders](before-the-event.md#riders)), then print their labels: on **Card labels**, choose
 **Only labels not printed yet**.
 
 ## DNF and DNS
+
+[▶ Watch: Late entries and riders who don't finish](https://youtu.be/LzfZW37Uk4U)
+(under 2 minutes, on YouTube, so it needs the internet).
 
 On **Riders**, choose **Change** and set **Riding status** to **Did not finish** (DNF) or **Did
 not start** (DNS). You can also mark a rider DNF from **Progress** or **Still on course**, with

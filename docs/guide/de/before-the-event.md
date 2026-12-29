@@ -1,4 +1,4 @@
-<!-- translated-from: 24d8874d -->
+<!-- translated-from: d2a966e3 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -337,6 +337,9 @@ messen Sie, wie weit die Umrisse daneben liegen. Tragen Sie das bei **Nach recht
 wird für diesen Laptop gespeichert.
 
 ## Vorab-Prüfung <a id="pre-event-check"></a>
+
+[▶ Video: Die Vorab-Prüfung machen](https://youtu.be/krSYoRvtaeE)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Machen Sie die **Vorab-Prüfung**, wenn Sie am Veranstaltungsort ankommen, bevor die erste Karte
 kommt. Sie prüft:

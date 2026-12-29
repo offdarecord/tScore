@@ -1,4 +1,4 @@
-<!-- translated-from: 24d8874d -->
+<!-- translated-from: d2a966e3 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -340,6 +340,9 @@ face à la lumière, et mesurez le décalage des contours. Saisissez-le dans **D
 cet ordinateur.
 
 ## Contrôle préalable <a id="pre-event-check"></a>
+
+[▶ Vidéo : Faire le contrôle préalable](https://youtu.be/krSYoRvtaeE)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
 
 Lancez le **Contrôle préalable** en arrivant sur place, avant que le premier carton arrive. Il
 vérifie :

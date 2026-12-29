@@ -276,6 +276,9 @@ numbered revision (revision 1, then 2 if they're corrected later). While results
 cards, penalties, riders and the setup can't change, so nothing can move a place by accident.
 Save the PDF again afterwards: it now says FINAL.
 
+Final results can still be shared: [save the event as one file](backups.md#share-or-move-this-event)
+for the series keeper or another club, with no need to reopen them.
+
 ## Reopen to correct something
 
 If a mistake turns up after results are final:

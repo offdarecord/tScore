@@ -19,7 +19,7 @@ import {
   singleDigitScores,
   typeGateScores,
 } from '@tscore/core';
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type {
   AppError,
@@ -140,7 +140,10 @@ export function ManualEntry({
   // The emergency remove (wrong rider, lap or day, or typed twice): its dialog, then its Undo.
   const [removing, setRemoving] = useState(false);
   const [removedNow, setRemovedNow] = useState<Where | null>(null);
+  // The card just typed in, which Undo (Ctrl+Z) takes back out until the next rider is chosen.
+  const [savedNow, setSavedNow] = useState<Where | null>(null);
   const undoRemoveRef = useRef<HTMLButtonElement>(null);
+  const undoing = useRef(false);
   // The card type in hand, when the event accepts more than one (#150); null = the default.
   const [cardTypeId, setCardTypeId] = useState<string | null>(null);
   const riderRef = useRef<HTMLInputElement>(null);
@@ -253,6 +256,7 @@ export function ManualEntry({
 
   function clear(message: Words | null = null) {
     setRemovedNow(null);
+    setSavedNow(null);
     setQuery('');
     setSel(null);
     setText('');
@@ -284,6 +288,7 @@ export function ManualEntry({
     setText('');
     setLapSaid(null);
     setFlash(null);
+    setSavedNow(null);
     setError(null);
     // Every lap in: it lands on the last, already in, so the cursor goes to edit it (#491).
     scoresNext.current = true;
@@ -308,6 +313,7 @@ export function ManualEntry({
     setText(c.unread || waiting ? '' : joined(c.scores, values));
     setReadAs(waiting ? c.scores.map((v) => v ?? '?').join(gates ? '.' : ' ') : '');
     setFlash(null);
+    setSavedNow(null);
     setError(null);
     scoresNext.current = true;
   }
@@ -364,17 +370,35 @@ export function ManualEntry({
         ? t('manual.changed', { number: rider.number, lap, total: typed.total })
         : t('manual.saved', { number: rider.number, lap, total: typed.total }),
     );
+    if (!changed) setSavedNow({ number: rider.number, day, lap });
   }
 
-  /** Undo the remove just made: the card and its penalties are put back. */
-  async function undoRemove() {
-    if (!removedNow) return;
-    const r = await window.tscore.restoreCard(removedNow);
-    if (!r.ok) return setError(r.error);
-    setDesk(r.value);
-    clear((t) => t('removeCard.putBackDone', { number: removedNow.number, lap: removedNow.lap }));
+  /**
+   * Undo what was just done: a card saved is taken back out, or a card removed is put back with
+   * its penalties.
+   */
+  async function undoLast() {
+    const card = savedNow ?? removedNow;
+    if (!card || undoing.current) return;
+    undoing.current = true;
+    try {
+      const r = savedNow
+        ? await window.tscore.undoTyped(card)
+        : await window.tscore.restoreCard(card);
+      if (!r.ok) return setError(r.error);
+      setDesk(r.value);
+      const { number, lap } = card;
+      clear((t) => t(savedNow ? 'manual.undone' : 'removeCard.putBackDone', { number, lap }));
+    } finally {
+      undoing.current = false;
+    }
   }
-  useUndoKey(() => void undoRemove());
+  // After a save the cursor waits in the empty rider box, so Ctrl+Z works from there too. With
+  // something typed in it, Ctrl+Z undoes the typing as usual.
+  useUndoKey(
+    () => void undoLast(),
+    (box) => box === riderRef.current && query === '' && (savedNow ?? removedNow) !== null,
+  );
   // The cursor goes to Undo once the card is out, so Ctrl+Z (or Enter) takes it straight back.
   useEffect(() => {
     if (removedNow) undoRemoveRef.current?.focus();
@@ -465,7 +489,8 @@ export function ManualEntry({
                   onQueryChange={(q) => {
                     setQuery(q);
                     setSel(null);
-                    setFlash(null);
+                    // "Saved…" and its Undo stay until the next rider is chosen.
+                    if (!savedNow) setFlash(null);
                   }}
                   onPick={pick}
                 />
@@ -697,22 +722,17 @@ export function ManualEntry({
                   <span>
                     {t('removeCard.done', { number: removedNow.number, lap: removedNow.lap })}
                   </span>
-                  <Button
-                    ref={undoRemoveRef}
-                    variant="default"
-                    onClick={() => void undoRemove()}
-                    aria-keyshortcuts="Control+Z"
-                    rightSection={<Kbd>{t('keys.undo')}</Kbd>}
-                  >
-                    {t('removeCard.undo')}
-                  </Button>
+                  <UndoButton ref={undoRemoveRef} onClick={() => void undoLast()} />
                 </Group>
               </Alert>
             )}
             {error && <ErrorAlert error={error} onClose={() => setError(null)} />}
             {flash && (
               <Alert color="green" role="status" fz="lg">
-                ✓ {flash}
+                <Group justify="space-between" wrap="wrap" gap="sm">
+                  <span>✓ {flash}</span>
+                  {savedNow && <UndoButton onClick={() => void undoLast()} />}
+                </Group>
               </Alert>
             )}
 
@@ -1031,6 +1051,22 @@ function PenaltyForm(props: {
         </Group>
       </Stack>
     </Paper>
+  );
+}
+
+/** Undo beside what was just done: a card saved, or a card removed. */
+function UndoButton({ ref, onClick }: { ref?: Ref<HTMLButtonElement>; onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Button
+      ref={ref}
+      variant="default"
+      onClick={onClick}
+      aria-keyshortcuts="Control+Z"
+      rightSection={<Kbd>{t('keys.undo')}</Kbd>}
+    >
+      {t('removeCard.undo')}
+    </Button>
   );
 }
 

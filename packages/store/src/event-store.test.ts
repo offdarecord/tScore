@@ -679,6 +679,44 @@ describe('cards and scores', () => {
     expect(code(() => store.undoScan(2, 1, 1))).toBe('STORE_NOT_AS_SCANNED');
   });
 
+  it('undoes a card just typed in, keeping both in the history and the penalties', () => {
+    const store = withRider();
+    const typed = { number: 1, day: 1, lap: 1, source: 'manual' as const };
+    store.addPenalty(1, { points: 5, reason: 'time', day: 1, lap: 1 });
+    store.recordCard({ ...typed, scores: [0, 1, 0, 3] });
+    // The scan desk's Undo doesn't take a typed card.
+    expect(code(() => store.undoScan(1, 1, 1))).toBe('STORE_NOT_AS_SCANNED');
+
+    store.undoTyped(1, 1, 1);
+    expect(store.cardLog()).toEqual([]);
+    expect(store.reviewCards()).toEqual([]);
+    expect(store.scoreHistory(1, 1, 1, 4).map((v) => v.value)).toEqual([3, null]);
+    expect(store.penaltyList().map((p) => p.points)).toEqual([5]);
+    expect(store.auditLog().at(-1)).toMatchObject({
+      kind: 'card.undo',
+      subject: 'rider 1 day 1 lap 1',
+      detail: { source: 'manual', scores: [0, 1, 0, 3] },
+    });
+    // It was undone, not removed: nothing to put back, and nothing to undo twice.
+    expect(store.removedCards()).toEqual([]);
+    expect(code(() => store.undoTyped(1, 1, 1))).toBe('STORE_NO_CARD');
+
+    // Typed again, removed, typed again and undone: the card removed before stays out.
+    store.recordCard({ ...typed, scores: [1, 1, 1, 1] });
+    store.removeCard(1, 1, 1, 'wrong_rider');
+    store.recordCard({ ...typed, scores: [2, 2, 2, 2] });
+    store.undoTyped(1, 1, 1);
+    expect(store.removedCards()).toEqual([]);
+    expect(code(() => store.restoreCard(1, 1, 1))).toBe('STORE_NOT_REMOVED');
+
+    // Changed since, or scanned: not undone.
+    store.recordCard({ ...typed, scores: [0, 0, 0, 0] });
+    store.amendCard({ number: 1, day: 1, lap: 1, scores: [0, 0, 0, 1], source: 'amend' });
+    expect(code(() => store.undoTyped(1, 1, 1))).toBe('STORE_NOT_AS_TYPED');
+    store.recordCard({ ...typed, lap: 2, source: 'scan', scores: [0, 0, 0, 0] });
+    expect(code(() => store.undoTyped(1, 1, 2))).toBe('STORE_NOT_AS_TYPED');
+  });
+
   it('removes a card entered against the wrong rider, with its penalties, and puts it back', () => {
     const store = withRider();
     store.addEntry(rider(2));

@@ -1,4 +1,4 @@
-<!-- translated-from: cc8c56db -->
+<!-- translated-from: 201cc58b -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -370,6 +370,10 @@ Saisissez un carton à la main. C'est rapide au clavier seul :
    trous doivent être aux mêmes endroits.
 4. Appuyez sur **Entrée** (**Enregistrer le carton**). tScore dit « Enregistré pilote 12 tour 2 :
    total 7. Carton suivant. » et est prêt pour le suivant.
+5. Enregistré au mauvais pilote ? Appuyez tout de suite sur **Ctrl+Z**, ou choisissez **Annuler** à
+   côté de ce message. Le carton est repris, et vous pouvez le saisir à nouveau pour le bon
+   pilote. Annuler reste là jusqu'au choix du pilote suivant ; ensuite, [retirez le
+   carton](#remove-a-card-entered-by-mistake).
 
 **Échap** (**Effacer**) vide le formulaire sans enregistrer.
 
@@ -397,7 +401,8 @@ gardés dans le journal d'audit. Si les résultats sont déjà définitifs, rouv
 ### Retirer un carton saisi par erreur <a id="remove-a-card-entered-by-mistake"></a>
 
 En saisissant machinalement, il est facile de taper un score dans la case du pilote : vous tapez
-`5`, appuyez sur **Entrée**, et les scores du pilote suivant vont au pilote 5. Quand un carton est
+`5`, appuyez sur **Entrée**, et les scores du pilote suivant vont au pilote 5. Si vous le voyez
+juste après l'enregistrement, appuyez sur **Ctrl+Z**. Plus tard, quand un carton est
 au mauvais pilote, tour ou jour, ou est saisi deux fois, retirez-le :
 
 1. **Modifiez** le carton, puis choisissez **Retirer ce carton…**.

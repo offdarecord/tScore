@@ -449,6 +449,12 @@
       "fix": "Compara las dos en **Entrada manual** y edita la tarjeta que está, si hace falta.",
       "from": "3549854c"
     },
+    "TS-CARD-021": {
+      "title": "Esa tarjeta cambió después de teclearse",
+      "meaning": "**Deshacer** justo después de guardar en **Entrada manual** solo retira una tarjeta tal como se tecleó. Esta tarjeta se ha cambiado desde entonces, así que no se deshizo.",
+      "fix": "Busca la tarjeta en **Tarjetas anteriores**, en **Entrada manual**, y edítala o elige **Quitar esta tarjeta…**.",
+      "from": "244e19a5"
+    },
     "TS-RES-001": {
       "title": "Los resultados son definitivos",
       "meaning": "Los resultados se han marcado como definitivos, así que no se puede guardar nada que los cambie.",

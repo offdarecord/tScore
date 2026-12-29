@@ -1,4 +1,4 @@
-<!-- translated-from: cc8c56db -->
+<!-- translated-from: 201cc58b -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -364,6 +364,10 @@ Escribe una tarjeta a mano. Es rápido solo con el teclado:
    que tienes en la mano, y las perforaciones deberían estar en los mismos sitios.
 4. Pulsa **Intro** (**Guardar la tarjeta**). tScore dice «Guardado piloto 12 vuelta 2: total 7.
    Siguiente tarjeta.» y queda listo para la siguiente.
+5. ¿La guardaste en el piloto equivocado? Pulsa **Ctrl+Z** enseguida, o elige **Deshacer** junto a
+   ese mensaje. La tarjeta se retira y puedes teclearla otra vez en el piloto correcto. Deshacer
+   sigue ahí hasta que eliges el siguiente piloto; después, [quita la
+   tarjeta](#remove-a-card-entered-by-mistake).
 
 **Esc** (**Vaciar**) vacía el formulario sin guardar.
 
@@ -391,7 +395,8 @@ registro de auditoría. Si los resultados ya son definitivos, reábrelos antes (
 ### Quitar una tarjeta introducida por error <a id="remove-a-card-entered-by-mistake"></a>
 
 Tecleando en piloto automático, es fácil poner una puntuación en la casilla del piloto: tecleas
-`5`, pulsas **Enter** y las puntuaciones del siguiente piloto van al piloto 5. Cuando una tarjeta
+`5`, pulsas **Enter** y las puntuaciones del siguiente piloto van al piloto 5. Si te das cuenta
+justo después de guardar, pulsa **Ctrl+Z**. Más tarde, cuando una tarjeta
 está en el piloto, la vuelta o el día equivocados, o está dos veces, quítala:
 
 1. **Edita** la tarjeta y elige **Quitar esta tarjeta…**.

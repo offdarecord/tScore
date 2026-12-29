@@ -449,6 +449,12 @@
       "fix": "Vergleichen Sie beide unter **Manuelle Eingabe** und bearbeiten Sie bei Bedarf die vorhandene Karte.",
       "from": "3549854c"
     },
+    "TS-CARD-021": {
+      "title": "Diese Karte wurde seit dem Eintippen geändert",
+      "meaning": "**Rückgängig** direkt nach dem Speichern unter **Manuelle Eingabe** nimmt eine Karte nur so zurück, wie sie eingetippt wurde. Diese Karte wurde seitdem geändert; daher wurde sie nicht rückgängig gemacht.",
+      "fix": "Suchen Sie die Karte unter **Frühere Karten** auf **Manuelle Eingabe** und bearbeiten Sie sie oder wählen Sie **Diese Karte entfernen …**.",
+      "from": "244e19a5"
+    },
     "TS-RES-001": {
       "title": "Die Ergebnisse sind endgültig",
       "meaning": "Die Ergebnisse wurden als endgültig markiert; daher kann nichts gespeichert werden, was sie ändert.",

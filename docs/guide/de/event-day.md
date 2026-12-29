@@ -1,4 +1,4 @@
-<!-- translated-from: cc8c56db -->
+<!-- translated-from: 201cc58b -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -376,6 +376,10 @@ Tippen Sie eine Karte von Hand ein. Mit der Tastatur allein geht das schnell:
    sollten an denselben Stellen sitzen.
 4. Drücken Sie **Eingabe** (**Karte speichern**). tScore sagt „Fahrer 12 Runde 2 gespeichert:
    Summe 7. Nächste Karte.“ und ist für die nächste bereit.
+5. Beim falschen Fahrer gespeichert? Drücken Sie sofort **Strg+Z** oder wählen Sie
+   **Rückgängig** neben dieser Meldung. Die Karte wird wieder entfernt, und Sie können sie beim
+   richtigen Fahrer erneut eingeben. Rückgängig bleibt, bis Sie den nächsten Fahrer wählen;
+   danach [entfernen Sie die Karte](#remove-a-card-entered-by-mistake).
 
 **Esc** (**Leeren**) leert das Formular, ohne zu speichern.
 
@@ -403,7 +407,8 @@ Prüfprotokoll. Sind die Ergebnisse schon endgültig, öffnen Sie sie zuerst wie
 ### Eine versehentlich eingegebene Karte entfernen <a id="remove-a-card-entered-by-mistake"></a>
 
 Beim Tippen im Autopilot landet schnell eine Wertung im Fahrerfeld: Sie tippen `5`, drücken
-**Enter**, und die Wertungen des nächsten Fahrers landen bei Fahrer 5. Ist eine Karte beim
+**Enter**, und die Wertungen des nächsten Fahrers landen bei Fahrer 5. Merken
+Sie es direkt nach dem Speichern, drücken Sie **Strg+Z**. Ist später eine Karte beim
 falschen Fahrer, in der falschen Runde oder am falschen Tag oder doppelt eingegeben, entfernen Sie
 sie:
 

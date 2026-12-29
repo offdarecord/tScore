@@ -1848,6 +1848,38 @@ export class EventStore {
    * changed since on another screen.
    */
   undoScan(number: number, day: number, lap: number): void {
+    this.#undoSave(number, day, lap, 'scan', () => {
+      throw new StoreError(
+        'STORE_NOT_AS_SCANNED',
+        `The card for rider ${number}, day ${day} lap ${lap} was changed after the scan desk saved it, so it can't be undone. Change it on Manual entry.`,
+        { key: 'errors.STORE_NOT_AS_SCANNED', values: { number, day, lap } },
+      );
+    });
+  }
+
+  /**
+   * Undo a card just typed in on Manual entry (saved against the wrong rider, say): as `undoScan`,
+   * but for a card still exactly as it was typed. Unlike `removeCard` it asks for no reason, and
+   * penalties on that lap stay: they were never part of the save.
+   */
+  undoTyped(number: number, day: number, lap: number): void {
+    this.#undoSave(number, day, lap, 'manual', () => {
+      throw new StoreError(
+        'STORE_NOT_AS_TYPED',
+        `The card for rider ${number}, day ${day} lap ${lap} was changed after it was typed in, so it can't be undone. Edit it on Manual entry.`,
+        { key: 'errors.STORE_NOT_AS_TYPED', values: { number, day, lap } },
+      );
+    });
+  }
+
+  /** Take back a card whose every score is still as `source` saved it; `changed` throws if not. */
+  #undoSave(
+    number: number,
+    day: number,
+    lap: number,
+    source: 'scan' | 'manual',
+    changed: () => never,
+  ): void {
     this.#assertOpen();
     const cardId = this.#liveCardId(number, day, lap);
     const current = this.#db
@@ -1862,21 +1894,16 @@ export class EventStore {
       source: ScoreSource;
       reason: string | null;
     }[];
-    if (current.length === 0 || !current.every((c) => c.source === 'scan')) {
-      throw new StoreError(
-        'STORE_NOT_AS_SCANNED',
-        `The card for rider ${number}, day ${day} lap ${lap} was changed after the scan desk saved it, so it can't be undone. Change it on Manual entry.`,
-        { key: 'errors.STORE_NOT_AS_SCANNED', values: { number, day, lap } },
-      );
-    }
+    if (current.length === 0 || !current.every((c) => c.source === source)) changed();
     const photo = this.#db.prepare('SELECT image_path FROM card WHERE id = ?').get(cardId) as {
       image_path: string | null;
     };
     this.#tx(() => {
       for (const c of current) {
-        this.#supersede(cardId, c.section, c.id, null, 'scan', DISCARDED_REASON);
+        this.#supersede(cardId, c.section, c.id, null, source, DISCARDED_REASON);
       }
       this.#audit('card.undo', `rider ${number} day ${day} lap ${lap}`, {
+        source,
         scores: current.map((c) => c.value),
         reasons: current.map((c) => c.reason),
         imagePath: photo.image_path,
@@ -2025,7 +2052,7 @@ export class EventStore {
     lap: number,
   ): { card: RemovedCard; penaltyIds: string[] } | null {
     if (!this.isDiscardedCard(number, day, lap)) return null;
-    // Only a remove leaves a card discarded from Manual entry; anything since replaces it.
+    // Only a remove, or Undo of a typed card, leaves a card discarded from Manual entry.
     const sources = this.#db
       .prepare(
         `SELECT DISTINCT s.source FROM card c
@@ -2037,11 +2064,12 @@ export class EventStore {
     const last = this.#db
       .prepare(
         `SELECT kind, at, detail_json FROM audit_event
-          WHERE subject = ? AND kind = 'card.remove' ORDER BY seq DESC LIMIT 1`,
+          WHERE subject = ? AND kind IN ('card.remove', 'card.undo') ORDER BY seq DESC LIMIT 1`,
       )
       .get(`rider ${number} day ${day} lap ${lap}`) as
       { kind: string; at: string; detail_json: string } | undefined;
-    if (!last) return null;
+    // Removed, typed again, then undone: the card it took back isn't the one removed.
+    if (last?.kind !== 'card.remove') return null;
     const d = JSON.parse(last.detail_json) as {
       reason: RemoveReason;
       note?: string;

@@ -1,4 +1,4 @@
-<!-- translated-from: d2a966e3 -->
+<!-- translated-from: e079d6a3 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -292,7 +292,7 @@ réimprimer.
 
 ## Étiquettes de carton <a id="card-labels"></a>
 
-[▶ Vidéo : Imprimer les étiquettes de carton](https://youtu.be/Si9fAZ5M7J8)
+[▶ Vidéo : Imprimer les étiquettes de carton](https://youtu.be/D4n14EzcsxQ)
 (moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
 
 Une étiquette autocollante par pilote pour chaque tour que roule sa catégorie. Elle se colle sur

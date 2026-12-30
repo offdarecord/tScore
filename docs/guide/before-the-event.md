@@ -266,7 +266,7 @@ After a name change or late entry, tScore says which labels to print or reprint.
 
 ## Card labels
 
-[▶ Watch: Print your card labels](https://youtu.be/Si9fAZ5M7J8)
+[▶ Watch: Print your card labels](https://youtu.be/D4n14EzcsxQ)
 (under 2 minutes, on YouTube, so it needs the internet).
 
 One sticky label per rider for each lap their class rides. It goes on the card's header, above

@@ -1,4 +1,4 @@
-<!-- translated-from: d2a966e3 -->
+<!-- translated-from: e079d6a3 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -279,7 +279,7 @@ reimprimir.
 
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
-[▶ Vídeo: Imprimir las etiquetas de tarjeta](https://youtu.be/Si9fAZ5M7J8)
+[▶ Vídeo: Imprimir las etiquetas de tarjeta](https://youtu.be/D4n14EzcsxQ)
 (menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 Una etiqueta adhesiva por piloto para cada vuelta que corre su categoría. Va en la cabecera de la

@@ -1,4 +1,4 @@
-<!-- translated-from: c1536c92 -->
+<!-- translated-from: 6d65c1e3 -->
 
 # Cas particuliers des cartons <a id="card-exceptions"></a>
 
@@ -60,8 +60,9 @@ du tour 1 avec deux poinçons et la ligne de la même zone au tour 2 sans aucun 
 poinçon du tour 2 sur la ligne du tour 1 : une personne décide les deux d'après le carton.
 
 Sur un carton VIC 16, les commissaires poinçonnent souvent un 1 ou un 2 tout contre la colonne
-noire des zones. tScore y cherche aussi le trou et le lit comme ce score quand c'est le seul trou de
-la ligne. Une ligne avec un autre trou va quand même à une personne.
+noire des zones (ligne K de l'image). tScore y cherche aussi le trou et le lit comme ce score quand
+c'est le seul trou de la ligne. Une ligne avec un autre trou va quand même à une personne, tout comme
+un trou situé en grande partie sur la colonne.
 
 La caméra prend plusieurs images de chaque carton pendant qu'il est immobile. Si elles ne
 s'accordent pas sur une zone (le carton a bougé, ou la lumière a vacillé), cette zone va à une

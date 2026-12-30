@@ -56,9 +56,10 @@ At an event with [two laps on one card](event-day.md#two-laps-on-one-card), a ro
 with two punches and the same section's row in lap 2 with none is read as lap 2's punch on lap
 1's row: a person decides both, from the card.
 
-On a VIC 16 card, observers often punch a 1 or a 2 hard against the black section column. tScore
-looks for the hole there too, so it reads as that score when it's the only hole in the row. A row
-with another hole as well still goes to a person.
+On a VIC 16 card, observers often punch a 1 or a 2 hard against the black section column
+(row K in the picture). tScore looks for the hole there too, so it reads as that score when it's the
+only hole in the row. A row with another hole as well still goes to a person, and so does a hole
+that is mostly over the column.
 
 The camera takes several pictures of each card as it lies still. If they disagree about a
 section (the card moved, or the light flickered), that section goes to a person.

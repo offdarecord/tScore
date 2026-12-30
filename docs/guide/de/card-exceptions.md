@@ -1,4 +1,4 @@
-<!-- translated-from: c1536c92 -->
+<!-- translated-from: 6d65c1e3 -->
 
 # Sonderfälle bei Karten <a id="card-exceptions"></a>
 
@@ -61,8 +61,9 @@ wird eine Zeile in Runde 1 mit zwei Löchern, deren Sektion in Runde 2 kein Loch
 von Runde 2 in der Zeile von Runde 1 gelesen: Eine Person entscheidet beides anhand der Karte.
 
 Auf einer VIC-16-Karte lochen Punktrichter eine 1 oder 2 oft direkt an der schwarzen
-Sektionsspalte. tScore sucht das Loch auch dort und liest es als diese Wertung, wenn es das einzige
-Loch in der Zeile ist. Eine Zeile mit einem weiteren Loch geht trotzdem an einen Menschen.
+Sektionsspalte (Zeile K im Bild). tScore sucht das Loch auch dort und liest es als diese Wertung,
+wenn es das einzige Loch in der Zeile ist. Eine Zeile mit einem weiteren Loch geht trotzdem an einen
+Menschen, ebenso ein Loch, das größtenteils über der Spalte liegt.
 
 Die Kamera macht mehrere Bilder jeder Karte, während sie still liegt. Sind sie sich bei einer
 Sektion nicht einig (die Karte hat sich bewegt oder das Licht geflackert), geht diese Sektion an

@@ -1,6 +1,9 @@
-<!-- translated-from: 00558958 -->
+<!-- translated-from: ee68c645 -->
 
 # Resultados <a id="results"></a>
+
+[▶ Vídeo: Revisar y compartir los resultados](https://youtu.be/cGECzBAWNVk)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 **Resultados** muestra cada categoría en su propia pestaña, calculada a partir de todas las
 tarjetas recibidas hasta el momento. Se actualiza al guardar las tarjetas, así que puedes verla
@@ -304,11 +307,19 @@ desempate deja de aplicarse; si quedan empatados otros pilotos, el recuadro rojo
 
 ## Marcar los resultados como definitivos <a id="mark-results-final"></a>
 
+Si alguna tarjeta pasó por la Cola de revisión, el recuadro **Todas las tarjetas han llegado** dice
+cuántas. **Repasarlas** abre [las tarjetas ya revisadas](event-day.md#review-queue), por si alguien
+quiere mirarlas antes.
+
 Cuando los resultados estén revisados, elige **Marcar los resultados como definitivos…** y
 después **Marcar como definitivos**. Así se crea una revisión numerada (revisión 1, y después 2
 si se corrigen más tarde). Mientras los resultados son definitivos, no pueden cambiar tarjetas,
 penalizaciones, pilotos ni configuración, así que nada puede mover un puesto por accidente.
 Vuelve a guardar el PDF después: ahora dice DEFINITIVOS.
+
+Los resultados definitivos se pueden seguir compartiendo:
+[guarda la prueba como un solo archivo](backups.md#share-or-move-this-event) para el
+responsable del campeonato o para otro club, sin necesidad de reabrirlos.
 
 ## Reabrir para corregir algo <a id="reopen-to-correct-something"></a>
 

@@ -341,6 +341,12 @@ export interface ReviewCard {
   readonly rider?: RiderFound;
 }
 
+/** A card that went through the Review queue and is settled, to look over again (#634). */
+export interface ReviewedCard extends ReviewCard {
+  /** When its sections in doubt were last given a score. */
+  readonly decidedAt: string;
+}
+
 /** One of a rider's cards, for their score sheet. */
 export interface RiderCard {
   readonly day: number;
@@ -1342,6 +1348,87 @@ export class EventStore {
     });
   }
 
+  /**
+   * Cards that went through the Review queue and are settled now, in the order they came in (#634):
+   * `sections` are the ones the reader left to a person, with why. A card discarded since isn't
+   * one, nor one scanned again and read clearly, or typed in afresh after a discard.
+   */
+  reviewedCards(): ReviewedCard[] {
+    const rows = this.#db
+      .prepare(
+        `SELECT c.id, c.number, c.day, c.lap, c.image_path, c.card_profile,
+                coalesce(c.received_at, c.created_at) AS received_at,
+                s.section, s.value, s.source, s.reason, s.created_at, s.superseded_by
+           FROM card c JOIN score_version s ON s.card_id = c.id
+          WHERE c.id IN (SELECT card_id FROM score_version WHERE value IS NULL)
+          ORDER BY c.rowid, s.section, s.rowid`,
+      )
+      .all() as {
+      id: string;
+      number: number;
+      day: number;
+      lap: number;
+      image_path: string | null;
+      card_profile: string | null;
+      received_at: string;
+      section: number;
+      value: number | null;
+      source: ScoreSource;
+      reason: string | null;
+      created_at: string;
+      superseded_by: string | null;
+    }[];
+    type Row = (typeof rows)[number];
+    const cards = new Map<string, Map<number, Row[]>>();
+    for (const r of rows) {
+      const sections = cards.get(r.id) ?? new Map<number, Row[]>();
+      cards.set(r.id, sections);
+      sections.set(r.section, [...(sections.get(r.section) ?? []), r]);
+    }
+    const ridden = this.#sectionsRidden();
+    const counted = this.#lapCounts();
+    const found = this.#lastScans();
+    const out: ReviewedCard[] = [];
+    for (const sections of cards.values()) {
+      const card = [...sections.values()][0]?.[0];
+      if (!card || !counted(card.number, card.day, card.lap)) continue;
+      const asked: { section: number; reason: string | null }[] = [];
+      let decidedAt = '';
+      let settled = true;
+      for (const [section, versions] of sections) {
+        if (section > ridden(card.number, card.day)) continue;
+        const now = versions.at(-1);
+        if (!now || now.value === null) {
+          settled = false;
+          break;
+        }
+        // The latest reading: an undone discard leaves it in force, a card typed afresh doesn't.
+        const at = versions.findLastIndex((v) => v.source === 'scan');
+        const read = versions[at];
+        const afresh = versions.some(
+          (v, i) => i > at && v.source !== 'review' && versions[i - 1]?.reason === DISCARDED_REASON,
+        );
+        if (!read || read.value !== null || afresh) continue;
+        asked.push({ section, reason: read.reason });
+        if (now.created_at > decidedAt) decidedAt = now.created_at;
+      }
+      if (!settled || asked.length === 0) continue;
+      const rider = found.get(`rider ${card.number} day ${card.day} lap ${card.lap}`)?.rider;
+      out.push({
+        number: card.number,
+        day: card.day,
+        lap: card.lap,
+        imagePath: card.image_path,
+        cardProfile: card.card_profile,
+        receivedAt: card.received_at,
+        sections: asked,
+        decidedAt,
+        ...(rider && { rider }),
+      });
+    }
+    return out;
+  }
+
   /** Change one section's score. The old score is kept as history, never overwritten. */
   correctScore(change: CorrectScore): void {
     this.#assertOpen();
@@ -1848,6 +1935,38 @@ export class EventStore {
    * changed since on another screen.
    */
   undoScan(number: number, day: number, lap: number): void {
+    this.#undoSave(number, day, lap, 'scan', () => {
+      throw new StoreError(
+        'STORE_NOT_AS_SCANNED',
+        `The card for rider ${number}, day ${day} lap ${lap} was changed after the scan desk saved it, so it can't be undone. Change it on Manual entry.`,
+        { key: 'errors.STORE_NOT_AS_SCANNED', values: { number, day, lap } },
+      );
+    });
+  }
+
+  /**
+   * Undo a card just typed in on Manual entry (saved against the wrong rider, say): as `undoScan`,
+   * but for a card still exactly as it was typed. Unlike `removeCard` it asks for no reason, and
+   * penalties on that lap stay: they were never part of the save.
+   */
+  undoTyped(number: number, day: number, lap: number): void {
+    this.#undoSave(number, day, lap, 'manual', () => {
+      throw new StoreError(
+        'STORE_NOT_AS_TYPED',
+        `The card for rider ${number}, day ${day} lap ${lap} was changed after it was typed in, so it can't be undone. Edit it on Manual entry.`,
+        { key: 'errors.STORE_NOT_AS_TYPED', values: { number, day, lap } },
+      );
+    });
+  }
+
+  /** Take back a card whose every score is still as `source` saved it; `changed` throws if not. */
+  #undoSave(
+    number: number,
+    day: number,
+    lap: number,
+    source: 'scan' | 'manual',
+    changed: () => never,
+  ): void {
     this.#assertOpen();
     const cardId = this.#liveCardId(number, day, lap);
     const current = this.#db
@@ -1862,21 +1981,16 @@ export class EventStore {
       source: ScoreSource;
       reason: string | null;
     }[];
-    if (current.length === 0 || !current.every((c) => c.source === 'scan')) {
-      throw new StoreError(
-        'STORE_NOT_AS_SCANNED',
-        `The card for rider ${number}, day ${day} lap ${lap} was changed after the scan desk saved it, so it can't be undone. Change it on Manual entry.`,
-        { key: 'errors.STORE_NOT_AS_SCANNED', values: { number, day, lap } },
-      );
-    }
+    if (current.length === 0 || !current.every((c) => c.source === source)) changed();
     const photo = this.#db.prepare('SELECT image_path FROM card WHERE id = ?').get(cardId) as {
       image_path: string | null;
     };
     this.#tx(() => {
       for (const c of current) {
-        this.#supersede(cardId, c.section, c.id, null, 'scan', DISCARDED_REASON);
+        this.#supersede(cardId, c.section, c.id, null, source, DISCARDED_REASON);
       }
       this.#audit('card.undo', `rider ${number} day ${day} lap ${lap}`, {
+        source,
         scores: current.map((c) => c.value),
         reasons: current.map((c) => c.reason),
         imagePath: photo.image_path,
@@ -2025,7 +2139,7 @@ export class EventStore {
     lap: number,
   ): { card: RemovedCard; penaltyIds: string[] } | null {
     if (!this.isDiscardedCard(number, day, lap)) return null;
-    // Only a remove leaves a card discarded from Manual entry; anything since replaces it.
+    // Only a remove, or Undo of a typed card, leaves a card discarded from Manual entry.
     const sources = this.#db
       .prepare(
         `SELECT DISTINCT s.source FROM card c
@@ -2037,11 +2151,12 @@ export class EventStore {
     const last = this.#db
       .prepare(
         `SELECT kind, at, detail_json FROM audit_event
-          WHERE subject = ? AND kind = 'card.remove' ORDER BY seq DESC LIMIT 1`,
+          WHERE subject = ? AND kind IN ('card.remove', 'card.undo') ORDER BY seq DESC LIMIT 1`,
       )
       .get(`rider ${number} day ${day} lap ${lap}`) as
       { kind: string; at: string; detail_json: string } | undefined;
-    if (!last) return null;
+    // Removed, typed again, then undone: the card it took back isn't the one removed.
+    if (last?.kind !== 'card.remove') return null;
     const d = JSON.parse(last.detail_json) as {
       reason: RemoveReason;
       note?: string;
@@ -2068,26 +2183,63 @@ export class EventStore {
    * Undo the Review queue's choice for a card: the sections it decided (saved, or scored as
    * missed) go back to undecided, as they were read, and the card is back in the queue. Each gets
    * a new version, so the history keeps the choice and the undo, and the audit log records
-   * `review.undo`. Throws unless each section is still as the Review queue decided it.
+   * `review.undo`. Throws unless each section is still as the Review queue decided it. Changes
+   * made there since, looking over the card again (#634), don't count as changed elsewhere.
    */
   undoDecision(number: number, day: number, lap: number, sections: readonly number[]): void {
+    this.#assertOpen();
+    const cardId = this.#liveCardId(number, day, lap);
+    const rows = this.#beforeReview(cardId)
+      .filter((r) => sections.includes(r.section) && r.value !== null)
+      .map((r) => {
+        // Back past the queue's own scores to the version that asked for one.
+        const asked = this.scoreHistory(number, day, lap, r.section).findLast(
+          (v) => v.source !== 'review' || v.value === null,
+        );
+        return { ...r, asked };
+      });
+    if (
+      sections.length === 0 ||
+      rows.length !== new Set(sections).size ||
+      !rows.every((r) => r.asked?.value === null)
+    ) {
+      this.#notAsReviewed(number, day, lap);
+    }
+    this.#tx(() => {
+      for (const r of rows) {
+        this.#supersede(cardId, r.section, r.id, null, 'review', r.asked?.reason ?? undefined);
+      }
+      this.#audit('review.undo', `rider ${number} day ${day} lap ${lap}`, {
+        action: 'decided',
+        sections: rows.map((r) => ({ section: r.section, from: r.value })),
+      });
+    });
+  }
+
+  /**
+   * Undo a score changed while looking over a reviewed card again (#634): each section goes back
+   * to the score it had before, as a new version, and the audit log records `review.undo`. Throws
+   * unless each section is still as it was changed.
+   */
+  undoReviewChange(number: number, day: number, lap: number, sections: readonly number[]): void {
     this.#assertOpen();
     const cardId = this.#liveCardId(number, day, lap);
     const rows = this.#beforeReview(cardId).filter((r) => sections.includes(r.section));
     if (
       sections.length === 0 ||
       rows.length !== new Set(sections).size ||
-      !rows.every((r) => r.value !== null && r.before.value === null)
+      !rows.every((r) => r.value !== null && r.before.value !== null)
     ) {
       this.#notAsReviewed(number, day, lap);
     }
     this.#tx(() => {
       for (const r of rows) {
-        this.#supersede(cardId, r.section, r.id, null, 'review', r.before.reason ?? undefined);
+        const { value, reason } = r.before;
+        this.#supersede(cardId, r.section, r.id, value, 'review', reason ?? undefined);
       }
       this.#audit('review.undo', `rider ${number} day ${day} lap ${lap}`, {
-        action: 'decided',
-        sections: rows.map((r) => ({ section: r.section, from: r.value })),
+        action: 'changed',
+        sections: rows.map((r) => ({ section: r.section, from: r.value, to: r.before.value })),
       });
     });
   }
@@ -2270,7 +2422,6 @@ export class EventStore {
 
   /** Every card type a saved card was read as (#550), by id; typed-in cards name none. */
   cardTypesUsed(): string[] {
-    this.#assertOpen();
     return (
       this.#db
         .prepare('SELECT DISTINCT card_profile FROM card WHERE card_profile IS NOT NULL ORDER BY 1')

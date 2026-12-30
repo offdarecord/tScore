@@ -1,0 +1,66 @@
+[
+  {
+    "id": "SGuD8sDebBY",
+    "title": "Set up a trial and import your entry list",
+    "length": "2:41",
+    "text": "Before the event: create the trial, set its classes, sections and laps, and bring in your riders.",
+    "picture": "event-setup.png",
+    "guide": "before-the-event.md#event-setup"
+  },
+  {
+    "id": "Si9fAZ5M7J8",
+    "title": "Print your card labels",
+    "length": "1:40",
+    "text": "Before the event: print a QR code label for every rider and lap, ready to stick on the cards.",
+    "picture": "card-labels.png",
+    "guide": "before-the-event.md#card-labels"
+  },
+  {
+    "id": "krSYoRvtaeE",
+    "title": "Run the pre-event check",
+    "length": "1:30",
+    "text": "At the venue: a one-minute check of the laptop, the camera and the backups before the first card comes in.",
+    "picture": "pre-event-check.png",
+    "guide": "before-the-event.md#pre-event-check"
+  },
+  {
+    "id": "euJlGKdN6Wo",
+    "title": "Scan cards at the scan desk",
+    "length": "2:49",
+    "text": "For the volunteer on the scan desk: put each card down, check what tScore read, and press Enter.",
+    "picture": "scan-desk.png",
+    "guide": "event-day.md#scan-desk"
+  },
+  {
+    "id": "-WuCOvIQuhc",
+    "title": "Settle cards in the Review queue",
+    "length": "1:50",
+    "text": "For cards that need a person to look: see the section up close, press its score, or scan the card again.",
+    "picture": "review-queue.png",
+    "guide": "event-day.md#review-queue"
+  },
+  {
+    "id": "38kvxLbUa8g",
+    "title": "Type cards in by hand",
+    "length": "2:30",
+    "text": "No camera needed: type a rider's number and scores with the keyboard alone, and undo a mistake.",
+    "picture": "manual-entry.png",
+    "guide": "event-day.md#manual-entry"
+  },
+  {
+    "id": "LzfZW37Uk4U",
+    "title": "Late entries and riders who don't finish",
+    "length": "1:43",
+    "text": "Add a rider on the day, mark who retired or never started, and check everyone is back.",
+    "picture": "still-on-course.png",
+    "guide": "event-day.md#late-entries"
+  },
+  {
+    "id": "cGECzBAWNVk",
+    "title": "Check and share the results",
+    "length": "1:46",
+    "text": "At the end of the day: check the results, mark them final, and save everything to share in one go.",
+    "picture": "results.png",
+    "guide": "results.md#results"
+  }
+]

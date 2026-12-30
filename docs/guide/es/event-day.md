@@ -1,4 +1,4 @@
-<!-- translated-from: cc8c56db -->
+<!-- translated-from: c71cb925 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -7,6 +7,9 @@ los pilotos entregan sus tarjetas, introduce cada una. Las pantallas de **El dí
 son para esto.
 
 ## Mesa de escaneo <a id="scan-desk"></a>
+
+[▶ Vídeo: Escanear tarjetas en la mesa de escaneo](https://youtu.be/euJlGKdN6Wo)
+(menos de 3 minutos, en inglés, en YouTube: necesita internet).
 
 Lee las tarjetas con una cámara de documentos USB que apunte hacia abajo sobre un tapete negro
 mate. tScore lee un agujero como el tapete que se ve a través de él, así que lo que rodea cada
@@ -289,6 +292,9 @@ leerlos; escríbelos en Entrada manual.
 
 ## Cola de revisión <a id="review-queue"></a>
 
+[▶ Vídeo: Resolver las tarjetas de la cola de revisión](https://youtu.be/-WuCOvIQuhc)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
+
 Las tarjetas escaneadas con una puntuación que el lector no pudo decidir esperan aquí con su
 foto. Mientras haya alguna esperando, se muestra un contador rojo en **Cola de revisión** en el
 menú lateral y junto al último mensaje de la mesa de escaneo, para que veas cómo se acumulan sin
@@ -335,16 +341,33 @@ ya no cuenta. Si vuelves a poner la vuelta o el día, pregunta de nuevo. Para un
 elige **Editar** junto a la tarjeta en Entrada manual y escribe de nuevo todas sus puntuaciones;
 hasta entonces, Progreso muestra **…** en esa vuelta.
 
+**Ya revisadas**, plegado abajo, guarda todas las tarjetas que han pasado por la cola. Elige
+**Mostrar** para verlas: de quién es la tarjeta, qué estaba en duda, qué puntuación recibió y
+cuándo. Quien la decidió, o un oficial, puede volver a mirar cualquiera:
+
+- **Volver a mirar** abre una tarjeta, con su foto y la puntuación que tiene. **Intro** la
+  mantiene. Para cambiarla, pulsa otro número y luego **Intro**. **Esc** vuelve a la lista.
+- **Repasarlas todas** las muestra una tras otra.
+
+Una puntuación cambiada cuenta enseguida en los resultados, y el historial de la tarjeta conserva
+la anterior. Cuando han llegado todas las tarjetas, Resultados también dice cuántas pasaron por la
+cola, con un botón para [repasarlas](results.md#mark-results-final). Está ahí para los clubes que lo
+quieran: nada espera a que se haga, y los resultados se pueden marcar como definitivos sin ello.
+
 **Deshacer (Ctrl+Z)**, junto al último mensaje, retira lo último que se guardó, se puntuó como
 no hecho o se descartó en la cola, y dice exactamente qué deshará, por ejemplo **Deshacer:
 piloto 19, vuelta 3 guardada 14:32**. La tarjeta vuelve a la cola tal como se leyó, para decidir
-otra vez; púlsalo de nuevo para la anterior (hasta 10, de los últimos 10 minutos). El historial
+otra vez; púlsalo de nuevo para la anterior (hasta 10, de los últimos 10 minutos). Una puntuación cambiada
+vuelve a la anterior. El historial
 de la tarjeta y el registro de auditoría conservan la elección y el deshacer. Deshacer se
 detiene en una tarjeta cambiada después en otra pantalla (Entrada manual, una corrección o un
 nuevo escaneo): cámbiala en Entrada manual. Ctrl+Z en una casilla en la que escribes deshace lo
 escrito, como siempre.
 
 ## Entrada manual <a id="manual-entry"></a>
+
+[▶ Vídeo: Introducir tarjetas a mano](https://youtu.be/38kvxLbUa8g)
+(2 minutos y medio, en inglés, en YouTube: necesita internet).
 
 Escribe una tarjeta a mano. Es rápido solo con el teclado:
 
@@ -364,6 +387,10 @@ Escribe una tarjeta a mano. Es rápido solo con el teclado:
    que tienes en la mano, y las perforaciones deberían estar en los mismos sitios.
 4. Pulsa **Intro** (**Guardar la tarjeta**). tScore dice «Guardado piloto 12 vuelta 2: total 7.
    Siguiente tarjeta.» y queda listo para la siguiente.
+5. ¿La guardaste en el piloto equivocado? Pulsa **Ctrl+Z** enseguida, o elige **Deshacer** junto a
+   ese mensaje. La tarjeta se retira y puedes teclearla otra vez en el piloto correcto. Deshacer
+   sigue ahí hasta que eliges el siguiente piloto; después, [quita la
+   tarjeta](#remove-a-card-entered-by-mistake).
 
 **Esc** (**Vaciar**) vacía el formulario sin guardar.
 
@@ -391,7 +418,8 @@ registro de auditoría. Si los resultados ya son definitivos, reábrelos antes (
 ### Quitar una tarjeta introducida por error <a id="remove-a-card-entered-by-mistake"></a>
 
 Tecleando en piloto automático, es fácil poner una puntuación en la casilla del piloto: tecleas
-`5`, pulsas **Enter** y las puntuaciones del siguiente piloto van al piloto 5. Cuando una tarjeta
+`5`, pulsas **Enter** y las puntuaciones del siguiente piloto van al piloto 5. Si te das cuenta
+justo después de guardar, pulsa **Ctrl+Z**. Más tarde, cuando una tarjeta
 está en el piloto, la vuelta o el día equivocados, o está dos veces, quítala:
 
 1. **Edita** la tarjeta y elige **Quitar esta tarjeta…**.
@@ -482,11 +510,17 @@ tarjetas como siempre.
 
 ## Inscripciones tardías <a id="late-entries"></a>
 
+[▶ Vídeo: Inscripciones tardías y pilotos que no terminan](https://youtu.be/LzfZW37Uk4U)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
+
 Añade a un piloto que se presenta el mismo día con **Inscripción tardía…** en **Pilotos**
 (consulta [Pilotos](before-the-event.md#riders)), y después imprime sus etiquetas: en
 **Etiquetas de tarjeta**, elige **Solo etiquetas aún sin imprimir**.
 
 ## DNF y DNS <a id="dnf-and-dns"></a>
+
+[▶ Vídeo: Inscripciones tardías y pilotos que no terminan](https://youtu.be/LzfZW37Uk4U)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 En **Pilotos**, elige **Cambiar** y pon **Estado en carrera** en **No terminó** (DNF) o **No tomó
 la salida** (DNS). También puedes marcar a un piloto como DNF desde **Progreso** o **Aún en el

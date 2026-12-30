@@ -1,4 +1,4 @@
-<!-- translated-from: cc8c56db -->
+<!-- translated-from: c71cb925 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -7,6 +7,9 @@ Sie dann jede Karte ein, sobald die Fahrer sie abgeben. Dafür sind die Seiten u
 Veranstaltungstag** da.
 
 ## Scanplatz <a id="scan-desk"></a>
+
+[▶ Video: Karten am Scanplatz scannen](https://youtu.be/euJlGKdN6Wo)
+(knapp 3 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Lesen Sie Karten mit einer USB-Dokumentenkamera, die nach unten auf eine matte schwarze Unterlage
 zeigt. tScore liest ein Loch als die durchscheinende Unterlage; die Fläche um jede Karte muss also
@@ -299,6 +302,9 @@ lesen; tippen Sie sie unter Manuelle Eingabe ein.
 
 ## Zu prüfen <a id="review-queue"></a>
 
+[▶ Video: Karten unter „Zu prüfen“ entscheiden](https://youtu.be/-WuCOvIQuhc)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
+
 Gescannte Karten mit einer Wertung, die der Leser nicht entscheiden konnte, warten hier mit ihrem
 Foto. Solange welche warten, steht eine rote Zahl an **Zu prüfen** im Seitenmenü und neben der
 letzten Meldung des Scanplatzes, sodass Sie sehen, wie sie sich ansammeln, ohne den Scanplatz zu
@@ -344,17 +350,33 @@ zurück, fragt sie wieder. Für eine hinzugefügte Sektion wählen Sie unter Man
 Karte **Bearbeiten** und geben alle Wertungen neu ein; bis dahin zeigt Fortschritt für diese Runde
 **…**.
 
+**Schon geprüft**, unten eingeklappt, enthält jede Karte, die unter Zu prüfen war. Wählen Sie
+**Anzeigen**, um sie zu sehen: wessen Karte, was unklar war, welche Wertung sie bekam und wann. Wer
+sie entschieden hat, oder ein Offizieller, kann jede davon noch einmal ansehen:
+
+- **Noch einmal ansehen** öffnet eine Karte mit ihrem Foto und ihrer Wertung. **Eingabe** behält
+  sie. Zum Ändern eine andere Zahl drücken, dann **Eingabe**. **Esc** führt zurück zur Liste.
+- **Alle durchgehen** zeigt sie nacheinander.
+
+Eine geänderte Wertung zählt sofort in den Ergebnissen, und der Verlauf der Karte behält die alte.
+Sobald alle Karten da sind, sagen auch die Ergebnisse, wie viele Karten zu prüfen waren, mit einer
+Schaltfläche, um [sie anzusehen](results.md#mark-results-final). Das ist ein Angebot für Vereine, die es
+möchten: Nichts wartet darauf, und Ergebnisse lassen sich auch ohne das als endgültig markieren.
+
 **Rückgängig (Strg+Z)**, neben der letzten Meldung, nimmt das letzte Speichern, die letzte
 Wertung als ausgelassen oder das letzte Verwerfen zurück und sagt genau, was es zurücknimmt, zum
 Beispiel **Rückgängig: Fahrer 19, Runde 3 gespeichert 14:32**. Die Karte kommt so, wie sie
 gelesen wurde, zurück zu Zu prüfen, um neu zu entscheiden; erneut drücken für die davor (bis zu
-10, aus den letzten 10 Minuten). Der Verlauf der Karte und das Prüfprotokoll behalten die Wahl
+10, aus den letzten 10 Minuten). Eine geänderte Wertung geht auf die vorherige zurück. Der Verlauf der Karte und das Prüfprotokoll behalten die Wahl
 und das Rückgängigmachen. Rückgängig hält bei einer Karte an, die seitdem auf einem anderen
 Bildschirm geändert wurde (Manuelle Eingabe, eine Korrektur oder erneutes Scannen): diese unter
 Manuelle Eingabe ändern. Strg+Z in einem Feld, in das Sie tippen, nimmt wie gewohnt das Getippte
 zurück.
 
 ## Manuelle Eingabe <a id="manual-entry"></a>
+
+[▶ Video: Karten von Hand eingeben](https://youtu.be/38kvxLbUa8g)
+(2½ Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Tippen Sie eine Karte von Hand ein. Mit der Tastatur allein geht das schnell:
 
@@ -376,6 +398,10 @@ Tippen Sie eine Karte von Hand ein. Mit der Tastatur allein geht das schnell:
    sollten an denselben Stellen sitzen.
 4. Drücken Sie **Eingabe** (**Karte speichern**). tScore sagt „Fahrer 12 Runde 2 gespeichert:
    Summe 7. Nächste Karte.“ und ist für die nächste bereit.
+5. Beim falschen Fahrer gespeichert? Drücken Sie sofort **Strg+Z** oder wählen Sie
+   **Rückgängig** neben dieser Meldung. Die Karte wird wieder entfernt, und Sie können sie beim
+   richtigen Fahrer erneut eingeben. Rückgängig bleibt, bis Sie den nächsten Fahrer wählen;
+   danach [entfernen Sie die Karte](#remove-a-card-entered-by-mistake).
 
 **Esc** (**Leeren**) leert das Formular, ohne zu speichern.
 
@@ -403,7 +429,8 @@ Prüfprotokoll. Sind die Ergebnisse schon endgültig, öffnen Sie sie zuerst wie
 ### Eine versehentlich eingegebene Karte entfernen <a id="remove-a-card-entered-by-mistake"></a>
 
 Beim Tippen im Autopilot landet schnell eine Wertung im Fahrerfeld: Sie tippen `5`, drücken
-**Enter**, und die Wertungen des nächsten Fahrers landen bei Fahrer 5. Ist eine Karte beim
+**Enter**, und die Wertungen des nächsten Fahrers landen bei Fahrer 5. Merken
+Sie es direkt nach dem Speichern, drücken Sie **Strg+Z**. Ist später eine Karte beim
 falschen Fahrer, in der falschen Runde oder am falschen Tag oder doppelt eingegeben, entfernen Sie
 sie:
 
@@ -492,11 +519,17 @@ Karten wie immer.
 
 ## Nachnennungen <a id="late-entries"></a>
 
+[▶ Video: Nachnennungen und Fahrer, die nicht ins Ziel kommen](https://youtu.be/LzfZW37Uk4U)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
+
 Fügen Sie einen Fahrer, der am Tag auftaucht, mit **Nachnennung …** unter **Fahrer** hinzu (siehe
 [Fahrer](before-the-event.md#riders)) und drucken Sie dann seine Etiketten: Wählen Sie unter
 **Kartenetiketten** **Nur noch nicht gedruckte Etiketten**.
 
 ## DNF und DNS <a id="dnf-and-dns"></a>
+
+[▶ Video: Nachnennungen und Fahrer, die nicht ins Ziel kommen](https://youtu.be/LzfZW37Uk4U)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Wählen Sie unter **Fahrer** **Ändern** und stellen Sie **Fahrstatus** auf **Ausgefallen** (DNF)
 oder **Nicht gestartet** (DNS). Sie können einen Fahrer auch unter **Fortschritt** oder **Noch auf

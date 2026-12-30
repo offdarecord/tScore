@@ -117,10 +117,12 @@ export const IPC = {
   saveScan: 'scan:save',
   keepUnreadCard: 'scan:keep-unread',
   reviewQueue: 'scan:review',
+  reviewedCards: 'scan:reviewed',
   cardImage: 'scan:image',
   decideScores: 'scan:decide',
   discardCard: 'scan:discard',
   undoScan: 'scan:undo',
+  undoTyped: 'cards:undo',
   removeCard: 'cards:remove',
   restoreCard: 'cards:restore',
   undoReview: 'scan:undo-review',
@@ -510,6 +512,8 @@ export interface ResultsView {
   readonly nextRevision: number;
   /** While reopened: the places that would change from the last final revision. */
   readonly changes?: readonly string[];
+  /** Cards that went through the Review queue and are settled (#634). */
+  readonly reviewed: number;
   /** Each class's note on the results, and whether it was called early (#164, #165). */
   readonly notes: readonly ClassNote[];
   /** Ride-offs (#437): podium places still level after every count-back. */
@@ -1337,6 +1341,15 @@ export interface ReviewItem {
   readonly rider?: ScanRider;
 }
 
+/**
+ * A card that went through the Review queue, to look over again (#634). `sections` are the ones
+ * a person decided, and why the reader hadn't.
+ */
+export interface ReviewedItem extends ReviewItem {
+  /** When those sections were last given a score. */
+  readonly decidedAt: string;
+}
+
 /** One rider's card for one lap of one day. */
 export interface CardKey {
   readonly number: number;
@@ -1358,10 +1371,11 @@ export interface DecideScores {
 
 /**
  * Undo the Review queue's last action on a card: the sections it decided (saved, or scored as
- * missed) go back to undecided, or a discarded card comes back as it was.
+ * missed) go back to undecided, the sections it changed on a card looked over again (#634) go
+ * back to the scores they had, or a discarded card comes back as it was.
  */
 export type UndoReview =
-  | (CardKey & { readonly action: 'decided'; readonly sections: readonly number[] })
+  | (CardKey & { readonly action: 'decided' | 'changed'; readonly sections: readonly number[] })
   | (CardKey & { readonly action: 'discarded' });
 
 export interface NewPenalty {
@@ -1604,9 +1618,11 @@ export interface TscoreApi {
     info: UnreadReading,
   ): Promise<Outcome<string | null>>;
   reviewQueue(): Promise<Outcome<ReviewItem[]>>;
+  /** Cards that went through the review queue and are settled, to look over again (#634). */
+  reviewedCards(): Promise<Outcome<ReviewedItem[]>>;
   /** A card photo (from the review queue) as a data URI. */
   cardImage(path: string): Promise<Outcome<string>>;
-  /** Decide undecided sections from the review queue. */
+  /** Decide undecided sections from the review queue, or change ones decided there. */
   decideScores(decision: DecideScores): Promise<Outcome<ReviewItem[]>>;
   /**
    * Discard a card waiting in the review queue so it can be scanned again (#228): its scores are
@@ -1615,6 +1631,8 @@ export interface TscoreApi {
   discardCard(card: CardKey): Promise<Outcome<ReviewItem[]>>;
   /** Undo a card the scan desk saved, still as it saved it (#292). */
   undoScan(card: CardKey): Promise<Outcome<CardDesk>>;
+  /** Undo a card just typed in on Manual entry, still as it was typed. Penalties stay. */
+  undoTyped(card: CardKey): Promise<Outcome<CardDesk>>;
   /**
    * Take a card out on Manual entry: entered against the wrong rider, lap or day, or twice. The
    * lap is then not in; penalties on it go too. Kept in the history and audited.

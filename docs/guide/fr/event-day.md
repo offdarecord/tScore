@@ -1,4 +1,4 @@
-<!-- translated-from: cc8c56db -->
+<!-- translated-from: c71cb925 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -7,6 +7,9 @@ que les pilotes rendent leurs cartons, saisissez chacun d'eux. Les écrans de **
 à cela.
 
 ## Poste de scan <a id="scan-desk"></a>
+
+[▶ Vidéo : Scanner les cartons au poste de scan](https://youtu.be/euJlGKdN6Wo)
+(moins de 3 minutes, en anglais, sur YouTube : il faut Internet).
 
 Lisez les cartons avec une caméra de documents USB pointée vers le bas sur un tapis noir mat.
 tScore lit un trou comme le tapis vu à travers : le tour de chaque carton doit donc être le tapis
@@ -294,6 +297,9 @@ pas les lire ; saisissez-les dans la Saisie manuelle.
 
 ## À vérifier <a id="review-queue"></a>
 
+[▶ Vidéo : Trancher les cartons « À vérifier »](https://youtu.be/-WuCOvIQuhc)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
+
 Les cartons scannés avec un score que le lecteur n'a pas pu trancher attendent ici avec leur
 photo. Tant qu'il y en a en attente, un compteur rouge s'affiche sur **À vérifier** dans le menu
 latéral et à côté du dernier message du poste de scan, pour que vous les voyiez s'accumuler sans
@@ -340,16 +346,32 @@ ou un jour qui ne compte plus. Remettez le tour ou le jour et elle redemande. Po
 choisissez **Modifier** à côté du carton dans la Saisie manuelle et retapez toutes ses notes ;
 d'ici là, l'Avancement affiche **…** pour ce tour.
 
+**Déjà vérifiés**, replié en bas, garde tous les cartons passés par À vérifier. Choisissez
+**Afficher** pour les voir : à qui est le carton, ce qui était douteux, le score donné et quand. La
+personne qui l'a décidé, ou un officiel, peut revoir n'importe lequel :
+
+- **Revoir** ouvre un carton, avec sa photo et son score. **Entrée** le garde. Pour le changer,
+  appuyez sur un autre chiffre, puis sur **Entrée**. **Échap** revient à la liste.
+- **Tous les revoir** les montre l'un après l'autre.
+
+Un score changé compte tout de suite dans les résultats, et l'historique du carton garde l'ancien.
+Quand tous les cartons sont rendus, les Résultats disent aussi combien sont passés par À vérifier,
+avec un bouton pour [les revoir](results.md#mark-results-final). C'est là pour les clubs qui le
+souhaitent : rien n'attend que ce soit fait, et les résultats peuvent être marqués définitifs sans.
+
 **Annuler (Ctrl+Z)**, à côté du dernier message, reprend le dernier enregistrement, la dernière
 note « oubliée » ou le dernier carton écarté, et dit exactement ce qu'il annulera, par exemple
 **Annuler : pilote 19, tour 3 enregistré 14:32**. Le carton revient à vérifier tel qu'il a été
 lu, pour décider à nouveau ; appuyez encore pour le précédent (jusqu'à 10, des 10 dernières
-minutes). L'historique du carton et le journal d'audit gardent le choix et l'annulation.
+minutes). Un score changé revient au précédent. L'historique du carton et le journal d'audit gardent le choix et l'annulation.
 Annuler s'arrête à un carton modifié depuis sur un autre écran (Saisie manuelle, une correction
 ou un nouveau scan) : modifiez-le en Saisie manuelle. Ctrl+Z dans une case où vous écrivez
 annule la saisie, comme d'habitude.
 
 ## Saisie manuelle <a id="manual-entry"></a>
+
+[▶ Vidéo : Saisir les cartons à la main](https://youtu.be/38kvxLbUa8g)
+(2 minutes 30, en anglais, sur YouTube : il faut Internet).
 
 Saisissez un carton à la main. C'est rapide au clavier seul :
 
@@ -370,6 +392,10 @@ Saisissez un carton à la main. C'est rapide au clavier seul :
    trous doivent être aux mêmes endroits.
 4. Appuyez sur **Entrée** (**Enregistrer le carton**). tScore dit « Enregistré pilote 12 tour 2 :
    total 7. Carton suivant. » et est prêt pour le suivant.
+5. Enregistré au mauvais pilote ? Appuyez tout de suite sur **Ctrl+Z**, ou choisissez **Annuler** à
+   côté de ce message. Le carton est repris, et vous pouvez le saisir à nouveau pour le bon
+   pilote. Annuler reste là jusqu'au choix du pilote suivant ; ensuite, [retirez le
+   carton](#remove-a-card-entered-by-mistake).
 
 **Échap** (**Effacer**) vide le formulaire sans enregistrer.
 
@@ -397,7 +423,8 @@ gardés dans le journal d'audit. Si les résultats sont déjà définitifs, rouv
 ### Retirer un carton saisi par erreur <a id="remove-a-card-entered-by-mistake"></a>
 
 En saisissant machinalement, il est facile de taper un score dans la case du pilote : vous tapez
-`5`, appuyez sur **Entrée**, et les scores du pilote suivant vont au pilote 5. Quand un carton est
+`5`, appuyez sur **Entrée**, et les scores du pilote suivant vont au pilote 5. Si vous le voyez
+juste après l'enregistrement, appuyez sur **Ctrl+Z**. Plus tard, quand un carton est
 au mauvais pilote, tour ou jour, ou est saisi deux fois, retirez-le :
 
 1. **Modifiez** le carton, puis choisissez **Retirer ce carton…**.
@@ -489,11 +516,17 @@ toujours.
 
 ## Engagements tardifs <a id="late-entries"></a>
 
+[▶ Vidéo : Engagements tardifs et pilotes qui ne terminent pas](https://youtu.be/LzfZW37Uk4U)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
+
 Ajoutez un pilote qui se présente le jour même avec **Engagement tardif…** dans **Pilotes** (voir
 [Pilotes](before-the-event.md#riders)), puis imprimez ses étiquettes : dans **Étiquettes de
 carton**, choisissez **Seulement les étiquettes pas encore imprimées**.
 
 ## DNF et DNS <a id="dnf-and-dns"></a>
+
+[▶ Vidéo : Engagements tardifs et pilotes qui ne terminent pas](https://youtu.be/LzfZW37Uk4U)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
 
 Dans **Pilotes**, choisissez **Modifier** et réglez **État en course** sur **Abandon** (DNF) ou
 **Non partant** (DNS). Vous pouvez aussi marquer un pilote DNF depuis **Avancement** ou **Encore

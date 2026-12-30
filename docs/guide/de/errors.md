@@ -438,6 +438,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Vergleichen Sie beide unter **Manuelle Eingabe** und bearbeiten Sie bei Bedarf die vorhandene Karte.
 
+### TS-CARD-021
+
+**Diese Karte wurde seit dem Eintippen geändert.** **Rückgängig** direkt nach dem Speichern unter **Manuelle Eingabe** nimmt eine Karte nur so zurück, wie sie eingetippt wurde. Diese Karte wurde seitdem geändert; daher wurde sie nicht rückgängig gemacht.
+
+**Was tun:** Suchen Sie die Karte unter **Frühere Karten** auf **Manuelle Eingabe** und bearbeiten Sie sie oder wählen Sie **Diese Karte entfernen …**.
+
 ### TS-CARD-016
 
 **Automatisches Speichern ließ sich nicht ändern.** Automatisches Speichern am Scanplatz ist an oder aus, mit einer Wartezeit von 0 bis 10 ganzen Sekunden. Die gewünschte Einstellung lag außerhalb davon; daher blieb sie, wie sie war.

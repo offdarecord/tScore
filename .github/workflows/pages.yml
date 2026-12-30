@@ -15,6 +15,7 @@ on:
       - scripts/build-site.mjs
       - scripts/hardware.mjs
       - scripts/supported-cards.mjs
+      - scripts/videos.mjs
       - presets/card-profiles/**
       - .github/workflows/pages.yml
   workflow_dispatch:

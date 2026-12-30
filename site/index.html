@@ -26,6 +26,7 @@
         <a class="brand" href="./">tScore</a>
         <nav aria-label="Site">
           <a href="#features">Features</a>
+          <a href="#videos">Videos</a>
           <a href="hardware.html">Hardware</a>
           <a href="cards.html">Your card</a>
           <a href="#download">Download</a>
@@ -102,7 +103,6 @@
                  before then. Without JavaScript the link opens the video on YouTube. -->
             <a
               class="promo-play"
-              id="promo-play"
               href="https://www.youtube.com/watch?v=s7TogOGLM74"
               data-video="s7TogOGLM74"
               data-title="tScore: from punch to podium (promo video)"
@@ -251,6 +251,18 @@
           <a href="https://github.com/offdarecord/tScore/blob/main/docs/tour.md"
             >More in the tour →</a
           >
+        </p>
+      </section>
+
+      <section id="videos" class="wrap" aria-labelledby="videos-h">
+        <h2 id="videos-h">How-to videos</h2>
+        <p>Short videos that show one job at a time.</p>
+        <!-- Filled from site/videos.json by scripts/videos.mjs. -->
+        <ul class="videos">
+          <!-- videos:list -->
+        </ul>
+        <p class="small">
+          Videos play from YouTube, with captions. Nothing loads from YouTube until you press play.
         </p>
       </section>
 
@@ -634,8 +646,8 @@
             href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection"
             >logs visitors' IP addresses</a
           >
-          for security. The video at the top comes from YouTube only when you press play, in
-          YouTube's privacy-enhanced mode; from then on, YouTube's own privacy policy applies to it.
+          for security. The videos come from YouTube only when you press play, in YouTube's
+          privacy-enhanced mode; from then on, YouTube's own privacy policy applies to them.
         </p>
         <p>
           If you sign up for <a href="#updates">email updates</a>, your email address goes to

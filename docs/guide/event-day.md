@@ -5,6 +5,9 @@ hand in their cards, enter each one. The screens under **On the day** are for th
 
 ## Scan desk
 
+[▶ Watch: Scan cards at the scan desk](https://youtu.be/euJlGKdN6Wo)
+(under 3 minutes, on YouTube, so it needs the internet).
+
 Read cards with a USB document camera pointing down at a matte black mat. tScore reads a hole as
 the mat showing through, so the area round each card must be the dark mat: on a light, coloured or
 patterned surface, the desk says **Put the card on the black mat**. When only part of the picture
@@ -260,6 +263,9 @@ in on Manual entry.
 
 ## Review queue
 
+[▶ Watch: Settle cards in the Review queue](https://youtu.be/-WuCOvIQuhc)
+(under 2 minutes, on YouTube, so it needs the internet).
+
 Scanned cards with a score the reader couldn't decide wait here with their photo. While any
 are waiting, a red count shows on **Review queue** in the side menu and beside the scan desk's
 last message, so you can see them piling up without leaving the desk. For each:
@@ -299,15 +305,31 @@ for a section the class no longer rides, or about a card for a lap or day that n
 the lap or day back and it asks again. For a section you add, choose **Edit** beside the card on
 Manual entry and type all its scores again; until then Progress shows **…** for that lap.
 
+**Already reviewed**, folded away at the bottom, holds every card that has been through the queue.
+Choose **Show** to see them: whose card, what was in doubt, the score it was given and when. The
+scorer who decided it, or an official, can look over any of them again:
+
+- **Look again** opens one card, with its photo and the score it has. **Enter** keeps it. To
+  change it, press another number, then **Enter**. **Esc** goes back to the list.
+- **Go through them all** shows them one after another.
+
+A changed score counts in the results straight away, and the card's history keeps the old one.
+Once every card is in, Results also says how many cards went through the queue, with a button to
+[look over them](results.md#mark-results-final). It's there for clubs that want it: nothing waits for
+it, and results can be marked final without it.
+
 **Undo (Ctrl+Z)**, beside the last message, takes back the queue's last save, missed score or
 discard, and says exactly what it will undo, for example **Undo: rider 19, lap 3 saved 14:32**.
 The card comes back to the queue as it was read, to decide again; press it again for the one
-before (up to 10, from the last 10 minutes). The card's history and the audit log keep the
+before (up to 10, from the last 10 minutes). A changed score goes back to the one before it. The card's history and the audit log keep the
 choice and the undo. Undo stops at a card changed since on another screen (Manual entry, a
 correction, or scanned again): change that one on Manual entry. Ctrl+Z in a box you're typing
 in undoes the typing, as usual.
 
 ## Manual entry
+
+[▶ Watch: Type cards in by hand](https://youtu.be/38kvxLbUa8g)
+(2½ minutes, on YouTube, so it needs the internet).
 
 Type a card in by hand. It's quick with the keyboard alone:
 
@@ -326,6 +348,10 @@ Type a card in by hand. It's quick with the keyboard alone:
    places.
 4. Press **Enter** (**Save card**). tScore says "Saved rider 12 lap 2: total 7. Next card." and
    is ready for the next one.
+5. Saved it on the wrong rider? Press **Ctrl+Z** straight away, or choose **Undo** beside that
+   message. The card comes back out, and you can type it again for the right rider. Undo is there
+   until you choose the next rider; after that, [remove the
+   card](#remove-a-card-entered-by-mistake) instead.
 
 **Esc** (**Clear**) empties the form without saving.
 
@@ -350,7 +376,8 @@ are kept in the audit log. If results are already final, reopen them first (see
 ### Remove a card entered by mistake
 
 Typing on autopilot, it's easy to put a score in the rider box: type `5`, press **Enter**, and
-the next rider's scores go onto rider 5. When a card is on the wrong rider, lap or day, or is in
+the next rider's scores go onto rider 5. If you notice straight after saving, press **Ctrl+Z**. Later,
+when a card is on the wrong rider, lap or day, or is in
 twice, take it out:
 
 1. **Edit** the card, then choose **Remove this card…**.
@@ -432,11 +459,17 @@ always has.
 
 ## Late entries
 
+[▶ Watch: Late entries and riders who don't finish](https://youtu.be/LzfZW37Uk4U)
+(under 2 minutes, on YouTube, so it needs the internet).
+
 Add a rider who turns up on the day with **Late entry…** on **Riders** (see
 [Riders](before-the-event.md#riders)), then print their labels: on **Card labels**, choose
 **Only labels not printed yet**.
 
 ## DNF and DNS
+
+[▶ Watch: Late entries and riders who don't finish](https://youtu.be/LzfZW37Uk4U)
+(under 2 minutes, on YouTube, so it needs the internet).
 
 On **Riders**, choose **Change** and set **Riding status** to **Did not finish** (DNF) or **Did
 not start** (DNS). You can also mark a rider DNF from **Progress** or **Still on course**, with

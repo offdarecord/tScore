@@ -183,3 +183,6 @@ line short; merge lines that say the same thing.
   every language's messages)
 - **Never move the cursor on a timer.** A `setTimeout` runs late on a slow laptop, so keys go in the
   wrong box: move it in a `useLayoutEffect`, as the change is drawn. (#627; e2e `manual.spec.ts`)
+- **Only a change is refused while results are final.** In `EventStore`, a method that only reads never
+  calls `#assertOpen()`, or a final event can't be saved as a file or shared. (#633; `move.test.ts`,
+  e2e `final.spec.ts`)

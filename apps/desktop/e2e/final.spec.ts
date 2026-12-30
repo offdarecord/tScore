@@ -130,6 +130,47 @@ test('results are marked final, reopened with a reason, and revised', async () =
   expect(existsSync(join(folder ?? '', 'ECT results FINAL rev 2 2027-02-06.pdf'))).toBe(true);
 });
 
+test('an event with final results is saved as one file without reopening them', async () => {
+  await smallEvent();
+  await typeCard(1, '0000000000');
+  await expect(window.getByText(/Saved rider 1 lap 1/)).toBeVisible();
+  await typeCard(2, '0000000001');
+  await expect(window.getByText(/Saved rider 2 lap 1/)).toBeVisible();
+  await nav().getByRole('button', { name: 'Results' }).click();
+  await window.getByRole('button', { name: 'Mark results final…' }).click();
+  await window.getByRole('dialog').getByRole('button', { name: 'Mark final' }).click();
+  const final = window.getByRole('region', { name: 'Final results' });
+  await expect(final).toBeVisible();
+
+  // From Event setup, with the event open.
+  const fromSetup = join(run.userData, 'Final from setup.tscore');
+  await stubDialog('showSaveDialog', fromSetup);
+  await nav().getByRole('button', { name: 'Event setup' }).click();
+  const share = window.getByRole('region', { name: 'Share or move this event' });
+  await share.getByRole('button', { name: 'Save as one file…' }).click();
+  await window.getByRole('button', { name: 'Choose where to save…' }).click();
+  await expect(share.getByRole('status')).toContainText('Saved and checked');
+  expect(existsSync(fromSetup)).toBe(true);
+
+  // From Manage events, with it closed.
+  const fromManage = join(run.userData, 'Final from manage.tscore');
+  await stubDialog('showSaveDialog', fromManage);
+  await nav().getByRole('button', { name: 'All events' }).click();
+  await window.getByRole('button', { name: 'Manage events', exact: true }).click();
+  await window.getByRole('button', { name: 'Save as one file: Example Club Trial' }).click();
+  await expect(window.getByRole('status').filter({ hasText: 'Saved and checked' })).toContainText(
+    fromManage,
+  );
+  expect(existsSync(fromManage)).toBe(true);
+  await window.getByRole('button', { name: 'All events' }).click();
+
+  // Whoever opens the file gets final results.
+  await stubDialog('showOpenDialog', fromSetup);
+  await window.getByRole('button', { name: 'Open event file…' }).click();
+  await nav().getByRole('button', { name: 'Results' }).click();
+  await expect(final).toContainText('FINAL');
+});
+
 test('the final results panel meets WCAG 2.2 AA (automated check)', async () => {
   await smallEvent();
   await typeCard(1, '0000000000');

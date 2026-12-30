@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.9.21](https://github.com/offdarecord/tScore/compare/v0.9.20...v0.9.21) (2026-12-29)
+
+
+### Added
+
+* **Look back over cards already reviewed.** The Review queue has an **Already reviewed** list, folded away at the bottom. Look again at one card or go through them all, and change a score if it needs it. Undo puts the old score back. Once every card is in, Results has a button to look over them too ([#635](https://github.com/offdarecord/tScore/issues/635))
+* **How-to videos in Help.** Before the event and Event day link to short videos showing how to do the job. They open in your web browser, so they need the internet ([#637](https://github.com/offdarecord/tScore/issues/637))
+
+
+### Fixed
+
+* **An event with final results saves as one file.** You no longer have to reopen the results first to send the event to your series keeper ([#633](https://github.com/offdarecord/tScore/issues/633))
+
+## [0.9.20](https://github.com/offdarecord/tScore/compare/v0.9.19...v0.9.20) (2026-12-29)
+
+
+### Added
+
+* **Undo a card you've just typed in.** On Manual entry, press Ctrl+Z or choose **Undo** beside the "Saved" message, and the card comes straight back out. Undo is there until you choose the next rider. Penalties already on that lap stay ([#631](https://github.com/offdarecord/tScore/issues/631))
+
+
+### Fixed
+
+* **Manual entry keeps the cursor in the box you're typing in.** On a slow laptop, it could jump to another box as you typed ([#628](https://github.com/offdarecord/tScore/issues/628))
+
 ## [0.9.19](https://github.com/offdarecord/tScore/compare/v0.9.18...v0.9.19) (2026-12-28)
 
 

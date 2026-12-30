@@ -60,6 +60,7 @@ import {
   UnreadCards,
   unreadReadingOf,
   type EventStore,
+  type ReviewCard,
   type BroughtCardTypes,
 } from '@tscore/store';
 import { app, shell, type BrowserWindow } from 'electron';
@@ -79,6 +80,7 @@ import type {
   UndoReview,
   DecideScores,
   ReviewItem,
+  ReviewedItem,
   SaveScan,
   ScanRider,
   DeskRider,
@@ -333,12 +335,24 @@ function checkRules(rules: SeriesRules): void {
     });
 }
 
-function reviewItems(store: EventStore): ReviewItem[] {
+const reviewItems = (store: EventStore): ReviewItem[] => cardItems(store, store.reviewCards());
+
+/** Cards settled in the Review queue, to look over again (#634). */
+function reviewedItems(store: EventStore): ReviewedItem[] {
+  const cards = store.reviewedCards();
+  return cardItems(store, cards).map((item, i) => ({
+    ...item,
+    decidedAt: cards[i]?.decidedAt ?? item.receivedAt,
+  }));
+}
+
+/** Cards as the Review queue shows them: whose, the photo, and each section's score. */
+function cardItems(store: EventStore, cards: readonly ReviewCard[]): ReviewItem[] {
   const riders = new Map(ridersOf(store).map((r) => [r.number, r]));
   const current = new Map(store.cardLog().map((c) => [`${c.number}/${c.day}/${c.lap}`, c.scores]));
   const types = deskCardTypes(store.setup);
   const values = scoringFromSetup(store.setup).scoreValues;
-  return store.reviewCards().map((c) => {
+  return cards.map((c) => {
     const r = riders.get(c.number);
     // The card type it was read as; the event's default for a card saved before #150.
     const id = c.cardProfile && canonicalCardType(c.cardProfile);
@@ -638,6 +652,26 @@ function failed(what: string, err: unknown): { ok: false; error: AppError } {
   }
   log.warn(`${what} failed`, { code: error.code }, err);
   return { ok: false, error };
+}
+
+/** Take back a card the scan desk or Manual entry has just saved, and log it. */
+function undoSaved(c: CardKey, from: 'scan' | 'manual'): CardDesk {
+  const store = openStore();
+  if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
+    throw new StoreError('APP_BAD_REQUEST', 'Choose a card to undo.', {
+      key: 'errors.APP_BAD_REQUEST_UNDO',
+    });
+  }
+  const { number, day, lap } = c;
+  if (from === 'scan') store.undoScan(number, day, lap);
+  else store.undoTyped(number, day, lap);
+  log.info(from === 'scan' ? 'card undone at the scan desk' : 'card undone on Manual entry', {
+    eventId: store.eventId,
+    number,
+    day,
+    lap,
+  });
+  return cardDesk(store);
 }
 
 export const eventHandlers = {
@@ -1489,6 +1523,11 @@ export const eventHandlers = {
     return attempt('listing cards to review', () => reviewItems(openStore()));
   },
 
+  /** Cards settled in the Review queue, to look over again (#634). */
+  reviewedCards(): Outcome<ReviewedItem[]> {
+    return attempt('listing the cards already reviewed', () => reviewedItems(openStore()));
+  },
+
   cardImage(path: string): Outcome<string> {
     return attempt('opening the card photo', () => {
       const store = openStore();
@@ -1523,6 +1562,10 @@ export const eventHandlers = {
           key: 'errors.APP_BAD_REQUEST_19',
         });
       }
+      // A settled card looked over again (#634), not one waiting in the queue.
+      const again = store
+        .reviewedCards()
+        .some((c) => c.number === d.number && c.day === d.day && c.lap === d.lap);
       // Every score decided on the card is saved, or none (#603).
       store.together(() => {
         for (const s of d.scores) {
@@ -1538,7 +1581,7 @@ export const eventHandlers = {
           });
         }
       });
-      log.info('scan reviewed', {
+      log.info(again ? 'reviewed card changed' : 'scan reviewed', {
         eventId: store.eventId,
         number: d.number,
         day: d.day,
@@ -1580,7 +1623,7 @@ export const eventHandlers = {
         !isWhole(u.day) ||
         !isWhole(u.lap) ||
         (u.action !== 'discarded' &&
-          (u.action !== 'decided' ||
+          ((u.action !== 'decided' && u.action !== 'changed') ||
             !Array.isArray(u.sections) ||
             !u.sections.every((s) => isWhole(s))))
       ) {
@@ -1589,6 +1632,7 @@ export const eventHandlers = {
         });
       }
       if (u.action === 'decided') store.undoDecision(u.number, u.day, u.lap, u.sections);
+      else if (u.action === 'changed') store.undoReviewChange(u.number, u.day, u.lap, u.sections);
       else store.undoDiscard(u.number, u.day, u.lap);
       log.info('review undone', {
         eventId: store.eventId,
@@ -1603,22 +1647,12 @@ export const eventHandlers = {
 
   /** Undo a card the scan desk saved (#292), if nothing has changed it since. */
   undoScan(c: CardKey): Outcome<CardDesk> {
-    return attempt('undoing a card at the scan desk', () => {
-      const store = openStore();
-      if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
-        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to undo.', {
-          key: 'errors.APP_BAD_REQUEST_UNDO',
-        });
-      }
-      store.undoScan(c.number, c.day, c.lap);
-      log.info('card undone at the scan desk', {
-        eventId: store.eventId,
-        number: c.number,
-        day: c.day,
-        lap: c.lap,
-      });
-      return cardDesk(store);
-    });
+    return attempt('undoing a card at the scan desk', () => undoSaved(c, 'scan'));
+  },
+
+  /** Undo a card just typed in on Manual entry, if nothing has changed it since. */
+  undoTyped(c: CardKey): Outcome<CardDesk> {
+    return attempt('undoing a card on Manual entry', () => undoSaved(c, 'manual'));
   },
 
   /** Take a card out on Manual entry (wrong rider, lap or day, or twice), with a reason. */

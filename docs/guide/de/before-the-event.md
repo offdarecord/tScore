@@ -1,4 +1,4 @@
-<!-- translated-from: d2a966e3 -->
+<!-- translated-from: e079d6a3 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -290,7 +290,7 @@ nachzudrucken sind.
 
 ## Kartenetiketten <a id="card-labels"></a>
 
-[▶ Video: Kartenetiketten drucken](https://youtu.be/Si9fAZ5M7J8)
+[▶ Video: Kartenetiketten drucken](https://youtu.be/D4n14EzcsxQ)
 (knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Ein Klebeetikett pro Fahrer für jede Runde, die seine Klasse fährt. Es kommt auf den Kopf der

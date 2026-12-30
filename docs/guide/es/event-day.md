@@ -1,4 +1,4 @@
-<!-- translated-from: 851b5a8e -->
+<!-- translated-from: c71cb925 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -291,6 +291,9 @@ Algunos tipos de tarjeta no tienen ningún rasgo que tScore pueda encontrar solo
 leerlos; escríbelos en Entrada manual.
 
 ## Cola de revisión <a id="review-queue"></a>
+
+[▶ Vídeo: Resolver las tarjetas de la cola de revisión](https://youtu.be/-WuCOvIQuhc)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 Las tarjetas escaneadas con una puntuación que el lector no pudo decidir esperan aquí con su
 foto. Mientras haya alguna esperando, se muestra un contador rojo en **Cola de revisión** en el

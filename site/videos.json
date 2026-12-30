@@ -32,6 +32,14 @@
     "guide": "event-day.md#scan-desk"
   },
   {
+    "id": "-WuCOvIQuhc",
+    "title": "Settle cards in the Review queue",
+    "length": "1:50",
+    "text": "For cards that need a person to look: see the section up close, press its score, or scan the card again.",
+    "picture": "review-queue.png",
+    "guide": "event-day.md#review-queue"
+  },
+  {
     "id": "38kvxLbUa8g",
     "title": "Type cards in by hand",
     "length": "2:30",

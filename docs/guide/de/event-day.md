@@ -1,4 +1,4 @@
-<!-- translated-from: 851b5a8e -->
+<!-- translated-from: c71cb925 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -301,6 +301,9 @@ Manche Kartentypen haben kein Merkmal, das tScore selbst finden kann. Der Scanpl
 lesen; tippen Sie sie unter Manuelle Eingabe ein.
 
 ## Zu prüfen <a id="review-queue"></a>
+
+[▶ Video: Karten unter „Zu prüfen“ entscheiden](https://youtu.be/-WuCOvIQuhc)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 Gescannte Karten mit einer Wertung, die der Leser nicht entscheiden konnte, warten hier mit ihrem
 Foto. Solange welche warten, steht eine rote Zahl an **Zu prüfen** im Seitenmenü und neben der

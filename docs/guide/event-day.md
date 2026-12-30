@@ -263,6 +263,9 @@ in on Manual entry.
 
 ## Review queue
 
+[▶ Watch: Settle cards in the Review queue](https://youtu.be/-WuCOvIQuhc)
+(under 2 minutes, on YouTube, so it needs the internet).
+
 Scanned cards with a score the reader couldn't decide wait here with their photo. While any
 are waiting, a red count shows on **Review queue** in the side menu and beside the scan desk's
 last message, so you can see them piling up without leaving the desk. For each:

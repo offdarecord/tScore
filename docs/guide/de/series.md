@@ -30,7 +30,7 @@ Punktestand auf einen Laptop kommen.
 - **Punkte für 1., 2., 3. …**: Die übliche Tabelle ist 25, 22, 20, 18, 16, dann 15 abwärts bis 1.
   Geben Sie die Tabelle Ihres Clubs ein und wählen Sie **Punkte speichern**. Plätze nach dem Ende
   der Tabelle bekommen 0.
-- **Gewertete Läufe**: alle Läufe, oder nur die besten Läufe jedes Fahrers (zum Beispiel die
+- **Zählende Läufe**: alle Läufe, oder nur die besten Läufe jedes Fahrers (zum Beispiel die
   besten 3 von 4). Mit besten Läufen zeigt der Punktestand die volle Summe und die Summe der
   besten Läufe.
 - **Gleiche Summen**: den Platz teilen (1, 2, 2, 4), oder nach den meisten Laufsiegen trennen,

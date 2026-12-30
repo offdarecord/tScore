@@ -29,10 +29,10 @@ manches sur un seul ordinateur pour le classement.
 - **Points pour le 1er, 2e, 3e…** : le barème habituel est 25, 22, 20, 18, 16, puis de 15 à 1.
   Saisissez le barème de votre club et choisissez **Enregistrer les points**. Les places au-delà
   du barème marquent 0.
-- **Manches retenues** : toutes, ou seulement les meilleures manches de chaque pilote (par
+- **Manches qui comptent** : toutes, ou seulement les meilleures manches de chaque pilote (par
   exemple les 3 meilleures sur 4). Avec les meilleures manches, le classement montre le total
   complet et le total des meilleures manches.
-- **Ex aequo** : partager la place (1, 2, 2, 4), ou départager au plus grand nombre de victoires
+- **Totaux égaux** : partager la place (1, 2, 2, 4), ou départager au plus grand nombre de victoires
   de manche, puis au meilleur résultat de la dernière manche.
 
 Les pilotes DNF (abandon) et **Sans récompense** marquent 0 pour la manche (un pilote qui a

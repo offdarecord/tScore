@@ -22,7 +22,7 @@ typed, one score each. If the class's sections or laps are wrong, fix them in **
 
 ### The results look wrong
 
-- Check the class's tab says **All cards are in**: provisional results can still move.
+- Check the top of **Results** says **All cards are in**: provisional results can still move.
 - Check penalties on **Manual entry** for the riders concerned.
 - Check each rider's class and competition status on **Riders**.
 - If results are final, nothing changes until you reopen them (see

@@ -1,4 +1,4 @@
-<!-- translated-from: f2b25256 -->
+<!-- translated-from: a1228a19 -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -50,8 +50,11 @@ tipo de tarjeta.»_ Sus tarjetas se escriben en la entrada manual. Para intentar
 **Configurarlo otra vez** y haz una foto nueva de una tarjeta en blanco (consulta
 [Añadir un tipo de tarjeta con una foto](#add-a-card-type-from-one-photo)).
 
-El archivo de la prueba nombra sus tipos de tarjeta pero no los contiene. Si pasas una prueba a
-otro portátil, importa allí también sus tipos de tarjeta enseñados o importados. Hasta que lo
+Una prueba que pasas a otro portátil con **Guardar como un solo archivo…** lleva consigo sus tipos de
+tarjeta enseñados o importados (consulta
+[Compartir o mover esta prueba](backups.md#share-or-move-this-event)). Una copia de seguridad
+restaurada, o una carpeta de prueba copiada a mano, solo los nombra: impórtalos también en el otro
+portátil. Hasta que lo
 hagas, tScore dice cuál falta y sus tarjetas se escriben en Entrada manual (consulta
 [Un tipo de tarjeta que no está en este portátil](event-day.md#a-card-type-that-isnt-on-this-laptop)).
 

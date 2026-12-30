@@ -1,4 +1,4 @@
-<!-- translated-from: 09d92890 -->
+<!-- translated-from: 362629b1 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -118,11 +118,13 @@ al arrancar, y cada pocas horas mientras está abierto. La descarga en segundo p
 la próxima vez que se cierra tScore. Nunca busca ni descarga durante una prueba, y nunca se
 reinicia solo.
 
-- **Inicio** muestra la descarga y cuánto lleva, y luego que la nueva versión está lista y se
-  instala al cerrar tScore. La primera vez que tScore se abre después, Inicio dice qué versión es
+- **Inicio** muestra la descarga y cuánto lleva, y luego que la nueva versión está lista.
+  Elige **Reiniciar y actualizar** para instalarla ahora, o sigue con lo tuyo: se instala la próxima
+  vez que cierres tScore. La primera vez que tScore se abre después, Inicio dice qué versión es
   ahora.
 - **Acerca de** muestra la versión, cuándo buscó tScore por última vez y **Buscar
-  actualizaciones**. Si la descarga no terminó cuando cierras tScore, empieza de nuevo la
+  actualizaciones**. Cuando hay una versión nueva lista, el botón es **Reiniciar** (cierra antes la
+  prueba si hay una abierta). Si la descarga no terminó cuando cierras tScore, empieza de nuevo la
   próxima vez.
 
 En un Mac, Acerca de dice que por ahora las actualizaciones son a mano, con un enlace a la última

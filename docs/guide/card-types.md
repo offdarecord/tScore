@@ -44,9 +44,10 @@ _"The camera can't find this card type by itself."_ Its cards are typed in on Ma
 again, choose **Set it up again** and take a new photo of a blank card (see
 [Add a card type from one photo](#add-a-card-type-from-one-photo)).
 
-The event file names its card types but doesn't hold them. If you move an event to another
-laptop, import its taught or imported card types there too. Until you do, tScore says which one
-is missing and its cards are typed in on Manual entry (see
+An event moved with **Save as one file…** takes its taught or imported card types with it (see
+[Share or move this event](backups.md#share-or-move-this-event)). A restored backup, or an event
+folder copied by hand, only names them: import them on the other laptop too. Until you do, tScore
+says which one is missing and its cards are typed in on Manual entry (see
 [A card type that isn't on this laptop](event-day.md#a-card-type-that-isnt-on-this-laptop)).
 
 ## What happens when a card is read

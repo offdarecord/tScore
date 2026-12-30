@@ -1,4 +1,4 @@
-<!-- translated-from: cd85eabb -->
+<!-- translated-from: d4d90bda -->
 
 # Fehlerbehebung <a id="troubleshooting"></a>
 
@@ -27,7 +27,7 @@ falsch, korrigieren Sie sie unter **Einrichtung**.
 
 ### Die Ergebnisse sehen falsch aus <a id="the-results-look-wrong"></a>
 
-- Prüfen Sie, ob der Reiter der Klasse **Alle Karten sind da** zeigt: vorläufige Ergebnisse
+- Prüfen Sie, ob oben unter **Ergebnisse** **Alle Karten sind da** steht: vorläufige Ergebnisse
   können sich noch bewegen.
 - Prüfen Sie die Strafen der betroffenen Fahrer unter **Manuelle Eingabe**.
 - Prüfen Sie Klasse und Wettbewerbsstatus jedes Fahrers unter **Fahrer**.

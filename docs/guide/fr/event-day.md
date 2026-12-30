@@ -1,4 +1,4 @@
-<!-- translated-from: 851b5a8e -->
+<!-- translated-from: c71cb925 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -296,6 +296,9 @@ Certains types de carton n'ont aucun repère que tScore puisse trouver de lui-m�
 pas les lire ; saisissez-les dans la Saisie manuelle.
 
 ## À vérifier <a id="review-queue"></a>
+
+[▶ Vidéo : Trancher les cartons « À vérifier »](https://youtu.be/-WuCOvIQuhc)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
 
 Les cartons scannés avec un score que le lecteur n'a pas pu trancher attendent ici avec leur
 photo. Tant qu'il y en a en attente, un compteur rouge s'affiche sur **À vérifier** dans le menu

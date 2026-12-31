@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages search engines should list. site-search.test.mjs checks that every page is here. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://offdarecord.github.io/tScore/</loc></url>
+  <url><loc>https://offdarecord.github.io/tScore/cards.html</loc></url>
+  <url><loc>https://offdarecord.github.io/tScore/hardware.html</loc></url>
+</urlset>

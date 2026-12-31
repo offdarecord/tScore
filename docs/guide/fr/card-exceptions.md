@@ -1,4 +1,4 @@
-<!-- translated-from: 6d65c1e3 -->
+<!-- translated-from: b04d6b40 -->
 
 # Cas particuliers des cartons <a id="card-exceptions"></a>
 
@@ -22,7 +22,8 @@ Un carton ne s'enregistre seul que si tout ceci est vrai :
   (il est désactivé pour chaque nouvelle épreuve) ;
 - chaque zone que fait le pilote est lue nettement, sans rien de poinçonné après la dernière ;
 - le carton a autant de lignes que son type de carton ;
-- le pilote a été trouvé par le code QR de l'étiquette, ou saisi.
+- le pilote a été trouvé par le code QR de l'étiquette, ou saisi ;
+- l'épreuve n'est pas un [trial à portes](event-day.md#gate-trials), où une personne confirme chaque carton.
 
 C'est pareil pour tous les types de carton : intégrés, appris ou importés. Tout le reste attend une personne, quel que soit le réglage.
 
@@ -91,4 +92,4 @@ personne.
 
 Chaque carton enregistré depuis le Poste de scan garde sa photo, quelle que soit la façon dont il
 a été enregistré, et chaque changement fait ensuite par une personne est gardé dans l'historique
-du carton et dans le journal d'audit, avec un motif.
+du carton et dans le journal d'audit.

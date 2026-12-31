@@ -109,11 +109,12 @@ and every few hours while it's open. It downloads it in the background, then ins
 next time tScore closes. It never checks or downloads during an event, and never restarts by
 itself.
 
-- **Home** says "Downloading tScore …" with how far it's got, then "tScore … is ready: it
-  installs when you close tScore". The first time tScore opens after that, Home says which
-  version it is now.
-- **About** shows the version, when tScore last checked, and **Check for updates**. If the
-  download hasn't finished when you close tScore, it starts again next time.
+- **Home** says "Downloading tScore …" with how far it's got, then that the new version is ready.
+  Choose **Restart and update** to install it now, or carry on: it installs the next time you close
+  tScore. The first time tScore opens after that, Home says which version it is now.
+- **About** shows the version, when tScore last checked, and **Check for updates**. Once a new version is
+  ready, the button is **Restart** (close the event first if one is open). If the download hasn't
+  finished when you close tScore, it starts again next time.
 
 On a Mac, About says updates are by hand for now, with a link to the latest release.
 
@@ -190,7 +191,7 @@ kinds of file:
   and puts it back in **Recent events**. Use this for an event you took off the list with
   **Remove from list**, one whose folder you moved or renamed (Home says **Can't find its
   folder**), or one kept on a USB stick or in another folder.
-- **A `.tscore` file, saved on another laptop** with **Save the event as one file…**. tScore
+- **A `.tscore` file, saved on another laptop** with **Save as one file…**. tScore
   checks the file is complete and undamaged, then opens it as a new event folder on this laptop,
   with its card photos and the card types it uses (a note says which were added). Nothing
   already on this laptop is changed. Use this to carry on scoring
@@ -207,7 +208,7 @@ Home has three ways to bring in an event. They differ in what you start with:
 
 | Button                     | You pick                                                                                   | What you get                                                                                                                                                           | Use it when                                                                                                                           |
 | -------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Open event file…**       | An event's `event.sqlite`, or a `.tscore` file made with **Save the event as one file…**   | The event as it is now. `event.sqlite` opens where it is; a `.tscore` file opens as a new event folder, with its card photos.                                          | The event is fine but isn't in Recent events, or **you're moving it to another laptop** on purpose.                                   |
+| **Open event file…**       | An event's `event.sqlite`, or a `.tscore` file made with **Save as one file…**             | The event as it is now. `event.sqlite` opens where it is; a `.tscore` file opens as a new event folder, with its card photos.                                          | The event is fine but isn't in Recent events, or **you're moving it to another laptop** on purpose.                                   |
 | **Restore from backup…**   | One of the event's backups, from its `backups` folder or the USB stick                     | The event as it was when that backup was made, in a new folder named "… restored …". Nothing existing is changed. Cards entered after that backup need entering again. | Something went wrong: the event file is damaged, the laptop has died, or **you need to go back to an earlier point**.                 |
 | **Import a results file…** | A past event's results, saved as a Trial Result Protocol `.json` file (not a tScore event) | A new tScore event built from the results, with its cards marked as imported. tScore lists anything it left out, and any placing that differs from the file.           | Bringing results from outside tScore in, so they can be kept, checked and printed the tScore way, for example for **a series tally**. |
 

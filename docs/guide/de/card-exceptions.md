@@ -1,4 +1,4 @@
-<!-- translated-from: 6d65c1e3 -->
+<!-- translated-from: b04d6b40 -->
 
 # Sonderfälle bei Karten <a id="card-exceptions"></a>
 
@@ -23,7 +23,9 @@ Eine Karte speichert sich nur selbst, wenn all das zutrifft:
 - jede Sektion, die der Fahrer fährt, ist eindeutig gelesen, und nach der letzten ist nichts
   gelocht;
 - die Karte hat so viele Zeilen wie ihr Kartentyp;
-- der Fahrer kam aus dem QR-Code des Etiketts oder wurde eingetippt.
+- der Fahrer kam aus dem QR-Code des Etiketts oder wurde eingetippt;
+- die Veranstaltung ist kein [Tor-Trial](event-day.md#gate-trials): dort bestätigt ein Mensch jede
+  Karte.
 
 Das gilt für jeden Kartentyp: enthalten, angelernt oder importiert. Alles andere wartet auf einen Menschen, egal wie es eingestellt ist.
 
@@ -91,5 +93,5 @@ einen Menschen.
 | Die Karte hat weniger Zeilen, als die Klasse Sektionen fährt        | Die fehlenden Sektionen bleiben einem Menschen überlassen und werden nie gewertet.                                                                                                                                                          |
 
 Jede am Scanplatz gespeicherte Karte behält ihr Foto, egal wie sie gespeichert wurde, und jede
-spätere Änderung durch einen Menschen steht mit Begründung im Verlauf der Karte und im
+spätere Änderung durch einen Menschen steht im Verlauf der Karte und im
 Prüfprotokoll.

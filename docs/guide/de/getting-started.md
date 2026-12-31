@@ -1,4 +1,4 @@
-<!-- translated-from: 09d92890 -->
+<!-- translated-from: 362629b1 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -122,11 +122,13 @@ neuen Version, und alle paar Stunden, solange es offen ist. Es lädt sie im Hint
 und installiert sie beim nächsten Schließen von tScore. Während einer Veranstaltung sucht und
 lädt es nie, und es startet nie von selbst neu.
 
-- **Start** zeigt den Download und seinen Fortschritt, dann, dass die neue Version bereit ist und
-  beim Schließen von tScore installiert wird. Beim nächsten Öffnen sagt Start, welche Version es
-  jetzt ist.
-- **Über** zeigt die Version, wann tScore zuletzt gesucht hat, und **Nach Updates suchen**. Ist
-  der Download beim Schließen von tScore noch nicht fertig, beginnt er beim nächsten Mal neu.
+- **Start** zeigt den Download und seinen Fortschritt, dann, dass die neue Version bereit ist.
+  Wählen Sie **Neu starten und aktualisieren**, um sie jetzt zu installieren, oder machen Sie
+  weiter: Sie wird beim nächsten Schließen von tScore installiert. Beim nächsten Öffnen sagt Start,
+  welche Version es jetzt ist.
+- **Über** zeigt die Version, wann tScore zuletzt gesucht hat, und **Nach Updates suchen**. Sobald
+  eine neue Version bereit ist, heißt der Knopf **Neu starten** (schließen Sie vorher eine offene
+  Veranstaltung). Ist der Download beim Schließen von tScore noch nicht fertig, beginnt er beim nächsten Mal neu.
 
 Auf einem Mac sagt Über, dass Updates vorerst von Hand gehen, mit einem Link zur neuesten
 Version.

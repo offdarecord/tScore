@@ -13,3 +13,5 @@ playwright-report
 docs/suggest-a-feature.md
 .github/ISSUE_TEMPLATE/feature_request.yml
 _site
+# Kept exactly as Google Search Console gave it.
+site/google*.html

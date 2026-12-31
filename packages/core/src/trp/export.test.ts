@@ -4,7 +4,7 @@
  * the anonymised golden events in fixtures/golden/, and made-up events of every shape).
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Results } from '../generated/results.js';
 import { computeResults } from '../results/compute.js';
@@ -321,8 +321,8 @@ describe('results file round trip, any event', () => {
     final: fc.boolean(),
   });
 
-  it('imports back as the same results', () => {
-    fc.assert(
+  it('imports back as the same results', async () => {
+    await fc.assert(
       fc.property(eventArb, ({ classes, riders, final }) => {
         const names = classes.map((_, i) => `Class ${i + 1}`);
         const entries: EntryInput[] = riders.map((r, i) => {

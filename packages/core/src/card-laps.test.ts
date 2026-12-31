@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   asksLap2Start,
@@ -74,8 +74,8 @@ describe('laps on one card', () => {
     expect(setupAsksLap2Start(setup(2, 10), 20)).toBe(false);
   });
 
-  it('puts every lap on exactly one card, in order, at most two a card', () => {
-    fc.assert(
+  it('puts every lap on exactly one card, in order, at most two a card', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 10 }), fc.integer({ min: 1, max: 2 }), (laps, per) => {
         const cards = cardsOfDay(laps, per);
         expect(cards.flat()).toEqual(Array.from({ length: laps }, (_, i) => i + 1));
@@ -87,8 +87,8 @@ describe('laps on one card', () => {
     );
   });
 
-  it("never puts lap 2's rows over lap 1's, and keeps them on the card", () => {
-    fc.assert(
+  it("never puts lap 2's rows over lap 1's, and keeps them on the card", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 30 }),
         fc.integer({ min: 2, max: 40 }),

@@ -1,4 +1,4 @@
-<!-- translated-from: f2b25256 -->
+<!-- translated-from: a1228a19 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -50,9 +50,10 @@ type de carton. »_ Ses cartons se tapent dans la saisie manuelle. Pour réessay
 configurer à nouveau** et prenez une nouvelle photo d'un carton vierge (voir
 [Ajouter un type de carton à partir d'une photo](#add-a-card-type-from-one-photo)).
 
-Le fichier d'épreuve nomme ses types de carton mais ne les contient pas. Si vous passez une
-épreuve sur un autre ordinateur, importez-y aussi ses types de carton appris ou importés. En
-attendant, tScore dit lequel manque, et ses cartons sont saisis dans la Saisie manuelle (voir
+Une épreuve déplacée avec **Enregistrer en un seul fichier…** emporte ses types de carton appris ou
+importés (voir [Partager ou déplacer cette épreuve](backups.md#share-or-move-this-event)). Une
+sauvegarde restaurée, ou un dossier d'épreuve copié à la main, ne fait que les nommer : importez-les
+aussi sur l'autre ordinateur. En attendant, tScore dit lequel manque, et ses cartons sont saisis dans la Saisie manuelle (voir
 [Un type de carton absent de cet ordinateur](event-day.md#a-card-type-that-isnt-on-this-laptop)).
 
 ## Ce qui se passe quand un carton est lu <a id="what-happens-when-a-card-is-read"></a>

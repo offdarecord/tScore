@@ -33,7 +33,7 @@ pruebas en un mismo portátil y calcular la tabla.
 - **Pruebas que cuentan**: todas, o solo las mejores pruebas de cada piloto (por ejemplo, las 3
   mejores de 4). Con las mejores pruebas, la tabla muestra el total completo y el total de las
   mejores pruebas.
-- **Empates**: compartir el puesto (1, 2, 2, 4), o desempatar por más victorias en pruebas y,
+- **Totales iguales**: compartir el puesto (1, 2, 2, 4), o desempatar por más victorias en pruebas y,
   después, por el mejor resultado en la prueba más reciente.
 
 Los pilotos DNF (no terminó) y **Sin premio** suman 0 en esa prueba (un piloto que no terminó un día

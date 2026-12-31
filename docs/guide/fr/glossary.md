@@ -34,7 +34,7 @@ réglages de l'épreuve. Seulement une invitation à regarder : ne marque jamais
 **Étiquette de carton.** L'étiquette autocollante sur l'en-tête d'un carton qui dit à qui il est
 et pour quel tour, avec un code QR.
 
-**Journal des modifications.** Le registre de tScore de chaque changement d'une épreuve : quoi,
+**Journal d'audit.** Le registre de tScore de chaque changement d'une épreuve : quoi,
 quand et pourquoi. Les anciens scores y sont gardés quand un carton est modifié.
 
 **Pénalité.** Des points ajoutés au total d'un pilote pour autre chose qu'un score de zone,

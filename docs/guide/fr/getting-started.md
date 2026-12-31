@@ -1,4 +1,4 @@
-<!-- translated-from: 09d92890 -->
+<!-- translated-from: 362629b1 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -118,11 +118,13 @@ version au démarrage, puis toutes les quelques heures tant qu'il est ouvert. Il
 arrière-plan, puis l'installe à la prochaine fermeture de tScore. Il ne cherche ni ne télécharge
 jamais pendant une épreuve, et ne redémarre jamais tout seul.
 
-- **Accueil** montre le téléchargement et où il en est, puis que la nouvelle version est prête et
-  s'installera à la fermeture de tScore. La première fois que tScore s'ouvre ensuite, l'Accueil
+- **Accueil** montre le téléchargement et où il en est, puis que la nouvelle version est prête.
+  Choisissez **Redémarrer et mettre à jour** pour l'installer tout de suite, ou continuez : elle
+  s'installera à la prochaine fermeture de tScore. La première fois que tScore s'ouvre ensuite, l'Accueil
   dit quelle version il est maintenant.
 - **À propos** montre la version, quand tScore a cherché pour la dernière fois, et **Rechercher
-  des mises à jour**. Si le téléchargement n'est pas fini quand vous fermez tScore, il reprend la
+  des mises à jour**. Quand une nouvelle version est prête, le bouton devient **Redémarrer** (fermez
+  d'abord l'épreuve si une est ouverte). Si le téléchargement n'est pas fini quand vous fermez tScore, il reprend la
   fois suivante.
 
 Sur un Mac, À propos indique que les mises à jour se font à la main pour l'instant, avec un lien
@@ -256,7 +258,7 @@ pour la dernière fois le deuxième emplacement de sauvegarde (USB). Cochez des 
 
 - **Supprimer les scans de cartons…** réduit chaque photo de carton à une petite copie, et
   retire les photos des cartons que le poste de scan n'a pas pu lire. Les pilotes, chaque score,
-  le journal des modifications, les résultats et les sauvegardes restent, et les résultats
+  le journal d'audit, les résultats et les sauvegardes restent, et les résultats
   peuvent toujours être rouverts. Si un résultat est contesté plus tard, vous n'aurez que la
   petite copie à regarder : marquez donc d'abord les résultats définitifs.
 - **Supprimer l'épreuve…** déplace tout le dossier de l'épreuve dans la **Corbeille** de

@@ -1,4 +1,4 @@
-<!-- translated-from: cd85eabb -->
+<!-- translated-from: d4d90bda -->
 
 # Solución de problemas <a id="troubleshooting"></a>
 
@@ -25,7 +25,7 @@ corrígelas en **Configuración**.
 
 ### Los resultados parecen incorrectos <a id="the-results-look-wrong"></a>
 
-- Comprueba que la pestaña de la categoría dice **Todas las tarjetas han llegado**: los
+- Comprueba que arriba, en **Resultados**, dice **Todas las tarjetas han llegado**: los
   resultados provisionales aún pueden moverse.
 - Revisa las penalizaciones en **Entrada manual** de los pilotos afectados.
 - Revisa la categoría y el estado de competición de cada piloto en **Pilotos**.

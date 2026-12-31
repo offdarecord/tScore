@@ -1,4 +1,4 @@
-<!-- translated-from: 6d65c1e3 -->
+<!-- translated-from: b04d6b40 -->
 
 # Excepciones de tarjeta <a id="card-exceptions"></a>
 
@@ -22,7 +22,8 @@ Una tarjeta solo se guarda sola cuando se cumple todo esto:
   (está desactivado en cada prueba nueva);
 - cada zona que hace el piloto se lee con claridad, sin nada perforado después de la última;
 - la tarjeta tiene tantas filas como su tipo de tarjeta;
-- el piloto salió del código QR de la etiqueta, o se escribió a mano.
+- el piloto salió del código QR de la etiqueta, o se escribió a mano;
+- la prueba no es un [trial de puertas](event-day.md#gate-trials), donde una persona confirma cada tarjeta.
 
 Es igual para cualquier tipo de tarjeta: incluido, enseñado o importado. Todo lo demás espera a una persona, sea cual sea el ajuste.
 
@@ -91,4 +92,4 @@ La cámara toma varias imágenes de cada tarjeta mientras está quieta. Si no co
 
 Cada tarjeta guardada desde la Mesa de escaneo conserva su foto, se haya guardado como se haya
 guardado, y cada cambio que una persona haga después queda en el historial de la tarjeta y en el
-registro de auditoría, con un motivo.
+registro de auditoría.

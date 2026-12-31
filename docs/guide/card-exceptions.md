@@ -19,7 +19,8 @@ A card saves itself only when all of these are true:
   off for every new event);
 - every section the rider rides is read clearly, with nothing punched past the last one;
 - the card has as many rows as its card type;
-- the rider was found from the label's QR code, or typed in.
+- the rider was found from the label's QR code, or typed in;
+- the event isn't a [gate trial](event-day.md#gate-trials), where a person confirms every card.
 
 This is the same for every card type: built in, taught or imported.
 Anything else waits for a person, whatever the setting.
@@ -86,4 +87,4 @@ section (the card moved, or the light flickered), that section goes to a person.
 | The card has fewer rows than the class rides                      | The sections it hasn't got are left for a person, never scored.                                                                                                                                             |
 
 Every card saved from the Scan desk keeps its photo, whichever way it was saved, and every
-change a person makes later is kept in the card's history and the audit log, with a reason.
+change a person makes later is kept in the card's history and the audit log.

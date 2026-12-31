@@ -8,8 +8,7 @@ so they show the current version.
 
 ### Event setup
 
-Name, date and the classes with their sections and laps. Help sits under each box. Changes are
-saved as they're made, with automatic backups.
+Name, date and the classes with their sections and laps. Help sits under each box. Choose **Save changes** to keep a change.
 
 ![Event setup: the table of classes, with an All classes row first that sets every class at once, then each class with its sections per lap, laps, whether it's a junior class, and its line colour](media/event-setup.png)
 
@@ -117,8 +116,9 @@ it isn't sure, a person decides. It never guesses.
 | A card type this event doesn't use                     | Not saved        | **Not recognised.** Set the card type up, or type the card in.                                |
 
 Even a clear card saves itself only when the desk has switched on automatic saving, every section
-is clear, the card has the right number of rows and the rider came from the QR code. Every saved
-card keeps its photo, and every later change is kept with a reason. The full detail is in the
+is clear, the card has the right number of rows and the rider came from the QR code or was typed in. A gate
+trial's cards always wait for a person. Every saved
+card keeps its photo, and every later change is kept in the card's history. The full detail is in the
 user guide's [Card exceptions](guide/card-exceptions.md) page.
 
 ### Progress
@@ -172,5 +172,5 @@ such. Print one from the rider's row on Results, or every rider's at once.
 
 ![Home: the recent events list first, with Open event file and New event above it, and buttons below for series points, card types, camera setup, managing events and restoring from a backup](media/home.png)
 
-tScore needs no internet at the venue. Each event is one folder in Documents, saved as each change
-is made, with automatic backups and an optional second copy on a USB stick.
+tScore needs no internet at the venue. Each event is one folder in a **tScore** folder, in
+Documents or beside it, saved as each change is made, with automatic backups and an optional second copy on a USB stick.

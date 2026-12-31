@@ -1,4 +1,4 @@
-<!-- translated-from: f2b25256 -->
+<!-- translated-from: a1228a19 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -51,9 +51,11 @@ selbst.“_ Seine Karten werden über die manuelle Eingabe eingetippt. Um es noc
 wählen Sie **Neu einrichten** und machen Sie ein neues Foto einer leeren Karte (siehe
 [Einen Kartentyp aus einem Foto hinzufügen](#add-a-card-type-from-one-photo)).
 
-Die Veranstaltungsdatei nennt ihre Kartentypen, enthält sie aber nicht. Bringen Sie eine
-Veranstaltung auf einen anderen Laptop, importieren Sie dort auch ihre angelernten oder
-importierten Kartentypen. Bis dahin sagt tScore, welcher fehlt, und seine Karten werden unter
+Eine Veranstaltung, die Sie mit **Als eine Datei speichern …** auf einen anderen Laptop bringen,
+nimmt ihre angelernten oder importierten Kartentypen mit (siehe
+[Diese Veranstaltung teilen oder verschieben](backups.md#share-or-move-this-event)). Eine
+wiederhergestellte Sicherung oder ein von Hand kopierter Veranstaltungsordner nennt sie nur:
+Importieren Sie sie dann auch auf dem anderen Laptop. Bis dahin sagt tScore, welcher fehlt, und seine Karten werden unter
 Manuelle Eingabe eingetippt (siehe
 [Ein Kartentyp, der nicht auf diesem Laptop ist](event-day.md#a-card-type-that-isnt-on-this-laptop)).
 

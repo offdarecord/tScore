@@ -1,4 +1,4 @@
-<!-- translated-from: cd85eabb -->
+<!-- translated-from: d4d90bda -->
 
 # Dépannage <a id="troubleshooting"></a>
 
@@ -26,7 +26,7 @@ saisie, un score chacune. Si les zones ou les tours de la catégorie sont faux, 
 
 ### Les résultats semblent faux <a id="the-results-look-wrong"></a>
 
-- Vérifiez que l'onglet de la catégorie indique **Tous les cartons sont rendus** : les résultats
+- Vérifiez que le haut de **Résultats** indique **Tous les cartons sont rendus** : les résultats
   provisoires peuvent encore bouger.
 - Vérifiez les pénalités dans **Saisie manuelle** pour les pilotes concernés.
 - Vérifiez la catégorie et le statut de compétition de chaque pilote dans **Pilotes**.

@@ -19,6 +19,7 @@ export function chosenSize(): ScreenSize {
     const data = JSON.parse(readFileSync(file(), 'utf8')) as Record<string, unknown>;
     return isScreenSize(data['size']) ? data['size'] : 'fit';
   } catch {
+    // Never chosen, or damaged: fit the screen.
     return 'fit';
   }
 }

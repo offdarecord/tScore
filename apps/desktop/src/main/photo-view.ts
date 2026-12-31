@@ -90,6 +90,7 @@ export function photoViewFor(folder: string, imagePath: string | null): CardPhot
   try {
     return photoViewOf(JSON.parse(readFileSync(file, 'utf8')));
   } catch {
+    // Damaged: the photo is shown whole, as with none kept.
     return null;
   }
 }

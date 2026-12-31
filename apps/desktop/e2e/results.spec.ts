@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { launchApp, settled, type Launched } from './app';
 import { filesIn, saveResultsTo } from './save-results';
 
 // Invented riders only.
@@ -198,9 +198,7 @@ test('Save results saves everything into one folder, with junior surnames as an 
   expect(sections).not.toContain('Casey Hill');
 
   // Choose what to save: only the CSVs, with full names. The choice is kept for next time.
-  await window
-    .getByRole('switch', { name: /Show junior riders' surnames as an initial/ })
-    .click({ force: true });
+  await window.getByRole('switch', { name: /Show junior riders' surnames as an initial/ }).click();
   await window.getByRole('button', { name: /^Save results…/ }).click();
   await dialog.getByRole('button', { name: 'Choose what to save' }).click();
   for (const box of await dialog.getByRole('checkbox').all()) await box.uncheck();
@@ -264,6 +262,8 @@ test('Save all turns into a bar with Stop beside it, then into Open folder, in o
       g.hold = h;
     }, on);
 
+  // The key does nothing until the results have loaded and the button shows.
+  await expect(window.getByRole('button', { name: /^Save results…/ })).toBeEnabled();
   await window.keyboard.press('ControlOrMeta+s');
   const dialog = window.getByRole('dialog', { name: 'Save results' });
   await expect(dialog.getByText(/^Results are provisional/)).toBeVisible();
@@ -330,9 +330,7 @@ test('nothing moves when the laptop is set to reduce motion', async () => {
           .filter((a) => Number(a.effect?.getComputedTiming().duration ?? 0) > 0).length,
     );
   expect(await moving()).toBe(0);
-  await window
-    .getByRole('switch', { name: /Show junior riders' surnames as an initial/ })
-    .click({ force: true });
+  await window.getByRole('switch', { name: /Show junior riders' surnames as an initial/ }).click();
   expect(await moving()).toBe(0);
   await window.getByRole('button', { name: /^Save results…/ }).click();
   await expect(window.getByRole('dialog', { name: 'Save results' })).toBeVisible();
@@ -373,15 +371,14 @@ test("a rider's score sheet is saved from their row", async () => {
   await expect(dialog).toContainText('4 · Riley M.');
   await window.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await window
-    .getByRole('switch', { name: /Show junior riders' surnames as an initial/ })
-    .click({ force: true });
+  await window.getByRole('switch', { name: /Show junior riders' surnames as an initial/ }).click();
   await window.getByRole('button', { name: 'Sheet for rider 1' }).click();
   await dialog.getByLabel('Rider number').fill('4');
   await expect(dialog).toContainText('4 · Riley Moss');
 });
 
 async function expectAccessible() {
+  await settled(window);
   const results = await new AxeBuilder({ page: window })
     .setLegacyMode(true)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

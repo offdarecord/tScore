@@ -15,7 +15,8 @@ checked, and what to do about each kind of alert.
 | Library licences (every library, dev ones included)                    | `npm run check:licences` in CI and `npm run check`                  | Every pull request                  | A failed **Lint, types, tests** check                                                   |
 
 Library updates that aren't security fixes come from Dependabot's weekly version updates
-(`.github/dependabot.yml`).
+(`.github/dependabot.yml`). Its `cooldown` holds each new version back until it is 14 days old;
+security updates don't wait.
 
 ## At every release
 

@@ -24,6 +24,7 @@ import {
 } from '@tscore/core';
 import { app, net, safeStorage, shell } from 'electron';
 import log from 'electron-log/main';
+import { pageLanguage, t } from './i18n';
 
 /** Entry Place's own addresses. Nothing else is ever sent a token. */
 const PRODUCTION = {
@@ -116,6 +117,7 @@ function canEncrypt(): boolean {
   try {
     return safeStorage.isEncryptionAvailable();
   } catch {
+    // No keychain here: the sign-in is kept in memory only.
     return false;
   }
 }
@@ -135,8 +137,10 @@ function loadTokens(): Tokens | null {
         expiresAt: t.expiresAt,
       };
     }
-  } catch {
-    log.warn('entry place sign-in not read back; signing in again will replace it');
+  } catch (err) {
+    log.warn('entry place sign-in not read back; signing in again will replace it', {
+      code: (err as NodeJS.ErrnoException).code ?? (err as Error).name,
+    });
   }
   return held;
 }
@@ -248,10 +252,11 @@ function listen(server: Server, port: number): Promise<boolean> {
   });
 }
 
+/** The page the browser is left on, in the screens' language. The words are tScore's own. */
 const PAGE = (heading: string) =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>tScore</title></head>` +
+  `<!doctype html><html lang="${pageLanguage()}"><head><meta charset="utf-8"><title>tScore</title></head>` +
   `<body style="font:16px/1.5 sans-serif;margin:15vh auto;max-width:32rem"><h1>${heading}</h1>` +
-  `<p>You can close this tab and go back to tScore.</p></body></html>`;
+  `<p>${t('entryPlace.closeTab')}</p></body></html>`;
 
 /**
  * Wait on 127.0.0.1 for the browser to come back with the code. Resolves with null when cancelled.
@@ -276,15 +281,15 @@ async function callback(expectedState: string) {
     const code = url.searchParams.get('code');
     const error = url.searchParams.get('error');
     if (url.searchParams.get('state') !== expectedState) {
-      reply(400, 'Sign-in not finished');
+      reply(400, t('entryPlace.notFinishedPage'));
       log.warn('entry place sign-in refused', { reason: 'state' });
       fail(signInFailed());
     } else if (error || !code) {
-      reply(400, 'Sign-in not finished');
+      reply(400, t('entryPlace.notFinishedPage'));
       log.warn('entry place sign-in refused', { reason: (error ?? 'no code').slice(0, 40) });
       fail(signInFailed());
     } else {
-      reply(200, 'Signed in to Entry Place');
+      reply(200, t('entryPlace.signedInPage'));
       settle(code);
     }
   });

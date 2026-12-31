@@ -66,7 +66,7 @@ async function scanDesk(frames: readonly RgbaImage[]) {
   );
   await nav().getByRole('button', { name: 'Scan desk' }).click();
   await window.getByLabel('Camera', { exact: true }).selectOption('example-camera');
-  await window.getByRole('switch', { name: 'Show stats' }).click({ force: true });
+  await window.getByRole('switch', { name: 'Show stats' }).click();
 }
 
 test('an empty light mat with a shadow says "Place a card", and the desk stays still (#328)', async () => {

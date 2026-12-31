@@ -81,6 +81,7 @@ function settings(): BackupSettings {
       ...(data['photos'] === true && { photos: true }),
     };
   } catch {
+    // Never saved, or damaged: no second place is chosen.
     return {};
   }
 }
@@ -105,17 +106,38 @@ export function setBackupPhotos(on: boolean): void {
   saveSettings({ ...(folder && { folder }), ...(on && { photos: true }) });
 }
 
-const copyFailed = (place: string, err: unknown): WordsRef => ({
-  key: 'errors.BACKUP_COPY_FAILED',
-  values: { place, problem: (err as Error).message },
-});
+/** Why a copy failed: the words for the desk, and the system's error code for the log. */
+interface CopyProblem {
+  readonly words: WordsRef;
+  readonly code?: string;
+}
+
+const copyFailed = (place: string, err: unknown): CopyProblem => {
+  const { code, name, message } = err as NodeJS.ErrnoException;
+  return {
+    words: { key: 'errors.BACKUP_COPY_FAILED', values: { place, problem: message } },
+    code: code ?? name,
+  };
+};
+
+/** A failed copy for the log (#604): which place by its kind, never its path. */
+const copyLine = (place: 'second' | 'documents', problem: CopyProblem | undefined) =>
+  problem
+    ? [
+        {
+          place,
+          reason: problem.words.key.replace('errors.', ''),
+          ...(problem.code && { code: problem.code }),
+        },
+      ]
+    : [];
 
 /** Copy a backup to the second place, keeping the newest automatic ones there too. */
-function copyToSecondPlace(store: EventStore, file: string): WordsRef | undefined {
+function copyToSecondPlace(store: EventStore, file: string): CopyProblem | undefined {
   const place = secondPlace();
   if (!place) return undefined;
   if (!existsSync(place)) {
-    return { key: 'errors.BACKUP_PLACE_MISSING', values: { place } };
+    return { words: { key: 'errors.BACKUP_PLACE_MISSING', values: { place } } };
   }
   try {
     copyBackup(join(place, BACKUPS_FOLDER), store.folder, file, {
@@ -129,7 +151,7 @@ function copyToSecondPlace(store: EventStore, file: string): WordsRef | undefine
 }
 
 /** Copy a backup to Documents\tScore backups, when events are kept out of a synced Documents. */
-function copyToDocuments(store: EventStore, file: string): WordsRef | undefined {
+function copyToDocuments(store: EventStore, file: string): CopyProblem | undefined {
   const place = places().backupsCopyDir;
   if (!place) return undefined;
   try {
@@ -148,12 +170,14 @@ export function backUp(store: EventStore, label = 'auto'): string {
   const ms = Math.round(performance.now() - started);
   const secondProblem = copyToSecondPlace(store, file);
   const documentsProblem = copyToDocuments(store, file);
-  const problem = secondProblem ?? documentsProblem;
+  const problem = (secondProblem ?? documentsProblem)?.words;
   const at = new Date().toISOString();
   const second = secondPlace();
-  secondCopy = second ? result(store.folder, at, secondProblem, secondCopy) : null;
+  secondCopy = second ? result(store.folder, at, secondProblem?.words, secondCopy) : null;
   const documents = places().backupsCopyDir;
-  documentsCopy = documents ? result(store.folder, at, documentsProblem, documentsCopy) : null;
+  documentsCopy = documents
+    ? result(store.folder, at, documentsProblem?.words, documentsCopy)
+    : null;
   last = {
     at,
     file,
@@ -161,8 +185,11 @@ export function backUp(store: EventStore, label = 'auto'): string {
     ...(problem !== undefined && { problem }),
   };
   seen = { folder: store.folder, mark: store.changeMark(), at: Date.now() };
-  if (problem) log.warn('backup made, but not copied everywhere', { label, ms });
-  else log.info('backup made', { label, ms, secondCopy: last.secondCopy });
+  const { eventId } = store;
+  const failed = [...copyLine('second', secondProblem), ...copyLine('documents', documentsProblem)];
+  if (failed.length > 0) {
+    log.warn('backup made, but not copied everywhere', { eventId, label, ms, failed });
+  } else log.info('backup made', { eventId, label, ms, secondCopy: last.secondCopy });
   return file;
 }
 

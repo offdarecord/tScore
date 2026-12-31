@@ -74,11 +74,11 @@ async function deskWithOneRider() {
 }
 
 /** Rider 7's card for a lap, every section clear, its paper this bright. */
-function card(lap: number, paper: number): RgbaImage {
+function card(lap: number, paper: number, angle = 3): RgbaImage {
   return syntheticCard({
     punches: Array.from({ length: sections }, (_, i) => [[0, 1, 2, 3, 5][i % 5] ?? 0]),
     label: qrMatrix(qrPayload('ECT', 7, 1, lap)),
-    angle: 3,
+    angle,
     width: 640,
     height: 900,
     columnWidth: 36,
@@ -220,9 +220,37 @@ test('cards coming out too bright step the camera down between cards, and off pu
   await accessible('Scan desk: the camera adjusted for the light');
 
   // Off: back where the desk found it, and nothing more said.
-  await window.getByRole('switch', { name: SWITCH }).click({ force: true });
+  await window.getByRole('switch', { name: SWITCH }).click();
   await expect.poll(() => setTo('brightness')).toEqual([-8, 0]);
   await expect(window.getByTestId('light-note')).toHaveCount(0);
+});
+
+test('the next card put straight down on the last is read without lifting it off again', async () => {
+  test.setTimeout(120_000);
+  await deskWithOneRider();
+  await scanDesk(syntheticLitMat({ width: 640, height: 900 }), {
+    name: 'brightness',
+    value: 0,
+    min: -64,
+    max: 64,
+    step: 1,
+    auto: false,
+  });
+  for (const lap of [1, 2, 3]) {
+    // No empty mat between them: the desk never sees the last card go. No two lie quite alike.
+    await show(card(lap, 225, [3, -2, 5][lap - 1]));
+    await confirmReading(window);
+    await expect(lastCard()).toContainText(new RegExp(`Last card saved: 7 · .+ · Lap ${lap}`), {
+      timeout: 15_000,
+    });
+  }
+  // The last one is still there: the desk waits for it, and doesn't read it again.
+  await window.waitForTimeout(2_000);
+  await expect(window.getByRole('status').first()).toHaveText('Lift the card off.');
+  await show(syntheticLitMat({ width: 640, height: 900 }));
+  await expect(window.getByRole('status').first()).toHaveText('Place the next card on the mat.', {
+    timeout: 10_000,
+  });
 });
 
 test('a card burnt out to white that can’t be read steps the camera down while it lies there', async () => {
@@ -304,7 +332,7 @@ test('the desk rests on an empty mat, still reads a card put down, and can be sw
   await readCards(235, [2]);
 
   // Off: every picture is read, as before there was a switch; and it's remembered.
-  await rests.click({ force: true });
+  await rests.click();
   await window.waitForTimeout(4_000);
   expect(await readsIn(5_000)).toBeGreaterThan(5);
   await nav()

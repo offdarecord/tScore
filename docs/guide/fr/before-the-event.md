@@ -1,4 +1,4 @@
-<!-- translated-from: ee873e90 -->
+<!-- translated-from: e079d6a3 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -6,6 +6,9 @@ Faites ceci chez vous dans la semaine qui précède l'épreuve, dans cet ordre. 
 écran de la liste **Avant l'épreuve**, à gauche.
 
 ## Réglages de l'épreuve <a id="event-setup"></a>
+
+[▶ Vidéo : Préparer un trial et importer la liste des engagés](https://youtu.be/SGuD8sDebBY)
+(moins de 3 minutes, en anglais, sur YouTube : il faut Internet).
 
 Tout le reste (étiquettes, cartons, résultats) découle de cette page. Créez une nouvelle épreuve
 avec **Nouvelle épreuve** sur l'Accueil ; modifiez-la ensuite dans les **Réglages de
@@ -166,6 +169,9 @@ sur un autre ordinateur les ont aussi.
 
 ## Importer la liste des engagés <a id="import-the-entry-list"></a>
 
+[▶ Vidéo : Préparer un trial et importer la liste des engagés](https://youtu.be/SGuD8sDebBY)
+(moins de 3 minutes, en anglais, sur YouTube : il faut Internet).
+
 Dans **Pilotes**, choisissez **Importer la liste des engagés…** et choisissez l'export de votre
 système d'engagement. tScore lit les exports **Entryplace** et **Ridernet** tels quels ; ne les
 modifiez pas d'abord dans Excel. Pour toute autre source, copiez d'abord les pilotes dans une
@@ -286,6 +292,9 @@ réimprimer.
 
 ## Étiquettes de carton <a id="card-labels"></a>
 
+[▶ Vidéo : Imprimer les étiquettes de carton](https://youtu.be/D4n14EzcsxQ)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
+
 Une étiquette autocollante par pilote pour chaque tour que roule sa catégorie. Elle se colle sur
 l'en-tête du carton, au-dessus de la grille, pour que le secrétariat voie à qui est le carton et
 de quel tour il s'agit. Avec
@@ -331,6 +340,9 @@ face à la lumière, et mesurez le décalage des contours. Saisissez-le dans **D
 cet ordinateur.
 
 ## Contrôle préalable <a id="pre-event-check"></a>
+
+[▶ Vidéo : Faire le contrôle préalable](https://youtu.be/krSYoRvtaeE)
+(moins de 2 minutes, en anglais, sur YouTube : il faut Internet).
 
 Lancez le **Contrôle préalable** en arrivant sur place, avant que le premier carton arrive. Il
 vérifie :

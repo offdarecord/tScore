@@ -183,6 +183,15 @@ test('the scan desk’s message changes language at once, with a card waiting', 
   // away, not at the desk's next message (#310).
   await chooseLanguage(window, EN_WORDS, 'match');
   await expect(status).toHaveText(pseudo(en.scan.confirm));
+
+  // Key names on buttons are the language's own too: Eingabe on a German keyboard (#605).
+  await chooseLanguage(window, XA_WORDS, 'de');
+  await window
+    .getByRole('navigation', { name: de.nav.label })
+    .getByRole('button', { name: de.nav.manual })
+    .click();
+  const save = window.getByRole('button', { name: new RegExp(`^${escape(de.manual.saveCard)}`) });
+  await expect(save.getByText(de.keys.enter, { exact: true })).toBeVisible();
 });
 
 test('what a screen already says changes language with it: riders imported, the check, series', async () => {

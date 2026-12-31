@@ -438,6 +438,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 
 **Was tun:** Vergleichen Sie beide unter **Manuelle Eingabe** und bearbeiten Sie bei Bedarf die vorhandene Karte.
 
+### TS-CARD-021
+
+**Diese Karte wurde seit dem Eintippen geändert.** **Rückgängig** direkt nach dem Speichern unter **Manuelle Eingabe** nimmt eine Karte nur so zurück, wie sie eingetippt wurde. Diese Karte wurde seitdem geändert; daher wurde sie nicht rückgängig gemacht.
+
+**Was tun:** Suchen Sie die Karte unter **Frühere Karten** auf **Manuelle Eingabe** und bearbeiten Sie sie oder wählen Sie **Diese Karte entfernen …**.
+
 ### TS-CARD-016
 
 **Automatisches Speichern ließ sich nicht ändern.** Automatisches Speichern am Scanplatz ist an oder aus, mit einer Wartezeit von 0 bis 10 ganzen Sekunden. Die gewünschte Einstellung lag außerhalb davon; daher blieb sie, wie sie war.
@@ -553,6 +559,12 @@ Wenn ein Problem immer wieder auftritt, siehe [Fehlerbehebung](troubleshooting.m
 **Diese Nachricht ist zu lang für den großen Bildschirm.** Eine Nachricht auf dem großen Bildschirm darf bis zu 90 Zeichen lang sein, damit man sie quer durch den Raum lesen kann.
 
 **Was tun:** Kürzen Sie die Nachricht und wählen Sie dann erneut **Nachricht zeigen**.
+
+### TS-RES-018
+
+**tScore speichert noch Ergebnisse.** Ergebnisse werden Ordner für Ordner gespeichert, und das letzte **Ergebnisse speichern …** läuft noch.
+
+**Was tun:** Warten Sie, bis es fertig ist, oder wählen Sie **Stopp**, und speichern Sie dann erneut. Was schon geschrieben ist, bleibt erhalten.
 
 ## Kartenetiketten <a id="card-labels"></a>
 

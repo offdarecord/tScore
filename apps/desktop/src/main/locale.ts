@@ -18,6 +18,7 @@ export function chosenLanguage(): string | null {
     const chosen = data['language'];
     return typeof chosen === 'string' && isChoosable(chosen) ? chosen : null;
   } catch {
+    // Never chosen, or damaged: match the laptop's language.
     return null;
   }
 }

@@ -449,6 +449,12 @@
       "fix": "Vergleichen Sie beide unter **Manuelle Eingabe** und bearbeiten Sie bei Bedarf die vorhandene Karte.",
       "from": "3549854c"
     },
+    "TS-CARD-021": {
+      "title": "Diese Karte wurde seit dem Eintippen geändert",
+      "meaning": "**Rückgängig** direkt nach dem Speichern unter **Manuelle Eingabe** nimmt eine Karte nur so zurück, wie sie eingetippt wurde. Diese Karte wurde seitdem geändert; daher wurde sie nicht rückgängig gemacht.",
+      "fix": "Suchen Sie die Karte unter **Frühere Karten** auf **Manuelle Eingabe** und bearbeiten Sie sie oder wählen Sie **Diese Karte entfernen …**.",
+      "from": "244e19a5"
+    },
     "TS-RES-001": {
       "title": "Die Ergebnisse sind endgültig",
       "meaning": "Die Ergebnisse wurden als endgültig markiert; daher kann nichts gespeichert werden, was sie ändert.",
@@ -574,6 +580,12 @@
       "meaning": "Eine Nachricht auf dem großen Bildschirm darf bis zu 90 Zeichen lang sein, damit man sie quer durch den Raum lesen kann.",
       "fix": "Kürzen Sie die Nachricht und wählen Sie dann erneut **Nachricht zeigen**.",
       "from": "a75b9355"
+    },
+    "TS-RES-018": {
+      "title": "tScore speichert noch Ergebnisse",
+      "meaning": "Ergebnisse werden Ordner für Ordner gespeichert, und das letzte **Ergebnisse speichern …** läuft noch.",
+      "fix": "Warten Sie, bis es fertig ist, oder wählen Sie **Stopp**, und speichern Sie dann erneut. Was schon geschrieben ist, bleibt erhalten.",
+      "from": "f7a034d1"
     }
   }
 }

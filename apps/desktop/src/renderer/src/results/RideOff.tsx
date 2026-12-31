@@ -282,14 +282,18 @@ export function RideOffDialog(props: {
           </Text>
           {error && <ErrorAlert error={error} withHelp={false} />}
           <Group justify="flex-end">
-            <Button variant="default" onClick={props.onClose} rightSection={<Kbd>Esc</Kbd>}>
+            <Button
+              variant="default"
+              onClick={props.onClose}
+              rightSection={<Kbd>{i18next.t('keys.esc')}</Kbd>}
+            >
               {i18next.t('results.cancel')}
             </Button>
             <Button
               type="submit"
               loading={busy}
               disabled={!reason.trim()}
-              rightSection={<Kbd>Enter</Kbd>}
+              rightSection={<Kbd>{i18next.t('keys.enter')}</Kbd>}
             >
               {i18next.t(sharing ? 'results.rideOffSaveShared' : 'results.rideOffSave')}
             </Button>

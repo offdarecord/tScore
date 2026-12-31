@@ -27,8 +27,10 @@ import {
   type SeriesRoundInfo,
   type SeriesSetup,
 } from '@tscore/store';
-import { app, dialog, type BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 import type { SeriesChange, SeriesSummary, SeriesView } from '../shared/ipc';
+import { chooseSave } from './dialogs';
+import { safeName } from './file-name';
 import { pdfOf, rememberExport } from './results';
 import { coreT, pageDateLocale, pageLanguage, t } from './i18n';
 
@@ -200,7 +202,9 @@ function withRiderAnswer(
 
 export function newSeries(eventsDir: string, name: string): string {
   const rules: SeriesRules = { points: DEFAULT_SERIES_POINTS, ties: 'share' };
-  return saveSeries(eventsDir, { schema: SERIES_FORMAT, name, rounds: [], rules });
+  const file = saveSeries(eventsDir, { schema: SERIES_FORMAT, name, rounds: [], rules });
+  log.info('series made');
+  return file;
 }
 
 function setupOf(eventsDir: string, file: string): SeriesSetup {
@@ -233,10 +237,13 @@ export function updateSeries(eventsDir: string, file: string, change: SeriesChan
     },
     file,
   );
+  // What changed and how many rounds there are, never their names or answers (#604).
+  log.info('series changed', { fields: Object.keys(change), rounds: rounds.length });
 }
 
 export function removeSeries(eventsDir: string, file: string): void {
   deleteSeries(eventsDir, file);
+  log.info('series deleted');
 }
 
 export async function exportSeries(
@@ -247,21 +254,18 @@ export async function exportSeries(
   win: BrowserWindow | null,
 ): Promise<string | null> {
   const setup = setupOf(eventsDir, file);
-  const options: Electron.SaveDialogOptions = {
+  const path = await chooseSave(win, {
     title: kind === 'pdf' ? t('dialog.seriesPdf') : t('dialog.seriesCsv'),
     defaultPath: join(
       app.getPath('documents'),
-      `${setup.name.replace(/[<>:"/\\|?*]/g, '')} points.${kind}`,
+      `${safeName(t('fileNames.seriesPoints', { name: setup.name }))}.${kind}`,
     ),
     filters:
       kind === 'pdf'
         ? [{ name: t('dialog.pdf'), extensions: ['pdf'] }]
         : [{ name: t('dialog.csv'), extensions: ['csv'] }],
-  };
-  const picked = win
-    ? await dialog.showSaveDialog(win, options)
-    : await dialog.showSaveDialog(options);
-  if (picked.canceled || !picked.filePath) return null;
+  });
+  if (!path) return null;
   const { tally, labels, notCounted, clubLogo } = build(setup, juniorInitials);
   const opts = {
     name: setup.name,
@@ -281,8 +285,9 @@ export async function exportSeries(
     lang: pageLanguage(),
     ...(clubLogo && { clubLogo }),
   };
-  if (kind === 'csv') writeFileSync(picked.filePath, seriesCsv(tally, opts), 'utf8');
-  else writeFileSync(picked.filePath, await pdfOf(seriesHtml(tally, opts)));
-  rememberExport(picked.filePath);
-  return picked.filePath;
+  if (kind === 'csv') writeFileSync(path, seriesCsv(tally, opts), 'utf8');
+  else writeFileSync(path, await pdfOf(seriesHtml(tally, opts)));
+  rememberExport(path);
+  log.info('series points saved', { kind, rounds: labels.length, juniorInitials });
+  return path;
 }

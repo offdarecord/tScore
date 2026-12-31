@@ -213,6 +213,13 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     });
     await expect(saveScores).toBeVisible();
     await report.check('Review queue');
+    await window.keyboard.press('1');
+    await window.keyboard.press('Enter');
+    await button('review.showReviewed').click();
+    await report.check('Review queue (cards already reviewed)');
+    await button('review.goThrough').click();
+    await expect(window.getByText(w('review.scoresSaved'))).toBeVisible();
+    await report.check('Review queue (a card looked over again)');
 
     await go('nav.progress');
     await expect(window.getByRole('heading', { name: w('course.progress') })).toBeVisible();

@@ -1,4 +1,4 @@
-<!-- translated-from: ee873e90 -->
+<!-- translated-from: e079d6a3 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -6,6 +6,9 @@ Haz esto en casa la semana anterior a la prueba, en este orden. Cada paso es una
 lista **Antes de la prueba**, a la izquierda.
 
 ## Configuración de la prueba <a id="event-setup"></a>
+
+[▶ Vídeo: Preparar un trial e importar la lista de inscritos](https://youtu.be/SGuD8sDebBY)
+(menos de 3 minutos, en inglés, en YouTube: necesita internet).
 
 Todo lo demás (etiquetas, tarjetas, resultados) sale de esta página. Crea una prueba nueva con
 **Nueva prueba** en Inicio; cámbiala después en **Configuración**.
@@ -160,6 +163,9 @@ también los tienen.
 
 ## Importar la lista de inscritos <a id="import-the-entry-list"></a>
 
+[▶ Vídeo: Preparar un trial e importar la lista de inscritos](https://youtu.be/SGuD8sDebBY)
+(menos de 3 minutos, en inglés, en YouTube: necesita internet).
+
 En **Pilotos**, elige **Importar de la lista de inscritos…** y elige la exportación de tu sistema
 de inscripciones. tScore lee las exportaciones de **Entryplace** y **Ridernet** tal como vienen;
 no las edites antes en Excel. Para cualquier otro origen, copia antes los pilotos en una
@@ -273,6 +279,9 @@ reimprimir.
 
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 
+[▶ Vídeo: Imprimir las etiquetas de tarjeta](https://youtu.be/D4n14EzcsxQ)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
+
 Una etiqueta adhesiva por piloto para cada vuelta que corre su categoría. Va en la cabecera de la
 tarjeta, encima de la cuadrícula, para que la mesa vea de quién es la tarjeta y de qué vuelta. Con
 [Dos vueltas en una tarjeta](#event-setup) marcado, es una etiqueta por tarjeta, que dice
@@ -315,6 +324,9 @@ desvían los contornos. Escríbelo en **Mover a la derecha (mm)** y **Mover haci
 elige **Guardar el desplazamiento**. Se guarda para este portátil.
 
 ## Revisión previa <a id="pre-event-check"></a>
+
+[▶ Vídeo: Hacer la revisión previa](https://youtu.be/krSYoRvtaeE)
+(menos de 2 minutos, en inglés, en YouTube: necesita internet).
 
 Haz la **Revisión previa** al llegar al lugar de la prueba, antes de que llegue la primera
 tarjeta. Comprueba:

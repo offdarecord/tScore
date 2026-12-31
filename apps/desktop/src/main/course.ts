@@ -5,17 +5,13 @@
 import { courseReport, DEFAULT_OVERDUE_MARGIN_MINUTES, type CourseCard } from '@tscore/core';
 import { StoreError, type EventStore } from '@tscore/store';
 import type { CourseView } from '../shared/ipc';
+import { todayIso } from './today';
 
 /** A local date and time ("2027-02-06", "10:15") as ms, or undefined if either is missing. */
 function localTime(date: string | undefined, time: string | undefined): number | undefined {
   if (!date || !time) return undefined;
   const ms = new Date(`${date}T${time}:00`).getTime();
   return Number.isNaN(ms) ? undefined : ms;
-}
-
-function todayIso(now: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
 export function courseView(store: EventStore, requestedDay?: number, now = new Date()): CourseView {

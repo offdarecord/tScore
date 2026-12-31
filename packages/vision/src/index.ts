@@ -136,6 +136,7 @@ export {
   type CardPrint,
   type Outlined,
 } from './card-edges.js';
+export { paperChanged, paperLeft, paperPattern, paperSpot, type PaperSpot } from './paper-spot.js';
 export { scoreTemplates } from './printed-digits.js';
 export { printedScores, type PrintedScores } from './printed-scores.js';
 export {

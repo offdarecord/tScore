@@ -440,6 +440,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 
 **What to do:** Compare the two on **Manual entry** and edit the card that is in, if it needs it.
 
+### TS-CARD-021
+
+**That card was changed since it was typed in.** **Undo** straight after a save on **Manual entry** only takes back a card as it was typed. This card has been changed since, so it wasn't undone.
+
+**What to do:** Find the card under **Earlier cards** on **Manual entry**, then edit it or choose **Remove this card…**.
+
 ### TS-CARD-016
 
 **Automatic saving couldn't be changed.** Automatic saving at the scan desk is either on or off, with a delay of 0 to 10 whole seconds. The setting asked for was outside that, so it was left as it was.
@@ -555,6 +561,12 @@ If a problem keeps happening, see [Troubleshooting](troubleshooting.md).
 **That message is too long for the big screen.** A message on the live big screen can be up to 90 characters, so it can be read from across the room.
 
 **What to do:** Shorten the message, then choose **Show message** again.
+
+### TS-RES-018
+
+**tScore is still saving results.** Results are saved one folder at a time, and the last **Save results…** is still going.
+
+**What to do:** Wait for it to finish, or choose **Stop**, then save again. What it has written is kept.
 
 ## Card labels
 

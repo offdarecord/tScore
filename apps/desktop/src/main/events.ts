@@ -60,11 +60,14 @@ import {
   UnreadCards,
   unreadReadingOf,
   type EventStore,
+  type ReviewCard,
   type BroughtCardTypes,
 } from '@tscore/store';
-import { app, dialog, shell, type BrowserWindow } from 'electron';
+import { app, shell, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import { cardProfileShelf } from './card-profiles';
+import { chooseFile, chooseSave } from './dialogs';
+import { safeName } from './file-name';
 import { t } from './i18n';
 import type {
   AppError,
@@ -77,6 +80,7 @@ import type {
   UndoReview,
   DecideScores,
   ReviewItem,
+  ReviewedItem,
   SaveScan,
   ScanRider,
   DeskRider,
@@ -331,12 +335,24 @@ function checkRules(rules: SeriesRules): void {
     });
 }
 
-function reviewItems(store: EventStore): ReviewItem[] {
+const reviewItems = (store: EventStore): ReviewItem[] => cardItems(store, store.reviewCards());
+
+/** Cards settled in the Review queue, to look over again (#634). */
+function reviewedItems(store: EventStore): ReviewedItem[] {
+  const cards = store.reviewedCards();
+  return cardItems(store, cards).map((item, i) => ({
+    ...item,
+    decidedAt: cards[i]?.decidedAt ?? item.receivedAt,
+  }));
+}
+
+/** Cards as the Review queue shows them: whose, the photo, and each section's score. */
+function cardItems(store: EventStore, cards: readonly ReviewCard[]): ReviewItem[] {
   const riders = new Map(ridersOf(store).map((r) => [r.number, r]));
   const current = new Map(store.cardLog().map((c) => [`${c.number}/${c.day}/${c.lap}`, c.scores]));
   const types = deskCardTypes(store.setup);
   const values = scoringFromSetup(store.setup).scoreValues;
-  return store.reviewCards().map((c) => {
+  return cards.map((c) => {
     const r = riders.get(c.number);
     // The card type it was read as; the event's default for a card saved before #150.
     const id = c.cardProfile && canonicalCardType(c.cardProfile);
@@ -364,6 +380,15 @@ function reviewItems(store: EventStore): ReviewItem[] {
 function isLogoRole(role: unknown): role is 'event' | 'club' | 'sponsor' {
   return role === 'event' || role === 'club' || role === 'sponsor';
 }
+
+/** A penalty for the log: numbers and its reason's id, never the note, which can name a rider. */
+const penaltyLine = (p: Pick<NewPenalty, 'number' | 'points' | 'reason' | 'day' | 'lap'>) => ({
+  number: p.number,
+  points: p.points,
+  reason: p.reason,
+  ...(p.day !== undefined && { day: p.day }),
+  ...(p.lap !== undefined && { lap: p.lap }),
+});
 
 /** Add a logo, or put it in `replace`'s place (a sponsor keeps its position). */
 function putLogo(
@@ -464,16 +489,8 @@ export function closeEvents(): void {
  * recognisable in an email. Characters a file name can't hold are left out.
  */
 export function oneFileName(date: string | undefined, code: string, name: string): string {
-  const words = [date ?? '', code, name !== code ? name : '']
-    .join(' ')
-    // eslint-disable-next-line no-control-regex
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/[. ]+$/, '')
-    .slice(0, 150)
-    .trim();
-  return `${words || 'event'}.${MOVE_EXTENSION}`;
+  const words = [date ?? '', code, name !== code ? name : ''].join(' ');
+  return `${safeName(words, 'event')}.${MOVE_EXTENSION}`;
 }
 
 /**
@@ -518,7 +535,33 @@ function fileSize(path: string): number | null {
   try {
     return statSync(path).size;
   } catch {
+    // Moved or locked since it was chosen: the size is only for the log.
     return null;
+  }
+}
+
+/**
+ * What a JSON file the desk chose holds, or undefined if it's too big, can't be read or isn't
+ * JSON. Which of those goes in the log as `message` (#604), never the file's name or contents.
+ */
+function readJsonFile(path: string, maxBytes: number, message: string): unknown {
+  const bytes = fileSize(path);
+  const notRead = (cause: string, code?: string) => {
+    log.warn(message, { bytes, cause, ...(code && { code }) });
+    return undefined;
+  };
+  if (bytes !== null && bytes > maxBytes) return notRead('too big');
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (err) {
+    return notRead("can't be read", (err as NodeJS.ErrnoException).code);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    // The parser's own message quotes the file, so it isn't logged.
+    return notRead('not JSON');
   }
 }
 
@@ -611,6 +654,26 @@ function failed(what: string, err: unknown): { ok: false; error: AppError } {
   return { ok: false, error };
 }
 
+/** Take back a card the scan desk or Manual entry has just saved, and log it. */
+function undoSaved(c: CardKey, from: 'scan' | 'manual'): CardDesk {
+  const store = openStore();
+  if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
+    throw new StoreError('APP_BAD_REQUEST', 'Choose a card to undo.', {
+      key: 'errors.APP_BAD_REQUEST_UNDO',
+    });
+  }
+  const { number, day, lap } = c;
+  if (from === 'scan') store.undoScan(number, day, lap);
+  else store.undoTyped(number, day, lap);
+  log.info(from === 'scan' ? 'card undone at the scan desk' : 'card undone on Manual entry', {
+    eventId: store.eventId,
+    number,
+    day,
+    lap,
+  });
+  return cardDesk(store);
+}
+
 export const eventHandlers = {
   recent(): RecentEventInfo[] {
     return events().recent();
@@ -677,17 +740,13 @@ export const eventHandlers = {
   },
 
   async openFile(win: BrowserWindow | null): Promise<Outcome<OpenEvent | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.openEvent'),
       defaultPath: eventsDir(),
       properties: ['openFile'],
       filters: [{ name: t('dialog.tscoreEvent'), extensions: ['sqlite', MOVE_EXTENSION] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     if (extname(file).toLowerCase() === `.${MOVE_EXTENSION}`) {
       return attempt('opening the event from another laptop', () => {
         let brought: BroughtCardTypes | null = null;
@@ -726,19 +785,15 @@ export const eventHandlers = {
   ): Promise<Outcome<{ file: string; bytes: number; files: number } | null>> {
     const store = library?.current;
     const date = store?.setup.days[0]?.date ?? '';
-    const options: Electron.SaveDialogOptions = {
+    const file = await chooseSave(win, {
       title: t('dialog.saveForMove'),
       defaultPath: join(
         app.getPath('documents'),
         oneFileName(date, store?.setup.event.code ?? '', store?.setup.event.name ?? ''),
       ),
       filters: [{ name: t('dialog.tscoreEvent'), extensions: [MOVE_EXTENSION] }],
-    };
-    const picked = win
-      ? await dialog.showSaveDialog(win, options)
-      : await dialog.showSaveDialog(options);
-    if (picked.canceled || !picked.filePath) return { ok: true, value: null };
-    const file = picked.filePath;
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('saving a copy for another laptop', () => {
       const saved = events().saveForMove(file);
       noteSavedAsFile(openStore().folder, file);
@@ -793,7 +848,9 @@ export const eventHandlers = {
             ? status.documentsCopy
             : undefined;
     if (!folder || !existsSync(folder)) return false;
-    return (await shell.openPath(folder)) === '';
+    const problem = await shell.openPath(folder);
+    if (problem) log.warn('backups: could not open the', which, 'folder:', problem);
+    return problem === '';
   },
 
   /** Only the file this event was last saved as: the renderer names no path. */
@@ -813,18 +870,15 @@ export const eventHandlers = {
   },
 
   async chooseBackupPlace(win: BrowserWindow | null): Promise<Outcome<BackupStatus | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const folder = await chooseFile(win, {
       title: t('dialog.secondPlace'),
       properties: ['openDirectory', 'createDirectory'],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const folder = picked.filePaths[0];
-    if (picked.canceled || !folder) return { ok: true, value: null };
+    });
+    if (!folder) return { ok: true, value: null };
     return attempt('setting the backup place', () => {
       const store = openStore();
       setSecondPlace(folder);
+      log.info('second backup place chosen', { eventId: store.eventId });
       backUp(store, 'manual');
       return backupStatus(store);
     });
@@ -841,6 +895,7 @@ export const eventHandlers = {
   clearBackupPlace(): Outcome<BackupStatus> {
     return attempt('clearing the backup place', () => {
       setSecondPlace(null);
+      log.info('second backup place cleared');
       return backupStatus(openStore());
     });
   },
@@ -848,17 +903,13 @@ export const eventHandlers = {
   async restoreFromBackup(
     win: BrowserWindow | null,
   ): Promise<Outcome<{ event: OpenEvent; from: string } | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.restore'),
       defaultPath: library?.current ? join(library.current.folder, 'backups') : eventsDir(),
       properties: ['openFile'],
       filters: [{ name: t('dialog.tscoreBackup'), extensions: ['sqlite'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('restoring from a backup', () => {
       const store = events().restore(file);
       log.info('event restored from a backup', { eventId: store.eventId, folder: store.folder });
@@ -872,24 +923,15 @@ export const eventHandlers = {
    * left out, and its differences where tScore's places differ from the printed ones.
    */
   async importResultsFile(win: BrowserWindow | null): Promise<Outcome<ImportedResultsInfo | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.resultsFile'),
       properties: ['openFile'],
       filters: [{ name: t('dialog.resultsFileType'), extensions: ['json'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('importing a results file', () => {
-      let data: unknown;
-      try {
-        if (statSync(file).size > RESULTS_FILE_MAX_BYTES) throw new Error('too big');
-        data = JSON.parse(readFileSync(file, 'utf8'));
-      } catch {
-        throw new ResultsFileError('IMPORT_NOT_RESULTS_FILE', []);
-      }
+      const data = readJsonFile(file, RESULTS_FILE_MAX_BYTES, 'results file not read');
+      if (data === undefined) throw new ResultsFileError('IMPORT_NOT_RESULTS_FILE', []);
       const imported = importResultsFile(data);
       const store = events().createFromResults(imported, `results file ${basename(file)}`);
       let final = true;
@@ -1026,63 +1068,54 @@ export const eventHandlers = {
         throw new StoreError('APP_BAD_REQUEST', 'No such rider.', {
           key: 'errors.APP_BAD_REQUEST_4',
         });
-      if (change.riders !== undefined) {
-        const ok =
-          Array.isArray(change.riders) &&
-          change.riders.every(
-            (p) => typeof p?.givenName === 'string' && typeof p?.familyName === 'string',
-          );
-        if (!ok)
-          throw new StoreError('APP_BAD_REQUEST', 'Give the rider a name.', {
-            key: 'errors.APP_BAD_REQUEST_5',
-          });
-        store.renameRiders(number, change.riders);
-      }
-      if (change.club !== undefined) {
-        if (!isText(change.club))
-          throw new StoreError('APP_BAD_REQUEST', 'Type a club.', {
-            key: 'errors.APP_BAD_REQUEST_6',
-          });
-        store.setClub(number, change.club);
-      }
-      if (change.machine !== undefined) {
-        if (!isText(change.machine))
-          throw new StoreError('APP_BAD_REQUEST', 'Type a machine.', {
-            key: 'errors.APP_BAD_REQUEST_7',
-          });
-        store.setMachine(number, change.machine);
-      }
-      if (change.classes !== undefined) {
-        if (!Array.isArray(change.classes) || !change.classes.every((c) => typeof c === 'string'))
-          throw new StoreError('APP_BAD_REQUEST', 'Choose a class.', {
-            key: 'errors.APP_BAD_REQUEST_8',
-          });
-        store.changeClasses(number, change.classes, {
-          movePenalties: change.movePenalties === true,
+      // Every field is checked before any is saved, then all are saved together (#603).
+      const { riders, club, machine, classes, competitionStatus, status, dnfDays } = change;
+      const badName = (p: { givenName: string; familyName: string } | undefined) =>
+        typeof p?.givenName !== 'string' || typeof p?.familyName !== 'string';
+      if (riders !== undefined && (!Array.isArray(riders) || riders.some(badName)))
+        throw new StoreError('APP_BAD_REQUEST', 'Give the rider a name.', {
+          key: 'errors.APP_BAD_REQUEST_5',
         });
-      }
-      if (change.competitionStatus !== undefined) {
-        if (!COMPETITION_STATUSES.includes(change.competitionStatus))
-          throw new StoreError('APP_BAD_REQUEST', 'Choose a competition status.', {
-            key: 'errors.APP_BAD_REQUEST_9',
-          });
-        store.setCompetitionStatus(number, change.competitionStatus);
-      }
-      if (change.status !== undefined) {
-        if (!STATUSES.includes(change.status))
-          throw new StoreError('APP_BAD_REQUEST', 'Choose a riding status.', {
-            key: 'errors.APP_BAD_REQUEST_10',
-          });
-        const days = change.dnfDays;
-        if (
-          days !== undefined &&
-          (!Array.isArray(days) || !days.every((d) => Number.isInteger(d) && d >= 1))
-        )
-          throw new StoreError('APP_BAD_REQUEST', "Choose the days they didn't finish.", {
-            key: 'errors.APP_BAD_REQUEST_27',
-          });
-        store.setStatus(number, change.status, days);
-      }
+      if (club !== undefined && !isText(club))
+        throw new StoreError('APP_BAD_REQUEST', 'Type a club.', {
+          key: 'errors.APP_BAD_REQUEST_6',
+        });
+      if (machine !== undefined && !isText(machine))
+        throw new StoreError('APP_BAD_REQUEST', 'Type a machine.', {
+          key: 'errors.APP_BAD_REQUEST_7',
+        });
+      if (
+        classes !== undefined &&
+        (!Array.isArray(classes) || !classes.every((c) => typeof c === 'string'))
+      )
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a class.', {
+          key: 'errors.APP_BAD_REQUEST_8',
+        });
+      if (competitionStatus !== undefined && !COMPETITION_STATUSES.includes(competitionStatus))
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a competition status.', {
+          key: 'errors.APP_BAD_REQUEST_9',
+        });
+      if (status !== undefined && !STATUSES.includes(status))
+        throw new StoreError('APP_BAD_REQUEST', 'Choose a riding status.', {
+          key: 'errors.APP_BAD_REQUEST_10',
+        });
+      if (
+        status !== undefined &&
+        dnfDays !== undefined &&
+        (!Array.isArray(dnfDays) || !dnfDays.every((d) => Number.isInteger(d) && d >= 1))
+      )
+        throw new StoreError('APP_BAD_REQUEST', "Choose the days they didn't finish.", {
+          key: 'errors.APP_BAD_REQUEST_27',
+        });
+      store.together(() => {
+        if (riders !== undefined) store.renameRiders(number, riders);
+        if (club !== undefined) store.setClub(number, club);
+        if (machine !== undefined) store.setMachine(number, machine);
+        if (classes !== undefined)
+          store.changeClasses(number, classes, { movePenalties: change.movePenalties === true });
+        if (competitionStatus !== undefined) store.setCompetitionStatus(number, competitionStatus);
+        if (status !== undefined) store.setStatus(number, status, dnfDays);
+      });
       log.info('rider changed', {
         eventId: store.eventId,
         number,
@@ -1174,17 +1207,13 @@ export const eventHandlers = {
     win: BrowserWindow | null,
     forNewEvent = false,
   ): Promise<Outcome<EntryListFile | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.importRiders'),
       defaultPath: app.getPath('downloads'),
       properties: ['openFile'],
       filters: [{ name: t('dialog.entryList'), extensions: ['xlsx', 'xls', 'csv'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('reading the entry list', () => {
       const eventId = forNewEvent ? null : openStore().eventId;
       // Only the preset's columns survive this line; the rest of the file is dropped here.
@@ -1227,32 +1256,23 @@ export const eventHandlers = {
   hasEvents(): boolean {
     try {
       return events().recent().length > 0 || events().manageList().length > 0;
-    } catch {
+    } catch (err) {
+      log.warn('looking for events on this laptop failed', err);
       return false;
     }
   },
 
   /** Check a Test trial rehearsal against the kit's answer key (#81). */
   async checkTestTrial(win: BrowserWindow | null): Promise<Outcome<TestTrialCheck | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title: t('dialog.answerKey'),
       properties: ['openFile'],
       filters: [{ name: t('dialog.answerKeyType'), extensions: ['json'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('checking the test trial', () => {
       const store = openStore();
-      let key: unknown;
-      try {
-        if (statSync(file).size > 1_000_000) throw new Error('too big');
-        key = JSON.parse(readFileSync(file, 'utf8'));
-      } catch {
-        key = undefined;
-      }
+      const key = readJsonFile(file, 1_000_000, 'answer key not read');
       if (!isTestTrialKey(key)) {
         throw new StoreError('APP_NOT_A_KEY', "That file isn't a Test trial answer key.", {
           key: 'errors.APP_NOT_A_KEY',
@@ -1503,6 +1523,11 @@ export const eventHandlers = {
     return attempt('listing cards to review', () => reviewItems(openStore()));
   },
 
+  /** Cards settled in the Review queue, to look over again (#634). */
+  reviewedCards(): Outcome<ReviewedItem[]> {
+    return attempt('listing the cards already reviewed', () => reviewedItems(openStore()));
+  },
+
   cardImage(path: string): Outcome<string> {
     return attempt('opening the card photo', () => {
       const store = openStore();
@@ -1537,21 +1562,30 @@ export const eventHandlers = {
           key: 'errors.APP_BAD_REQUEST_19',
         });
       }
-      for (const s of d.scores) {
-        store.correctScore({
-          number: d.number,
-          day: d.day,
-          lap: d.lap,
-          section: s.section,
-          value: s.value,
-          source: 'review',
-          // Scored as missed (#291): recorded as such in the history and the audit log.
-          ...(s.missed === true && { reason: MISSED_REASON }),
-        });
-      }
-      log.info('scan reviewed', {
+      // A settled card looked over again (#634), not one waiting in the queue.
+      const again = store
+        .reviewedCards()
+        .some((c) => c.number === d.number && c.day === d.day && c.lap === d.lap);
+      // Every score decided on the card is saved, or none (#603).
+      store.together(() => {
+        for (const s of d.scores) {
+          store.correctScore({
+            number: d.number,
+            day: d.day,
+            lap: d.lap,
+            section: s.section,
+            value: s.value,
+            source: 'review',
+            // Scored as missed (#291): recorded as such in the history and the audit log.
+            ...(s.missed === true && { reason: MISSED_REASON }),
+          });
+        }
+      });
+      log.info(again ? 'reviewed card changed' : 'scan reviewed', {
         eventId: store.eventId,
         number: d.number,
+        day: d.day,
+        lap: d.lap,
         sections: d.scores.length,
         ...(d.scores.some((s) => s.missed === true) && {
           missed: d.scores.filter((s) => s.missed === true).map((s) => s.section),
@@ -1589,7 +1623,7 @@ export const eventHandlers = {
         !isWhole(u.day) ||
         !isWhole(u.lap) ||
         (u.action !== 'discarded' &&
-          (u.action !== 'decided' ||
+          ((u.action !== 'decided' && u.action !== 'changed') ||
             !Array.isArray(u.sections) ||
             !u.sections.every((s) => isWhole(s))))
       ) {
@@ -1598,6 +1632,7 @@ export const eventHandlers = {
         });
       }
       if (u.action === 'decided') store.undoDecision(u.number, u.day, u.lap, u.sections);
+      else if (u.action === 'changed') store.undoReviewChange(u.number, u.day, u.lap, u.sections);
       else store.undoDiscard(u.number, u.day, u.lap);
       log.info('review undone', {
         eventId: store.eventId,
@@ -1612,22 +1647,12 @@ export const eventHandlers = {
 
   /** Undo a card the scan desk saved (#292), if nothing has changed it since. */
   undoScan(c: CardKey): Outcome<CardDesk> {
-    return attempt('undoing a card at the scan desk', () => {
-      const store = openStore();
-      if (!isWhole(c?.number) || !isWhole(c.day) || !isWhole(c.lap)) {
-        throw new StoreError('APP_BAD_REQUEST', 'Choose a card to undo.', {
-          key: 'errors.APP_BAD_REQUEST_UNDO',
-        });
-      }
-      store.undoScan(c.number, c.day, c.lap);
-      log.info('card undone at the scan desk', {
-        eventId: store.eventId,
-        number: c.number,
-        day: c.day,
-        lap: c.lap,
-      });
-      return cardDesk(store);
-    });
+    return attempt('undoing a card at the scan desk', () => undoSaved(c, 'scan'));
+  },
+
+  /** Undo a card just typed in on Manual entry, if nothing has changed it since. */
+  undoTyped(c: CardKey): Outcome<CardDesk> {
+    return attempt('undoing a card on Manual entry', () => undoSaved(c, 'manual'));
   },
 
   /** Take a card out on Manual entry (wrong rider, lap or day, or twice), with a reason. */
@@ -1723,7 +1748,7 @@ export const eventHandlers = {
         ...(p.day !== undefined && { day: p.day }),
         ...(p.lap !== undefined && { lap: p.lap }),
       });
-      log.info('penalty added', { eventId: store.eventId, number: p.number, reason: p.reason });
+      log.info('penalty added', { eventId: store.eventId, ...penaltyLine(p) });
       return cardDesk(store);
     });
   },
@@ -1735,8 +1760,9 @@ export const eventHandlers = {
         throw new StoreError('APP_BAD_REQUEST', 'No such penalty.', {
           key: 'errors.APP_BAD_REQUEST_21',
         });
+      const was = store.penaltyList().find((p) => p.id === id);
       store.removePenalty(id);
-      log.info('penalty removed', { eventId: store.eventId });
+      log.info('penalty removed', { eventId: store.eventId, ...(was && penaltyLine(was)) });
       return cardDesk(store);
     });
   },
@@ -1751,7 +1777,7 @@ export const eventHandlers = {
     replace?: string,
   ): Promise<Outcome<LogoView[] | null>> {
     if (!isLogoRole(role)) return { ok: true, value: null };
-    const options: Electron.OpenDialogOptions = {
+    const file = await chooseFile(win, {
       title:
         role === 'event'
           ? t('dialog.eventLogo')
@@ -1760,12 +1786,8 @@ export const eventHandlers = {
             : t('dialog.sponsorLogo'),
       properties: ['openFile'],
       filters: [{ name: t('dialog.picture'), extensions: ['png', 'jpg', 'jpeg'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const file = picked.filePaths[0];
-    if (picked.canceled || !file) return { ok: true, value: null };
+    });
+    if (!file) return { ok: true, value: null };
     return attempt('adding the logo', () => {
       const store = openStore();
       const size = statSync(file).size;
@@ -1795,7 +1817,10 @@ export const eventHandlers = {
   moveLogo(id: string, to: number): Outcome<LogoView[]> {
     return attempt('moving the logo', () => {
       const store = openStore();
-      if (typeof id === 'string' && typeof to === 'number') store.moveLogo(id, to);
+      if (typeof id === 'string' && typeof to === 'number') {
+        store.moveLogo(id, to);
+        log.info('logo moved', { eventId: store.eventId, logo: id, to });
+      }
       return logoViews(store);
     });
   },
@@ -1803,7 +1828,10 @@ export const eventHandlers = {
   removeLogo(id: string): Outcome<LogoView[]> {
     return attempt('removing the logo', () => {
       const store = openStore();
-      if (typeof id === 'string') store.removeLogo(id);
+      if (typeof id === 'string') {
+        store.removeLogo(id);
+        log.info('logo removed', { eventId: store.eventId, logo: id });
+      }
       return logoViews(store);
     });
   },
@@ -1875,17 +1903,13 @@ export const eventHandlers = {
     file: string,
     win: BrowserWindow | null,
   ): Promise<Outcome<SeriesView | null>> {
-    const options: Electron.OpenDialogOptions = {
+    const chosen = await chooseFile(win, {
       title: t('dialog.addRound'),
       defaultPath: eventsDir(),
       properties: ['openFile'],
       filters: [{ name: t('dialog.tscoreEvent'), extensions: ['sqlite'] }],
-    };
-    const picked = win
-      ? await dialog.showOpenDialog(win, options)
-      : await dialog.showOpenDialog(options);
-    const chosen = picked.filePaths[0];
-    if (picked.canceled || !chosen) return { ok: true, value: null };
+    });
+    if (!chosen) return { ok: true, value: null };
     return attempt('adding the round', () => {
       updateSeries(seriesDir(), String(file), { addRound: dirname(chosen) });
       return seriesView(seriesDir(), String(file));

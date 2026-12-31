@@ -166,6 +166,7 @@ export function resultsView(store: EventStore): ResultsView {
     }),
     nextRevision: next,
     ...(note && { changes: note.changes }),
+    reviewed: store.reviewedCards().length,
     notes: notesOf(store),
     rideOffs: {
       // A tie only means something once every card is in and every score decided.

@@ -438,6 +438,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 
 **Qué hacer:** Compara las dos en **Entrada manual** y edita la tarjeta que está, si hace falta.
 
+### TS-CARD-021
+
+**Esa tarjeta cambió después de teclearse.** **Deshacer** justo después de guardar en **Entrada manual** solo retira una tarjeta tal como se tecleó. Esta tarjeta se ha cambiado desde entonces, así que no se deshizo.
+
+**Qué hacer:** Busca la tarjeta en **Tarjetas anteriores**, en **Entrada manual**, y edítala o elige **Quitar esta tarjeta…**.
+
 ### TS-CARD-016
 
 **No se pudo cambiar el guardado automático.** El guardado automático en la mesa de escaneo está activado o desactivado, con una espera de 0 a 10 segundos enteros. El ajuste pedido estaba fuera de eso, así que se dejó como estaba.
@@ -553,6 +559,12 @@ Si un problema se repite, consulta [Solución de problemas](troubleshooting.md).
 **Ese mensaje es demasiado largo para la pantalla grande.** Un mensaje en la pantalla grande puede tener hasta 90 caracteres, para que se lea desde el otro lado de la sala.
 
 **Qué hacer:** Acorta el mensaje y vuelve a elegir **Mostrar mensaje**.
+
+### TS-RES-018
+
+**tScore todavía está guardando resultados.** Los resultados se guardan de carpeta en carpeta, y el último **Guardar resultados…** todavía está en marcha.
+
+**Qué hacer:** Espera a que termine, o elige **Detener**, y vuelve a guardar. Lo que ya se ha escrito se conserva.
 
 ## Etiquetas de tarjeta <a id="card-labels"></a>
 

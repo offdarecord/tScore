@@ -93,6 +93,9 @@ describe("the scan desk's pace, logged with the light (#413)", () => {
     for (const ms of [20, 30, 400, 30]) pace.frame(ms, ms / 10);
     pace.saved(80);
     pace.saved(120);
+    pace.lifted(500);
+    pace.lifted(700);
+    pace.swapped();
     expect(pace.take()).toEqual({
       frames: 4,
       loopMs: { mean: 120, max: 400 },
@@ -100,6 +103,8 @@ describe("the scan desk's pace, logged with the light (#413)", () => {
       slowFrames: 1,
       cards: 2,
       saveMs: { mean: 100, max: 120 },
+      liftMs: { mean: 600, max: 700 },
+      swaps: 1,
     });
     expect(pace.take()).toEqual({
       frames: 0,
@@ -108,6 +113,8 @@ describe("the scan desk's pace, logged with the light (#413)", () => {
       slowFrames: 0,
       cards: 0,
       saveMs: null,
+      liftMs: null,
+      swaps: 0,
     });
   });
 });

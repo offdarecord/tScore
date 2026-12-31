@@ -26,6 +26,7 @@
         <a class="brand" href="./">tScore</a>
         <nav aria-label="Site">
           <a href="#features">Features</a>
+          <a href="#videos">Videos</a>
           <a href="hardware.html">Hardware</a>
           <a href="cards.html">Your card</a>
           <a href="#download">Download</a>
@@ -102,9 +103,8 @@
                  before then. Without JavaScript the link opens the video on YouTube. -->
             <a
               class="promo-play"
-              id="promo-play"
-              href="https://www.youtube.com/watch?v=RqRmO-n4hHg"
-              data-video="RqRmO-n4hHg"
+              href="https://www.youtube.com/watch?v=s7TogOGLM74"
+              data-video="s7TogOGLM74"
               data-title="tScore: from punch to podium (promo video)"
               aria-label="Play the video: tScore, from punch to podium"
             >
@@ -114,8 +114,7 @@
               >
             </a>
             <p class="small">
-              Plays from YouTube, with captions in the video. Nothing loads from YouTube until you
-              press play.
+              Plays from YouTube, with captions on. Nothing loads from YouTube until you press play.
             </p>
           </section>
         </div>
@@ -255,6 +254,18 @@
         </p>
       </section>
 
+      <section id="videos" class="wrap" aria-labelledby="videos-h">
+        <h2 id="videos-h">How-to videos</h2>
+        <p>Short videos that show one job at a time.</p>
+        <!-- Filled from site/videos.json by scripts/videos.mjs. -->
+        <ul class="videos">
+          <!-- videos:list -->
+        </ul>
+        <p class="small">
+          Videos play from YouTube, with captions. Nothing loads from YouTube until you press play.
+        </p>
+      </section>
+
       <section id="card-exceptions" class="wrap" aria-labelledby="exceptions-h">
         <h2 id="exceptions-h">When a card isn’t simple</h2>
         <div class="exceptions-intro">
@@ -330,9 +341,12 @@
               </tr>
               <tr>
                 <td>A hole hard against the section column</td>
-                <td></td>
+                <td>K</td>
                 <td><span class="outcome ok">✓ Reads it</span></td>
-                <td>Reads it as that score when it’s the only hole in the row.</td>
+                <td>
+                  Reads it as that score when it’s the only hole in the row. If most of the hole is
+                  over the column, a person decides.
+                </td>
               </tr>
               <tr>
                 <td>A torn, half-made or off-centre hole</td>
@@ -632,8 +646,8 @@
             href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection"
             >logs visitors' IP addresses</a
           >
-          for security. The video at the top comes from YouTube only when you press play, in
-          YouTube's privacy-enhanced mode; from then on, YouTube's own privacy policy applies to it.
+          for security. The videos come from YouTube only when you press play, in YouTube's
+          privacy-enhanced mode; from then on, YouTube's own privacy policy applies to them.
         </p>
         <p>
           If you sign up for <a href="#updates">email updates</a>, your email address goes to

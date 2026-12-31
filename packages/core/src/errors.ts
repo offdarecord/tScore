@@ -593,6 +593,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
     internal: ['STORE_NOT_REMOVED'],
   },
   {
+    code: 'TS-CARD-021',
+    title: 'That card was changed since it was typed in',
+    meaning:
+      "**Undo** straight after a save on **Manual entry** only takes back a card as it was typed. This card has been changed since, so it wasn't undone.",
+    fix: 'Find the card under **Earlier cards** on **Manual entry**, then edit it or choose **Remove this card…**.',
+    internal: ['STORE_NOT_AS_TYPED'],
+  },
+  {
     code: 'TS-CARD-016',
     title: "Automatic saving couldn't be changed",
     meaning:
@@ -759,6 +767,14 @@ export const ERROR_CATALOGUE: readonly ErrorEntry[] = [
       'across the room.',
     fix: 'Shorten the message, then choose **Show message** again.',
     internal: ['STORE_LIVE_MESSAGE_TOO_LONG'],
+  },
+  {
+    code: 'TS-RES-018',
+    title: 'tScore is still saving results',
+    meaning:
+      'Results are saved one folder at a time, and the last **Save results…** is still going.',
+    fix: 'Wait for it to finish, or choose **Stop**, then save again. What it has written is kept.',
+    internal: ['APP_SAVE_RUNNING'],
   },
 
   // Card labels

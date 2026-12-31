@@ -1,6 +1,9 @@
-<!-- translated-from: 00558958 -->
+<!-- translated-from: ee68c645 -->
 
 # Ergebnisse <a id="results"></a>
+
+[▶ Video: Ergebnisse prüfen und weitergeben](https://youtu.be/cGECzBAWNVk)
+(knapp 2 Minuten, auf Englisch, bei YouTube: braucht Internet).
 
 **Ergebnisse** zeigt jede Klasse auf einem eigenen Reiter, berechnet aus allen Karten, die bisher
 da sind. Die Seite aktualisiert sich, sobald Karten gespeichert werden; Sie können also zusehen,
@@ -314,11 +317,19 @@ das Stechen nicht mehr; sind andere Fahrer gleich, fragt der rote Kasten erneut.
 
 ## Ergebnisse als endgültig markieren <a id="mark-results-final"></a>
 
+Waren Karten zu prüfen, sagt das Feld **Alle Karten sind da**, wie viele. **Ansehen** öffnet
+[die schon geprüften Karten](event-day.md#review-queue), falls jemand sie vorher durchsehen möchte.
+
 Wenn die Ergebnisse geprüft sind, wählen Sie **Ergebnisse als endgültig markieren …** und dann
 **Als endgültig markieren**. Das erzeugt einen nummerierten Stand (Stand 1, dann 2, wenn später
 korrigiert wird). Solange die Ergebnisse endgültig sind, können sich Karten, Strafpunkte, Fahrer
 und Einrichtung nicht ändern; nichts kann also versehentlich einen Platz verschieben. Speichern
 Sie das PDF danach erneut: Es zeigt jetzt ENDGÜLTIG.
+
+Endgültige Ergebnisse können Sie weiterhin weitergeben:
+[Speichern Sie die Veranstaltung als eine Datei](backups.md#share-or-move-this-event) für die
+verantwortliche Person der Meisterschaft oder einen anderen Club, ohne die Ergebnisse wieder zu
+öffnen.
 
 ## Zum Korrigieren wieder öffnen <a id="reopen-to-correct-something"></a>
 

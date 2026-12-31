@@ -83,6 +83,7 @@ function tellReviewCount(): void {
   try {
     count = currentStore()?.reviewCards().length ?? 0;
   } catch {
+    // The event can't be read just now: whatever was asked of it says so.
     return;
   }
   if (count === toldReviewCount) return;
@@ -466,10 +467,12 @@ function registerIpc(): void {
     eventHandlers.keepUnreadCard(jpeg, full, info),
   );
   handle(IPC.reviewQueue, () => eventHandlers.reviewQueue());
+  handle(IPC.reviewedCards, () => eventHandlers.reviewedCards());
   handle(IPC.cardImage, (_e, path: string) => eventHandlers.cardImage(path));
   handle(IPC.decideScores, (_e, d: DecideScores) => eventHandlers.decideScores(d));
   handle(IPC.discardCard, (_e, c: CardKey) => eventHandlers.discardCard(c));
   handle(IPC.undoScan, (_e, c: CardKey) => eventHandlers.undoScan(c));
+  handle(IPC.undoTyped, (_e, c: CardKey) => eventHandlers.undoTyped(c));
   handle(IPC.removeCard, (_e, c: RemoveCard) => eventHandlers.removeCard(c));
   handle(IPC.restoreCard, (_e, c: CardKey) => eventHandlers.restoreCard(c));
   handle(IPC.undoReview, (_e, u: UndoReview) => eventHandlers.undoReview(u));

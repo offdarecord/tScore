@@ -86,8 +86,8 @@ test('a normal build has no practice cards; Sound and Show stats are remembered'
   await expect(sound()).toBeChecked();
   await expect(showStats()).not.toBeChecked();
   await expect(stats()).toHaveCount(0);
-  await sound().click({ force: true });
-  await showStats().click({ force: true });
+  await sound().click();
+  await showStats().click();
   await expect(sound()).not.toBeChecked();
   await expect(stats()).toContainText('Cards scanned0');
   await accessible('Scan desk with stats');
@@ -108,8 +108,8 @@ test('with the sound off a card is saved and said without a beep; the stats coun
   ({ window } = run);
   await deskWithOneRider();
   await countTones();
-  await sound().click({ force: true });
-  await showStats().click({ force: true });
+  await sound().click();
+  await showStats().click();
   await expect(stats()).toContainText('Cards scanned0');
 
   await window.getByRole('button', { name: 'Practice card', exact: true }).click();

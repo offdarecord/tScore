@@ -19,8 +19,10 @@ import {
   type LabelOptions,
 } from '@tscore/core';
 import { StoreError, type EventStore } from '@tscore/store';
-import { app, dialog, type BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 import type { LabelOffset, LabelPreview, LabelRequest, LabelsView } from '../shared/ipc';
+import { chooseSave } from './dialogs';
+import { safeName } from './file-name';
 import { rememberExport } from './results';
 import { resultsWords, t } from './i18n';
 
@@ -36,6 +38,7 @@ export function labelOffset(): LabelOffset {
     const ok = (v: unknown) => typeof v === 'number' && Math.abs(v) <= MAX_OFFSET;
     return { x: ok(data.x) ? Number(data.x) : 0, y: ok(data.y) ? Number(data.y) : 0 };
   } catch {
+    // Never lined up, or damaged: print with no offset.
     return { x: 0, y: 0 };
   }
 }
@@ -144,22 +147,16 @@ export function labelsView(store: EventStore, request: LabelRequest): LabelsView
   };
 }
 
-const safe = (name: string) => name.replace(/[<>:"/\\|?*]/g, '');
-
 async function saveAs(
   win: BrowserWindow | null,
   title: string,
   defaultPath: string,
 ): Promise<string | null> {
-  const options: Electron.SaveDialogOptions = {
+  return chooseSave(win, {
     title,
     defaultPath,
     filters: [{ name: t('dialog.wordDocument'), extensions: ['docx'] }],
-  };
-  const picked = win
-    ? await dialog.showSaveDialog(win, options)
-    : await dialog.showSaveDialog(options);
-  return picked.canceled || !picked.filePath ? null : picked.filePath;
+  });
 }
 
 /** Ask where to save, then write the labels and record them as printed. */
@@ -178,14 +175,14 @@ export async function saveLabels(
   const code = store.setup.event.code;
   const what =
     checked.which === 'all'
-      ? 'card labels'
+      ? t('fileNames.labels', { code })
       : checked.which === 'unprinted'
-        ? 'card labels not yet printed'
-        : `card labels rider ${checked.which.rider}`;
+        ? t('fileNames.labelsNotPrinted', { code })
+        : t('fileNames.labelsRider', { code, number: checked.which.rider });
   const path = await saveAs(
     win,
     t('dialog.saveLabels'),
-    join(store.folder, 'exports', safe(`${code} ${what}.docx`)),
+    join(store.folder, 'exports', `${safeName(what)}.docx`),
   );
   if (!path) return null;
   const offset = labelOffset();
@@ -216,7 +213,11 @@ export async function saveLabelTestPage(
   const path = await saveAs(
     win,
     t('dialog.saveTestPage'),
-    join(store.folder, 'exports', safe(`label alignment test ${template.id}.docx`)),
+    join(
+      store.folder,
+      'exports',
+      `${safeName(t('fileNames.labelTest', { template: template.id }))}.docx`,
+    ),
   );
   if (!path) return null;
   const offset = labelOffset();

@@ -1,4 +1,4 @@
-<!-- translated-from: ca4bba80 -->
+<!-- translated-from: a60b4400 -->
 
 # Sauvegardes et restauration <a id="backups-and-restore"></a>
 

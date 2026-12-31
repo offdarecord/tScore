@@ -13,8 +13,10 @@ import {
   type CardProfile,
 } from '@tscore/core';
 import { CardProfileShelf } from '@tscore/store';
-import { app, clipboard, dialog, shell, type BrowserWindow } from 'electron';
+import { app, clipboard, shell, type BrowserWindow } from 'electron';
+import log from 'electron-log/main';
 import type { BlankImageView, CardProfileInfo, CardShareSaved, Outcome } from '../shared/ipc';
+import { chooseFile, chooseSave } from './dialogs';
 import { attempt, attemptAsync } from './events';
 import { t } from './i18n';
 
@@ -43,14 +45,6 @@ function creditOf(data: unknown): CardCredit {
   };
 }
 
-function open(win: BrowserWindow | null, options: Electron.OpenDialogOptions) {
-  return win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options);
-}
-
-function save(win: BrowserWindow | null, options: Electron.SaveDialogOptions) {
-  return win ? dialog.showSaveDialog(win, options) : dialog.showSaveDialog(options);
-}
-
 const filters = () => [{ name: t('dialog.tscoreCard'), extensions: [CARD_SHARE_EXTENSION] }];
 
 export const cardProfileHandlers = {
@@ -73,15 +67,16 @@ export const cardProfileHandlers = {
 
   async import(win: BrowserWindow | null) {
     return attemptAsync('import a card type', async () => {
-      const picked = await open(win, {
+      const file = await chooseFile(win, {
         title: t('dialog.importCardProfile'),
         defaultPath: app.getPath('downloads'),
         properties: ['openFile'],
         filters: filters(),
       });
-      const file = picked.filePaths[0];
-      if (picked.canceled || !file) return null;
-      return cardProfileShelf().importFile(file);
+      if (!file) return null;
+      const done = cardProfileShelf().importFile(file);
+      log.info('card type imported', { cardType: done.profile.id, replaced: done.replaced });
+      return done;
     });
   },
 
@@ -92,7 +87,9 @@ export const cardProfileHandlers = {
   teach(profile: unknown, blank: unknown) {
     return attempt('keep a taught card type', () => {
       const bytes = blank instanceof Uint8Array ? blank : null;
-      return cardProfileShelf().save(profile, bytes && { type: 'png', bytes });
+      const done = cardProfileShelf().save(profile, bytes && { type: 'png', bytes });
+      log.info('card type taught', { cardType: done.profile.id, replaced: done.replaced });
+      return done;
     });
   },
 
@@ -100,7 +97,9 @@ export const cardProfileHandlers = {
   rename(id: unknown, name: unknown): Outcome<CardProfile> {
     return attempt('rename a card type', () => {
       if (!isText(id, 60) || !isText(name, 1000)) throw new Error('No card type was named.');
-      return cardProfileShelf().rename(id, name);
+      const renamed = cardProfileShelf().rename(id, name);
+      log.info('card type renamed', { cardType: renamed.id });
+      return renamed;
     });
   },
 
@@ -113,19 +112,16 @@ export const cardProfileHandlers = {
       const known = isText(id, 60) ? cardProfileShelf().get(id) : undefined;
       if (!known) return null;
       const fileName = cardShareFileName(known.profile);
-      const picked = await save(win, {
+      const file = await chooseSave(win, {
         title: t('dialog.shareCardProfile'),
         defaultPath: join(app.getPath('documents'), fileName),
         filters: filters(),
       });
-      if (picked.canceled || !picked.filePath) return null;
-      const shared = cardProfileShelf().exportFile(
-        known.profile.id,
-        picked.filePath,
-        creditOf(credit),
-      );
-      saved.set(picked.filePath, shared);
-      return { file: picked.filePath, fileName: basename(picked.filePath) };
+      if (!file) return null;
+      const shared = cardProfileShelf().exportFile(known.profile.id, file, creditOf(credit));
+      saved.set(file, shared);
+      log.info('card type saved to share', { cardType: known.profile.id });
+      return { file, fileName: basename(file) };
     });
   },
 

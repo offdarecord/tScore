@@ -449,6 +449,12 @@
       "fix": "Compara las dos en **Entrada manual** y edita la tarjeta que está, si hace falta.",
       "from": "3549854c"
     },
+    "TS-CARD-021": {
+      "title": "Esa tarjeta cambió después de teclearse",
+      "meaning": "**Deshacer** justo después de guardar en **Entrada manual** solo retira una tarjeta tal como se tecleó. Esta tarjeta se ha cambiado desde entonces, así que no se deshizo.",
+      "fix": "Busca la tarjeta en **Tarjetas anteriores**, en **Entrada manual**, y edítala o elige **Quitar esta tarjeta…**.",
+      "from": "244e19a5"
+    },
     "TS-RES-001": {
       "title": "Los resultados son definitivos",
       "meaning": "Los resultados se han marcado como definitivos, así que no se puede guardar nada que los cambie.",
@@ -574,6 +580,12 @@
       "meaning": "Un mensaje en la pantalla grande puede tener hasta 90 caracteres, para que se lea desde el otro lado de la sala.",
       "fix": "Acorta el mensaje y vuelve a elegir **Mostrar mensaje**.",
       "from": "a75b9355"
+    },
+    "TS-RES-018": {
+      "title": "tScore todavía está guardando resultados",
+      "meaning": "Los resultados se guardan de carpeta en carpeta, y el último **Guardar resultados…** todavía está en marcha.",
+      "fix": "Espera a que termine, o elige **Detener**, y vuelve a guardar. Lo que ya se ha escrito se conserva.",
+      "from": "f7a034d1"
     }
   }
 }

@@ -7,9 +7,11 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { suggestionMailto } from '@tscore/core';
 import log from 'electron-log/main';
-import { app, clipboard, dialog, shell, type BrowserWindow } from 'electron';
+import { app, clipboard, shell, type BrowserWindow } from 'electron';
 import type { Outcome, SuggestionSent } from '../shared/ipc';
 import { saveFailed } from './app-error';
+import { chooseSave } from './dialogs';
+import { safeName } from './file-name';
 import { t } from './i18n';
 
 const isText = (t: unknown): t is string => typeof t === 'string' && t.length < 50_000;
@@ -23,8 +25,8 @@ export async function emailSuggestion(text: unknown): Promise<Outcome<Suggestion
   }
   // Too long for a mailto link: some mail apps would cut it off.
   clipboard.writeText(text);
-  const paste = process.platform === 'darwin' ? '⌘V' : 'Ctrl+V';
-  const short = suggestionMailto(`The suggestion is on the clipboard: paste it here (${paste}).`);
+  const paste = process.platform === 'darwin' ? '⌘V' : t('keys.paste');
+  const short = suggestionMailto(t('suggest.pasteHere', { paste }));
   if (short) await shell.openExternal(short);
   return { ok: true, value: { via: 'email-and-clipboard' } };
 }
@@ -40,21 +42,18 @@ export async function saveSuggestion(
   win: BrowserWindow | null,
 ): Promise<Outcome<SuggestionSent>> {
   if (!isText(text)) return { ok: true, value: { via: 'none' } };
-  const options: Electron.SaveDialogOptions = {
+  const file = await chooseSave(win, {
     title: t('dialog.saveSuggestion'),
-    defaultPath: join(app.getPath('documents'), 'tScore feature suggestion.txt'),
+    defaultPath: join(app.getPath('documents'), `${safeName(t('fileNames.suggestion'))}.txt`),
     filters: [{ name: t('dialog.text'), extensions: ['txt'] }],
-  };
-  const picked = win
-    ? await dialog.showSaveDialog(win, options)
-    : await dialog.showSaveDialog(options);
-  if (picked.canceled || !picked.filePath) return { ok: true, value: { via: 'none' } };
+  });
+  if (!file) return { ok: true, value: { via: 'none' } };
   try {
     // Windows line endings, so Notepad on any version shows it properly.
-    writeFileSync(picked.filePath, text.replace(/\n/g, '\r\n'), 'utf8');
+    writeFileSync(file, text.replace(/\n/g, '\r\n'), 'utf8');
   } catch (err) {
     log.warn('saving a suggestion failed', err);
     return saveFailed(err);
   }
-  return { ok: true, value: { via: 'file', file: picked.filePath } };
+  return { ok: true, value: { via: 'file', file } };
 }

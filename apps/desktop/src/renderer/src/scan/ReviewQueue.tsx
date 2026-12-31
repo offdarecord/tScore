@@ -12,7 +12,15 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { acceptedCardTypes, missedSectionScore, sectionScores } from '@tscore/core';
-import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useWords, type Words } from '../words';
 import { riderFoundWords } from './riderFound';
@@ -21,12 +29,15 @@ import type {
   CardPhotoView,
   DecideScores,
   OpenEvent,
+  ReviewedItem,
   ReviewItem,
 } from '../../../shared/ipc';
 import type { CardToEnter } from '../cards/ManualEntry';
 import { ErrorAlert } from '../ErrorAlert';
+import { clock } from '../course/shared';
 import { WarningIcon } from './AlreadySaved';
 import { undoWords } from './LastCard';
+import { Reviewed } from './Reviewed';
 import {
   dropNewestReview,
   noteReviewAction,
@@ -57,6 +68,7 @@ const REASONS: Record<
   | 'review.lowConf'
   | 'review.edgeDamaged'
   | 'review.lap2OnLap1'
+  | 'review.typedIn'
 > = {
   NO_PUNCH: 'review.noPunch',
   MULTI_PUNCH: 'review.multiPunch',
@@ -64,6 +76,8 @@ const REASONS: Record<
   EDGE_DAMAGED: 'review.edgeDamaged',
   // Two laps on one card (#513): lap 2's punch is probably on lap 1's row.
   LAP2_ON_LAP1: 'review.lap2OnLap1',
+  // Not read at all, so typed in by hand (#207): only seen looking over it again (#634).
+  UNREAD: 'review.typedIn',
 };
 
 /**
@@ -73,14 +87,18 @@ const REASONS: Record<
  * last save, missed score or discard, then the one before, and the card is back to decide again.
  * Doubtful rows come up one at a time, large, each scored with its number key or a click; Enter
  * saves once every row has a score. The keys go to one card: the first, or the one last clicked.
+ * Cards already reviewed fold away at the bottom, to look over again (#634).
  */
 export function ReviewQueue({
   event,
   scoreValues,
+  showReviewed = false,
   onManualEntry,
 }: {
   event: OpenEvent;
   scoreValues?: readonly number[];
+  /** Start with the cards already reviewed unfolded. */
+  showReviewed?: boolean;
   /**
    * Go to Manual entry, for a card that's easier typed in than decided here: with the card, for
    * one the scan desk couldn't read (#207).
@@ -89,6 +107,10 @@ export function ReviewQueue({
 }) {
   const { t } = useTranslation();
   const [items, setItems] = useState<ReviewItem[] | null>(null);
+  const [reviewed, setReviewed] = useState<readonly ReviewedItem[]>([]);
+  const [unfolded, setUnfolded] = useState(showReviewed);
+  /** The reviewed card being looked over again, on its own or going through them all. */
+  const [again, setAgain] = useState<{ id: string; all: boolean } | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [saved, setSaved] = useWords();
   /** The card last clicked or tabbed into: the keys score that one. */
@@ -102,6 +124,20 @@ export function ReviewQueue({
   useEffect(() => {
     void window.tscore.reviewQueue().then((r) => (r.ok ? setItems(r.value) : setError(r.error)));
   }, [event]);
+
+  // Asked for again whenever the queue changes: each change here moves a card in or out of it.
+  useEffect(() => {
+    if (!items) return;
+    let live = true;
+    void window.tscore.reviewedCards().then((r) => {
+      if (!live) return;
+      if (r.ok) setReviewed(r.value);
+      else setError(r.error);
+    });
+    return () => {
+      live = false;
+    };
+  }, [items]);
 
   useEffect(() => {
     if (!back.current) return;
@@ -129,6 +165,12 @@ export function ReviewQueue({
     setActions((n) => n + 1);
   }
 
+  /** Look over a reviewed card again; the keys go to it. */
+  function lookAt(item: ReviewedItem | undefined, all: boolean) {
+    setAgain(item ? { id: cardId(item), all } : null);
+    if (item) setChosen(cardId(item));
+  }
+
   /** What Undo offers now: the queue's newest action. */
   const undo = reviewUndoOffer(event.folder);
 
@@ -152,8 +194,11 @@ export function ReviewQueue({
     }
     setError(null);
     setItems(r.value);
-    setSaved((t) => t('review.undone', { number: offer.number, lap: offer.lap }));
-    back.current = cardId(offer);
+    const { number, lap, action } = offer;
+    setSaved((t) =>
+      t(action === 'changed' ? 'review.undoneChange' : 'review.undone', { number, lap }),
+    );
+    if (action !== 'changed') back.current = cardId(offer);
   }
 
   // Ctrl+Z undoes the queue's newest action, unless typing in a box (its own undo).
@@ -161,7 +206,13 @@ export function ReviewQueue({
 
   if (!items) return error ? <ErrorAlert error={error} /> : null;
 
-  const toScore = items.filter((i) => !i.unread).map(cardId);
+  const lookingAt = again ? reviewed.findIndex((i) => cardId(i) === again.id) : -1;
+  const looking = reviewed[lookingAt];
+  const next = again?.all ? reviewed[lookingAt + 1] : undefined;
+  const toScore = [
+    ...items.filter((i) => !i.unread).map(cardId),
+    ...(looking ? [cardId(looking)] : []),
+  ];
   const active = toScore.find((id) => id === chosen) ?? toScore[0];
 
   return (
@@ -225,9 +276,65 @@ export function ReviewQueue({
           </Button>
         </Group>
       )}
+      <Reviewed
+        items={reviewed}
+        open={unfolded}
+        onToggle={() => {
+          setUnfolded(!unfolded);
+          setAgain(null);
+        }}
+        looking={looking ? { item: looking, n: lookingAt + 1 } : null}
+        onLook={lookAt}
+        name={(item) => cardName(t, item)}
+        why={(reason) => t(reasonKey(reason))}
+        card={
+          looking && (
+            <ReviewCard
+              // Afresh for each card, and if its scores change (an undo).
+              key={`${cardId(looking)}:${looking.scores.join()}`}
+              item={looking}
+              values={sectionScores(scoreValues ?? looking.scoreValues, looking.sectionRule)}
+              active={cardId(looking) === active}
+              onActivate={() => setChosen(cardId(looking))}
+              showType={acceptedCardTypes(event.setup.event).length > 1}
+              again={{
+                decidedAt: looking.decidedAt,
+                hasNext: next !== undefined,
+                onKept: () => {
+                  lookAt(next, true);
+                  setSaved(
+                    again?.all && !next
+                      ? (t) => t('review.lookedOver', { count: reviewed.length })
+                      : null,
+                  );
+                },
+                onBack: () => setAgain(null),
+              }}
+              onSaved={(queue, words, what) => {
+                done(looking, queue, words, what);
+                lookAt(next, true);
+              }}
+              onError={setError}
+            />
+          )
+        }
+      />
     </Stack>
   );
 }
+
+/** Why a section was left to a person, as a message key. */
+const reasonKey = (reason: string | null) => REASONS[reason ?? ''] ?? 'review.notDecided';
+
+/** What a card is called: its rider, class, day and lap. */
+const cardName = (t: TFunction, item: ReviewItem) =>
+  t('review.label', {
+    number: item.number,
+    name: item.name ? t('review.labelName', { name: item.name }) : '',
+    class: item.className,
+    day: item.day,
+    lap: item.lap,
+  });
 
 /** A card's photo, and the card straightened out of it when tScore knows where it lies. */
 interface LoadedPhoto {
@@ -267,7 +374,16 @@ function useCardPhoto(item: ReviewItem): LoadedPhoto | null {
  * question ringed. Click it to see it large. A card scanned before 0.9.0 (or not read at all)
  * shows the whole photo.
  */
-function Photo({ item, photo: loaded }: { item: ReviewItem; photo: LoadedPhoto | null }) {
+function Photo({
+  item,
+  photo: loaded,
+  settled = false,
+}: {
+  item: ReviewItem;
+  photo: LoadedPhoto | null;
+  /** Looked over again: nothing left to decide. */
+  settled?: boolean;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [whole, setWhole] = useState(false);
@@ -298,7 +414,7 @@ function Photo({ item, photo: loaded }: { item: ReviewItem; photo: LoadedPhoto |
         />
       </UnstyledButton>
       <Text size="sm" c="dimmed" maw={260} ta="center">
-        {t(straight && marked.length ? 'review.photoHintRinged' : 'review.photoHint')}
+        {t(straight && marked.length && !settled ? 'review.photoHintRinged' : 'review.photoHint')}
       </Text>
       <Modal
         opened={open}
@@ -401,22 +517,18 @@ function CardFrame(props: {
   photo: LoadedPhoto | null;
   /** Clicked or tabbed into. */
   onActivate?: () => void;
+  /** A card looked over again (#634), inside the list's box: no border of its own. */
+  plain?: boolean;
   children: ReactNode;
 }) {
   const { item } = props;
   const { t } = useTranslation();
-  const label = t('review.label', {
-    number: item.number,
-    name: item.name ? t('review.labelName', { name: item.name }) : '',
-    class: item.className,
-    day: item.day,
-    lap: item.lap,
-  });
+  const label = cardName(t, item);
   return (
     <Paper
-      withBorder
+      withBorder={!props.plain}
       radius="md"
-      p="lg"
+      p={props.plain ? 0 : 'lg'}
       component="section"
       aria-label={label}
       id={cardId(item)}
@@ -424,7 +536,7 @@ function CardFrame(props: {
       onPointerDown={props.onActivate}
     >
       <Group align="flex-start" gap="lg" wrap="nowrap">
-        <Photo item={item} photo={props.photo} />
+        <Photo item={item} photo={props.photo} settled={props.plain ?? false} />
         <Stack gap="sm" style={{ flex: 1 }}>
           <Title order={3} size="h4">
             {label}
@@ -495,17 +607,27 @@ function ReviewCard(props: {
   /** The keys score this card: the queue's first, or the one last clicked. */
   active: boolean;
   onActivate: () => void;
+  /** Settled already, and being looked over again (#634): starts from the scores it has. */
+  again?: {
+    readonly decidedAt: string;
+    /** Going through them all, with another card after this one. */
+    readonly hasNext: boolean;
+    /** Kept as it is: nothing to save. */
+    readonly onKept: () => void;
+    readonly onBack: () => void;
+  };
   onSaved: (items: ReviewItem[], words: Words, what: Done) => void;
   onError: (e: AppError) => void;
 }) {
   const { t } = useTranslation();
-  const { item, values, active } = props;
+  const { item, values, active, again } = props;
   const photo = useCardPhoto(item);
-  const [picked, setPicked] = useState<Picked>({});
+  const [picked, setPicked] = useState<Picked>(() => (again ? scoresOf(item) : {}));
   /** The row being decided: doubtful rows come up one at a time. */
   const [at, setAt] = useState(0);
   const [busy, setBusy] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
+  const buttonsRef = useRef<HTMLDivElement>(null);
   /** The row's words and close-up: what the desk judges the score from. */
   const lookRef = useRef<HTMLDivElement>(null);
 
@@ -514,27 +636,50 @@ function ReviewCard(props: {
   const few = values.length <= 6;
   const row = item.sections[at];
   const ready = sections.every((s) => picked[s] !== undefined);
+  // Looking over a card again: the sections given another score than they have.
+  const changed = again ? sections.filter((s) => picked[s] !== item.scores[s - 1]) : [];
   // Every undecided section has no punch at all: the desk may score them as missed (#291).
-  const missed = item.sections.every((s) => s.reason === 'NO_PUNCH') ? sections : [];
+  const missed = !again && item.sections.every((s) => s.reason === 'NO_PUNCH') ? sections : [];
 
   async function decide(scores: DecideScores['scores']) {
     if (busy) return;
     setBusy(true);
-    const r = await window.tscore.decideScores({
-      number: item.number,
-      day: item.day,
-      lap: item.lap,
-      scores,
-    });
-    setBusy(false);
+    let r: Awaited<ReturnType<typeof window.tscore.decideScores>>;
+    try {
+      r = await window.tscore.decideScores({
+        number: item.number,
+        day: item.day,
+        lap: item.lap,
+        scores,
+      });
+    } finally {
+      setBusy(false);
+    }
     if (!r.ok) return props.onError(r.error);
-    props.onSaved(r.value, (t) => t('review.saved', { number: item.number, lap: item.lap }), {
-      action: scores.some((s) => s.missed) ? 'missed' : 'decided',
+    const { number, lap } = item;
+    props.onSaved(r.value, (t) => t(again ? 'review.changed' : 'review.saved', { number, lap }), {
+      action: again ? 'changed' : scores.some((s) => s.missed) ? 'missed' : 'decided',
       sections: scores.map((s) => s.section),
     });
   }
-  const save = () =>
-    void decide(sections.map((section) => ({ section, value: picked[section] ?? 0 })));
+  function save() {
+    if (again && changed.length === 0) return again.onKept();
+    void decide(
+      (again ? changed : sections).map((section) => ({ section, value: picked[section] ?? 0 })),
+    );
+  }
+
+  // A card looked over again opens at the bottom of the screen: bring its buttons into view, once
+  // it's drawn and again when its photo, then the close-up, make it taller. The focus goes to it.
+  const looking = again !== undefined;
+  const whole = photo?.whole;
+  const straight = photo?.straight;
+  useLayoutEffect(() => {
+    if (looking) rowRef.current?.focus({ preventScroll: true });
+  }, [looking]);
+  useLayoutEffect(() => {
+    if (looking) buttonsRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [looking, whole, straight]);
 
   /** Show a row, with the focus on it rather than on a button from the row before. */
   function show(i: number) {
@@ -559,8 +704,10 @@ function ReviewCard(props: {
     const back = e.key === 'Backspace' && at > 0;
     // On a button, Enter presses that button.
     const enter = e.key === 'Enter' && ready && !on?.closest('button, a, input');
-    if (score === null && !back && !enter) return;
+    const leave = again !== undefined && e.key === 'Escape';
+    if (score === null && !back && !enter && !leave) return;
     e.preventDefault();
+    if (leave) return again.onBack();
     const box = lookRef.current?.getBoundingClientRect();
     if (!box || box.top < 0 || box.bottom > window.innerHeight) {
       rowRef.current?.scrollIntoView({ block: 'center' });
@@ -579,12 +726,12 @@ function ReviewCard(props: {
 
   const hint = { visibility: active ? 'visible' : 'hidden' } as const;
   return (
-    <CardFrame item={item} photo={photo} onActivate={props.onActivate}>
+    <CardFrame item={item} photo={photo} onActivate={props.onActivate} plain={looking}>
       {props.showType && item.cardType && (
         <Text>{t('scan.readAs', { name: item.cardType.name })}</Text>
       )}
       <Text>
-        {t('review.readSoFar')}{' '}
+        {t(again ? 'review.scoresSaved' : 'review.readSoFar')}{' '}
         {item.scores.map((s, i) => (
           <Text key={i} span fw={700} mr={6}>
             {picked[i + 1] ?? s ?? '?'}
@@ -619,10 +766,17 @@ function ReviewCard(props: {
           <Stack gap="xs" w="100%" ref={lookRef}>
             <Text fw={600} aria-live="polite">
               {many && `${t('review.rowOf', { n: at + 1, count: sections.length })} `}
-              {t('review.section', {
-                section: row.section,
-                reason: t(REASONS[row.reason ?? ''] ?? 'review.notDecided'),
-              })}
+              {again
+                ? t('review.sectionScored', {
+                    section: row.section,
+                    reason: t(reasonKey(row.reason)),
+                    score: item.scores[row.section - 1] ?? '?',
+                    time: clock(again.decidedAt),
+                  })
+                : t('review.section', {
+                    section: row.section,
+                    reason: t(reasonKey(row.reason)),
+                  })}
             </Text>
             {photo?.straight && item.view && (
               <CloseUp src={photo.straight} view={item.view} section={row.section} />
@@ -649,23 +803,37 @@ function ReviewCard(props: {
           {/* The keys go to one card. Its hints keep their room on the others: clicking a card
               must not move the button being clicked. */}
           <Text size="sm" c="dimmed" style={hint}>
-            {ready
-              ? t(many ? 'review.keysAllScored' : 'review.keysScored')
-              : keysScore(values)
-                ? t(at > 0 ? 'review.keysBack' : 'review.keys')
-                : t('review.clickScore')}
+            {again
+              ? t(many ? 'review.keysAgainMany' : 'review.keysAgain')
+              : ready
+                ? t(many ? 'review.keysAllScored' : 'review.keysScored')
+                : keysScore(values)
+                  ? t(at > 0 ? 'review.keysBack' : 'review.keys')
+                  : t('review.clickScore')}
           </Text>
         </Stack>
       )}
-      <Group>
+      <Group ref={buttonsRef}>
         <Button
           disabled={!ready}
           loading={busy}
           onClick={save}
-          rightSection={<Kbd style={hint}>Enter</Kbd>}
+          rightSection={<Kbd style={hint}>{t('keys.enter')}</Kbd>}
         >
-          {t('review.save')}
+          {again
+            ? againWords(t, changed.length, sections, picked, again.hasNext)
+            : t('review.save')}
         </Button>
+        {again && (
+          <Button
+            variant="default"
+            disabled={busy}
+            onClick={again.onBack}
+            rightSection={<Kbd style={hint}>{t('keys.esc')}</Kbd>}
+          >
+            {t('review.backToList')}
+          </Button>
+        )}
         {missed.length > 0 && (
           <Button
             color="yellow.5"
@@ -689,16 +857,44 @@ function ReviewCard(props: {
             })}
           </Button>
         )}
-        <DiscardButton
-          item={item}
-          onDiscarded={(next, words) =>
-            props.onSaved(next, words, { action: 'discarded', sections: [] })
-          }
-          onError={props.onError}
-        />
+        {!again && (
+          <DiscardButton
+            item={item}
+            onDiscarded={(next, words) =>
+              props.onSaved(next, words, { action: 'discarded', sections: [] })
+            }
+            onError={props.onError}
+          />
+        )}
       </Group>
     </CardFrame>
   );
+}
+
+/** The scores the sections in doubt have now. */
+function scoresOf(item: ReviewItem): Picked {
+  return Object.fromEntries(
+    item.sections.flatMap(({ section }) => {
+      const v = item.scores[section - 1];
+      return v === null || v === undefined ? [] : [[section, v]];
+    }),
+  );
+}
+
+/** What Enter does on a card looked over again: keep or change its score, and what's next. */
+function againWords(
+  t: TFunction,
+  changed: number,
+  sections: readonly number[],
+  picked: Picked,
+  hasNext: boolean,
+): string {
+  const [only] = sections;
+  const one = sections.length === 1 && only !== undefined;
+  const what = one
+    ? t(changed ? 'review.changeOne' : 'review.keepOne', { score: picked[only] })
+    : t(changed ? 'review.changeMany' : 'review.keepMany');
+  return hasNext ? t('review.thenNext', { what }) : what;
 }
 
 /** One row of the straightened card, large, with the rows above and below it to compare. */

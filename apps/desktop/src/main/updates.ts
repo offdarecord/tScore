@@ -152,6 +152,7 @@ export function startUpdates(onChange: (status: UpdateStatus) => void): void {
   try {
     saved = JSON.parse(readFileSync(savedFile(), 'utf8')) as Saved;
   } catch {
+    // First start, or a damaged file: only when this version was last seen is lost.
     saved = {};
   }
   const version = app.getVersion();

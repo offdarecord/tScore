@@ -13,9 +13,10 @@ import {
   setupReadingOf,
   UnreadCards,
 } from '@tscore/store';
-import { app, dialog, type BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 import log from 'electron-log/main';
 import type { Outcome } from '../shared/ipc';
+import { chooseSave } from './dialogs';
 import { currentStore } from './events';
 import { saveFailed } from './app-error';
 import { t } from './i18n';
@@ -27,10 +28,6 @@ let photos: CardSetupPhotos | null = null;
 export function cardSetupPhotos(): CardSetupPhotos {
   photos ??= new CardSetupPhotos(app.getPath('userData'));
   return photos;
-}
-
-function save(win: BrowserWindow | null, options: Electron.SaveDialogOptions) {
-  return win ? dialog.showSaveDialog(win, options) : dialog.showSaveDialog(options);
 }
 
 export const cardSetupHandlers = {
@@ -57,20 +54,20 @@ export const cardSetupHandlers = {
   async saveOne(name: unknown, win: BrowserWindow | null): Promise<Outcome<string | null>> {
     const from = cardSetupPhotos().pngPath(name);
     if (!from) return { ok: true, value: null };
-    const picked = await save(win, {
+    const file = await chooseSave(win, {
       title: t('dialog.saveSetupPhoto'),
       defaultPath: join(app.getPath('documents'), `tScore card setup ${String(name)}.png`),
       filters: [{ name: t('dialog.png'), extensions: ['png'] }],
     });
-    if (picked.canceled || !picked.filePath) return { ok: true, value: null };
+    if (!file) return { ok: true, value: null };
     try {
-      copyFileSync(from, picked.filePath);
+      copyFileSync(from, file);
     } catch (err) {
       log.warn('saving a card setup photo failed', err);
       return saveFailed(err);
     }
     log.info('card setup photo saved', { file: `${String(name)}.png` });
-    return { ok: true, value: picked.filePath };
+    return { ok: true, value: file };
   },
 
   /**
@@ -82,12 +79,12 @@ export const cardSetupHandlers = {
     win: BrowserWindow | null,
   ): Promise<Outcome<string | null>> {
     const include = withPhotos === true;
-    const picked = await save(win, {
+    const file = await chooseSave(win, {
       title: t('dialog.saveReport'),
       defaultPath: join(app.getPath('documents'), problemReportName(new Date())),
       filters: [{ name: t('dialog.zip'), extensions: ['zip'] }],
     });
-    if (picked.canceled || !picked.filePath) return { ok: true, value: null };
+    if (!file) return { ok: true, value: null };
     const store = currentStore();
     const unread = store ? new UnreadCards(store.folder) : null;
     try {
@@ -108,12 +105,12 @@ export const cardSetupHandlers = {
         // The open event's frames the scan desk couldn't read (#203).
         ...(include && unread && { unreadCards: unread.files() }),
       });
-      writeFileSync(picked.filePath, zip);
+      writeFileSync(file, zip);
     } catch (err) {
       log.warn('saving a problem report failed', err);
       return saveFailed(err);
     }
     log.info('problem report saved', { withPhotos: include, eventOpen: store !== null });
-    return { ok: true, value: picked.filePath };
+    return { ok: true, value: file };
   },
 };

@@ -1,5 +1,58 @@
 # Changelog
 
+## [0.9.21](https://github.com/offdarecord/tScore/compare/v0.9.20...v0.9.21) (2026-12-29)
+
+
+### Added
+
+* **Look back over cards already reviewed.** The Review queue has an **Already reviewed** list, folded away at the bottom. Look again at one card or go through them all, and change a score if it needs it. Undo puts the old score back. Once every card is in, Results has a button to look over them too ([#635](https://github.com/offdarecord/tScore/issues/635))
+* **How-to videos in Help.** Before the event and Event day link to short videos showing how to do the job. They open in your web browser, so they need the internet ([#637](https://github.com/offdarecord/tScore/issues/637))
+
+
+### Fixed
+
+* **An event with final results saves as one file.** You no longer have to reopen the results first to send the event to your series keeper ([#633](https://github.com/offdarecord/tScore/issues/633))
+
+## [0.9.20](https://github.com/offdarecord/tScore/compare/v0.9.19...v0.9.20) (2026-12-29)
+
+
+### Added
+
+* **Undo a card you've just typed in.** On Manual entry, press Ctrl+Z or choose **Undo** beside the "Saved" message, and the card comes straight back out. Undo is there until you choose the next rider. Penalties already on that lap stay ([#631](https://github.com/offdarecord/tScore/issues/631))
+
+
+### Fixed
+
+* **Manual entry keeps the cursor in the box you're typing in.** On a slow laptop, it could jump to another box as you typed ([#628](https://github.com/offdarecord/tScore/issues/628))
+
+## [0.9.19](https://github.com/offdarecord/tScore/compare/v0.9.18...v0.9.19) (2026-12-28)
+
+
+### Added
+
+* **Set sections and laps for every class at once.** The Classes table on New event and Event setup starts with an **All classes** row. Change any class that differs in its own row. Undo puts back what was there ([#613](https://github.com/offdarecord/tScore/issues/613))
+* **Mark DNF from any row on Progress.** Riders still out also have **Mark DNS…** until their first card is in. Press Enter to confirm, or Esc to cancel ([#612](https://github.com/offdarecord/tScore/issues/612))
+* **The Scan desk reads more worn labels.** When the QR code won't read, it reads the printed rider number and lap more often. It only suggests the rider: you still press Enter ([#608](https://github.com/offdarecord/tScore/issues/608))
+* **Camera setup shows how to turn the brightness down**, with a moving picture, and a progress bar while it tunes ([#610](https://github.com/offdarecord/tScore/issues/610))
+
+
+### Changed
+
+* **Riders: Entry Place comes first**, and the entry list button has a spreadsheet picture ([#607](https://github.com/offdarecord/tScore/issues/607))
+* Shortcuts are drawn as keys on buttons and boxes ([#617](https://github.com/offdarecord/tScore/issues/617))
+
+
+### Fixed
+
+* **The Scan desk asks you when a hole sits between two scores**, even if only one of its pictures shows it ([#614](https://github.com/offdarecord/tScore/issues/614))
+* **The Scan desk notices sooner when a card is lifted off**, or swapped for the next one ([#616](https://github.com/offdarecord/tScore/issues/616))
+* The Scan desk no longer warns of a shadow on small Tasmanian cards in even light ([#615](https://github.com/offdarecord/tScore/issues/615))
+* The camera you choose in Camera setup is used on every screen ([#611](https://github.com/offdarecord/tScore/issues/611))
+* **Save results… works again after a save fails.** Some failures used to block every later save until tScore was restarted ([#618](https://github.com/offdarecord/tScore/issues/618))
+* **A card decided in the Review queue, or a rider's changes, saves completely or not at all** ([#618](https://github.com/offdarecord/tScore/issues/618))
+* The log says why a backup copy failed ([#618](https://github.com/offdarecord/tScore/issues/618))
+* In German, Spanish and French, key names, suggested file names and the page after signing in to Entry Place are translated ([#621](https://github.com/offdarecord/tScore/issues/621))
+
 ## [0.9.18](https://github.com/offdarecord/tScore/compare/v0.9.17...v0.9.18) (2026-12-27)
 
 **Update every laptop that scans before you print labels with this version.** tScore 0.9.17 and earlier can't read the new labels. This version reads both the old labels and the new ones.

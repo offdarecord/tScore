@@ -1,4 +1,4 @@
-<!-- translated-from: c1536c92 -->
+<!-- translated-from: 6d65c1e3 -->
 
 # Excepciones de tarjeta <a id="card-exceptions"></a>
 
@@ -61,8 +61,9 @@ la perforación de la vuelta 2 en la fila de la vuelta 1: una persona decide las
 tarjeta.
 
 En una tarjeta VIC 16, los comisarios suelen perforar un 1 o un 2 pegado a la columna negra de
-zonas. tScore busca la perforación también ahí y la lee como esa puntuación cuando es la única de la
-fila. Una fila con otra perforación sigue pasando a una persona.
+zonas (fila K de la imagen). tScore busca la perforación también ahí y la lee como esa puntuación
+cuando es la única de la fila. Una fila con otra perforación sigue pasando a una persona, igual que
+una perforación que queda en su mayor parte sobre la columna.
 
 La cámara toma varias imágenes de cada tarjeta mientras está quieta. Si no coinciden en una zona
 (la tarjeta se movió, o la luz parpadeó), esa zona va a una persona.

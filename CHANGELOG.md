@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.22](https://github.com/offdarecord/tScore/compare/v0.9.21...v0.9.22) (2026-12-31)
+
+
+### Fixed
+
+* **deps:** update js-yaml, and link the new card labels video ([#646](https://github.com/offdarecord/tScore/issues/646)) ([d2cc0c1](https://github.com/offdarecord/tScore/commit/d2cc0c1ca7b10a965bb3e0ef4cdb6058d2261274))
+
 ## [0.9.21](https://github.com/offdarecord/tScore/compare/v0.9.20...v0.9.21) (2026-12-29)
 
 

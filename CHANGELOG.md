@@ -3,9 +3,15 @@
 ## [0.9.22](https://github.com/offdarecord/tScore/compare/v0.9.21...v0.9.22) (2026-12-31)
 
 
+### Added
+
+* **More how-to videos in Help.** New short videos cover the pre-event check, the Review queue, late entries and riders who don't finish, and checking and sharing results. The card labels video now shows how to set the print quality. They open in your web browser, so they need the internet ([#639](https://github.com/offdarecord/tScore/issues/639), [#641](https://github.com/offdarecord/tScore/issues/641), [#646](https://github.com/offdarecord/tScore/issues/646))
+
+
 ### Fixed
 
-* **deps:** update js-yaml, and link the new card labels video ([#646](https://github.com/offdarecord/tScore/issues/646)) ([d2cc0c1](https://github.com/offdarecord/tScore/commit/d2cc0c1ca7b10a965bb3e0ef4cdb6058d2261274))
+* **Corrections to the guide in Help**, in all four languages. It now says how to install an update straight away, and that an event saved as one file takes its card types with it ([#645](https://github.com/offdarecord/tScore/issues/645))
+* Updated a library with a known security problem ([#646](https://github.com/offdarecord/tScore/issues/646))
 
 ## [0.9.21](https://github.com/offdarecord/tScore/compare/v0.9.20...v0.9.21) (2026-12-29)
 

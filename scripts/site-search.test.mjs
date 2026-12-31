@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 const SITE = 'https://offdarecord.github.io/tScore/';
 const site = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'site');
 const pages = readdirSync(site)
-  .filter((f) => f.endsWith('.html'))
+  // Not a page: Google Search Console reads google….html to check that the website is ours.
+  .filter((f) => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/.test(f))
   .map((file) => {
     const html = readFileSync(join(site, file), 'utf8');
     const find = (pattern) => html.match(pattern)?.[1];
@@ -47,6 +48,11 @@ describe('Website pages in search results', () => {
   it('no two pages share a title or description', () => {
     expect(new Set(pages.map((p) => p.title)).size).toBe(pages.length);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
+  });
+
+  it("keeps Google Search Console's ownership file as Google gave it", () => {
+    const file = 'google7b1c35f7f47062bb.html';
+    expect(readFileSync(join(site, file), 'utf8').trim()).toBe(`google-site-verification: ${file}`);
   });
 
   it('the sitemap lists every page and nothing else', () => {

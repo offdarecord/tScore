@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   describeTypedScoreProblem,
@@ -112,8 +112,8 @@ describe('gate trials (ADR 0018)', () => {
     expect(typing('6x')).toBe('6.x');
   });
 
-  it('whatever is typed, the formatted text reads as the same sections', () => {
-    fc.assert(
+  it('whatever is typed, the formatted text reads as the same sections', async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.integer({ min: 0, max: 11 }), { minLength: 1, maxLength: 30 }),
         (s) => {

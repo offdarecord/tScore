@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { computeResults } from './compute.js';
 import { DEFAULT_SCORING, type CardInput, type EntryInput, type EventInput } from './model.js';
@@ -71,8 +71,8 @@ const OPTIONS = {
 const entriesOf = (e: EventInput) => computeResults(e, OPTIONS).results.classes[0]!.entries;
 
 describe('DNF on one day of a multi-day event: properties (#416)', () => {
-  it('never places a DNF rider, and lists them after everyone who finished', () => {
-    fc.assert(
+  it('never places a DNF rider, and lists them after everyone who finished', async () => {
+    await fc.assert(
       fc.property(events, ({ input }) => {
         const es = entriesOf(input);
         const firstDnf = es.findIndex((e) => e.status === 'dnf');
@@ -84,8 +84,8 @@ describe('DNF on one day of a multi-day event: properties (#416)', () => {
     );
   });
 
-  it("places the riders who finished exactly as if the DNF riders weren't entered", () => {
-    fc.assert(
+  it("places the riders who finished exactly as if the DNF riders weren't entered", async () => {
+    await fc.assert(
       fc.property(events, ({ input }) => {
         const finishers = new Set(
           input.entries.filter((e) => e.status === 'riding').map((e) => e.number),
@@ -102,8 +102,8 @@ describe('DNF on one day of a multi-day event: properties (#416)', () => {
     );
   });
 
-  it('marks exactly the days not finished, and still shows every lap ridden', () => {
-    fc.assert(
+  it('marks exactly the days not finished, and still shows every lap ridden', async () => {
+    await fc.assert(
       fc.property(events, ({ input, riders }) => {
         for (const e of entriesOf(input)) {
           const r = riders[e.number - 1]!;

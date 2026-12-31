@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   SCORE_VALUES,
@@ -29,8 +29,8 @@ describe('gate trials (ADR 0018)', () => {
     expect(sectionScores(card, 'one_value')).toEqual(card);
   });
 
-  it('every sum of different gates is a section score, and nothing else is', () => {
-    fc.assert(
+  it('every sum of different gates is a section score, and nothing else is', async () => {
+    await fc.assert(
       fc.property(fc.subarray([1, 2, 3, 5]), (gates) => {
         const sum = gates.reduce((a, b) => a + b, 0);
         expect(sectionScores(card, 'sum_of_gates')).toContain(sum);

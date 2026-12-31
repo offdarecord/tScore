@@ -58,6 +58,21 @@ export default tseslint.config(
       globals: { ...globals.node },
     },
   },
+  // A property test's `assert` is a promise since fast-check 5: without `await`, the test ends
+  // before its property has been checked, and a failure isn't pinned to the test.
+  {
+    files: ['packages/**/*.test.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "ExpressionStatement > CallExpression[callee.object.name='fc'][callee.property.name='assert']",
+          message: 'Write `await fc.assert(…)` in an async test: it returns a promise.',
+        },
+      ],
+    },
+  },
   // No `any` in the pure packages (Definition of Done).
   {
     files: ['packages/core/**/*.ts', 'packages/vision/**/*.ts', 'packages/store/**/*.ts'],

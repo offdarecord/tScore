@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { computeResults } from './compute.js';
 import { countBackRiders, countBacks } from './countback.js';
@@ -50,8 +50,8 @@ const OPTIONS = {
 const entriesOf = (e: EventInput) => computeResults(e, OPTIONS).results.classes[0]!.entries;
 
 describe('ranking properties', () => {
-  it('never puts a higher total ahead of a lower one (normal trials)', () => {
-    fc.assert(
+  it('never puts a higher total ahead of a lower one (normal trials)', async () => {
+    await fc.assert(
       fc.property(events, (e) => {
         const totals = entriesOf(e).map((x) => x.total ?? 0);
         expect(totals).toEqual([...totals].sort((a, b) => a - b));
@@ -59,8 +59,8 @@ describe('ranking properties', () => {
     );
   });
 
-  it('places are 1-based, never decrease, and only repeat on a tie', () => {
-    fc.assert(
+  it('places are 1-based, never decrease, and only repeat on a tie', async () => {
+    await fc.assert(
       fc.property(events, (e) => {
         const es = entriesOf(e);
         es.forEach((x, i) => {
@@ -72,8 +72,8 @@ describe('ranking properties', () => {
     );
   });
 
-  it('gives the same results whatever order riders and cards arrive in', () => {
-    fc.assert(
+  it('gives the same results whatever order riders and cards arrive in', async () => {
+    await fc.assert(
       fc.property(events, fc.integer(), (e, seed) => {
         const shuffled: EventInput = {
           ...e,
@@ -87,8 +87,8 @@ describe('ranking properties', () => {
     );
   });
 
-  it('explains every count-back: neighbours on the same total with different places (#417)', () => {
-    fc.assert(
+  it('explains every count-back: neighbours on the same total with different places (#417)', async () => {
+    await fc.assert(
       fc.property(events, (e) => {
         const cls = computeResults(e, OPTIONS).results.classes[0]!;
         const es = cls.entries;
@@ -112,8 +112,8 @@ describe('ranking properties', () => {
     );
   });
 
-  it('totals equal the sum of every section score', () => {
-    fc.assert(
+  it('totals equal the sum of every section score', async () => {
+    await fc.assert(
       fc.property(events, (e) => {
         for (const x of entriesOf(e)) {
           const cards = e.cards.filter((c) => c.number === x.number);

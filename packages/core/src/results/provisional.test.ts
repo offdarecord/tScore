@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { computeResults } from './compute.js';
 import { DEMO_OPTIONS } from './demo-event.test-fixture.js';
@@ -252,8 +252,8 @@ describe('provisional ranking properties (#161)', () => {
   const lapsIn = (input: EventInput, n: number) =>
     input.cards.filter((c: CardInput) => c.number === n).length;
 
-  it('no-card riders never hold a place and always follow riders with cards', () => {
-    fc.assert(
+  it('no-card riders never hold a place and always follow riders with cards', async () => {
+    await fc.assert(
       fc.property(events, (input) => {
         const r = entries(input);
         const firstNoCard = r.findIndex((e) => lapsIn(input, e.number) === 0);
@@ -266,8 +266,8 @@ describe('provisional ranking properties (#161)', () => {
     );
   });
 
-  it('positions start at 1 and never go down; laps in never go up', () => {
-    fc.assert(
+  it('positions start at 1 and never go down; laps in never go up', async () => {
+    await fc.assert(
       fc.property(events, (input) => {
         const placed = entries(input).filter((e) => e.position !== null);
         placed.forEach((e, i) => {

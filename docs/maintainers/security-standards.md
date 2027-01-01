@@ -77,15 +77,19 @@ Chapters with nothing for tScore to test:
 | 2    | No Node in a window                                 | `apps/desktop/e2e/security.spec.ts`: "every window is isolated and sandboxed, and has no Node or Electron in it"     |
 | 3    | Windows are isolated from tScore's own code         | `apps/desktop/e2e/security.spec.ts`: "every window is isolated and sandboxed, and has no Node or Electron in it"     |
 | 4    | Windows are sandboxed                               | `apps/desktop/src/main/security.test.ts`: "are made in three places, each isolated and sandboxed"                    |
+| 5    | Windows get only the permissions they need          | `apps/desktop/e2e/window.spec.ts`: "the screens can copy and use the camera, and nothing more"                       |
 | 6    | Web security stays on                               | `apps/desktop/src/main/security.test.ts`: "never turn a protection off"                                              |
 | 7    | A strict content policy                             | `apps/desktop/e2e/security.spec.ts`: "the window runs no code but its own, and loads nothing from elsewhere"         |
 | 8    | Nothing insecure is let in                          | `apps/desktop/src/main/security.test.ts`: "never turn a protection off"                                              |
 | 9    | No experimental features                            | `apps/desktop/src/main/security.test.ts`: "never turn a protection off"                                              |
 | 10   | No extra browser features switched on               | `apps/desktop/src/main/security.test.ts`: "never turn a protection off"                                              |
 | 11   | No web pages embedded in a window (`<webview>`)     | `apps/desktop/src/main/security.test.ts`: "never turn a protection off"                                              |
+| 13   | A window stays on tScore                            | `apps/desktop/e2e/window.spec.ts`: "the window stays on tScore, and still works after a reload"                      |
 | 14   | A window can't open another                         | `apps/desktop/e2e/security.spec.ts`: "the window never leaves tScore, and only web pages over HTTPS open outside it" |
 | 15   | Only safe addresses open outside tScore             | `apps/desktop/src/main/security.test.ts`: "opens only web pages over HTTPS and its own emails outside tScore"        |
 | 16   | Electron still gets security fixes                  | `scripts/security-checks.test.mjs`: "fails once the major is out of support"                                         |
+| 17   | Every call is checked for who's asking              | `apps/desktop/src/main/app-page.test.ts`: "is nothing else"                                                          |
+| 19   | The packaged app's switches (fuses) are set         | `scripts/check-packaged.test.mjs`: "has Electron's switches set"                                                     |
 | 20   | A window gets a fixed list of calls, never Electron | `apps/desktop/src/main/security.test.ts`: "are the listed ones: the window never gets Electron or Node"              |
 
 ## Changing a test or adding a rule

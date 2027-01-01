@@ -1,6 +1,6 @@
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import {
   DEFAULT_SERIES_POINTS,
   newEventSetup,
@@ -79,6 +79,13 @@ describe('series on this laptop', () => {
     deleteSeries(lib.eventsDir, join(store.folder, 'event.sqlite'));
     expect(existsSync(file)).toBe(false);
     expect(existsSync(join(store.folder, 'event.sqlite'))).toBe(true);
+    // Only files in the Series folder are series, however the path is written.
+    const other = join(lib.eventsDir, 'notes.json');
+    writeFileSync(other, '{}');
+    const roundabout = `${join(lib.eventsDir, 'Series')}${sep}..${sep}notes.json`;
+    deleteSeries(lib.eventsDir, roundabout);
+    saveSeries(lib.eventsDir, setup, roundabout);
+    expect(readFileSync(other, 'utf8')).toBe('{}');
     expect(() => saveSeries(lib.eventsDir, { ...setup, name: '  ' })).toThrow(
       expect.objectContaining({ code: 'STORE_SERIES_NAME' }),
     );

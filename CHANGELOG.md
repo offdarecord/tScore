@@ -5,7 +5,7 @@
 
 ### Fixed
 
-* routine security hardening of the app and its build ([#652](https://github.com/offdarecord/tScore/issues/652)) ([582cfb2](https://github.com/offdarecord/tScore/commit/582cfb2edaba85bde1cc8c4844ca7fb4c4961202))
+* **Security and privacy improvements inside tScore.** Nothing changes on any screen, and there's nothing you need to do ([#652](https://github.com/offdarecord/tScore/issues/652), [#653](https://github.com/offdarecord/tScore/issues/653))
 
 ## [0.9.22](https://github.com/offdarecord/tScore/compare/v0.9.21...v0.9.22) (2026-12-31)
 

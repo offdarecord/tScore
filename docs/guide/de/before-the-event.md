@@ -1,4 +1,4 @@
-<!-- translated-from: e079d6a3 -->
+<!-- translated-from: 9c1727f2 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -50,7 +50,7 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
   benutzen: tScore merkt sie sich für die nächste Veranstaltung dieses Vereins auf diesem
   Laptop. Sind mehrere angekreuzt, wählen Sie den
   **Standard-Kartentyp**: tScore nimmt ihn, wenn eine Karte gleich gut zu zwei Typen passt, und
-  die Manuelle Eingabe beginnt mit ihm. Jeder angekreuzte Typ braucht eine Zeile pro Sektion;
+  die Manuelle Eingabe beginnt mit ihm. Ähneln sich zwei davon für die Kamera, sagt tScore es hier: siehe [Kartentypen, die sich ähneln](event-day.md#card-types-that-look-alike). Jeder angekreuzte Typ braucht eine Zeile pro Sektion;
   die Karte mit den wenigsten Zeilen begrenzt also die **Sektionen pro Runde**.
 - **Zwei Runden auf einer Karte**: Nur ankreuzen, wenn die Karte jedes Fahrers zwei Runden
   trägt und Runde 2 in den Zeilen nach Runde 1 gelocht wird (auf einer 20-zeiligen Karte bei

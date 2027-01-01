@@ -79,8 +79,9 @@ the card again.
 [automatic saving](event-day.md#automatic-saving): the desk decides, not the card type. It's off
 for every new event, so a person confirms every card until the desk turns it on. Even with it on,
 a card with an unclear section, a card read with a different number of rows than its card type
-has, and a rider suggested from the label's printed number always wait for a person. A wrong score
-saved silently is the costliest mistake the scanner can make.
+has, a rider suggested from the label's printed number, and a card of two ticked types that
+[look alike to the camera](event-day.md#card-types-that-look-alike) always wait for a person. A
+wrong score saved silently is the costliest mistake the scanner can make.
 
 [Card exceptions](card-exceptions.md) sets out, case by case, what tScore does with a correction,
 a missed section, a torn hole, a label that won't read and more.

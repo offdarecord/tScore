@@ -31,7 +31,7 @@ import {
   type RgbaImage,
   type ViewSide,
 } from '@tscore/vision';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
   AppError,
@@ -96,7 +96,9 @@ import { DeskStats } from './DeskStats';
 import { photoView } from './reviewPhoto';
 import { savedCard } from './savedAgain';
 import {
+  couldAlsoBe,
   loadDeskReaders,
+  lookAlikeTypes,
   readCornersAsAccepted,
   selfFinding,
   type DeskReader,
@@ -381,6 +383,7 @@ export function ScanDesk({
   onSetUpCard,
   onManualEntry,
   onCameraSetup,
+  onEventSetup,
 }: {
   event: OpenEvent;
   /** Set up a new card type from one photo (#186): offered once for a card not recognised. */
@@ -389,6 +392,8 @@ export function ScanDesk({
   onManualEntry?: (card?: CardToEnter) => void;
   /** Camera setup (#277) for this camera (its device id): offered for one not checked. */
   onCameraSetup?: (camera: string) => void;
+  /** Event setup, to untick a card type that looks like another (#658). */
+  onEventSetup?: () => void;
 }) {
   const { t } = useTranslation();
   const [desk, setDesk] = useState<CardDesk | null>(null);
@@ -401,6 +406,7 @@ export function ScanDesk({
     .map((c) => c.id)
     .join(',');
   const manyTypes = (desk?.cardTypes.length ?? 0) > 1;
+  const alike = useMemo(() => lookAlikeTypes(types ?? []), [types]);
   const gates = desk?.sectionRule === 'sum_of_gates';
   useEffect(() => {
     if (accepted === undefined) return;
@@ -412,6 +418,10 @@ export function ScanDesk({
       stop = true;
     };
   }, [accepted, gates]);
+  const typesRef = useRef<readonly DeskReader[]>([]);
+  useEffect(() => {
+    typesRef.current = types ?? [];
+  }, [types]);
   // Cards found by the desk clicking their corners (#106): always for a manual-corners card,
   // and as the fallback for any card whose profile says where its grid sits.
   const corners = DESK_CORNERS && !!types?.some((t) => t.profile.grid.on_card !== undefined);
@@ -1004,6 +1014,7 @@ export function ScanDesk({
       // type. A rider suggested from the printed number (#299) is always confirmed by a person.
       // The laps on this card (#513): two on one card when the event says so.
       const onCard = lapsOnThisCard(id, current.riders, cardLapsOf(current), type.profile.rows);
+      const others = couldAlsoBe(type, typesRef.current);
       const read = verdict(
         card,
         id,
@@ -1012,7 +1023,8 @@ export function ScanDesk({
         type.profile,
         // A gate trial's card is always confirmed by a person (ADR 0018): a hole misread changes
         // its sum without anything looking wrong.
-        current.autoSaving.on && current.sectionRule !== 'sum_of_gates',
+        // So is a card another of the event's types could be (#658).
+        current.autoSaving.on && current.sectionRule !== 'sum_of_gates' && others.length === 0,
         onCard,
       );
       const asSuggested = id.from === 'printed' && id.suggested === id.number;
@@ -1039,6 +1051,7 @@ export function ScanDesk({
         image: null,
         shadow,
         onCard,
+        ...(others.length > 0 && { couldAlsoBe: others }),
         ...(look && { labelLook: look }),
         ...(paper && { paper }),
         ...(gate.current.differ && { framesDiffer: gate.current.differ }),
@@ -2236,6 +2249,8 @@ export function ScanDesk({
           key={desk.autoSaving.delaySeconds}
           setting={desk.autoSaving}
           onChange={(next) => void changeAutoSaving(next)}
+          alike={alike}
+          onEventSetup={onEventSetup}
         />
       )}
       {/* Chosen once an event, so below what the desk watches all day (#305). */}

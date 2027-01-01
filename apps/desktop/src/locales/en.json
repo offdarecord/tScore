@@ -867,6 +867,7 @@
     "cardRead": "Card read",
     "cardPlace": "The card you put down is drawn here, to check against its picture.",
     "readAs": "Read as {{name}}.",
+    "couldAlsoBe": "Could also be {{names}}. Check every score against the card.",
     "lapLine": "{{name}} · lap {{lap}}",
     "lapHeading": "Lap {{lap}}",
     "typed": " (typed)",
@@ -1743,6 +1744,14 @@
       "cameraSetup": "For a full check of a camera, with tuning and a test card, use Camera setup.",
       "openCameraSetup": "Camera setup"
     }
+  },
+  "lookAlikes": {
+    "title": "Automatic saving is off for {{names}}",
+    "why": "These cards look alike to the camera, so it could read one as another. Check each one, then press Enter to save it.",
+    "fixHere": "If your observers use only one of them, keep that one:",
+    "fixInSetup": "If your observers use only one of them, untick the others in Event setup.",
+    "keepOnly": "Use only {{name}}",
+    "goToSetup": "Go to Event setup"
   },
   "cardTypes": {
     "title": "Card types",

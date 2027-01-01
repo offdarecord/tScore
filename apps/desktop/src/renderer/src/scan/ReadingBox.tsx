@@ -18,6 +18,7 @@ import { KeyLabel } from '../KeyLabel';
 import type { CardDesk, CardPhotoView, SaveScan } from '../../../shared/ipc';
 import { AlreadySaved, WarningIcon } from './AlreadySaved';
 import { savedCard } from './savedAgain';
+import { eitherOf } from '../format';
 import type { DeskReader } from './deskCardTypes';
 import {
   lapChoices,
@@ -42,6 +43,8 @@ export interface Shown {
   readonly card: CardReading;
   /** The card type it was read as (#150). */
   readonly type: DeskReader;
+  /** The event's other card types it could be (#658): their names. */
+  readonly couldAlsoBe?: readonly string[];
   readonly verdict: Verdict;
   readonly image: Blob | null;
   /** Where the card lies in its photo, for the Review queue (#227). */
@@ -378,6 +381,11 @@ export function ReadingBox({
         {shown.id.from === 'typed' ? t('scan.typed') : ''}
       </Text>
       {manyTypes && <Text>{t('scan.readAs', { name: shown.type.profile.name })}</Text>}
+      {shown.couldAlsoBe && shown.couldAlsoBe.length > 0 && (
+        <Text fw={700} c={MISSED_TEXT}>
+          {t('scan.couldAlsoBe', { names: eitherOf(shown.couldAlsoBe) })}
+        </Text>
+      )}
       {shown.verdict.kind !== 'save' && <LapChoice id={shown.id} desk={desk} onLap={onLap} />}
       {shown.shadow && (
         <Text mt="xs" fw={700} c={MISSED_TEXT}>

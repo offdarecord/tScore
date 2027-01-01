@@ -1,4 +1,4 @@
-<!-- translated-from: e079d6a3 -->
+<!-- translated-from: 9c1727f2 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -49,7 +49,7 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
   [Types de carton](card-types.md)). Modifiez les coches si vos commissaires utilisent d'autres
   cartons : tScore retient votre choix pour la prochaine épreuve de ce club sur cet ordinateur. Si plus d'un est coché, choisissez le **Type de carton par
   défaut** : tScore l'utilise quand un carton correspond aussi bien à deux types, et la Saisie
-  manuelle commence avec lui. Chaque type coché doit avoir une ligne par zone : le carton qui a
+  manuelle commence avec lui. Si deux d'entre eux se ressemblent pour la caméra, tScore le dit ici : voir [Types de carton qui se ressemblent](event-day.md#card-types-that-look-alike). Chaque type coché doit avoir une ligne par zone : le carton qui a
   le moins de lignes limite donc les **Zones par tour**.
 - **Deux tours sur un carton** : cochez seulement quand le carton de chaque pilote porte deux
   tours, le tour 2 poinçonné sur les lignes qui suivent le tour 1 (sur un carton de 20 lignes

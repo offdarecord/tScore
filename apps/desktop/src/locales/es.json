@@ -897,6 +897,7 @@
     "cardRead": "Tarjeta leída",
     "cardPlace": "Aquí se dibuja la tarjeta que pongas, para compararla con su imagen.",
     "readAs": "Leída como {{name}}.",
+    "couldAlsoBe": "También podría ser {{names}}. Comprueba cada puntuación con la tarjeta.",
     "lapLine": "{{name}} · vuelta {{lap}}",
     "lapHeading": "Vuelta {{lap}}",
     "typed": " (tecleado)",
@@ -1813,6 +1814,14 @@
       "cameraSetup": "Para una comprobación completa de una cámara, con ajuste y una tarjeta de prueba, usa Ajuste de la cámara.",
       "openCameraSetup": "Ajuste de la cámara"
     }
+  },
+  "lookAlikes": {
+    "title": "El guardado automático está desactivado para {{names}}",
+    "why": "Estas tarjetas se parecen mucho para la cámara, que podría leer una como otra. Comprueba cada una y pulsa Intro para guardarla.",
+    "fixHere": "Si tus comisarios usan solo una de ellas, quédate con esa:",
+    "fixInSetup": "Si tus comisarios usan solo una de ellas, desmarca las demás en Configuración de la prueba.",
+    "keepOnly": "Usar solo {{name}}",
+    "goToSetup": "Ir a Configuración de la prueba"
   },
   "cardTypes": {
     "title": "Tipos de tarjeta",

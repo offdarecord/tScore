@@ -897,6 +897,7 @@
     "cardRead": "Carton lu",
     "cardPlace": "Le carton posé est dessiné ici, pour le comparer à son image.",
     "readAs": "Lu comme {{name}}.",
+    "couldAlsoBe": "Peut aussi être {{names}}. Vérifiez chaque score sur le carton.",
     "lapLine": "{{name}} · tour {{lap}}",
     "lapHeading": "Tour {{lap}}",
     "typed": " (saisi)",
@@ -1813,6 +1814,14 @@
       "cameraSetup": "Pour une vérification complète d'une caméra, avec réglage et carton de test, utilisez Réglage de la caméra.",
       "openCameraSetup": "Réglage de la caméra"
     }
+  },
+  "lookAlikes": {
+    "title": "L'enregistrement automatique est désactivé pour {{names}}",
+    "why": "Ces cartons se ressemblent pour la caméra, qui pourrait lire l'un comme l'autre. Vérifiez chacun d'eux, puis appuyez sur Entrée pour l'enregistrer.",
+    "fixHere": "Si vos commissaires n'en utilisent qu'un, gardez celui-là :",
+    "fixInSetup": "Si vos commissaires n'en utilisent qu'un, décochez les autres dans Réglages de l'épreuve.",
+    "keepOnly": "Utiliser seulement {{name}}",
+    "goToSetup": "Aller à Réglages de l'épreuve"
   },
   "cardTypes": {
     "title": "Types de carton",

@@ -42,6 +42,8 @@ results or on the labels.
   or imported on this laptop (see [Card types](card-types.md)). Change the ticks if your observers
   use other cards: tScore remembers your choice for that club's next event on this laptop. If more than one is ticked, choose the **Default card
   type**: tScore uses it when a card fits two types equally, and Manual entry starts with it.
+  If two of them look alike to the camera, tScore says so here: see
+  [Card types that look alike](event-day.md#card-types-that-look-alike).
   Every type ticked must have a row for each section, so the card with the fewest rows limits
   **Sections per lap**.
 - **Two laps on one card**: tick this only when each rider's card holds two laps, with lap 2

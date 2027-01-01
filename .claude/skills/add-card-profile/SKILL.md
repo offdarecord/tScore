@@ -49,6 +49,12 @@ notes). Only the maintainer directs this skill.
    `packages/core/src/card-profiles.ts`. The website's Supported cards list
    ([Your club's card](https://offdarecord.github.io/tScore/cards.html)) is built from this folder,
    with the blank picture as its link, so it updates itself when the PR merges.
+   Then check it isn't a look-alike of another built-in card type (#658), in both directions:
+   `npx vitest run packages/core/src/card-look-alikes.test.ts packages/vision/src/look-alikes.test.ts`.
+   If it is, don't loosen the rule: cards of both then wait for a person at any event that ticks
+   both. Tell the maintainer, and only with their OK name the pair in those tests.
+   Add the club to `presets/club-card-types/` with this card type, so its new events start with it
+   ticked.
 6. **Add fixtures**, anonymised: the blank picture under `fixtures/card-profiles/<id>/`, and
    synthetic marked cards from the test card generator where the locator can already read them.
    Never real cards with riders on them.

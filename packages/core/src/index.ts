@@ -47,6 +47,8 @@ export {
   type CardTunedFrom,
   type EventCardTypes,
 } from './card-profiles.js';
+// Card types the camera could take for each other (#658).
+export { looksAlike, lookAlikesOf, lookAlikeSets, type CardShape } from './card-look-alikes.js';
 // Sharing card profiles as .tscore-card files (#108).
 export {
   BLANK_IMAGE_MAX_BYTES,

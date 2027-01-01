@@ -298,6 +298,7 @@ function EventPageMain({ event, page, onChange, onNavigate, onSetUpCard, onCamer
         event={event}
         {...(onSetUpCard && { onSetUpCard })}
         {...(onCameraSetup && { onCameraSetup })}
+        onEventSetup={() => onNavigate({ name: 'setup' })}
         onManualEntry={(card) => onNavigate(card ? { name: 'manual', card } : { name: 'manual' })}
       />
     );

@@ -16,6 +16,7 @@ import {
   cardScoreValues,
   classesFromSetup,
   defaultCardType,
+  lookAlikeSets,
   validateEventSetup,
   CLUB_MAX,
   MACHINE_MAX,
@@ -616,6 +617,9 @@ function rememberClubCardTypes(store: EventStore): void {
   try {
     const shelf = cardProfileShelf().list();
     const chosen = cardTypesOf(store.setup.event);
+    const alike = lookAlikeSets(
+      shelf.map((k) => k.profile).filter((p) => chosen.cardTypes.includes(p.id)),
+    );
     const own = !sameCardTypes(chosen, startingCardTypes({ name: club }, shelf));
     events().rememberClubCardTypes(
       club,
@@ -625,6 +629,10 @@ function rememberClubCardTypes(store: EventStore): void {
       eventId: store.eventId,
       cardTypes: chosen.cardTypes.join(','),
       remembered: own,
+      // Types the camera could take for each other (#658): their cards never save by themselves.
+      ...(alike.length > 0 && {
+        lookAlikes: alike.map((s) => s.map((p) => p.id).join('+')).join(),
+      }),
     });
   } catch (err) {
     log.warn('club card types: could not be remembered', err);

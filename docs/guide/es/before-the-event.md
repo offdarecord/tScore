@@ -1,4 +1,4 @@
-<!-- translated-from: e079d6a3 -->
+<!-- translated-from: 9c1727f2 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -46,7 +46,7 @@ categoría sin usar en los resultados ni en las etiquetas.
   [Tipos de tarjeta](card-types.md)). Cambia las marcas si tus comisarios usan otras tarjetas:
   tScore recuerda tu elección para la próxima prueba de ese club en este portátil. Si hay más de uno marcado, elige el **Tipo de tarjeta
   predeterminado**: tScore lo usa cuando una tarjeta encaja igual de bien en dos tipos, y
-  Entrada manual empieza con él. Cada tipo marcado debe tener una fila por zona, así que la
+  Entrada manual empieza con él. Si dos de ellos se parecen para la cámara, tScore lo dice aquí: consulta [Tipos de tarjeta que se parecen](event-day.md#card-types-that-look-alike). Cada tipo marcado debe tener una fila por zona, así que la
   tarjeta con menos filas limita las **Zonas por vuelta**.
 - **Dos vueltas en una tarjeta**: márcalo solo cuando la tarjeta de cada piloto lleve dos
   vueltas, con la vuelta 2 perforada en las filas que siguen a la vuelta 1 (en una tarjeta de 20

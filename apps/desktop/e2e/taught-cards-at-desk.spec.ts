@@ -2,6 +2,7 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import type { CardProfile } from '@tscore/core';
 import {
   blankReferenceFromStraight,
   PUNCH_CELL_MM,
@@ -102,8 +103,9 @@ function teachOnDrawnCards() {
 }
 
 /** Keep the taught card type on this laptop, by the path the wizard saves it by. */
-async function keepTaughtCard(page: Page) {
-  const { profile, straight } = teachOnDrawnCards();
+async function keepTaughtCard(page: Page, change: (p: CardProfile) => CardProfile = (p) => p) {
+  const { profile: taught, straight } = teachOnDrawnCards();
+  const profile = change(taught);
   const blank = { width: straight.width, height: straight.height, data: [...straight.data] };
   const r = await page.evaluate(
     async ({ profile, blank }) => {
@@ -359,4 +361,55 @@ test('an event saved as one file brings its card type to the other laptop (#550)
   await expect(window.getByRole('alert', { name: /isn't on this laptop/ })).toHaveCount(0);
   await note.getByRole('button', { name: 'Dismiss' }).click();
   await expect(note).toHaveCount(0);
+});
+
+test('two card types that look alike: why automatic saving is off, and one press to fix it (#658)', async () => {
+  // A club's card like VIC 16 sections, with its 2, 3 and 5 one step further out.
+  await keepTaughtCard(window, (p) => ({
+    ...p,
+    columns: p.columns.map((c) => ({ ...c, across: c.across + (c.score >= 2 ? 0.52 : 0) })),
+  }));
+  await window.getByRole('button', { name: 'New event' }).click();
+  await window.getByRole('button', { name: 'Add the usual classes' }).click();
+  await window.getByLabel('Event name').fill('Example Club Trial');
+  await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await window.getByLabel('Laps for Trial 3').fill('4');
+
+  // Both are ticked to start with, so Event setup says so, by name.
+  const warning = window.getByRole('alert', {
+    name: 'Automatic saving is off for VIC 16 sections and Example club card',
+  });
+  await expect(warning).toBeVisible();
+  await accessible('Look-alike card types in Event setup');
+  await window.getByRole('button', { name: 'Create event' }).click();
+  await importRiders();
+
+  // At the desk, with automatic saving on, the card waits for a person and says why.
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await window.getByRole('switch', { name: 'Save clear cards automatically' }).click();
+  await expect(warning).toBeVisible();
+  await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  const read = window.getByRole('region', { name: 'Card read' });
+  await expect(read).toContainText(
+    'Could also be Example club card. Check every score against the card.',
+    { timeout: 10_000 },
+  );
+  await expect(read.getByRole('button', { name: 'Save this reading' })).toBeVisible();
+  await expect(window.getByTestId('auto-save-countdown')).toHaveCount(0);
+  await accessible('A card that could be another type');
+  await window.keyboard.press('Enter');
+  await expect(window.getByRole('log', { name: 'Last card' })).toContainText('Last card saved: 7');
+
+  // The fix: back to Event setup, one press, save.
+  await warning.getByRole('button', { name: 'Go to Event setup' }).click();
+  await warning.getByRole('button', { name: 'Use only VIC 16 sections' }).click();
+  await expect(warning).toHaveCount(0);
+  await expect(window.getByRole('checkbox', { name: 'Example club card' })).not.toBeChecked();
+  await window.getByRole('button', { name: /^Save/ }).first().click();
+
+  // Clear cards save themselves again.
+  await nav().getByRole('button', { name: 'Scan desk' }).click();
+  await expect(warning).toHaveCount(0);
+  await window.getByRole('button', { name: 'Practice card', exact: true }).click();
+  await expect(window.getByTestId('auto-save-countdown')).toBeVisible({ timeout: 10_000 });
 });

@@ -145,6 +145,7 @@ export const manageHandlers = {
     return r.ok ? this.list() : r;
   },
 
+  /** The button's words say 30 days too (`home.remindLater`): change both together. */
   remindLater(): Outcome<ManageView> {
     const r = attempt('setting a reminder', () => events().remindLater(30));
     return r.ok ? this.list() : r;

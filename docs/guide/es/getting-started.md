@@ -1,4 +1,4 @@
-<!-- translated-from: 362629b1 -->
+<!-- translated-from: f7d34731 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -121,7 +121,7 @@ reinicia solo.
 - **Inicio** muestra la descarga y cuánto lleva, y luego que la nueva versión está lista.
   Elige **Reiniciar y actualizar** para instalarla ahora, o sigue con lo tuyo: se instala la próxima
   vez que cierres tScore. La primera vez que tScore se abre después, Inicio dice qué versión es
-  ahora.
+  ahora; **×** cierra el mensaje.
 - **Acerca de** muestra la versión, cuándo buscó tScore por última vez y **Buscar
   actualizaciones**. Cuando hay una versión nueva lista, el botón es **Reiniciar** (cierra antes la
   prueba si hay una abierta). Si la descarga no terminó cuando cierras tScore, empieza de nuevo la
@@ -266,6 +266,7 @@ por última vez al segundo lugar de copias (USB). Marca pruebas y luego:
 - **Conservar** hace que tScore deje de ofrecer esa prueba para ordenar.
 
 La prueba abierta no se puede ordenar hasta que se cierre. Cuando hay pruebas de más de un mes,
-la pantalla de inicio las ofrece una vez; **Recordármelo más tarde** vuelve a preguntar a los 30
-días. Nunca pregunta un día de prueba. El menú **⋯** de cada prueba reciente también tiene
+lo dice una línea debajo de **Pruebas recientes**: **Ordenar** abre Gestionar pruebas con ellas
+marcadas, y **Recordármelo en 30 días** oculta la línea hasta entonces. Nunca aparece un día de
+prueba. El menú **⋯** de cada prueba reciente también tiene
 **Mostrar en la carpeta** y las mismas opciones para ordenar.

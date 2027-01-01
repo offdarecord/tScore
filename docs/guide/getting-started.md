@@ -111,7 +111,8 @@ itself.
 
 - **Home** says "Downloading tScore …" with how far it's got, then that the new version is ready.
   Choose **Restart and update** to install it now, or carry on: it installs the next time you close
-  tScore. The first time tScore opens after that, Home says which version it is now.
+  tScore. The first time tScore opens after that, Home says which version it is now;
+  **×** closes the message.
 - **About** shows the version, when tScore last checked, and **Check for updates**. Once a new version is
   ready, the button is **Restart** (close the event first if one is open). If the download hasn't
   finished when you close tScore, it starts again next time.
@@ -233,6 +234,6 @@ its results are final, and when it last reached the second backup place (USB). T
 - **Keep** stops tScore offering that event for tidying.
 
 The event that's open can't be tidied until it's closed. When events are over a month old,
-the home screen offers them once; **Remind me later** asks again in 30 days. It never asks on an
-event day. Each recent event's **⋯** menu also has **Show in folder** and the same tidy-up
+a line below **Recent events** says so: **Tidy up** opens Manage events with them ticked, and
+**Remind me in 30 days** hides the line until then. It never shows on an event day. Each recent event's **⋯** menu also has **Show in folder** and the same tidy-up
 choices.

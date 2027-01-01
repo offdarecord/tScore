@@ -144,6 +144,16 @@ test('the first start after an update says which version tScore is now', async (
   writeFileSync(join(userData, 'updates.json'), JSON.stringify({ lastVersion: '0.0.1' }));
   await launch('latest', { userData, eventsDir });
   await expect(window.getByText(`tScore is now version ${pkg.version}.`)).toBeVisible();
+  await expectNoAxeViolations();
+
+  // Closed, it stays closed when Home is shown again.
+  const note = window.getByRole('status').filter({ hasText: 'tScore is now version' });
+  await note.getByRole('button', { name: 'Close' }).click();
+  await expect(note).toHaveCount(0);
+  await window.getByRole('button', { name: 'Card types' }).click();
+  await window.getByRole('button', { name: 'All events' }).click();
+  await expect(window.getByRole('heading', { name: 'No event open' })).toBeVisible();
+  await expect(note).toHaveCount(0);
 
   // Only the first start.
   await app?.close();

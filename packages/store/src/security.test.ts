@@ -155,10 +155,6 @@ describe('an event file from someone else (.tscore)', () => {
 
   it('is refused with a code when any part of it is damaged, leaving nothing behind', async () => {
     const good = savedEvent();
-    const { watched, root, lib } = laptop();
-    const file = join(root, 'damaged.tscore');
-    writeFileSync(file, good);
-    const before = filesIn(watched);
     await fc.assert(
       fc.property(
         fc.array(fc.tuple(fc.nat(good.length - 1), fc.integer({ min: 1, max: 255 })), {
@@ -169,10 +165,14 @@ describe('an event file from someone else (.tscore)', () => {
         (flips, cut) => {
           const bytes = good.slice();
           for (const [at, by] of flips) bytes[at] = bytes[at]! ^ by;
+          // A laptop each: a file that does open leaves its event there.
+          const { watched, root, lib } = laptop();
+          const file = join(root, 'damaged.tscore');
           writeFileSync(file, cut === null ? bytes : bytes.slice(0, cut));
+          const before = filesIn(watched);
           const code = codeOf(() => lib.openMoved(file));
           // A flip can land in a part of the zip that holds nothing (a date): then it opens.
-          if (code === 'opened') return fc.pre(false);
+          if (code === 'opened') return;
           expect(code).toMatch(/^STORE_/);
           expect(filesIn(watched)).toEqual(before);
         },

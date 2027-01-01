@@ -254,7 +254,7 @@ describe('a results file from outside', () => {
     const tricks = [
       `{"__proto__":{"hacked":true},"protocol":"trials-result/0.1"}`,
       `{"protocol":"trials-result/0.1","constructor":{"prototype":{"hacked":true}}}`,
-      good.replace('{', '{"__proto__":{"hacked":true},'),
+      `{"__proto__":{"hacked":true},${good.slice(1)}`,
     ];
     for (const text of tricks) {
       try {

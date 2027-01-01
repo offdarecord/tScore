@@ -1,4 +1,4 @@
-<!-- translated-from: 362629b1 -->
+<!-- translated-from: f7d34731 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -125,7 +125,7 @@ lädt es nie, und es startet nie von selbst neu.
 - **Start** zeigt den Download und seinen Fortschritt, dann, dass die neue Version bereit ist.
   Wählen Sie **Neu starten und aktualisieren**, um sie jetzt zu installieren, oder machen Sie
   weiter: Sie wird beim nächsten Schließen von tScore installiert. Beim nächsten Öffnen sagt Start,
-  welche Version es jetzt ist.
+  welche Version es jetzt ist; **×** schließt die Meldung.
 - **Über** zeigt die Version, wann tScore zuletzt gesucht hat, und **Nach Updates suchen**. Sobald
   eine neue Version bereit ist, heißt der Knopf **Neu starten** (schließen Sie vorher eine offene
   Veranstaltung). Ist der Download beim Schließen von tScore noch nicht fertig, beginnt er beim nächsten Mal neu.
@@ -272,6 +272,7 @@ erreicht hat. Haken Sie Veranstaltungen an, dann:
 - **Behalten** sorgt dafür, dass tScore diese Veranstaltung nicht mehr zum Aufräumen anbietet.
 
 Die offene Veranstaltung lässt sich erst nach dem Schließen aufräumen. Sind Veranstaltungen älter
-als einen Monat, bietet der Startbildschirm sie einmal an; **Später erinnern** fragt nach 30
-Tagen wieder. An einem Veranstaltungstag fragt er nie. Das Menü **⋯** jeder letzten
+als einen Monat, steht das in einer Zeile unter **Letzte Veranstaltungen**: **Aufräumen** öffnet
+„Veranstaltungen verwalten“ mit diesen Veranstaltungen angekreuzt, und **In 30 Tagen erinnern**
+blendet die Zeile so lange aus. An einem Veranstaltungstag erscheint sie nie. Das Menü **⋯** jeder letzten
 Veranstaltung hat auch **Im Ordner zeigen** und dieselben Aufräum-Möglichkeiten.

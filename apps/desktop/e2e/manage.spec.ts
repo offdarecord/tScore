@@ -61,6 +61,14 @@ async function bigPhoto(file: string) {
   writeFileSync(file, Buffer.from(jpeg, 'base64'));
 }
 
+async function expectNoAxeViolations() {
+  const results = await new AxeBuilder({ page: window })
+    .setLegacyMode(true)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+}
+
 test('an old event is offered, its card scans removed, then deleted to the Recycle Bin', async () => {
   const old = await newEvent('Example Autumn Trial', 'EAT', daysAgo(60));
   await newEvent('Example Recent Trial', 'ERT', daysAgo(10));
@@ -74,18 +82,19 @@ test('an old event is offered, its card scans removed, then deleted to the Recyc
   await window.reload();
   const prompt = window.getByRole('status').filter({ hasText: 'over a month old' });
   await expect(prompt).toContainText('1 event is over a month old');
-  await prompt.getByRole('button', { name: 'Review in Manage events' }).click();
+  // Housekeeping: below the events (an event's own button comes first).
+  const openRow = await window.getByRole('button', { name: /^Open Example Autumn/ }).boundingBox();
+  const line = await prompt.boundingBox();
+  expect(line?.y).toBeGreaterThan(openRow?.y ?? Infinity);
+  await expectNoAxeViolations();
+  await prompt.getByRole('button', { name: 'Tidy up' }).click();
   await expect(window.getByRole('heading', { name: 'Manage events', level: 2 })).toBeVisible();
   await expect(window.getByRole('checkbox', { name: 'Tick Example Autumn Trial' })).toBeChecked();
   await expect(
     window.getByRole('checkbox', { name: 'Tick Example Recent Trial' }),
   ).not.toBeChecked();
 
-  const results = await new AxeBuilder({ page: window })
-    .setLegacyMode(true)
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  await expectNoAxeViolations();
 
   // Remove card scans: the photo becomes a small copy; the event file stays.
   await window.getByRole('button', { name: 'Remove card scans…' }).click();
@@ -116,6 +125,20 @@ test('an old event is offered, its card scans removed, then deleted to the Recyc
   await window.getByRole('button', { name: 'All events' }).click();
   await expect(window.getByRole('button', { name: 'Open Example Recent Trial' })).toBeVisible();
   await expect(window.getByRole('button', { name: 'Open Example Autumn Trial' })).toHaveCount(0);
+  await expect(window.getByText('over a month old')).toHaveCount(0);
+});
+
+test('Remind me in 30 days hides the line about old events, and a restart keeps it hidden', async () => {
+  await newEvent('Example Autumn Trial', 'EAT', daysAgo(60));
+  await window.reload();
+  const prompt = window.getByRole('status').filter({ hasText: 'over a month old' });
+  await prompt.getByRole('button', { name: 'Remind me in 30 days' }).click();
+  await expect(prompt).toHaveCount(0);
+
+  await run.app.close();
+  run = await launchApp(run);
+  ({ window } = run);
+  await expect(window.getByRole('button', { name: 'Open Example Autumn Trial' })).toBeVisible();
   await expect(window.getByText('over a month old')).toHaveCount(0);
 });
 

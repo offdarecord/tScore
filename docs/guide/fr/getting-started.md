@@ -1,4 +1,4 @@
-<!-- translated-from: 362629b1 -->
+<!-- translated-from: f7d34731 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -121,7 +121,7 @@ jamais pendant une épreuve, et ne redémarre jamais tout seul.
 - **Accueil** montre le téléchargement et où il en est, puis que la nouvelle version est prête.
   Choisissez **Redémarrer et mettre à jour** pour l'installer tout de suite, ou continuez : elle
   s'installera à la prochaine fermeture de tScore. La première fois que tScore s'ouvre ensuite, l'Accueil
-  dit quelle version il est maintenant.
+  dit quelle version il est maintenant ; **×** ferme le message.
 - **À propos** montre la version, quand tScore a cherché pour la dernière fois, et **Rechercher
   des mises à jour**. Quand une nouvelle version est prête, le bouton devient **Redémarrer** (fermez
   d'abord l'épreuve si une est ouverte). Si le téléchargement n'est pas fini quand vous fermez tScore, il reprend la
@@ -268,6 +268,7 @@ pour la dernière fois le deuxième emplacement de sauvegarde (USB). Cochez des 
 - **Garder** fait que tScore ne propose plus cette épreuve pour le tri.
 
 L'épreuve ouverte ne peut pas être triée avant d'être fermée. Quand des épreuves ont plus d'un
-mois, l'écran d'accueil les propose une fois ; **Me le rappeler plus tard** redemande dans 30
-jours. Il ne demande jamais un jour d'épreuve. Le menu **⋯** de chaque épreuve récente a aussi
+mois, une ligne sous **Épreuves récentes** le signale : **Faire le tri** ouvre Gérer les épreuves
+avec ces épreuves cochées, et **Me le rappeler dans 30 jours** masque la ligne jusque-là. Elle
+n'apparaît jamais un jour d'épreuve. Le menu **⋯** de chaque épreuve récente a aussi
 **Afficher dans le dossier** et les mêmes choix de tri.

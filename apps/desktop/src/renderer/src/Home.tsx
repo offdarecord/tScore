@@ -143,31 +143,6 @@ export function Home({
         <ErrorAlert error={error} title={t('home.didntOpen')} onClose={() => setError(null)} />
       )}
 
-      {old.length > 0 && (
-        <Alert color="gray" title={t('home.tidyTitle')} role="status">
-          <Group justify="space-between" wrap="wrap" gap="sm">
-            <Text size="sm">
-              {t('home.tidyOld', {
-                count: old.length,
-                size: formatBytes(old.reduce((n, e) => n + totalBytes(e), 0)),
-              })}
-            </Text>
-            <Group gap="sm">
-              <Button size="xs" onClick={() => onManage(old.map((e) => e.folder))}>
-                {t('home.tidyReview')}
-              </Button>
-              <Button
-                size="xs"
-                variant="default"
-                onClick={() => void window.tscore.remindTidyLater().then(() => setOld([]))}
-              >
-                {t('home.remindLater')}
-              </Button>
-            </Group>
-          </Group>
-        </Alert>
-      )}
-
       <Paper withBorder radius="md" p="lg" component="section" aria-labelledby="recent-heading">
         <Title order={3} id="recent-heading" mb="sm">
           {t('home.recent')}
@@ -257,6 +232,37 @@ export function Home({
           </Table.ScrollContainer>
         )}
       </Paper>
+
+      {/* Housekeeping, so below the events and never the main button. */}
+      {old.length > 0 && (
+        <Alert color="gray" role="status" py="xs">
+          <Group justify="space-between" wrap="wrap" gap="sm">
+            <Text size="sm">
+              {t('home.tidyOld', {
+                count: old.length,
+                size: formatBytes(old.reduce((n, e) => n + totalBytes(e), 0)),
+              })}
+            </Text>
+            <Group gap="sm">
+              <Button
+                size="xs"
+                variant="default"
+                onClick={() => onManage(old.map((e) => e.folder))}
+              >
+                {t('home.tidyReview')}
+              </Button>
+              <Button
+                size="xs"
+                variant="subtle"
+                color="gray"
+                onClick={() => void window.tscore.remindTidyLater().then(() => setOld([]))}
+              >
+                {t('home.remindLater')}
+              </Button>
+            </Group>
+          </Group>
+        </Alert>
+      )}
 
       {/* The occasional jobs, by when they're wanted: below the events, which are opened most. */}
       <Group align="flex-start" gap="lg">

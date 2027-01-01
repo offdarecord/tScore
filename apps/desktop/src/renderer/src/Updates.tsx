@@ -58,6 +58,9 @@ const when = (iso: string) =>
     hourCycle: 'h23',
   });
 
+/** "tScore is now version…" was closed: it stays closed until the next start. */
+let installedClosed = false;
+
 /**
  * Home's quiet note while an update downloads, once it's ready, and on the first start after
  * one installed. Home only shows with no event open, so this never shows during an event.
@@ -65,6 +68,7 @@ const when = (iso: string) =>
 export function UpdateNotice({ version }: { readonly version: string | undefined }) {
   const { t } = useTranslation();
   const [status] = useUpdateStatus();
+  const [closed, setClosed] = useState(installedClosed);
   const state = status?.state;
   if (state?.kind === 'downloading') {
     return (
@@ -90,9 +94,19 @@ export function UpdateNotice({ version }: { readonly version: string | undefined
       </Alert>
     );
   }
-  if (status?.updatedFrom && version) {
+  if (status?.updatedFrom && version && !closed) {
     return (
-      <Alert color="gray" role="status">
+      <Alert
+        color="gray"
+        role="status"
+        py="xs"
+        withCloseButton
+        closeButtonLabel={t('errorAlert.close')}
+        onClose={() => {
+          installedClosed = true;
+          setClosed(true);
+        }}
+      >
         {t('updates.installed', { version })}
       </Alert>
     );

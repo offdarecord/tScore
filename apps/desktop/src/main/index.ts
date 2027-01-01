@@ -38,7 +38,14 @@ import { startDiagnostics, watchWindow } from './watch';
 import { stopSavingResults } from './save-results';
 import { contextMenuTemplate } from './context-menu';
 import { attemptAsync, closeEvents, currentStore, eventHandlers, eventsDir } from './events';
-import { cancelSignIn, entryPlaceEvents, entryPlaceState, signIn, signOut } from './entry-place';
+import {
+  cancelSignIn,
+  clearWebCache,
+  entryPlaceEvents,
+  entryPlaceState,
+  signIn,
+  signOut,
+} from './entry-place';
 import { closeLiveWindow, liveWindowState, showLiveWindow, toggleLiveFullScreen } from './live';
 import { chooseLanguage, chosenLanguage, isChoosable, laptopRegion, uiLanguage } from './locale';
 import { resultsLanguage, screenLanguage, t } from './i18n';
@@ -706,6 +713,7 @@ if (!app.requestSingleInstanceLock()) {
     startBackups(currentStore);
     createWindow();
     startUpdates((status) => desk?.webContents.send(IPC.updateStatusChanged, status));
+    clearWebCache();
   });
 
   app.on('window-all-closed', () => app.quit());

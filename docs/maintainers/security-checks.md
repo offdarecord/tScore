@@ -15,6 +15,9 @@ checked, and what to do about each kind of alert.
 | The packaged app: Electron's switches are set and it starts            | `scripts/check-packaged.mjs` in CI and the release build            | Every pull request and release      | A failed **Windows installer** or **macOS tests** check                                 |
 | Library licences (every library, dev ones included)                    | `npm run check:licences` in CI and `npm run check`                  | Every pull request                  | A failed **Lint, types, tests** check                                                   |
 
+What the tests check, rule by rule, against OWASP's standard and Electron's checklist is in
+[security standards](security-standards.md).
+
 Library updates that aren't security fixes come from Dependabot's weekly version updates
 (`.github/dependabot.yml`). Its `cooldown` holds each new version back until it is 14 days old;
 security updates don't wait.

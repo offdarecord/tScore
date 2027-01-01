@@ -1,8 +1,11 @@
 import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import type { TscoreApi } from '../src/shared/ipc';
 import { launchApp, settled, type Launched } from './app';
 
 // A stand-in for Entry Place's scoring API (ADR 0017): sign-in with PKCE, the event list and one
@@ -55,6 +58,8 @@ interface StandIn {
   readonly url: string;
   readonly scopes: string[];
   readonly revoked: string[];
+  /** Each request for a token, by kind. */
+  readonly asked: string[];
   readonly server: Server;
 }
 
@@ -65,10 +70,12 @@ const body = (req: IncomingMessage) =>
     req.on('end', () => resolve(text));
   });
 
-async function startEntryPlace(): Promise<StandIn> {
+/** `state`: sent back instead of tScore's own, as a page that didn't start the sign-in would. */
+async function startEntryPlace(state?: string): Promise<StandIn> {
   const challenges = new Map<string, string>();
   const scopes: string[] = [];
   const revoked: string[] = [];
+  const asked: string[] = [];
   const server = createServer((req, res) => {
     void (async () => {
       const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -81,11 +88,12 @@ async function startEntryPlace(): Promise<StandIn> {
         challenges.set('code-1', p.get('code_challenge') ?? '');
         const back = new URL(p.get('redirect_uri') ?? '');
         back.searchParams.set('code', 'code-1');
-        back.searchParams.set('state', p.get('state') ?? '');
+        back.searchParams.set('state', state ?? p.get('state') ?? '');
         return res.writeHead(302, { Location: back.toString() }).end();
       }
       if (url.pathname === '/oauth/token' && req.method === 'POST') {
         const form = new URLSearchParams(await body(req));
+        asked.push(form.get('grant_type') ?? '');
         if (form.get('grant_type') === 'authorization_code') {
           const verifier = form.get('code_verifier') ?? '';
           const expected = challenges.get(form.get('code') ?? '');
@@ -108,7 +116,7 @@ async function startEntryPlace(): Promise<StandIn> {
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
-  return { url: `http://127.0.0.1:${port}`, scopes, revoked, server };
+  return { url: `http://127.0.0.1:${port}`, scopes, revoked, asked, server };
 }
 
 let run: Launched;
@@ -190,6 +198,11 @@ test('riders come from Entry Place after signing in, with only the scoring detai
   await expect(window.getByRole('status')).toContainText('3 riders imported.');
   await expect(window.locator('body')).not.toContainText('nobody@example.invalid');
   await expect(window.locator('body')).not.toContainText('licence note never kept');
+  // Nor are they left in any file, the event's or the app's own.
+  for (const dropped of ['nobody@example.invalid', 'licence note never kept']) {
+    expect(filesHolding(run.userData, dropped)).toEqual([]);
+    expect(filesHolding(run.eventsDir, dropped)).toEqual([]);
+  }
 
   // Still signed in: the events come straight up, and signing out forgets the sign-in.
   await window.getByRole('button', { name: 'Import from Entry Place…' }).click();
@@ -253,4 +266,67 @@ test('a copy of tScore without Entry Place says so, and points to the export fil
   await accessible('unavailable');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toHaveCount(0);
+});
+
+/** Whether a file holds `text` as plain words. One Windows has locked is the browser's own. */
+function holds(file: string, text: string): boolean {
+  try {
+    return readFileSync(file).includes(text);
+  } catch (err) {
+    if (['EBUSY', 'EPERM', 'ENOENT'].includes((err as NodeJS.ErrnoException).code ?? '')) {
+      return false;
+    }
+    throw err;
+  }
+}
+
+/** Every file under a folder that holds `text` as plain words. */
+const filesHolding = (folder: string, text: string) =>
+  readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile())
+    .map((f) => join(f.parentPath, f.name))
+    .filter((file) => holds(file, text));
+
+test('a sign-in tScore did not start is refused', async () => {
+  entryPlace = await startEntryPlace('not-the-one-tscore-sent');
+  run = await launchApp(undefined, { TSCORE_TEST_ENTRY_PLACE: entryPlace.url });
+  ({ window } = run);
+  await newEventAtRiders();
+  await window.getByRole('button', { name: 'Import from Entry Place…' }).click();
+  const dialog = window.getByRole('dialog', { name: 'Import from Entry Place' });
+  await dialog.getByRole('button', { name: 'Sign in to Entry Place' }).click();
+  await expect(dialog.getByText("Signing in to Entry Place didn't finish.")).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Sign in to Entry Place' })).toBeVisible();
+  // The code that came with it is never used.
+  expect(entryPlace.scopes).toHaveLength(1);
+  expect(entryPlace.asked).toEqual([]);
+});
+
+test('the sign-in never reaches the window, and is in no file as plain words', async () => {
+  entryPlace = await startEntryPlace();
+  run = await launchApp(undefined, { TSCORE_TEST_ENTRY_PLACE: entryPlace.url });
+  ({ window } = run);
+  await newEventAtRiders();
+  await window.getByRole('button', { name: 'Import from Entry Place…' }).click();
+  const dialog = window.getByRole('dialog', { name: 'Import from Entry Place' });
+  await dialog.getByRole('button', { name: 'Sign in to Entry Place' }).click();
+  await expect(dialog.getByRole('radiogroup', { name: 'Choose the event' })).toBeVisible();
+  expect(entryPlace.asked).toEqual(['authorization_code']);
+
+  const told = await window.evaluate(async () => {
+    const { tscore } = globalThis as unknown as { tscore: TscoreApi };
+    return JSON.stringify([
+      await tscore.entryPlaceState(),
+      await tscore.entryPlaceEvents(),
+      { ...localStorage },
+      { ...sessionStorage },
+      document.cookie,
+    ]);
+  });
+  expect(told).toContain('2027 Example Trial Round 1');
+  for (const secret of ['token-1', 'refresh-1']) {
+    expect(told).not.toContain(secret);
+    expect(filesHolding(run.userData, secret)).toEqual([]);
+    expect(filesHolding(run.eventsDir, secret)).toEqual([]);
+  }
 });

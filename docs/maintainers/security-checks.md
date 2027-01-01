@@ -38,6 +38,8 @@ which works through every open alert on the **Security** tab without asking:
   versions must be at least 14 days old.
 - **Code scanning alerts:** fixed with a test, or dismissed with the reason when they can't
   reach users.
+- **New rules:** it looks for new editions of the [security standards](security-standards.md), and for
+  anything this release adds that needs a security test, and adds the test.
 - **Anything left** is logged and tried again at the next release: high and critical library
   advisories in `.github/audit-exceptions.json` with an expiry no later than the next release;
   everything else stays open on the Security tab. Unfixed weaknesses in tScore's own code are

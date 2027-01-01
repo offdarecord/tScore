@@ -20,6 +20,22 @@ This isn't a certificate, and tScore doesn't claim an ASVS level. A rule that is
 given a test of its own, which says nothing either way about tScore. Never note a weakness here: see
 [reporting a vulnerability](../../SECURITY.md#reporting-a-vulnerability).
 
+## Editions compared
+
+[`/security-sweep`](../../.claude/skills/security-sweep/SKILL.md) looks for a newer one at every release,
+and changes this table when it finds one.
+
+| Standard                      | Edition          | Compared   |
+| ----------------------------- | ---------------- | ---------- |
+| OWASP ASVS                    | 5.0.0 (May 2025) | 2027-01-01 |
+| Electron's security checklist | 20 rules         | 2027-01-01 |
+| CWE Top 25                    | 2026             | 2027-01-02 |
+| RFC 8252                      | October 2017     | 2027-01-02 |
+
+The [CWE Top 25](https://cwe.mitre.org/top25/) is a yearly list of the most common dangerous
+weaknesses in software. It has no table of its own here: it's used to spot a kind of weakness the
+rules below don't cover.
+
 ## OWASP ASVS 5.0.0
 
 The rules are in our own words; the numbers are the standard's.
@@ -99,5 +115,5 @@ been renamed, so the page can't claim something that's no longer checked. Rename
 here too. Removing one needs a reason in the pull request.
 
 Add a rule when a new feature brings it in (a new kind of file, a new connection), or when a
-weakness is fixed: the fix, its test and its row go in the same pull request. When a new ASVS
-version is out, compare it with this table and change the version above.
+weakness is fixed: the fix, its test and its row go in the same pull request. `/security-sweep`
+looks for both at every release.

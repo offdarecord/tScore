@@ -1,7 +1,15 @@
 import { mkdirSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join } from 'node:path';
-import { app, BrowserWindow, ipcMain, Menu, shell, type IpcMainInvokeEvent } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  Menu,
+  session,
+  shell,
+  type IpcMainInvokeEvent,
+} from 'electron';
 import log from 'electron-log/main';
 import {
   IPC,
@@ -20,6 +28,7 @@ import {
   type SaveScan,
   type LanguageChoice,
 } from '../shared/ipc';
+import { isNeeded, isPage } from './app-page';
 import { startBackups } from './backups';
 import { chooseSize, chosenSize, fillSmallScreen, openingSize, sizeDesk } from './desk-size';
 import { isScreenSize } from './screen-size';
@@ -65,10 +74,34 @@ const RENDERER_DEV_URL = process.env['ELECTRON_RENDERER_URL'];
 /** A call taking this long is logged with its time (saving a card, opening an event…). */
 const SLOW_CALL_MS = 1000;
 
-function isTrustedSender(event: IpcMainInvokeEvent): boolean {
-  const url = event.senderFrame?.url ?? '';
+/** Whether this is tScore's own page: the one every tScore window shows. */
+function isAppPage(url: string): boolean {
   if (RENDERER_DEV_URL && !app.isPackaged) return url.startsWith(RENDERER_DEV_URL);
-  return url.startsWith('file://');
+  return isPage(url, join(__dirname, '../renderer/index.html'));
+}
+
+/** Only the page itself, never a frame inside it. */
+function isTrustedSender(event: IpcMainInvokeEvent): boolean {
+  const frame = event.senderFrame;
+  return frame !== null && frame === event.sender.mainFrame && isAppPage(frame.url);
+}
+
+/** Give the screens the camera and the clipboard, and refuse anything else. */
+function limitPermissions(): void {
+  const { defaultSession } = session;
+  defaultSession.setPermissionRequestHandler((contents, permission, answer, details) => {
+    const media = 'mediaTypes' in details ? details.mediaTypes : undefined;
+    const ok = isAppPage(contents.getURL()) && isNeeded(permission, media);
+    if (!ok) log.warn('permission refused', { permission });
+    answer(ok);
+  });
+  // Asked often, and by the browser itself, so a refusal here isn't logged.
+  defaultSession.setPermissionCheckHandler(
+    (contents, permission, _origin, details) =>
+      contents !== null &&
+      isAppPage(contents.getURL()) &&
+      isNeeded(permission, details.mediaType ? [details.mediaType] : []),
+  );
 }
 
 /** The Review queue count last told to the windows (#201). */
@@ -615,8 +648,9 @@ function createWindow(): void {
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (event, url) => {
-    const allowed = RENDERER_DEV_URL && !app.isPackaged ? RENDERER_DEV_URL : 'file://';
-    if (!url.startsWith(allowed)) event.preventDefault();
+    if (isAppPage(url)) return;
+    event.preventDefault();
+    log.warn('window kept on its page');
   });
 
   win.webContents.on('render-process-gone', (_event, details) => {
@@ -666,6 +700,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   void app.whenReady().then(() => {
+    limitPermissions();
     registerIpc();
     startDiagnostics(eventsDir);
     startBackups(currentStore);

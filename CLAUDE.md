@@ -15,6 +15,8 @@ is used by non-technical volunteers, and is maintained by part-time volunteers. 
 - `docs/threat-model.md`: what tScore defends against and what it doesn't. Read it before touching
   files from outside, IPC, the network, personal details or releases, and before calling something
   a security problem.
+- `docs/maintainers/security-standards.md`: the OWASP ASVS and Electron rules tScore is tested against,
+  and the test for each. New kinds of file, call or connection add a test and a row.
 
 ## Layout
 

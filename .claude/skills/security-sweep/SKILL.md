@@ -1,6 +1,6 @@
 ---
 name: security-sweep
-description: Before every tScore release, fix as many open security alerts as possible without asking — Dependabot vulnerability and malware alerts, npm audit, and CodeQL code scanning — look for new security rules and new kinds of weakness that need a test, then log whatever can't be fixed yet so the next release tries again. Blocks a release only when it would bring in a problem that can't be fixed. Run by /cut-release as its first step, or on its own when a maintainer says "security sweep", "fix the security alerts" or runs /security-sweep.
+description: Before every tScore release, fix as many open security alerts as possible without asking — Dependabot vulnerability and malware alerts, npm audit, and CodeQL code scanning — add a security test for anything new this release brings, then log whatever can't be fixed yet so the next release tries again. Blocks a release only when it would bring in a problem that can't be fixed. Run by /cut-release as its first step, or on its own when a maintainer says "security sweep", "fix the security alerts" or runs /security-sweep.
 disable-model-invocation: true
 ---
 
@@ -133,33 +133,12 @@ For each open CodeQL alert, read the rule's help (`gh api repos/$R/code-scanning
   commit message or the exceptions file** ([SECURITY.md](../../../SECURITY.md)); the Security tab is
   visible only to maintainers.
 
-## 5b. Look for new rules and new kinds of weakness
+## 5b. Test what this release adds
 
 [Security standards](../../../docs/maintainers/security-standards.md) lists the rules tScore is tested
-against. Two things make it out of date: the standards change, and tScore changes. Check both at
-every release. Most of the time nothing is new, and this takes a few minutes.
-
-**Have the standards changed?** Compare each with the page's "Editions compared" table:
-
-```sh
-# OWASP ASVS: the newest release
-git ls-remote --tags https://github.com/OWASP/ASVS | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+(_release)?$' | sort -V | tail -1
-# Electron's checklist: its rules now, and every change since the date in the table
-curl -sS https://raw.githubusercontent.com/electron/electron/main/docs/tutorial/security.md | grep -E '^### [0-9]+\.'
-gh api "repos/electron/electron/commits?path=docs/tutorial/security.md&since=<date compared>T00:00:00Z" \
-  --jq '.[] | [.commit.committer.date, (.commit.message | split("\n")[0])] | @tsv'
-```
-
-- CWE Top 25: open <https://cwe.mitre.org/top25/> for the newest year. A new list comes out about
-  once a year.
-- RFC 8252: open <https://www.rfc-editor.org/rfc/rfc8252> and look for "Obsoleted by" or "Updated by"
-  at the top.
-
-When one has changed, read what's new, decide which rules can apply to an offline desktop app, and
-update the edition and date in the table. A site that can't be reached goes in the report as **not
-checked**, never as "no change".
-
-**Has tScore changed?** Look at what this release adds:
+against. Newer editions of those standards are looked for
+[once a month](../../../docs/maintainers/security-standards.md#the-monthly-check), not here. The sweep
+looks at what tScore itself has changed:
 
 ```sh
 git diff --stat "$PREV" origin/main -- apps/desktop/src packages schemas .github/workflows
@@ -168,17 +147,12 @@ git diff "$PREV" origin/main -- apps/desktop/src/shared/ipc.ts
 
 A new kind of file it opens, a new call from a window, a new connection, permission or window, or a
 new personal detail needs a test and a row. So does every weakness fixed since `$PREV`, including
-those fixed in step 5.
+those fixed in step 5. Add what's missing in this sweep's branch, following
+[Changing a test or adding a rule](../../../docs/maintainers/security-standards.md#changing-a-test-or-adding-a-rule).
 
-**What to do with a new rule:**
-
-- **tScore already meets it:** add the test and its row in this sweep's branch. Show that the test can
-  fail: break the protection on your own copy, see it fail, and put it back.
-- **tScore doesn't meet it:** treat it as a real code scanning alert (step 5): fix it with its test
-  and row, or apply **the rule**. An unfixed one goes only to the maintainer, never in the page, the
-  pull request, an issue or a commit message.
-- **A whole new ASVS edition** (5.1, 6.0) is a piece of work of its own, because rule numbers can
-  move. Don't hold the release for it: tell the maintainer and offer a separate pull request.
+If a new test finds that tScore doesn't meet the rule, treat it as a real code scanning alert
+(step 5): fix it with its test and row, or apply **the rule**. An unfixed one goes only to the
+maintainer, never in the page, the pull request, an issue or a commit message.
 
 ## 6. Log what's left
 
@@ -215,8 +189,8 @@ revert that one fix and log the alert instead.
 ## Report
 
 End with a short table for the maintainer: malware (count, and any secrets to rotate), library
-alerts fixed / logged, code scanning fixed / dismissed / deferred, security rules (each standard: no
-change, changed or not checked; and rules added), and the pull request link.
+alerts fixed / logged, code scanning fixed / dismissed / deferred, security rules
+added, and the pull request link.
 Put **warnings first**: anything unfixed that users already have (malware, or an advisory that
 can reach users), so the maintainer can decide whether to tell clubs. Then say plainly whether
 anything **blocks** the release, and which change brought it in.

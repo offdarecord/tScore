@@ -19,6 +19,15 @@ extraResources:
   - from: ../../NOTICE
     to: NOTICE
 asar: true
+# Electron's switches, set in the packaged app only (scripts/check-packaged.mjs checks them). The
+# installed app runs tScore's own code and nothing else; `npm start` and the tests aren't affected.
+# Cookie encryption stays off: tScore has no cookies, and it can't be turned off again.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
 win:
   target:
     - target: nsis

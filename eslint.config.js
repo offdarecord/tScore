@@ -44,6 +44,24 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.strict,
+  // Words never become code or markup (docs/maintainers/security-standards.md, ASVS 1.2.1 and 1.3.2).
+  {
+    files: ['apps/*/src/**/*.{ts,tsx}', 'packages/*/src/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-script-url': 'error',
+      'no-restricted-properties': [
+        'error',
+        ...['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'srcdoc'].map((property) => ({
+          property,
+          message: 'Words from outside could become markup. Use React, or textContent.',
+        })),
+      ],
+    },
+  },
   // Tests build deliberately broken inputs and index into results they just built:
   // `any` and `!` are allowed there (a wrong guess fails the test, which is the point).
   {
@@ -178,6 +196,10 @@ export default tseslint.config(
             "JSXElement[openingElement.name.name='Kbd'] :matches(JSXText, Literal)[value=/^\\s*(Enter|Esc|Escape|Backspace)\\s*$/]",
           message:
             "A named key is t('keys.enter'), t('keys.esc') or t('keys.backspace'): keyboards name them differently. Single letters are fine. See docs/design-system.md → Keys (#605).",
+        },
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'Words from outside could become markup. Let React show them as text.',
         },
         {
           selector: "JSXAttribute[name.name='style'] Literal[value=/#[0-9a-fA-F]{3}/]",

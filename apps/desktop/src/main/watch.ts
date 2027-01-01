@@ -80,7 +80,7 @@ export function startDiagnostics(eventsDir: () => string): void {
 
 const count = () => screen.getAllDisplays().length;
 
-/** A window freezing, coming back, or failing to load its page. */
+/** A window loading its page (or failing to), freezing, and coming back. */
 export function watchWindow(win: BrowserWindow, name: string): void {
   let frozeAt = 0;
   win.on('unresponsive', () => {
@@ -93,6 +93,7 @@ export function watchWindow(win: BrowserWindow, name: string): void {
     });
     frozeAt = 0;
   });
+  win.webContents.on('did-finish-load', () => log.info(`window loaded: ${name}`));
   win.webContents.on('did-fail-load', (_e, code, description, _url, mainFrame) => {
     if (mainFrame) log.error(`window did not load: ${name}`, { code, description });
   });

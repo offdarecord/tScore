@@ -26,6 +26,7 @@ import {
 import { StoreError } from './errors.js';
 import { EVENT_FILE } from './event-store.js';
 import { SCHEMA_VERSION } from './migrations.js';
+import { isInside } from './places.js';
 
 export const SERIES_FORMAT = 'tscore.series_setup/1' as const;
 export const SERIES_DIR = 'Series';
@@ -208,6 +209,10 @@ export function listSeries(eventsDir: string): { file: string; setup: SeriesSetu
     .sort((a, b) => a.setup.name.localeCompare(b.setup.name));
 }
 
+/** Whether `file` is a series file in this laptop's Series folder. */
+const isSeriesFile = (eventsDir: string, file: string): boolean =>
+  file.endsWith('.json') && isInside(file, join(eventsDir, SERIES_DIR));
+
 /** Save a series (a new file, or over `file`). Returns its file. */
 export function saveSeries(eventsDir: string, setup: SeriesSetup, file?: string): string {
   const name = setup.name.trim();
@@ -217,7 +222,7 @@ export function saveSeries(eventsDir: string, setup: SeriesSetup, file?: string)
     });
   const dir = join(eventsDir, SERIES_DIR);
   mkdirSync(dir, { recursive: true });
-  let target = file && file.startsWith(dir) ? file : undefined;
+  let target = file && isSeriesFile(eventsDir, file) ? file : undefined;
   if (!target) {
     const base = name.replace(/[<>:"/\\|?*]/g, '_').slice(0, 80);
     target = join(dir, `${base}.json`);
@@ -231,6 +236,5 @@ export function saveSeries(eventsDir: string, setup: SeriesSetup, file?: string)
 
 /** Delete a series file (never its rounds' events). */
 export function deleteSeries(eventsDir: string, file: string): void {
-  const dir = join(eventsDir, SERIES_DIR);
-  if (file.startsWith(dir) && file.endsWith('.json')) rmSync(file, { force: true });
+  if (isSeriesFile(eventsDir, file)) rmSync(file, { force: true });
 }

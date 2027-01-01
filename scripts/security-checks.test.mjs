@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { advisories, judge } from './audit.mjs';
 import { assess } from './electron-support.mjs';
@@ -147,5 +148,19 @@ describe('licences', () => {
       packages: { 'node_modules/axe-core': { version: '5.0.0', license: 'GPL-3.0-only' } },
     };
     expect(judgeLicences(changed, policy).failing.map((p) => p.name)).toEqual(['axe-core']);
+  });
+});
+
+describe('every library', () => {
+  it('comes from npm or SheetJS, with a code to check it by', () => {
+    const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+    const fetched = Object.entries(lock.packages).filter(([, p]) => p.resolved && !p.link);
+    expect(fetched.length).toBeGreaterThan(100);
+    for (const [name, { resolved, integrity }] of fetched) {
+      expect(resolved, name).toMatch(
+        /^https:\/\/(?:registry\.npmjs\.org\/|cdn\.sheetjs\.com\/xlsx-)/,
+      );
+      expect(integrity, name).toMatch(/^sha512-/);
+    }
   });
 });

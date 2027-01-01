@@ -1,6 +1,6 @@
 ---
 name: security-sweep
-description: Before every tScore release, fix as many open security alerts as possible without asking — Dependabot vulnerability and malware alerts, npm audit, and CodeQL code scanning — then log whatever can't be fixed yet so the next release tries again. Blocks a release only when it would bring in a problem that can't be fixed. Run by /cut-release as its first step, or on its own when a maintainer says "security sweep", "fix the security alerts" or runs /security-sweep.
+description: Before every tScore release, fix as many open security alerts as possible without asking — Dependabot vulnerability and malware alerts, npm audit, and CodeQL code scanning — add a security test for anything new this release brings, then log whatever can't be fixed yet so the next release tries again. Blocks a release only when it would bring in a problem that can't be fixed. Run by /cut-release as its first step, or on its own when a maintainer says "security sweep", "fix the security alerts" or runs /security-sweep.
 disable-model-invocation: true
 ---
 
@@ -133,6 +133,27 @@ For each open CodeQL alert, read the rule's help (`gh api repos/$R/code-scanning
   commit message or the exceptions file** ([SECURITY.md](../../../SECURITY.md)); the Security tab is
   visible only to maintainers.
 
+## 5b. Test what this release adds
+
+[Security standards](../../../docs/maintainers/security-standards.md) lists the rules tScore is tested
+against. Newer editions of those standards are looked for
+[once a month](../../../docs/maintainers/security-standards.md#the-monthly-check), not here. The sweep
+looks at what tScore itself has changed:
+
+```sh
+git diff --stat "$PREV" origin/main -- apps/desktop/src packages schemas .github/workflows
+git diff "$PREV" origin/main -- apps/desktop/src/shared/ipc.ts
+```
+
+A new kind of file it opens, a new call from a window, a new connection, permission or window, or a
+new personal detail needs a test and a row. So does every weakness fixed since `$PREV`, including
+those fixed in step 5. Add what's missing in this sweep's branch, following
+[Changing a test or adding a rule](../../../docs/maintainers/security-standards.md#changing-a-test-or-adding-a-rule).
+
+If a new test finds that tScore doesn't meet the rule, treat it as a real code scanning alert
+(step 5): fix it with its test and row, or apply **the rule**. An unfixed one goes only to the
+maintainer, never in the page, the pull request, an issue or a commit message.
+
 ## 6. Log what's left
 
 Whatever is still open after steps 2–5 gets another try at the next release:
@@ -159,7 +180,8 @@ release (**the rule** above).
 
 If anything changed: run `npm run check`, open a pull request titled
 `fix(deps): security sweep before <version>` (lower-case after the colon), whose body lists each
-alert as **fixed**, **dismissed (why)** or **logged until <date>**. Code scanning alerts that
+alert as **fixed**, **dismissed (why)** or **logged until <date>**, and any rules added in step 5b
+(the rule and its test only). Code scanning alerts that
 stay open are counted only ("1 code scanning alert deferred"), not described. Wait for every
 required check; if they pass, merge it with `--squash` without asking. If one fails, fix it, or
 revert that one fix and log the alert instead.
@@ -167,7 +189,8 @@ revert that one fix and log the alert instead.
 ## Report
 
 End with a short table for the maintainer: malware (count, and any secrets to rotate), library
-alerts fixed / logged, code scanning fixed / dismissed / deferred, and the pull request link.
+alerts fixed / logged, code scanning fixed / dismissed / deferred, security rules
+added, and the pull request link.
 Put **warnings first**: anything unfixed that users already have (malware, or an advisory that
 can reach users), so the maintainer can decide whether to tell clubs. Then say plainly whether
 anything **blocks** the release, and which change brought it in.

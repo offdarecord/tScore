@@ -38,6 +38,7 @@ which works through every open alert on the **Security** tab without asking:
   versions must be at least 14 days old.
 - **Code scanning alerts:** fixed with a test, or dismissed with the reason when they can't
   reach users.
+- **Anything new in this release**, such as a kind of file or a connection, gets a security test.
 - **Anything left** is logged and tried again at the next release: high and critical library
   advisories in `.github/audit-exceptions.json` with an expiry no later than the next release;
   everything else stays open on the Security tab. Unfixed weaknesses in tScore's own code are
@@ -50,6 +51,11 @@ fixed, blocks the release.
 
 The sweep's fixes go in one `fix(deps): security sweep before X.Y.Z` pull request, merged once
 CI is green.
+
+## Every month
+
+A scheduled task looks for newer editions of the [security standards](security-standards.md#the-monthly-check)
+and opens a pull request if a new rule needs a test.
 
 ## Why Electron needs its own check
 

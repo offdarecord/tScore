@@ -14,6 +14,9 @@ checked, and what to do about each kind of alert.
 | Secrets (passwords, keys)                                              | GitHub secret scanning with push protection                         | Every push                          | The push is refused                                                                     |
 | Library licences (every library, dev ones included)                    | `npm run check:licences` in CI and `npm run check`                  | Every pull request                  | A failed **Lint, types, tests** check                                                   |
 
+What the tests check, rule by rule, against OWASP's standard and Electron's checklist is in
+[security standards](security-standards.md).
+
 Library updates that aren't security fixes come from Dependabot's weekly version updates
 (`.github/dependabot.yml`). Its `cooldown` holds each new version back until it is 14 days old;
 security updates don't wait.

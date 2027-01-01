@@ -35,6 +35,7 @@ Each control, when it works, and what it's for. How they run and what we do abou
 | ----------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------- |
 | CodeQL code scanning                | Every pull request, and weekly | Find security flaws in our own code and build steps                                                |
 | Lint, type checks and tests         | Every pull request             | Catch bad code before it's merged                                                                  |
+| Security tests                      | Every pull request             | Try hostile files, names and calls, rule by rule from OWASP ASVS and Electron's checklist          |
 | Library audit (`npm audit`)         | Every pull request             | Stop a library with a known high or critical weakness; an exception needs a reason and an end date |
 | Dependabot alerts                   | As soon as one is published    | Learn of a newly found weakness, or a malicious package, in a library we use                       |
 | Dependabot updates                  | Weekly                         | Keep libraries current                                                                             |

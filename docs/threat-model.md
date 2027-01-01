@@ -90,6 +90,8 @@ desk's choice.
   host, with a time limit and a size limit. The day must still work without it.
 - **New personal detail:** don't, unless scoring or results need it. Say why in the pull request.
 - **New log line:** numbers and ids, never names.
+- **New file, call or connection:** add its security test, and its row in
+  [security standards](maintainers/security-standards.md).
 - **New library:** prefer none. If there must be one, see
   [security checks](maintainers/security-checks.md).
 

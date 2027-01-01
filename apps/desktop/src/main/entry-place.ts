@@ -22,7 +22,7 @@ import {
   type EntryPlaceEntrants,
   type EntryPlaceEvent,
 } from '@tscore/core';
-import { app, net, safeStorage, shell } from 'electron';
+import { app, net, safeStorage, session, shell } from 'electron';
 import log from 'electron-log/main';
 import { pageLanguage, t } from './i18n';
 
@@ -199,6 +199,8 @@ async function request(
       headers: { Accept: 'application/json', ...init.headers },
       ...(init.body !== undefined && { body: init.body }),
       redirect: 'error',
+      // Asked for afresh each time, and nothing kept between calls.
+      cache: 'no-store',
       signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
     });
   } catch (err) {
@@ -230,6 +232,13 @@ async function request(
   }
   if (response.status === 429 || response.status >= 500) throw unavailable();
   return { status: response.status, json };
+}
+
+/** At each start: tScore's pages come from its own folder, so no web cache is worth keeping. */
+export function clearWebCache(): void {
+  session.defaultSession.clearCache().catch((err: unknown) => {
+    log.warn('web cache not cleared', err);
+  });
 }
 
 const elapsed = (started: number) => Math.round(performance.now() - started);

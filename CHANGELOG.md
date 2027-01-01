@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.23](https://github.com/offdarecord/tScore/compare/v0.9.22...v0.9.23) (2027-01-01)
+
+
+### Fixed
+
+* routine security hardening of the app and its build ([#652](https://github.com/offdarecord/tScore/issues/652)) ([582cfb2](https://github.com/offdarecord/tScore/commit/582cfb2edaba85bde1cc8c4844ca7fb4c4961202))
+
 ## [0.9.22](https://github.com/offdarecord/tScore/compare/v0.9.21...v0.9.22) (2026-12-31)
 
 

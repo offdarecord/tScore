@@ -217,11 +217,20 @@ a month at most. Recommend an email, with the reason in one line, only when both
 - the last email went out at least a month ago. Ask the maintainer for the date, or see the
   [archive](https://buttondown.com/tScore/archive/).
 
-If so, draft a subject line and a short body: what's new since the last **email** (not just since
-the last release), anything clubs must do, and the download link. If not, say "no email this time";
-its news goes in the next one.
+If so, draft a subject line and fill in a scratch copy of [`release-email.html`](release-email.html):
+what's new since the last **email** (not just since the last release), anything clubs must do, and the
+download link. Keep its layout and its inline styles, and leave no blank lines in it, because
+Buttondown would read what follows as ordinary text. Check that no `[[…]]` is left. If there's no
+email, say "no email this time"; its news goes in the next one.
 
-**Don't post or send either**; hand both to the maintainer, who sends the email from Buttondown.
+If this session has the Buttondown key (a cloud session's network secret; never ask for it in the
+chat), put the email in Buttondown with `POST https://api.buttondown.com/v1/emails` and a JSON body of
+`subject`, `description` (one line for the archive), `body` and **`"status": "draft"`**. Never leave
+`status` out: Buttondown then sends the email straight away. Check that the reply says `draft`.
+Without the key, give the maintainer the filled-in file to paste into a new email.
+
+**Don't post or send either.** The maintainer sends themselves a test from the draft, looks at it on a
+phone and a laptop, then sends the email from Buttondown.
 Never ask for the subscriber list, and never put an address in the repository, an issue or a log.
 Email only people who signed up: don't add clubs from anywhere else.
 

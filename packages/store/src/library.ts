@@ -630,15 +630,8 @@ export class EventLibrary {
     const saved = readJson<{ clubs?: Record<string, Partial<ClubCardChoice>> }>(
       join(this.#settingsDir, CLUB_CARD_TYPES_FILE),
     )?.clubs?.[clubKey(club)];
-    return saved &&
-      isTextList(saved.cardTypes) &&
-      isTextList(saved.known) &&
-      typeof saved.defaultCardType === 'string'
-      ? {
-          cardTypes: saved.cardTypes,
-          known: saved.known,
-          defaultCardType: saved.defaultCardType,
-        }
+    return saved && isTextList(saved.cardTypes) && typeof saved.defaultCardType === 'string'
+      ? { cardTypes: saved.cardTypes, defaultCardType: saved.defaultCardType }
       : null;
   }
 

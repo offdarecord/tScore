@@ -609,7 +609,7 @@ const cardTypesOf = (event: EventSetup['event']) => ({
 
 /**
  * Remember the card types the desk chose for the club's next events (#347), or forget them once
- * they are what tScore would tick by itself. Never stops the event being saved.
+ * they are what tScore would fill in by itself. Never stops the event being saved.
  */
 function rememberClubCardTypes(store: EventStore): void {
   const { club } = store.setup.event;
@@ -621,10 +621,7 @@ function rememberClubCardTypes(store: EventStore): void {
       shelf.map((k) => k.profile).filter((p) => chosen.cardTypes.includes(p.id)),
     );
     const own = !sameCardTypes(chosen, startingCardTypes({ name: club }, shelf));
-    events().rememberClubCardTypes(
-      club,
-      own ? { ...chosen, known: shelf.map((k) => k.profile.id) } : null,
-    );
+    events().rememberClubCardTypes(club, own ? chosen : null);
     log.info('club card types', {
       eventId: store.eventId,
       cardTypes: chosen.cardTypes.join(','),

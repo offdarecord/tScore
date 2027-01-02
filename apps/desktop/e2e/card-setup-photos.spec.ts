@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // The photos read when setting up a card type from one photo are kept (#193), and can go in a
 // problem report. Every picture here is drawn by the test or by tScore: no real cards.
@@ -293,6 +293,7 @@ test('a problem report hides the user name, and with an event open has no note a
     "folder: 'C:\\\\Users\\\\sam\\\\tScore'\n",
   );
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByLabel(/^Event name/).fill('Example Trial');
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByRole('button', { name: 'Create event' }).click();

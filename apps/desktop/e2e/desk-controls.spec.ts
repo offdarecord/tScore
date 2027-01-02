@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from './app';
 
 // The scan desk's own controls (#230, #231, #232): Sound, Show stats, and no practice cards in a
 // normal build. Invented riders only. Practice cards stand in for the camera where needed.
@@ -35,6 +35,7 @@ async function accessible(name: string) {
 /** A new event with rider 7, at the Scan desk. */
 async function deskWithOneRider() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

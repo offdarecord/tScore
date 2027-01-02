@@ -110,6 +110,12 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
 
     await button('home.newEvent').click();
     await report.check('New event, no classes yet');
+    // A club with two card types, and a box for a third.
+    await window.getByLabel(w('setup.club'), { exact: true }).fill('TMTC');
+    await button('setup.addCardType').click();
+    await report.check('New event (three card types)');
+    // The practice cards further on are VIC 16 cards.
+    await window.getByLabel(w('setup.club'), { exact: true }).fill('TCV');
     await button('setup.addUsual').click();
     await window.getByLabel(w('setup.name')).fill('Example Club Trial');
     await window.getByLabel(new RegExp(`^${escape(w('setup.date'))}`)).fill('2027-02-06');

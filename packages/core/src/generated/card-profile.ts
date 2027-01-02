@@ -17,6 +17,10 @@ export interface CardProfile {
    */
   name: string;
   /**
+   * Where the card is used, as an ISO 3166-1 code, e.g. AU: Event setup lists card types by country. Unset for a card type set up on a laptop.
+   */
+  country?: string;
+  /**
    * The card's outside size, in millimetres, held upright (header at the top).
    */
   card: {

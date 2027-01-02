@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from './app';
 
 // Invented riders only. Practice cards stand in for the camera.
 
@@ -35,6 +35,7 @@ async function accessible(name: string) {
 
 async function eventWithRider() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -280,6 +281,9 @@ test('cards already reviewed can be looked over again, and a score changed (#634
   await window.keyboard.press('Enter');
   // Two sections: change the second one only.
   await expect(reviewed).toContainText('card 2 of 3');
+  // Wait for its photo, as the desk would. A button that's still moving is scrolled to by
+  // Playwright, which can leave the close-up out of view, where a key only brings it back.
+  await expect(lap(2).getByRole('img', { name: 'Close-up of section 6' })).toBeInViewport();
   await lap(2).getByRole('button', { name: 'Section 7: 5' }).click();
   await window.keyboard.press('3');
   await lap(2)

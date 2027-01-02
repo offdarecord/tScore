@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, syntheticMat, withHand } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from './app';
 
 // A card the scan desk can't read: its photo kept (#203), and sent to the Review queue (#207). Invented riders only; every picture is drawn by the
 // test: no real cards.
@@ -57,6 +57,7 @@ const unread = () => (existsSync(unreadDir()) ? readdirSync(unreadDir()).sort() 
 /** A new event with one rider, at the Scan desk. */
 async function deskWithOneRider() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Event code/).fill('ECT');

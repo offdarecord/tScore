@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseColours, launchApp, type Launched } from './app';
+import { chooseCardType, chooseColours, launchApp, type Launched } from './app';
 
 // Issue #157: one "← All events" button, the same on every screen, and Alt+← does the same.
 
@@ -93,6 +93,7 @@ test('Add a card type from one photo goes back to Card types, by button or Alt+�
 
 test('the event sidebar has the same button, and Alt+← closes the event', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -107,6 +108,7 @@ test('the event sidebar has the same button, and Alt+← closes the event', asyn
 
 test('on a short screen the sidebar scrolls, so Results is still in reach', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

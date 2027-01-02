@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, type RgbaImage } from '@tscore/vision';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from './app';
 
 // One card at a time at the scan desk (#202): a second card in view is refused, and nothing is
 // saved. Drawn cards and invented riders only.
@@ -107,6 +107,7 @@ async function show(frame: RgbaImage) {
 
 test('a second card in view is refused, and the card is saved once it is taken away', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import de from '../src/locales/de.json';
 import en from '../src/locales/en.json';
 import { pseudo } from '../src/shared/i18n';
-import { chooseLanguage, launchApp, openMoreSettings, type Launched } from './app';
+import { chooseCardType, chooseLanguage, launchApp, openMoreSettings, type Launched } from './app';
 import { saveResultsTo } from './save-results';
 
 // The screens' language is chosen under Display in the top bar and kept on this laptop; published output
@@ -67,6 +67,7 @@ test("the big screen is in the event's results language, not the screens'", asyn
   const resultsLanguage = window.getByLabel(pseudo(en.setup.resultsLanguage));
   await expect(resultsLanguage).toHaveValue('');
   await resultsLanguage.selectOption('en');
+  await chooseCardType(window);
   await window.getByRole('button', { name: pseudo(en.setup.create) }).click();
   await expect(window.getByRole('heading', { name: pseudo(en.setup.title) })).toBeVisible();
   await window.getByRole('button', { name: pseudo(en.setup.moreChangeLabel) }).click();
@@ -109,6 +110,7 @@ test("the results CSV is in the event's results language (#310)", async () => {
   await window.getByLabel(en.setup.date).fill('2027-02-06');
   await openMoreSettings(window);
   await window.getByLabel(en.setup.resultsLanguage).selectOption('de');
+  await chooseCardType(window);
   await window.getByRole('button', { name: en.setup.create }).click();
   await expect(window.getByRole('heading', { name: en.setup.title })).toBeVisible();
 
@@ -162,6 +164,7 @@ test('the scan desk’s message changes language at once, with a card waiting', 
   await window.getByLabel(en.setup.name).fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('2');
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Create event' }).click();
   const csv = join(run.userData, 'riders.csv');
   writeFileSync(csv, 'Number,Given name,Family name,Class\r\n7,Avery,Stone,Trial 3\r\n');
@@ -208,6 +211,7 @@ test('what a screen already says changes language with it: riders imported, the 
   await window.getByRole('button', { name: en.setup.addUsual }).click();
   await window.getByLabel(en.setup.name).fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
+  await chooseCardType(window);
   await window.getByRole('button', { name: en.setup.create }).click();
   const csv = join(run.userData, 'riders.csv');
   writeFileSync(csv, 'Number,Given name,Family name,Class\r\n7,Avery,Stone,Trial 3\r\n');

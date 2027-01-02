@@ -1,4 +1,4 @@
-<!-- translated-from: d258880e -->
+<!-- translated-from: 55d810d9 -->
 
 # Probe-Trial durchführen <a id="try-a-test-trial"></a>
 
@@ -22,7 +22,7 @@ Sie es. Es enthält:
 
 1. **Veranstaltung anlegen:** **Neue Veranstaltung**, Name `TEST TRIAL Practice Event`, Code
    `TEST`. **Übliche Klassen hinzufügen** wählen, dann **Trial 2**, **Trial 3** und **Trial 4** auf 6 Sektionen pro Runde und 2 Runden
-   stellen. Unter **Kartentypen** die Karte ankreuzen, die Sie verwenden, und **Zwei Runden auf einer Karte** nicht
+   stellen. Unter **Kartentyp** die Karte wählen, die Sie verwenden, und **Zwei Runden auf einer Karte** nicht
    ankreuzen.
 2. **Importieren** Sie `entry-list.xlsx` unter **Fahrer**.
 3. **Drucken Sie die Etiketten** unter **Kartenetiketten** (Avery L7651, oder Normalpapier für
@@ -53,11 +53,11 @@ Startbildschirm.
 Die eigenen Karten Ihres Vereins sind der bessere Test: dieselbe Karte, derselbe Druck und dieselbe
 Lochung, die die Kamera am Veranstaltungstag sieht.
 
-- **Steht Ihre Karte in der Veranstaltungseinrichtung unter Kartentypen?** Wenn nicht,
+- **Steht Ihre Karte in der Veranstaltungseinrichtung unter Kartentyp?** Wenn nicht,
   [fügen Sie sie zuerst aus einem Foto hinzu](card-types.md#add-a-card-type-from-one-photo) und
-  kreuzen Sie sie dann an.
+  wählen Sie sie dann.
 - **Nicht genug leere Karten?** Nehmen Sie, was Sie haben, und drucken Sie für den Rest Übungskarten.
-  Kreuzen Sie dann auch **VIC 16 sections** an: Als diesen Typ liest tScore die Übungskarten.
+  Wählen Sie dann **Weiteren Kartentyp hinzufügen** und **VIC 16 sections**: Als diesen Typ liest tScore die Übungskarten.
 - **Markiert Ihr Verein die Karten mit einem Stift, oder findet die Kamera Ihre Karte nicht?** Nehmen
   Sie die Übungskarten, um den Scanplatz auszuprobieren. Am Veranstaltungstag geben Sie die Karten
   Ihres Vereins unter **Manuelle Eingabe** ein.

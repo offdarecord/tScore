@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // What the running app allows, tried for real: the source is checked in
 // src/main/security.test.ts. Which security standard each test answers is in
@@ -23,6 +23,7 @@ test.afterEach(async () => {
 
 async function newEvent(): Promise<void> {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-14');

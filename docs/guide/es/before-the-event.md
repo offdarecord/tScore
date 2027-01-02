@@ -1,4 +1,4 @@
-<!-- translated-from: 9c1727f2 -->
+<!-- translated-from: ab288ba0 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -25,7 +25,7 @@ Una prueba nueva empieza de una de dos formas:
   **Categorías** de abajo y elige **Crear la prueba**. Los pilotos se añaden en [Pilotos](#riders).
 
 Si tu club recibe las inscripciones en Entry Place, elige primero arriba **Rellenar desde Entry
-Place…** y escoge la prueba. tScore rellena su nombre, código, club y fechas, y marca los tipos de
+Place…** y escoge la prueba. tScore rellena su nombre, código, club y fechas, y el tipo de
 tarjeta del club. Revísalos y elige **Cargar los pilotos de Entry Place** en lugar de escoger una
 exportación. La sesión se inicia como en [Importar desde Entry Place](#import-from-entry-place).
 Nunca necesitas Entry Place: todo lo de esta página se puede escribir a mano.
@@ -40,14 +40,18 @@ categoría sin usar en los resultados ni en las etiquetas.
 - **Club**.
 - **Fecha** de cada día, **Inicio de la vuelta 1** y el número de **Días**. Los pilotos con su propia
   hora de salida la conservan.
-- **Tipos de tarjeta**: las tarjetas de puntuación que pueden usar los comisarios en esta prueba.
-  tScore marca las que usa el **Club** cuando las conoce, o VIC 16 sections cuando no, y todos los
-  tipos de tarjeta enseñados o importados en este portátil (consulta
-  [Tipos de tarjeta](card-types.md)). Cambia las marcas si tus comisarios usan otras tarjetas:
-  tScore recuerda tu elección para la próxima prueba de ese club en este portátil. Si hay más de uno marcado, elige el **Tipo de tarjeta
-  predeterminado**: tScore lo usa cuando una tarjeta encaja igual de bien en dos tipos, y
-  Entrada manual empieza con él. Si dos de ellos se parecen para la cámara, tScore lo dice aquí: consulta [Tipos de tarjeta que se parecen](event-day.md#card-types-that-look-alike). Cada tipo marcado debe tener una fila por zona, así que la
-  tarjeta con menos filas limita las **Zonas por vuelta**.
+- **Tipo de tarjeta**: la tarjeta de puntuación que usan tus comisarios, con su imagen para
+  compararla con la que tienes en la mano. tScore lo rellena cuando conoce la tarjeta del **Club**.
+  Cuando no, elígela tú una vez: tScore la recuerda para la próxima prueba de ese club en este
+  portátil. La lista muestra primero la tarjeta del club, luego los tipos añadidos en este portátil y
+  después los de cada país. Escribe parte del nombre para encontrar uno. ¿No está tu tarjeta? Añádela
+  en [Tipos de tarjeta](card-types.md).
+- **Añadir otro tipo de tarjeta**: solo para una prueba cuyos comisarios usan más de una tarjeta.
+  tScore las distingue al escanearlas. Si una tarjeta encaja igual de bien en dos tipos, tScore usa
+  el **Tipo de tarjeta 1**, y Entrada manual empieza con él. Si dos de ellos se parecen para la
+  cámara, tScore lo dice aquí: consulta
+  [Tipos de tarjeta que se parecen](event-day.md#card-types-that-look-alike). Cada tipo debe tener una
+  fila por zona, así que la tarjeta con menos filas limita las **Zonas por vuelta**.
 - **Dos vueltas en una tarjeta**: márcalo solo cuando la tarjeta de cada piloto lleve dos
   vueltas, con la vuelta 2 perforada en las filas que siguen a la vuelta 1 (en una tarjeta de 20
   filas con vueltas de 10 zonas, la zona 1 de la vuelta 2 es la fila 11). Déjalo sin marcar para

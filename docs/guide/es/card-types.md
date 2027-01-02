@@ -1,4 +1,4 @@
-<!-- translated-from: d81eba26 -->
+<!-- translated-from: 5db4c178 -->
 
 # Tipos de tarjeta <a id="card-types"></a>
 
@@ -33,12 +33,14 @@ Todos los tipos de tarjeta, incluidos en tScore o añadidos en este portátil, s
 ## Usar un tipo de tarjeta en una prueba <a id="use-a-card-type-at-an-event"></a>
 
 Cada tipo de tarjeta de este portátil se ofrece en
-[Configuración](before-the-event.md#event-setup), en **Tipos de tarjeta**. Una prueba nueva
-empieza con los tipos de tarjeta de su club marcados, cuando tScore conoce el club (o VIC 16
-sections cuando no), y todos los configurados o importados en este portátil. tScore recuerda lo que
-cambies para la próxima prueba de ese club. Para cualquier otro club, marca **TAS 15 sections**, **TAS small 15 sections** o **NZ South Island 15
-sections** para una prueba que la use. Una prueba puede aceptar más de uno, por ejemplo las dos
-tarjetas de Tasmania cuando un club gasta dos existencias de tarjetas: la Mesa de escaneo lee cada tarjeta como el tipo al que corresponde (consulta
+[Configuración](before-the-event.md#event-setup), en **Tipo de tarjeta**. Una prueba nueva empieza
+con la tarjeta de su club cuando tScore la conoce. Para cualquier otro club, elige la tarjeta que
+usan tus comisarios: tScore la recuerda para la próxima prueba de ese club. Un tipo que hayas
+configurado o importado aparece en **Añadidas en este portátil**.
+
+Con **Añadir otro tipo de tarjeta**, una prueba puede aceptar más de uno, por ejemplo las dos
+tarjetas de Tasmania cuando un club gasta dos existencias de tarjetas. La Mesa de escaneo lee cada
+tarjeta como el tipo al que corresponde (consulta
 [Pruebas con más de un tipo de tarjeta](event-day.md#events-with-more-than-one-card-type)).
 
 Un tipo de tarjeta enseñado o importado se lee frente a su propia tarjeta en blanco.
@@ -85,7 +87,7 @@ reclamaciones o comprobaciones. Las tarjetas escritas en Entrada manual no tiene
 **Esc** en la Mesa de escaneo descarta la lectura actual sin guardar nada, para que puedas volver
 a leer la tarjeta.
 
-**¿Qué tipos de tarjeta pueden guardarse solos?** Todos, en cuanto la mesa activa el [guardado automático](event-day.md#automatic-saving): lo decide la mesa, no el tipo de tarjeta. Está desactivado en cada prueba nueva, así que una persona confirma cada tarjeta hasta que la mesa lo activa. Aun activado, una tarjeta con una zona dudosa, una tarjeta leída con un número de filas distinto del de su tipo y un piloto sugerido a partir del número impreso en la etiqueta siempre esperan a una persona, igual que una tarjeta de dos tipos marcados que [se parecen para la cámara](event-day.md#card-types-that-look-alike). Una puntuación errónea guardada sin avisar es el error más caro que puede cometer el escáner.
+**¿Qué tipos de tarjeta pueden guardarse solos?** Todos, en cuanto la mesa activa el [guardado automático](event-day.md#automatic-saving): lo decide la mesa, no el tipo de tarjeta. Está desactivado en cada prueba nueva, así que una persona confirma cada tarjeta hasta que la mesa lo activa. Aun activado, una tarjeta con una zona dudosa, una tarjeta leída con un número de filas distinto del de su tipo y un piloto sugerido a partir del número impreso en la etiqueta siempre esperan a una persona, igual que una tarjeta de dos tipos que [se parecen para la cámara](event-day.md#card-types-that-look-alike). Una puntuación errónea guardada sin avisar es el error más caro que puede cometer el escáner.
 
 [Excepciones de tarjeta](card-exceptions.md) explica, caso por caso, qué hace tScore con una
 corrección, una zona no hecha, una perforación rota, una etiqueta que no se lee y más.

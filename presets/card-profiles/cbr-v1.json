@@ -2,6 +2,7 @@
   "schema": "tscore.card_profile/1",
   "id": "cbr-v1",
   "name": "ACT 10 sections",
+  "country": "AU",
   "card": { "width_mm": 41, "height_mm": 124 },
   "rows": 10,
   "grid": {

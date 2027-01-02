@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // Screenshot comparisons of key screens (#340, ADR 0009): a change that moves, restyles or
 // rewords a screen shows up as a picture diff, not just in review. Windows only: fonts render
@@ -47,6 +47,7 @@ async function looksLike(name: string) {
 
 async function newEvent() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

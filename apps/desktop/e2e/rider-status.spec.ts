@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseColours, launchApp, type Launched } from './app';
+import { chooseCardType, chooseColours, launchApp, type Launched } from './app';
 
 // Invented riders only. DNF and DNS riders stand out wherever riders are listed (#162). The
 // styling is checked by its data attribute, never by a colour value.
@@ -44,6 +44,7 @@ async function accessible(name: string) {
 /** A one-day event today, or (`twoDays`) a two-day event whose second day is today. */
 async function eventWithRiders(twoDays = false) {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   if (twoDays) {

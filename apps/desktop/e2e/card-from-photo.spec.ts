@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { REGIONAL_16, syntheticCard, type RgbaImage } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 import { choosePhoto } from './photo-files';
 
 // A card type from one photo of a blank card (#186), on the card tScore draws, read at the scan
@@ -423,14 +423,12 @@ test('the scores are read from the print, on a card photographed upside down (#4
 async function eventWithPhotoCard(name = 'Example photo card') {
   await window.getByRole('button', { name: 'All events', exact: true }).click();
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window, name);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Event code/).fill('ECT');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('2');
-  const types = window.getByRole('group', { name: /Card types/ });
-  await types.getByRole('checkbox', { name: /^VIC 16 sections/ }).uncheck();
-  await expect(types.getByRole('checkbox', { name })).toBeChecked();
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
 

@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, openMoreSettings, type Launched } from './app';
+import { chooseCardType, launchApp, openMoreSettings, type Launched } from './app';
 
 // Gate trials (ADR 0018, #475): each section scores the sum of the gates punched, 0 to 11, and
 // the highest total wins. Invented riders only. Practice cards stand in for the camera.
@@ -37,6 +37,7 @@ async function accessible(name: string) {
 /** A new gate trial (the usual classes) with riders 7 and 8 in Trial 3. */
 async function gateEvent() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Gate Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

@@ -17,7 +17,7 @@ Download `tScore-Test-Trial-<version>.zip` from the
 
 1. **Make the event:** **New event**, named `TEST TRIAL Practice Event` with the code `TEST`.
    Choose **Add the usual classes**, then set **Trial 2**, **Trial 3** and **Trial 4** to 6 sections per lap and 2 laps.
-   Under **Card types**, tick the card you'll use, and leave **Two laps on one card** unticked.
+   Under **Card type**, choose the card you'll use, and leave **Two laps on one card** unticked.
 2. **Import** `entry-list.xlsx` on **Riders**.
 3. **Print the labels** on **Card labels** (Avery L7651, or plain paper for a test).
 4. **Get 24 blank cards**, one for each rider's lap. Use your club's own cards, the ones you'll use
@@ -41,10 +41,10 @@ delete the event from **Manage events** on the home screen.
 Your club's own cards are the better test: the same card, print and punch the camera will see on
 the day.
 
-- **Is your card listed under Card types in Event setup?** If not,
-  [add it from one photo](card-types.md#add-a-card-type-from-one-photo) first, then tick it.
-- **Not enough spare cards?** Use what you have and print practice cards for the rest. Tick **VIC 16
-  sections** as well: tScore reads the practice cards as that type.
+- **Is your card listed under Card type in Event setup?** If not,
+  [add it from one photo](card-types.md#add-a-card-type-from-one-photo) first, then choose it.
+- **Not enough spare cards?** Use what you have and print practice cards for the rest. Choose **Add another
+  card type** and **VIC 16 sections** as well: tScore reads the practice cards as that type.
 - **Does your club mark its cards with a pen, or can't the camera find your card?** Use the practice
   cards to try the Scan desk. On the day, type your club's cards in on **Manual entry**.
 

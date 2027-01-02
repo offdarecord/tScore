@@ -1,4 +1,4 @@
-<!-- translated-from: d258880e -->
+<!-- translated-from: 55d810d9 -->
 
 # Haz un trial de prueba <a id="try-a-test-trial"></a>
 
@@ -21,7 +21,7 @@ Contiene:
 
 1. **Crea la prueba:** **Nueva prueba**, con el nombre `TEST TRIAL Practice Event` y el código
    `TEST`. Elige **Añadir las categorías habituales** y pon **Trial 2**, **Trial 3** y **Trial 4** a 6 zonas por vuelta y 2 vueltas.
-   En **Tipos de tarjeta**, marca la tarjeta que vas a usar y deja sin marcar **Dos vueltas en una tarjeta**.
+   En **Tipo de tarjeta**, elige la tarjeta que vas a usar y deja sin marcar **Dos vueltas en una tarjeta**.
 2. **Importa** `entry-list.xlsx` en **Pilotos**.
 3. **Imprime las etiquetas** en **Etiquetas de tarjeta** (Avery L7651, o papel normal para una
    prueba).
@@ -48,10 +48,10 @@ acabes, borra la prueba desde **Gestionar pruebas** en la pantalla de inicio.
 Las tarjetas de tu propio club son la mejor prueba: la misma tarjeta, la misma impresión y la misma
 perforación que verá la cámara el día de la prueba.
 
-- **¿Aparece tu tarjeta en Tipos de tarjeta, en la configuración de la prueba?** Si no,
-  [añádela primero con una foto](card-types.md#add-a-card-type-from-one-photo) y luego márcala.
+- **¿Aparece tu tarjeta en Tipo de tarjeta, en la configuración de la prueba?** Si no,
+  [añádela primero con una foto](card-types.md#add-a-card-type-from-one-photo) y luego elígela.
 - **¿No tienes suficientes tarjetas en blanco?** Usa las que tengas e imprime tarjetas de práctica
-  para el resto. Marca también **VIC 16 sections**: tScore lee las tarjetas de práctica como ese tipo.
+  para el resto. Elige también **Añadir otro tipo de tarjeta** y **VIC 16 sections**: tScore lee las tarjetas de práctica como ese tipo.
 - **¿Tu club marca las tarjetas con bolígrafo, o la cámara no encuentra tu tarjeta?** Usa las
   tarjetas de práctica para probar la mesa de escaneo. El día de la prueba, escribe las tarjetas de
   tu club en **Entrada manual**.

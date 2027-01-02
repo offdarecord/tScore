@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseColours, launchApp, type Launched } from './app';
+import { chooseCardType, chooseColours, launchApp, type Launched } from './app';
 
 // Invented riders only. One card is typed for 00:10 today, so the clock must be past that.
 
@@ -72,6 +72,7 @@ test('every screen meets WCAG 2.2 AA in Dark (automated check)', async () => {
   await accessible('No event open');
 
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
 
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');

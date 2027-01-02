@@ -21,7 +21,7 @@ import {
 } from '@tscore/vision';
 import { strToU8, zipSync } from 'fflate';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, type Launched } from './app';
+import { cardTypeBox, chooseCardType, launchApp, type Launched } from './app';
 
 // A card type taught on cards tScore draws, used at an event (#150). Invented riders only.
 
@@ -152,30 +152,22 @@ async function pick(file: string) {
 /** A new event that accepts only the taught card type. */
 async function eventWithTaughtCard() {
   await window.getByRole('button', { name: 'New event' }).click();
+  // One added on this laptop is listed before the built-in ones, and isn't chosen by itself.
+  await expect(cardTypeBox(window)).toHaveValue('');
+  await cardTypeBox(window).click();
+  const list = window.getByRole('listbox', { name: /^Card type/ });
+  await expect(list.getByRole('option').first()).toContainText('Example club card');
+  await accessible('Card types to choose from');
+  await window.keyboard.press('Escape');
+  await chooseCardType(window, 'Example club card');
+  await accessible('Card type in Event setup');
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('2');
-  const types = window.getByRole('group', { name: /Card types/ });
-  const taught = types.getByRole('checkbox', { name: 'Example club card' });
-  const regional = types.getByRole('checkbox', { name: /^VIC 16 sections/ });
-  // VIC 16 sections and every card type added on this laptop to start with; the other built-in
-  // one is offered but not ticked (#241). No saving line under them any more (#314).
-  await expect(taught).toBeChecked();
-  await expect(regional).toBeChecked();
-  await expect(types.getByRole('checkbox', { name: /^TAS 15 sections/ })).not.toBeChecked();
-  await expect(
-    types.getByRole('checkbox', { name: /^NZ South Island 15 sections/ }),
-  ).not.toBeChecked();
-  await expect(types.getByRole('checkbox', { name: /^TAS small 15 sections/ })).not.toBeChecked();
-  await expect(types.getByText('You confirm every card')).toHaveCount(0);
-  await expect(window.getByLabel('Default card type')).toBeVisible();
-  await accessible('Card types in Event setup');
-  await regional.uncheck();
-  await expect(window.getByLabel('Default card type')).toHaveCount(0);
   await window.getByRole('button', { name: 'Create event' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();
-  await expect(window.getByRole('checkbox', { name: 'Example club card' })).toBeChecked();
+  await expect(cardTypeBox(window)).toHaveValue('Example club card');
 }
 
 /** Read a practice card at the scan desk: never saved by itself, confirmed by a person. */
@@ -370,12 +362,15 @@ test('two card types that look alike: why automatic saving is off, and one press
     columns: p.columns.map((c) => ({ ...c, across: c.across + (c.score >= 2 ? 0.52 : 0) })),
   }));
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('4');
 
-  // Both are ticked to start with, so Event setup says so, by name.
+  // With both chosen, Event setup says so, by name.
+  await window.getByRole('button', { name: 'Add another card type' }).click();
+  await chooseCardType(window, 'Example club card', cardTypeBox(window, 2));
   const warning = window.getByRole('alert', {
     name: 'Automatic saving is off for VIC 16 sections and Example club card',
   });
@@ -404,7 +399,8 @@ test('two card types that look alike: why automatic saving is off, and one press
   await warning.getByRole('button', { name: 'Go to Event setup' }).click();
   await warning.getByRole('button', { name: 'Use only VIC 16 sections' }).click();
   await expect(warning).toHaveCount(0);
-  await expect(window.getByRole('checkbox', { name: 'Example club card' })).not.toBeChecked();
+  await expect(cardTypeBox(window)).toHaveValue('VIC 16 sections');
+  await expect(cardTypeBox(window, 2)).toHaveCount(0);
   await window.getByRole('button', { name: /^Save/ }).first().click();
 
   // Clear cards save themselves again.

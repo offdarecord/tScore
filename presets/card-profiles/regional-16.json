@@ -2,6 +2,7 @@
   "schema": "tscore.card_profile/1",
   "id": "regional-16",
   "name": "VIC 16 sections",
+  "country": "AU",
   "card": { "width_mm": 43, "height_mm": 147 },
   "rows": 16,
   "grid": {

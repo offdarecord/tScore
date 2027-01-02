@@ -1,4 +1,4 @@
-<!-- translated-from: 9c1727f2 -->
+<!-- translated-from: ab288ba0 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -27,8 +27,8 @@ Eine neue Veranstaltung beginnt auf eine von zwei Arten:
   [Fahrer](#riders) hinzu.
 
 Nimmt Ihr Verein Nennungen über Entry Place an, wählen Sie zuerst oben **Aus Entry Place
-ausfüllen …** und dann die Veranstaltung. tScore trägt Name, Code, Verein und Daten ein und kreuzt
-die Kartentypen des Vereins an. Prüfen Sie alles und wählen Sie dann **Fahrer aus Entry Place
+ausfüllen …** und dann die Veranstaltung. tScore trägt Name, Code, Verein, Daten und
+den Kartentyp des Vereins ein. Prüfen Sie alles und wählen Sie dann **Fahrer aus Entry Place
 holen**, statt einen Export zu wählen. Die Anmeldung läuft wie unter
 [Aus Entry Place importieren](#import-from-entry-place). Sie brauchen Entry Place nie: Alles auf
 dieser Seite lässt sich eintippen.
@@ -43,15 +43,19 @@ keine ungenutzten Klassen in den Ergebnissen oder auf den Etiketten.
 - **Verein**.
 - **Datum** jedes Tages, **Start Runde 1** und die Zahl der **Tage**. Fahrer mit eigener Startzeit
   behalten sie.
-- **Kartentypen**: die Punktekarten, die Punktrichter bei dieser Veranstaltung benutzen dürfen.
-  tScore kreuzt die an, die der **Verein** benutzt, wenn es sie kennt, sonst VIC 16 sections, und
-  jeden auf diesem Laptop angelernten oder importierten Kartentyp (siehe
-  [Kartentypen](card-types.md)). Ändern Sie die Auswahl, wenn Ihre Punktrichter andere Karten
-  benutzen: tScore merkt sie sich für die nächste Veranstaltung dieses Vereins auf diesem
-  Laptop. Sind mehrere angekreuzt, wählen Sie den
-  **Standard-Kartentyp**: tScore nimmt ihn, wenn eine Karte gleich gut zu zwei Typen passt, und
-  die Manuelle Eingabe beginnt mit ihm. Ähneln sich zwei davon für die Kamera, sagt tScore es hier: siehe [Kartentypen, die sich ähneln](event-day.md#card-types-that-look-alike). Jeder angekreuzte Typ braucht eine Zeile pro Sektion;
-  die Karte mit den wenigsten Zeilen begrenzt also die **Sektionen pro Runde**.
+- **Kartentyp**: die Punktekarte, die Ihre Punktrichter benutzen, mit ihrem Bild zum Vergleich mit
+  der Karte in Ihrer Hand. tScore trägt ihn ein, wenn es die Karte des **Vereins** kennt. Sonst
+  wählen Sie ihn einmal selbst: tScore merkt ihn sich für die nächste Veranstaltung dieses Vereins
+  auf diesem Laptop. Die Liste zeigt zuerst die Karte des Vereins, dann auf diesem Laptop
+  hinzugefügte Kartentypen, dann die jedes Landes. Tippen Sie einen Teil des Namens, um einen zu
+  finden. Ihre Karte fehlt? Fügen Sie sie unter [Kartentypen](card-types.md) hinzu.
+- **Weiteren Kartentyp hinzufügen**: nur für eine Veranstaltung, deren Punktrichter mehr als eine
+  Karte benutzen. tScore unterscheidet sie beim Scannen. Passt eine Karte gleich gut zu zwei Typen,
+  nimmt tScore **Kartentyp 1**, und die Manuelle Eingabe beginnt mit ihm. Ähneln sich zwei davon für
+  die Kamera, sagt tScore es hier: siehe
+  [Kartentypen, die sich ähneln](event-day.md#card-types-that-look-alike). Jeder Kartentyp braucht
+  eine Zeile pro Sektion; die Karte mit den wenigsten Zeilen begrenzt also die **Sektionen pro
+  Runde**.
 - **Zwei Runden auf einer Karte**: Nur ankreuzen, wenn die Karte jedes Fahrers zwei Runden
   trägt und Runde 2 in den Zeilen nach Runde 1 gelocht wird (auf einer 20-zeiligen Karte bei
   Runden mit 10 Sektionen ist Sektion 1 von Runde 2 Zeile 11). Nicht ankreuzen für eine Karte

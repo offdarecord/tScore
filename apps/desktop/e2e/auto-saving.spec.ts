@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // Saving at the scan desk (#314): a person confirms every card unless automatic saving is
 // switched on, and then a clear card counts down before it saves itself. Invented riders only.
@@ -41,18 +41,14 @@ async function accessible(name: string) {
   ).toEqual([]);
 }
 
-/** A new event (with `tas` ticked: TAS 15 sections only) and rider 7, at the Scan desk. */
+/** A new event (with `tas`: for TAS 15 sections) and rider 7, at the Scan desk. */
 async function deskWithOneRider(tas = false) {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window, tas ? 'TAS 15 sections' : undefined);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByLabel('Laps for Trial 3').fill('6');
-  if (tas) {
-    const types = window.getByRole('group', { name: /Card types/ });
-    await types.getByRole('checkbox', { name: /^TAS 15 sections/ }).check();
-    await types.getByRole('checkbox', { name: /^VIC 16 sections/ }).uncheck();
-  }
   await window.getByRole('button', { name: 'Create event' }).click();
   const csv = join(run.userData, 'riders.csv');
   writeFileSync(

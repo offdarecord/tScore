@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // An invented club card taught by its corners, as a card taught before #194 was saved (#204).
 
@@ -79,10 +79,10 @@ test('Card types marks a card type the camera cannot find by itself', async () =
 
 test('Event setup warns beside an accepted card type the camera cannot find by itself', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window, NAME);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
-  // A new event accepts every card type on this laptop: the warning shows already.
   await expect(window.getByText(WARNING)).toBeVisible();
   await window.getByRole('button', { name: 'Create event' }).click();
 
@@ -91,9 +91,9 @@ test('Event setup warns beside an accepted card type the camera cannot find by i
   await accessible('Event setup');
 
   // Not accepted: no warning.
-  await window.getByRole('checkbox', { name: NAME }).uncheck();
+  await chooseCardType(window);
   await expect(window.getByText(WARNING)).toHaveCount(0);
-  await window.getByRole('checkbox', { name: NAME }).check();
+  await chooseCardType(window, NAME);
 
   await window.getByRole('button', { name: `Set it up again: ${NAME}` }).click();
   await expect(

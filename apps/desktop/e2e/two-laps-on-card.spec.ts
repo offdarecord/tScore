@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // Two laps on one card (#513, ADR 0020): lap 2 is punched on the card's rows after lap 1's, and
 // one scan saves both laps. Trial 1 rides 3 laps and everyone else 4, so Trial 1's second card
@@ -48,6 +48,7 @@ async function liftOff() {
  */
 async function twoLapEvent() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

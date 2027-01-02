@@ -268,7 +268,7 @@ describe("a club's logo, remembered on this laptop (#111)", () => {
 });
 
 describe("a club's card types, remembered on this laptop (#347)", () => {
-  const choice = { cardTypes: ['tas-15'], defaultCardType: 'tas-15', known: ['tas-15'] };
+  const choice = { cardTypes: ['tas-15'], defaultCardType: 'tas-15' };
 
   it('comes back for the same club, whatever the case and spacing, until forgotten', () => {
     const { lib } = library();

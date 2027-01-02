@@ -1,4 +1,4 @@
-<!-- translated-from: 9c1727f2 -->
+<!-- translated-from: ab288ba0 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -27,8 +27,8 @@ Une nouvelle épreuve commence de l'une de deux façons :
   [Pilotes](#riders).
 
 Si votre club prend ses engagements sur Entry Place, choisissez d'abord **Remplir depuis Entry
-Place…** en haut, puis l'épreuve. tScore remplit son nom, son code, son club et ses dates, et coche
-les types de carton du club. Vérifiez-les, puis choisissez **Récupérer les pilotes d'Entry Place**
+Place…** en haut, puis l'épreuve. tScore remplit son nom, son code, son club, ses dates et le
+type de carton du club. Vérifiez-les, puis choisissez **Récupérer les pilotes d'Entry Place**
 au lieu de prendre un export. La connexion se fait comme dans
 [Importer depuis Entry Place](#import-from-entry-place). Entry Place n'est jamais nécessaire : tout
 sur cette page peut se saisir à la main.
@@ -43,14 +43,18 @@ quelqu'un ajoute : aucune catégorie inutilisée dans les résultats ou sur les 
 - **Club**.
 - **Date** de chaque jour, **Départ du tour 1**, et le nombre de **Jours**. Les pilotes qui ont leur
   propre heure de départ la gardent.
-- **Types de carton** : les cartons de pointage que les commissaires peuvent utiliser à cette
-  épreuve. tScore coche ceux que le **Club** utilise quand il les connaît, ou VIC 16 sections
-  sinon, et tous les types de carton appris ou importés sur cet ordinateur (voir
-  [Types de carton](card-types.md)). Modifiez les coches si vos commissaires utilisent d'autres
-  cartons : tScore retient votre choix pour la prochaine épreuve de ce club sur cet ordinateur. Si plus d'un est coché, choisissez le **Type de carton par
-  défaut** : tScore l'utilise quand un carton correspond aussi bien à deux types, et la Saisie
-  manuelle commence avec lui. Si deux d'entre eux se ressemblent pour la caméra, tScore le dit ici : voir [Types de carton qui se ressemblent](event-day.md#card-types-that-look-alike). Chaque type coché doit avoir une ligne par zone : le carton qui a
-  le moins de lignes limite donc les **Zones par tour**.
+- **Type de carton** : le carton de pointage de vos commissaires, avec son image à comparer au carton
+  que vous avez en main. tScore le remplit quand il connaît le carton du **Club**. Sinon,
+  choisissez-le vous-même, une fois : tScore le retient pour la prochaine épreuve de ce club sur cet
+  ordinateur. La liste montre d'abord le carton du club, puis les types ajoutés sur cet ordinateur,
+  puis ceux de chaque pays. Tapez une partie du nom pour en trouver un. Votre carton n'y est pas ?
+  Ajoutez-le dans [Types de carton](card-types.md).
+- **Ajouter un autre type de carton** : seulement pour une épreuve dont les commissaires utilisent
+  plusieurs cartons. tScore les distingue quand vous les scannez. Si un carton correspond aussi bien
+  à deux types, tScore utilise le **Type de carton 1**, et la Saisie manuelle commence avec lui. Si
+  deux d'entre eux se ressemblent pour la caméra, tScore le dit ici : voir
+  [Types de carton qui se ressemblent](event-day.md#card-types-that-look-alike). Chaque type doit
+  avoir une ligne par zone : le carton qui a le moins de lignes limite donc les **Zones par tour**.
 - **Deux tours sur un carton** : cochez seulement quand le carton de chaque pilote porte deux
   tours, le tour 2 poinçonné sur les lignes qui suivent le tour 1 (sur un carton de 20 lignes
   avec des tours de 10 zones, la zone 1 du tour 2 est la ligne 11). Laissez décoché pour un

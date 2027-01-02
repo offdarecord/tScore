@@ -11,11 +11,8 @@ import {
   type ShelfCardType,
 } from './club-card-types.js';
 
-const builtIn: ShelfCardType[] = CARD_PROFILES.map((profile) => ({ profile, builtIn: true }));
-const taught = (id: string): ShelfCardType => ({
-  profile: { id, marking_style: 'punch' },
-  builtIn: false,
-});
+const builtIn: ShelfCardType[] = CARD_PROFILES.map((profile) => ({ profile }));
+const taught = (id: string): ShelfCardType => ({ profile: { id, marking_style: 'punch' } });
 
 /** Invented clubs, one with an Entry Place id. */
 const LIST = checkClubCardTypes({
@@ -47,6 +44,16 @@ describe('the clubs shipped with tScore (#347)', () => {
         checkClubCardTypes(JSON.parse(readFileSync(join(dir, f), 'utf8'))),
       ).not.toThrow();
     }
+  });
+
+  it("every country's list is loaded", () => {
+    const dir = join(import.meta.dirname, '../../../presets/club-card-types');
+    const names = readdirSync(dir).flatMap((f) =>
+      (JSON.parse(readFileSync(join(dir, f), 'utf8')) as { clubs: { name: string }[] }).clubs.map(
+        (c) => c.name,
+      ),
+    );
+    expect(CLUB_CARD_TYPES.clubs.map((c) => c.name).sort()).toEqual(names.sort());
   });
 
   it.each([
@@ -100,44 +107,43 @@ describe('which card types a new event starts with', () => {
     });
   });
 
-  it('any other club, or none, gets VIC 16 and never the retired pen card', () => {
-    const usual = { cardTypes: ['regional-16'], defaultCardType: 'regional-16', from: 'usual' };
-    expect(start('Nobody')).toEqual(usual);
-    expect(start('')).toEqual(usual);
+  it('any other club, or none, starts with none, so the desk chooses', () => {
+    expect(start('Nobody')).toMatchObject({ cardTypes: [], from: 'unknown' });
+    expect(start('')).toMatchObject({ cardTypes: [], from: 'unknown' });
   });
 
-  it('card types added on the laptop are ticked for every club, unless marked with a pen', () => {
-    const pen: ShelfCardType = { profile: { id: 'pen', marking_style: 'ink' }, builtIn: false };
-    const shelf = [...builtIn, taught('ours'), pen];
-    expect(start('Nobody', undefined, shelf).cardTypes).toEqual(['regional-16', 'ours']);
-    expect(start('Another MCC', undefined, shelf).cardTypes).toEqual(['nz-south-15', 'ours']);
+  it('a card type added on the laptop is left for the desk to choose', () => {
+    const shelf = [...builtIn, taught('ours')];
+    expect(start('Nobody', undefined, shelf).cardTypes).toEqual([]);
+    expect(start('Another MCC', undefined, shelf).cardTypes).toEqual(['nz-south-15']);
   });
 });
 
 describe('what the desk chose for the club before', () => {
-  const choice = {
-    cardTypes: ['tas-15'],
-    defaultCardType: 'tas-15',
-    known: [...CARD_PROFILES.map((p) => p.id), 'left-out'],
-  };
+  const choice = { cardTypes: ['tas-15', 'ours'], defaultCardType: 'ours' };
 
-  it("wins over tScore's list, and keeps out a card type left out before", () => {
-    const shelf = [...builtIn, taught('left-out')];
+  it("wins over tScore's list, whatever else has been added to the laptop since", () => {
+    const shelf = [...builtIn, taught('ours'), taught('new')];
     expect(startingCardTypes({ name: 'TCV' }, shelf, choice)).toEqual({
-      cardTypes: ['tas-15'],
-      defaultCardType: 'tas-15',
+      cardTypes: ['tas-15', 'ours'],
+      defaultCardType: 'ours',
       from: 'laptop',
     });
   });
 
-  it('ticks a card type added to the laptop since', () => {
-    expect(
-      startingCardTypes({ name: 'TCV' }, [...builtIn, taught('new')], choice).cardTypes,
-    ).toEqual(['tas-15', 'new']);
+  it('leaves out one that has become a pen card, or has gone from the laptop', () => {
+    const pen: ShelfCardType = { profile: { id: 'ours', marking_style: 'ink' } };
+    for (const shelf of [builtIn, [...builtIn, pen]]) {
+      expect(startingCardTypes({ name: 'TCV' }, shelf, choice)).toEqual({
+        cardTypes: ['tas-15'],
+        defaultCardType: 'tas-15',
+        from: 'laptop',
+      });
+    }
   });
 
   it('is dropped when none of its card types are on the laptop any more', () => {
-    const gone = { cardTypes: ['deleted'], defaultCardType: 'deleted', known: ['deleted'] };
+    const gone = { cardTypes: ['deleted'], defaultCardType: 'deleted' };
     expect(startingCardTypes({ name: 'TCV' }, builtIn, gone).from).toBe('club');
   });
 });
@@ -147,5 +153,4 @@ it('compares card types whatever their order, and their default', () => {
   expect(sameCardTypes(a, { cardTypes: ['y', 'x'], defaultCardType: 'x' })).toBe(true);
   expect(sameCardTypes(a, { cardTypes: ['x', 'y'], defaultCardType: 'y' })).toBe(false);
   expect(sameCardTypes(a, { cardTypes: ['x'], defaultCardType: 'x' })).toBe(false);
-  expect(CLUB_CARD_TYPES.region).toBe('AU');
 });

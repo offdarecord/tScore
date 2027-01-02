@@ -1,4 +1,4 @@
-<!-- translated-from: d81eba26 -->
+<!-- translated-from: 5db4c178 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -33,12 +33,14 @@ Tous les types de carton, intégrés à tScore ou ajoutés sur cet ordinateur, s
 ## Utiliser un type de carton pour une épreuve <a id="use-a-card-type-at-an-event"></a>
 
 Chaque type de carton de cet ordinateur est proposé dans les
-[Réglages de l'épreuve](before-the-event.md#event-setup), sous **Types de carton**. Une nouvelle
-épreuve commence avec les types de carton de son club cochés, quand tScore connaît le club (ou VIC
-16 sections sinon), et tous ceux réglés ou importés sur cet ordinateur. tScore retient vos
-changements pour la prochaine épreuve de ce club. Pour tout autre club, cochez **TAS 15 sections**, **TAS small 15 sections** ou **NZ South Island 15
-sections** pour une épreuve qui l'utilise. Une épreuve peut en accepter plusieurs, par exemple les
-deux cartons de Tasmanie quand un club écoule deux stocks de cartons : le Poste de scan lit chaque carton comme le type auquel il correspond (voir
+[Réglages de l'épreuve](before-the-event.md#event-setup), sous **Type de carton**. Une nouvelle
+épreuve commence avec le carton de son club quand tScore le connaît. Pour tout autre club, choisissez
+le carton de vos commissaires : tScore le retient pour la prochaine épreuve de ce club. Un type que
+vous avez réglé ou importé figure sous **Ajoutés sur cet ordinateur**.
+
+Avec **Ajouter un autre type de carton**, une épreuve peut en accepter plusieurs, par exemple les deux
+cartons de Tasmanie quand un club écoule deux stocks de cartons. Le Poste de scan lit chaque carton
+comme le type auquel il correspond (voir
 [Épreuves avec plusieurs types de carton](event-day.md#events-with-more-than-one-card-type)).
 
 Un type de carton appris ou importé est lu par rapport à son propre carton vierge.
@@ -83,7 +85,7 @@ réclamation ou une vérification. Les cartons saisis dans la Saisie manuelle n'
 **Échap** au Poste de scan jette la lecture en cours sans rien enregistrer, pour que vous
 puissiez relire le carton.
 
-**Quels types de carton peuvent s'enregistrer seuls ?** Tous, dès que le poste active l'[enregistrement automatique](event-day.md#automatic-saving) : c'est le poste qui décide, pas le type de carton. Il est désactivé pour chaque nouvelle épreuve, donc une personne confirme chaque carton jusqu'à ce que le poste l'active. Même activé, un carton avec une zone incertaine, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette attendent toujours une personne, tout comme un carton de deux types cochés qui [se ressemblent pour la caméra](event-day.md#card-types-that-look-alike). Un score faux enregistré sans rien dire est l'erreur la plus coûteuse que le scanner puisse faire.
+**Quels types de carton peuvent s'enregistrer seuls ?** Tous, dès que le poste active l'[enregistrement automatique](event-day.md#automatic-saving) : c'est le poste qui décide, pas le type de carton. Il est désactivé pour chaque nouvelle épreuve, donc une personne confirme chaque carton jusqu'à ce que le poste l'active. Même activé, un carton avec une zone incertaine, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette attendent toujours une personne, tout comme un carton de deux types qui [se ressemblent pour la caméra](event-day.md#card-types-that-look-alike). Un score faux enregistré sans rien dire est l'erreur la plus coûteuse que le scanner puisse faire.
 
 [Cas particuliers des cartons](card-exceptions.md) explique, cas par cas, ce que fait tScore d'une
 correction, d'une zone oubliée, d'un trou déchiré, d'une étiquette illisible, et plus.

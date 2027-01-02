@@ -1,4 +1,4 @@
-<!-- translated-from: d258880e -->
+<!-- translated-from: 55d810d9 -->
 
 # Faire un trial d'essai <a id="try-a-test-trial"></a>
 
@@ -22,7 +22,7 @@ contient :
 
 1. **Créez l'épreuve :** **Nouvelle épreuve**, nommée `TEST TRIAL Practice Event` avec le code
    `TEST`. Choisissez **Ajouter les catégories habituelles**, puis réglez **Trial 2**, **Trial 3** et **Trial 4** sur 6 zones par tour et 2 tours.
-   Sous **Types de carton**, cochez le carton que vous utiliserez et laissez **Deux tours sur un carton** décoché.
+   Sous **Type de carton**, choisissez le carton que vous utiliserez et laissez **Deux tours sur un carton** décoché.
 2. **Importez** `entry-list.xlsx` dans **Pilotes**.
 3. **Imprimez les étiquettes** dans **Étiquettes de carton** (Avery L7651, ou papier ordinaire
    pour un essai).
@@ -49,11 +49,11 @@ d'accueil.
 Les cartons de votre propre club sont le meilleur essai : le même carton, la même impression et le
 même poinçon que la caméra verra le jour de l'épreuve.
 
-- **Votre carton figure-t-il sous Types de carton dans la configuration de l'épreuve ?** Sinon,
+- **Votre carton figure-t-il sous Type de carton dans la configuration de l'épreuve ?** Sinon,
   [ajoutez-le d'abord à partir d'une photo](card-types.md#add-a-card-type-from-one-photo), puis
-  cochez-le.
+  choisissez-le.
 - **Pas assez de cartons vierges ?** Utilisez ceux que vous avez et imprimez des cartons
-  d'entraînement pour le reste. Cochez aussi **VIC 16 sections** : c'est le type sous lequel tScore lit
+  d'entraînement pour le reste. Choisissez aussi **Ajouter un autre type de carton** et **VIC 16 sections** : c'est le type sous lequel tScore lit
   les cartons d'entraînement.
 - **Votre club marque ses cartons au stylo, ou la caméra ne trouve pas votre carton ?** Utilisez les
   cartons d'entraînement pour essayer le poste de scan. Le jour de l'épreuve, saisissez les cartons de

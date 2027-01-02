@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from './app';
 
 // Invented riders only. A practice card stands in for the camera: its label's QR code doesn't
 // read, and its number is printed in this computer's Arial (#299).
@@ -24,6 +24,7 @@ const nav = () => window.getByRole('navigation', { name: 'Event' });
 /** A new event with two riders, open on the Scan desk with stats shown. */
 async function deskWithTwoRiders(second = 62) {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

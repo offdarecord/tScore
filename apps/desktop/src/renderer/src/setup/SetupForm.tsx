@@ -1,6 +1,5 @@
 import {
   Alert,
-  Box,
   Button,
   Checkbox,
   Group,
@@ -19,9 +18,6 @@ import {
 import {
   acceptedCardTypes,
   CARD_PROFILES,
-  isRetiredCardType,
-  lookAlikeSets,
-  readByCamera,
   CLASS_CATALOGUE,
   classLine,
   commonClasses,
@@ -41,8 +37,6 @@ import type {
   Outcome,
   ShortenChoice,
 } from '../../../shared/ipc';
-import { LookAlikes } from '../cards/LookAlikes';
-import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { RemoveButton } from '../RemoveButton';
 import { RequiredMark } from '../RequiredMark';
 import { LANGUAGE_NAMES } from '../../../shared/i18n';
@@ -55,6 +49,7 @@ import { useUnsavedChanges } from '../unsaved';
 import { errorWords } from '../words';
 import { AllClassesRow } from './AllClassesRow';
 import { classNumber, ridingOnDay, usualNumber, type ClassNumber } from './allClasses';
+import { CardTypesField, type ClubCards } from './CardTypesField';
 import { LineSelect } from './LineSelect';
 import { SectionsCard } from './SectionsCard';
 import { needsAsking, ShortenDialog } from './ShortenDialog';
@@ -124,9 +119,11 @@ export function SetupForm({
 }: Props) {
   const { t, i18n } = useTranslation();
   const [base, setBase] = useState(setup);
-  const [draft, setDraft] = useState<Draft>(() =>
-    toDraft(setup, mode === 'new' ? laptopRegion : undefined),
-  );
+  const [draft, setDraft] = useState<Draft>(() => {
+    const first = toDraft(setup, mode === 'new' ? laptopRegion : undefined);
+    // A new event has no card type until its club or the desk says (#347).
+    return mode === 'new' && !setup.event.card_profile ? { ...first, cardTypes: [] } : first;
+  });
   const [codeEdited, setCodeEdited] = useState(mode === 'edit' || filledFrom !== undefined);
   // The Entry Place event this one was filled in from (#339): never needed, only a head start.
   const [entryPlace, setEntryPlace] = useState<EntryPlaceEvent | null>(filledFrom ?? null);
@@ -169,13 +166,11 @@ export function SetupForm({
       stop = true;
     };
   }, []);
-  // A new event starts with its club's card types ticked (#347), until the desk changes them.
+  // A new event starts with its club's card types (#347), until the desk changes them.
   const [cardTypesChosen, setCardTypesChosen] = useState(
     mode === 'edit' || setup.event.card_profile !== undefined,
   );
-  const [tickedFor, setTickedFor] = useState<{ club: string; from: 'laptop' | 'club' } | null>(
-    null,
-  );
+  const [ofClub, setOfClub] = useState<ClubCards | null>(null);
   const club = draft.club.trim();
   // Entry Place's id speaks for the club only while the box still names it.
   const clubId =
@@ -183,16 +178,15 @@ export function SetupForm({
       ? entryPlace.organisationId
       : undefined;
   useEffect(() => {
-    if (cardTypesChosen) return;
     let stop = false;
     void window.tscore.startingCardTypes(club, clubId).then((r) => {
       if (stop || !r.ok) return;
-      const { from } = r.value;
-      const cardTypes = [...r.value.cardTypes];
-      const ticked = { cardTypes, defaultCardType: r.value.defaultCardType };
-      setDraft((d) => ({ ...d, ...ticked }));
-      setPristine((d) => ({ ...d, ...ticked }));
-      setTickedFor(from === 'usual' ? null : { club, from });
+      const { from, cardTypes, defaultCardType } = r.value;
+      setOfClub({ club, cardTypes, from });
+      if (cardTypesChosen) return;
+      const filled = { cardTypes: [...cardTypes], defaultCardType };
+      setDraft((d) => ({ ...d, ...filled }));
+      setPristine((d) => ({ ...d, ...filled }));
     });
     return () => {
       stop = true;
@@ -307,7 +301,10 @@ export function SetupForm({
       return;
     }
     setStarting(from);
-    const outcome = await onStartFromList(toSetup(draft, base), entryPlace, from);
+    // Its card type is always named, so it's still chosen if the desk comes back to this form.
+    const next = toSetup(draft, base);
+    const event = { ...next.event, card_profile: draft.defaultCardType };
+    const outcome = await onStartFromList({ ...next, event }, entryPlace, from);
     setStarting(null);
     if (!outcome.ok) {
       setSaveError(outcome.error);
@@ -449,15 +446,10 @@ export function SetupForm({
           shelf={shelf}
           saved={acceptedCardTypes(base.event)}
           error={errorFor('event.card_profiles')}
-          note={
-            tickedFor &&
-            t(tickedFor.from === 'laptop' ? 'setup.cardTypesLastTime' : 'setup.cardTypesOfClub', {
-              club: tickedFor.club,
-            })
-          }
+          ofClub={ofClub}
+          filledIn={!cardTypesChosen}
           onChange={(cardTypes, defaultCardType) => {
             setCardTypesChosen(true);
-            setTickedFor(null);
             update({ cardTypes, defaultCardType });
           }}
           {...(onSetUpCard && { onSetUp: onSetUpCard })}
@@ -835,120 +827,6 @@ export function SetupForm({
           </Text>
         )}
       </Group>
-    </Stack>
-  );
-}
-
-/**
- * The card types the event accepts (#150): every type on this laptop, built in, taught or
- * imported. One taught or imported is marked: a person confirms every card read with it. A type
- * the event names that isn't on this laptop stays listed until it's unticked.
- */
-function CardTypesField(props: {
-  draft: Draft;
-  shelf: readonly CardProfileInfo[] | null;
-  /** The card types the event was saved with: one tScore no longer offers is listed only here. */
-  saved: readonly string[];
-  error: string | undefined;
-  /** Why these are ticked, when the club decided it (#347). */
-  note: string | null;
-  onChange: (cardTypes: string[], defaultCardType: string) => void;
-  onSetUp?: () => void;
-}) {
-  const { t } = useTranslation();
-  const { draft, shelf } = props;
-  if (!shelf) return null;
-  // A card type tScore no longer offers (retired, or marked with a pen: ADR 0019) is listed only
-  // for an event already saved with it.
-  const here = shelf.filter(
-    ({ profile }) =>
-      (!isRetiredCardType(profile.id) && readByCamera(profile)) || props.saved.includes(profile.id),
-  );
-  const options = [
-    ...here.map((k) => ({
-      id: k.profile.id,
-      // Each card type's own name, as Card types shows it (#153).
-      name: k.profile.name,
-      help: null,
-      profile: notReadByCamera(k.profile) ? k.profile : null,
-    })),
-    ...draft.cardTypes
-      .filter((id) => !here.some((k) => k.profile.id === id))
-      .map((id) => ({
-        id,
-        name: id,
-        help: t('setup.notOnLaptop') as string | null,
-        profile: null,
-      })),
-  ];
-  const chosen = options.filter((o) => draft.cardTypes.includes(o.id));
-  const preferred = draft.cardTypes.includes(draft.defaultCardType)
-    ? draft.defaultCardType
-    : (chosen[0]?.id ?? draft.defaultCardType);
-  const choose = (ids: readonly string[]) => {
-    // Kept in the order shown.
-    const ordered = options.map((o) => o.id).filter((id) => ids.includes(id));
-    props.onChange(ordered, ordered.includes(preferred) ? preferred : (ordered[0] ?? preferred));
-  };
-  // Ticked types the camera could take for each other (#658). One it never reads can't be.
-  const alike = lookAlikeSets(
-    here.map((k) => k.profile).filter((p) => draft.cardTypes.includes(p.id) && !notReadByCamera(p)),
-  );
-  return (
-    <Stack gap="xs">
-      <div>
-        <Checkbox.Group
-          label={t('setup.cardTypes')}
-          description={t('setup.cardTypesHelp')}
-          required
-          data-field="event.card_profiles"
-          value={draft.cardTypes}
-          error={props.error}
-          onChange={choose}
-        >
-          <Group gap="xs" my="xs" style={{ columnGap: 'var(--mantine-spacing-xl)' }}>
-            {options.map((o) => (
-              <Checkbox key={o.id} value={o.id} label={o.name} description={o.help ?? undefined} />
-            ))}
-          </Group>
-          {/* An accepted type the desk would never try: its cards are read as another (#204). */}
-          {options.map(
-            (o) =>
-              o.profile &&
-              draft.cardTypes.includes(o.id) && (
-                <Box key={o.id} mb="xs">
-                  <NotSelfFinding profile={o.profile} onSetUp={props.onSetUp} />
-                </Box>
-              ),
-          )}
-        </Checkbox.Group>
-        {/* No gap above it while empty: the live region is always there. */}
-        <Text size="sm" aria-live="polite" mt={props.note ? 'xs' : 0}>
-          {props.note}
-        </Text>
-      </div>
-      {/* Said when a tick brings it up; the gap closes while there's nothing to say. */}
-      <Stack gap="xs" aria-live="polite" display={alike.length ? undefined : 'contents'}>
-        {alike.map((set) => (
-          <LookAlikes
-            key={set.map((p) => p.id).join()}
-            types={set}
-            onKeepOnly={(id) =>
-              choose(draft.cardTypes.filter((c) => c === id || !set.some((p) => p.id === c)))
-            }
-          />
-        ))}
-      </Stack>
-      {chosen.length > 1 && (
-        <NativeSelect
-          label={t('setup.defaultCardType')}
-          description={t('setup.defaultCardTypeHelp')}
-          value={preferred}
-          data={chosen.map((o) => ({ value: o.id, label: o.name }))}
-          onChange={(e) => props.onChange(draft.cardTypes, e.currentTarget.value)}
-          maw={520}
-        />
-      )}
     </Stack>
   );
 }

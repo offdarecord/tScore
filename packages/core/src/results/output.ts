@@ -11,7 +11,7 @@ import type { ClassResults, Entry, EntryDay, Results } from '../generated/result
 import { english, type Translate } from '../words.js';
 import { classCountParts } from './counts.js';
 import { countedScores, penaltyEffect, type SectionRule } from '../scores.js';
-import { LINE_MARK_CSS, lineMarkHtml, lineWords } from './lines.js';
+import { LINE_MARK_CSS, colourFrom, lineMarkHtml, lineWords } from './lines.js';
 import type { ResultsGap } from './compute.js';
 import { COUNT_BACK_MARK, countBackRiders, countBacks } from './countback.js';
 
@@ -725,7 +725,8 @@ function classHeadHtml(cls: ClassResults, t: Translate): string {
       return at < 0 ? words : `${words.slice(0, at)}<b>${n}</b>${words.slice(at + n.length)}`;
     })
     .join(' · ');
-  return `<h2>${lineMarkHtml(cls.line)}${esc(cls.name)}<span> · ${[...(cls.line ? [lineWords(cls.line, t)] : []), classSummary(cls, t)].map(esc).join(' · ')}</span></h2>
+  const line = colourFrom(cls);
+  return `<h2>${lineMarkHtml(line)}${esc(cls.name)}<span> · ${[...(line ? [lineWords(line, t)] : []), classSummary(cls, t)].map(esc).join(' · ')}</span></h2>
   <p class="counts">${counts}</p>${classNoteHtml(cls)}`;
 }
 

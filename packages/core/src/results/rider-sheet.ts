@@ -14,7 +14,7 @@ import type { ClassResults, Entry, Results } from '../generated/results.js';
 import { english, type Translate } from '../words.js';
 import { countedScores, penaltyEffect } from '../scores.js';
 import { CREDIT_CSS, creditHtml } from '../credit.js';
-import { LINE_MARK_CSS, lineMarkHtml, lineWords, type Line } from './lines.js';
+import { LINE_MARK_CSS, lineMarkHtml, lineWords, type ClassColour } from './lines.js';
 import { entryName, esc, logoHtml, sponsorsHtml } from './output.js';
 
 /**
@@ -60,7 +60,7 @@ export interface RiderSheet {
    * The class's line colour, as on the results (`lineOnResults`): a square before the class name
    * and "Green line" after it. None when the event has line colours off.
    */
-  readonly line?: Line;
+  readonly line?: ClassColour;
 }
 
 export interface SheetOptions {

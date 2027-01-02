@@ -54,7 +54,7 @@
       "default": true
     },
     "line_colours_on_results": {
-      "description": "Print each class's line colour (a small square and the colour's name) beside the class name on results.",
+      "description": "Use class colours: show each class's colour (a small square and the colour's name) beside the class name on results.",
       "type": "boolean",
       "default": true
     },
@@ -295,9 +295,15 @@
           ]
         },
         "colour": {
-          "description": "Display colour, as #RRGGBB.",
+          "description": "A colour that isn't one of the lines, as #RRGGBB: one of tScore's extra colours (e.g. #8e3fb5, purple) or one the desk mixed. Takes the place of line.",
           "type": "string",
           "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "colour_name": {
+          "description": "What the desk called a colour it mixed, printed beside it. Absent for tScore's extra colours, whose names follow the results' language.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
         },
         "days": {
           "description": "What this class rides on each day, keyed by day number. A day that is missing, or has 0 laps, is not ridden by this class.",

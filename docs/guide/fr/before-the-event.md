@@ -1,4 +1,4 @@
-<!-- translated-from: ab288ba0 -->
+<!-- translated-from: 37c76db6 -->
 
 # Avant l'épreuve <a id="before-the-event"></a>
 
@@ -121,13 +121,18 @@ jours, chaque jour a ses cases. Les catégories à 0 tour ne changent pas.
   retirée ni renommée : déplacez d'abord ses pilotes.
 - Une fois les pilotes saisis, le tableau montre combien de pilotes et d'étiquettes a chaque
   catégorie.
-- **Ligne** est la couleur de la ligne (flèches et plaques) que suit la catégorie, imprimée en
+- **Couleur** est la couleur de la ligne (flèches et plaques) que suit la catégorie, imprimée en
   petit carré avec son nom à côté du nom de la catégorie dans les résultats. Chaque catégorie
   part de sa ligne habituelle (Trial 1 verte, Trial 2 rouge, Trial 3 jaune, Trial 4 bleue (Trial 4 Plus bleue avec un plus blanc),
   Trial 5 blanche, sub juniors noire) ; choisissez-en une autre si votre épreuve la fait rouler
-  sur une autre ligne, ou **Aucune**. Si vos catégories ne suivent pas de lignes de
-  couleur, décochez **Afficher la couleur de ligne de chaque catégorie dans les résultats** sous
-  le tableau.
+  sur une autre ligne, ou **Aucune**.
+  - **Plus de couleurs…**, à la fin de la liste, en propose une douzaine d'autres, comme violette et
+    rose. Un clic suffit. Pour toute autre couleur, choisissez **Créer une couleur…**, réglez la
+    nuance ou saisissez son code, et donnez-lui un nom. Le nom est imprimé à côté de la couleur. Une
+    couleur déjà utilisée par une catégorie figure ensuite dans la liste des autres.
+  - Si vos catégories ne suivent pas de lignes de couleur, désactivez **Utiliser les couleurs de
+    catégorie** au-dessus du tableau. La colonne disparaît, et ni les résultats ni le grand écran
+    n'affichent de couleurs. La couleur de chaque catégorie est gardée si vous les réactivez.
 
 Choisissez **Créer l'épreuve** (ou **Enregistrer**). S'il manque quelque chose, un cadre rouge
 liste chaque problème, et le champ concerné est signalé.

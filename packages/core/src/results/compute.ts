@@ -18,6 +18,7 @@ import type {
   CompetitionStatus,
 } from './model.js';
 import { makeComparator, rank, type RankKey } from './ranking.js';
+import { colourFields } from './lines.js';
 import { penaltyEffect, sectionScores } from '../scores.js';
 
 /** Something that stops results being final: a card not in yet, or a score not decided. */
@@ -206,7 +207,7 @@ export function computeResults(input: EventInput, options: ResultsOptions): Resu
           ? { skipped: d.skipped.map((s) => ({ section: s.section, from_lap: s.fromLap })) }
           : {}),
       })),
-      ...(cls.line && { line: cls.line }),
+      ...colourFields(cls.line),
       ...(cls.note && { note: cls.note.text, note_from_tscore: cls.note.fromTscore }),
       ...(cls.shortened &&
         cls.shortened.length > 0 && {

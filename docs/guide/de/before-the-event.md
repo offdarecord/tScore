@@ -1,4 +1,4 @@
-<!-- translated-from: ab288ba0 -->
+<!-- translated-from: 37c76db6 -->
 
 # Vor der Veranstaltung <a id="before-the-event"></a>
 
@@ -121,12 +121,18 @@ mehreren Tagen hat jeder Tag eigene Felder. Klassen mit 0 Runden bleiben unverä
 - **Klasse hinzufügen** fügt eine Zeile hinzu. Eine Klasse mit Fahrern kann nicht entfernt oder
   umbenannt werden: Verschieben Sie zuerst ihre Fahrer.
 - Sobald Fahrer da sind, zeigt die Tabelle, wie viele Fahrer und Etiketten jede Klasse hat.
-- **Linie** ist die Farbe der Linie (Pfeile und Startnummernschilder), die die Klasse fährt; sie
+- **Farbe** ist die Farbe der Linie (Pfeile und Startnummernschilder), die die Klasse fährt; sie
   steht als kleines Quadrat mit ihrem Namen neben dem Klassennamen in den Ergebnissen. Jede
   Klasse beginnt mit ihrer üblichen Linie (Trial 1 grün, Trial 2 rot, Trial 3 gelb, Trial 4
   blau (Trial 4 Plus blau mit weißem Plus), Trial 5 weiß, Sub Junior schwarz); wählen Sie eine andere, wenn Ihre Veranstaltung sie
-  auf einer anderen Linie fährt, oder **Keine**. Fahren Ihre Klassen keine farbigen
-  Linien, wählen Sie **Linienfarbe jeder Klasse in den Ergebnissen zeigen** unter der Tabelle ab.
+  auf einer anderen Linie fährt, oder **Keine**.
+  - **Weitere Farben…** am Ende der Liste bietet ein Dutzend mehr, etwa Lila und Rosa. Ein Klick
+    genügt. Für jede andere Farbe wählen Sie **Eigene Farbe mischen…**, stellen den Farbton ein oder
+    geben den Farbcode ein und geben ihr einen Namen. Der Name wird neben der Farbe gedruckt. Eine
+    Farbe, die eine Klasse schon hat, steht dann auch für die anderen in der Liste.
+  - Fahren Ihre Klassen keine farbigen Linien, schalten Sie **Klassenfarben verwenden** über der
+    Tabelle aus. Die Spalte verschwindet, und weder die Ergebnisse noch der große Bildschirm zeigen
+    Farben. Die Farbe jeder Klasse bleibt erhalten, falls Sie sie wieder einschalten.
 
 Wählen Sie **Veranstaltung anlegen** (oder **Änderungen speichern**). Fehlt etwas, listet ein
 roter Kasten jedes Problem auf, und das betroffene Feld ist markiert.

@@ -1,4 +1,4 @@
-<!-- translated-from: ab288ba0 -->
+<!-- translated-from: 37c76db6 -->
 
 # Antes de la prueba <a id="before-the-event"></a>
 
@@ -117,12 +117,18 @@ sus casillas. Las categorías con 0 vueltas no cambian.
 - **Añadir categoría** añade una fila. Una categoría con pilotos no se puede quitar ni renombrar:
   mueve antes a sus pilotos.
 - Cuando ya hay pilotos, la tabla muestra cuántos pilotos y etiquetas tiene cada categoría.
-- **Línea** es el color de la línea (flechas y placas) que corre la categoría, impreso como un
+- **Color** es el color de la línea (flechas y placas) que corre la categoría, impreso como un
   cuadrado pequeño con su nombre junto al nombre de la categoría en los resultados. Cada
   categoría empieza con su línea habitual (Trial 1 verde, Trial 2 roja, Trial 3 amarilla, Trial 4
   azul (Trial 4 Plus azul con un más blanco), Trial 5 blanca, sub juniors negra); elige otra si tu prueba la corre en otra línea, o
-  **Ninguna**. Si tus categorías no corren líneas de colores, desmarca **Mostrar el color de
-  línea de cada categoría en los resultados** debajo de la tabla.
+  **Ninguna**.
+  - **Más colores…**, al final de la lista, ofrece una docena más, como morada y rosa. Haz clic en
+    uno para usarlo. Para cualquier otro, elige **Mezclar un color propio…**, escoge el tono o
+    escribe su código y ponle un nombre. El nombre se imprime junto al color. Un color que ya usa
+    una categoría aparece después en la lista de las demás.
+  - Si tus categorías no corren líneas de colores, desactiva **Usar colores de categoría** encima de
+    la tabla. La columna desaparece, y ni los resultados ni la pantalla grande muestran colores. El
+    color de cada categoría se conserva por si lo vuelves a activar.
 
 Elige **Crear la prueba** (o **Guardar cambios**). Si falta algo, un cuadro rojo enumera cada
 problema, y se marca el campo afectado.

@@ -175,6 +175,17 @@
             "orange"
           ]
         },
+        "colour": {
+          "description": "The class's colour when it isn't one of the lines, as #RRGGBB. Absent when line is given, the event doesn't show class colours or the class has none.",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "colour_name": {
+          "description": "What the desk called a colour it mixed. Absent for tScore's own extra colours.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
         "shortened": {
           "description": "Days this class was called early: the laps planned, the laps counted, and how many cards handed in for the cancelled laps are not counted. Absent when the class wasn't shortened, or the desk marked it a setup mistake.",
           "type": "array",

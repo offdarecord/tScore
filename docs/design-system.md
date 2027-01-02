@@ -96,8 +96,8 @@ These pictures are the bar. They're the screenshot tests' baselines
 - Colours come from Mantine's palette (`color="red"`, `c="dimmed"`) or a `theme.ts` CSS
   variable. No hex values in components (lint), apart from drawings of real objects (the card
   preview) and the camera's black background.
-- **Class line colours** (the colour of the arrows a class rides) are drawn with `LineSwatch`,
-  from core's `LINE_COLOURS`, so the screen, the big screen and the results PDF match. A swatch
+- **Class colours** (usually the colour of the arrows a class rides) are drawn with `LineSwatch`,
+  from core's `LINE_COLOURS` and `EXTRA_COLOURS`, or a colour the desk mixed, so the screen, the big screen and the results PDF match. A swatch
   is always beside words that name the colour ("Green line"), never colour alone.
 - **Status colours** are pairs in `theme.ts` that change with Light and Dark: `--ts-ok-*` (done,
   card in), `--ts-warn-*` (needs a look), `--ts-missed-*` (sections the desk may score as
@@ -123,7 +123,7 @@ It lives in `motion.css` and `theme.ts`, so a screen gets it by using the shared
   code checks `useReducedMotion`.
 - **A button that does slow work** is a `ProgressButton`: it becomes the bar, then the next step, in
   the same spot. Show real progress in words too.
-- **A setting that applies straight away** is a `Switch`. **Choosing what a button will act on**
+- **A setting that applies straight away**, or shows and hides part of a form, is a `Switch`. **Choosing what a button will act on**
   (what to save, who to print) is a `Checkbox`.
 - **A moving picture that shows how** (`Reminder`, `PlaceHowTo`) may run longer, as nobody waits for
   it. In a `Reminder`, or in a step (`ReminderPicture` and `ReminderTips`, as in Camera setup's first

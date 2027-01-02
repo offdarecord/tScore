@@ -76,18 +76,27 @@ export {
   type SheetPlan,
 } from './rider-sheet.js';
 export {
+  EXTRA_COLOURS,
   LINES,
   LINE_BORDER,
   LINE_COLOURS,
   LINE_PLUS,
+  MAX_COLOUR_NAME,
   classLine,
+  colourFields,
+  colourFrom,
+  extraColourOf,
   isLine,
   lineBackground,
   LINE_MARK_CSS,
   lineMarkHtml,
   lineOnResults,
   lineWords,
+  ownColour,
+  type ClassColour,
+  type ExtraColour,
   type Line,
+  type OwnColour,
 } from './lines.js';
 export { COUNT_BACK_MARK, countBackRiders, countBacks, type CountBack } from './countback.js';
 export {

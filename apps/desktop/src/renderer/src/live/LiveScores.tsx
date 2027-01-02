@@ -2,6 +2,7 @@ import {
   COUNT_BACK_MARK,
   countBackRiders,
   creditWords,
+  colourFrom,
   lineBackground,
   lineWords,
   qrMatrix,
@@ -223,6 +224,7 @@ export function LiveScores() {
 
   const { results, missingCards, message, logos } = data;
   const current = pages[pageIndex(pages, spot)];
+  const line = current && colourFrom(current.cls);
   const columns = current ? liveColumns(current.cls) : [];
   const ruled = (c: LiveColumn, base: string) => (c.rule ? `${base} live-rule` : base);
   const final = results.status === 'final';
@@ -251,17 +253,15 @@ export function LiveScores() {
       {current && (
         <section className="live-body" ref={setBody} aria-label={current.cls.name}>
           <h2 className="live-class">
-            {current.cls.line && (
+            {line && (
               <span
                 className="live-line"
                 aria-hidden="true"
-                style={{ background: lineBackground(current.cls.line) }}
+                style={{ background: lineBackground(line) }}
               />
             )}
             {current.cls.name}
-            {current.cls.line && (
-              <span className="live-page"> · {lineWords(current.cls.line, coreT)}</span>
-            )}
+            {line && <span className="live-page"> · {lineWords(line, coreT)}</span>}
             {current.pages > 1 && (
               <span className="live-page">
                 {i18next.t('live.page', { page: current.page, pages: current.pages })}

@@ -121,6 +121,14 @@ export interface ClassResults {
   line?:
     'green' | 'red' | 'yellow' | 'blue' | 'blue_plus' | 'white' | 'black' | 'red_white' | 'orange';
   /**
+   * The class's colour when it isn't one of the lines, as #RRGGBB. Absent when line is given, the event doesn't show class colours or the class has none.
+   */
+  colour?: string;
+  /**
+   * What the desk called a colour it mixed. Absent for tScore's own extra colours.
+   */
+  colour_name?: string;
+  /**
    * Days this class was called early: the laps planned, the laps counted, and how many cards handed in for the cancelled laps are not counted. Absent when the class wasn't shortened, or the desk marked it a setup mistake.
    */
   shortened?: {

@@ -9,6 +9,7 @@ import {
   Radio,
   SimpleGrid,
   Stack,
+  Switch,
   Table,
   Text,
   TextInput,
@@ -50,6 +51,7 @@ import { errorWords } from '../words';
 import { AllClassesRow } from './AllClassesRow';
 import { classNumber, ridingOnDay, usualNumber, type ClassNumber } from './allClasses';
 import { CardTypesField, type ClubCards } from './CardTypesField';
+import { coloursInUse } from './colours';
 import { LineSelect } from './LineSelect';
 import { SectionsCard } from './SectionsCard';
 import { needsAsking, ShortenDialog } from './ShortenDialog';
@@ -58,6 +60,7 @@ import {
   isJunior,
   labelsFor,
   lap2Asked,
+  lineFields,
   smallestCard,
   newClass,
   problems as findProblems,
@@ -217,6 +220,7 @@ export function SetupForm({
   }, [mode, savedAt, pristine, draft]);
   const riders = Object.values(ridersByClass).reduce((a, b) => a + b, 0);
   const anyRiders = riders > 0;
+  const usedColours = coloursInUse(draft.classes);
 
   const update = (change: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...change }));
@@ -574,6 +578,13 @@ export function SetupForm({
           </Button>
         }
       >
+        <Switch
+          label={t('setup.useColours')}
+          description={t('setup.useColoursHelp')}
+          checked={draft.lines}
+          onChange={(e) => update({ lines: e.currentTarget.checked })}
+          size="md"
+        />
         {draft.classes.length === 0 && <Text c="dimmed">{t('setup.noClassesYet')}</Text>}
         {draft.classes.length > 0 && (
           <Table.ScrollContainer minWidth={days > 1 ? 1000 : 600}>
@@ -678,7 +689,10 @@ export function SetupForm({
                         <Table.Td>
                           <LineSelect
                             label={t('setup.lineFor', { label })}
-                            value={classLine({ name: c.name.trim(), line: c.line }) ?? 'none'}
+                            value={
+                              classLine({ name: c.name.trim(), ...lineFields(c.line) }) ?? 'none'
+                            }
+                            used={usedColours}
                             onChange={(line) => updateClass(i, { line })}
                           />
                         </Table.Td>
@@ -767,13 +781,6 @@ export function SetupForm({
           rows={smallestCard(draft.cardTypes, laptop)?.rows ?? 16}
           error={errorFor('event.lap2_start')}
           onChange={update}
-        />
-        <Checkbox
-          label={t('setup.linesOnResults')}
-          description={t('setup.linesOnResultsHelp')}
-          checked={draft.lines}
-          onChange={(e) => update({ lines: e.currentTarget.checked })}
-          size="md"
         />
       </Card>
 

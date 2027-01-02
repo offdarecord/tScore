@@ -48,7 +48,7 @@ import { SetupForm } from './setup/SetupForm';
 import { ReportProblem } from './ReportProblem';
 import { SuggestFeature } from './SuggestFeature';
 import { UnsavedProvider, useLeave } from './unsaved';
-import { UpdateAbout } from './Updates';
+import { UpdateAbout, UpdatesByEmail } from './Updates';
 
 type Screen =
   | { kind: 'home' }
@@ -386,6 +386,7 @@ function Shell() {
 
             <AboutSection title={t('app.aboutUpdates')}>
               <UpdateAbout />
+              <UpdatesByEmail />
             </AboutSection>
 
             <AboutSection title={t('app.aboutHelp')}>
@@ -426,16 +427,6 @@ function Shell() {
               </Anchor>
             </AboutSection>
 
-            <AboutSection title={t('app.aboutDetails')}>
-              <Text size="xs" c="dimmed">
-                {t('app.runtime', {
-                  electron: info?.electron ?? '',
-                  platform: info?.platform ?? '',
-                  arch: info?.arch ?? '',
-                })}
-              </Text>
-            </AboutSection>
-
             <Group gap="sm">
               <Text size="xs" c="dimmed">
                 {t('app.licence')}
@@ -450,9 +441,21 @@ function Shell() {
             </Group>
           </Stack>
 
-          <AboutSection title={t('app.places')}>
-            <PlaceList places={info?.places ?? []} />
-          </AboutSection>
+          <Stack gap="lg">
+            <AboutSection title={t('app.places')}>
+              <PlaceList places={info?.places ?? []} />
+            </AboutSection>
+
+            <AboutSection title={t('app.aboutDetails')}>
+              <Text size="xs" c="dimmed">
+                {t('app.runtime', {
+                  electron: info?.electron ?? '',
+                  platform: info?.platform ?? '',
+                  arch: info?.arch ?? '',
+                })}
+              </Text>
+            </AboutSection>
+          </Stack>
         </SimpleGrid>
       </Modal>
 

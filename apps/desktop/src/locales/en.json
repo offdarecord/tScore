@@ -61,7 +61,9 @@
     "neverChecked": "Not checked yet.",
     "off": "This copy runs from source, so it doesn't update itself.",
     "byHand": "The Mac version updates by hand until it's signed: download each new version and drag it into Applications.",
-    "latestRelease": "Latest release"
+    "latestRelease": "Latest release",
+    "byEmail": "Get updates by email",
+    "byEmailHelp": "What's new in each bigger release, once a month at most. Opens the tScore website."
   },
   "scheme": {
     "label": "Colour scheme",

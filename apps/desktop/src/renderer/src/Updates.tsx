@@ -6,6 +6,24 @@ import { dateLocaleNow } from './i18n';
 
 const LATEST_RELEASE = 'https://github.com/offdarecord/tScore/releases/latest';
 
+/** The website's sign-up box: tScore only links to it, and never asks for an address itself. */
+const SIGN_UP = 'https://offdarecord.github.io/tScore/#updates';
+
+/** About's link to emails about bigger releases, opened in the person's own web browser. */
+export function UpdatesByEmail() {
+  const { t } = useTranslation();
+  return (
+    <Stack gap={2}>
+      <Anchor size="sm" href={SIGN_UP} target="_blank">
+        {t('updates.byEmail')}
+      </Anchor>
+      <Text size="xs" c="dimmed">
+        {t('updates.byEmailHelp')}
+      </Text>
+    </Stack>
+  );
+}
+
 /** The update status, kept current as the main process reports changes. */
 function useUpdateStatus() {
   const [status, setStatus] = useState<UpdateStatus | null>(null);
@@ -107,7 +125,10 @@ export function UpdateNotice({ version }: { readonly version: string | undefined
           setClosed(true);
         }}
       >
-        {t('updates.installed', { version })}
+        {t('updates.installed', { version })}{' '}
+        <Anchor size="sm" href={SIGN_UP} target="_blank">
+          {t('updates.byEmail')}
+        </Anchor>
       </Alert>
     );
   }

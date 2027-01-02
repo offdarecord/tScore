@@ -116,6 +116,9 @@ itself.
 - **About** shows the version, when tScore last checked, and **Check for updates**. Once a new version is
   ready, the button is **Restart** (close the event first if one is open). If the download hasn't
   finished when you close tScore, it starts again next time.
+- **Get updates by email**, in About and beside Home's message after an update, opens the tScore
+  website in your web browser, where you can sign up for an email about each bigger release: once a
+  month at most. It needs the internet, and tScore itself never asks for your address.
 
 On a Mac, About says updates are by hand for now, with a link to the latest release.
 

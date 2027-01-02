@@ -219,13 +219,15 @@ a month at most. Recommend an email, with the reason in one line, only when both
 
 If so, draft a subject line and fill in a scratch copy of [`release-email.html`](release-email.html):
 what's new since the last **email** (not just since the last release), anything clubs must do, and the
-download link. Keep its layout and its inline styles, and leave no blank lines in it, because
-Buttondown would read what follows as ordinary text. Check that no `[[…]]` is left. If there's no
+download link. Keep its layout and its inline styles. Leave no blank lines in it, because
+Buttondown would read what follows as ordinary text. Keep link words in their `<span>`: Buttondown
+recolours links, and the button's words can't be read without it. Check that no `[[…]]` is left. If there's no
 email, say "no email this time"; its news goes in the next one.
 
 If this session has the Buttondown key (a cloud session's network secret; never ask for it in the
 chat), put the email in Buttondown with `POST https://api.buttondown.com/v1/emails` and a JSON body of
-`subject`, `description` (one line for the archive), `body` and **`"status": "draft"`**. Never leave
+`subject`, `description` (the preview line in an inbox), `body`, `"template": "classic"` (the default
+one adds a second heading above ours) and **`"status": "draft"`**. Never leave
 `status` out: Buttondown then sends the email straight away. Check that the reply says `draft`.
 Without the key, give the maintainer the filled-in file to paste into a new email.
 

@@ -1,4 +1,4 @@
-<!-- translated-from: c71cb925 -->
+<!-- translated-from: 5114cba0 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -201,7 +201,7 @@ de escaneo, cambia eso para esta prueba:
 El ajuste se guarda con la prueba, y cada cambio queda en su registro de auditoría. Una tarjeta
 con una zona dudosa siempre va a la Cola de revisión, sea cual sea el ajuste.
 
-Con el interruptor activado, todos los tipos de tarjeta pueden guardarse solos: lo decide la mesa, no el tipo de tarjeta. Aun así, una tarjeta leída con un número de filas distinto del de su tipo y un piloto sugerido a partir del número impreso en la etiqueta siempre esperan a Intro. [Qué pasa cuando se lee una tarjeta](card-types.md#what-happens-when-a-card-is-read) lo
+Con el interruptor activado, todos los tipos de tarjeta pueden guardarse solos: lo decide la mesa, no el tipo de tarjeta. Aun así, una tarjeta leída con un número de filas distinto del de su tipo y un piloto sugerido a partir del número impreso en la etiqueta siempre esperan a Intro. También las tarjetas de dos tipos que [se parecen para la cámara](#card-types-that-look-alike). [Qué pasa cuando se lee una tarjeta](card-types.md#what-happens-when-a-card-is-read) lo
 resume en una tabla.
 
 tScore compara cada casilla con cómo se ve la tarjeta en blanco, así que el número impreso nunca
@@ -222,6 +222,22 @@ tarjeta por defecto de la prueba. Si no corresponde a ninguno, no se lee: escrí
 manual**.
 
 Cada tarjeta se guarda sola o espera a Intro según el ajuste de guardado automático de la mesa, sea cual sea el tipo como el que se leyó.
+
+#### Tipos de tarjeta que se parecen <a id="card-types-that-look-alike"></a>
+
+Algunas tarjetas se parecen tanto que la cámara podría leer una como otra: las mismas filas, con las
+casillas de puntuación en sitios algo distintos. Un agujero se leería entonces como la puntuación
+equivocada, y todas las zonas parecerían claras. Cuando dos de esos tipos están marcados en una
+prueba, sus tarjetas nunca se guardan solas, ni con el guardado automático activado. Los demás
+tipos de la prueba sí.
+
+- **Configuración de la prueba** muestra **El guardado automático está desactivado para…** en
+  **Tipos de tarjeta**, con sus nombres. Si tus comisarios usan solo uno de ellos, elige **Usar
+  solo…** con su nombre y guarda. Quédate con el que tus comisarios usan de verdad.
+- La **mesa de escaneo** muestra lo mismo en **Guardado automático**, con **Ir a Configuración de la
+  prueba**. Cada una de estas tarjetas muestra además **También podría ser…** con el nombre del otro
+  tipo: comprueba cada puntuación con la tarjeta antes de pulsar **Intro**. Si tScore la leyó como
+  el tipo equivocado, escribe la tarjeta en **Entrada manual**.
 
 Un tipo de tarjeta que configuraste o importaste se lee frente a la tarjeta en blanco guardada con
 él.

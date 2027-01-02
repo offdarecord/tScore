@@ -5,7 +5,7 @@
  *
  * Kept apart from the screen so it can be tested on drawn cards.
  */
-import { canonicalCardType, type CardProfile } from '@tscore/core';
+import { canonicalCardType, lookAlikesOf, lookAlikeSets, type CardProfile } from '@tscore/core';
 import {
   blankReferenceFor,
   blankReferenceFromStraight,
@@ -162,6 +162,22 @@ export function selfFinding(types: readonly DeskReader[]): DeskReader[] {
     ...types.filter((t) => t.profile.locator === 'black-column'),
     ...types.filter((t) => t.print),
   ];
+}
+
+/** The event's card types the camera reads that it could take for each other, in sets (#658). */
+export function lookAlikeTypes(types: readonly DeskReader[]): CardProfile[][] {
+  return lookAlikeSets(selfFinding(types).map((t) => t.profile));
+}
+
+/**
+ * The names of the event's other card types a card read as this one could be (#658). Such a card
+ * never saves by itself: read as the wrong type, its rows can all look clear.
+ */
+export function couldAlsoBe(type: DeskReader, types: readonly DeskReader[]): string[] {
+  return lookAlikesOf(
+    type.profile,
+    types.map((t) => t.profile),
+  ).map((p) => p.name);
 }
 
 /**

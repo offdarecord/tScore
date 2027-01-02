@@ -1,4 +1,4 @@
-<!-- translated-from: a1228a19 -->
+<!-- translated-from: d81eba26 -->
 
 # Types de carton <a id="card-types"></a>
 
@@ -83,7 +83,7 @@ réclamation ou une vérification. Les cartons saisis dans la Saisie manuelle n'
 **Échap** au Poste de scan jette la lecture en cours sans rien enregistrer, pour que vous
 puissiez relire le carton.
 
-**Quels types de carton peuvent s'enregistrer seuls ?** Tous, dès que le poste active l'[enregistrement automatique](event-day.md#automatic-saving) : c'est le poste qui décide, pas le type de carton. Il est désactivé pour chaque nouvelle épreuve, donc une personne confirme chaque carton jusqu'à ce que le poste l'active. Même activé, un carton avec une zone incertaine, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette attendent toujours une personne. Un score faux enregistré sans rien dire est l'erreur la plus coûteuse que le scanner puisse faire.
+**Quels types de carton peuvent s'enregistrer seuls ?** Tous, dès que le poste active l'[enregistrement automatique](event-day.md#automatic-saving) : c'est le poste qui décide, pas le type de carton. Il est désactivé pour chaque nouvelle épreuve, donc une personne confirme chaque carton jusqu'à ce que le poste l'active. Même activé, un carton avec une zone incertaine, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette attendent toujours une personne, tout comme un carton de deux types cochés qui [se ressemblent pour la caméra](event-day.md#card-types-that-look-alike). Un score faux enregistré sans rien dire est l'erreur la plus coûteuse que le scanner puisse faire.
 
 [Cas particuliers des cartons](card-exceptions.md) explique, cas par cas, ce que fait tScore d'une
 correction, d'une zone oubliée, d'un trou déchiré, d'une étiquette illisible, et plus.

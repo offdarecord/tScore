@@ -185,7 +185,8 @@ section always goes to the Review queue, whatever the setting.
 
 Once the switch is on, every card type can save by itself: the desk decides, not the card type.
 Even then, a card read with a different number of rows than its card type has, and a rider
-suggested from the label's printed number, always wait for Enter.
+suggested from the label's printed number, always wait for Enter. So do cards of two types that
+[look alike to the camera](#card-types-that-look-alike).
 [What happens when a card is read](card-types.md#what-happens-when-a-card-is-read) sets it out in
 a table.
 
@@ -204,6 +205,21 @@ fits none, it isn't read: type it in on **Manual entry**.
 
 Each card saves by itself or waits for Enter by the desk's automatic saving setting, whatever
 type it was read as.
+
+#### Card types that look alike
+
+Some clubs' cards are so alike that the camera could read one as the other: the same rows, with the
+score boxes in slightly different places. A hole would then be read as the wrong score, with every
+section looking clear. When two such card types are ticked for an event, cards of those two types
+never save by themselves, even with automatic saving on. Other card types at the event still do.
+
+- **Event setup** says **Automatic saving is off for…** under **Card types**, naming them. If your
+  observers use only one of them, choose **Use only…** with its name, then save. Keep the one your
+  observers really use.
+- **Scan desk** says the same under **Automatic saving**, with **Go to Event setup**. Each of these
+  cards also shows **Could also be…** with the other card type's name: check every score against the
+  card before you press **Enter**. If tScore read it as the wrong type, type the card in on
+  **Manual entry**.
 
 A card type you set up or imported is read against the blank card kept with it.
 

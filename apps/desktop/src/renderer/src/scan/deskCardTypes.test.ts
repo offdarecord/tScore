@@ -11,7 +11,14 @@ import {
 } from '@tscore/vision';
 import { describe, expect, it } from 'vitest';
 import type { DeskRider } from '../../../shared/ipc';
-import { chooseReading, deskReader, readAsAccepted, readCornersAsAccepted } from './deskCardTypes';
+import {
+  chooseReading,
+  couldAlsoBe,
+  deskReader,
+  lookAlikeTypes,
+  readAsAccepted,
+  readCornersAsAccepted,
+} from './deskCardTypes';
 import { verdict } from './scanLogic';
 
 // Drawn cards and invented riders only (#150).
@@ -117,6 +124,40 @@ describe('card types at the scan desk', () => {
       kind: 'review',
       confirm: true,
     });
+  });
+
+  it('knows a card another of its types could be, with a row wrong and every row clear (#658)', () => {
+    // A club's card with its 2, 3 and 5 one step further out than the regional card's.
+    const further = checkCardProfile({
+      ...REGIONAL,
+      id: 'further-out',
+      name: 'Further out',
+      trust: 'assisted',
+      columns: REGIONAL.columns.map((c) => ({
+        ...c,
+        across: c.across + (c.score >= 2 ? 0.52 : 0),
+      })),
+    });
+    const regional = deskReader(REGIONAL, true, null);
+    const fifteen = deskReader(FIFTEEN, false, null);
+    const other = deskReader(further, false, null);
+    if (!regional || !fifteen || !other) throw new Error('no reader');
+    const types = [regional, fifteen, other];
+    const scores = Array.from({ length: 16 }, (_, k) => [k % 2 ? 2 : 3]);
+    const frame = syntheticCard({ ...place, punches: scores }, readerProfile(further));
+    const r = readAsAccepted(frame, types);
+    if (!r.ok) throw new Error('not read');
+    // Read as the regional card, its scores all clear and all wrong: nothing else could tell.
+    expect(r.reading.type.profile.id).toBe('regional-16');
+    expect(r.reading.card.rows.map((x) => x.value)).toEqual(scores.map(([v]) => (v === 2 ? 3 : 5)));
+    expect(r.reading.card.rows.every((x) => x.flag === undefined)).toBe(true);
+    expect(couldAlsoBe(r.reading.type, types)).toEqual(['Further out']);
+    expect(couldAlsoBe(other, types)).toEqual([REGIONAL.name]);
+    // A type like no other still saves by itself.
+    expect(couldAlsoBe(fifteen, types)).toEqual([]);
+    expect(lookAlikeTypes(types).map((set) => set.map((p) => p.id))).toEqual([
+      ['regional-16', 'further-out'],
+    ]);
   });
 
   it('gives the default card type a card two types match equally', () => {

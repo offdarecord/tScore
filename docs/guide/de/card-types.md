@@ -1,4 +1,4 @@
-<!-- translated-from: a1228a19 -->
+<!-- translated-from: d81eba26 -->
 
 # Kartentypen <a id="card-types"></a>
 
@@ -86,7 +86,7 @@ oder zur Kontrolle. Unter Manuelle Eingabe eingetippte Karten haben kein Foto.
 **Esc** am Scanplatz verwirft die aktuelle Lesung, ohne etwas zu speichern, damit Sie die Karte
 erneut lesen können.
 
-**Welche Kartentypen können sich selbst speichern?** Jeder Kartentyp, sobald der Scanplatz das [automatische Speichern](event-day.md#automatic-saving) einschaltet: Das entscheidet der Scanplatz, nicht der Kartentyp. Bei jeder neuen Veranstaltung ist es aus, also bestätigt eine Person jede Karte, bis der Scanplatz es einschaltet. Auch dann warten eine Karte mit einer unsicheren Sektion, eine Karte, die mit einer anderen Zeilenzahl gelesen wurde, als ihr Kartentyp hat, und ein aus der gedruckten Nummer des Etiketts vorgeschlagener Fahrer immer auf eine Person. Eine still gespeicherte falsche Wertung ist der teuerste Fehler, den der Scanner machen kann.
+**Welche Kartentypen können sich selbst speichern?** Jeder Kartentyp, sobald der Scanplatz das [automatische Speichern](event-day.md#automatic-saving) einschaltet: Das entscheidet der Scanplatz, nicht der Kartentyp. Bei jeder neuen Veranstaltung ist es aus, also bestätigt eine Person jede Karte, bis der Scanplatz es einschaltet. Auch dann warten eine Karte mit einer unsicheren Sektion, eine Karte, die mit einer anderen Zeilenzahl gelesen wurde, als ihr Kartentyp hat, und ein aus der gedruckten Nummer des Etiketts vorgeschlagener Fahrer immer auf eine Person, ebenso eine Karte zweier angehakter Typen, die [sich für die Kamera ähneln](event-day.md#card-types-that-look-alike). Eine still gespeicherte falsche Wertung ist der teuerste Fehler, den der Scanner machen kann.
 
 [Sonderfälle bei Karten](card-exceptions.md) zeigt Fall für Fall, was tScore mit einer Korrektur,
 einer ausgelassenen Sektion, einem ausgerissenen Loch, einem unlesbaren Etikett und mehr macht.

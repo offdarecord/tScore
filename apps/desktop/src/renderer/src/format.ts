@@ -29,6 +29,11 @@ export function listOf(words: readonly string[]): string {
   return new Intl.ListFormat(i18next.language || 'en', { type: 'conjunction' }).format(words);
 }
 
+/** Names as a choice, in the screens' language: "Trial 1, Trial 2 or Juniors". */
+export function eitherOf(words: readonly string[]): string {
+  return new Intl.ListFormat(i18next.language || 'en', { type: 'disjunction' }).format(words);
+}
+
 /** Today in the laptop's time zone, as YYYY-MM-DD. */
 export function today(): string {
   const d = new Date();

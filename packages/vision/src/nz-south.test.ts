@@ -1,82 +1,25 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { cardProfile, type CardProfile } from '@tscore/core';
 import { describe, expect, it } from 'vitest';
 import { cardPrint, outlined, readCardByPrint } from './card-edges.js';
-import { toGrey, type GreyImage, type RgbaImage } from './image.js';
+import type { RgbaImage } from './image.js';
+import { blankOf, photoOfPunched, type Punch } from './punched-blank.js';
 import { readerProfile, type ReadResult } from './reader.js';
 import { blankReferenceFromStraight } from './teach.js';
-import { decodePng } from './test-png.js';
 
 // The built-in NZ South Island card (0.9.12): a punched card with no black column, found by its
 // outline and print (#130). Its shipped blank card is laid on a drawn black mat and punched in
 // code, with invented scores; no real card is used.
 
 const NZ = cardProfile('nz-south-15') as CardProfile;
-const blank = toGrey(
-  decodePng(
-    new Uint8Array(
-      readFileSync(
-        join(import.meta.dirname, '../../../presets/card-profiles', NZ.blank_image as string),
-      ),
-    ),
-  ),
-);
-
-/** A punch: section (from 1), the score punched, and how far off the cell's middle, in mm. */
-interface Punch {
-  readonly section: number;
-  readonly score: number;
-  readonly dx?: number;
-  readonly dy?: number;
-}
+const blank = blankOf(NZ);
 
 /** A hole's radius: the NZ punch makes holes about as tall as a row. */
 const HOLE_MM = 2.5;
 
-/** Where a cell's middle is on the card, mm from its top left. */
-function cell(section: number, score: number): { x: number; y: number } {
-  const grid = NZ.grid.on_card!;
-  const column = NZ.columns.find((c) => c.score === score)!;
-  const up = grid.origin_y_mm + (NZ.rows - section + 0.5) * NZ.grid.row_pitch * grid.unit_mm;
-  return { x: grid.origin_x_mm + column.across * grid.unit_mm, y: NZ.card.height_mm - up };
-}
+const photo = (punches: readonly Punch[], pose: { angle: number; mm: number }): RgbaImage =>
+  photoOfPunched(NZ, blank, punches, { ...pose, holeMm: HOLE_MM, width: 960, height: 1280 });
 
-/** The punched card on a black mat, as the desk camera sees it: `mm` pixels a millimetre. */
-function photo(punches: readonly Punch[], pose: { angle: number; mm: number }): RgbaImage {
-  const width = 960;
-  const height = 1280;
-  const data = new Uint8ClampedArray(width * height * 4);
-  const { width_mm: W, height_mm: H } = NZ.card;
-  const holes = punches.map((p) => {
-    const c = cell(p.section, p.score);
-    return { x: c.x + (p.dx ?? 0), y: c.y + (p.dy ?? 0) };
-  });
-  const cos = Math.cos((pose.angle * Math.PI) / 180);
-  const sin = Math.sin((pose.angle * Math.PI) / 180);
-  for (let py = 0; py < height; py++) {
-    for (let px = 0; px < width; px++) {
-      // The frame's pixel on the card, in mm from its top left (the card in the middle, turned).
-      const fx = (px - width / 2) / pose.mm;
-      const fy = (py - height / 2) / pose.mm;
-      const x = fx * cos + fy * sin + W / 2;
-      const y = -fx * sin + fy * cos + H / 2;
-      let v = 8;
-      const onCard = x >= 0 && y >= 0 && x < W && y < H;
-      if (onCard && !holes.some((h) => (h.x - x) ** 2 + (h.y - y) ** 2 < HOLE_MM ** 2)) {
-        const bx = Math.min(blank.width - 1, Math.floor((x / W) * blank.width));
-        const by = Math.min(blank.height - 1, Math.floor((y / H) * blank.height));
-        v = blank.data[by * blank.width + bx] ?? 0;
-      }
-      const at = (py * width + px) * 4;
-      data[at] = data[at + 1] = data[at + 2] = v;
-      data[at + 3] = 255;
-    }
-  }
-  return { width, height, data };
-}
-
-const print = cardPrint(blank as GreyImage, NZ);
+const print = cardPrint(blank, NZ);
 const reader = readerProfile(NZ);
 const reference = blankReferenceFromStraight(blank, NZ, reader);
 

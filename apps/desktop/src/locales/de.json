@@ -867,6 +867,7 @@
     "cardRead": "Karte gelesen",
     "cardPlace": "Die aufgelegte Karte wird hier gezeichnet, zum Vergleich mit ihrem Bild.",
     "readAs": "Gelesen als {{name}}.",
+    "couldAlsoBe": "Könnte auch {{names}} sein. Prüfen Sie jede Wertung anhand der Karte.",
     "lapLine": "{{name}} · Runde {{lap}}",
     "lapHeading": "Runde {{lap}}",
     "typed": " (eingetippt)",
@@ -1743,6 +1744,14 @@
       "cameraSetup": "Für eine vollständige Prüfung einer Kamera, mit Einstellung und Testkarte, nutzen Sie Kamera einrichten.",
       "openCameraSetup": "Kamera einrichten"
     }
+  },
+  "lookAlikes": {
+    "title": "Automatisches Speichern ist aus für {{names}}",
+    "why": "Diese Karten sehen für die Kamera gleich aus, und sie könnte die eine als die andere lesen. Prüfen Sie jede davon und speichern Sie sie dann mit Eingabe.",
+    "fixHere": "Wenn Ihre Punktrichter nur eine davon verwenden, behalten Sie diese:",
+    "fixInSetup": "Wenn Ihre Punktrichter nur eine davon verwenden, entfernen Sie die Häkchen der anderen unter „Veranstaltung einrichten“.",
+    "keepOnly": "Nur {{name}} verwenden",
+    "goToSetup": "Zu „Veranstaltung einrichten“"
   },
   "cardTypes": {
     "title": "Kartentypen",

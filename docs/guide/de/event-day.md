@@ -1,4 +1,4 @@
-<!-- translated-from: c71cb925 -->
+<!-- translated-from: 5114cba0 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -210,7 +210,7 @@ Die Einstellung wird mit der Veranstaltung gespeichert, und jede Änderung steht
 Prüfprotokoll. Eine Karte mit einer unsicheren Sektion geht immer nach Zu prüfen, egal wie die
 Einstellung ist.
 
-Ist der Schalter an, kann sich jeder Kartentyp selbst speichern: Das entscheidet der Scanplatz, nicht der Kartentyp. Auch dann warten eine Karte, die mit einer anderen Zeilenzahl gelesen wurde, als ihr Kartentyp hat, und ein aus der gedruckten Nummer des Etiketts vorgeschlagener Fahrer immer auf Eingabe.
+Ist der Schalter an, kann sich jeder Kartentyp selbst speichern: Das entscheidet der Scanplatz, nicht der Kartentyp. Auch dann warten eine Karte, die mit einer anderen Zeilenzahl gelesen wurde, als ihr Kartentyp hat, und ein aus der gedruckten Nummer des Etiketts vorgeschlagener Fahrer immer auf Eingabe. Das gilt auch für Karten zweier Typen, die [sich für die Kamera ähneln](#card-types-that-look-alike).
 [Was passiert, wenn eine Karte gelesen wird](card-types.md#what-happens-when-a-card-is-read) zeigt
 das in einer Tabelle.
 
@@ -232,6 +232,22 @@ Standard-Kartentyp der Veranstaltung genommen. Passt sie zu keinem, wird sie nic
 Sie sie unter **Manuelle Eingabe** ein.
 
 Jede Karte speichert sich selbst oder wartet auf Eingabe, je nach der Einstellung für automatisches Speichern am Scanplatz, egal als welcher Typ sie gelesen wurde.
+
+#### Kartentypen, die sich ähneln <a id="card-types-that-look-alike"></a>
+
+Manche Karten ähneln sich so sehr, dass die Kamera die eine als die andere lesen könnte: gleich
+viele Zeilen, aber die Wertungsfelder liegen etwas anders. Ein Loch würde dann als falsche Wertung
+gelesen, und jede Sektion sähe eindeutig aus. Sind zwei solche Kartentypen für eine Veranstaltung
+angehakt, speichern sich Karten dieser beiden Typen nie selbst, auch nicht mit automatischem
+Speichern. Andere Kartentypen der Veranstaltung schon.
+
+- **Veranstaltung einrichten** zeigt unter **Kartentypen** den Hinweis **Automatisches Speichern
+  ist aus für…** mit ihren Namen. Wenn Ihre Punktrichter nur einen davon verwenden, wählen Sie
+  **Nur … verwenden** und speichern Sie. Behalten Sie den, den Ihre Punktrichter wirklich verwenden.
+- Der **Scanplatz** zeigt dasselbe unter **Automatisches Speichern**, mit **Zu „Veranstaltung
+  einrichten“**. Jede dieser Karten zeigt außerdem **Könnte auch … sein** mit dem Namen des anderen
+  Kartentyps: Prüfen Sie jede Wertung anhand der Karte, bevor Sie **Eingabe** drücken. Hat tScore
+  sie als den falschen Typ gelesen, tippen Sie die Karte unter **Manuelle Eingabe** ein.
 
 Ein Kartentyp, den Sie eingerichtet oder importiert haben, wird gegen die mit ihm aufbewahrte leere
 Karte gelesen.

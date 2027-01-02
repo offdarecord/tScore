@@ -1,4 +1,4 @@
-<!-- translated-from: c71cb925 -->
+<!-- translated-from: 5114cba0 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -205,7 +205,7 @@ vue de la caméra au Poste de scan, change cela pour cette épreuve :
 Le réglage est gardé avec l'épreuve, et chaque changement figure dans son journal d'audit. Un
 carton avec une zone douteuse va toujours dans À vérifier, quel que soit le réglage.
 
-Une fois l'interrupteur activé, tous les types de carton peuvent s'enregistrer seuls : c'est le poste qui décide, pas le type de carton. Même alors, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette, attendent toujours Entrée.
+Une fois l'interrupteur activé, tous les types de carton peuvent s'enregistrer seuls : c'est le poste qui décide, pas le type de carton. Même alors, un carton lu avec un autre nombre de lignes que son type, et un pilote proposé d'après le numéro imprimé sur l'étiquette, attendent toujours Entrée. C'est aussi le cas des cartons de deux types qui [se ressemblent pour la caméra](#card-types-that-look-alike).
 [Ce qui se passe quand un carton est lu](card-types.md#what-happens-when-a-card-is-read) le
 présente dans un tableau.
 
@@ -227,6 +227,23 @@ de l'épreuve est utilisé. S'il ne correspond à aucun, il n'est pas lu : saisi
 **Saisie manuelle**.
 
 Chaque carton s'enregistre seul ou attend Entrée selon le réglage d'enregistrement automatique du poste, quel que soit le type sous lequel il a été lu.
+
+#### Types de carton qui se ressemblent <a id="card-types-that-look-alike"></a>
+
+Certains cartons se ressemblent tellement que la caméra pourrait lire l'un comme l'autre : les mêmes
+lignes, avec des cases de score placées un peu différemment. Un trou serait alors lu comme le
+mauvais score, et chaque zone semblerait nette. Quand deux de ces types sont cochés pour une
+épreuve, leurs cartons ne s'enregistrent jamais seuls, même avec l'enregistrement automatique. Les
+autres types de l'épreuve, si.
+
+- **Réglages de l'épreuve** affiche **L'enregistrement automatique est désactivé pour…** sous
+  **Types de carton**, avec leurs noms. Si vos commissaires n'en utilisent qu'un, choisissez
+  **Utiliser seulement…** avec son nom, puis enregistrez. Gardez celui que vos commissaires
+  utilisent vraiment.
+- Le **poste de scan** affiche la même chose sous **Enregistrement automatique**, avec **Aller à
+  Réglages de l'épreuve**. Chacun de ces cartons affiche aussi **Peut aussi être…** avec le nom de
+  l'autre type : vérifiez chaque score sur le carton avant d'appuyer sur **Entrée**. Si tScore l'a lu
+  comme le mauvais type, saisissez le carton dans la **Saisie manuelle**.
 
 Un type de carton que vous avez réglé ou importé est lu par rapport au carton vierge gardé avec
 lui.

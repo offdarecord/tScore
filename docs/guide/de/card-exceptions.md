@@ -1,4 +1,4 @@
-<!-- translated-from: b04d6b40 -->
+<!-- translated-from: afc80210 -->
 
 # Sonderfälle bei Karten <a id="card-exceptions"></a>
 
@@ -89,6 +89,7 @@ einen Menschen.
 | Zwei Karten oder zwei Etiketten im Bild                             | **Eine Karte nach der anderen**. Keine wird gelesen, so wird eine Karte nie unter dem Etikett einer anderen gespeichert.                                                                                                                    |
 | Die Karte ist schief, abgeschnitten, zu klein im Bild oder unscharf | Der Scanplatz sagt, was zu tun ist. Nach ein paar Sekunden wird das Foto aufbewahrt. Wurde das Etikett gelesen, geht die Karte als **Nicht lesbar: von Hand eingeben** zu „Zu prüfen“; sonst den Fahrer eintippen und sie dorthin schicken. |
 | Ein Kartentyp, den diese Veranstaltung nicht annimmt                | **Eine Karte, die tScore nicht kennt**. Den Kartentyp einrichten oder die Karte in der Manuellen Eingabe eintippen.                                                                                                                         |
+| Eine Karte zweier angehakter Typen, die sich für die Kamera ähneln  | **Könnte auch … sein**: Sie wartet auf Sie, auch mit automatischem Speichern. Jede Wertung anhand der Karte prüfen. Siehe [Kartentypen, die sich ähneln](event-day.md#card-types-that-look-alike).                                          |
 | Ein Loch nach der letzten Sektion der Klasse                        | Die Karte geht an einen Menschen: **Über die Sektionen der Klasse hinaus gelocht**. Karte und Klasse des Fahrers prüfen.                                                                                                                    |
 | Die Karte hat weniger Zeilen, als die Klasse Sektionen fährt        | Die fehlenden Sektionen bleiben einem Menschen überlassen und werden nie gewertet.                                                                                                                                                          |
 

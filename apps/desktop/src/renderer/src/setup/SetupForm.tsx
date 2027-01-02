@@ -20,6 +20,7 @@ import {
   acceptedCardTypes,
   CARD_PROFILES,
   isRetiredCardType,
+  lookAlikeSets,
   readByCamera,
   CLASS_CATALOGUE,
   classLine,
@@ -40,6 +41,7 @@ import type {
   Outcome,
   ShortenChoice,
 } from '../../../shared/ipc';
+import { LookAlikes } from '../cards/LookAlikes';
 import { notReadByCamera, NotSelfFinding } from '../cards/NotSelfFinding';
 import { RemoveButton } from '../RemoveButton';
 import { RequiredMark } from '../RequiredMark';
@@ -883,6 +885,15 @@ function CardTypesField(props: {
   const preferred = draft.cardTypes.includes(draft.defaultCardType)
     ? draft.defaultCardType
     : (chosen[0]?.id ?? draft.defaultCardType);
+  const choose = (ids: readonly string[]) => {
+    // Kept in the order shown.
+    const ordered = options.map((o) => o.id).filter((id) => ids.includes(id));
+    props.onChange(ordered, ordered.includes(preferred) ? preferred : (ordered[0] ?? preferred));
+  };
+  // Ticked types the camera could take for each other (#658). One it never reads can't be.
+  const alike = lookAlikeSets(
+    here.map((k) => k.profile).filter((p) => draft.cardTypes.includes(p.id) && !notReadByCamera(p)),
+  );
   return (
     <Stack gap="xs">
       <div>
@@ -893,14 +904,7 @@ function CardTypesField(props: {
           data-field="event.card_profiles"
           value={draft.cardTypes}
           error={props.error}
-          onChange={(ids) => {
-            // Kept in the order shown.
-            const ordered = options.map((o) => o.id).filter((id) => ids.includes(id));
-            props.onChange(
-              ordered,
-              ordered.includes(preferred) ? preferred : (ordered[0] ?? preferred),
-            );
-          }}
+          onChange={choose}
         >
           <Group gap="xs" my="xs" style={{ columnGap: 'var(--mantine-spacing-xl)' }}>
             {options.map((o) => (
@@ -923,6 +927,18 @@ function CardTypesField(props: {
           {props.note}
         </Text>
       </div>
+      {/* Said when a tick brings it up; the gap closes while there's nothing to say. */}
+      <Stack gap="xs" aria-live="polite" display={alike.length ? undefined : 'contents'}>
+        {alike.map((set) => (
+          <LookAlikes
+            key={set.map((p) => p.id).join()}
+            types={set}
+            onKeepOnly={(id) =>
+              choose(draft.cardTypes.filter((c) => c === id || !set.some((p) => p.id === c)))
+            }
+          />
+        ))}
+      </Stack>
       {chosen.length > 1 && (
         <NativeSelect
           label={t('setup.defaultCardType')}

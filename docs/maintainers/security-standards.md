@@ -20,6 +20,19 @@ This isn't a certificate, and tScore doesn't claim an ASVS level. A rule that is
 given a test of its own, which says nothing either way about tScore. Never note a weakness here: see
 [reporting a vulnerability](../../SECURITY.md#reporting-a-vulnerability).
 
+## Editions compared
+
+| Standard                      | Edition                                                        | Compared   |
+| ----------------------------- | -------------------------------------------------------------- | ---------- |
+| OWASP ASVS                    | 5.0.0                                                          | 2027-01-01 |
+| Electron's security checklist | 20 rules, at commit `54b8578b4db6f629df14f2ee884235863ef710c8` | 2027-01-02 |
+| CWE Top 25                    | 2026                                                           | 2027-01-02 |
+| RFC 8252                      | October 2017                                                   | 2027-01-02 |
+
+The [CWE Top 25](https://cwe.mitre.org/top25/) is a yearly list of the most common dangerous
+weaknesses in software. It has no table of its own here: it's used to spot a kind of weakness the
+rules below don't cover.
+
 ## OWASP ASVS 5.0.0
 
 The rules are in our own words; the numbers are the standard's.
@@ -99,5 +112,38 @@ been renamed, so the page can't claim something that's no longer checked. Rename
 here too. Removing one needs a reason in the pull request.
 
 Add a rule when a new feature brings it in (a new kind of file, a new connection), or when a
-weakness is fixed: the fix, its test and its row go in the same pull request. When a new ASVS
-version is out, compare it with this table and change the version above.
+weakness is fixed: the fix, its test and its row go in the same pull request. [`/security-sweep`](../../.claude/skills/security-sweep/SKILL.md)
+looks for both at every release.
+
+Show that a new test can fail: break the protection on your own copy, see it fail, and put it back.
+
+## The monthly check
+
+Once a month, a scheduled task compares each standard with [Editions compared](#editions-compared):
+
+```sh
+# OWASP ASVS: the newest release
+git ls-remote --tags https://github.com/OWASP/ASVS | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+(_release)?$' | sort -V | tail -1
+# Electron's checklist: what has changed since the commit in the table
+PAGE=https://raw.githubusercontent.com/electron/electron
+curl -sSf "$PAGE/<commit>/docs/tutorial/security.md" -o before.md
+curl -sSf "$PAGE/main/docs/tutorial/security.md" -o now.md
+diff before.md now.md
+git ls-remote https://github.com/electron/electron refs/heads/main   # the commit to put in the table
+```
+
+- **CWE Top 25:** open <https://cwe.mitre.org/top25/> for the newest year. Read the list there, not in
+  a news story: they don't always match.
+- **RFC 8252:** open <https://www.rfc-editor.org/rfc/rfc8252> and look for "Obsoleted by" or "Updated
+  by" at the top.
+
+Then:
+
+- **Nothing has changed:** say so, and open nothing.
+- **Something has changed:** decide which new rules can apply to an offline desktop app, add a test
+  and a row for each, and update the edition and date above, in one pull request.
+- **A whole new ASVS edition** (5.1, 6.0) is a piece of work of its own, because rule numbers can
+  move: tell the maintainer first.
+- **tScore doesn't meet a new rule:** fix it with its test and row. If it can't be fixed yet, tell
+  only the maintainer, never this page, a pull request, an issue or a commit message.
+- **A site can't be reached:** report that standard as **not checked**, never as "no change".

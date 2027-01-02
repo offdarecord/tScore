@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, openMoreSettings, type Launched } from './app';
+import { chooseCardType, launchApp, openMoreSettings, type Launched } from './app';
 
 // Changing a rider's class or the event's setup once cards are in (#501 to #504). Invented
 // riders only.
@@ -33,6 +33,7 @@ async function accessible(name: string) {
 /** Rider 1 in Trial 3 (10 sections, 3 laps) with every lap in; Trial 4 rides 8 sections, 2 laps. */
 async function eventWithCards() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

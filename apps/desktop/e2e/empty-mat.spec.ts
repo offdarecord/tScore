@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { EMPTY_MATS, emptyMatFrame, type RgbaImage } from '@tscore/vision';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // An empty light mat at the scan desk (#328): with the camera head's shadow and a dark strip at
 // the view's edge, the desk says "Place a card" and nothing on it moves. Drawn mats only.
@@ -72,6 +72,7 @@ async function scanDesk(frames: readonly RgbaImage[]) {
 test('an empty light mat with a shadow says "Place a card", and the desk stays still (#328)', async () => {
   test.setTimeout(90_000);
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Event code/).fill('ECT');

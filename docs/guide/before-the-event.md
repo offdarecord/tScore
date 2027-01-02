@@ -22,8 +22,8 @@ A new event starts one of two ways:
   choose **Create event**. Riders are added on [Riders](#riders).
 
 If your club takes entries on Entry Place, choose **Fill in from Entry Place…** at the top first
-and pick the event. tScore fills in its name, code, club and dates, and ticks the club's card
-types. Check them, then choose **Get riders from Entry Place** instead of picking an export.
+and pick the event. tScore fills in its name, code, club and dates, and the club's card
+type. Check them, then choose **Get riders from Entry Place** instead of picking an export.
 Signing in works as in [Import from Entry Place](#import-from-entry-place). You never need Entry
 Place: everything on this page can be typed in.
 
@@ -37,15 +37,16 @@ results or on the labels.
 - **Club**.
 - **Date** of each day, when **Lap 1 starts**, and the number of **Days**. Riders with their own
   start time keep it.
-- **Card types**: the scorecards observers may use at this event. tScore ticks the ones the
-  **Club** uses when it knows them, or VIC 16 sections when it doesn't, and any card type taught
-  or imported on this laptop (see [Card types](card-types.md)). Change the ticks if your observers
-  use other cards: tScore remembers your choice for that club's next event on this laptop. If more than one is ticked, choose the **Default card
-  type**: tScore uses it when a card fits two types equally, and Manual entry starts with it.
-  If two of them look alike to the camera, tScore says so here: see
-  [Card types that look alike](event-day.md#card-types-that-look-alike).
-  Every type ticked must have a row for each section, so the card with the fewest rows limits
-  **Sections per lap**.
+- **Card type**: the scorecard your observers use, with its picture to check against the card in
+  your hand. tScore fills it in when it knows the **Club**'s card. When it doesn't, choose the card
+  yourself, once: tScore remembers it for that club's next event on this laptop. The list shows the
+  club's own card first, then card types added on this laptop, then each country's. Type part of a
+  name to find one. Your card isn't there? Add it on [Card types](card-types.md).
+- **Add another card type**: only for an event whose observers use more than one card. tScore tells
+  them apart as you scan. If a card fits two types equally, tScore uses **Card type 1**, and Manual
+  entry starts with it. If two of them look alike to the camera, tScore says so here: see
+  [Card types that look alike](event-day.md#card-types-that-look-alike). Every card type must have a
+  row for each section, so the card with the fewest rows limits **Sections per lap**.
 - **Two laps on one card**: tick this only when each rider's card holds two laps, with lap 2
   punched on the rows after lap 1 (on a 20-row card with 10-section laps, lap 2's section 1 is
   row 11). Leave it unticked for a card per lap, as most events run. It applies to every class

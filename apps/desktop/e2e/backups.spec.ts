@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // Invented riders only.
 
@@ -29,6 +29,7 @@ async function pick(path: string) {
 
 test('backups are made, copied to a second place, and restored as a new event', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -124,6 +125,7 @@ test("restoring a file that isn't a backup says so, and changes nothing", async 
 
 test('an event saved for another laptop opens there with its riders, as a new folder', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -203,6 +205,7 @@ test('an event saved for another laptop opens there with its riders, as a new fo
 
 test('Open folder opens the event folder and its backups, and says when a folder has gone', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

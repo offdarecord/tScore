@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, settled, type Launched } from './app';
+import { cardTypeBox, chooseCardType, launchApp, settled, type Launched } from './app';
 
 // A stand-in for Entry Place's scoring API (ADR 0017): sign-in with PKCE, the event list and one
 // event's basic entry list. Every name and value is invented. Never use real entrants here.
@@ -144,6 +144,7 @@ async function accessible(name: string) {
 
 async function newEventAtRiders() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-14');
@@ -230,18 +231,19 @@ test('a new event is filled in from Entry Place, then made with its riders', asy
   await expect(window.getByLabel('Event code')).toHaveValue('2027ETD');
   await expect(window.getByLabel(/^Day 1 date/)).toHaveValue('2027-03-06');
   await expect(window.getByLabel(/^Day 2 date/)).toHaveValue('2027-03-07');
-  await expect(window.getByRole('checkbox', { name: 'TAS 15 sections' })).toBeChecked();
-  await expect(window.getByRole('checkbox', { name: 'VIC 16 sections' })).not.toBeChecked();
+  await expect(cardTypeBox(window)).toHaveValue('TAS 15 sections');
+  await expect(cardTypeBox(window, 2)).toHaveValue('TAS small 15 sections');
   await accessible('filled in');
 
-  // Another event replaces it. A club tScore doesn't know gets the usual card type.
+  // Another event replaces it. The desk chooses the card of a club tScore doesn't know.
   await window.getByRole('button', { name: 'Fill in from Entry Place…' }).click();
   await dialog.getByRole('radio', { name: '2027 Example Trial Round 1' }).check();
   await dialog.getByRole('button', { name: 'Use this event' }).click();
   await expect(window.getByLabel('Event code')).toHaveValue('2027EXAMPLERD1');
   await expect(window.getByLabel('Club', { exact: true })).toHaveValue('Example MCC');
   await expect(window.getByLabel(/^Date\b/)).toHaveValue('2027-02-14');
-  await expect(window.getByRole('checkbox', { name: 'VIC 16 sections' })).toBeChecked();
+  await expect(cardTypeBox(window)).toHaveValue('');
+  await chooseCardType(window);
 
   await showsLogo('Get riders from Entry Place');
   await window.getByRole('button', { name: 'Get riders from Entry Place' }).click();
@@ -249,6 +251,7 @@ test('a new event is filled in from Entry Place, then made with its riders', asy
   // Back on the form, the event and where it came from are still there.
   await window.getByRole('button', { name: 'Cancel' }).click();
   await expect(window.getByLabel('Event name')).toHaveValue('2027 Example Trial Round 1');
+  await expect(cardTypeBox(window)).toHaveValue('VIC 16 sections');
   await window.getByRole('button', { name: 'Get riders from Entry Place' }).click();
   await window.getByRole('button', { name: 'Import 3 riders' }).click();
   await expect(window.getByRole('heading', { name: 'Event setup', level: 1 })).toBeVisible();

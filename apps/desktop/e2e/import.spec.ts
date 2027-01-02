@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import * as XLSX from 'xlsx';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // Synthetic entry lists: the entry systems' real column names, invented people. Never use a
 // real export here.
@@ -50,6 +50,7 @@ async function pick(path: string) {
 
 async function newEventAtRiders() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -196,6 +197,7 @@ test('a new event starts from its entry list, with exactly the classes in it', a
   writeFileSync(path, XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }) as Buffer);
 
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
 
   const fromList = window.getByRole('button', { name: 'Start from the entry list…' });
   // Both ways are offered; the entry list comes first.

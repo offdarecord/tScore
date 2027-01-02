@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, type RgbaImage } from '@tscore/vision';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from './app';
 
 // Turning the camera's picture in tScore (#237): a card lying sideways under a landscape camera
 // is read once the desk turns the picture 90°, and the turn is remembered for that camera.
@@ -84,6 +84,7 @@ async function fakeCamera(frame: RgbaImage) {
 
 test('a sideways card is read once the picture is turned, and the turn is remembered', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -207,6 +208,7 @@ async function stuckCamera(worksUpTo: number) {
 
 async function newEvent() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

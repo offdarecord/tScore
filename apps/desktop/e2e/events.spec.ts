@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, openMoreSettings, type Launched } from './app';
+import { chooseCardType, launchApp, openMoreSettings, type Launched } from './app';
 
 let run: Launched;
 let window: Page;
@@ -19,6 +19,7 @@ test.afterEach(async () => {
 /** Fill in the new-event form's required fields. */
 async function fillNewEvent(page: Page, name = 'Example Club Trial', date = '2027-02-06') {
   await page.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(page);
   await page.getByRole('button', { name: 'Add the usual classes' }).click();
   await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
   await page.getByLabel('Event name').fill(name);
@@ -44,6 +45,7 @@ test('a new event is set up, saved in its own folder, and opened', async () => {
 
 test('says what to fix, in plain words, and saves nothing until it is fixed', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Date\b/).fill('');
   await window.getByLabel('Sections per lap for Trial 1').fill('17');
@@ -207,6 +209,7 @@ test('the event setup screen meets WCAG 2.2 AA (automated accessibility check)',
 
 test('a new event starts with no classes; the usual ones and single ones are added (#380)', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   const classes = window.getByRole('region', { name: 'Classes' });
@@ -317,6 +320,7 @@ test("printed dates follow the event's region; screens follow the laptop's (#65)
   // A new event on this laptop starts with its region.
   await window.getByRole('button', { name: 'All events' }).click();
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await openMoreSettings(window);
   await expect(window.getByLabel('Printing region')).toHaveValue('US');
 });

@@ -10,7 +10,7 @@ import {
   syntheticMat,
   type RgbaImage,
 } from '@tscore/vision';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // Camera setup (#277): the check that tests and tunes each camera once, with a pretend camera
 // whose picture controls (getCapabilities / applyConstraints) are faked. Drawn mats and cards
@@ -464,6 +464,7 @@ test('a camera chosen and tuned in Camera setup is the one the other screens sta
   await window.getByRole('button', { name: 'Home', exact: true }).click();
 
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -486,6 +487,7 @@ test('a camera chosen and tuned in Camera setup is the one the other screens sta
 
 test('the scan desk offers the check for a camera not checked, and says when one passed', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

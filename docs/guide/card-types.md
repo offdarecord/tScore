@@ -28,12 +28,12 @@ person confirms each card unless the desk switches on
 ## Use a card type at an event
 
 Every card type on this laptop is offered in [Event setup](before-the-event.md#event-setup)
-under **Card types**. A new event starts with the card types its club uses ticked, when tScore
-knows the club (or VIC 16 sections when it doesn't), and every card type set up or imported on
-this laptop. tScore remembers what you change for that club's next event. For any other club, tick **TAS 15 sections**, **TAS small 15 sections** or **NZ
-South Island 15 sections** for an event that uses it. An event can accept more than one, for
-example both Tasmanian cards when a club uses up two card stocks: the Scan desk reads each card as
-the type it fits (see
+under **Card type**. A new event starts with its club's card when tScore knows it. For any other
+club, choose the card your observers use: tScore remembers it for that club's next event. A card
+type you set up or imported is listed under **Added on this laptop**.
+
+An event can accept more than one, with **Add another card type**: for example both Tasmanian cards
+when a club uses up two card stocks. The Scan desk reads each card as the type it fits (see
 [Events with more than one card type](event-day.md#events-with-more-than-one-card-type)).
 
 A taught or imported card type is read against its own blank card.
@@ -79,7 +79,7 @@ the card again.
 [automatic saving](event-day.md#automatic-saving): the desk decides, not the card type. It's off
 for every new event, so a person confirms every card until the desk turns it on. Even with it on,
 a card with an unclear section, a card read with a different number of rows than its card type
-has, a rider suggested from the label's printed number, and a card of two ticked types that
+has, a rider suggested from the label's printed number, and a card of two types that
 [look alike to the camera](event-day.md#card-types-that-look-alike) always wait for a person. A
 wrong score saved silently is the costliest mistake the scanner can make.
 

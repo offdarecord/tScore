@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // Class line colours (0.9.8): the usual line comes from the class catalogue, the desk can change
 // it per class, and one tick turns line colours on results off.
@@ -21,6 +21,7 @@ const nav = () => window.getByRole('navigation', { name: 'Event' });
 
 test('each class shows its usual line colour, the desk can change it, and turn colours off', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

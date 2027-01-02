@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { chooseColours, launchApp, type Launched } from './app';
+import { chooseCardType, chooseColours, launchApp, type Launched } from './app';
 
 // Invented riders only: two Davids and a Daniel, as in the issue's example.
 
@@ -37,6 +37,7 @@ async function accessible(name: string) {
 
 async function eventWithRiders() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

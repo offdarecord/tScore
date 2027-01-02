@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { chooseColours, launchApp, type Launched } from './app';
+import { chooseCardType, chooseColours, launchApp, type Launched } from './app';
 
 // A 1 × 1 pixel PNG: enough to stand in for a club's logo.
 const PNG = Buffer.from(
@@ -59,6 +59,7 @@ async function checkAxe() {
 
 test('the event and sponsor logos are chosen on Event setup and shown on the big screen', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -167,6 +168,7 @@ test('the event and sponsor logos are chosen on Event setup and shown on the big
 
 test("the club logo is shown beside the event's and filled in for the club's next event", async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel('Club', { exact: true }).fill('Example MCC');
@@ -198,6 +200,7 @@ test("the club logo is shown beside the event's and filled in for the club's nex
   run = await launchApp(run);
   ({ window } = run);
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial 2');
   await window.getByLabel('Club', { exact: true }).fill('example mcc');

@@ -1,4 +1,4 @@
-<!-- translated-from: afc80210 -->
+<!-- translated-from: 38b1def0 -->
 
 # Excepciones de tarjeta <a id="card-exceptions"></a>
 
@@ -87,7 +87,7 @@ La cámara toma varias imágenes de cada tarjeta mientras está quieta. Si no co
 | Dos tarjetas, o dos etiquetas, en la imagen                                  | **Una tarjeta cada vez**. No se lee ninguna, así que una tarjeta nunca se guarda con la etiqueta de otra.                                                                                                        |
 | La tarjeta está inclinada, cortada, demasiado pequeña en la imagen o borrosa | La mesa dice qué corregir. A los pocos segundos se guarda la foto. Si la etiqueta se leyó, la tarjeta va a la Cola de revisión como **No se pudo leer: entrar a mano**; si no, escribe el piloto y envíala allí. |
 | Un tipo de tarjeta que esta prueba no acepta                                 | **Una tarjeta que tScore no reconoce**. Configura el tipo de tarjeta, o escribe la tarjeta en Entrada manual.                                                                                                    |
-| Una tarjeta de dos tipos marcados que se parecen para la cámara              | **También podría ser…**: te espera, incluso con el guardado automático activado. Comprueba cada puntuación con la tarjeta. Consulta [Tipos de tarjeta que se parecen](event-day.md#card-types-that-look-alike).  |
+| Una tarjeta de dos tipos que se parecen para la cámara                       | **También podría ser…**: te espera, incluso con el guardado automático activado. Comprueba cada puntuación con la tarjeta. Consulta [Tipos de tarjeta que se parecen](event-day.md#card-types-that-look-alike).  |
 | Una perforación después de la última zona de la categoría                    | La tarjeta va a una persona: **Perforada más allá de las zonas de la categoría**. Revisa la tarjeta y la categoría del piloto.                                                                                   |
 | La tarjeta tiene menos filas que las zonas de la categoría                   | Las zonas que no tiene se dejan para una persona, nunca se puntúan.                                                                                                                                              |
 

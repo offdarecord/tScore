@@ -1,4 +1,4 @@
-<!-- translated-from: 5114cba0 -->
+<!-- translated-from: de0f15a3 -->
 
 # El día de la prueba <a id="event-day"></a>
 
@@ -227,12 +227,12 @@ Cada tarjeta se guarda sola o espera a Intro según el ajuste de guardado autom�
 
 Algunas tarjetas se parecen tanto que la cámara podría leer una como otra: las mismas filas, con las
 casillas de puntuación en sitios algo distintos. Un agujero se leería entonces como la puntuación
-equivocada, y todas las zonas parecerían claras. Cuando dos de esos tipos están marcados en una
-prueba, sus tarjetas nunca se guardan solas, ni con el guardado automático activado. Los demás
+equivocada, y todas las zonas parecerían claras. Cuando una prueba acepta dos de esos
+tipos, sus tarjetas nunca se guardan solas, ni con el guardado automático activado. Los demás
 tipos de la prueba sí.
 
 - **Configuración de la prueba** muestra **El guardado automático está desactivado para…** en
-  **Tipos de tarjeta**, con sus nombres. Si tus comisarios usan solo uno de ellos, elige **Usar
+  **Tipo de tarjeta**, con sus nombres. Si tus comisarios usan solo uno de ellos, elige **Usar
   solo…** con su nombre y guarda. Quédate con el que tus comisarios usan de verdad.
 - La **mesa de escaneo** muestra lo mismo en **Guardado automático**, con **Ir a Configuración de la
   prueba**. Cada una de estas tarjetas muestra además **También podría ser…** con el nombre del otro

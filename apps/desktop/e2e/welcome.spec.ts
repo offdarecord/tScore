@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // The first-run welcome and the test-trial reminder (#156). Other tests never see them: they
 // show only with TSCORE_TEST_WELCOME. Invented riders only.
@@ -22,6 +22,7 @@ const nav = () => window.getByRole('navigation', { name: 'Event' });
 
 async function newEvent(name: string) {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill(name);
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

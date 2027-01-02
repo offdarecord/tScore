@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, syntheticLitMat, type RgbaImage, type SyntheticCard } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from './app';
 
 // Shadows and the mat at the scan desk (#271): a shadow on a card read is said with the reading and
 // counted, and a picture that shows the table below the mat says which side. Invented riders
@@ -44,6 +44,7 @@ async function accessible(when: string) {
 /** A new event (code ECT) with rider 7 riding two laps, at the Scan desk with stats shown. */
 async function deskWithOneRider() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Event code/).fill('ECT');

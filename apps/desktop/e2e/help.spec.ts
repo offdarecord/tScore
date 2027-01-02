@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseColours, launchApp, type Launched } from './app';
+import { chooseCardType, chooseColours, launchApp, type Launched } from './app';
 
 // The user guide, shown in the app with the network off.
 
@@ -36,6 +36,7 @@ async function expectHelp(heading: string) {
 
 async function newEvent() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await expectHelp('Event setup');
   await window.getByLabel('Event name').fill('Example Club Trial');
@@ -95,6 +96,7 @@ test("Esc closes help after clicking the Help button, but stays the form's own i
 
   // In a box on the screen, Esc is the screen's own (here: Cancel on New event), not help's.
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await helpButton().click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel('Event name').press('Escape');

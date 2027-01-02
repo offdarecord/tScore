@@ -1,7 +1,7 @@
 /**
  * The card types a new event starts with (#347): what the desk last chose for the club on this
- * laptop, or else what tScore knows its observers use (presets/club-card-types/), or else the
- * default card type. The desk sees them ticked on Event setup and can change them.
+ * laptop, or else what tScore knows its observers use (presets/club-card-types/), or else none:
+ * the desk chooses, rather than tScore guessing. Event setup shows them, and the desk can change them.
  */
 import au from '../../../presets/club-card-types/au.json';
 import {
@@ -48,8 +48,14 @@ export function checkClubCardTypes(data: unknown): ClubCardTypes {
   return r.value;
 }
 
-/** The clubs shipped with tScore. */
-export const CLUB_CARD_TYPES: ClubCardTypes = checkClubCardTypes(au);
+/** Every country's list in presets/club-card-types/. Add a new country's file here. */
+const LISTS = [au];
+
+/** The clubs shipped with tScore, whatever their country: no two may share a name or an id. */
+export const CLUB_CARD_TYPES: Pick<ClubCardTypes, 'clubs'> = checkClubCardTypes({
+  ...au,
+  clubs: LISTS.flatMap((l) => l.clubs),
+});
 
 /** How an event names its organising club: in words, and by its Entry Place id when it has one. */
 export interface EventClub {
@@ -58,7 +64,10 @@ export interface EventClub {
 }
 
 /** The club in the list: by its Entry Place id first, which outlives a change of name. */
-export function findClub(club: EventClub, list: ClubCardTypes = CLUB_CARD_TYPES): Club | undefined {
+export function findClub(
+  club: EventClub,
+  list: Pick<ClubCardTypes, 'clubs'> = CLUB_CARD_TYPES,
+): Club | undefined {
   const byId =
     club.entryPlaceId !== undefined &&
     list.clubs.find((c) => c.entry_place_id === club.entryPlaceId);
@@ -71,71 +80,62 @@ export function findClub(club: EventClub, list: ClubCardTypes = CLUB_CARD_TYPES)
 export interface ClubCardChoice {
   readonly cardTypes: readonly string[];
   readonly defaultCardType: string;
-  /** Every card type on the laptop at the time: one added since is ticked, as for any club. */
-  readonly known: readonly string[];
 }
 
-/** The card types a new event starts with, and where they came from. */
+/** The card types a new event starts with (none: the desk must choose), and where they came from. */
 export interface StartingCardTypes {
   readonly cardTypes: readonly string[];
   readonly defaultCardType: string;
-  /** `laptop`: chosen here before; `club`: tScore's list; `usual`: neither knows the club. */
-  readonly from: 'laptop' | 'club' | 'usual';
+  /** `laptop`: chosen here before; `club`: tScore's list; `unknown`: neither knows the club. */
+  readonly from: 'laptop' | 'club' | 'unknown';
 }
 
 /** A card type on this laptop. */
 export interface ShelfCardType {
   readonly profile: Pick<CardProfile, 'id' | 'marking_style'>;
-  readonly builtIn: boolean;
 }
 
 /**
- * The card types a new event for this club starts with, in the laptop's order. Card types set up
- * or imported on the laptop are ticked whatever the club, unless the desk left one out before.
+ * The card types a new event for this club starts with, in the laptop's order. A card type added
+ * on the laptop is left for the desk to choose: once chosen for a club, it's remembered.
  */
 export function startingCardTypes(
   club: EventClub,
   shelf: readonly ShelfCardType[],
   remembered?: ClubCardChoice | null,
-  list: ClubCardTypes = CLUB_CARD_TYPES,
+  list: Pick<ClubCardTypes, 'clubs'> = CLUB_CARD_TYPES,
 ): StartingCardTypes {
-  const offered = shelf.filter(
-    ({ profile }) => readByCamera(profile) && !isRetiredCardType(profile.id),
-  );
+  const offered = shelf
+    .filter(({ profile }) => readByCamera(profile) && !isRetiredCardType(profile.id))
+    .map((k) => k.profile.id);
   const pick = (
     from: StartingCardTypes['from'],
-    preferred: string,
-    want: (id: string, added: boolean) => boolean,
+    wanted: readonly string[],
+    preferred: string | undefined,
   ): StartingCardTypes => {
-    const cardTypes = offered
-      .filter((k) => want(k.profile.id, !k.builtIn))
-      .map((k) => k.profile.id);
-    const defaultCardType = cardTypes.includes(preferred)
-      ? preferred
-      : (cardTypes[0] ?? DEFAULT_CARD_PROFILE);
+    const cardTypes = offered.filter((id) => wanted.includes(id));
+    const defaultCardType =
+      preferred !== undefined && cardTypes.includes(preferred)
+        ? preferred
+        : (cardTypes[0] ?? DEFAULT_CARD_PROFILE);
     return { cardTypes, defaultCardType, from };
   };
   if (remembered) {
-    const chosen = remembered.cardTypes.map(canonicalCardType);
+    const chosen = pick(
+      'laptop',
+      remembered.cardTypes.map(canonicalCardType),
+      canonicalCardType(remembered.defaultCardType),
+    );
     // Nothing the desk chose is on this laptop any more: start again.
-    if (offered.some((k) => chosen.includes(k.profile.id))) {
-      return pick(
-        'laptop',
-        canonicalCardType(remembered.defaultCardType),
-        (id, added) => chosen.includes(id) || (added && !remembered.known.includes(id)),
-      );
-    }
+    if (chosen.cardTypes.length > 0) return chosen;
   }
   const found = findClub(club, list);
-  const own = found?.card_types ?? [DEFAULT_CARD_PROFILE];
-  return pick(
-    found ? 'club' : 'usual',
-    own[0] ?? DEFAULT_CARD_PROFILE,
-    (id, added) => added || own.includes(id),
-  );
+  return found
+    ? pick('club', found.card_types, found.card_types[0])
+    : pick('unknown', [], undefined);
 }
 
-/** Whether two starts tick the same card types with the same default. */
+/** Whether two starts have the same card types with the same default. */
 export function sameCardTypes(
   a: Pick<StartingCardTypes, 'cardTypes' | 'defaultCardType'>,
   b: Pick<StartingCardTypes, 'cardTypes' | 'defaultCardType'>,

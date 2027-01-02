@@ -51,10 +51,12 @@ notes). Only the maintainer directs this skill.
    with the blank picture as its link, so it updates itself when the PR merges.
    Then check it isn't a look-alike of another built-in card type (#658), in both directions:
    `npx vitest run packages/core/src/card-look-alikes.test.ts packages/vision/src/look-alikes.test.ts`.
-   If it is, don't loosen the rule: cards of both then wait for a person at any event that ticks
-   both. Tell the maintainer, and only with their OK name the pair in those tests.
-   Add the club to `presets/club-card-types/` with this card type, so its new events start with it
-   ticked.
+   If it is, don't loosen the rule: cards of both then wait for a person at any event that
+   accepts both. Tell the maintainer, and only with their OK name the pair in those tests.
+   Set the profile's `country` (e.g. `"NZ"`): Event setup lists card types by country.
+   Add the club to its country's file in `presets/club-card-types/` with this card type, so its new
+   events start with it. A new country's file also goes in `LISTS` in
+   `packages/core/src/club-card-types.ts`.
 6. **Add fixtures**, anonymised: the blank picture under `fixtures/card-profiles/<id>/`, and
    synthetic marked cards from the test card generator where the locator can already read them.
    Never real cards with riders on them.

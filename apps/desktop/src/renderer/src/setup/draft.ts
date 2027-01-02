@@ -434,7 +434,8 @@ export function problems(
           `classes[${i}].days.${j + 1}.sections`,
           t('setupProblems.noSections', { label, laps, day }),
         );
-      else if (laps > 0 && sections > rows)
+      // Until a card type is chosen there are no rows to count.
+      else if (draft.cardTypes.length > 0 && laps > 0 && sections > rows)
         add(
           `classes[${i}].days.${j + 1}.sections`,
           t('setupProblems.tooMany', { label, sections, day, card, rows }),

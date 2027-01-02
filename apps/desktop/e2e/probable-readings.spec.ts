@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { REGIONAL_16, syntheticCard, type RgbaImage, type SyntheticCard } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // Probable readings at the scan desk (#315): a row with one clear winner that isn't read clearly
 // (a hole punched off-centre) is filled in, highlighted, for a person to check and save with
@@ -43,6 +43,7 @@ async function accessible(when: string) {
 /** A new event (code ECT) with rider 7 riding two laps, at the Scan desk with stats shown. */
 async function deskWithOneRider() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Event code/).fill('ECT');

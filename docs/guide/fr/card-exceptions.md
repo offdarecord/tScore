@@ -1,4 +1,4 @@
-<!-- translated-from: afc80210 -->
+<!-- translated-from: 38b1def0 -->
 
 # Cas particuliers des cartons <a id="card-exceptions"></a>
 
@@ -82,14 +82,14 @@ personne.
 
 ## Quand le problème vient du carton <a id="when-the-card-itself-is-a-problem"></a>
 
-| Situation                                                        | Ce que fait tScore                                                                                                                                                                                                            |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Deux cartons, ou deux étiquettes, dans le champ                  | **Un carton à la fois**. Aucun n'est lu, donc un carton n'est jamais enregistré sous l'étiquette d'un autre.                                                                                                                  |
-| Le carton est penché, coupé, trop petit dans l'image ou flou     | Le poste dit quoi corriger. Au bout de quelques secondes, la photo est gardée. Si l'étiquette a été lue, le carton va dans À vérifier comme **Illisible : à saisir à la main** ; sinon, saisissez le pilote et envoyez-le là. |
-| Un type de carton que cette épreuve n'accepte pas                | **Un carton que tScore ne reconnaît pas**. Configurez le type de carton, ou saisissez le carton dans la Saisie manuelle.                                                                                                      |
-| Un carton de deux types cochés qui se ressemblent pour la caméra | **Peut aussi être…** : il vous attend, même avec l'enregistrement automatique. Vérifiez chaque score sur le carton. Voir [Types de carton qui se ressemblent](event-day.md#card-types-that-look-alike).                       |
-| Un trou après la dernière zone de la catégorie                   | Le carton va à une personne : **Poinçonné au-delà des zones de la catégorie**. Vérifiez le carton et la catégorie du pilote.                                                                                                  |
-| Le carton a moins de lignes que de zones dans la catégorie       | Les zones qui lui manquent sont laissées à une personne, jamais notées.                                                                                                                                                       |
+| Situation                                                    | Ce que fait tScore                                                                                                                                                                                                            |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deux cartons, ou deux étiquettes, dans le champ              | **Un carton à la fois**. Aucun n'est lu, donc un carton n'est jamais enregistré sous l'étiquette d'un autre.                                                                                                                  |
+| Le carton est penché, coupé, trop petit dans l'image ou flou | Le poste dit quoi corriger. Au bout de quelques secondes, la photo est gardée. Si l'étiquette a été lue, le carton va dans À vérifier comme **Illisible : à saisir à la main** ; sinon, saisissez le pilote et envoyez-le là. |
+| Un type de carton que cette épreuve n'accepte pas            | **Un carton que tScore ne reconnaît pas**. Configurez le type de carton, ou saisissez le carton dans la Saisie manuelle.                                                                                                      |
+| Un carton de deux types qui se ressemblent pour la caméra    | **Peut aussi être…** : il vous attend, même avec l'enregistrement automatique. Vérifiez chaque score sur le carton. Voir [Types de carton qui se ressemblent](event-day.md#card-types-that-look-alike).                       |
+| Un trou après la dernière zone de la catégorie               | Le carton va à une personne : **Poinçonné au-delà des zones de la catégorie**. Vérifiez le carton et la catégorie du pilote.                                                                                                  |
+| Le carton a moins de lignes que de zones dans la catégorie   | Les zones qui lui manquent sont laissées à une personne, jamais notées.                                                                                                                                                       |
 
 Chaque carton enregistré depuis le Poste de scan garde sa photo, quelle que soit la façon dont il
 a été enregistré, et chaque changement fait ensuite par une personne est gardé dans l'historique

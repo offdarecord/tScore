@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, settled, type Launched } from './app';
+import { chooseCardType, launchApp, settled, type Launched } from './app';
 
 // The camera brightness reminder, the first time the Scan desk opens each time tScore starts.
 // Other tests never see it: it shows only with TSCORE_TEST_WELCOME.
@@ -28,6 +28,7 @@ test('the scan desk reminds once each start; Esc closes it and the desk carries 
   await window.getByRole('dialog', { name: 'Welcome to tScore' }).waitFor();
   await window.keyboard.press('Escape');
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

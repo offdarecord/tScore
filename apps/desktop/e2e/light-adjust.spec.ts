@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qrMatrix, qrPayload } from '@tscore/core';
 import { syntheticCard, syntheticLitMat, type RgbaImage } from '@tscore/vision';
 import type { TscoreApi } from '../src/shared/ipc';
-import { confirmReading, launchApp, type Launched } from './app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from './app';
 
 // The scan desk keeping the camera right for the light (#326): cards coming out too bright step
 // the camera's brightness down between cards, the desk says so, and switching it off puts
@@ -45,6 +45,7 @@ async function accessible(when: string) {
 let sections = 0;
 async function deskWithOneRider() {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Event code/).fill('ECT');

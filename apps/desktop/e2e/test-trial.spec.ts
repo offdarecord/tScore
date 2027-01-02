@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // The Test trial kit (#81), built as the release builds it. Invented riders only; the
 // observers and officials are Australian cricketers (#166).
@@ -54,6 +54,7 @@ test('a rehearsal with the kit is checked against its answer key', async () => {
 
   // 1. The event, as the instructions say.
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('TEST TRIAL Practice Event');
   await window.getByLabel(/^Event code/).fill('TEST');
@@ -133,6 +134,7 @@ test('a rehearsal with the kit is checked against its answer key', async () => {
 
 test("the check is offered only on a Test trial event's results", async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel(/^Event name/).fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

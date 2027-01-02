@@ -1,4 +1,4 @@
-<!-- translated-from: 5114cba0 -->
+<!-- translated-from: de0f15a3 -->
 
 # Am Veranstaltungstag <a id="event-day"></a>
 
@@ -227,8 +227,8 @@ Kartenvorräte hat, einen mit 15 Zeilen und einen mit 16 (siehe
 [Einrichtung](before-the-event.md#event-setup)). Legen Sie irgendeine davon auf die Unterlage:
 tScore liest jede Karte als den Typ, zu dem sie passt (ihre Zeilen, wo ihre Wertungsfelder liegen,
 und ihre Größe), und zeigt **Gelesen als** mit dem Namen des Kartentyps, auf der Karte und unter
-**Zuletzt gespeicherte Karte**. Passt eine Karte gleich gut zu zwei Typen, wird der
-Standard-Kartentyp der Veranstaltung genommen. Passt sie zu keinem, wird sie nicht gelesen: Tippen
+**Zuletzt gespeicherte Karte**. Passt eine Karte gleich gut zu zwei Typen, wird **Kartentyp 1** der
+Veranstaltung genommen. Passt sie zu keinem, wird sie nicht gelesen: Tippen
 Sie sie unter **Manuelle Eingabe** ein.
 
 Jede Karte speichert sich selbst oder wartet auf Eingabe, je nach der Einstellung für automatisches Speichern am Scanplatz, egal als welcher Typ sie gelesen wurde.
@@ -237,11 +237,11 @@ Jede Karte speichert sich selbst oder wartet auf Eingabe, je nach der Einstellun
 
 Manche Karten ähneln sich so sehr, dass die Kamera die eine als die andere lesen könnte: gleich
 viele Zeilen, aber die Wertungsfelder liegen etwas anders. Ein Loch würde dann als falsche Wertung
-gelesen, und jede Sektion sähe eindeutig aus. Sind zwei solche Kartentypen für eine Veranstaltung
-angehakt, speichern sich Karten dieser beiden Typen nie selbst, auch nicht mit automatischem
+gelesen, und jede Sektion sähe eindeutig aus. Nimmt eine Veranstaltung zwei solche
+Kartentypen an, speichern sich Karten dieser beiden Typen nie selbst, auch nicht mit automatischem
 Speichern. Andere Kartentypen der Veranstaltung schon.
 
-- **Veranstaltung einrichten** zeigt unter **Kartentypen** den Hinweis **Automatisches Speichern
+- **Veranstaltung einrichten** zeigt unter **Kartentyp** den Hinweis **Automatisches Speichern
   ist aus für…** mit ihren Namen. Wenn Ihre Punktrichter nur einen davon verwenden, wählen Sie
   **Nur … verwenden** und speichern Sie. Behalten Sie den, den Ihre Punktrichter wirklich verwenden.
 - Der **Scanplatz** zeigt dasselbe unter **Automatisches Speichern**, mit **Zu „Veranstaltung

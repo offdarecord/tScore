@@ -2,6 +2,7 @@
   "schema": "tscore.card_profile/1",
   "id": "nz-south-15",
   "name": "NZ South Island 15 sections",
+  "country": "NZ",
   "card": { "width_mm": 43, "height_mm": 136 },
   "rows": 15,
   "grid": {

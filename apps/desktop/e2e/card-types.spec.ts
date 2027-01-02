@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import type { TscoreApi } from '../src/shared/ipc';
-import { launchApp, type Launched } from './app';
+import { cardTypeBox, chooseCardType, launchApp, type Launched } from './app';
 
 // An invented club card, shared as a club would share it (issue #108).
 
@@ -256,15 +256,18 @@ test('Card types lists the ways to add one before imports, and renames a card ty
   // Event setup lists each card type by its own name.
   await window.getByRole('button', { name: 'All events', exact: true }).click();
   await window.getByRole('button', { name: 'New event' }).click();
-  const types = window.getByRole('group', { name: /Card types/ });
-  await expect(types.getByRole('checkbox', { name: 'Example club, Saturday stock' })).toBeChecked();
-  await expect(types.getByRole('checkbox', { name: /^VIC 16 sections/ })).toBeVisible();
-  await expect(types.getByRole('checkbox', { name: /^ACT 10 sections/ })).toHaveCount(0);
+  await chooseCardType(window);
+  await cardTypeBox(window).click();
+  const types = window.getByRole('listbox', { name: /^Card type/ });
+  await expect(types.getByRole('group').first()).toContainText('Example club, Saturday stock');
+  await expect(types.getByRole('option', { name: /^VIC 16 sections/ })).toBeVisible();
+  await expect(types.getByRole('option', { name: /^ACT 10 sections/ })).toHaveCount(0);
 });
 
 test('an event already using a card type tScore no longer offers still opens with it', async () => {
   const { window } = await launch();
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
@@ -289,14 +292,14 @@ test('an event already using a card type tScore no longer offers still opens wit
     .first()
     .click();
   await window.getByRole('button', { name: 'Event setup' }).click();
-  const types = window.getByRole('group', { name: /Card types/ });
-  const act = types.getByRole('checkbox', { name: 'ACT 10 sections' });
-  await expect(act).toBeChecked();
-  // Still listed after it's unticked, so it can be ticked again before saving.
+  await expect(cardTypeBox(window)).toHaveValue('ACT 10 sections');
   // Marked with a pen: its cards are typed in (ADR 0019).
-  await expect(types).toContainText('Marked with a pen');
-  await act.uncheck();
-  await expect(act).toBeVisible();
+  const pen = window.getByText('Marked with a pen', { exact: false });
+  await expect(pen).toBeVisible();
+  // Still listed after another is chosen, so it can be chosen again before saving.
+  await chooseCardType(window);
+  await expect(pen).toHaveCount(0);
+  await chooseCardType(window, 'ACT 10 sections');
 });
 
 test('a card type marked with a pen is refused, and one kept from before is typed in (ADR 0019)', async () => {
@@ -337,11 +340,12 @@ test('a card type marked with a pen is refused, and one kept from before is type
     .first()
     .click();
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');
   await window.getByRole('button', { name: 'Create event' }).click();
-  const types = window.getByRole('group', { name: /Card types/ });
-  await expect(types.getByRole('checkbox', { name: 'VIC 16 sections' })).toBeVisible();
-  await expect(types.getByRole('checkbox', { name: 'Example ink card' })).toHaveCount(0);
+  await cardTypeBox(window).click();
+  await expect(window.getByRole('option', { name: /^VIC 16 sections/ })).toBeVisible();
+  await expect(window.getByRole('option', { name: /^Example ink card/ })).toHaveCount(0);
 });

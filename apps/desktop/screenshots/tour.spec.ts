@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import en from '../src/locales/en.json';
-import { confirmReading, launchApp, type Launched } from '../e2e/app';
+import { chooseCardType, confirmReading, launchApp, type Launched } from '../e2e/app';
 import { saveResultsTo } from '../e2e/save-results';
 
 // The invented demo event only: made-up riders, clubs and scores (fixtures/demo/).
@@ -187,6 +187,7 @@ test('screens for the README and the feature tour', async () => {
   await window.setViewportSize(SIZE);
 
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   // A hand-entered event starts with no classes (#380): add the usual ones, as a club would.
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Hilltop Club Trial');

@@ -1,4 +1,4 @@
-<!-- translated-from: 5114cba0 -->
+<!-- translated-from: de0f15a3 -->
 
 # Le jour J <a id="event-day"></a>
 
@@ -222,7 +222,7 @@ cartons, l'un à 15 lignes et l'autre à 16 (voir
 [Réglages de l'épreuve](before-the-event.md#event-setup)). Posez n'importe lequel sur le tapis :
 tScore lit chaque carton comme le type auquel il correspond (ses lignes, l'emplacement de ses cases
 de score, et sa taille) et affiche **Lu comme** avec le nom du type de carton, sur le carton et
-sous **Dernier carton**. Si un carton correspond autant à deux types, le type de carton par défaut
+sous **Dernier carton**. Si un carton correspond autant à deux types, le **Type de carton 1**
 de l'épreuve est utilisé. S'il ne correspond à aucun, il n'est pas lu : saisissez-le dans la
 **Saisie manuelle**.
 
@@ -232,12 +232,12 @@ Chaque carton s'enregistre seul ou attend Entrée selon le réglage d'enregistre
 
 Certains cartons se ressemblent tellement que la caméra pourrait lire l'un comme l'autre : les mêmes
 lignes, avec des cases de score placées un peu différemment. Un trou serait alors lu comme le
-mauvais score, et chaque zone semblerait nette. Quand deux de ces types sont cochés pour une
-épreuve, leurs cartons ne s'enregistrent jamais seuls, même avec l'enregistrement automatique. Les
+mauvais score, et chaque zone semblerait nette. Quand une épreuve accepte deux de ces
+types, leurs cartons ne s'enregistrent jamais seuls, même avec l'enregistrement automatique. Les
 autres types de l'épreuve, si.
 
 - **Réglages de l'épreuve** affiche **L'enregistrement automatique est désactivé pour…** sous
-  **Types de carton**, avec leurs noms. Si vos commissaires n'en utilisent qu'un, choisissez
+  **Type de carton**, avec leurs noms. Si vos commissaires n'en utilisent qu'un, choisissez
   **Utiliser seulement…** avec son nom, puis enregistrez. Gardez celui que vos commissaires
   utilisent vraiment.
 - Le **poste de scan** affiche la même chose sous **Enregistrement automatique**, avec **Aller à

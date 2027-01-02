@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { syntheticCard, type RgbaImage } from '@tscore/vision';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // A card not on the black mat (#205), at card setup and at the scan desk. Drawn cards only.
 
@@ -94,6 +94,7 @@ test('card setup refuses a blank card photographed on a light table', async () =
 
 test('the scan desk says to put the card on the black mat', async () => {
   await window.getByRole('button', { name: 'New event' }).click();
+  await chooseCardType(window);
   await window.getByRole('button', { name: 'Add the usual classes' }).click();
   await window.getByLabel('Event name').fill('Example Club Trial');
   await window.getByLabel(/^Date\b/).fill('2027-02-06');

@@ -5,6 +5,7 @@ import {
   _electron as electron,
   expect,
   type ElectronApplication,
+  type Locator,
   type Page,
 } from '@playwright/test';
 
@@ -58,6 +59,21 @@ export async function launchApp(
 /** Unfold the settings a club rarely changes, on New event and Event setup. */
 export async function openMoreSettings(window: Page): Promise<void> {
   await window.getByRole('button', { name: 'Change more settings' }).click();
+}
+
+/** The box on New event and Event setup for the event's card type: the first, or the nth. */
+export const cardTypeBox = (window: Page, n = 1): Locator =>
+  window.getByRole('combobox', { name: n === 1 ? /^Card type( 1)?( \*)?$/ : `Card type ${n}` });
+
+/** Choose the event's card type: a club tScore doesn't know, or none, starts with none (#347). */
+export async function chooseCardType(
+  window: Page,
+  name = 'VIC 16 sections',
+  box: Locator = window.locator('[data-field="event.card_profiles"]'),
+): Promise<void> {
+  await box.click();
+  await window.getByRole('option').filter({ hasText: name }).first().click();
+  await expect(box).toHaveValue(name);
 }
 
 /** Confirm the clear reading the scan desk shows (#314): by default a person confirms every card. */

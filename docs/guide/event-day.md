@@ -200,7 +200,7 @@ An event can accept more than one card type, for example when a club has two car
 with 15 rows and one with 16 (see [Event setup](before-the-event.md#event-setup)). Put any of
 them on the mat: tScore reads each card as the type it fits (its rows, where its score boxes
 are, and its size) and shows **Read as** with the card type's name, on the card and under
-**Last card**. If a card fits two types equally, the event's default card type is used. If it
+**Last card**. If a card fits two types equally, the event's **Card type 1** is used. If it
 fits none, it isn't read: type it in on **Manual entry**.
 
 Each card saves by itself or waits for Enter by the desk's automatic saving setting, whatever
@@ -210,10 +210,10 @@ type it was read as.
 
 Some clubs' cards are so alike that the camera could read one as the other: the same rows, with the
 score boxes in slightly different places. A hole would then be read as the wrong score, with every
-section looking clear. When two such card types are ticked for an event, cards of those two types
+section looking clear. When an event accepts two such card types, cards of those two types
 never save by themselves, even with automatic saving on. Other card types at the event still do.
 
-- **Event setup** says **Automatic saving is off for…** under **Card types**, naming them. If your
+- **Event setup** says **Automatic saving is off for…** under **Card type**, naming them. If your
   observers use only one of them, choose **Use only…** with its name, then save. Keep the one your
   observers really use.
 - **Scan desk** says the same under **Automatic saving**, with **Go to Event setup**. Each of these

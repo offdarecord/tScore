@@ -121,6 +121,18 @@ for (const lang of [PSEUDO, PSEUDO_LONG, 'de', 'fr', 'es']) {
     await window.getByLabel(new RegExp(`^${escape(w('setup.date'))}`)).fill('2027-02-06');
     await window.getByLabel(new RegExp(`^${escape(w('setup.lap1'))}`)).fill('00:00');
     await report.check('New event');
+    // The dozen more colours for a class, then mixing one.
+    await window
+      .getByRole('combobox', { name: w('setup.lineFor', { label: 'Trial 1' }), exact: true })
+      .click();
+    await window.getByRole('option', { name: w('setup.moreColours') }).click();
+    await report.check('New event (more colours)');
+    await button('setup.mixColour').click();
+    await report.check('New event (mix a colour)');
+    await window
+      .getByRole('dialog')
+      .getByRole('button', { name: w('setup.cancel') })
+      .click();
     await button('setup.moreChangeLabel').click();
     await report.check('New event (more settings)');
     await button('setup.create').click();

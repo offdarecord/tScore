@@ -69,7 +69,7 @@ export interface EventSetup {
    */
   thanks_on_results?: boolean;
   /**
-   * Print each class's line colour (a small square and the colour's name) beside the class name on results.
+   * Use class colours: show each class's colour (a small square and the colour's name) beside the class name on results.
    */
   line_colours_on_results?: boolean;
   labels?: Labels;
@@ -217,9 +217,13 @@ export interface Class {
     | 'orange'
     | 'none';
   /**
-   * Display colour, as #RRGGBB.
+   * A colour that isn't one of the lines, as #RRGGBB: one of tScore's extra colours (e.g. #8e3fb5, purple) or one the desk mixed. Takes the place of line.
    */
   colour?: string;
+  /**
+   * What the desk called a colour it mixed, printed beside it. Absent for tScore's extra colours, whose names follow the results' language.
+   */
+  colour_name?: string;
   /**
    * What this class rides on each day, keyed by day number. A day that is missing, or has 0 laps, is not ridden by this class.
    */

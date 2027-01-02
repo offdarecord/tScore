@@ -1,7 +1,9 @@
 import {
+  CARD_PROFILES,
   cardProfile,
   checkCardProfile,
   newEventSetup,
+  validateEventSetup,
   withUsualClasses,
   type CardProfile,
 } from '@tscore/core';
@@ -185,6 +187,25 @@ describe('class line colours in Event setup (0.9.8)', () => {
     );
     expect(chosen.classes[0]?.line).toBe('none');
     expect(toDraft(chosen).classes[0]?.line).toBe('none');
+  });
+
+  it('keep an extra or mixed colour, and forget it for a line', () => {
+    const draft = toDraft(base);
+    const withLine = (line: (typeof draft.classes)[number]['line']) => ({
+      ...draft,
+      classes: draft.classes.map((c, i) => (i === 0 ? { ...c, line } : c)),
+    });
+    const sky = toSetup(withLine({ hex: '#00aaff', name: 'Sky' }), base);
+    expect(sky.classes[0]).toMatchObject({ colour: '#00aaff', colour_name: 'Sky' });
+    expect(sky.classes[0]).not.toHaveProperty('line');
+    expect(validateEventSetup(sky, CARD_PROFILES).ok).toBe(true);
+    const again = toDraft(sky);
+    expect(again.classes[0]?.line).toEqual({ hex: '#00aaff', name: 'Sky' });
+    again.classes[0]!.line = 'blue';
+    const blue = toSetup(again, sky).classes[0];
+    expect(blue?.line).toBe('blue');
+    expect(blue).not.toHaveProperty('colour');
+    expect(blue).not.toHaveProperty('colour_name');
   });
 
   it('can be turned off for the results', () => {

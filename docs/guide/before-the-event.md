@@ -106,12 +106,17 @@ alone.
 - **Add class** adds a row. A class with riders can't be removed or renamed: move its riders
   first.
 - Once riders are in, the table shows how many riders and labels each class has.
-- **Line** is the colour of the line (arrows and number plates) the class rides, printed as a
-  small square and its name beside the class name on the results. Each class starts on its usual
+- **Colour** is the colour of the line (arrows and number plates) the class rides, shown as a
+  small square and its name beside the class name on the results and the big screen. Each class starts on its usual
   line (Trial 1 green, Trial 2 red, Trial 3 yellow, Trial 4 blue (Trial 4 Plus blue with a white plus), Trial 5 white, sub juniors
-  black); pick another if your event runs it on a different line, or **None**. If your
-  classes don't ride coloured lines, untick **Show each class's line colour on the results**
-  under the table.
+  black); pick another if your event runs it on a different line, or **None**.
+  - **More colours…**, at the end of the list, has a dozen more, such as purple and pink. Click one
+    to use it. For any other, choose **Mix your own colour…**, pick the shade or type its code, and
+    give it a name. The name prints beside the colour. A colour you've used for one class is then in
+    the list for the others.
+  - If your classes don't ride coloured lines, turn off **Use class colours** above the table. The
+    column goes, and no colours show on the results or the big screen. Each class's colour is kept
+    for when you turn it back on.
 
 Choose **Create event** (or **Save changes**). If something is missing, a red box lists each
 problem, and the box concerned is marked.

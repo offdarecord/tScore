@@ -24,14 +24,24 @@ import {
   type ValidationIssue,
   rowsForTwoLaps,
   gateTieBreaks,
+  colourFields,
+  colourFrom,
+  type ClassColour,
 } from '@tscore/core';
 import { DEFAULT_DATE_REGION } from '../../../shared/i18n';
 import i18next from '../i18n';
 
 type Class = EventSetupTypes.Class;
 type Session = 'full' | 'am' | 'pm';
-/** A class's line colour as the desk chose it: a line, or "none" for no colour. */
-export type ClassLineChoice = NonNullable<Class['line']>;
+/** A class's colour as the desk chose it, or "none" for no colour. */
+export type ClassLineChoice = ClassColour | 'none';
+
+/** How a choice of colour is kept in the setup. */
+export function lineFields(
+  line: ClassLineChoice | undefined,
+): Pick<Class, 'line' | 'colour' | 'colour_name'> {
+  return line === 'none' ? { line } : colourFields(line);
+}
 
 export interface DraftClassDay {
   sections: string;
@@ -45,7 +55,7 @@ export interface DraftClass {
   name: string;
   /** Explicitly ticked or unticked; `undefined` follows the class name. */
   junior: boolean | undefined;
-  /** The desk's choice of line colour ("none" for no colour); `undefined` follows the class name. */
+  /** The desk's choice of colour ("none" for no colour); `undefined` follows the class name. */
   line: ClassLineChoice | undefined;
   /** One per event day. */
   days: DraftClassDay[];
@@ -87,7 +97,7 @@ export interface Draft {
   officials: DraftOfficial[];
   /** Print the thank-you block on the results PDF. */
   thanks: boolean;
-  /** Print each class's line colour beside its name on results. */
+  /** Use class colours: shown beside each class's name on results. */
   lines: boolean;
   /** The card types the event accepts (#150): profile ids, in the order shown. */
   cardTypes: string[];
@@ -133,7 +143,7 @@ export function toDraft(setup: EventSetup, newRegion: string = DEFAULT_DATE_REGI
       key: newKey(),
       name: c.name,
       junior: c.junior,
-      line: c.line,
+      line: c.line === 'none' ? 'none' : colourFrom({ ...c, line: c.line }),
       days: days.map((_, i) => {
         const cd = c.days[String(i + 1)];
         return {
@@ -346,8 +356,10 @@ export function toSetup(draft: Draft, base: EventSetup): EventSetup {
       else delete cls.scored;
       if (c.junior === undefined) delete cls.junior;
       else cls.junior = c.junior;
-      if (c.line === undefined) delete cls.line;
-      else cls.line = c.line;
+      delete cls.line;
+      delete cls.colour;
+      delete cls.colour_name;
+      Object.assign(cls, lineFields(c.line));
       return cls;
     }),
   };

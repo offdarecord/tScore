@@ -281,6 +281,9 @@ test('cards already reviewed can be looked over again, and a score changed (#634
   await window.keyboard.press('Enter');
   // Two sections: change the second one only.
   await expect(reviewed).toContainText('card 2 of 3');
+  // Wait for its photo, as the desk would. A button that's still moving is scrolled to by
+  // Playwright, which can leave the close-up out of view, where a key only brings it back.
+  await expect(lap(2).getByRole('img', { name: 'Close-up of section 6' })).toBeInViewport();
   await lap(2).getByRole('button', { name: 'Section 7: 5' }).click();
   await window.keyboard.press('3');
   await lap(2)

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { CLASS_CATALOGUE } from '@tscore/core';
 import en from '../src/locales/en.json';
 import { pseudo } from '../src/shared/i18n';
-import { launchApp, type Launched } from './app';
+import { chooseCardType, launchApp, type Launched } from './app';
 
 // The screens' wording comes from the message file (#64): in the en-XA pseudo-language every
 // converted message shows accented and lengthened, so English left in a screen stands out.
@@ -81,6 +81,7 @@ test('Event setup and Riders show no English in the pseudo-language', async () =
   await window.getByRole('button', { name: pseudo(en.setup.addUsual) }).click();
   await window.getByLabel(pseudo(en.setup.name)).fill('Évént Ñö');
   await window.getByLabel(pseudo(en.setup.date)).fill('2027-02-06');
+  await chooseCardType(window);
   expect(await plainWords(window, data)).toEqual([]);
   await window.getByRole('button', { name: pseudo(en.setup.create) }).click();
   await expect(window.getByRole('heading', { name: pseudo(en.setup.title) })).toBeVisible();
@@ -143,6 +144,7 @@ test('the event-day screens show no English in the pseudo-language', async () =>
   await window.getByLabel(pseudo(en.setup.name)).fill('Évént Ñö');
   await window.getByLabel(pseudo(en.setup.date)).fill('2027-02-06');
   await window.getByLabel(pseudo(en.setup.lap1)).fill('00:00');
+  await chooseCardType(window);
   await window.getByRole('button', { name: pseudo(en.setup.create) }).click();
   await expect(window.getByRole('heading', { name: pseudo(en.setup.title) })).toBeVisible();
   const csv = join(run.userData, 'riders.csv');
@@ -241,6 +243,7 @@ test('results, labels, series, manage events and the rest show their messages tr
   await window.getByRole('button', { name: pseudo(en.setup.addUsual) }).click();
   await window.getByLabel(pseudo(en.setup.name)).fill('Évént Ñö');
   await window.getByLabel(pseudo(en.setup.date)).fill('2027-02-06');
+  await chooseCardType(window);
   await window.getByRole('button', { name: pseudo(en.setup.create) }).click();
   await expect(window.getByRole('heading', { name: pseudo(en.setup.title) })).toBeVisible();
   const csv = join(run.userData, 'riders.csv');

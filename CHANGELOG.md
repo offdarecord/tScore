@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.24](https://github.com/offdarecord/tScore/compare/v0.9.23...v0.9.24) (2027-01-02)
+
+
+### Added
+
+* cards of look-alike card types always wait for a person ([8aede0b](https://github.com/offdarecord/tScore/commit/8aede0b4c9248e3d74a7cf7f4f0b2a3e80d0bc7e))
+* choose one card type in event setup, filled in from the club ([57bc45a](https://github.com/offdarecord/tScore/commit/57bc45a8fba48b9fbd1540ad1cf348adab2ef2f9))
+* link to email updates from About and Home ([#663](https://github.com/offdarecord/tScore/issues/663)) ([68ac6c2](https://github.com/offdarecord/tScore/commit/68ac6c27099fd30656d48ae612cc44d1844c0d85))
+
+
+### Fixed
+
+* move the old events reminder below Recent events and slim it down ([#654](https://github.com/offdarecord/tScore/issues/654)) ([9688769](https://github.com/offdarecord/tScore/commit/9688769f30a8f593a3f770d0c5952cd8baea6348))
+
 ## [0.9.23](https://github.com/offdarecord/tScore/compare/v0.9.22...v0.9.23) (2027-01-01)
 
 

@@ -61,7 +61,9 @@
     "neverChecked": "Noch nicht geprüft.",
     "off": "Diese Kopie läuft aus dem Quellcode und aktualisiert sich daher nicht selbst.",
     "byHand": "Die Mac-Version wird von Hand aktualisiert, bis sie signiert ist: jede neue Version herunterladen und in Programme ziehen.",
-    "latestRelease": "Neueste Version"
+    "latestRelease": "Neueste Version",
+    "byEmail": "Updates per E-Mail erhalten",
+    "byEmailHelp": "Das Neue in größeren Versionen, höchstens einmal im Monat. Öffnet die tScore-Website (Englisch)."
   },
   "scheme": {
     "label": "Farben",

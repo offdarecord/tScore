@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
+import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 import { chooseCardType, launchApp } from './app';
 
 // The updater is stubbed (TSCORE_TEST_UPDATER): these tests never reach GitHub.
@@ -35,6 +35,25 @@ async function about() {
     ),
   );
   return dialog;
+}
+
+/** Press a link to the website's sign-up box: it goes to the web browser, never into tScore. */
+async function expectSignUpOpens(link: Locator) {
+  if (!app) throw new Error('tScore is not running');
+  const running = app;
+  await running.evaluate(({ shell }) => {
+    const opened: string[] = [];
+    Object.assign(globalThis, { opened });
+    shell.openExternal = (url) => {
+      opened.push(url);
+      return Promise.resolve();
+    };
+  });
+  await link.click();
+  await expect
+    .poll(() => running.evaluate(() => (globalThis as unknown as { opened: string[] }).opened))
+    .toEqual(['https://offdarecord.github.io/tScore/#updates']);
+  expect(running.windows()).toHaveLength(1);
 }
 
 async function expectNoAxeViolations() {
@@ -110,6 +129,8 @@ test('Check for updates says when this is the latest version', async () => {
   await dialog.getByRole('button', { name: 'Check for updates' }).click();
   await expect(dialog.getByText('You have the latest version.')).toBeVisible();
   await expect(dialog.getByText(/^Last checked /)).toBeVisible();
+  await expectNoAxeViolations();
+  await expectSignUpOpens(dialog.getByRole('link', { name: 'Get updates by email' }));
   // Nothing to say on Home.
   await window.keyboard.press('Escape');
   await expect(window.getByText(/is ready/)).toHaveCount(0);
@@ -148,8 +169,10 @@ test('the first start after an update says which version tScore is now', async (
   await expect(window.getByText(`tScore is now version ${pkg.version}.`)).toBeVisible();
   await expectNoAxeViolations();
 
-  // Closed, it stays closed when Home is shown again.
   const note = window.getByRole('status').filter({ hasText: 'tScore is now version' });
+  await expectSignUpOpens(note.getByRole('link', { name: 'Get updates by email' }));
+
+  // Closed, it stays closed when Home is shown again.
   await note.getByRole('button', { name: 'Close' }).click();
   await expect(note).toHaveCount(0);
   await window.getByRole('button', { name: 'Card types' }).click();

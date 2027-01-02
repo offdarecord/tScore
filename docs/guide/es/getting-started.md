@@ -1,4 +1,4 @@
-<!-- translated-from: f7d34731 -->
+<!-- translated-from: fad9fbd2 -->
 
 # Primeros pasos <a id="getting-started"></a>
 
@@ -126,6 +126,10 @@ reinicia solo.
   actualizaciones**. Cuando hay una versión nueva lista, el botón es **Reiniciar** (cierra antes la
   prueba si hay una abierta). Si la descarga no terminó cuando cierras tScore, empieza de nuevo la
   próxima vez.
+- **Recibir novedades por correo**, en Acerca de y junto al mensaje de Inicio tras una
+  actualización, abre el sitio web de tScore (en inglés) en tu navegador. Allí puedes apuntarte para
+  recibir un correo sobre cada versión importante, como mucho una vez al mes. Necesita internet, y
+  tScore nunca te pide tu dirección.
 
 En un Mac, Acerca de dice que por ahora las actualizaciones son a mano, con un enlace a la última
 versión.

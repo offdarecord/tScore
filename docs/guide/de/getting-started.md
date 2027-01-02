@@ -1,4 +1,4 @@
-<!-- translated-from: f7d34731 -->
+<!-- translated-from: fad9fbd2 -->
 
 # Erste Schritte <a id="getting-started"></a>
 
@@ -129,6 +129,10 @@ lädt es nie, und es startet nie von selbst neu.
 - **Über** zeigt die Version, wann tScore zuletzt gesucht hat, und **Nach Updates suchen**. Sobald
   eine neue Version bereit ist, heißt der Knopf **Neu starten** (schließen Sie vorher eine offene
   Veranstaltung). Ist der Download beim Schließen von tScore noch nicht fertig, beginnt er beim nächsten Mal neu.
+- **Updates per E-Mail erhalten**, in Über und neben der Meldung auf Start nach einem Update, öffnet
+  die tScore-Website (Englisch) in Ihrem Webbrowser. Dort können Sie sich für eine E-Mail zu jeder
+  größeren Version anmelden, höchstens einmal im Monat. Das braucht Internet, und tScore selbst fragt
+  nie nach Ihrer Adresse.
 
 Auf einem Mac sagt Über, dass Updates vorerst von Hand gehen, mit einem Link zur neuesten
 Version.

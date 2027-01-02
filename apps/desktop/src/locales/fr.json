@@ -61,7 +61,9 @@
     "neverChecked": "Pas encore vérifié.",
     "off": "Cette copie tourne depuis le code source, elle ne se met donc pas à jour seule.",
     "byHand": "La version Mac se met à jour à la main tant qu'elle n'est pas signée : téléchargez chaque nouvelle version et glissez-la dans Applications.",
-    "latestRelease": "Dernière version"
+    "latestRelease": "Dernière version",
+    "byEmail": "Recevoir les nouveautés par e-mail",
+    "byEmailHelp": "Les nouveautés des versions importantes, une fois par mois au plus. Ouvre le site web de tScore (en anglais)."
   },
   "scheme": {
     "label": "Couleurs",

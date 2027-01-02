@@ -1,4 +1,4 @@
-<!-- translated-from: f7d34731 -->
+<!-- translated-from: fad9fbd2 -->
 
 # Prise en main <a id="getting-started"></a>
 
@@ -126,6 +126,10 @@ jamais pendant une épreuve, et ne redémarre jamais tout seul.
   des mises à jour**. Quand une nouvelle version est prête, le bouton devient **Redémarrer** (fermez
   d'abord l'épreuve si une est ouverte). Si le téléchargement n'est pas fini quand vous fermez tScore, il reprend la
   fois suivante.
+- **Recevoir les nouveautés par e-mail**, dans À propos et à côté du message de l'Accueil après une
+  mise à jour, ouvre le site web de tScore (en anglais) dans votre navigateur. Vous pouvez y demander
+  un e-mail sur chaque version importante, une fois par mois au plus. Il faut internet, et tScore
+  lui-même ne demande jamais votre adresse.
 
 Sur un Mac, À propos indique que les mises à jour se font à la main pour l'instant, avec un lien
 vers la dernière version.
